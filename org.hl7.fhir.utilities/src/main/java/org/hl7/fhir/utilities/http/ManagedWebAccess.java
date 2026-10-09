@@ -360,6 +360,9 @@ public class ManagedWebAccess {
     setAccessPolicy(settings.getProhibitNetworkAccess() != null && settings.getProhibitNetworkAccess() ? WebAccessPolicy.PROHIBITED : WebAccessPolicy.DIRECT);
     setSsrfProtectionEnabled(settings.getSsrfProtectionEnabled() == null || settings.getSsrfProtectionEnabled());
     useServerDetails(new ArrayList<>(settings.getServers() == null ? Collections.emptyList() : settings.getServers()));
+    // Tokens minted under the previous settings must not outlive them - a rotated or revoked
+    // client secret should take effect on reload, not when the old token happens to expire.
+    HTTPTokenManager.clearCache();
   }
 
   /** called holding the lock */
