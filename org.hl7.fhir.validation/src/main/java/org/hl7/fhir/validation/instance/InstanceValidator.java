@@ -164,6 +164,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   private static final String EXECUTED_CONSTRAINT_LIST = "validator.executed.invariant.list";
   private static final String EXECUTION_ID = "validator.execution.id";
   private static final boolean STACK_TRACE = false;
+  private static final int MAX_MESSAGE_POSITION_INDEXES = 4;
   private static final boolean SAVE_INTERMEDIARIES = false; // set this to true to get the intermediary formats while we are waiting for a UI around this z(SHC/SHL)
   
   private static final HashSet<String> NO_TX_SYSTEM_EXEMPT = new HashSet<>(Arrays.asList("http://loinc.org", "http://unitsofmeasure.org", "http://hl7.org/fhir/sid/icd-9-cm", "http://snomed.info/sct", "http://www.nlm.nih.gov/research/umls/rxnorm"));
@@ -1082,6 +1083,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
       errors.add(validationMessage);
     }
+    finally {
+      session.getObjects().remove(ValidatorSession.MESSAGE_POSITION_INDEXES);
+    }
   }
 
   private void validateCodeAndTextWithAI(List<ValidationMessage> errors, NodeStack stack) {
@@ -1133,7 +1137,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     activeContentReferenceValidations.clear();
     trackedMessages.clear();
     messagesToRemove.clear();
-    messagePositionIndexes.clear();
+    session.getObjects().remove(ValidatorSession.MESSAGE_POSITION_INDEXES);
     executionId = UUID.randomUUID().toString();
     setParents(element);
     // Start validation time out tracker; set timeout to global setting (default 0 if null)
@@ -7214,44 +7218,97 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
   }
 
-  // Remembers, per message list, the position of the first message for each (message, stripped location) pair.
-  // Kept across calls because the same growing list is passed in once per resource/profile.
+  // remembers, per message list, the position of the first message for each (message, stripped location) hash
+  // kept across calls because the same growing list is passed in once per resource/profile
   private static class MessagePositionIndex {
-    private final Map<List<String>, Integer> positionByMessageAndLocation = new HashMap<>();
+    private final Map<Integer, Integer> positionByKeyHash = new HashMap<>();
     private int indexedMessageCount = 0;
 
     private Integer findPosition(List<ValidationMessage> messages, ValidationMessage message) {
       catchUpWith(messages);
-      List<String> key = messageAndLocationKey(message);
-      return key == null ? null : positionByMessageAndLocation.get(key);
+      if (!isIndexable(message)) {
+        return null;
+      }
+      Integer position = positionByKeyHash.get(keyHash(message));
+      if (position == null) {
+        return null;
+      }
+      ValidationMessage candidate = messages.get(position);
+      if (message.getMessage().equals(candidate.getMessage()) && message.getStrippedLocation().equals(candidate.getStrippedLocation())) {
+        return position;
+      }
+      // hash collision, or a message that was changed in place after it was indexed: search the list
+      int index = indexOfMatchingMessageAndLocation(messages, message);
+      return index == -1 ? null : index;
     }
 
     private void catchUpWith(List<ValidationMessage> messages) {
       if (messages.size() < indexedMessageCount) {
-        positionByMessageAndLocation.clear();
+        positionByKeyHash.clear();
         indexedMessageCount = 0;
       }
       for (; indexedMessageCount < messages.size(); indexedMessageCount++) {
-        List<String> key = messageAndLocationKey(messages.get(indexedMessageCount));
-        if (key != null) {
-          positionByMessageAndLocation.putIfAbsent(key, indexedMessageCount);
+        ValidationMessage message = messages.get(indexedMessageCount);
+        if (isIndexable(message)) {
+          positionByKeyHash.putIfAbsent(keyHash(message), indexedMessageCount);
         }
       }
     }
 
-    // messages without message text or location never match (same as the previous linear search)
-    private static List<String> messageAndLocationKey(ValidationMessage message) {
-      if (message.getMessage() == null || message.getLocation() == null) {
-        return null;
-      }
-      return Arrays.asList(message.getMessage(), message.getStrippedLocation());
+    // messages without message text or location never match (same as the linear search)
+    private static boolean isIndexable(ValidationMessage message) {
+      return message.getMessage() != null && message.getLocation() != null;
+    }
+
+    private static int keyHash(ValidationMessage message) {
+      return 31 * message.getMessage().hashCode() + message.getStrippedLocation().hashCode();
     }
   }
 
-  private final Map<List<ValidationMessage>, MessagePositionIndex> messagePositionIndexes = new IdentityHashMap<>();
+  // the message position indexes of the current validate run
+  // only a few are kept so that the temporary lists (per slice, per profile) are not retained for the whole run
+  private static class MessagePositionIndexes {
+    // identity keys: a list's hashCode changes as it grows
+    private final Map<List<ValidationMessage>, MessagePositionIndex> indexByList = new IdentityHashMap<>();
+
+    private MessagePositionIndex get(List<ValidationMessage> messages) {
+      MessagePositionIndex positionIndex = indexByList.get(messages);
+      if (positionIndex == null) {
+        positionIndex = new MessagePositionIndex();
+        indexByList.put(messages, positionIndex);
+        if (indexByList.size() > MAX_MESSAGE_POSITION_INDEXES) {
+          removeSmallestList();
+        }
+      }
+      return positionIndex;
+    }
+
+    private void remove(List<ValidationMessage> messages) {
+      indexByList.remove(messages);
+    }
+
+    // drop the smallest list, not the least recent: the list merged into once per entry/profile receives every entry's messages so it is the largest,
+    // while 8-11 other lists can be touched between two of its merges
+    private void removeSmallestList() {
+      List<ValidationMessage> smallest = null;
+      for (List<ValidationMessage> messages : indexByList.keySet()) {
+        if (smallest == null || messages.size() < smallest.size()) {
+          smallest = messages;
+        }
+      }
+      indexByList.remove(smallest);
+    }
+  }
+
+  private MessagePositionIndexes getMessagePositionIndexes() {
+    return (MessagePositionIndexes) session.getObjects().computeIfAbsent(ValidatorSession.MESSAGE_POSITION_INDEXES, key -> new MessagePositionIndexes());
+  }
 
   private void addMessagesReplaceExistingIfMoreSevere(List<ValidationMessage> errors, List<ValidationMessage> newErrors) {
-    MessagePositionIndex positionIndex = messagePositionIndexes.computeIfAbsent(errors, messages -> new MessagePositionIndex());
+    MessagePositionIndexes positionIndexes = getMessagePositionIndexes();
+    // newErrors is finished and never merged into again, so its index must not take a slot
+    positionIndexes.remove(newErrors);
+    MessagePositionIndex positionIndex = positionIndexes.get(errors);
     for (ValidationMessage newError : newErrors) {
       Integer existingPosition = positionIndex.findPosition(errors, newError);
       if (existingPosition == null) {
@@ -7260,6 +7317,17 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         errors.set(existingPosition, newError);
       }
     }
+  }
+
+  private static int indexOfMatchingMessageAndLocation(List<ValidationMessage> messages, ValidationMessage message) {
+    for (int i = 0; i < messages.size(); i++) {
+      ValidationMessage iMessage = messages.get(i);
+      if (message.getMessage() != null && message.getMessage().equals(iMessage.getMessage())
+        && message.getLocation() != null && message.getStrippedLocation().equals(iMessage.getStrippedLocation())) {
+        return i;
+      }
+    }
+    return -1;
   }
 
   private static boolean isMoreSevere(ValidationMessage message, ValidationMessage other) {

@@ -1,6 +1,6 @@
 ## Validator Changes
 
-* Improve validation performance for large inputs (hash-based merging and de-duplication of validation messages)
+* Validator: stop comparing every new validation message with all earlier ones when merging and de-duplicating messages - on large bundles this was about half the validation time (#2911)
 
 ## Other code changes
 
