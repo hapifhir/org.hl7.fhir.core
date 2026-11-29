@@ -1582,7 +1582,20 @@ public class TerminologyCache {
 
   /** an expansion warns about draft, experimental, retired, deprecated and withdrawn content; the raw standards status, so a bad value can't throw */
   private String statusOf(CanonicalResource cr) {
-    return cr.getStatus() + "|" + cr.getExperimental() + "|" + ExtensionUtilities.readStringExtension(cr, ExtensionDefinitions.EXT_STANDARDS_STATUS);
+    return cr.getStatus() + "|" + cr.getExperimental() + "|" + ownStandardsStatus(cr);
+  }
+
+  /**
+   * the standards status, unless the publisher propagated it from the IG (it is then marked as derived from where it came
+   * from). That one is added after the resource is loaded, so the state checked as the resource loads would never be the one
+   * an answer was stored with, and every answer that depends on it would be dropped on the next run
+   */
+  private String ownStandardsStatus(CanonicalResource cr) {
+    Extension ext = cr.getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS);
+    if (ext != null && ext.hasValue() && ext.getValue().hasExtension(ExtensionDefinitions.EXT_FMM_DERIVED)) {
+      return null;
+    }
+    return ExtensionUtilities.readStringExtension(cr, ExtensionDefinitions.EXT_STANDARDS_STATUS);
   }
 
   /** what of a ValueSet decides an expansion: its compose, or the expansion it is defined by, but not one added to it */
@@ -1613,7 +1626,14 @@ public class TerminologyCache {
     csc.getProperty().addAll(cs.getProperty());
     csc.getFilter().addAll(cs.getFilter());
     csc.getConcept().addAll(cs.getConcept());
-    csc.getExtension().addAll(cs.getExtension()); // e.g. codesystem-supplement-global decides whether a supplement is used
+    for (Extension ext : cs.getExtension()) {
+      // e.g. codesystem-supplement-global decides whether a supplement is used. The artifact's metadata doesn't, and the
+      // publisher adds it to an IG's own code systems after they are loaded (the standards status is in statusOf)
+      if (!Utilities.existsInList(ext.getUrl(), ExtensionDefinitions.EXT_STANDARDS_STATUS, ExtensionDefinitions.EXT_FMM_LEVEL,
+          ExtensionDefinitions.EXT_FMM_SUPPORT, ExtensionDefinitions.EXT_NORMATIVE_VERSION, ExtensionDefinitions.EXT_WORKGROUP)) {
+        csc.getExtension().add(ext);
+      }
+    }
     return csc;
   }
 
