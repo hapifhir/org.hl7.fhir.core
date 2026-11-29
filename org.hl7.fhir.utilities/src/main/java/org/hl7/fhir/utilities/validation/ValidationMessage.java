@@ -730,10 +730,8 @@ public class ValidationMessage implements Comparator<ValidationMessage>, Compara
     String loc = location;
     while (loc.contains("/*")) {
       int b = loc.indexOf("/*");
-      int e = loc.indexOf("*/");
-      if (e < b - 1) {
-        // the comment end is missing or comes before its start (e.g. an invalid id containing "*/"):
-        // cutting from b to e would copy text instead of removing it, so the loop would never end
+      int e = loc.indexOf("*/", b + 2);
+      if (e == -1) {
         break;
       }
       loc = loc.substring(0, b) + loc.substring(e + 2);
