@@ -1644,16 +1644,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
       } catch (Exception e) {
         // e.g. a server that can't do $batch-validate-code, or a failed request: the codes the batch didn't answer
-        // get the answer validateCode() gives for them, as they would if they were checked one at a time - until
-        // the server fails one of those too, so that a server that is down isn't asked again for every code
+        // get the answer validateCode() gives for them, as they would if they were checked one at a time. If the
+        // server was unavailable and stays so for a code, the other codes of its code system get that error,
+        // rather than the server being asked again for every code
         txLog("$batch validate failed (" + e.getMessage() + "): validating the codes one at a time");
-        ValidationResult serverError = null;
+        boolean unavailable = isServerUnavailable(e);
+        Map<String, ValidationResult> serverErrors = new HashMap<>();
         for (CodingValidationRequest t : items) {
           if (!t.hasResult()) {
+            ValidationResult serverError = serverErrors.get(t.getCoding().getSystem());
             if (serverError == null) {
               t.setResult(batchFallback(options, t.getCoding(), vs, e));
-              if (t.getResult().getErrorClass() == TerminologyServiceErrorClass.SERVER_ERROR) {
-                serverError = t.getResult();
+              if (unavailable && t.getResult().getErrorClass() == TerminologyServiceErrorClass.SERVER_ERROR) {
+                serverErrors.put(t.getCoding().getSystem(), t.getResult());
               }
             } else {
               t.setResult(new ValidationResult(IssueSeverity.ERROR, serverError.getMessage(), null).setTxLink(serverError.getTxLink()).setErrorClass(TerminologyServiceErrorClass.SERVER_ERROR));

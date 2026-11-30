@@ -9,6 +9,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -59,8 +60,8 @@ class ValidateCodeBatchUnknownSystemTest {
   @Test
   void aServerThatIsDownIsNotAskedAgainForEveryCode() throws Exception {
     ITerminologyClient5 client = client();
-    when(client.batchValidateCS(any())).thenThrow(new FHIRException("connect timed out"));
-    when(client.validateCS(any())).thenThrow(new FHIRException("connect timed out"));
+    when(client.batchValidateCS(any())).thenThrow(new FHIRException("connect timed out", new SocketTimeoutException("connect timed out")));
+    when(client.validateCS(any())).thenThrow(new FHIRException("connect timed out", new SocketTimeoutException("connect timed out")));
     List<CodingValidationRequest> batch = batch(ICD10, "C00.0", "C00.1", "C00.2");
     context(client).validateCodeBatch(ValidationOptions.defaults(), batch, null, false);
 
@@ -70,6 +71,26 @@ class ValidateCodeBatchUnknownSystemTest {
       assertEquals(TerminologyServiceErrorClass.SERVER_ERROR, t.getResult().getErrorClass(), t.getCoding().getCode());
       assertEquals(batch.get(0).getResult().getMessage(), t.getResult().getMessage());
     }
+  }
+
+  @Test
+  void aServerThatFailsOneCodeIsStillAskedAboutTheOthers() throws Exception {
+    ITerminologyClient5 client = client();
+    when(client.batchValidateCS(any())).thenThrow(new FHIRException("batch-validate-code is not supported"));
+    when(client.validateCS(any())).thenAnswer(inv -> {
+      Coding c = (Coding) ((Parameters) inv.getArgument(0)).getParameterValue("coding");
+      if ("C00.0".equals(c.getCode())) {
+        throw new FHIRException("Code 'C00.0' is not a valid code syntax");
+      }
+      return valid(c);
+    });
+    List<CodingValidationRequest> batch = batch(ICD10, "C00.0", "C00.1", "C00.2");
+    context(client).validateCodeBatch(ValidationOptions.defaults(), batch, null, false);
+
+    verify(client, times(3)).validateCS(any());
+    assertEquals(TerminologyServiceErrorClass.SERVER_ERROR, batch.get(0).getResult().getErrorClass());
+    assertTrue(batch.get(1).getResult().isOk(), batch.get(1).getResult().getMessage());
+    assertTrue(batch.get(2).getResult().isOk(), batch.get(2).getResult().getMessage());
   }
 
   @Test
