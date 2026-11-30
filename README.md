@@ -191,6 +191,39 @@ mvn spotbugs:gui -pl org.hl7.fhir.r5
 
 > **Note:** As with the build commands above, PowerShell users need to escape each `-D` with a backtick.
 
+### Error Prone
+
+This project can also run [Error Prone](https://errorprone.info/) for static analysis, through the `ERRORPRONE` profile (`-P ERRORPRONE`). Error Prone runs as a javac plugin, so it analyzes code while it is compiled. Checks with `ERROR` severity fail the build, and checks with `WARNING` severity are only logged. The profile and the Error Prone version are set in the root `pom.xml`. Error Prone 2.42.0 is the last release that runs on JDK 17. Test sources are not analyzed.
+
+Error Prone only sees files that javac compiles, and Maven skips classes that are up to date. Every command below therefore includes `clean`.
+
+To fail the build at the first module that has `ERROR`-severity issues, as a build gate:
+```
+mvn clean compile -P ERRORPRONE
+```
+_A failing module causes every module that depends on it to be skipped, so this shows whether there are any issues, not a full list. The profile also sets `skipTests`, so tests don't run even if you run a later phase._
+
+To run Error Prone on a single module, first install the project so the module's dependencies resolve from your local Maven repository:
+```
+mvn install -Dmaven.test.skip
+mvn clean compile -P ERRORPRONE -pl org.hl7.fhir.r5
+```
+
+To run Error Prone on the whole project, list every `ERROR`-severity issue, and then fail if any module has issues:
+```
+mvn clean compile -P ERRORPRONE "-Derrorprone.flags=-XepDisableAllWarnings -XepAllErrorsAsWarnings" -l errorprone.log
+! grep -E '^\[WARNING\] .*\.java:\[[0-9]+,[0-9]+\] \[[A-Z][A-Za-z0-9]*\]' errorprone.log
+```
+_`-XepDisableAllWarnings` turns off the `WARNING`-severity checks, and `-XepAllErrorsAsWarnings` reports the `ERROR`-severity checks as warnings, so every module compiles. Each remaining Error Prone warning in `errorprone.log` is an issue the build gate would fail on. The `grep` lists them and fails if it finds any. It matches only tags that start with an uppercase letter, because Error Prone check names are capitalized and javac's own warning categories, such as `[removal]`, are lowercase._
+
+To list every issue, including `WARNING`-severity checks, without failing the build:
+```
+mvn clean compile -P ERRORPRONE "-Derrorprone.flags=-XepAllErrorsAsWarnings -Xep:UnusedVariable:OFF" -l errorprone.log
+```
+_The `UnusedVariable` check is turned off because it crashes Error Prone 2.42.0 on `org.hl7.fhir.r4`. That check has `WARNING` severity, so it isn't part of the build gate._
+
+`errorprone.flags` accepts any [Error Prone flag](https://errorprone.info/docs/flags). For example, `-Derrorprone.flags=-Xep:ReferenceEquality:ERROR` makes a single check fail the build.
+
 ## Releases
 
 The built binary for the FHIR command-line validator is released through [GitHub releases][Link-GithubReleases] and can be downloaded directly [here][Link-GithubZipRelease]. For instructions on using this validator visit the [FHIR Validator Confluence page][Link-ConfluenceValidator].

@@ -61,6 +61,10 @@
         <opentelemetry-bom.version>1.68.0</opentelemetry-bom.version>
         <spotbugs.threshold>High</spotbugs.threshold>
         <spotbugs.maxRank>9</spotbugs.maxRank>
+        <!-- 2.42.0 is the last Error Prone release that runs on JDK 17. 2.43.0 and later need JDK 21. -->
+        <errorprone.version>2.42.0</errorprone.version>
+        <!-- Extra Error Prone flags, added to -Xplugin:ErrorProne by the ERRORPRONE profile -->
+        <errorprone.flags/>
     </properties>
 
     <name>HL7 Core Artifacts</name>
@@ -1042,6 +1046,68 @@
                                 </goals>
                             </execution>
                         </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Runs Error Prone as a javac plugin during compilation. The build fails if any
+                 ERROR-severity check matches. WARNING-severity checks are logged only.
+                 Run with: mvn compile -P ERRORPRONE
+                 Extra Error Prone flags can be passed with -Derrorprone.flags="..."
+                 The profile skips tests if a later phase is run.
+                 The hapi-fhir parent pom has an ERRORPRONE profile too, which is activated by the
+                 same -P ERRORPRONE. Its compilerArgs and annotationProcessorPaths are replaced
+                 here (combine.self="override"), because they omit Lombok and use an older
+                 Error Prone version. -->
+            <id>ERRORPRONE</id>
+            <properties>
+                <skipTests>true</skipTests>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <forceLegacyJavacApi>false</forceLegacyJavacApi>
+                            <maxmem>2000m</maxmem>
+                            <compilerArgs combine.self="override">
+                                <arg>-J-XX:MaxRAMPercentage=50.0</arg>
+                                <arg>-XDcompilePolicy=simple</arg>
+                                <arg>--should-stop=ifError=FLOW</arg>
+                                <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -XepExcludedPaths:.*/src/test/java/.* ${errorprone.flags}</arg>
+                                <!-- javac stops reporting after 100 messages by default -->
+                                <arg>-Xmaxwarns</arg>
+                                <arg>100000</arg>
+                                <arg>-Xmaxerrs</arg>
+                                <arg>100000</arg>
+                                <!-- The compiler is forked, so the javac internals Error Prone uses are
+                                     opened here instead of in .mvn/jvm.config -->
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED</arg>
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</arg>
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED</arg>
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+                                <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</arg>
+                                <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+                                <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</arg>
+                            </compilerArgs>
+                            <annotationProcessorPaths combine.self="override">
+                                <path>
+                                    <groupId>org.projectlombok</groupId>
+                                    <artifactId>lombok</artifactId>
+                                    <version>${lombok_version}</version>
+                                </path>
+                                <path>
+                                    <groupId>com.google.errorprone</groupId>
+                                    <artifactId>error_prone_core</artifactId>
+                                    <version>${errorprone.version}</version>
+                                </path>
+                            </annotationProcessorPaths>
+                        </configuration>
                     </plugin>
                 </plugins>
             </build>
