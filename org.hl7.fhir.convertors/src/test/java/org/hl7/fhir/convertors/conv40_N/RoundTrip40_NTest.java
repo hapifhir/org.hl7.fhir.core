@@ -20,6 +20,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
@@ -71,6 +73,13 @@ import org.junit.jupiter.params.provider.MethodSource;
 class RoundTrip40_NTest {
 
   static final String ROOT_NAME = "roundtrip40_N";
+
+  /**
+   * manifest.json, in the root folder, lists the cases of each version with their resource types: so a test
+   * runner that downloads fhir-test-cases rather than cloning it (FHIRsmith, which runs these cases against its
+   * port of the convertors) can fetch just the cases for the types it has. {@link #testManifest} checks it
+   */
+  static final String MANIFEST_NAME = "manifest.json";
 
   /** the system property that says to write missing converted files instead of failing */
   static final String WRITE_PROPERTY = "roundtrip40_N.write";
@@ -203,6 +212,51 @@ class RoundTrip40_NTest {
     String returnedJson = r6Parser().composeString(returned);
 
     assertAll(roundTrip(folder, name, returnedJson), check(folder, "converted", name, convertedJson), check(folder, "returned", name, returnedJson));
+  }
+
+  /**
+   * The manifest must list exactly the cases there are, with their resource types. If it doesn't (or isn't there),
+   * that's a failure, unless the system property {@value #WRITE_PROPERTY} is true, when it's written (to a local
+   * fhir-test-cases checkout)
+   */
+  @org.junit.jupiter.api.Test
+  void testManifest() throws IOException {
+    Path file = root().resolve(MANIFEST_NAME);
+    String expected = manifest(root());
+    if (Files.exists(file) && normalise(new String(Files.readAllBytes(file), StandardCharsets.UTF_8)).equals(normalise(expected))) {
+      return;
+    }
+    if (!Boolean.getBoolean(WRITE_PROPERTY)) {
+      fail(MANIFEST_NAME + " is missing or out of date (to write it, run the test with -D" + WRITE_PROPERTY + "=true against a local fhir-test-cases checkout)");
+    }
+    if (file.getFileSystem() != FileSystems.getDefault()) {
+      fail(MANIFEST_NAME + " is missing or out of date, and can't be written in the fhir-test-cases jar - run the test against a local fhir-test-cases checkout");
+    }
+    Files.write(file, expected.getBytes(StandardCharsets.UTF_8));
+  }
+
+  /**
+   * {"r4": {"[file]": "[resourceType]", ...}, "r6": {...}}: the files in each version's resource folder, in order
+   */
+  static String manifest(Path root) throws IOException {
+    StringBuilder b = new StringBuilder("{\n");
+    boolean firstVersion = true;
+    for (String version : new String[] {"r4", "r6"}) {
+      Path folder = root.resolve(version).resolve("resource");
+      List<String> names;
+      try (Stream<Path> files = Files.list(folder)) {
+        names = files.map(f -> f.getFileName().toString()).filter(n -> n.endsWith(".json")).sorted().collect(Collectors.toList());
+      }
+      b.append(firstVersion ? "" : ",\n").append("  \"").append(version).append("\" : {\n");
+      firstVersion = false;
+      for (int i = 0; i < names.size(); i++) {
+        String type = JsonParser.parseObject(Files.readAllBytes(folder.resolve(names.get(i)))).asString("resourceType");
+        b.append("    \"").append(Utilities.escapeJson(names.get(i))).append("\" : \"").append(Utilities.escapeJson(type)).append("\"")
+          .append(i < names.size() - 1 ? ",\n" : "\n");
+      }
+      b.append("  }");
+    }
+    return b.append("\n}\n").toString();
   }
 
   /**
