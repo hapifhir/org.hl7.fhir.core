@@ -195,6 +195,23 @@ class ValueSetValidatorSupplementTest {
     assertTrue(res.isOk());
   }
 
+  /** A supplement that isn't there is still reported when no server may be asked. */
+  @Test
+  void missingSupplementIsStillReportedWithoutAServer() throws Exception {
+    ValueSetValidator vsv = validatorWithServer(SUPPLEMENTED_URL, "http://example.org/fhir/CodeSystem/missing-supplement", null, true, new ValidationOptions().withCheckValueSetOnly().withNoServer());
+    vsv.setThrowToServer(false);
+    assertSupplementMissing(() -> vsv.validateCode(new Coding(LOCAL_URL, "a", null)));
+  }
+
+  /** And a code that isn't in the value set still fails. */
+  @Test
+  void codeNotInValueSetFailsWithoutAServer() throws Exception {
+    ValueSetValidator vsv = validatorWithServer(SUPPLEMENTED_URL, SUPPLEMENT_URL, null, true, new ValidationOptions().withCheckValueSetOnly().withNoServer());
+    vsv.setThrowToServer(false);
+    ValidationResult res = assertDoesNotThrow(() -> vsv.validateCode(new Coding(LOCAL_URL, "zz", null)));
+    assertFalse(res.isOk());
+  }
+
   /** When only membership is checked, the supplement check comes before the server is asked. */
   @Test
   void supplementIsFoundWhenOnlyMembershipIsChecked() throws Exception {
