@@ -1611,10 +1611,20 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
       } catch (Exception e) {
         // e.g. a server that can't do $batch-validate-code, or a failed request: the codes the batch didn't answer
-        // get the answer validateCode() gives for them, as they would if they were checked one at a time
+        // get the answer validateCode() gives for them, as they would if they were checked one at a time - until
+        // the server fails one of those too, so that a server that is down isn't asked again for every code
+        txLog("$batch validate failed (" + e.getMessage() + "): validating the codes one at a time");
+        ValidationResult serverError = null;
         for (CodingValidationRequest t : items) {
           if (!t.hasResult()) {
-            t.setResult(batchFallback(options, t.getCoding(), vs, e));
+            if (serverError == null) {
+              t.setResult(batchFallback(options, t.getCoding(), vs, e));
+              if (t.getResult().getErrorClass() == TerminologyServiceErrorClass.SERVER_ERROR) {
+                serverError = t.getResult();
+              }
+            } else {
+              t.setResult(new ValidationResult(IssueSeverity.ERROR, serverError.getMessage(), null).setTxLink(serverError.getTxLink()).setErrorClass(TerminologyServiceErrorClass.SERVER_ERROR));
+            }
           }
         }
       }
@@ -1625,7 +1635,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * Batch results are matched to the requests by position, so a server that returns them in the wrong
    * order would silently give each code another code's answer - and that answer would then be cached
    * against the wrong code. Servers that support batch validation are tested to echo the system and code
-   * of each item, so we check them, and refuse the whole batch rather than mis-attribute any of it.
+   * of each item, so we check them, and stop at the first that doesn't match rather than mis-attribute any answer:
+   * the codes from there on are validated one at a time.
    */
   private void checkBatchResultMatches(TerminologyClientContext tc, CodingValidationRequest requestAtIndex, Parameters result, int index) {
     String system = null;

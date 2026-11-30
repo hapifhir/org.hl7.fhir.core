@@ -22,6 +22,7 @@ import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.UriType;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClient5;
 import org.hl7.fhir.r5.terminologies.utilities.CodingValidationRequest;
+import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
@@ -53,6 +54,22 @@ class ValidateCodeBatchUnknownSystemTest {
   void aFailedBatchGetsTheAnswersValidateCodeGives() throws Exception {
     aFailedBatchGetsTheAnswersValidateCodeGives(ICD10);
     aFailedBatchGetsTheAnswersValidateCodeGives(NOT_HERE);
+  }
+
+  @Test
+  void aServerThatIsDownIsNotAskedAgainForEveryCode() throws Exception {
+    ITerminologyClient5 client = client();
+    when(client.batchValidateCS(any())).thenThrow(new FHIRException("connect timed out"));
+    when(client.validateCS(any())).thenThrow(new FHIRException("connect timed out"));
+    List<CodingValidationRequest> batch = batch(ICD10, "C00.0", "C00.1", "C00.2");
+    context(client).validateCodeBatch(ValidationOptions.defaults(), batch, null, false);
+
+    verify(client, times(1)).batchValidateCS(any());
+    verify(client, times(1)).validateCS(any());
+    for (CodingValidationRequest t : batch) {
+      assertEquals(TerminologyServiceErrorClass.SERVER_ERROR, t.getResult().getErrorClass(), t.getCoding().getCode());
+      assertEquals(batch.get(0).getResult().getMessage(), t.getResult().getMessage());
+    }
   }
 
   @Test
