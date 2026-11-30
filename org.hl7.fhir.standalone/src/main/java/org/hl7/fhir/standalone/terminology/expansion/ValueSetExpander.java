@@ -1653,6 +1653,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
         String tv = t.getValue().primitiveValue().substring(system.length() + 1);
         if (!b) {
           result = tv;
+          b = true;
           if (!hasParam(exp, t.getName(), t.getValue().primitiveValue())) {
             exp.addParameter(t.getName(), new UriType(t.getValue().primitiveValue()));
           }
@@ -1668,6 +1669,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
           String tv = t.getValue().primitiveValue().substring(system.length() + 1);
           if (!b) {
             result = tv;
+            b = true;
             if (!hasParam(exp, t.getName(), t.getValue().primitiveValue())) {
               exp.addParameter(t.getName(), new UriType(t.getValue().primitiveValue()));
             }

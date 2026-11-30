@@ -319,6 +319,18 @@ public class ValueSetProcessBase {
     throw new VSCheckerException(msg, issues, TerminologyServiceErrorClass.PROCESSING);
   }
 
+  /**
+   * As failWithIssue, but for an error in the request itself (e.g. two different versions given
+   * for the same code system): the operation fails as a whole - a server returns a 4xx with an
+   * OperationOutcome - rather than reporting the code as not valid
+   */
+  protected FHIRException failWithRequestIssue(IssueType type, OpIssueCode code, String path, String msgId, Object... params) {
+    String msg = context.formatMessage(msgId, params);
+    List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
+    issues.addAll(makeIssue(IssueSeverity.ERROR, type, path, msg,  code, null, msgId));
+    throw new VSCheckerException(msg, issues, TerminologyServiceErrorClass.INTERNAL_ERROR);
+  }
+
   protected FHIRException fail(String msgId, Object... params) {
     String msg = context.formatMessage(msgId, params);
     allErrors.add(msg);
