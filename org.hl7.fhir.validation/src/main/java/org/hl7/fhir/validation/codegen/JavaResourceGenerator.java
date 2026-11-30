@@ -2140,22 +2140,17 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		   * getXXX()for repeatable type
 		   */
 		  jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
-		  String listGenericType;
-		  if (tn == null && e.hasContentReference()) {
-		    listGenericType = analysis.getName();
-		  } else {
-		    listGenericType = tn;
-		  }
-		  write(indent+"public List<"+listGenericType+"> get"+getTitle(getElementName(e.getName(), false))+"List() { \r\n");
+
+      write(indent+"public List<"+ tn +"> get"+getTitle(getElementName(e.getName(), false))+"List() { \r\n");
 		  if (!e.unbounded()) {
-        write(indent+"  List<"+listGenericType+"> list = new ArrayList<"+listGenericType+">();\r\n");
+        write(indent+"  List<"+ tn +"> list = new ArrayList<"+ tn +">();\r\n");
         write(indent+"  if (this."+getElementName(e.getName(), true)+" != null) {\r\n");
         write(indent+"    list.add("+getElementName(e.getName(), true)+");\r\n");
         write(indent+"  }\r\n");
         write(indent+"  return list;\r\n");
 		  } else {
 		    write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\r\n");
-		    write(indent+"    this."+getElementName(e.getName(), true)+"List = new "+(isR6() ? "BaseList<"+listGenericType+">(this)" : "ArrayList<"+listGenericType+">()")+";\r\n");
+		    write(indent+"    this."+getElementName(e.getName(), true)+"List = new "+(isR6() ? "BaseList<"+ tn +">(this)" : "ArrayList<"+ tn +">()")+";\r\n");
 		    write(indent+"  return this."+getElementName(e.getName(), true)+"List;\r\n");
 		  }
 		  write(indent+"}\r\n\r\n");
@@ -2164,7 +2159,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		   * setXXX(List<foo>) for repeating type
 		   */
 		  jdoc(indent, "@return Returns a reference to <code>this</code> for easy method chaining");
-		  write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"List(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + ") { \r\n");
+		  write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"List(" + "List<"+ tn +"> the" + getTitle(getElementName(e.getName(), false)) + ") { \r\n");
 		  if (!e.unbounded()) {
         write(indent+"  if (the" + getTitle(getElementName(e.getName(), false)) + ".size() == 0) {\r\n");
         write(indent+"    this."+getElementName(e.getName(), true)+" = null;\r\n");
@@ -2181,7 +2176,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		  } else {
 		    if (isR6()) {
 		      // copy into an owned list (stamping every element) rather than aliasing the caller's list
-		      write(indent+"  this."+getElementName(e.getName(), true)+"List = new BaseList<"+listGenericType+">(this, the" + getTitle(getElementName(e.getName(), false)) + ");\r\n");
+		      write(indent+"  this."+getElementName(e.getName(), true)+"List = new BaseList<"+ tn +">(this, the" + getTitle(getElementName(e.getName(), false)) + ");\r\n");
 		    } else {
 		      write(indent+"  this."+getElementName(e.getName(), true)+"List = the" + getTitle(getElementName(e.getName(), false)) + ";\r\n");
 		    }
@@ -2195,12 +2190,12 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		    // (in R6 the base classes declare the List-style accessors directly, so no delegation is needed)
 		    jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
 		    write(indent+"@Override\r\n");
-		    write(indent+"public List<"+listGenericType+"> get"+getTitle(getElementName(e.getName(), false))+"() { \r\n");
+		    write(indent+"public List<"+ tn +"> get"+getTitle(getElementName(e.getName(), false))+"() { \r\n");
 		    write(indent+"  return get"+getTitle(getElementName(e.getName(), false))+"List();\r\n");
 		    write(indent+"}\r\n\r\n");
 		    jdoc(indent, "@return Returns a reference to <code>this</code> for easy method chaining");
 		    write(indent+"@Override\r\n");
-		    write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + ") { \r\n");
+		    write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"(" + "List<"+ tn +"> the" + getTitle(getElementName(e.getName(), false)) + ") { \r\n");
 		    write(indent+"  return set"+getTitle(getElementName(e.getName(), false))+"List(the" + getTitle(getElementName(e.getName(), false)) + ");\r\n");
 		    write(indent+"}\r\n\r\n");
 		  }
@@ -2728,20 +2723,15 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
        * getXXX()for repeatable type
        */
       jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
-      String listGenericType;
-      if (tn == null && e.hasContentReference()) {
-        listGenericType = analysis.getName();
-      } else {
-        listGenericType = tn;
-      }
-      write(indent+"public List<"+listGenericType+"> get"+getTitle(getElementName(e.getName(), false))+"List() { \r\n");
+
+      write(indent+"public List<"+ tn +"> get"+getTitle(getElementName(e.getName(), false))+"List() { \r\n");
       write(indent+"  return new ArrayList<>();\r\n");
       write(indent+"}\r\n");
       /*
        * setXXX(List<foo>) for repeating type
        */
       jdoc(indent, "@return Returns a reference to <code>this</code> for easy method chaining");
-      write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"List(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + ") { \r\n");
+      write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"List(" + "List<"+ tn +"> the" + getTitle(getElementName(e.getName(), false)) + ") { \r\n");
       write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \r\n");
       write(indent+"}\r\n");
 
@@ -2750,11 +2740,11 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
         // naming style (no "List" suffix) - implement them, delegating to the List-style accessors
         // (in R6 the base classes declare the List-style accessors directly, so no delegation is needed)
         write(indent+"@Override\r\n");
-        write(indent+"public List<"+listGenericType+"> get"+getTitle(getElementName(e.getName(), false))+"() { \r\n");
+        write(indent+"public List<"+ tn +"> get"+getTitle(getElementName(e.getName(), false))+"() { \r\n");
         write(indent+"  return get"+getTitle(getElementName(e.getName(), false))+"List();\r\n");
         write(indent+"}\r\n");
         write(indent+"@Override\r\n");
-        write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + ") { \r\n");
+        write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"(" + "List<"+ tn +"> the" + getTitle(getElementName(e.getName(), false)) + ") { \r\n");
         write(indent+"  return set"+getTitle(getElementName(e.getName(), false))+"List(the" + getTitle(getElementName(e.getName(), false)) + ");\r\n");
         write(indent+"}\r\n");
       }
