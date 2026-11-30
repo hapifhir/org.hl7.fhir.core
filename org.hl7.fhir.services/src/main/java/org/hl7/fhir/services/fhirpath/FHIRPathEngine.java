@@ -45,6 +45,7 @@ import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 
+import javax.annotation.Nullable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -686,7 +687,7 @@ public class FHIRPathEngine {
     return check(appContext, rootResourceType, resourceType, context, parse(expr));
   }
 
-  private Integer compareDateTimeElements(Base theL, Base theR, boolean theEquivalenceTest) {
+  private @Nullable Integer compareDateTimeElements(Base theL, Base theR, boolean theEquivalenceTest) {
     DateTimeType left = theL instanceof DateTimeType ? (DateTimeType) theL : new DateTimeType(theL.primitiveValue()); 
     DateTimeType right = theR instanceof DateTimeType ? (DateTimeType) theR : new DateTimeType(theR.primitiveValue()); 
 
@@ -5734,7 +5735,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         }
       }
       for (XhtmlNode c : node.getChildNodes()) {
-        if (!checkHtmlNames(c, block && !"p".equals(c))) { // FIXME SpotBugs issue: EC_UNRELATED_TYPES "p".equals(c) is always false (String vs XhtmlNode); compare "p".equals(c.getName())
+        if (!checkHtmlNames(c, block && !"p".equals(c.getName()))) {
           return false;
         }
       }

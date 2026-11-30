@@ -70,7 +70,6 @@ import org.hl7.fhir.utilities.MergedList.MergeNode;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.regex.RegexConstants;
-import org.hl7.fhir.utilities.regex.RegexUtils;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
 import org.hl7.fhir.utilities.xhtml.NodeType;
@@ -78,6 +77,8 @@ import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import ca.uhn.fhir.util.ElementUtil;
+
+import javax.annotation.Nullable;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -440,7 +441,7 @@ public class FHIRPathEngine {
         throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, context);
       }
       List<ElementDefinitionMatch> edl = getElementDefinition(sd, context, true, expr);
-      if (edl.size() == 0) {
+      if (edl.isEmpty()) {
         throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT_ELEMENT, context);
       }
       if (edl.size() > 1) {
@@ -632,7 +633,7 @@ public class FHIRPathEngine {
     return check(appContext, rootResourceType, resourceType, context, parse(expr));
   }
 
-  private Integer compareDateTimeElements(Base theL, Base theR, boolean theEquivalenceTest) {
+  private @Nullable Integer compareDateTimeElements(Base theL, Base theR, boolean theEquivalenceTest) {
     DateTimeType left = theL instanceof DateTimeType ? (DateTimeType) theL : new DateTimeType(theL.primitiveValue()); 
     DateTimeType right = theR instanceof DateTimeType ? (DateTimeType) theR : new DateTimeType(theR.primitiveValue()); 
 
@@ -5467,7 +5468,7 @@ public class FHIRPathEngine {
         }
       }
       for (XhtmlNode c : node.getChildNodes()) {
-        if (!checkHtmlNames(c, block && !"p".equals(c))) { // FIXME SpotBugs issue: EC_UNRELATED_TYPES "p".equals(c) is always false (String vs XhtmlNode); compare "p".equals(c.getName())
+        if (!checkHtmlNames(c, block && !"p".equals(c.getName()))) {
           return false;
         }
       }
