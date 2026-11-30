@@ -183,6 +183,18 @@ class ValueSetValidatorSupplementTest {
     assertTrue(res.isOk());
   }
 
+  /**
+   * Nor when no server may be asked, as when a ConceptMap's target codes are checked against its targetScope: the
+   * supplement is there, it's only its code system that isn't
+   */
+  @Test
+  void supplementIsFoundForCodeFromAnotherSystemWithoutAServer() throws Exception {
+    ValueSetValidator vsv = validatorWithServer(SUPPLEMENTED_URL, SUPPLEMENT_URL, null, true, new ValidationOptions().withCheckValueSetOnly().withNoServer());
+    vsv.setThrowToServer(false);
+    ValidationResult res = assertDoesNotThrow(() -> vsv.validateCode(new Coding(LOCAL_URL, "a", null)));
+    assertTrue(res.isOk());
+  }
+
   /** When only membership is checked, the supplement check comes before the server is asked. */
   @Test
   void supplementIsFoundWhenOnlyMembershipIsChecked() throws Exception {
