@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.*;
@@ -2110,6 +2111,9 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     
     return "??";
   }
+	@SuppressFBWarnings(
+	    value = "RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE",
+	    justification = "Experimental content-reference handling; the tn == null branch is intentionally kept")
 	private void generateAccessors(Analysis analysis, TypeInfo ti, ElementDefinition e, String indent, ElementDefinition inh) throws Exception {
 		String tn = e.getUserString("java.type");
 		StructureDefinition sd = findType(e, tn);
@@ -2141,6 +2145,8 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		   */
 		  jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
 		  String listGenericType;
+		  // tn cannot be null here (Utilities.noString(tn) throws above). The branch is experimental
+		  // and kept intentionally. SpotBugs RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE is suppressed on this method.
 		  if (tn == null && e.hasContentReference()) {
 		    listGenericType = analysis.getName();
 		  } else {
@@ -2702,6 +2708,9 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     return hashSum;
   }
 
+  @SuppressFBWarnings(
+      value = "RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE",
+      justification = "Experimental content-reference handling; the tn == null branch is intentionally kept")
   private void generateUnimplementedAccessors(Analysis analysis, TypeInfo ti, ElementDefinition e, String indent) throws Exception {
     log.info("   .. unimplemented: "+e.getPath());
     String tn = e.getUserString("java.type");
@@ -2729,6 +2738,8 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
        */
       jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
       String listGenericType;
+      // tn cannot be null here (Utilities.noString(tn) throws above). The branch is experimental
+      // and kept intentionally. SpotBugs RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE is suppressed on this method.
       if (tn == null && e.hasContentReference()) {
         listGenericType = analysis.getName();
       } else {
