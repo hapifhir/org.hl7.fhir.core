@@ -1,0 +1,42 @@
+# This workflow runs SpotBugs on every module, using the SPOTBUGS profile in the root pom.xml, and fails if
+# any issue matches the threshold and maxRank set there. Real bugs should be fixed, and false positives
+# suppressed with @SuppressFBWarnings(value = "...", justification = "...") on the narrowest element possible.
+#
+# See the SpotBugs section of README.md for how to run this locally and list every issue.
+
+name: SpotBugs
+
+on:
+  pull_request:
+
+  workflow_dispatch:
+
+permissions:  # added using https://github.com/step-security/secure-repo
+  contents: read
+
+jobs:
+  spotbugs:
+    name: Check for SpotBugs issues
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read  # Only read access to repository contents
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@ec9f2d5744a09debf3a187a3f4f675c53b671911 # v2.13.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@7a6d8a8234af8eb26422e24e3006232cccaa061b # v4.6.0
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+
+      # The profile binds spotbugs:check to the compile phase and skips tests. The build stops at the
+      # first module with issues, and the log lists that module's issues.
+      - name: Run SpotBugs
+        run: mvn --batch-mode compile -P SPOTBUGS
