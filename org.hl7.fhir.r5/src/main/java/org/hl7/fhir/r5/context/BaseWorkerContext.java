@@ -1277,7 +1277,20 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           return tc.getClient().expandValueset(null, fp);
         }
         addDependentResources(null, tc, fp, fvs);
-        return tc.getClient().expandValueset(fvs, fp);
+        if (tc.isValueSetCached(fvs)) {
+          // the server's cache has it from an earlier request (an $expand or a $validate-code sent
+          // it), so it goes by its url: a big value set sent again with every expansion is an upload
+          // the server doesn't need, and one it may refuse (FHIRsmith: cacheResendMaxConcepts)
+          fp.setParameter("url", new UriType(fvs.getUrl()));
+          if (fvs.hasVersion()) {
+            fp.setParameter("valueSetVersion", new StringType(fvs.getVersion()));
+          }
+          return tc.getClient().expandValueset(null, fp);
+        }
+        ValueSet expanded = tc.getClient().expandValueset(fvs, fp);
+        // the server keeps the value set an operation names in the cache, as well as the tx-resources
+        tc.valueSetCached(fvs);
+        return expanded;
       });
       if (result != null) {
         if (!result.hasUrl()) {

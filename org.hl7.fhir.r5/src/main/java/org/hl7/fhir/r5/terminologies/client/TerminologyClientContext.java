@@ -210,6 +210,22 @@ public class TerminologyClientContext {
     cached.add(cr.getVUrl());
   }
 
+  /**
+   * Whether the server's cache has this value set because it was sent as an operation's value set
+   * (valueSet, not tx-resource: the server keeps that too), so that it can be sent by its url. Listed
+   * as url|version, as addServerValidationParameters does
+   */
+  public boolean isValueSetCached(ValueSet vs) {
+    return usingCache() && vs != null && vs.getUrl() != null && cached.contains(vs.getUrl() + "|" + vs.getVersion());
+  }
+
+  /** A value set sent as an operation's value set: the server's cache has it now (see isValueSetCached) */
+  public void valueSetCached(ValueSet vs) {
+    if (usingCache() && vs != null && vs.getUrl() != null) {
+      cached.add(vs.getUrl() + "|" + vs.getVersion());
+    }
+  }
+
   public String getAddress() {
     return client.getAddress();
   }
