@@ -1524,14 +1524,14 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         t.setResult(txCache.getValidation(t.getCacheToken()));
       }
     }
-    // the codes left for the server whose system isn't known here, with the local warning validateCode() gives
-    // if the server doesn't know the system either
+    // the codes left for the server whose local check only gave a warning (e.g. a code system that isn't here), with
+    // the warning validateCode() gives if the server doesn't know the code system either
     Map<CodingValidationRequest, String> localWarnings = new IdentityHashMap<>();
+    boolean toServer = options.isUseServer() && terminologyClientManager.hasClient();
     if (options.isUseClient()) {
       for (CodingValidationRequest t : codes) {
         // as validateCode() does, a code from a code system that is only checked on the server isn't checked here
-        if (!t.hasResult() && !ValueSetUtilities.isServerSide(t.getCoding().getSystem())) {
-          boolean toServer = options.isUseServer() && terminologyClientManager.hasClient();
+        if (!t.hasResult() && !(toServer && ValueSetUtilities.isServerSide(t.getCoding().getSystem()))) {
           try {
             ValueSetValidator vsc = constructValueSetCheckerSimple(options, vs);
             // without it, a code system that isn't here fails the local check with an NPE, and every code from
@@ -1565,6 +1565,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         String codeKey = t.getCoding().hasVersion() ? t.getCoding().getSystem() + "|" + t.getCoding().getVersion() : t.getCoding().getSystem();
         if (!options.isUseServer()) {
           t.setResult(new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, null));
+        } else if (unsupportedCodeSystems.contains(codeKey) && vs == null && localWarnings.get(t) != null) {
+          // as validateCode() does: the answer for a code system that neither this context nor the server knows
+          t.setResult(unknownCodeSystemWarning(localWarnings.get(t)));
         } else if (unsupportedCodeSystems.contains(codeKey)) {
           // the same answer, and the same issue, as the one code path gives for this - see the note
           // there. Without the issue the message lands on the element rather than on the system, and
@@ -1603,39 +1606,49 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
 
     if (items.size() > 0) {
-      TerminologyClientContext tc = terminologyClientManager.chooseServer(vs, systems, false, findValidationLanguage(options));
-      // chooseServer() returns null when no terminology server is configured at all (an empty server
-      // list), which is not the same state as noTerminologyServer - answer them the same way
-      if (tc == null) {
-        for (CodingValidationRequest t : items) {
-          t.setResult(new ValidationResult(IssueSeverity.ERROR, formatMessage(I18nConstants.ERROR_VALIDATING_CODE_RUNNING_WITHOUT_TERMINOLOGY_SERVICES, t.getCoding().getCode(), t.getCoding().getSystem()), TerminologyServiceErrorClass.NOSERVICE, null));
-        }
-        return;
-      }
-      Parameters resp = processBatch(tc, batch, systems, items.size(), vs == null);
-      List<ParametersParameterComponent> validations = resp.getParameters("validation");
-      for (int i = 0; i < items.size(); i++) {
-        CodingValidationRequest requestAtIndex = items.get(i);
-        ParametersParameterComponent responseAtIndex = validations.get(i);
-
-        if (responseAtIndex.getResource() instanceof Parameters) {
-          checkBatchResultMatches(tc, requestAtIndex, (Parameters) responseAtIndex.getResource(), i);
-          ValidationResult res = processValidationResult((Parameters) responseAtIndex.getResource(), null, tc.getAddress());
-          String codeKey = getCodeKey(requestAtIndex.getCoding());
-          // as validateCode() does: the server isn't asked about a code system again in this run once it says it
-          // doesn't know it, and if this context doesn't know it either, the answer is the local warning, not cached
-          updateUnsupportedCodeSystems(res, requestAtIndex.getCoding(), codeKey);
-          String localWarning = localWarnings.get(requestAtIndex);
-          if (localWarning != null && !res.isOk() && res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED && res.getUnknownSystems() != null && res.getUnknownSystems().contains(codeKey)) {
-            requestAtIndex.setResult(unknownCodeSystemWarning(localWarning));
-          } else {
-            requestAtIndex.setResult(res);
-            if (txCache != null) {
-              txCache.cacheValidation(requestAtIndex.getCacheToken(), requestAtIndex.getResult(), TerminologyCache.PERMANENT);
-            }
+      try {
+        TerminologyClientContext tc = terminologyClientManager.chooseServer(vs, systems, false, findValidationLanguage(options));
+        // chooseServer() returns null when no terminology server is configured at all (an empty server
+        // list), which is not the same state as noTerminologyServer - answer them the same way
+        if (tc == null) {
+          for (CodingValidationRequest t : items) {
+            t.setResult(new ValidationResult(IssueSeverity.ERROR, formatMessage(I18nConstants.ERROR_VALIDATING_CODE_RUNNING_WITHOUT_TERMINOLOGY_SERVICES, t.getCoding().getCode(), t.getCoding().getSystem()), TerminologyServiceErrorClass.NOSERVICE, null));
           }
-        } else {
-          requestAtIndex.setResult(new ValidationResult(IssueSeverity.ERROR, getResponseText(responseAtIndex.getResource()), null).setTxLink(txLog == null ? null : txLog.getLastId()));
+          return;
+        }
+        Parameters resp = processBatch(tc, batch, systems, items.size(), vs == null);
+        List<ParametersParameterComponent> validations = resp.getParameters("validation");
+        for (int i = 0; i < items.size(); i++) {
+          CodingValidationRequest requestAtIndex = items.get(i);
+          ParametersParameterComponent responseAtIndex = validations.get(i);
+
+          if (responseAtIndex.getResource() instanceof Parameters) {
+            checkBatchResultMatches(tc, requestAtIndex, (Parameters) responseAtIndex.getResource(), i);
+            ValidationResult res = processValidationResult((Parameters) responseAtIndex.getResource(), null, tc.getAddress());
+            String codeKey = getCodeKey(requestAtIndex.getCoding());
+            // as validateCode() does: the server isn't asked about a code system again in this run once it says it
+            // doesn't know it, and if this context doesn't know it either, the answer is the local warning, not cached
+            updateUnsupportedCodeSystems(res, requestAtIndex.getCoding(), codeKey);
+            String localWarning = localWarnings.get(requestAtIndex);
+            if (localWarning != null && !res.isOk() && res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED && res.getUnknownSystems() != null && res.getUnknownSystems().contains(codeKey)) {
+              requestAtIndex.setResult(unknownCodeSystemWarning(localWarning));
+            } else {
+              requestAtIndex.setResult(res);
+              if (txCache != null) {
+                txCache.cacheValidation(requestAtIndex.getCacheToken(), requestAtIndex.getResult(), TerminologyCache.PERMANENT);
+              }
+            }
+          } else {
+            requestAtIndex.setResult(new ValidationResult(IssueSeverity.ERROR, getResponseText(responseAtIndex.getResource()), null).setTxLink(txLog == null ? null : txLog.getLastId()));
+          }
+        }
+      } catch (Exception e) {
+        // e.g. a server that can't do $batch-validate-code, or a failed request: the codes the batch didn't answer
+        // get the answer validateCode() gives for them, as they would if they were checked one at a time
+        for (CodingValidationRequest t : items) {
+          if (!t.hasResult()) {
+            t.setResult(batchFallback(options, t.getCoding(), vs, e));
+          }
         }
       }
     }

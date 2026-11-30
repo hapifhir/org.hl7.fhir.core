@@ -25,6 +25,7 @@ import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.services.terminology.CodingValidationRequest;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.junit.jupiter.api.Test;
 
@@ -50,6 +51,18 @@ class ValidateCodeBatchUnknownSystemTest {
     aSystemTheServerDoesNotKnowEitherGetsTheAnswerValidateCodeGives(NOT_HERE);
   }
 
+  @Test
+  void aFailedBatchGetsTheAnswersValidateCodeGives() throws Exception {
+    aFailedBatchGetsTheAnswersValidateCodeGives(ICD10);
+    aFailedBatchGetsTheAnswersValidateCodeGives(NOT_HERE);
+  }
+
+  @Test
+  void withoutAServerTheAnswerIsTheOneValidateCodeGives() throws Exception {
+    withoutAServerTheAnswerIsTheOneValidateCodeGives(ICD10);
+    withoutAServerTheAnswerIsTheOneValidateCodeGives(NOT_HERE);
+  }
+
   private void codesFromASystemThatIsNotHereGoInOneBatch(String system) throws Exception {
     ITerminologyClientN client = client();
     when(client.batchValidateCS(any())).thenAnswer(inv -> answer(inv.getArgument(0), ValidateCodeBatchUnknownSystemTest::valid));
@@ -69,7 +82,9 @@ class ValidateCodeBatchUnknownSystemTest {
   private void aSystemTheServerDoesNotKnowEitherGetsTheAnswerValidateCodeGives(String system) throws Exception {
     ITerminologyClientN single = client();
     when(single.validateCS(any())).thenAnswer(inv -> unknown(system));
-    ValidationResult expected = context(single).validateCode(ValidationOptions.defaults(), new Coding(system, "C00.0", null), null);
+    SimpleWorkerContext singleCtxt = context(single);
+    ValidationResult expected = singleCtxt.validateCode(ValidationOptions.defaults(), new Coding(system, "C00.0", null), null);
+    ValidationResult expectedLater = singleCtxt.validateCode(ValidationOptions.defaults(), new Coding(system, "C00.1", null), null);
 
     ITerminologyClientN client = client();
     when(client.batchValidateCS(any())).thenAnswer(inv -> answer(inv.getArgument(0), c -> unknown(c.getSystem())));
@@ -77,14 +92,42 @@ class ValidateCodeBatchUnknownSystemTest {
     List<CodingValidationRequest> batch = batch(system, "C00.0");
     ctxt.validateCodeBatch(ValidationOptions.defaults(), batch, null, false);
 
-    ValidationResult actual = batch.get(0).getResult();
+    assertSame(system, expected, batch.get(0).getResult());
+
+    // and the server isn't asked about the code system again in this run, as with validateCode()
+    List<CodingValidationRequest> later = batch(system, "C00.1");
+    ctxt.validateCodeBatch(ValidationOptions.defaults(), later, null, false);
+    verify(client, times(1)).batchValidateCS(any());
+    assertSame(system, expectedLater, later.get(0).getResult());
+  }
+
+  /** e.g. a server that can't do $batch-validate-code: the codes are checked one at a time instead */
+  private void aFailedBatchGetsTheAnswersValidateCodeGives(String system) throws Exception {
+    ITerminologyClientN client = client();
+    when(client.batchValidateCS(any())).thenThrow(new FHIRException("batch-validate-code is not supported"));
+    when(client.validateCS(any())).thenAnswer(inv -> valid((Coding) ((Parameters) inv.getArgument(0)).getParameterValue("coding")));
+    List<CodingValidationRequest> batch = batch(system, "C00.0", "C00.1");
+    context(client).validateCodeBatch(ValidationOptions.defaults(), batch, null, false);
+
+    verify(client, times(2)).validateCS(any());
+    for (CodingValidationRequest t : batch) {
+      assertTrue(t.getResult().isOk(), t.getResult().getMessage());
+      assertEquals("Display of " + t.getCoding().getCode(), t.getResult().getDisplay());
+    }
+  }
+
+  private void withoutAServerTheAnswerIsTheOneValidateCodeGives(String system) throws Exception {
+    ValidationOptions options = ValidationOptions.defaults().withNoServer();
+    ValidationResult expected = context(client()).validateCode(options, new Coding(system, "C00.0", null), null);
+    List<CodingValidationRequest> batch = batch(system, "C00.0");
+    context(client()).validateCodeBatch(options, batch, null, false);
+    assertSame(system, expected, batch.get(0).getResult());
+  }
+
+  private static void assertSame(String system, ValidationResult expected, ValidationResult actual) {
     assertEquals(expected.getSeverity(), actual.getSeverity(), system);
     assertEquals(expected.getMessage(), actual.getMessage(), system);
     assertEquals(expected.getErrorClass(), actual.getErrorClass(), system);
-
-    // and the server isn't asked about the code system again in this run, as with validateCode()
-    ctxt.validateCodeBatch(ValidationOptions.defaults(), batch(system, "C00.1"), null, false);
-    verify(client, times(1)).batchValidateCS(any());
   }
 
   private static ITerminologyClientN client() {
