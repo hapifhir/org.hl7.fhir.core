@@ -37,6 +37,7 @@ import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 /**
  * Primitive type "code" in FHIR, when not bound to an enumerated list of codes
@@ -68,6 +69,15 @@ public class CodeType extends StringType implements Comparable<CodeType>, ICodin
 		return defaultString(getValue()).compareTo(defaultString(theCode.getValue()));
 	}
 
+  // FIXME: known design issue, left in place because changing it affects downstream code.
+  // This overloads equals rather than overriding equals(Object). equals(Object) is still the identity
+  // comparison inherited from Object, so collections (List.contains, remove, HashSet) and Objects.equals
+  // never call this method, while PrimitiveType.hashCode() is value-based. It also throws an NPE when
+  // either code is null. Replacing it with equals(Object) would change collection behaviour for every
+  // CodeType user, including hapi-fhir; renaming or removing it changes the public API.
+  @SuppressFBWarnings(
+      value = "EQ_SELF_USE_OBJECT",
+      justification = "Known design issue, documented above; changing it affects downstream collection semantics")
   public boolean equals(CodeType theCode) {
     return this.getCode().equals(theCode.getCode());
   }
