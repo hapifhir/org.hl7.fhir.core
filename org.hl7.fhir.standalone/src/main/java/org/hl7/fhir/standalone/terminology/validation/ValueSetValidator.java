@@ -1186,7 +1186,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
         continue;
       }
       CodeSystem cs = resolveCodeSystem(inc.getSystem(), inc.getVersion(), inc, valueset);
-      if (cs == null || cs.getContent() != CodeSystemContentMode.COMPLETE) {
+      if (cs == null || cs.getContent() != CodeSystemContentMode.COMPLETE || cs.hasUserData(UserDataNames.tx_cs_special)) {
         continue;
       }
       List<String> reasons = new ArrayList<>();
