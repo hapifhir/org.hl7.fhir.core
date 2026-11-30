@@ -631,7 +631,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (expParameters == null)
       throw new Error("No ExpansionProfile provided");
     pin.addParameter().setName("profile").setResource(expParameters);
-    txLog.clearLastId();
+    if (txLog != null) {
+      txLog.clearLastId();
+    }
     Parameters pOut;
     if (vs == null)
       pOut = txClient.validateCS(pin);
