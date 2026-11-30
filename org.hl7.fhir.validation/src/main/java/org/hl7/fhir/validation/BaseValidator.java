@@ -45,6 +45,7 @@ import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.service.utils.ValidationLevel;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -199,7 +200,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
   protected ValidatorSession session;
   protected ContextUtilities cu;
 
-  public BaseValidator(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, ValidatorSession session) {
+  public BaseValidator(IWorkerContext context, @Nonnull ValidatorSettings settings, @Nullable XVerExtensionManager xverManager, ValidatorSession session) {
     super();
     this.context = context;
     cu = new ContextUtilities(context);
@@ -207,9 +208,10 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     if (this.session == null) {
       this.session = new ValidatorSession();
     }
-    this.xverManager = xverManager;
-    if (this.xverManager == null) {
+    if (xverManager == null) {
       this.xverManager = XVerExtensionManagerFactory.createExtensionManager(context);
+    } else {
+      this.xverManager = xverManager;
     }
     this.settings = settings;
     policyAdvisor = new BasePolicyAdvisorForFullValidation(ReferenceValidationPolicy.CHECK_VALID, null);

@@ -140,7 +140,7 @@ public class VersionUtilities {
    * @param v FHIR version string
    * @return package name (e.g., "hl7.fhir.r4.core") or null if version not recognized
    */
-  public @Nonnull static String packageForVersion(@Nonnull String v) {
+  public @Nullable static String packageForVersion(@Nonnull String v) {
     if (isR2Ver(v)) {
       return "hl7.fhir.r2.core";
     }

@@ -69,6 +69,7 @@ import org.hl7.fhir.utilities.regex.RegexTimeout;
 import org.hl7.fhir.utilities.VersionUtilities;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 @Slf4j
 public class CodeSystemUtilities extends TerminologyUtilities {
@@ -546,7 +547,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
   }
 
 
-  public static List<ConceptDefinitionComponent> findCodeWithParents(@Nonnull List<ConceptDefinitionComponent> parents, @Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
+  public static @Nullable List<ConceptDefinitionComponent> findCodeWithParents(List<ConceptDefinitionComponent> parents, @Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
     for (ConceptDefinitionComponent c : list) {
       if (c.hasCode() && c.getCode().equals(code)) {
         return addToList(parents, c);
