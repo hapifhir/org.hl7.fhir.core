@@ -1524,12 +1524,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         t.setResult(txCache.getValidation(t.getCacheToken()));
       }
     }
+    // the codes left for the server whose system isn't known here, with the local warning validateCode() gives
+    // if the server doesn't know the system either
+    Map<CodingValidationRequest, String> localWarnings = new IdentityHashMap<>();
     if (options.isUseClient()) {
       for (CodingValidationRequest t : codes) {
-        if (!t.hasResult()) {
+        // as validateCode() does, a code from a code system that is only checked on the server isn't checked here
+        if (!t.hasResult() && !ValueSetUtilities.isServerSide(t.getCoding().getSystem())) {
           boolean toServer = options.isUseServer() && terminologyClientManager.hasClient();
           try {
             ValueSetValidator vsc = constructValueSetCheckerSimple(options, vs);
+            // without it, a code system that isn't here fails the local check with an NPE, and every code from
+            // it goes through batchFallback: a $validate-code each, rather than one batch
+            vsc.setUnknownSystems(new HashSet<>());
             vsc.setThrowToServer(toServer);
             ValidationResult res = vsc.validateCode("Coding", t.getCoding());
             if (txCache != null) {
@@ -1541,6 +1548,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
             // one, the local error is the answer (#2851)
             if (!toServer) {
               t.setResult(batchFallback(options, t.getCoding(), vs, e));
+            } else if (e.isWarning() || e.getType() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
+              localWarnings.put(t, e.getMessage());
             }
           } catch (Exception e) {
             // anything else - a TerminologyServiceProtectionException (e.g. a required supplement that isn't
@@ -1611,9 +1620,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
         if (responseAtIndex.getResource() instanceof Parameters) {
           checkBatchResultMatches(tc, requestAtIndex, (Parameters) responseAtIndex.getResource(), i);
-          requestAtIndex.setResult(processValidationResult((Parameters) responseAtIndex.getResource(), null, tc.getAddress()));
-          if (txCache != null) {
-            txCache.cacheValidation(requestAtIndex.getCacheToken(), requestAtIndex.getResult(), TerminologyCache.PERMANENT);
+          ValidationResult res = processValidationResult((Parameters) responseAtIndex.getResource(), null, tc.getAddress());
+          String codeKey = getCodeKey(requestAtIndex.getCoding());
+          // as validateCode() does: the server isn't asked about a code system again in this run once it says it
+          // doesn't know it, and if this context doesn't know it either, the answer is the local warning, not cached
+          updateUnsupportedCodeSystems(res, requestAtIndex.getCoding(), codeKey);
+          String localWarning = localWarnings.get(requestAtIndex);
+          if (localWarning != null && !res.isOk() && res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED && res.getUnknownSystems() != null && res.getUnknownSystems().contains(codeKey)) {
+            requestAtIndex.setResult(unknownCodeSystemWarning(localWarning));
+          } else {
+            requestAtIndex.setResult(res);
+            if (txCache != null) {
+              txCache.cacheValidation(requestAtIndex.getCacheToken(), requestAtIndex.getResult(), TerminologyCache.PERMANENT);
+            }
           }
         } else {
           requestAtIndex.setResult(new ValidationResult(IssueSeverity.ERROR, getResponseText(responseAtIndex.getResource()), null).setTxLink(txLog == null ? null : txLog.getLastId()));
