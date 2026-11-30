@@ -370,7 +370,7 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
         } 
       } 
     } 
-    if (i.has("answerValueSet")) { 
+    if (i.hasPrimitiveValue("answerValueSet")) { 
       if (!defn.getPieces().isEmpty()) defn.addPiece(gen.new Piece("br")); 
       defn.getPieces().add(gen.new Piece(null, (context.formatPhrase(RenderingI18nContext.QUEST_VALUE)+" "), null)); 
       if (i.hasPrimitiveValue("answerValueSet") && i.primitiveValue("answerValueSet").startsWith("#")) { 
@@ -593,12 +593,10 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
       defn.getPieces().add(gen.new Piece(null, (context.formatPhrase(RenderingI18nContext.QUEST_ENABLE)+" "), null)); 
       defn.getPieces().add(gen.new Piece(null, context.formatPhrase(RenderingI18nContext.GENERAL_TODO), null));       
     } 
-    if (i.has("answerValueSet")) { 
+    if (i.hasPrimitiveValue("answerValueSet")) { 
       if (!defn.getPieces().isEmpty()) defn.addPiece(gen.new Piece("br")); 
       defn.getPieces().add(gen.new Piece(null, (context.formatPhrase(RenderingI18nContext.QUEST_VALUE)+" "), null)); 
-      if (Utilities.noString(i.primitiveValue("answerValueSet"))) {
-        // this is a weird place to be, but there's not much we can do.
-      } else if (i.primitiveValue("answerValueSet").startsWith("#")) {
+      if (i.primitiveValue("answerValueSet").startsWith("#")) {
         ResourceWrapper vs = q.getContained(i.primitiveValue("answerValueSet").substring(1)); 
         if (vs == null) { 
           defn.getPieces().add(gen.new Piece(null, i.primitiveValue("answerValueSet"), null));                     
@@ -837,7 +835,7 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
     if (i.has("enableWhen")) { 
       item(ul, context.formatPhrase(RenderingI18nContext.QUEST_EN), "todo"); 
     } 
-    if (i.has("answerValueSet")) { 
+    if (i.hasPrimitiveValue("answerValueSet")) { 
       XhtmlNode ans = item(ul, context.formatPhrase(RenderingI18nContext.QUEST_ANSWERS)); 
       if (!Utilities.noString(i.primitiveValue("answerValueSet")) && i.primitiveValue("answerValueSet").startsWith("#")) { 
         ResourceWrapper vs = q.getContained(i.primitiveValue("answerValueSet").substring(1)); 
@@ -1070,7 +1068,7 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
 
     // content control 
     defn(tbl, context.formatPhrase(RenderingI18nContext.QUEST_MAX_LENGTH), qi.primitiveValue("maxLength")); 
-    if (qi.has("answerValueSet")) { 
+    if (qi.hasPrimitiveValue("answerValueSet")) { 
       defn(tbl, context.formatPhrase(RenderingI18nContext.GENERAL_VALUESET), qi.primitiveValue("definition"),
         context.getWorker().findTxResource(ValueSet.class, qi.primitiveValue("answerValueSet"),
           ExtensionUtilities.getVersionResolutionRulesBase(qi.getBaseForChild("answerValueSet")), null, q.getResourceNative()));
