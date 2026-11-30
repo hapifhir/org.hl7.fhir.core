@@ -1,6 +1,6 @@
 ## Validator Changes
 
-* no changes
+* Fix NullPointerException when an advisor file is used together with `-disable-default-resource-fetcher`
 
 ## Other code changes
 
