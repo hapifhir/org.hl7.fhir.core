@@ -217,4 +217,52 @@ public class AcceptLanguageHeader {
   }
 
 
+  /**
+   * An Accept-Language header with the entries that can't be read left out (RFC 9110 section 12.5.4: a server
+   * ignores what it can't read, rather than refusing the request): an entry is read if its language is * or a
+   * well-formed language tag (LanguageTag.isWellFormed), and any parameter it has is a weight (q=0 to 1). The
+   * entries that are read are given as they were. The header as it is if every entry is read, and null if none is
+   */
+  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
+  //single literal character split
+  public static String readableEntries(String header) {
+    if (Utilities.noString(header)) {
+      return header;
+    }
+    List<String> readable = new ArrayList<>();
+    boolean skipped = false;
+    for (String part : header.split("\\,")) {
+      String entry = part.trim();
+      if (isReadable(entry)) {
+        readable.add(entry);
+      } else if (!entry.isEmpty()) {
+        skipped = true;
+      }
+    }
+    if (!skipped) {
+      return header;
+    }
+    return readable.isEmpty() ? null : String.join(",", readable);
+  }
+
+  private static boolean isReadable(String entry) {
+    String lang = entry;
+    if (entry.contains(";")) {
+      lang = entry.substring(0, entry.indexOf(";")).trim();
+      String w = entry.substring(entry.indexOf(";") + 1).trim();
+      if (!w.startsWith("q=") && !w.startsWith("Q=")) {
+        return false;
+      }
+      try {
+        double q = Double.parseDouble(w.substring(2).trim());
+        if (q < 0 || q > 1) {
+          return false;
+        }
+      } catch (NumberFormatException e) {
+        return false;
+      }
+    }
+    return "*".equals(lang) || LanguageTag.isWellFormed(lang);
+  }
+
 }

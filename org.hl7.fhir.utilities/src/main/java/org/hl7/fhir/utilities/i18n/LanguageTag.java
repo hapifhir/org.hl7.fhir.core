@@ -128,4 +128,121 @@ public class LanguageTag {
 
   }
 
+  /**
+   * The irregular grandfathered tags (RFC 5646 section 2.1): well-formed, though they don't fit the syntax
+   */
+  private static final String[] IRREGULAR = { "en-gb-oed", "i-ami", "i-bnn", "i-default", "i-enochian", "i-hak",
+    "i-klingon", "i-lux", "i-mingo", "i-navajo", "i-pwn", "i-tao", "i-tay", "i-tsu", "sgn-be-fr", "sgn-be-nl", "sgn-ch-de" };
+
+  /**
+   * Whether the code is a well-formed language tag (RFC 5646 section 2.2.9): it fits the syntax (section 2.1),
+   * and no variant or extension singleton appears twice. Only the syntax: whether the subtags are in the registry
+   * isn't checked (the constructor does that)
+   */
+  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
+  //single literal character split
+  public static boolean isWellFormed(String code) {
+    if (Utilities.noString(code) || code.startsWith("-") || code.endsWith("-") || code.contains("--")) {
+      return false;
+    }
+    String lc = code.toLowerCase(java.util.Locale.ROOT);
+    if (Utilities.existsInList(lc, IRREGULAR)) {
+      return true;
+    }
+    String[] parts = lc.split("\\-");
+    for (String part : parts) {
+      if (part.length() > 8 || !isAlphaNum(part)) {
+        return false;
+      }
+    }
+    int c = 0;
+    if ("x".equals(parts[0])) {
+      return isPrivateUse(parts, 0);
+    }
+    // language: 2-3 letters with up to 3 extlangs of 3 letters, or 4-8 letters
+    if (!isAlpha(parts[c]) || parts[c].length() < 2) {
+      return false;
+    }
+    boolean shortLang = parts[c].length() <= 3;
+    c++;
+    if (shortLang) {
+      for (int i = 0; i < 3 && c < parts.length && parts[c].length() == 3 && isAlpha(parts[c]); i++) {
+        c++;
+      }
+    }
+    // script: 4 letters
+    if (c < parts.length && parts[c].length() == 4 && isAlpha(parts[c])) {
+      c++;
+    }
+    // region: 2 letters or 3 digits
+    if (c < parts.length && ((parts[c].length() == 2 && isAlpha(parts[c])) || (parts[c].length() == 3 && isDigits(parts[c])))) {
+      c++;
+    }
+    // variants: 5-8 alphanumerics, or a digit and 3 alphanumerics. None twice
+    List<String> variants = new ArrayList<>();
+    while (c < parts.length && (parts[c].length() >= 5 || (parts[c].length() == 4 && Character.isDigit(parts[c].charAt(0))))) {
+      if (variants.contains(parts[c])) {
+        return false;
+      }
+      variants.add(parts[c]);
+      c++;
+    }
+    // extensions: a singleton (not x) and one or more subtags of 2-8 alphanumerics. No singleton twice
+    List<String> singletons = new ArrayList<>();
+    while (c < parts.length && parts[c].length() == 1 && !"x".equals(parts[c])) {
+      if (singletons.contains(parts[c])) {
+        return false;
+      }
+      singletons.add(parts[c]);
+      c++;
+      int count = 0;
+      while (c < parts.length && parts[c].length() >= 2) {
+        count++;
+        c++;
+      }
+      if (count == 0) {
+        return false;
+      }
+    }
+    // private use: x and one or more subtags of 1-8 alphanumerics
+    if (c < parts.length && "x".equals(parts[c])) {
+      return isPrivateUse(parts, c);
+    }
+    return c == parts.length;
+  }
+
+  private static boolean isPrivateUse(String[] parts, int c) {
+    return c < parts.length - 1; // the parts after the x are already known to be 1-8 alphanumerics
+  }
+
+  private static boolean isAlpha(String s) {
+    for (char ch : s.toCharArray()) {
+      if (ch < 'a' || ch > 'z') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static boolean isDigits(String s) {
+    for (char ch : s.toCharArray()) {
+      if (ch < '0' || ch > '9') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static boolean isAlphaNum(String s) {
+    if (s.isEmpty()) {
+      return false;
+    }
+    for (char ch : s.toCharArray()) {
+      if (!((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9'))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
 }

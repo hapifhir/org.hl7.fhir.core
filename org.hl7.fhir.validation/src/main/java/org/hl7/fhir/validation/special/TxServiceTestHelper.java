@@ -11,6 +11,7 @@ import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.services.testing.CompareUtilities;
+import org.hl7.fhir.utilities.i18n.AcceptLanguageHeader;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
@@ -96,8 +97,9 @@ public class TxServiceTestHelper {
       boolean inferSystem = valueSet != null;
       if (p.hasParameter("displayLanguage")) {
         options = options.withLanguage(p.getParameterString("displayLanguage"));
-      } else if (lang != null ) {
-        options = options.withLanguage(lang);
+      } else if (AcceptLanguageHeader.readableEntries(lang) != null) {
+        // the test's Accept-Language header: a server leaves out the entries it can't read
+        options = options.withLanguage(AcceptLanguageHeader.readableEntries(lang));
       }
       if (p.hasParameter("valueset-membership-only") && "true".equals(p.getParameterString("valueset-membership-only"))) {
         options = options.withCheckValueSetOnly();

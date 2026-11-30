@@ -2,6 +2,8 @@ package org.hl7.fhir.utilities.i18n;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 public class AcceptLanguageTests {
 
@@ -52,4 +54,31 @@ public class AcceptLanguageTests {
   }
   
   
+  @ParameterizedTest
+  @CsvSource({
+    "en, true", "de-CH, true", "zh-Hant-TW, true", "es-419, true", "sl-rozaj-biske, true", "de-CH-1901, true",
+    "en-a-bbb, true", "en-a-bbb-b-ccc, true", "en-a-bbb-x-priv, true", "x-whatever, true", "zh-yue-HK, true",
+    "i-klingon, true", "en-GB-oed, true", "EN-us, true",
+    "en-a-bbb-a-ccc, false", "sl-rozaj-rozaj, false", "en-a, false", "en-x, false", "e, false", "en--us, false",
+    "en-, false", "toolonglanguage, false", "en-US-x, false", "en_US, false", "123, false", "en-a-b, false"
+  })
+  void wellFormed(String code, boolean wellFormed) {
+    Assertions.assertEquals(wellFormed, LanguageTag.isWellFormed(code), code);
+  }
+
+  @Test
+  void readableEntries() {
+    // all read: as it was
+    Assertions.assertEquals("en, en-AU; q=0.4", AcceptLanguageHeader.readableEntries("en, en-AU; q=0.4"));
+    Assertions.assertEquals("de,*;q=0", AcceptLanguageHeader.readableEntries("de,*;q=0"));
+    // an entry that can't be read is left out
+    Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,en-a-bbb-a-ccc;q=0.5"));
+    Assertions.assertEquals("de,fr;q=0.5", AcceptLanguageHeader.readableEntries("de, en_US;q=0.8, fr;q=0.5"));
+    Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;q=2"));
+    Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;level=1"));
+    // none can be read
+    Assertions.assertNull(AcceptLanguageHeader.readableEntries("en-a-bbb-a-ccc"));
+    Assertions.assertNull(AcceptLanguageHeader.readableEntries(null));
+  }
+
 }
