@@ -1250,7 +1250,7 @@ public class ExtensionUtilities {
         list.addAll(((BackboneElement) context).getModifierExtension());
       }
       if (context instanceof BackboneType) {
-        list.addAll(((BackboneElement) context).getModifierExtension());
+        list.addAll(((BackboneType) context).getModifierExtension());
       }
       if (context instanceof DomainResource) {
         list.addAll(((DomainResource) context).getModifierExtension());
