@@ -279,17 +279,6 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     igLoader = new IgLoader(vCurr.getPcm(), vCurr.getContext(), vCurr.getVersion(), true);
     igLoader.setDirectProvider(this);
 
-    if (content.has("close-up")) {
-      File newManifestFile = ManagedFileAccess.file(Utilities.path("[tmp]", "validator", "manifest.new.json"));
-      if (!newManifestFile.getParentFile().exists()) {
-        newManifestFile.getParentFile().mkdir();
-      }
-      JsonTrackingParser.write(manifest, newManifestFile);
-
-      cleanup();
-      Assertions.assertTrue(true);
-      return;
-    }
     if (content.has("use-test") && !content.get("use-test").getAsBoolean()) {
       return;
     }
