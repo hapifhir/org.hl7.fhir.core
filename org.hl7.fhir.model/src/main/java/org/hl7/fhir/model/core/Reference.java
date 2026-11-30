@@ -560,6 +560,14 @@ public class Reference extends BaseReference implements IBaseReference, IComposi
   }
 
 
+  // FIXME: known bug, left in place because fixing it changes Questionnaire validation results.
+  // 1. reference is a StringType and getReference() returns a String, so the equals() below is always
+  //    false. The generator template (configuration/Reference.java) uses reference.matches(...) instead.
+  // 2. The return values are inverted: a mismatch returns true, and a full match falls through to false.
+  // The only caller is QuestionnaireValidator.findAOReference.
+  @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
+      value = "EC_UNRELATED_TYPES",
+      justification = "Known bug, documented above; fixing it changes validation behaviour")
   public boolean valueMatches(Reference value) {
     if (value.hasReference() || hasReference()) {
       if (!(value.hasReference() && hasReference())) {

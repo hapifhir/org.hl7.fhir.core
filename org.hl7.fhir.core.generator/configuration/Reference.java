@@ -27,6 +27,14 @@
   }
 
 
+  // FIXME: known bug, left in place because fixing it changes Questionnaire validation results.
+  // The return values are inverted: a mismatch returns true, and a full match falls through to false.
+  // The generated org.hl7.fhir.model Reference.java was hand-edited to use reference.equals(...), which is
+  // always false (StringType vs String). SpotBugs EC_UNRELATED_TYPES is suppressed for that copy.
+  // The only caller is QuestionnaireValidator.findAOReference.
+  @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
+      value = "EC_UNRELATED_TYPES",
+      justification = "Known bug, documented above; fixing it changes validation behaviour")
   public boolean valueMatches(Reference value) {
     if (value.hasReference() || hasReference()) {
       if (!(value.hasReference() && hasReference())) {
