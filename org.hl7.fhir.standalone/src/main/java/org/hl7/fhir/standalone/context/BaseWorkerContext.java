@@ -3987,6 +3987,20 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return structureDefinition;
   }
 
+  @Override
+  public StructureDefinition fetchTypeDefinitionRaw(String typeName) {
+    if (Utilities.isAbsoluteUrl(typeName)) {
+      StructureDefinition res = fetchResourceRaw(StructureDefinition.class, typeName, VersionResolutionRules.defaultRule());
+      if (res != null) {
+        return res;
+      }
+    }
+    // thread safety: as fetchTypeDefinition
+    synchronized (lock) {
+      return typeManager.fetchTypeDefinition(typeName);
+    }
+  }
+
   void generateSnapshot(StructureDefinition structureDefinition, String breadcrumb) {
     if (structureDefinition != null && !structureDefinition.isGeneratedSnapshot()) {
       if (structureDefinition.isGeneratingSnapshot()) {
