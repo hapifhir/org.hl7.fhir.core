@@ -1038,12 +1038,17 @@ public class SpecDifferenceEvaluator {
       if (Utilities.noString(r) && Utilities.existsInList(rev.getId(), "Extension.url"))
         r = "uri";
       String o = describeType(orig.getTypeList().get(0));
-      if (r == null && o == null)
-        log.info("null @ " + rev.getPath());
-      if (r.contains("(") && o.contains("(") && r.startsWith(o.substring(0, o.indexOf("(") + 1))) {
+      if (r == null && o == null) {
+        log.info("null @ {}", rev.getPath());
+      } else if (o == null) {
+        ul.li().tx("Type set to " + r + " (previously unspecified)");
+      } else if (r == null) {
+        ul.li().tx("Type " + o + " removed (now unspecified)");
+      } else if (r.contains("(") && o.contains("(") && r.startsWith(o.substring(0, o.indexOf("(") + 1))) {
         compareParameters(ul, rev.getTypeList().get(0), orig.getTypeList().get(0));
-      } else if (!r.equals(o))
+      } else if (!r.equals(o)) {
         ul.li().tx("Type changed from " + o + " to " + r);
+      }
     } else {
       CommaSeparatedStringBuilder removed = new CommaSeparatedStringBuilder();
       CommaSeparatedStringBuilder added = new CommaSeparatedStringBuilder();
