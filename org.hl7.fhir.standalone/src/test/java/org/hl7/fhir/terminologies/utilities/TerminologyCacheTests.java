@@ -935,6 +935,15 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
       CodeSystem trialUse = codeSystem("A");
       trialUse.addExtension("http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status", new CodeType("trial use "));
       assertNotEquals(digest, cache.contentDigest(trialUse));
+      // but not one the publisher propagated from the IG: it adds that after the code system is loaded
+      CodeSystem propagated = codeSystem("A");
+      CodeType derived = new CodeType("trial-use");
+      derived.addExtension(ExtensionDefinitions.EXT_FMM_DERIVED, new CanonicalType("http://example.org/fhir/ImplementationGuide/ig"));
+      propagated.addExtension(ExtensionDefinitions.EXT_STANDARDS_STATUS, derived);
+      propagated.addExtension(ExtensionDefinitions.EXT_FMM_LEVEL, new IntegerType(3));
+      propagated.addExtension(ExtensionDefinitions.EXT_WORKGROUP, new CodeType("vocab"));
+      assertEquals(digest, cache.contentDigest(propagated));
+      assertNotEquals(cache.contentDigest(propagated), cache.contentDigest(trialUse));
 
       // whether a supplement is used without being named is decided by the code system itself
       CodeSystem global = codeSystem("A");
