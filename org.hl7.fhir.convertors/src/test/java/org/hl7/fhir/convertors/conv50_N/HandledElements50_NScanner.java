@@ -59,7 +59,9 @@ public class HandledElements50_NScanner {
           }
           names.add(name);
         }
-        for (String name : names) {
+        for (String read : names) {
+          // a typed choice name (productCodeableConcept) is the element product[x]
+          String name = choiceBase(fromR5, path, read);
           if (isBase(name) || has(!fromR5, path, name) || !has(fromR5, path, name)) {
             continue; // the other version has it, or the source doesn't (a helper, not an element)
           }
@@ -106,6 +108,39 @@ public class HandledElements50_NScanner {
     } catch (Exception | LinkageError e) {
       return true; // can't tell: leave it to the generic carrying
     }
+  }
+
+  // the element a name read from the source is: the choice element's name for a typed choice name
+  private static String choiceBase(boolean r5, String path, String name) {
+    try {
+      String[] parts = path.split("\\.");
+      List<String> children;
+      if (r5) {
+        org.hl7.fhir.r5.model.Base b = org.hl7.fhir.r5.model.ResourceFactory.createResourceOrType(parts[0]);
+        for (int i = 1; i < parts.length; i++) {
+          b = b.makeProperty(parts[i].hashCode(), parts[i]);
+        }
+        children = b.children().stream().map(p -> p.getName()).collect(Collectors.toList());
+      } else {
+        org.hl7.fhir.model.Base b = org.hl7.fhir.model.core.ResourceFactory.createResourceOrType(parts[0]);
+        for (int i = 1; i < parts.length; i++) {
+          b = b.makeProperty(parts[i]);
+        }
+        children = b.getChildren().stream().map(p -> p.getName()).collect(Collectors.toList());
+      }
+      if (children.contains(name)) {
+        return name;
+      }
+      for (String c : children) {
+        String base = c.replace("[x]", "");
+        if (c.endsWith("[x]") && name.startsWith(base) && name.length() > base.length() && Character.isUpperCase(name.charAt(base.length()))) {
+          return base;
+        }
+      }
+    } catch (Exception | LinkageError e) {
+      // leave it as it is
+    }
+    return name;
   }
 
   // valueQuantity is the value[x] element
