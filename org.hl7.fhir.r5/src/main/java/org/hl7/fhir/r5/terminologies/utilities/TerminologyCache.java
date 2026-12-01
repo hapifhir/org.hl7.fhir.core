@@ -785,7 +785,7 @@ public class TerminologyCache {
   public void unload() {
     synchronized (lock) {
       if (droppedEntries > 0) {
-        log.info("Terminology cache: " + droppedEntries + " cached answers were dropped because what they depend on changed");
+        log.warn("Terminology cache: " + droppedEntries + " cached answers were dropped because what they depend on changed");
       }
     }
     // not useable after this is called. All of it happens under the lock: a deferred flush that
