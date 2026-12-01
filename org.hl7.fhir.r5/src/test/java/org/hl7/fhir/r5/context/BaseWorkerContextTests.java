@@ -1470,6 +1470,38 @@ public class BaseWorkerContextTests {
     assertNull(res.getError());
   }
 
+  /**
+   * The supplements an include is sent with, through the value sets it imports: one an imported value set names (to a
+   * version of LOINC that isn't loaded, so its code system doesn't find it), one to a system an import excludes from,
+   * and an import cycle
+   */
+  @Test
+  void supplementsSentWithFollowImports() throws Exception {
+    SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder().fromNothing();
+    ctxt.setExpansionParameters(new Parameters());
+    CodeSystem loincSupplement = supplement("http://example.org/fhir/CodeSystem/loinc-280", "http://loinc.org|2.80", "A");
+    CodeSystem ucumSupplement = supplement("http://example.org/fhir/CodeSystem/ucum-supplement", "http://unitsofmeasure.org", "A");
+    ctxt.cacheResource(loincSupplement);
+    ctxt.cacheResource(ucumSupplement);
+    ValueSet a = new ValueSet();
+    a.setUrl("http://example.org/fhir/ValueSet/a").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    a.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType(loincSupplement.getUrl()));
+    a.getCompose().addInclude().addValueSet("http://example.org/fhir/ValueSet/b");
+    ValueSet b = new ValueSet();
+    b.setUrl("http://example.org/fhir/ValueSet/b").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    b.getCompose().addInclude().addValueSet(a.getUrl());
+    b.getCompose().addExclude().setSystem("http://unitsofmeasure.org");
+    ctxt.cacheResource(a);
+    ctxt.cacheResource(b);
+
+    ValueSet.ConceptSetComponent inc = new ValueSet.ConceptSetComponent().setSystem("http://snomed.info/sct").addValueSet(a.getUrl());
+    Set<String> sent = new HashSet<>();
+    for (CodeSystem supp : ctxt.getSupplementsSentWith(inc)) {
+      sent.add(supp.getUrl());
+    }
+    assertEquals(Set.of(loincSupplement.getUrl(), ucumSupplement.getUrl()), sent);
+  }
+
   private void cacheIncludeAnswer(TerminologyCache cache, ValueSet.ConceptSetComponent inc, String system, String code) {
     ValueSet include = new ValueSet();
     include.setStatus(Enumerations.PublicationStatus.ACTIVE);
