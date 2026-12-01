@@ -485,7 +485,7 @@ public class CrossVersionElements50_N {
     handled("AdverseEvent", "effect", "occurrence");
     handled("AdverseEvent.suspectEntity", "occurrence");
     handled("AllergyIntolerance", "asserter", "participant", "recorder");
-    handled("ArtifactAssessment", "citeAsMarkdownType", "relatesTo");
+    handled("ArtifactAssessment", "relatesTo");
     handled("ArtifactAssessment.content", "relatesTo");
     handled("AuditEvent", "category", "code", "subtype", "type");
     handled("AuditEvent.entity", "description");
@@ -498,9 +498,7 @@ public class CrossVersionElements50_N {
     handled("CareTeam.participant", "coverage", "effective", "supportingInfo");
     handled("Claim", "patient", "prescription", "request", "statusReason", "subject");
     handled("Claim.careTeam", "responsible");
-    handled("Claim.diagnosis", "diagnosisCodeableConcept", "diagnosisReference");
     handled("Claim.item", "subject");
-    handled("Claim.procedure", "procedureCodeableConcept", "procedureReference");
     handled("Claim.supportingInfo", "subCategory");
     handled("ClaimResponse", "patient", "statusReason", "subject", "supportingInfo");
     handled("ClaimResponse.addItem", "category", "informationSequence", "subject");
@@ -512,8 +510,7 @@ public class CrossVersionElements50_N {
     handled("ClinicalUseDefinition.interaction.interactant", "route");
     handled("ClinicalUseDefinition.undesirableEffect", "management");
     handled("Composition", "basedOn", "classification", "consent", "participant");
-    handled("Composition.relatesTo",
-      "targetAttachment", "targetCanonicalType", "targetMarkdownType", "targetReference");
+    handled("Composition.relatesTo", "target");
     handled("Composition.section", "note");
     handled("ConceptMap", "allowedRelationship");
     handled("ConceptMap.group.element", "comment");
@@ -524,7 +521,6 @@ public class CrossVersionElements50_N {
     handled("Coverage", "contract", "insurancePlan", "statusReason");
     handled("Coverage.class", "code");
     handled("CoverageEligibilityRequest", "statusReason");
-    handled("CoverageEligibilityRequest.item.diagnosis", "diagnosisCodeableConcept", "diagnosisReference");
     handled("CoverageEligibilityResponse", "statusReason");
     handled("DetectedIssue", "expectedOnsetType", "managementCode", "medicationClass", "qualityOfEvidence");
     handled("Device",
@@ -537,12 +533,11 @@ public class CrossVersionElements50_N {
       "experimental", "jurisdiction", "languageCode", "lastReviewDate", "name", "outputLanguage", "owner",
       "publisher", "purpose", "status", "title", "url", "useContext", "versionAlgorithm");
     handled("DeviceDefinition.hasPart", "definition", "reference");
-    handled("DeviceDefinition.link", "relatedDeviceCanonicalType", "relatedDeviceCodeableConcept");
     handled("DeviceDefinition.regulatoryIdentifier", "deviceIdentifier", "identifier", "identifierSystem");
     handled("DeviceDefinition.udiDeviceIdentifier", "deviceIdentifierSystem");
     handled("DeviceDefinition.version", "component", "type", "value");
     handled("DeviceMetric", "availability", "status");
-    handled("DeviceRequest", "code", "location", "productCodeableConcept", "productReference");
+    handled("DeviceRequest", "code", "location", "product");
     handled("DiagnosticReport",
       "communication", "comparison", "procedure", "recommendation", "relatesTo", "statusReason");
     handled("DocumentReference", "bodySite", "bodyStructure", "related");
@@ -553,9 +548,8 @@ public class CrossVersionElements50_N {
     handled("Endpoint.payload", "profileCanonical", "profileUri");
     handled("EpisodeOfCare", "patient", "subject");
     handled("EventDefinition", "library");
-    handled("Evidence", "citeAsMarkdownType", "classification", "recorder", "relatedArtifact", "relatesTo");
-    handled("Evidence.statistic.modelCharacteristic",
-      "applied", "attribute", "attributeEstimate", "intended", "valueQuantity");
+    handled("Evidence", "classification", "recorder", "relatedArtifact", "relatesTo");
+    handled("Evidence.statistic.modelCharacteristic", "applied", "attribute", "attributeEstimate", "intended");
     handled("Evidence.statistic.sampleSize", "numberAnalyzed");
     handled("Evidence.variableDefinition", "comparatorCategory", "roleSubtype");
     handled("EvidenceVariable", "citeAs", "definition", "recorder", "relatedArtifact", "relatesTo");
@@ -607,7 +601,7 @@ public class CrossVersionElements50_N {
     handled("Medication.ingredient", "role");
     handled("MedicationAdministration", "occurence", "occurrence");
     handled("MedicationDispense", "doseAdministrationAid", "fillNumber");
-    handled("MedicationRequest", "effectiveDosePeriod", "effectiveTimingPeriod", "isRecordOfRequest");
+    handled("MedicationRequest", "effectiveDosePeriod", "effectiveTiming", "isRecordOfRequest");
     handled("MedicationRequest.dispenseRequest", "destination");
     handled("MedicationStatement", "author");
     handled("MessageHeader", "author", "sender");
@@ -621,7 +615,6 @@ public class CrossVersionElements50_N {
     handled("NutritionOrder.supplement", "caloricDensity");
     handled("NutritionProduct", "energy", "ingredientSummary", "knownAllergen");
     handled("NutritionProduct.ingredient", "allergen");
-    handled("NutritionProduct.nutrient", "amountRatio");
     handled("Observation", "context", "instantiates", "organizer", "statusReason", "supportingDevice");
     handled("ObservationDefinition", "bodySite", "bodyStructure", "supportingDevice");
     handled("ObservationDefinition.qualifiedValue", "gender", "interpretation", "sexParameterForClinicalUse");
@@ -650,15 +643,14 @@ public class CrossVersionElements50_N {
       "actualComparisonGroup", "assignedComparisonGroup", "comparisonGroup", "progress", "subjectMilestone",
       "subjectState");
     handled("SearchParameter", "aliasCode");
-    handled("ServiceRequest",
-      "asNeededBooleanType", "asNeededCodeableConcept", "instantiatesCanonical", "instantiatesUri", "statusReason");
+    handled("ServiceRequest", "instantiatesCanonical", "instantiatesUri", "statusReason");
     handled("Specimen", "accessionIdentifier", "focus");
     handled("Specimen.collection", "bodySite", "bodyStructure");
     handled("Specimen.processing", "device", "performer");
     handled("Specimen.processing.additive", "quantity");
+    handled("SpecimenDefinition", "subject");
     handled("SpecimenDefinition.typeTested.container", "cap", "description", "device", "type");
-    handled("SpecimenDefinition.typeTested.container.additive",
-      "additiveCodeableConcept", "additiveReference", "quantity", "type");
+    handled("SpecimenDefinition.typeTested.container.additive", "additive", "quantity", "type");
     handled("Subscription.filterBy", "event", "resource", "resourceType");
     handled("SubscriptionStatus.notificationEvent", "authorizationHint", "relatedQuery", "triggerEvent");
     handled("SubscriptionTopic", "resourceTrigger", "trigger");
@@ -674,6 +666,14 @@ public class CrossVersionElements50_N {
     handled("ValueSet", "scope");
     handled("ValueSet.compose.include.filter", "filter");
     handled("VisionPrescription", "basedOn", "effectiveEndDate", "groupIdentifier", "intent", "priority");
+    // Renamed or moved elements the scanner can't see (read through a child, src.getSource().getSender(), or a name
+    // that looks like a typed choice name, asNeededFor beside asNeeded[x]); found by RoundTrip50_NTest
+    handled("MessageHeader", "sender");
+    handled("MessageHeader.source", "sender");
+    handled("ServiceRequest", "asNeeded", "asNeededFor");
+    handled("MeasureReport", "scoring", "improvementNotation");
+    handled("NutritionOrder", "additive");
+    handled("NutritionOrder.enteralFormula", "additive");
   }
 
   private static void handled(String path, String... names) {
