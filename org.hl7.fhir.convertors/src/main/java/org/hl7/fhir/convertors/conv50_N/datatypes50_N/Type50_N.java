@@ -98,6 +98,8 @@ public class Type50_N {
       return Attachment50_N.convertAttachment((org.hl7.fhir.r5.model.Attachment) src);
     if (src instanceof org.hl7.fhir.r5.model.CodeableConcept)
       return CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src);
+    if (src instanceof org.hl7.fhir.r5.model.CodeableReference)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference((org.hl7.fhir.r5.model.CodeableReference) src);
     if (src instanceof org.hl7.fhir.r5.model.Coding)
       return Coding50_N.convertCoding((org.hl7.fhir.r5.model.Coding) src);
     if (src instanceof org.hl7.fhir.r5.model.ContactDetail)
@@ -207,6 +209,8 @@ public class Type50_N {
       return Attachment50_N.convertAttachment((org.hl7.fhir.model.core.Attachment) src);
     if (src instanceof org.hl7.fhir.model.core.CodeableConcept)
       return CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) src);
+    if (src instanceof org.hl7.fhir.model.core.CodeableReference)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference((org.hl7.fhir.model.core.CodeableReference) src);
     if (src instanceof org.hl7.fhir.model.core.Coding)
       return Coding50_N.convertCoding((org.hl7.fhir.model.core.Coding) src);
     if (src instanceof org.hl7.fhir.model.core.ContactDetail)
