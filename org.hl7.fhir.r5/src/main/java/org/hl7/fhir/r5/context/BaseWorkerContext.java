@@ -410,8 +410,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       canRunWithoutTerminology = other.canRunWithoutTerminology;
       noTerminologyServer = other.noTerminologyServer;
       // the copy shares the tx cache, but each context checks the entries against its own resources when it loads
-      // or drops one (txDependencyChanged passes its own resolver), so a copy that loads different packages from the
-      // original can drop entries the original still has a use for, and they are worked out again
+      // one (txDependencyChanged passes its own resolver), and one it drops drops the entries that depend on it. So a
+      // copy that loads different packages from the original can drop entries the original still has a use for, and
+      // they are worked out again
       if (other.txCache != null)
         txCache = other.txCache; // no copy. for now?
       expandCodesLimit = other.expandCodesLimit;
