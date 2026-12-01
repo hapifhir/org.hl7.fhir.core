@@ -1010,7 +1010,7 @@ public class Element extends Base implements NamedItem {
     for (org.hl7.fhir.r5.model.Property p : other.children()) {
       // Generated models also list properties that have no value.
       if (!processed.contains(p.getName()) &&
-          (other.isMetadataBased() || !Base.compareDeep(p.getValues(), Collections.emptyList(), true))) {
+          (other instanceof Element || !Base.compareDeep(p.getValues(), Collections.emptyList(), true))) {
         return false;
       }
     }
