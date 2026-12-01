@@ -38,5 +38,8 @@ jobs:
 
       # The profile binds spotbugs:check to the compile phase and skips tests. The build stops at the
       # first module with issues, and the log lists that module's issues.
+      # This runs to package, not just compile, because org.hl7.fhir.validation.cli depends on other
+      # modules' test-jars. Those are only built at package, and they aren't published to the snapshot
+      # repository, so a compile-only build on a clean runner can't resolve them.
       - name: Run SpotBugs
-        run: mvn --batch-mode compile -P SPOTBUGS
+        run: mvn --batch-mode package -P SPOTBUGS
