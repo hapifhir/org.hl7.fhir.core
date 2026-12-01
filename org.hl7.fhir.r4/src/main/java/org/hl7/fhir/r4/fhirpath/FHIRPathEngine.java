@@ -5468,7 +5468,7 @@ public class FHIRPathEngine {
         }
       }
       for (XhtmlNode c : node.getChildNodes()) {
-        if (!checkHtmlNames(c, block && !"p".equals(c.getName()))) {
+        if (!checkHtmlNames(c, block && !"p".equals(node.getName()))) {
           return false;
         }
       }

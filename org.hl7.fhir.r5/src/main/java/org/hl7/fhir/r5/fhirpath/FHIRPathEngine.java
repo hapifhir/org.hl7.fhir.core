@@ -5748,7 +5748,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         }
       }
       for (XhtmlNode c : node.getChildNodes()) {
-        if (!checkHtmlNames(c, block && !"p".equals(c.getName()))) {
+        if (!checkHtmlNames(c, block && !"p".equals(node.getName()))) {
           return false;
         }
       }
