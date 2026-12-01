@@ -11,9 +11,4 @@
         <Bug pattern="EC_UNRELATED_TYPES"/>
         <Class name="~org\.hl7\.fhir\.dstu2016may\.model\..*"/>
     </Match>
-    <Match>
-        <Bug pattern="SF_DEAD_STORE_DUE_TO_SWITCH_FALLTHROUGH"/>
-        <Class name="org.hl7.fhir.dstu2016may.utils.FHIRPathEngine"/>
-        <Method name="operateTypes"/>
-    </Match>
 </FindBugsFilter>
