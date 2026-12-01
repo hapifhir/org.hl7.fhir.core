@@ -2554,11 +2554,41 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return res;
   }
 
-  /** the supplements sent with an include that is expanded on a server, so that an answer from the tx cache sees the same ones */
+  /**
+   * the supplements sent with an include that is expanded on a server, so that an answer from the tx cache sees the
+   * same ones. The parameters are the ones the request starts from (constructParameters copies them, and only adds
+   * parameters that don't fix a version)
+   */
   public Set<CodeSystem> getSupplementsSentWith(ConceptSetComponent inc) {
-    CodeSystem cs = fetchResource(CodeSystem.class, inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), null, null);
     Parameters p = getExpansionParametersForCacheToken();
-    return dependentSupplements(cs, inc.getSystem(), p == null ? new Parameters() : p);
+    Set<CodeSystem> res = new LinkedHashSet<>();
+    addSupplementsSentWith(inc, null, p == null ? new Parameters() : p, res, new HashSet<>());
+    return res;
+  }
+
+  /** follows addDependentResources: the include's code system, and the value sets it imports, with what they draw on */
+  private void addSupplementsSentWith(ConceptSetComponent inc, Resource src, Parameters pin, Set<CodeSystem> res, Set<String> imported) {
+    for (CanonicalType c : inc.getValueSet()) {
+      ValueSet vs = fetchResource(ValueSet.class, c.getValue(), ExtensionUtilities.getVersionResolutionRules(c), null, src);
+      if (vs != null && !ImplicitValueSets.isSentByUrl(vs) && imported.add(vs.getVUrl())) {
+        for (Extension ext : vs.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
+          if (ext.hasValueCanonicalType()) {
+            CodeSystem supp = fetchResource(CodeSystem.class, ext.getValueCanonicalType().asStringValue(), ExtensionUtilities.getVersionResolutionRules(ext.getValue()));
+            if (supp != null) {
+              res.add(supp);
+            }
+          }
+        }
+        for (ConceptSetComponent i : vs.getCompose().getInclude()) {
+          addSupplementsSentWith(i, vs, pin, res, imported);
+        }
+        for (ConceptSetComponent i : vs.getCompose().getExclude()) {
+          addSupplementsSentWith(i, vs, pin, res, imported);
+        }
+      }
+    }
+    CodeSystem cs = fetchResource(CodeSystem.class, inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), null, src);
+    res.addAll(dependentSupplements(cs, inc.getSystem(), pin));
   }
 
   private String getFixedVersion(String sys, Parameters pin) {

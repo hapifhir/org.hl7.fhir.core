@@ -1438,6 +1438,47 @@ public class BaseWorkerContextTests {
     assertTrue(res.getError().contains("http://example.org/fhir/CodeSystem/sct-supplement"), res.getError());
   }
 
+  /**
+   * The include takes SNOMED CT codes that are also in a value set it imports, which draws on LOINC. The server is sent
+   * the imported value set and the LOINC supplement with it, so a cached answer has to see the LOINC supplement too
+   */
+  @Test
+  void cachedIncludeSeesSupplementSentWithItsImport() throws Exception {
+    String sct = "http://snomed.info/sct";
+    String loinc = "http://loinc.org";
+    String supplementUrl = "http://example.org/fhir/CodeSystem/loinc-supplement";
+    SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder().fromNothing();
+    ctxt.setExpansionParameters(new Parameters());
+    TerminologyCache cache = new TerminologyCache(new Object(), null);
+    ctxt.initTxCache(cache);
+    ctxt.cacheResource(supplement(supplementUrl, loinc, "A"));
+    ValueSet imported = new ValueSet();
+    imported.setUrl("http://example.org/fhir/ValueSet/loinc-codes").setVersion("0.1").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    imported.getCompose().setInactive(true).addInclude().setSystem(loinc).addConcept().setCode("8867-4");
+    ctxt.cacheResource(imported);
+
+    ValueSet vs = new ValueSet();
+    vs.setUrl("http://example.org/fhir/ValueSet/uses-supplement").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    vs.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType(supplementUrl));
+    vs.getCompose().setInactive(true).addInclude().setSystem(sct).addValueSet(imported.getUrl());
+
+    // the server answers for both includes, as an earlier build left them in the tx cache
+    cacheIncludeAnswer(cache, imported.getCompose().getIncludeFirstRep(), loinc, "8867-4");
+    cacheIncludeAnswer(cache, vs.getCompose().getIncludeFirstRep(), sct, "22298006");
+
+    ValueSetExpansionOutcome res = ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs);
+    assertNull(res.getError());
+  }
+
+  private void cacheIncludeAnswer(TerminologyCache cache, ValueSet.ConceptSetComponent inc, String system, String code) {
+    ValueSet include = new ValueSet();
+    include.setStatus(Enumerations.PublicationStatus.ACTIVE);
+    include.getCompose().setInactive(true).getInclude().add(inc.copy());
+    ValueSet answer = new ValueSet();
+    answer.getExpansion().setTotal(1).addContains().setSystem(system).setCode(code);
+    cache.cacheExpansion(cache.generateExpandToken(include, new ExpansionOptions().withHierarchical(false)), new ValueSetExpansionOutcome(answer), false);
+  }
+
   private void assertCachedIncludeSeesSupplement(String supplementTarget, Parameters expansionParameters) throws Exception {
     ValueSetExpansionOutcome res = expandWithCachedInclude(supplementTarget, expansionParameters, null);
     assertNull(res.getError());
