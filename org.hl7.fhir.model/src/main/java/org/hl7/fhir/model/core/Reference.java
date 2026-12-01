@@ -560,34 +560,32 @@ public class Reference extends BaseReference implements IBaseReference, IComposi
   }
 
 
-  // FIXME: known bug, left in place because fixing it changes Questionnaire validation results.
-  // 1. reference is a StringType and getReference() returns a String, so the equals() below is always
-  //    false. The generator template (configuration/Reference.java) uses reference.matches(...) instead.
-  // 2. The return values are inverted: a mismatch returns true, and a full match falls through to false.
-  // The only caller is QuestionnaireValidator.findAOReference.
-  @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
-      value = "EC_UNRELATED_TYPES",
-      justification = "Known bug, documented above; fixing it changes validation behaviour")
+  /**
+   * @return true if this and value point to the same thing: the same reference, the same identifier, or both.
+   * A reference with neither (display only) matches nothing.
+   */
   public boolean valueMatches(Reference value) {
-    if (value.hasReference() || hasReference()) {
-      if (!(value.hasReference() && hasReference())) {
-        return false;
-      }
-      boolean refMatches = reference.equals(value.getReference());
-      if (!refMatches) {
-        return true;
-      }
+    // display only: nothing to match on
+    if (!hasReference() && !hasIdentifier()) {
+      return false;
     }
-    if (value.hasIdentifier() || hasIdentifier()) {
-      if (!(value.hasIdentifier() && hasIdentifier())) {
-        return false;
-      }
-      boolean idMatches = identifier.valueMatches(value.getIdentifier());
-      if (!idMatches) {
-        return true;
-      }
+    // one has a reference and the other doesn't
+    if (hasReference() != value.hasReference()) {
+      return false;
     }
-    return false;
+    // both have a reference, and they differ
+    if (hasReference() && !getReference().equals(value.getReference())) {
+      return false;
+    }
+    // one has an identifier and the other doesn't
+    if (hasIdentifier() != value.hasIdentifier()) {
+      return false;
+    }
+    // both have an identifier, and they differ
+    if (hasIdentifier() && !getIdentifier().valueMatches(value.getIdentifier())) {
+      return false;
+    }
+    return true;
   }
 
 // end addition
