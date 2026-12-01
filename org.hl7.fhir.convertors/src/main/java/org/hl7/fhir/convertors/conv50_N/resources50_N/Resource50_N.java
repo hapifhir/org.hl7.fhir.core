@@ -1,5 +1,9 @@
 package org.hl7.fhir.convertors.conv50_N.resources50_N;
 
+import org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N;
+
+import java.util.Arrays;
+
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_50_N;
 import org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N;
 import org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N;
@@ -473,6 +477,7 @@ public class Resource50_N {
       .filter(extension -> !advisor.ignoreExtension(extension))
       .map(Extension50_N::convertExtension)
       .forEach(tgt::addModifierExtension);
+    CrossVersionElements50_N.carryToR6(src, tgt, src.getExtension(), tgt.getExtension());
   }
 
   public void copyDomainResource(org.hl7.fhir.model.core.DomainResource src, org.hl7.fhir.r5.model.DomainResource tgt,  String... extensionUrlsToIgnore) throws FHIRException {
@@ -494,5 +499,6 @@ public class Resource50_N {
       .filter(extension -> !advisor.ignoreExtension(extension))
       .map(Extension50_N::convertExtension)
       .forEach(tgt::addModifierExtension);
+    CrossVersionElements50_N.carryToR5(src, tgt, src.getExtension(), tgt.getExtension());
   }
 }
