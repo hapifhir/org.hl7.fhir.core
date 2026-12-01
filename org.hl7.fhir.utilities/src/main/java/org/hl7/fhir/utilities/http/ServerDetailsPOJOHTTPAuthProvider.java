@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.http;
 
+import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
 
 import java.net.URL;
@@ -12,6 +13,7 @@ import java.util.Map;
  * performing a URL prefix match against an iterable collection of {@link ServerDetailsPOJO} objects. The information
  * for the first matching entry will be used.
  */
+@Slf4j
 public class ServerDetailsPOJOHTTPAuthProvider implements IHTTPAuthenticationProvider {
 
   private final Iterable<ServerDetailsPOJO> servers;
@@ -92,6 +94,9 @@ public class ServerDetailsPOJOHTTPAuthProvider implements IHTTPAuthenticationPro
     }
     if ("apikey".equalsIgnoreCase(authenticationType)) {
       return HTTPAuthenticationMode.APIKEY;
+    }
+    if (authenticationType != null && !"none".equalsIgnoreCase(authenticationType)) {
+      log.warn("Unrecognized authenticationType '{}'. No authentication will be used.", authenticationType);
     }
     return HTTPAuthenticationMode.NONE;
   }
