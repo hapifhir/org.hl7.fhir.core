@@ -5,9 +5,9 @@ parameters:
   - name: signArtifacts
     type: boolean
     default: false
-  # When true, and fhir-test-cases has a branch with the same name as the PR's source branch,
-  # that branch of fhir-test-cases is built and installed into the shared Maven cache.
-  - name: useMatchingTestCasesBranch
+  # When true, the job depends on the detect_test_cases_branch job and, if it found a branch,
+  # builds and installs that branch of fhir-test-cases into the shared Maven cache.
+  - name: detectTestCasesBranch
     type: boolean
     default: false
 
@@ -16,6 +16,10 @@ jobs:
     displayName: Cache Maven Artifacts and Build Targets
     pool:
       vmImage: ubuntu-latest
+    ${{ if eq(parameters.detectTestCasesBranch, true) }}:
+      dependsOn: [ 'detect_test_cases_branch' ]
+      variables:
+        TEST_CASES_BRANCH: $[ dependencies.detect_test_cases_branch.outputs['detect.testCasesBranch'] ]
     steps:
       - checkout: self
         fetchDepth: 1
@@ -32,30 +36,16 @@ jobs:
         inputs:
           targetType: 'inline'
           script: mkdir -p $(MAVEN_CACHE_FOLDER); pwd; ls -al $(MAVEN_CACHE_FOLDER)
-      - ${{ if eq(parameters.useMatchingTestCasesBranch, true) }}:
-        # Installs the matching fhir-test-cases branch into $(MAVEN_CACHE_FOLDER) before the core build, so this
+      - ${{ if eq(parameters.detectTestCasesBranch, true) }}:
+        # Installs the linked fhir-test-cases branch into $(MAVEN_CACHE_FOLDER) before the core build, so this
         # job and all later jobs restoring the same cache resolve it locally. The version used is still the one
         # set by validator_test_case_version in pom.xml; aligning it with the branch is up to the PR submitter.
-        - bash: |
-            set -euo pipefail
-            # Azure gives the bare branch name for GitHub PRs; strip refs/heads/ in case it is ever a full ref.
-            BRANCH="${SOURCE_BRANCH#refs/heads/}"
-            if [ "${BRANCH}" = "master" ] || [ "${BRANCH}" = "release" ]; then
-              echo "Source branch '${BRANCH}' is a shared branch name; using released fhir-test-cases."
-            elif git ls-remote --exit-code --heads https://github.com/FHIR/fhir-test-cases.git "refs/heads/${BRANCH}" > /dev/null; then
-              echo "Found matching fhir-test-cases branch '${BRANCH}'."
-              git clone --depth 1 --branch "${BRANCH}" https://github.com/FHIR/fhir-test-cases.git "$(Agent.TempDirectory)/fhir-test-cases"
-              echo "##vso[task.setvariable variable=TEST_CASES_BRANCH]${BRANCH}"
-            else
-              echo "No fhir-test-cases branch named '${BRANCH}'; using released fhir-test-cases."
-            fi
-          displayName: Clone matching fhir-test-cases branch, if any
-          env:
-            SOURCE_BRANCH: $(System.PullRequest.SourceBranch)
+        - bash: git clone --depth 1 --branch "${TEST_CASES_BRANCH}" https://github.com/FHIR/fhir-test-cases.git "$(Agent.TempDirectory)/fhir-test-cases"
+          displayName: Clone fhir-test-cases branch $(TEST_CASES_BRANCH)
+          condition: and(succeeded(), ne(variables['TEST_CASES_BRANCH'], ''))
         - task: Maven@4
-          displayName: Build and install matching fhir-test-cases branch
-          # Unset (no matching branch) is falsy, so this step is skipped.
-          condition: and(succeeded(), variables['TEST_CASES_BRANCH'])
+          displayName: Build and install fhir-test-cases branch $(TEST_CASES_BRANCH)
+          condition: and(succeeded(), ne(variables['TEST_CASES_BRANCH'], ''))
           inputs:
             mavenPomFile: '$(Agent.TempDirectory)/fhir-test-cases/pom.xml'
             options: '-Dmaven.repo.local=$(MAVEN_CACHE_FOLDER) -DskipTests'
