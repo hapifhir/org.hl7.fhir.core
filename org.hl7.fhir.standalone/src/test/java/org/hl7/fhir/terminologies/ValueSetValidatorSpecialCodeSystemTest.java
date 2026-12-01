@@ -23,11 +23,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * A value set that lists URIs as codes of the special code system {@code urn:ietf:rfc:3986} is valid: every URI is a
- * code of that code system, which has no list of concepts to check the codes against. Such a value set must not be
- * reported as not valid (VALUESET_INVALID_FOR_VALIDATION) when the code being validated is not in it - that made
- * validation fail for the IHE MHD DocumentReference profiles, which bind {@code content.format} to the IHE format
- * codes (http://ihe.net/fhir/ihe.formatcode.fhir/ValueSet/formatcode).
+ * A value set that lists URIs as codes of the special code system {@code urn:ietf:rfc:3986} is valid: that code system
+ * has no list of concepts, but it does define what one of its codes is - an absolute URI - so the codes a value set
+ * lists are checked against that definition ({@code SpecialCodeSystem.findConcept}) rather than against a concept
+ * list. Such a value set must not be reported as not valid (VALUESET_INVALID_FOR_VALIDATION) when a URI being
+ * validated is not in it - that made validation fail for the IHE MHD DocumentReference profiles, which bind
+ * {@code content.format} to the IHE format codes (http://ihe.net/fhir/ihe.formatcode.fhir/ValueSet/formatcode). A
+ * value set that lists something that isn't a URI under {@code urn:ietf:rfc:3986} is still reported.
  */
 class ValueSetValidatorSpecialCodeSystemTest {
 
@@ -35,8 +37,12 @@ class ValueSetValidatorSpecialCodeSystemTest {
   private static final String URI_CODE = "http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips";
   private static final String FORMATS_CS = "http://example.org/fhir/CodeSystem/formats";
   private static final String URI_VS = "http://example.org/fhir/ValueSet/formats-with-uris";
+  private static final String OTHER_URI_CODE = "http://example.org/some/other/uri";
+  private static final String EXCLUDED_URI_VS = "http://example.org/fhir/ValueSet/formats-with-excluded-uri";
   private static final String URI_FILTER_VS = "http://example.org/fhir/ValueSet/formats-with-uri-filter";
   private static final String UNKNOWN_CODE_VS = "http://example.org/fhir/ValueSet/formats-with-unknown-code";
+  private static final String NOT_A_URI_VS = "http://example.org/fhir/ValueSet/formats-with-a-non-uri-code";
+  private static final String NOT_A_URI_FILTER_VS = "http://example.org/fhir/ValueSet/formats-with-a-non-uri-filter";
 
   private SimpleWorkerContext ctxt;
 
@@ -61,12 +67,20 @@ class ValueSetValidatorSpecialCodeSystemTest {
     vs.getCompose().addInclude().setSystem(FORMATS_CS).addConcept().setCode("pdf");
     ctxt.cacheResource(vs);
 
+    // the same URI, listed but then excluded, so that validating it fails
+    ValueSet evs = new ValueSet();
+    evs.setUrl(EXCLUDED_URI_VS);
+    evs.setStatus(PublicationStatus.ACTIVE);
+    evs.getCompose().addInclude().setSystem(URI_CS).addConcept().setCode(URI_CODE);
+    evs.getCompose().addExclude().setSystem(URI_CS).addConcept().setCode(URI_CODE);
+    ctxt.cacheResource(evs);
+
     // the same URI as the value of a concept filter on urn:ietf:rfc:3986
     ValueSet fvs = new ValueSet();
     fvs.setUrl(URI_FILTER_VS);
     fvs.setStatus(PublicationStatus.ACTIVE);
     fvs.getCompose().addInclude().setSystem(URI_CS).addFilter()
-      .setProperty("concept").setOp(FilterOperator.EQUAL).setValue(URI_CODE);
+      .setProperty("concept").setOp(FilterOperator.ISA).setValue(URI_CODE);
     fvs.getCompose().addInclude().setSystem(FORMATS_CS).addConcept().setCode("pdf");
     ctxt.cacheResource(fvs);
 
@@ -76,6 +90,23 @@ class ValueSetValidatorSpecialCodeSystemTest {
     uvs.setStatus(PublicationStatus.ACTIVE);
     uvs.getCompose().addInclude().setSystem(FORMATS_CS).addConcept().setCode("xml");
     ctxt.cacheResource(uvs);
+
+    // control: a code of urn:ietf:rfc:3986 that is not a URI at all
+    ValueSet nvs = new ValueSet();
+    nvs.setUrl(NOT_A_URI_VS);
+    nvs.setStatus(PublicationStatus.ACTIVE);
+    nvs.getCompose().addInclude().setSystem(URI_CS).addConcept().setCode("not-a-uri");
+    nvs.getCompose().addInclude().setSystem(FORMATS_CS).addConcept().setCode("pdf");
+    ctxt.cacheResource(nvs);
+
+    // control: the same non-URI as the value of a concept filter on urn:ietf:rfc:3986
+    ValueSet nfvs = new ValueSet();
+    nfvs.setUrl(NOT_A_URI_FILTER_VS);
+    nfvs.setStatus(PublicationStatus.ACTIVE);
+    nfvs.getCompose().addInclude().setSystem(URI_CS).addFilter()
+      .setProperty("concept").setOp(FilterOperator.ISA).setValue("not-a-uri");
+    nfvs.getCompose().addInclude().setSystem(FORMATS_CS).addConcept().setCode("pdf");
+    ctxt.cacheResource(nfvs);
   }
 
   private static List<String> messageIds(ValidationResult vr) {
@@ -93,15 +124,15 @@ class ValueSetValidatorSpecialCodeSystemTest {
 
   @Test
   void codeNotInValueSetWithUriCodesIsNotReportedAsInvalidValueSet() {
-    ValidationResult vr = ctxt.validateCode(ValidationOptions.defaults(), new Coding(FORMATS_CS, "other", null),
-      ctxt.fetchResource(ValueSet.class, URI_VS));
+    ValidationResult vr = ctxt.validateCode(ValidationOptions.defaults(), new Coding(URI_CS, URI_CODE, null),
+      ctxt.fetchResource(ValueSet.class, EXCLUDED_URI_VS));
     assertFalse(vr.isOk(), "the code is not in the value set");
     assertNotReportedAsInvalid(vr);
   }
 
   @Test
   void codeNotInValueSetWithAUriConceptFilterIsNotReportedAsInvalidValueSet() {
-    ValidationResult vr = ctxt.validateCode(ValidationOptions.defaults(), new Coding(FORMATS_CS, "other", null),
+    ValidationResult vr = ctxt.validateCode(ValidationOptions.defaults(), new Coding(URI_CS, OTHER_URI_CODE, null),
       ctxt.fetchResource(ValueSet.class, URI_FILTER_VS));
     assertFalse(vr.isOk(), "the code is not in the value set");
     assertNotReportedAsInvalid(vr);
@@ -117,10 +148,29 @@ class ValueSetValidatorSpecialCodeSystemTest {
   @Test
   void codeNotInValueSetThatListsAnUnknownCodeIsStillReportedAsInvalidValueSet() {
     // control: a complete code system that really doesn't have the listed code is still reported
-    ValidationResult vr = ctxt.validateCode(ValidationOptions.defaults(), new Coding(FORMATS_CS, "other", null),
+    ValidationResult vr = ctxt.validateCode(ValidationOptions.defaults(), new Coding(FORMATS_CS, "xml", null),
       ctxt.fetchResource(ValueSet.class, UNKNOWN_CODE_VS));
     assertFalse(vr.isOk(), "the code is not in the value set");
     assertTrue(messageIds(vr).contains(I18nConstants.VALUESET_INVALID_FOR_VALIDATION), "issues: " + messageIds(vr));
     assertTrue(vr.getMessage().contains("is not valid"), vr.getMessage());
+  }
+
+  @Test
+  void codeNotInValueSetThatListsANonUriIsStillReportedAsInvalidValueSet() {
+    // control: 'not-a-uri' is not a code of urn:ietf:rfc:3986, so the value set is still not valid
+    ValidationResult vr = ctxt.validateCode(ValidationOptions.defaults(), new Coding(URI_CS, "not-a-uri", null),
+      ctxt.fetchResource(ValueSet.class, NOT_A_URI_VS));
+    assertFalse(vr.isOk(), "the code is not in the value set");
+    assertTrue(messageIds(vr).contains(I18nConstants.VALUESET_INVALID_FOR_VALIDATION), "issues: " + messageIds(vr));
+    assertTrue(vr.getMessage().contains("'not-a-uri'"), vr.getMessage());
+  }
+
+  @Test
+  void codeNotInValueSetWithANonUriConceptFilterIsStillReportedAsInvalidValueSet() {
+    ValidationResult vr = ctxt.validateCode(ValidationOptions.defaults(), new Coding(URI_CS, OTHER_URI_CODE, null),
+      ctxt.fetchResource(ValueSet.class, NOT_A_URI_FILTER_VS));
+    assertFalse(vr.isOk(), "the code is not in the value set");
+    assertTrue(messageIds(vr).contains(I18nConstants.VALUESET_INVALID_FOR_VALIDATION), "issues: " + messageIds(vr));
+    assertTrue(vr.getMessage().contains("'concept is-a not-a-uri'"), vr.getMessage());
   }
 }
