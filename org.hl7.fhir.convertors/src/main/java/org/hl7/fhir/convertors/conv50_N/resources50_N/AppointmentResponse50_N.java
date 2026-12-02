@@ -28,7 +28,7 @@ public class AppointmentResponse50_N {
     if (src.hasActor())
       tgt.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getActor()));
     if (src.hasParticipantStatus())
-      tgt.setParticipantStatusElement(convertAppointmentResponseStatus(src.getParticipantStatusElement()));
+      tgt.setParticipantStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getParticipantStatusElement(), convertAppointmentResponseStatus(src.getParticipantStatusElement()), src.fhirType(), "participantStatus"));
     if (src.hasComment())
       tgt.setCommentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getCommentElement()));
     if (src.hasRecurring())
@@ -60,7 +60,7 @@ public class AppointmentResponse50_N {
     if (src.hasActor())
       tgt.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getActor()));
     if (src.hasParticipantStatus())
-      tgt.setParticipantStatusElement(convertAppointmentResponseStatus(src.getParticipantStatusElement()));
+      tgt.setParticipantStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getParticipantStatusElement(), convertAppointmentResponseStatus(src.getParticipantStatusElement()), src.fhirType(), "participantStatus"));
     if (src.hasComment())
       tgt.setCommentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getCommentElement()));
     if (src.hasRecurring())

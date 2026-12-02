@@ -11,6 +11,9 @@ import org.hl7.fhir.exceptions.FHIRException;
 
 public class TestScript50_N {
 
+  // R5 assert.requirement.link can be a uri, R6 reference is only a canonical
+  public static final String REQUIREMENT_LINK_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-TestScript.setup.action.assert.requirement.link";
+
   // TestScript.origin and TestScript.destination were removed in R6 - they are carried
   // in R6 as complex cross-version extensions
   public static final String ORIGIN_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-TestScript.origin";
@@ -27,8 +30,7 @@ public class TestScript50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -105,8 +107,7 @@ public class TestScript50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -432,7 +433,7 @@ public class TestScript50_N {
     if (src.hasEncodeRequestUrl())
       tgt.setEncodeRequestUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getEncodeRequestUrlElement()));
     if (src.hasMethod())
-      tgt.setMethodElement(convertTestScriptRequestMethodCode(src.getMethodElement()));
+      tgt.setMethodElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getMethodElement(), convertTestScriptRequestMethodCode(src.getMethodElement()), src.fhirType(), "method"));
     if (src.hasOrigin())
       tgt.setOriginElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getOriginElement()));
     if (src.hasParams())
@@ -474,7 +475,7 @@ public class TestScript50_N {
     if (src.hasEncodeRequestUrl())
       tgt.setEncodeRequestUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getEncodeRequestUrlElement()));
     if (src.hasMethod())
-      tgt.setMethodElement(convertTestScriptRequestMethodCode(src.getMethodElement()));
+      tgt.setMethodElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getMethodElement(), convertTestScriptRequestMethodCode(src.getMethodElement()), src.fhirType(), "method"));
     if (src.hasOrigin())
       tgt.setOriginElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getOriginElement()));
     if (src.hasParams())
@@ -528,7 +529,7 @@ public class TestScript50_N {
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDescriptionElement()));
     if (src.hasDirection())
-      tgt.setDirectionElement(convertAssertionDirectionType(src.getDirectionElement()));
+      tgt.setDirectionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getDirectionElement(), convertAssertionDirectionType(src.getDirectionElement()), src.fhirType(), "direction"));
     if (src.hasCompareToSourceId())
       tgt.setCompareToSourceIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getCompareToSourceIdElement()));
     if (src.hasCompareToSourceExpression())
@@ -538,7 +539,7 @@ public class TestScript50_N {
     if (src.hasContentType())
       tgt.setContentTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getContentTypeElement()));
     if (src.hasDefaultManualCompletion())
-      tgt.setDefaultManualCompletionElement(convertAssertionManualCompletionType(src.getDefaultManualCompletionElement()));
+      tgt.setDefaultManualCompletionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getDefaultManualCompletionElement(), convertAssertionManualCompletionType(src.getDefaultManualCompletionElement()), src.fhirType(), "defaultManualCompletion"));
     if (src.hasExpression())
       tgt.setExpression(Expression50_N.convertString(src.getExpressionElement()));
     if (src.hasHeaderField())
@@ -548,17 +549,17 @@ public class TestScript50_N {
     if (src.hasNavigationLinks())
       tgt.setNavigationLinksElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getNavigationLinksElement()));
     if (src.hasOperator())
-      tgt.setOperatorElement(convertAssertionOperatorType(src.getOperatorElement()));
+      tgt.setOperatorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getOperatorElement(), convertAssertionOperatorType(src.getOperatorElement()), src.fhirType(), "operator"));
     if (src.hasPath())
       tgt.setPathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getPathElement()));
     if (src.hasRequestMethod())
-      tgt.setRequestMethodElement(convertTestScriptRequestMethodCode(src.getRequestMethodElement()));
+      tgt.setRequestMethodElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getRequestMethodElement(), convertTestScriptRequestMethodCode(src.getRequestMethodElement()), src.fhirType(), "requestMethod"));
     if (src.hasRequestURL())
       tgt.setRequestURLElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getRequestURLElement()));
     if (src.hasResource())
       tgt.setResourceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getResourceElement()));
     if (src.hasResponse())
-      tgt.setResponseElement(convertAssertionResponseTypes(src.getResponseElement()));
+      tgt.setResponseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getResponseElement(), convertAssertionResponseTypes(src.getResponseElement()), src.fhirType(), "response"));
     if (src.hasResponseCode())
       tgt.setResponseCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getResponseCodeElement()));
     if (src.hasSourceId())
@@ -586,7 +587,7 @@ public class TestScript50_N {
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDescriptionElement()));
     if (src.hasDirection())
-      tgt.setDirectionElement(convertAssertionDirectionType(src.getDirectionElement()));
+      tgt.setDirectionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getDirectionElement(), convertAssertionDirectionType(src.getDirectionElement()), src.fhirType(), "direction"));
     if (src.hasCompareToSourceId())
       tgt.setCompareToSourceIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getCompareToSourceIdElement()));
     if (src.hasCompareToSourceExpression())
@@ -596,7 +597,7 @@ public class TestScript50_N {
     if (src.hasContentType())
       tgt.setContentTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getContentTypeElement()));
     if (src.hasDefaultManualCompletion())
-      tgt.setDefaultManualCompletionElement(convertAssertionManualCompletionType(src.getDefaultManualCompletionElement()));
+      tgt.setDefaultManualCompletionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getDefaultManualCompletionElement(), convertAssertionManualCompletionType(src.getDefaultManualCompletionElement()), src.fhirType(), "defaultManualCompletion"));
     if (src.hasExpression())
       tgt.setExpressionElement(Expression50_N.convertExpressionToString(src.getExpression()));
     if (src.hasHeaderField())
@@ -606,17 +607,17 @@ public class TestScript50_N {
     if (src.hasNavigationLinks())
       tgt.setNavigationLinksElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getNavigationLinksElement()));
     if (src.hasOperator())
-      tgt.setOperatorElement(convertAssertionOperatorType(src.getOperatorElement()));
+      tgt.setOperatorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getOperatorElement(), convertAssertionOperatorType(src.getOperatorElement()), src.fhirType(), "operator"));
     if (src.hasPath())
       tgt.setPathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getPathElement()));
     if (src.hasRequestMethod())
-      tgt.setRequestMethodElement(convertTestScriptRequestMethodCode(src.getRequestMethodElement()));
+      tgt.setRequestMethodElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getRequestMethodElement(), convertTestScriptRequestMethodCode(src.getRequestMethodElement()), src.fhirType(), "requestMethod"));
     if (src.hasRequestURL())
       tgt.setRequestURLElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getRequestURLElement()));
     if (src.hasResource())
       tgt.setResourceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getResourceElement()));
     if (src.hasResponse())
-      tgt.setResponseElement(convertAssertionResponseTypes(src.getResponseElement()));
+      tgt.setResponseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getResponseElement(), convertAssertionResponseTypes(src.getResponseElement()), src.fhirType(), "response"));
     if (src.hasResponseCode())
       tgt.setResponseCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getResponseCodeElement()));
     if (src.hasSourceId())
@@ -639,8 +640,11 @@ public class TestScript50_N {
       return null;
     org.hl7.fhir.model.testing.TestScript.SetupActionAssertRequirementComponent tgt = new org.hl7.fhir.model.testing.TestScript.SetupActionAssertRequirementComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasLink())
-      tgt.setReferenceElement((org.hl7.fhir.model.core.CanonicalType) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getLink()));
+    // R5 link is a uri or canonical, R6 reference a canonical: a uri is kept in a 5.0 extension
+    if (src.getLink() instanceof org.hl7.fhir.r5.model.CanonicalType)
+      tgt.setReferenceElement(Canonical50_N.convertCanonical((org.hl7.fhir.r5.model.CanonicalType) src.getLink()));
+    else if (src.hasLink())
+      tgt.addExtension(REQUIREMENT_LINK_EXTENSION_URL, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getLink()));
     return tgt;
   }
 
@@ -648,9 +652,11 @@ public class TestScript50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.TestScript.SetupActionAssertRequirementComponent tgt = new org.hl7.fhir.r5.model.TestScript.SetupActionAssertRequirementComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, REQUIREMENT_LINK_EXTENSION_URL);
     if (src.hasReference())
       tgt.setLink(Canonical50_N.convertCanonical(src.getReferenceElement()));
+    else if (src.hasExtension(REQUIREMENT_LINK_EXTENSION_URL))
+      tgt.setLink(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getExtensionByUrl(REQUIREMENT_LINK_EXTENSION_URL).getValue()));
     return tgt;
   }
 

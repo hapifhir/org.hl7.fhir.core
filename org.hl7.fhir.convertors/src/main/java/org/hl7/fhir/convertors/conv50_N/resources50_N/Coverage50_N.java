@@ -32,7 +32,7 @@ public class Coverage50_N {
     if (src.hasExtension(STATUS_REASON_EXTENSION_URL))
       tgt.setStatusReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(STATUS_REASON_EXTENSION_URL).getValue()));
     if (src.hasKind())
-      tgt.setKindElement(convertKind(src.getKindElement()));
+      tgt.setKindElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getKindElement(), convertKind(src.getKindElement()), src.fhirType(), "kind"));
     for (org.hl7.fhir.r5.model.Coverage.CoveragePaymentByComponent t : src.getPaymentBy())
       tgt.getPaymentByList().add(convertCoveragePaymentByComponent(t));
     if (src.hasType())
@@ -82,7 +82,7 @@ public class Coverage50_N {
     if (src.hasStatusReason())
       tgt.addExtension(STATUS_REASON_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatusReason()));
     if (src.hasKind())
-      tgt.setKindElement(convertKind(src.getKindElement()));
+      tgt.setKindElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getKindElement(), convertKind(src.getKindElement()), src.fhirType(), "kind"));
     for (org.hl7.fhir.model.core.Coverage.CoveragePaymentByComponent t : src.getPaymentByList())
       tgt.getPaymentBy().add(convertCoveragePaymentByComponent(t));
     if (src.hasType())
@@ -187,8 +187,7 @@ public class Coverage50_N {
       tgt.setUnit(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getUnit()));
     if (src.hasTerm())
       tgt.setTerm(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getTerm()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.Coverage.ExemptionComponent t : src.getException())
       tgt.getExceptionList().add(convertExceptionComponent(t));
     return tgt;
@@ -209,8 +208,7 @@ public class Coverage50_N {
       tgt.setUnit(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getUnit()));
     if (src.hasTerm())
       tgt.setTerm(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getTerm()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.Coverage.ExceptionComponent t : src.getExceptionList())
       tgt.getException().add(convertExceptionComponent(t));
     return tgt;

@@ -27,7 +27,7 @@ public class DiagnosticReport50_N {
     for (org.hl7.fhir.r5.model.Reference t : src.getBasedOn())
       tgt.getBasedOnList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertDiagnosticReportStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertDiagnosticReportStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExtension(STATUS_REASON_EXTENSION_URL))
       tgt.setStatusReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(STATUS_REASON_EXTENSION_URL).getValue())));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCategory())
@@ -40,8 +40,7 @@ public class DiagnosticReport50_N {
       tgt.getRelatesToList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.RelatedArtifact50_N.convertRelatedArtifact(((org.hl7.fhir.r5.model.RelatedArtifact) t.getValue())));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasEffective())
-      tgt.setEffective(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEffective()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "effective", tgt, tgt.getExtension());
     if (src.hasIssued())
       tgt.setIssuedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertInstantToDateTime(src.getIssuedElement()));
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(PROCEDURE_EXTENSION_URL))
@@ -89,7 +88,7 @@ public class DiagnosticReport50_N {
     for (org.hl7.fhir.model.core.Reference t : src.getBasedOnList())
       tgt.getBasedOn().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertDiagnosticReportStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertDiagnosticReportStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasStatusReason())
       tgt.addExtension(STATUS_REASON_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatusReason()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCategoryList())
@@ -102,8 +101,7 @@ public class DiagnosticReport50_N {
       tgt.addExtension(RELATES_TO_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.RelatedArtifact50_N.convertRelatedArtifact(t));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasEffective())
-      tgt.setEffective(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEffective()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "effective", tgt, tgt.getExtension());
     if (src.hasIssued())
       tgt.setIssuedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTimeToInstant(src.getIssuedElement()));
     for (org.hl7.fhir.model.core.Reference t : src.getProcedureList())

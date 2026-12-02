@@ -52,10 +52,8 @@ public class Condition50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOnset())
-      tgt.setOnset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOnset()));
-    if (src.hasAbatement())
-      tgt.setAbatement(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAbatement()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "onset", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "abatement", tgt, tgt.getExtension());
     if (src.hasRecordedDate())
       tgt.setRecordedDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedDateElement()));
     // R6 has recorder and asserter where R5 has participant. The way back writes an author participant for the
@@ -109,10 +107,8 @@ public class Condition50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOnset())
-      tgt.setOnset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOnset()));
-    if (src.hasAbatement())
-      tgt.setAbatement(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAbatement()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "onset", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "abatement", tgt, tgt.getExtension());
     if (src.hasRecordedDate())
       tgt.setRecordedDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedDateElement()));
     if (src.hasRecorder()) {

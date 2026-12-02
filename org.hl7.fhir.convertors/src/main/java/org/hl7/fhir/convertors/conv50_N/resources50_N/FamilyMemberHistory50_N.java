@@ -33,7 +33,7 @@ public class FamilyMemberHistory50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertFamilyHistoryStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertFamilyHistoryStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasDataAbsentReason())
       tgt.setDataAbsentReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getDataAbsentReason()));
     if (src.hasPatient())
@@ -59,12 +59,9 @@ public class FamilyMemberHistory50_N {
       tgt.setRelationship(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRelationship()));
     if (src.hasSex())
       tgt.setSex(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSex()));
-    if (src.hasBorn())
-      tgt.setBorn(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getBorn()));
-    if (src.hasAge())
-      tgt.setAge(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAge()));
-    if (src.hasDeceased())
-      tgt.setDeceased(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDeceased()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "born", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "age", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "deceased", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getReason())
       tgt.getReasonList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
@@ -84,7 +81,7 @@ public class FamilyMemberHistory50_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertFamilyHistoryStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertFamilyHistoryStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasDataAbsentReason())
       tgt.setDataAbsentReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getDataAbsentReason()));
     if (src.hasPatient())
@@ -110,12 +107,9 @@ public class FamilyMemberHistory50_N {
       tgt.setRelationship(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRelationship()));
     if (src.hasSex())
       tgt.setSex(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSex()));
-    if (src.hasBorn())
-      tgt.setBorn(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getBorn()));
-    if (src.hasAge())
-      tgt.setAge(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAge()));
-    if (src.hasDeceased())
-      tgt.setDeceased(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDeceased()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "born", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "age", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "deceased", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.CodeableReference t : src.getReasonList())
       tgt.getReason().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())
@@ -138,8 +132,7 @@ public class FamilyMemberHistory50_N {
       tgt.setOutcome(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getOutcome()));
     if (src.hasContributedToDeath())
       tgt.setContributedToDeathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getContributedToDeathElement()));
-    if (src.hasOnset())
-      tgt.setOnset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOnset()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "onset", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
       tgt.getNoteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     return tgt;
@@ -156,8 +149,7 @@ public class FamilyMemberHistory50_N {
       tgt.setOutcome(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getOutcome()));
     if (src.hasContributedToDeath())
       tgt.setContributedToDeathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getContributedToDeathElement()));
-    if (src.hasOnset())
-      tgt.setOnset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOnset()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "onset", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())
       tgt.getNote().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     return tgt;
@@ -174,8 +166,7 @@ public class FamilyMemberHistory50_N {
       tgt.setOutcome(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getOutcome()));
     if (src.hasContributedToDeath())
       tgt.setContributedToDeathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getContributedToDeathElement()));
-    if (src.hasPerformed())
-      tgt.setPerformed(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getPerformed()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "performed", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
       tgt.getNoteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     return tgt;
@@ -192,8 +183,7 @@ public class FamilyMemberHistory50_N {
       tgt.setOutcome(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getOutcome()));
     if (src.hasContributedToDeath())
       tgt.setContributedToDeathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getContributedToDeathElement()));
-    if (src.hasPerformed())
-      tgt.setPerformed(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getPerformed()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "performed", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())
       tgt.getNote().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     return tgt;

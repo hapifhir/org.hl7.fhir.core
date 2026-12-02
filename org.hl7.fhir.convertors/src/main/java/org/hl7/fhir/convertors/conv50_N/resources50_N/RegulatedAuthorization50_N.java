@@ -95,8 +95,7 @@ public class RegulatedAuthorization50_N {
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasStatus())
       tgt.setStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatus()));
-    if (src.hasDate())
-      tgt.setDate(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDate()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "date", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.RegulatedAuthorization.RegulatedAuthorizationCaseComponent t : src.getApplication())
       tgt.getApplicationList().add(convertRegulatedAuthorizationCaseComponent(t));
     return tgt;
@@ -113,8 +112,7 @@ public class RegulatedAuthorization50_N {
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasStatus())
       tgt.setStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatus()));
-    if (src.hasDate())
-      tgt.setDate(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDate()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "date", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.RegulatedAuthorization.RegulatedAuthorizationCaseComponent t : src.getApplicationList())
       tgt.getApplication().add(convertRegulatedAuthorizationCaseComponent(t));
     return tgt;

@@ -29,8 +29,7 @@ public class RiskAssessment50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasCondition())
       tgt.setCondition(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getCondition()));
     if (src.hasPerformer())
@@ -69,8 +68,7 @@ public class RiskAssessment50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasCondition())
       tgt.setCondition(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getCondition()));
     if (src.hasPerformer())
@@ -101,8 +99,7 @@ public class RiskAssessment50_N {
       tgt.setQualitativeRisk(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getQualitativeRisk()));
     if (src.hasRelativeRisk())
       tgt.setRelativeRiskElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getRelativeRiskElement()));
-    if (src.hasWhen())
-      tgt.setWhen(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getWhen()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "when", tgt, tgt.getExtension());
     if (src.hasRationale())
       tgt.setRationaleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getRationaleElement()));
     return tgt;
@@ -120,8 +117,7 @@ public class RiskAssessment50_N {
       tgt.setQualitativeRisk(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getQualitativeRisk()));
     if (src.hasRelativeRisk())
       tgt.setRelativeRiskElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getRelativeRiskElement()));
-    if (src.hasWhen())
-      tgt.setWhen(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getWhen()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "when", tgt, tgt.getExtension());
     if (src.hasRationale())
       tgt.setRationaleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getRationaleElement()));
     return tgt;

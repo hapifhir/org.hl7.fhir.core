@@ -21,11 +21,10 @@ public class AuditEvent50_N {
     if (src.hasCode())
       tgt.getSubtypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasAction())
-      tgt.setActionElement(convertAuditEventAction(src.getActionElement()));
+      tgt.setActionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getActionElement(), convertAuditEventAction(src.getActionElement()), src.fhirType(), "action"));
     if (src.hasSeverity())
-      tgt.setSeverityElement(convertAuditEventSeverity(src.getSeverityElement()));
-    if (src.hasOccurred())
-      tgt.setOccurred(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurred()));
+      tgt.setSeverityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getSeverityElement(), convertAuditEventSeverity(src.getSeverityElement()), src.fhirType(), "severity"));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "occurred", tgt, tgt.getExtension());
     if (src.hasRecorded())
       tgt.setRecordedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Instant50_N.convertInstant(src.getRecordedElement()));
     if (src.hasOutcome())
@@ -57,11 +56,10 @@ public class AuditEvent50_N {
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getSubtypeList())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasAction())
-      tgt.setActionElement(convertAuditEventAction(src.getActionElement()));
+      tgt.setActionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getActionElement(), convertAuditEventAction(src.getActionElement()), src.fhirType(), "action"));
     if (src.hasSeverity())
-      tgt.setSeverityElement(convertAuditEventSeverity(src.getSeverityElement()));
-    if (src.hasOccurred())
-      tgt.setOccurred(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurred()));
+      tgt.setSeverityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getSeverityElement(), convertAuditEventSeverity(src.getSeverityElement()), src.fhirType(), "severity"));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "occurred", tgt, tgt.getExtension());
     if (src.hasRecorded())
       tgt.setRecordedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Instant50_N.convertInstant(src.getRecordedElement()));
     if (src.hasOutcome())
@@ -124,8 +122,7 @@ public class AuditEvent50_N {
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getLocation()));
     for (org.hl7.fhir.r5.model.UriType t : src.getPolicy())
       tgt.getPolicyList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(t));
-    if (src.hasNetwork())
-      tgt.setNetwork(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getNetwork()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "network", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getAuthorization())
       tgt.getAuthorizationList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     return tgt;
@@ -148,8 +145,7 @@ public class AuditEvent50_N {
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getLocation()));
     for (org.hl7.fhir.model.core.UriType t : src.getPolicyList())
       tgt.getPolicy().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(t));
-    if (src.hasNetwork())
-      tgt.setNetwork(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getNetwork()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "network", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getAuthorizationList())
       tgt.getAuthorization().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     return tgt;
@@ -234,8 +230,7 @@ public class AuditEvent50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -246,8 +241,7 @@ public class AuditEvent50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 

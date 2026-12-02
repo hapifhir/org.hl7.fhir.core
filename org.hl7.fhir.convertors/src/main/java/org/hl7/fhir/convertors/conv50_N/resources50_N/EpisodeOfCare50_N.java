@@ -16,7 +16,7 @@ public class EpisodeOfCare50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertEpisodeOfCareStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertEpisodeOfCareStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.r5.model.EpisodeOfCare.EpisodeOfCareStatusHistoryComponent t : src.getStatusHistory())
       tgt.getStatusHistoryList().add(convertEpisodeOfCareStatusHistoryComponent(t));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getType())
@@ -50,7 +50,7 @@ public class EpisodeOfCare50_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertEpisodeOfCareStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertEpisodeOfCareStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.model.core.EpisodeOfCare.EpisodeOfCareStatusHistoryComponent t : src.getStatusHistoryList())
       tgt.getStatusHistory().add(convertEpisodeOfCareStatusHistoryComponent(t));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getTypeList())
@@ -82,7 +82,7 @@ public class EpisodeOfCare50_N {
     org.hl7.fhir.model.core.EpisodeOfCare.EpisodeOfCareStatusHistoryComponent tgt = new org.hl7.fhir.model.core.EpisodeOfCare.EpisodeOfCareStatusHistoryComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasStatus())
-      tgt.setStatusElement(convertEpisodeOfCareStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertEpisodeOfCareStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasPeriod())
       tgt.setPeriod(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Period50_N.convertPeriod(src.getPeriod()));
     return tgt;
@@ -94,7 +94,7 @@ public class EpisodeOfCare50_N {
     org.hl7.fhir.r5.model.EpisodeOfCare.EpisodeOfCareStatusHistoryComponent tgt = new org.hl7.fhir.r5.model.EpisodeOfCare.EpisodeOfCareStatusHistoryComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasStatus())
-      tgt.setStatusElement(convertEpisodeOfCareStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertEpisodeOfCareStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasPeriod())
       tgt.setPeriod(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Period50_N.convertPeriod(src.getPeriod()));
     return tgt;

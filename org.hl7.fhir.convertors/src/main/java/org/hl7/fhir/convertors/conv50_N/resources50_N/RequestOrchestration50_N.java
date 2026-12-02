@@ -130,8 +130,7 @@ public class RequestOrchestration50_N {
       tgt.getOutputList().add(convertRequestOrchestrationActionOutputComponent(t));
     for (org.hl7.fhir.r5.model.RequestOrchestration.RequestOrchestrationActionRelatedActionComponent t : src.getRelatedAction())
       tgt.getRelatedActionList().add(convertRequestOrchestrationActionRelatedActionComponent(t));
-    if (src.hasTiming())
-      tgt.setTiming(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTiming()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "timing", tgt, tgt.getExtension());
     if (src.hasLocation())
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getLocation()));
     for (org.hl7.fhir.r5.model.RequestOrchestration.RequestOrchestrationActionParticipantComponent t : src.getParticipant())
@@ -152,8 +151,7 @@ public class RequestOrchestration50_N {
       tgt.setCardinalityBehaviorElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionCardinalityBehavior(src.getCardinalityBehaviorElement()));
     if (src.hasResource())
       tgt.setResource(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getResource()));
-    if (src.hasDefinition())
-      tgt.setDefinition(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDefinition()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "definition", tgt, tgt.getExtension());
     if (src.hasTransform())
       tgt.setTransformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getTransformElement()));
     for (org.hl7.fhir.r5.model.RequestOrchestration.RequestOrchestrationActionDynamicValueComponent t : src.getDynamicValue())
@@ -194,8 +192,7 @@ public class RequestOrchestration50_N {
       tgt.getOutput().add(convertRequestOrchestrationActionOutputComponent(t));
     for (org.hl7.fhir.model.core.RequestOrchestration.RequestOrchestrationActionRelatedActionComponent t : src.getRelatedActionList())
       tgt.getRelatedAction().add(convertRequestOrchestrationActionRelatedActionComponent(t));
-    if (src.hasTiming())
-      tgt.setTiming(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTiming()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "timing", tgt, tgt.getExtension());
     if (src.hasLocation())
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getLocation()));
     for (org.hl7.fhir.model.core.RequestOrchestration.RequestOrchestrationActionParticipantComponent t : src.getParticipantList())
@@ -216,8 +213,7 @@ public class RequestOrchestration50_N {
       tgt.setCardinalityBehaviorElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionCardinalityBehavior(src.getCardinalityBehaviorElement()));
     if (src.hasResource())
       tgt.setResource(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getResource()));
-    if (src.hasDefinition())
-      tgt.setDefinition(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDefinition()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "definition", tgt, tgt.getExtension());
     if (src.hasTransform())
       tgt.setTransformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getTransformElement()));
     for (org.hl7.fhir.model.core.RequestOrchestration.RequestOrchestrationActionDynamicValueComponent t : src.getDynamicValueList())
@@ -318,8 +314,7 @@ public class RequestOrchestration50_N {
       tgt.setRelationshipElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionRelationshipType(src.getRelationshipElement()));
     if (src.hasEndRelationship())
       tgt.setEndRelationshipElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionRelationshipType(src.getEndRelationshipElement()));
-    if (src.hasOffset())
-      tgt.setOffset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOffset()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "offset", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -334,8 +329,7 @@ public class RequestOrchestration50_N {
       tgt.setRelationshipElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionRelationshipType(src.getRelationshipElement()));
     if (src.hasEndRelationship())
       tgt.setEndRelationshipElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionRelationshipType(src.getEndRelationshipElement()));
-    if (src.hasOffset())
-      tgt.setOffset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOffset()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "offset", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -354,8 +348,7 @@ public class RequestOrchestration50_N {
       tgt.setRole(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRole()));
     if (src.hasFunction())
       tgt.setFunction(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getFunction()));
-    if (src.hasActor())
-      tgt.setActor(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getActor()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "actor", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -374,8 +367,7 @@ public class RequestOrchestration50_N {
       tgt.setRole(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRole()));
     if (src.hasFunction())
       tgt.setFunction(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getFunction()));
-    if (src.hasActor())
-      tgt.setActor(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getActor()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "actor", tgt, tgt.getExtension());
     return tgt;
   }
 

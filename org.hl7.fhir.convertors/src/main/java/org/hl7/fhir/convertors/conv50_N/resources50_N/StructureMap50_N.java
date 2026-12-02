@@ -19,8 +19,7 @@ public class StructureMap50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -69,8 +68,7 @@ public class StructureMap50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -116,7 +114,7 @@ public class StructureMap50_N {
     if (src.hasUrl())
       tgt.setUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getUrlElement()));
     if (src.hasMode())
-      tgt.setModeElement(convertStructureMapModelMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getModeElement(), convertStructureMapModelMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasAlias())
       tgt.setAliasElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getAliasElement()));
     if (src.hasDocumentation())
@@ -132,7 +130,7 @@ public class StructureMap50_N {
     if (src.hasUrl())
       tgt.setUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getUrlElement()));
     if (src.hasMode())
-      tgt.setModeElement(convertStructureMapModelMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getModeElement(), convertStructureMapModelMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasAlias())
       tgt.setAliasElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getAliasElement()));
     if (src.hasDocumentation())
@@ -174,7 +172,7 @@ public class StructureMap50_N {
     if (src.hasExtends())
       tgt.setExtendsElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getExtendsElement()));
     if (src.hasTypeMode())
-      tgt.setTypeModeElement(convertStructureMapGroupTypeMode(src.getTypeModeElement()));
+      tgt.setTypeModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeModeElement(), convertStructureMapGroupTypeMode(src.getTypeModeElement()), src.fhirType(), "typeMode"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDocumentationElement()));
     for (org.hl7.fhir.r5.model.StructureMap.StructureMapGroupInputComponent t : src.getInput())
@@ -194,7 +192,7 @@ public class StructureMap50_N {
     if (src.hasExtends())
       tgt.setExtendsElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getExtendsElement()));
     if (src.hasTypeMode())
-      tgt.setTypeModeElement(convertStructureMapGroupTypeMode(src.getTypeModeElement()));
+      tgt.setTypeModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeModeElement(), convertStructureMapGroupTypeMode(src.getTypeModeElement()), src.fhirType(), "typeMode"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDocumentationElement()));
     for (org.hl7.fhir.model.fml.StructureMap.StructureMapGroupInputComponent t : src.getInputList())
@@ -214,7 +212,7 @@ public class StructureMap50_N {
     if (src.hasType())
       tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTypeElement()));
     if (src.hasMode())
-      tgt.setModeElement(convertStructureMapInputMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getModeElement(), convertStructureMapInputMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDocumentationElement()));
     return tgt;
@@ -230,7 +228,7 @@ public class StructureMap50_N {
     if (src.hasType())
       tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTypeElement()));
     if (src.hasMode())
-      tgt.setModeElement(convertStructureMapInputMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getModeElement(), convertStructureMapInputMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDocumentationElement()));
     return tgt;
@@ -294,7 +292,7 @@ public class StructureMap50_N {
     if (src.hasElement())
       tgt.getElementList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getElementElement()));
     if (src.hasListMode())
-      tgt.setListModeElement(convertStructureMapSourceListMode(src.getListModeElement()));
+      tgt.setListModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getListModeElement(), convertStructureMapSourceListMode(src.getListModeElement()), src.fhirType(), "listMode"));
     if (src.hasVariable())
       tgt.setVariableElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getVariableElement()));
     if (src.hasCondition())
@@ -324,7 +322,7 @@ public class StructureMap50_N {
     if (src.hasElement())
       tgt.setElementElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getElementElement()));
     if (src.hasListMode())
-      tgt.setListModeElement(convertStructureMapSourceListMode(src.getListModeElement()));
+      tgt.setListModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getListModeElement(), convertStructureMapSourceListMode(src.getListModeElement()), src.fhirType(), "listMode"));
     if (src.hasVariable())
       tgt.setVariableElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getVariableElement()));
     if (src.hasCondition())
@@ -348,11 +346,11 @@ public class StructureMap50_N {
     if (src.hasVariable())
       tgt.setVariableElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getVariableElement()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.StructureMap.StructureMapTargetListMode> t : src.getListMode())
-      tgt.getListModeList().add(convertStructureMapTargetListMode(t));
+      tgt.getListModeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertStructureMapTargetListMode(t), src.fhirType(), "listMode"));
     if (src.hasListRuleId())
       tgt.setListRuleIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getListRuleIdElement()));
     if (src.hasTransform())
-      tgt.setTransformElement(convertStructureMapTransform(src.getTransformElement()));
+      tgt.setTransformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTransformElement(), convertStructureMapTransform(src.getTransformElement()), src.fhirType(), "transform"));
     for (org.hl7.fhir.r5.model.StructureMap.StructureMapGroupRuleTargetParameterComponent t : src.getParameter())
       tgt.getParameterList().add(convertStructureMapGroupRuleTargetParameterComponent(t));
     return tgt;
@@ -370,11 +368,11 @@ public class StructureMap50_N {
     if (src.hasVariable())
       tgt.setVariableElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getVariableElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVS> t : src.getListModeList())
-      tgt.getListMode().add(convertStructureMapTargetListMode(t));
+      tgt.getListMode().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertStructureMapTargetListMode(t), src.fhirType(), "listMode"));
     if (src.hasListRuleId())
       tgt.setListRuleIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getListRuleIdElement()));
     if (src.hasTransform())
-      tgt.setTransformElement(convertStructureMapTransform(src.getTransformElement()));
+      tgt.setTransformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTransformElement(), convertStructureMapTransform(src.getTransformElement()), src.fhirType(), "transform"));
     for (org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleTargetParameterComponent t : src.getParameterList())
       tgt.getParameter().add(convertStructureMapGroupRuleTargetParameterComponent(t));
     return tgt;
@@ -385,8 +383,7 @@ public class StructureMap50_N {
       return null;
     org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleTargetParameterComponent tgt = new org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleTargetParameterComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -395,8 +392,7 @@ public class StructureMap50_N {
       return null;
     org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleDependentParameterComponent tgt = new org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleDependentParameterComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -405,8 +401,7 @@ public class StructureMap50_N {
       return null;
     org.hl7.fhir.r5.model.StructureMap.StructureMapGroupRuleTargetParameterComponent tgt = new org.hl7.fhir.r5.model.StructureMap.StructureMapGroupRuleTargetParameterComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -415,8 +410,7 @@ public class StructureMap50_N {
       return null;
     org.hl7.fhir.r5.model.StructureMap.StructureMapGroupRuleTargetParameterComponent tgt = new org.hl7.fhir.r5.model.StructureMap.StructureMapGroupRuleTargetParameterComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 

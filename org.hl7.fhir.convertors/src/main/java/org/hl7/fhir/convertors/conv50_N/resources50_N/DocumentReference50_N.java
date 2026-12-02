@@ -20,7 +20,7 @@ public class DocumentReference50_N {
     for (org.hl7.fhir.r5.model.Reference t : src.getBasedOn())
       tgt.getBasedOnList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertDocumentReferenceStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertDocumentReferenceStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasDocStatus())
       tgt.setDocStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getDocStatusElement()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getModality())
@@ -74,7 +74,7 @@ public class DocumentReference50_N {
     for (org.hl7.fhir.model.core.Reference t : src.getBasedOnList())
       tgt.getBasedOn().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertDocumentReferenceStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertDocumentReferenceStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasDocStatus())
       tgt.setDocStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getDocStatusElement()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getModalityList())
@@ -223,8 +223,7 @@ public class DocumentReference50_N {
       return null;
     org.hl7.fhir.model.core.DocumentReference.DocumentReferenceContentProfileComponent tgt = new org.hl7.fhir.model.core.DocumentReference.DocumentReferenceContentProfileComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -233,8 +232,7 @@ public class DocumentReference50_N {
       return null;
     org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceContentProfileComponent tgt = new org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceContentProfileComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 

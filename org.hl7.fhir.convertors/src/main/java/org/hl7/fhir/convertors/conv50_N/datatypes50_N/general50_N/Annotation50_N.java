@@ -13,8 +13,7 @@ public class Annotation50_N {
       return null;
     org.hl7.fhir.model.core.Annotation tgt = new org.hl7.fhir.model.core.Annotation();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.hasAuthor())
-      tgt.setAuthor(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAuthor()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "author", tgt, tgt.getExtension());
     if (src.hasTime())
       tgt.setTimeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getTimeElement()));
     if (src.hasText())
@@ -27,8 +26,7 @@ public class Annotation50_N {
       return null;
     org.hl7.fhir.r5.model.Annotation tgt = new org.hl7.fhir.r5.model.Annotation();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.hasAuthor())
-      tgt.setAuthor(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAuthor()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "author", tgt, tgt.getExtension());
     if (src.hasTime())
       tgt.setTimeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getTimeElement()));
     if (src.hasText())

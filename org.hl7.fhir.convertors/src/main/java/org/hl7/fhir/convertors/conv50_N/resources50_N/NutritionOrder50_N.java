@@ -332,8 +332,11 @@ public class NutritionOrder50_N {
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "type", tgt.getExtensionList());
     if (src.hasBaseFormulaProductName())
       tgt.setProductNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getBaseFormulaProductNameElement()));
-    for (org.hl7.fhir.r5.model.CodeableReference t : src.getDeliveryDevice())
-      tgt.setDeliveryDevice(CodeableReference50_N.convertCodeableReferenceEither(t));
+    // R5 has a list of CodeableReference, R6 one CodeableConcept or canonical: a concept alone is R6's, the rest is kept
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.listToChoiceR6(src, src.getExtension(), "deliveryDevice", tgt, tgt.getExtensionList(), v -> {
+      org.hl7.fhir.r5.model.CodeableReference cr = (org.hl7.fhir.r5.model.CodeableReference) v;
+      return cr.hasConcept() && !cr.hasReference() && !cr.hasId() && !cr.hasExtension() ? CodeableReference50_N.convertCodeableReferenceToCC(cr) : null;
+    });
     // R5 has enteralFormula.caloricDensity too; the extension is read for content an earlier version wrote
     if (src.hasCaloricDensity())
       tgt.setCaloricDensity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getCaloricDensity()));
@@ -365,8 +368,8 @@ public class NutritionOrder50_N {
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "type", tgt.getExtension());
     if (src.hasProductName())
       tgt.setBaseFormulaProductNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getProductNameElement()));
-    if (src.hasDeliveryDevice())
-      tgt.getDeliveryDevice().add(CodeableReference50_N.convertCodeableReferenceEither(src.getDeliveryDevice()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToListR5(src, src.getExtensionList(), "deliveryDevice", tgt, tgt.getExtension(),
+      v -> v instanceof org.hl7.fhir.model.core.CodeableConcept ? CodeableReference50_N.convertCodeableReference((org.hl7.fhir.model.core.CodeableConcept) v) : null);
     if (src.hasCaloricDensity())
       tgt.setCaloricDensity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getCaloricDensity()));
     if (src.hasRouteOfAdministration())
@@ -390,8 +393,7 @@ public class NutritionOrder50_N {
       tgt.setSchedule(convertEnteralFormulaScheduleComponent(src.getSchedule()));
     if (src.hasQuantity())
       tgt.setQuantity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getQuantity()));
-    if (src.hasRate())
-      tgt.setRate(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getRate()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "rate", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -404,8 +406,7 @@ public class NutritionOrder50_N {
       tgt.setSchedule(convertEnteralFormulaScheduleComponent(src.getSchedule()));
     if (src.hasQuantity())
       tgt.setQuantity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getQuantity()));
-    if (src.hasRate())
-      tgt.setRate(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getRate()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "rate", tgt, tgt.getExtension());
     return tgt;
   }
 

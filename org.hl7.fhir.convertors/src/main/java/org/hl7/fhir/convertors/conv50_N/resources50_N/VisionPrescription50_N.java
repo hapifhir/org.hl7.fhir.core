@@ -92,7 +92,7 @@ public class VisionPrescription50_N {
     if (src.hasProduct())
       tgt.setProduct(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getProduct()));
     if (src.hasEye())
-      tgt.setEyeElement(convertVisionEyes(src.getEyeElement()));
+      tgt.setEyeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getEyeElement(), convertVisionEyes(src.getEyeElement()), src.fhirType(), "eye"));
     if (src.hasSphere())
       tgt.setSphereElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getSphereElement()));
     if (src.hasCylinder())
@@ -128,7 +128,7 @@ public class VisionPrescription50_N {
     if (src.hasProduct())
       tgt.setProduct(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getProduct()));
     if (src.hasEye())
-      tgt.setEyeElement(convertVisionEyes(src.getEyeElement()));
+      tgt.setEyeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getEyeElement(), convertVisionEyes(src.getEyeElement()), src.fhirType(), "eye"));
     if (src.hasSphere())
       tgt.setSphereElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getSphereElement()));
     if (src.hasCylinder())
@@ -164,7 +164,7 @@ public class VisionPrescription50_N {
     if (src.hasAmount())
       tgt.setAmountElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getAmountElement()));
     if (src.hasBase())
-      tgt.setBaseElement(convertVisionBase(src.getBaseElement()));
+      tgt.setBaseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getBaseElement(), convertVisionBase(src.getBaseElement()), src.fhirType(), "base"));
     return tgt;
   }
 
@@ -176,7 +176,7 @@ public class VisionPrescription50_N {
     if (src.hasAmount())
       tgt.setAmountElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getAmountElement()));
     if (src.hasBase())
-      tgt.setBaseElement(convertVisionBase(src.getBaseElement()));
+      tgt.setBaseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getBaseElement(), convertVisionBase(src.getBaseElement()), src.fhirType(), "base"));
     return tgt;
   }
 

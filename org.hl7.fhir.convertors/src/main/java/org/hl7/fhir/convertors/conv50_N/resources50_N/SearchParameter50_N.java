@@ -26,8 +26,7 @@ public class SearchParameter50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -67,7 +66,7 @@ public class SearchParameter50_N {
     if (src.hasExpression())
       tgt.setExpressionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getExpressionElement()));
     if (src.hasProcessingMode())
-      tgt.setProcessingModeElement(convertSearchProcessingModeType(src.getProcessingModeElement()));
+      tgt.setProcessingModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getProcessingModeElement(), convertSearchProcessingModeType(src.getProcessingModeElement()), src.fhirType(), "processingMode"));
     if (src.hasConstraint())
       tgt.setConstraintElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getConstraintElement()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.VersionIndependentResourceTypesAll> t : src.getTarget())
@@ -79,7 +78,7 @@ public class SearchParameter50_N {
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.SearchComparator> t : src.getComparator())
       tgt.getComparatorList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchComparator(t));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.SearchModifierCode> t : src.getModifier())
-      tgt.getModifierList().add(convertSearchModifierAllCodes(t));
+      tgt.getModifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertSearchModifierAllCodes(t), src.fhirType(), "modifier"));
     for (org.hl7.fhir.r5.model.StringType t : src.getChain())
       tgt.getChainList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(t));
     for (org.hl7.fhir.r5.model.SearchParameter.SearchParameterComponentComponent t : src.getComponent())
@@ -98,8 +97,7 @@ public class SearchParameter50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -139,7 +137,7 @@ public class SearchParameter50_N {
     if (src.hasExpression())
       tgt.setExpressionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getExpressionElement()));
     if (src.hasProcessingMode())
-      tgt.setProcessingModeElement(convertSearchProcessingModeType(src.getProcessingModeElement()));
+      tgt.setProcessingModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getProcessingModeElement(), convertSearchProcessingModeType(src.getProcessingModeElement()), src.fhirType(), "processingMode"));
     if (src.hasConstraint())
       tgt.setConstraintElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getConstraintElement()));
     for (org.hl7.fhir.model.core.UriType t : src.getTargetList())
@@ -151,7 +149,7 @@ public class SearchParameter50_N {
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.SearchComparator> t : src.getComparatorList())
       tgt.getComparator().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchComparator(t));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.SearchParameter.SearchModifierAllCodes> t : src.getModifierList())
-      tgt.getModifier().add(convertSearchModifierAllCodes(t));
+      tgt.getModifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertSearchModifierAllCodes(t), src.fhirType(), "modifier"));
     for (org.hl7.fhir.model.core.StringType t : src.getChainList())
       tgt.getChain().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(t));
     for (org.hl7.fhir.model.core.SearchParameter.SearchParameterComponentComponent t : src.getComponentList())
@@ -376,7 +374,7 @@ public class SearchParameter50_N {
       return null;
     Enumeration<Enumerations.VersionIndependentResourceTypesAll> tgt = new Enumeration<Enumerations.VersionIndependentResourceTypesAll>(new Enumerations.VersionIndependentResourceTypesAllEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (Enumerations.VersionIndependentResourceTypesAll.isValidCode(src.getValue())) {
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.isValidCode(Enumerations.VersionIndependentResourceTypesAll::isValidCode, src.getValue())) {
       Enumerations.VersionIndependentResourceTypesAll e = Enumerations.VersionIndependentResourceTypesAll.fromCode(src.getValue());
       tgt.setValue(e);
     }

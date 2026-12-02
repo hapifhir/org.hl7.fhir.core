@@ -33,8 +33,7 @@ public class TerminologyCapabilities50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -79,7 +78,7 @@ public class TerminologyCapabilities50_N {
     if (src.hasExpansion())
       tgt.setExpansion(convertTerminologyCapabilitiesExpansionComponent(src.getExpansion()));
     if (src.hasCodeSearch())
-      tgt.setCodeSearchElement(convertCodeSearchSupport(src.getCodeSearchElement()));
+      tgt.setCodeSearchElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getCodeSearchElement(), convertCodeSearchSupport(src.getCodeSearchElement()), src.fhirType(), "codeSearch"));
     if (src.hasValidateCode())
       tgt.setValidateCode(convertTerminologyCapabilitiesValidateCodeComponent(src.getValidateCode()));
     if (src.hasTranslation())
@@ -98,8 +97,7 @@ public class TerminologyCapabilities50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -145,7 +143,7 @@ public class TerminologyCapabilities50_N {
     if (src.hasExpansion())
       tgt.setExpansion(convertTerminologyCapabilitiesExpansionComponent(src.getExpansion()));
     if (src.hasCodeSearch())
-      tgt.setCodeSearchElement(convertCodeSearchSupport(src.getCodeSearchElement()));
+      tgt.setCodeSearchElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getCodeSearchElement(), convertCodeSearchSupport(src.getCodeSearchElement()), src.fhirType(), "codeSearch"));
     if (src.hasValidateCode())
       tgt.setValidateCode(convertTerminologyCapabilitiesValidateCodeComponent(src.getValidateCode()));
     if (src.hasTranslation())
@@ -491,7 +489,7 @@ public class TerminologyCapabilities50_N {
       return null;
     Enumeration<Enumerations.CommonLanguages> tgt = new Enumeration<Enumerations.CommonLanguages>(new Enumerations.CommonLanguagesEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (Enumerations.CommonLanguages.isValidCode(src.getValue())) {
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.isValidCode(Enumerations.CommonLanguages::isValidCode, src.getValue())) {
       Enumerations.CommonLanguages e = Enumerations.CommonLanguages.fromCode(src.getValue());
       tgt.setValue(e);
     }

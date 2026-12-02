@@ -10,45 +10,22 @@ import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.Property;
 
 /**
- * Carries R6 elements that R5 doesn't have in extensions, and back again, generically (by element name, using
- * the R6 model's properties). The extension url is the cross-version extension for the element
- * (http://hl7.org/fhir/[version]/StructureDefinition/extension-[Type].[element]), except where R5 already has a
- * core extension with the same meaning and type, which is used instead (see {@link #R5_CORE_EXTENSIONS})
+ * Carries the elements one version has and the other doesn't in cross-version extensions, and back again,
+ * generically (by element name, using the models' property lists). An R5 element R6 doesn't have goes in R6 as
+ * http://hl7.org/fhir/5.0/StructureDefinition/extension-[path].[element], and an R6 element R5 doesn't have goes in
+ * R5 as http://hl7.org/fhir/6.0/StructureDefinition/extension-[path].[element].
  * <p>
- * Values whose type R5 doesn't have are carried as complex extensions by {@link CrossVersionDatatype50_N}
+ * {@link #carryToR6} and {@link #carryToR5} are called by the copy methods (Element50_N.copyElement,
+ * Resource50_N.copyDomainResource), so every convertor gets them. An element a convertor maps itself (a renamed or
+ * moved one) is listed in {@link #HANDLED}, so it isn't carried as well. The synthetic round trip cases (every
+ * element of every type populated) are what checks that list: an element missing from it comes back twice.
+ * <p>
+ * Values whose type the other version doesn't have are carried as complex extensions by {@link CrossVersionDatatype50_N}
  */
 public class CrossVersionElements50_N {
 
-  /**
-   * The metadata elements that R5 added to the canonical resources that didn't have them in R5
-   * (CodeSystem, ValueSet, ConceptMap, NamingSystem...)
-   */
-  public static final String[] R5_METADATA = {"approvalDate", "lastReviewDate", "effectivePeriod", "topic", "author",
-    "editor", "reviewer", "endorser", "relatedArtifact", "copyrightLabel"};
-
-  /**
-   * R5 core extensions that are exactly the R6 element (same meaning, same type)
-   */
-  public static final Map<String, String> R5_CORE_EXTENSIONS = Map.of();
-
   public static String url(String type, String version, String name) {
-    // the R5 core extensions are for resource level elements (from R5)
-    String core = "6.0".equals(version) && !type.contains(".") ? R5_CORE_EXTENSIONS.get(name) : null;
-    return core != null ? core : "http://hl7.org/fhir/" + version + "/StructureDefinition/extension-" + type + "." + name;
-  }
-
-  /**
-   * @return the extension urls for the named elements - for the ignore list when copying the R5 extensions
-   */
-  public static String[] urls(String type, String version, String[] names, String... others) {
-    List<String> res = new ArrayList<>();
-    for (String n : names) {
-      res.add(url(type, version, n));
-    }
-    for (String o : others) {
-      res.add(o);
-    }
-    return res.toArray(new String[0]);
+    return "http://hl7.org/fhir/" + version + "/StructureDefinition/extension-" + type + "." + name;
   }
 
   /**
@@ -64,7 +41,7 @@ public class CrossVersionElements50_N {
    */
   public static void elementsToExtensionsForPath(Base src, String path, List<org.hl7.fhir.r5.model.Extension> extensions, String version, String... names) throws FHIRException {
     for (String name : names) {
-      Property p = src.getChildByName(name);
+      Property p = r6Child(src, name);
       if (p == null) {
         throw new FHIRException("Unknown element " + src.fhirType() + "." + name);
       }
@@ -94,7 +71,7 @@ public class CrossVersionElements50_N {
       extensions.add(new org.hl7.fhir.r5.model.Extension(url, str));
     } else {
       org.hl7.fhir.r5.model.Extension ext = CrossVersionDatatype50_N.convertToExtension(url, v);
-      // a data type R5 doesn't have (e.g. CodeableReference): the element might be a choice, so the type is recorded
+      // a data type R5 doesn't have (e.g. DosageDetails): the element might be a choice, so the type is recorded
       if (!v.fhirType().contains("."))
         ext.addExtension(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE, new org.hl7.fhir.r5.model.CodeType(v.fhirType()));
       extensions.add(ext);
@@ -113,7 +90,7 @@ public class CrossVersionElements50_N {
    * As for {@link #extraValuesToR5}, for the values from index from on
    */
   public static void valuesToR5(Base src, String name, int from, List<org.hl7.fhir.r5.model.Extension> tgtExtensions) throws FHIRException {
-    Property p = src.getChildByName(name);
+    Property p = r6Child(src, name);
     if (p == null || p.getValues().size() <= from)
       return;
     String path = src.fhirType();
@@ -135,7 +112,7 @@ public class CrossVersionElements50_N {
 
   /**
    * R5 to R6: set the named elements of tgt from the extensions (the R5 source's getExtension()). The caller
-   * should also leave these extensions out when it copies the rest (see {@link #urls})
+   * should also leave these extensions out when it copies the rest
    */
   public static void extensionsToElements(List<org.hl7.fhir.r5.model.Extension> extensions, Base tgt, String version, String... names) throws FHIRException {
     extensionsToElementsForPath(extensions, tgt, tgt.fhirType(), version, names);
@@ -146,13 +123,13 @@ public class CrossVersionElements50_N {
    */
   public static void extensionsToElementsForPath(List<org.hl7.fhir.r5.model.Extension> extensions, Base tgt, String path, String version, String... names) throws FHIRException {
     for (String name : names) {
-      Property p = tgt.getChildByName(name);
-      if (p == null) {
-        throw new FHIRException("Unknown element " + tgt.fhirType() + "." + name);
-      }
       String url = url(path, version, name);
       for (org.hl7.fhir.r5.model.Extension ext : extensions) {
         if (url.equals(ext.getUrl())) {
+          Property p = r6Child(tgt, name);
+          if (p == null) {
+            throw new FHIRException("Unknown element " + tgt.fhirType() + "." + name);
+          }
           String type = ext.hasValue() ? ext.getValue().getExtensionString(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE)
             : ext.getExtensionString(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE);
           if (ext.hasValue() && type != null) {
@@ -175,69 +152,62 @@ public class CrossVersionElements50_N {
     }
   }
 
-  /**
-   * R6 to R5: every element of src that R5 doesn't have (tgt has no element of that name) goes in a cross-version
-   * extension on tgt: 6.0. handled: the R6-only elements the caller deals with
-   * itself (e.g. ones it maps to a renamed R5 element). An extension that's already there isn't added again
-   */
-  public static void newElementsToR5(Base src, org.hl7.fhir.r5.model.Base tgt, List<org.hl7.fhir.r5.model.Extension> tgtExtensions, String... handled) throws FHIRException {
-    if (src instanceof org.hl7.fhir.model.core.Extension)
-      return;
-    String path = src.fhirType();
-    for (Property p : src.getChildren()) {
-      String name = p.getName().replace("[x]", "");
-      if (!p.hasValues() || org.hl7.fhir.utilities.Utilities.existsInList(name, handled) || isBaseElement(name) || isHandled(path, name) || r5Child(tgt, name) != null)
-        continue;
-      if ("versionAlgorithm".equals(name)) {
-        // all the canonical resources use the same extension for this
-        if (tgtExtensions.stream().noneMatch(e -> org.hl7.fhir.convertors.VersionConvertorConstants.EXT_VERSION_ALGORITHM.equals(e.getUrl())))
-          tgtExtensions.add(new org.hl7.fhir.r5.model.Extension(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_VERSION_ALGORITHM,
-            ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType((org.hl7.fhir.model.core.DataType) p.getValues().get(0))));
-        continue;
+  // The element names one side has and the other hasn't, per pair of model classes, so the carrying doesn't list
+  // every property of every element it copies (that made a conversion several times slower)
+  private static final Map<String, List<String>> R5_ONLY = new java.util.concurrent.ConcurrentHashMap<>();
+  private static final Map<String, List<String>> R6_ONLY = new java.util.concurrent.ConcurrentHashMap<>();
+  private static final Map<String, Boolean> HAS_ELEMENT = new java.util.concurrent.ConcurrentHashMap<>();
+
+  // the R5 properties of src (by their own names, value[x] for a choice) that tgt's R6 model has no element for
+  private static List<String> r5Only(org.hl7.fhir.r5.model.Base src, Base tgt) {
+    return R5_ONLY.computeIfAbsent(src.getClass().getName() + "|" + tgt.getClass().getName(), k -> {
+      List<String> res = new ArrayList<>();
+      String path = src.fhirType();
+      for (org.hl7.fhir.r5.model.Property p : src.children()) {
+        String name = p.getName().replace("[x]", "");
+        if (!isBaseElement(name) && !isHandled(path, name) && r6Child(tgt, name) == null)
+          res.add(p.getName());
       }
-      String version = "6.0";
-      String u = url(path, version, name);
-      if (tgtExtensions.stream().noneMatch(e -> u.equals(e.getUrl())))
-        elementsToExtensionsForPath(src, path, tgtExtensions, version, name);
-    }
+      return res;
+    });
   }
 
-  /**
-   * R5 to R6: the reverse of {@link #newElementsToR5}. Call after the extensions have been copied: the extensions for
-   * tgt's own elements (not its descendants) that tgt doesn't already have a value for become elements, and are removed
-   * from tgtExtensions
-   */
-  public static void newElementsToR6(List<org.hl7.fhir.r5.model.Extension> srcExtensions, Base tgt, List<org.hl7.fhir.model.core.Extension> tgtExtensions) throws FHIRException {
-    String path = tgt.fhirType();
-    Property va = tgt.getChildByName("versionAlgorithm");
-    if (va != null) {
-      for (org.hl7.fhir.r5.model.Extension ext : srcExtensions)
-        if (org.hl7.fhir.convertors.VersionConvertorConstants.EXT_VERSION_ALGORITHM.equals(ext.getUrl()) && ext.hasValue() && !va.hasValues())
-          tgt.setProperty("versionAlgorithm[x]", ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(ext.getValue()));
-      tgtExtensions.removeIf(e -> org.hl7.fhir.convertors.VersionConvertorConstants.EXT_VERSION_ALGORITHM.equals(e.getUrl()));
-    }
-    for (String version : new String[] {"6.0"}) {
-      String prefix = "http://hl7.org/fhir/" + version + "/StructureDefinition/extension-" + path + ".";
-      java.util.Set<String> names = new java.util.LinkedHashSet<>();
-      for (org.hl7.fhir.r5.model.Extension ext : srcExtensions)
-        if (ext.getUrl() != null && ext.getUrl().startsWith(prefix) && !ext.getUrl().substring(prefix.length()).contains("."))
-          names.add(ext.getUrl().substring(prefix.length()));
-      // and the R5 core extensions that url() uses instead
-      if ("6.0".equals(version) && !path.contains("."))
-        for (Map.Entry<String, String> e : R5_CORE_EXTENSIONS.entrySet())
-          if (srcExtensions.stream().anyMatch(x -> e.getValue().equals(x.getUrl())))
-            names.add(e.getKey());
-      for (String name : names) {
-        Property p = tgt.getChildByName(name);
-        if (p == null || isHandled(path, name))
-          continue;
-        // if something else already set the element, the extension is just a copy of it
-        if (!p.hasValues())
-          extensionsToElementsForPath(srcExtensions, tgt, path, version, name);
-        String u = url(path, version, name);
-        tgtExtensions.removeIf(e -> u.equals(e.getUrl()));
+  // the R6 properties of src that tgt's R5 model has no element for
+  private static List<String> r6Only(Base src, org.hl7.fhir.r5.model.Base tgt) {
+    return R6_ONLY.computeIfAbsent(src.getClass().getName() + "|" + tgt.getClass().getName(), k -> {
+      List<String> res = new ArrayList<>();
+      String path = src.fhirType();
+      for (Property p : src.getChildren()) {
+        String name = p.getName().replace("[x]", "");
+        if (!isBaseElement(name) && !isHandled(path, name) && r5Child(tgt, name) == null)
+          res.add(p.getName());
       }
-    }
+      return res;
+    });
+  }
+
+  // whether b's model has an element called name (a choice by its bare name)
+  private static boolean hasElement(Base b, String name) {
+    return HAS_ELEMENT.computeIfAbsent("6|" + b.getClass().getName() + "|" + name, k -> r6Child(b, name) != null);
+  }
+
+  private static boolean hasElement(org.hl7.fhir.r5.model.Base b, String name) {
+    return HAS_ELEMENT.computeIfAbsent("5|" + b.getClass().getName() + "|" + name, k -> r5Child(b, name) != null);
+  }
+
+  // whether the element name of b has a value (false if b's model has no such element)
+  private static boolean hasValue(Base b, String name) {
+    if (!hasElement(b, name))
+      return false;
+    Base[] v = b.getNamedValue(name, false);
+    return v != null && java.util.Arrays.stream(v).anyMatch(x -> x != null && !x.isEmpty());
+  }
+
+  private static boolean hasValue(org.hl7.fhir.r5.model.Base b, String name) {
+    if (!hasElement(b, name))
+      return false;
+    org.hl7.fhir.r5.model.Property p = r5Child(b, name);
+    return p != null && p.getValues().stream().anyMatch(x -> x != null && !x.isEmpty());
   }
 
   /**
@@ -258,20 +228,54 @@ public class CrossVersionElements50_N {
         && !(src instanceof org.hl7.fhir.r5.model.BackboneElement && tgt instanceof org.hl7.fhir.model.core.BackboneElement))
       return;
     String path = src.fhirType();
-    for (org.hl7.fhir.r5.model.Property p : src.children()) {
-      String name = p.getName().replace("[x]", "");
-      if (!p.hasValues() || isBaseElement(name) || isHandled(path, name) || tgt.getChildByName(name) != null)
+    for (String prop : r5Only(src, tgt)) {
+      org.hl7.fhir.r5.model.Property p = src.getNamedProperty(prop.hashCode(), prop, false);
+      if (p == null || !p.hasValues())
         continue;
+      String name = prop.replace("[x]", "");
       String u = url(path, "5.0", name);
       if (tgtExtensions.stream().noneMatch(e -> u.equals(e.getUrl())))
         r5ElementsToExtensions(src, path, tgtExtensions, name);
     }
-    newElementsToR6(srcExtensions, tgt, tgtExtensions);
+    if (!srcExtensions.isEmpty())
+      newElementsToR6(src, srcExtensions, tgt, tgtExtensions);
+  }
+
+  /**
+   * R5 to R6: the 6.0 extensions on src for tgt's own elements (not its descendants) become those elements, and are
+   * removed from tgtExtensions. Only for an element R5 has no value for: one R5 doesn't have, or a choice whose R6 type
+   * R5 doesn't allow. An extension for an element the R5 source has a value for is just an extension, and is kept as
+   * it is
+   */
+  private static void newElementsToR6(org.hl7.fhir.r5.model.Base src, List<org.hl7.fhir.r5.model.Extension> srcExtensions, Base tgt, List<org.hl7.fhir.model.core.Extension> tgtExtensions) throws FHIRException {
+    String path = tgt.fhirType();
+    if (hasElement(tgt, "versionAlgorithm")) {
+      for (org.hl7.fhir.r5.model.Extension ext : srcExtensions)
+        if (org.hl7.fhir.convertors.VersionConvertorConstants.EXT_VERSION_ALGORITHM.equals(ext.getUrl()) && ext.hasValue() && !hasValue(tgt, "versionAlgorithm"))
+          tgt.setProperty("versionAlgorithm[x]", ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(ext.getValue()));
+      tgtExtensions.removeIf(e -> org.hl7.fhir.convertors.VersionConvertorConstants.EXT_VERSION_ALGORITHM.equals(e.getUrl()));
+    }
+    String version = "6.0";
+    String prefix = "http://hl7.org/fhir/" + version + "/StructureDefinition/extension-" + path + ".";
+    java.util.Set<String> names = new java.util.LinkedHashSet<>();
+    for (org.hl7.fhir.r5.model.Extension ext : srcExtensions)
+      if (ext.getUrl() != null && ext.getUrl().startsWith(prefix) && !ext.getUrl().substring(prefix.length()).contains("."))
+        names.add(ext.getUrl().substring(prefix.length()));
+    for (String name : names) {
+      if (!hasElement(tgt, name) || isHandled(path, name) || hasValue(src, name))
+        continue;
+      // if something else already set the element, the extension is just a copy of it
+      if (!hasValue(tgt, name))
+        extensionsToElementsForPath(srcExtensions, tgt, path, version, name);
+      String u = url(path, version, name);
+      tgtExtensions.removeIf(e -> u.equals(e.getUrl()));
+    }
   }
 
   /**
    * R6 to R5: the reverse of {@link #carryToR6}. Every element of src that R5 doesn't have goes in a 6.0 extension
-   * on tgt, and the 5.0 extensions on src become tgt's elements again (and are removed from tgtExtensions)
+   * on tgt, and the 5.0 extensions on src become tgt's elements again (and are removed from tgtExtensions): only for
+   * an element the R6 source has no value for (one R6 doesn't have, or a choice whose R5 type R6 doesn't allow)
    */
   public static void carryToR5(Base src, org.hl7.fhir.r5.model.Base tgt, List<org.hl7.fhir.model.core.Extension> srcExtensions,
       List<org.hl7.fhir.r5.model.Extension> tgtExtensions) throws FHIRException {
@@ -281,14 +285,31 @@ public class CrossVersionElements50_N {
     if (!src.fhirType().equals(tgt.fhirType())
         && !(src instanceof org.hl7.fhir.model.core.BackboneElement && tgt instanceof org.hl7.fhir.r5.model.BackboneElement))
       return;
-    newElementsToR5(src, tgt, tgtExtensions);
+    String srcPath = src.fhirType();
+    for (String prop : r6Only(src, tgt)) {
+      if (!hasValue(src, prop.replace("[x]", "")))
+        continue;
+      String name = prop.replace("[x]", "");
+      if ("versionAlgorithm".equals(name)) {
+        // all the canonical resources use the same extension for this
+        if (tgtExtensions.stream().noneMatch(e -> org.hl7.fhir.convertors.VersionConvertorConstants.EXT_VERSION_ALGORITHM.equals(e.getUrl())))
+          tgtExtensions.add(new org.hl7.fhir.r5.model.Extension(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_VERSION_ALGORITHM,
+            ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType((org.hl7.fhir.model.core.DataType) src.getNamedValue(name, false)[0])));
+        continue;
+      }
+      String u = url(srcPath, "6.0", name);
+      if (tgtExtensions.stream().noneMatch(e -> u.equals(e.getUrl())))
+        elementsToExtensionsForPath(src, srcPath, tgtExtensions, "6.0", name);
+    }
+    if (srcExtensions.isEmpty())
+      return;
     String path = tgt.fhirType();
     String prefix = "http://hl7.org/fhir/5.0/StructureDefinition/extension-" + path + ".";
     java.util.Set<String> names = new java.util.LinkedHashSet<>();
     for (org.hl7.fhir.model.core.Extension ext : srcExtensions)
       if (ext.getUrl() != null && ext.getUrl().startsWith(prefix)) {
         String name = ext.getUrl().substring(prefix.length());
-        if (!name.contains(".") && r5Child(tgt, name) != null && !isHandled(path, name))
+        if (!name.contains(".") && hasElement(tgt, name) && !isHandled(path, name) && !hasValue(src, name))
           names.add(name);
       }
     if (names.isEmpty())
@@ -306,185 +327,13 @@ public class CrossVersionElements50_N {
    */
   private static final Map<String, java.util.Set<String>> HANDLED = new java.util.HashMap<>();
   static {
-    // The elements the 50_N convertors carry in extensions themselves (each with its own url), so the generic
-    // carrying in carryToR6 / carryToR5 leaves them to the convertor
-    handled("Account", "covers", "parent");
-    handled("Account.guarantor", "account", "limit", "rank", "responsibility");
-    handled("ActorDefinition", "category", "type");
-    handled("AdministrableProductDefinition", "code");
-    handled("AdverseEvent.suspectEntity", "occurrence");
-    handled("ArtifactAssessment", "relatesTo");
-    handled("AuditEvent.entity", "description");
-    handled("Availability", "period");
-    handled("BiologicallyDerivedProduct", "therapyIdentifier");
-    handled("BiologicallyDerivedProduct.collection", "procedure", "sourceOrganization");
-    handled("BodyStructure.includedStructure", "image", "morphology", "origin");
-    handled("CapabilityStatement", "actorDefinition");
-    handled("CapabilityStatement.rest.resource", "definition");
-    handled("CareTeam.participant", "supportingInfo");
-    handled("Claim", "statusReason");
-    handled("Claim.careTeam", "responsible");
-    handled("Claim.item", "subject");
-    handled("Claim.supportingInfo", "subCategory");
-    handled("ClaimResponse", "statusReason", "supportingInfo");
-    handled("ClaimResponse.addItem", "category", "informationSequence", "subject");
-    handled("ClaimResponse.item", "informationSequence");
-    handled("ClaimResponse.item.adjudication", "decisionDate");
-    handled("ClaimResponse.processNote", "class");
-    handled("ClinicalUseDefinition.contraindication", "management");
-    handled("ClinicalUseDefinition.interaction", "severity");
-    handled("ClinicalUseDefinition.interaction.interactant", "route");
-    handled("ClinicalUseDefinition.undesirableEffect", "management");
-    handled("Composition", "basedOn", "classification", "consent", "participant");
-    handled("Composition.section", "note");
-    handled("ConceptMap", "allowedRelationship");
-    handled("ConceptMap.group.element", "comment");
-    handled("ConceptMap.group.unmapped", "comment");
-    handled("Coverage", "contract", "insurancePlan", "statusReason");
-    handled("Coverage.class", "code");
-    handled("CoverageEligibilityRequest", "statusReason");
-    handled("CoverageEligibilityResponse", "statusReason");
-    handled("DetectedIssue", "expectedOnsetType", "managementCode", "medicationClass", "qualityOfEvidence");
-    handled("Device", "additive", "cycle", "displayName", "duration", "endpoint", "gateway", "mode", "owner", "url");
-    handled("Device.udiCarrier", "deviceIdentifierSystem");
-    handled("DeviceAssociation", "focus", "operation", "relationshipStatus");
-    handled("DeviceDefinition",
-      "additive", "approvalDate", "copyright", "copyrightLabel", "date", "effectivePeriod", "experimental",
-      "jurisdiction", "lastReviewDate", "name", "owner", "publisher", "purpose", "status", "title", "url",
-      "useContext", "version", "versionAlgorithm");
-    handled("DeviceDefinition.regulatoryIdentifier", "identifierSystem");
-    handled("DeviceDefinition.udiDeviceIdentifier", "deviceIdentifierSystem");
-    handled("DeviceMetric", "availability", "status");
-    handled("DeviceRequest", "location");
-    handled("DiagnosticReport",
-      "communication", "comparison", "procedure", "recommendation", "relatesTo", "statusReason");
-    handled("Dosage", "condition", "safety");
-    handled("ElementDefinition.binding.additional", "key");
-    handled("Encounter", "businessStatus");
-    handled("Endpoint", "availability");
-    handled("Endpoint.payload", "profileCanonical", "profileUri");
-    handled("EventDefinition", "library");
-    handled("Evidence", "classification");
-    handled("Evidence.statistic.modelCharacteristic", "applied", "intended");
-    handled("Evidence.statistic.sampleSize", "numberAnalyzed");
-    handled("Evidence.variableDefinition", "comparatorCategory", "roleSubtype", "variableRole");
-    handled("EvidenceVariable", "citeAs", "definition");
-    handled("ExampleScenario.actor", "definition");
-    handled("ExampleScenario.process.step.operation", "definition");
-    handled("ExplanationOfBenefit", "originalPrescription", "statusReason");
-    handled("ExplanationOfBenefit.addItem", "category", "informationSequence", "subject");
-    handled("ExplanationOfBenefit.careTeam", "responsible");
-    handled("ExplanationOfBenefit.item", "subject");
-    handled("ExplanationOfBenefit.item.adjudication", "decisionDate");
-    handled("ExplanationOfBenefit.processNote", "class");
-    handled("ExplanationOfBenefit.supportingInfo", "subCategory");
-    handled("Flag", "supportingInfo");
-    handled("Goal", "acceptance", "recorder");
-    handled("Group",
-      "active", "combinationMethod", "combinationThreshold", "contact", "copyright", "copyrightLabel", "date",
-      "experimental", "publisher", "purpose", "status", "title", "url", "useContext", "version", "versionAlgorithm");
-    handled("Group.characteristic",
-      "description", "determiner", "duration", "formula", "instances", "method", "offset");
-    handled("Group.member", "involvement");
-    handled("GuidanceResponse", "indicator", "inputParameters", "location", "topic");
-    handled("HealthcareService", "referralRequired");
-    handled("HealthcareService.eligibility", "period", "value");
-    handled("ImagingSelection", "modality");
-    handled("ImagingSelection.instance",
-      "frameNumber", "referencedContentItemIdentifier", "regionOfInterest", "segmentNumber", "subset",
-      "waveFormChannel");
-    handled("ImagingStudy.series", "laterality");
-    handled("ImagingStudy.series.instance", "numberOfFrames");
-    handled("List", "contributor");
-    handled("Location", "code");
-    handled("Measure", "basis", "compositeScoring", "reportingFrequency", "scoring", "scoringUnit", "type");
-    handled("Measure.group",
-      "basisRequirement", "component", "compositeScoring", "improvementNotationGuidance", "scoringPrecision",
-      "title");
-    handled("Measure.group.population", "title");
-    handled("Measure.group.stratifier", "title");
-    handled("Measure.group.stratifier.component", "unit", "valueSet");
-    handled("Measure.supplementalData", "unit", "valueSet");
-    handled("MeasureReport", "category", "messages");
-    handled("MeasureReport.group",
-      "calculatedDate", "compositeScoring", "description", "improvementNotationGuidance", "title", "type");
-    handled("MeasureReport.group.population", "countQuantity", "description", "title");
-    handled("MeasureReport.group.stratifier", "description", "title");
-    handled("MeasureReport.group.stratifier.stratum.component", "description");
-    handled("MeasureReport.group.stratifier.stratum.population", "countQuantity");
-    handled("Medication", "packageSize");
-    handled("Medication.ingredient", "role");
-    handled("Medication.instance", "identifier");
-    handled("MedicationDispense", "doseAdministrationAid", "fillNumber");
-    handled("MedicationRequest", "isRecordOfRequest");
-    handled("MedicationRequest.dispenseRequest", "destination");
-    handled("MedicationStatement", "author");
-    handled("MessageHeader", "author");
-    handled("MessageHeader.destination", "target");
-    handled("NutritionIntake", "instantiatesCanonical", "instantiatesUri");
-    handled("NutritionIntake.nutritionItem.consumedItem", "totalIntake");
-    handled("NutritionOrder", "instantiates", "instantiatesCanonical", "instantiatesUri");
-    handled("NutritionOrder.additive", "routeOfAdministration");
-    handled("NutritionOrder.enteralFormula", "caloricDensity");
-    handled("NutritionOrder.oralDiet", "caloricDensity", "fluidConsistencyType");
-    handled("NutritionOrder.supplement", "caloricDensity");
-    handled("NutritionProduct", "energy", "ingredientSummary", "knownAllergen");
-    handled("NutritionProduct.ingredient", "allergen");
-    handled("Observation", "context", "instantiates", "organizer", "statusReason", "supportingDevice");
-    handled("ObservationDefinition", "supportingDevice");
-    handled("ObservationDefinition.qualifiedValue", "interpretation");
-    handled("OperationDefinition", "synchronicity");
-    handled("Organization.qualification", "status");
-    handled("Patient.contact", "additionalAddress", "additionalName", "role");
-    handled("PaymentNotice", "claimIdentifier", "patient", "statusReason");
-    handled("PaymentReconciliation", "statusReason");
-    handled("PaymentReconciliation.allocation", "characteristics", "noteNumber");
-    handled("PaymentReconciliation.processNote", "class", "number");
-    handled("PlanDefinition.action", "applicabilityBehavior");
-    handled("Practitioner.qualification", "status");
-    handled("PractitionerRole", "display");
-    handled("Provenance", "why");
-    handled("RelatedArtifact", "publicationDate", "publicationStatus", "url");
-    handled("RelatedPerson", "role");
-    handled("RequestOrchestration.action", "applicabilityBehavior");
-    handled("Requirements", "imports");
-    handled("Requirements.actor", "key");
-    handled("Requirements.statement", "actor", "category", "partOf");
-    handled("ResearchStudy", "citeAs");
-    handled("ResearchStudy.label", "language");
-    handled("ResearchStudy.objective.outcomeMeasure",
-      "comparator", "endpointAnalysisPlan", "eventHandling", "intervention", "population", "summaryMeasure");
-    handled("ResearchStudy.recruitment", "description");
-    handled("ResearchSubject", "actualComparisonGroup", "assignedComparisonGroup", "comparisonGroup");
-    handled("ResearchSubject.progress", "type");
-    handled("SearchParameter", "aliasCode");
-    handled("ServiceRequest", "instantiatesCanonical", "instantiatesUri", "statusReason");
-    handled("Specimen", "focus");
-    handled("Specimen.processing", "device", "performer");
-    handled("Specimen.processing.additive", "quantity");
-    handled("SpecimenDefinition.typeTested.container", "cap", "description", "device", "type");
-    handled("SpecimenDefinition.typeTested.container.additive", "quantity");
-    handled("Subscription.filterBy", "event");
-    handled("SubscriptionStatus.notificationEvent", "authorizationHint", "relatedQuery", "triggerEvent");
-    handled("SubstanceDefinition",
-      "glycosylationType", "informationSource", "nucleicAcid", "polymer", "protein", "referenceInformation");
-    handled("SubstanceDefinition.relationship",
-      "interaction", "measurementType", "organism", "organismType", "ratioHighLimitAmount");
-    handled("TerminologyCapabilities", "supplements");
-    handled("TerminologyCapabilities.codeSystem", "supplement", "versionAlgorithm");
-    handled("TerminologyCapabilities.codeSystem.version", "content", "supplement");
-    handled("TerminologyCapabilities.implementation", "fragmentSupport", "supplementSupport");
-    handled("TestScript", "destination", "origin");
-    handled("Timing.repeat", "endOffset", "startOffset");
-    handled("ValueSet.compose.include.filter", "filter");
-    handled("VisionPrescription", "basedOn", "effectiveEndDate", "groupIdentifier", "intent", "priority");
-    // The elements the 50_N convertors map themselves without an extension: an element a convertor reads from its
-    // source that the other version has no element of that name for (a renamed element, e.g. R5 AuditEvent.category
-    // and R6 subtype). Listed by HandledElements50_NScanner (test sources) - rerun it when the convertors change
+    // The elements the 50_N convertors map themselves (renamed, moved, or carried in an extension with its own url),
+    // so the generic carrying in carryToR6 / carryToR5 leaves them to the convertor. R5 and R6 names together, by
+    // path; HandledElements50_NScanner lists candidates, and the synthetic round trip cases show what is missing
     handled("Account", "covers", "parent");
     handled("Account.guarantor", "account", "limit", "rank", "responsibility");
     handled("ActivityDefinition", "dosage", "dosageInstruction");
-    handled("ActorDefinition", "baseDefinition", "category", "derivedFrom");
+    handled("ActorDefinition", "baseDefinition", "category", "derivedFrom", "type");
     handled("AdministrableProductDefinition", "code");
     handled("AdverseEvent", "effect", "occurrence");
     handled("AdverseEvent.suspectEntity", "occurrence");
@@ -502,7 +351,9 @@ public class CrossVersionElements50_N {
     handled("CareTeam.participant", "coverage", "effective", "supportingInfo");
     handled("Claim", "patient", "prescription", "request", "statusReason", "subject");
     handled("Claim.careTeam", "responsible");
+    handled("Claim.diagnosis", "diagnosis");
     handled("Claim.item", "subject");
+    handled("Claim.procedure", "procedure");
     handled("Claim.supportingInfo", "subCategory");
     handled("ClaimResponse", "patient", "statusReason", "subject", "supportingInfo");
     handled("ClaimResponse.addItem", "category", "informationSequence", "subject");
@@ -535,8 +386,8 @@ public class CrossVersionElements50_N {
     handled("DeviceDefinition",
       "additive", "approvalDate", "copyright", "copyrightLabel", "date", "deviceVersion", "effectivePeriod",
       "experimental", "jurisdiction", "languageCode", "lastReviewDate", "name", "outputLanguage", "owner",
-      "publisher", "purpose", "status", "title", "url", "useContext", "versionAlgorithm");
-    handled("DeviceDefinition.hasPart", "definition", "reference");
+      "publisher", "purpose", "status", "title", "url", "useContext", "version", "versionAlgorithm");
+    handled("DeviceDefinition.hasPart", "definition");
     handled("DeviceDefinition.regulatoryIdentifier", "deviceIdentifier", "identifier", "identifierSystem");
     handled("DeviceDefinition.udiDeviceIdentifier", "deviceIdentifierSystem");
     handled("DeviceDefinition.version", "component", "type", "value");
@@ -555,7 +406,7 @@ public class CrossVersionElements50_N {
     handled("Evidence", "classification", "relatedArtifact", "relatesTo");
     handled("Evidence.statistic.modelCharacteristic", "applied", "attribute", "attributeEstimate", "intended");
     handled("Evidence.statistic.sampleSize", "numberAnalyzed");
-    handled("Evidence.variableDefinition", "comparatorCategory", "roleSubtype");
+    handled("Evidence.variableDefinition", "comparatorCategory", "roleSubtype", "variableRole");
     handled("EvidenceVariable", "citeAs", "definition", "relatedArtifact", "relatesTo");
     handled("ExampleScenario.actor", "definition");
     handled("ExampleScenario.process.step.operation", "definition");
@@ -563,8 +414,10 @@ public class CrossVersionElements50_N {
       "originalPrescription", "patient", "prescription", "request", "statusReason", "subject");
     handled("ExplanationOfBenefit.addItem", "category", "informationSequence", "subject");
     handled("ExplanationOfBenefit.careTeam", "responsible");
+    handled("ExplanationOfBenefit.diagnosis", "diagnosis");
     handled("ExplanationOfBenefit.item", "subject");
     handled("ExplanationOfBenefit.item.adjudication", "decisionDate");
+    handled("ExplanationOfBenefit.procedure", "procedure");
     handled("ExplanationOfBenefit.processNote", "class");
     handled("ExplanationOfBenefit.supportingInfo", "subCategory");
     handled("FamilyMemberHistory", "asserter", "participant", "recorder");
@@ -584,43 +437,57 @@ public class CrossVersionElements50_N {
     handled("ImagingSelection.instance",
       "frameNumber", "referencedContentItemIdentifier", "regionOfInterest", "segmentNumber", "subset",
       "waveFormChannel");
+    handled("ImagingStudy", "procedure");
     handled("ImagingStudy.series", "laterality");
     handled("ImagingStudy.series.instance", "numberOfFrames");
     handled("List", "contributor");
     handled("Location", "code");
     handled("Measure", "basis", "compositeScoring", "reportingFrequency", "scoring", "scoringUnit", "type");
     handled("Measure.group",
-      "basisRequirement", "component", "compositeScoring", "improvementNotationGuidance", "scoringPrecision",
-      "title");
+      "basisRequirement", "component", "compositeScoring", "improvementNotationGuidance", "scoringPrecision", "title");
     handled("Measure.group.population", "title");
     handled("Measure.group.stratifier", "title");
     handled("Measure.group.stratifier.component", "unit", "valueSet");
     handled("Measure.supplementalData", "unit", "valueSet");
-    handled("MeasureReport", "category", "messages");
+    handled("MeasureReport", "category", "improvementNotation", "messages", "scoring");
+    handled("MeasureReport.group",
+      "calculatedDate", "compositeScoring", "description", "improvementNotation", "improvementNotationGuidance",
+      "scoring", "title", "type");
     handled("MeasureReport.group.population", "countQuantity", "description", "title");
     handled("MeasureReport.group.stratifier", "description", "title");
     handled("MeasureReport.group.stratifier.stratum.component", "description");
     handled("MeasureReport.group.stratifier.stratum.population", "countQuantity");
     handled("Medication", "batch", "instance", "packageSize");
     handled("Medication.ingredient", "role");
+    handled("Medication.instance", "identifier");
     handled("MedicationAdministration", "occurence", "occurrence");
-    handled("MedicationDispense", "doseAdministrationAid", "fillNumber");
-    handled("MedicationRequest", "effectiveDosePeriod", "effectiveTiming", "isRecordOfRequest");
+    handled("MedicationDispense", "doseAdministrationAid", "fillNumber", "renderedDosageInstruction");
+    handled("MedicationRequest",
+      "effectiveDosePeriod", "effectiveTiming", "isRecordOfRequest", "renderedDosageInstruction");
     handled("MedicationRequest.dispenseRequest", "destination");
-    handled("MedicationStatement", "author");
+    handled("MedicationStatement", "author", "renderedDosageInstruction");
     handled("MessageHeader", "author", "sender");
     handled("MessageHeader.destination", "target");
+    handled("MessageHeader.source", "sender");
     handled("NutritionIntake", "consumedItem", "instantiatesCanonical", "instantiatesUri", "nutritionItem");
+    handled("NutritionIntake.consumedItem", "amount", "notConsumed", "notConsumedReason", "rate", "schedule");
+    handled("NutritionIntake.nutritionItem", "consumedItem", "notConsumedItem");
+    handled("NutritionIntake.nutritionItem.consumedItem", "totalIntake");
     handled("NutritionOrder",
       "additive", "instantiates", "instantiatesCanonical", "instantiatesUri", "orderer", "requester");
-    handled("NutritionOrder.enteralFormula", "maxVolumeToAdminister", "productName", "type");
+    handled("NutritionOrder.additive", "modularType", "routeOfAdministration");
+    handled("NutritionOrder.enteralFormula",
+      "additive", "baseFormulaProductName", "baseFormulaType", "caloricDensity", "deliveryDevice", "maxVolumeToAdminister",
+      "maxVolumeToDeliver", "productName", "routeOfAdministration", "type");
+    handled("NutritionOrder.enteralFormula.additive", "type");
     handled("NutritionOrder.oralDiet", "caloricDensity", "fluidConsistencyType");
     handled("NutritionOrder.oralDiet.texture", "foodType", "type");
     handled("NutritionOrder.supplement", "caloricDensity");
     handled("NutritionProduct", "energy", "ingredientSummary", "knownAllergen");
-    handled("NutritionProduct.ingredient", "allergen");
+    handled("NutritionProduct.ingredient", "allergen", "amount");
+    handled("NutritionProduct.nutrient", "amount");
     handled("Observation", "context", "instantiates", "organizer", "statusReason", "supportingDevice");
-    handled("ObservationDefinition", "bodySite", "bodyStructure", "supportingDevice");
+    handled("ObservationDefinition", "bodySite", "bodyStructure", "device", "supportingDevice");
     handled("ObservationDefinition.qualifiedValue", "gender", "interpretation", "sexParameterForClinicalUse");
     handled("OperationDefinition", "synchronicity");
     handled("Organization.qualification", "status");
@@ -632,24 +499,32 @@ public class CrossVersionElements50_N {
     handled("PlanDefinition.action", "applicabilityBehavior");
     handled("Practitioner.qualification", "status");
     handled("PractitionerRole", "display");
-    handled("Procedure", "bodySite", "bodyStructure");
+    handled("Procedure", "bodySite", "bodyStructure", "outcome");
     handled("Provenance", "why");
     handled("RelatedArtifact", "publicationDate", "publicationStatus", "url");
     handled("RelatedPerson", "role");
     handled("RequestOrchestration.action", "applicabilityBehavior");
     handled("Requirements", "imports");
+    handled("Requirements.actor", "key");
     handled("Requirements.statement", "actor", "category", "partOf");
     handled("Requirements.statement.derivedFrom", "key", "reference");
     handled("ResearchStudy",
       "citeAs", "outcomeMeasure", "primaryPurposeType", "purposeType", "relatedArtifact", "relatesTo");
+    handled("ResearchStudy.label", "language");
+    handled("ResearchStudy.objective.outcomeMeasure",
+      "comparator", "endpointAnalysisPlan", "eventHandling", "intervention", "population", "summaryMeasure");
     handled("ResearchStudy.recruitment", "description");
     handled("ResearchSubject",
       "actualComparisonGroup", "assignedComparisonGroup", "comparisonGroup", "progress", "subjectMilestone",
       "subjectState");
+    handled("ResearchSubject.progress", "type");
     handled("SearchParameter", "aliasCode");
-    handled("ServiceRequest", "instantiatesCanonical", "instantiatesUri", "statusReason");
+    handled("ServiceRequest",
+      "asNeeded", "asNeededFor", "bodySite", "bodyStructure", "instantiatesCanonical", "instantiatesUri",
+      "statusReason");
     handled("Specimen", "accessionIdentifier", "focus");
     handled("Specimen.collection", "bodySite", "bodyStructure");
+    handled("Specimen.container", "device");
     handled("Specimen.processing", "device", "performer");
     handled("Specimen.processing.additive", "quantity");
     handled("SpecimenDefinition", "subject");
@@ -658,56 +533,34 @@ public class CrossVersionElements50_N {
     handled("Subscription.filterBy", "event", "resource", "resourceType");
     handled("SubscriptionStatus.notificationEvent", "authorizationHint", "relatedQuery", "triggerEvent");
     handled("SubscriptionTopic", "resourceTrigger", "trigger");
-    handled("SubstanceDefinition", "glycosylationType", "informationSource", "referenceInformation");
+    handled("SubstanceDefinition",
+      "glycosylationType", "informationSource", "nucleicAcid", "polymer", "protein", "referenceInformation");
     handled("SubstanceDefinition.relationship",
       "interaction", "measurementType", "organism", "organismType", "ratioHighLimitAmount");
+    handled("Task", "focus");
     handled("Task.focus", "value");
     handled("TerminologyCapabilities", "supplements");
     handled("TerminologyCapabilities.codeSystem", "supplement", "versionAlgorithm");
     handled("TerminologyCapabilities.codeSystem.version", "code", "content", "supplement", "value");
     handled("TerminologyCapabilities.implementation", "fragmentSupport", "supplementSupport");
+    handled("TestReport", "description");
+    handled("TestScript", "destination", "origin", "testSystem");
+    handled("TestScript.setup.action.assert.requirement", "link", "reference");
     handled("Timing.repeat", "endOffset", "startOffset");
     handled("ValueSet", "scope");
     handled("ValueSet.compose.include.filter", "filter");
     handled("VisionPrescription", "basedOn", "effectiveEndDate", "groupIdentifier", "intent", "priority");
-    // Renamed or moved elements the scanner can't see (read through a child, src.getSource().getSender(), or a name
-    // that looks like a typed choice name, asNeededFor beside asNeeded[x]); found by RoundTrip50_NTest
-    handled("MessageHeader", "sender");
-    handled("MessageHeader.source", "sender");
-    handled("ServiceRequest", "asNeeded", "asNeededFor");
-    handled("MeasureReport", "scoring", "improvementNotation");
-    handled("NutritionOrder", "additive");
-    handled("NutritionOrder.enteralFormula", "additive");
-    handled("NutritionOrder.additive", "modularType");
-    handled("NutritionOrder.enteralFormula.additive", "type");
-    // R5's names for the enteral formula elements R6 renamed (the convertor takes two parameters, so the scanner
-    // doesn't see it); type and routeOfAdministration are lists in R6, the extra values travel in 6.0 extensions
-    // R5 ServiceRequest.bodySite is part of R6 bodyStructure (the convertor maps it)
-    handled("ServiceRequest", "bodySite");
-    // elements whose extra or unfitting values the convertors carry in extensions themselves (so the generic carrying
-    // doesn't make elements of those extensions a second time)
-    handled("ServiceRequest", "bodyStructure");
-    handled("Specimen.container", "device");
-    // the testing IG convertor (igs/rN/testing/TestingR5Convertor) carries these itself
-    handled("TestReport", "description");
-    handled("TestScript", "testSystem");
-    // R5 NutritionIntake.consumedItem is R6 nutritionItem with its consumedItem / notConsumedItem lists (a renamed
-    // backbone element, which the scanner can't follow)
-    handled("NutritionIntake.consumedItem", "schedule", "amount", "rate", "notConsumed", "notConsumedReason");
-    handled("NutritionIntake.nutritionItem", "consumedItem", "notConsumedItem");
-    handled("Procedure", "outcome");
-    handled("ImagingStudy", "procedure");
-    handled("Claim.diagnosis", "diagnosis");
-    handled("Claim.procedure", "procedure");
-    handled("ExplanationOfBenefit.diagnosis", "diagnosis");
-    handled("ExplanationOfBenefit.procedure", "procedure");
-    handled("DeviceDefinition.hasPart", "definition");
-    handled("NutritionOrder.enteralFormula", "type", "routeOfAdministration");
-    handled("NutritionOrder.enteralFormula", "baseFormulaType", "baseFormulaProductName", "maxVolumeToDeliver", "routeOfAdministration");
-    handled("Task", "focus");
-    handled("MedicationRequest", "renderedDosageInstruction");
-    handled("MedicationDispense", "renderedDosageInstruction");
-    handled("MedicationStatement", "renderedDosageInstruction");
+    // list in one version, one value in the other (listToChoiceR6 / choiceToListR5)
+    handled("HealthcareService", "availability");
+    handled("PractitionerRole", "availability");
+    handled("Location", "hoursOfOperation");
+    handled("ImagingSelection", "derivedFrom");
+    // narrowed types (narrowToR6 / widenToR5)
+    handled("Device", "definition");
+    handled("Provenance", "authorization");
+    handled("ArtifactAssessment", "citeAs");
+    handled("Evidence", "citeAs");
+    handled("Appointment.recurrenceTemplate.monthlyTemplate", "dayOfWeek", "nthWeekOfMonth");
   }
 
   private static void handled(String path, String... names) {
@@ -723,29 +576,9 @@ public class CrossVersionElements50_N {
     return org.hl7.fhir.utilities.Utilities.existsInList(name, "id", "meta", "implicitRules", "language", "text", "contained", "extension", "modifierExtension");
   }
 
-  private static final Map<String, Boolean> R5_ELEMENTS = new java.util.concurrent.ConcurrentHashMap<>();
-
-  // whether R5 has the element path.name (path is a resource or type name, then backbone element names)
-  private static boolean inR5(String path, String name) {
-    return R5_ELEMENTS.computeIfAbsent(path + "." + name, k -> {
-      try {
-        String[] parts = org.hl7.fhir.utilities.Utilities.simpleSplit(path, ".");
-        org.hl7.fhir.r5.model.Base b = org.hl7.fhir.r5.model.ResourceFactory.createResourceOrType(parts[0]);
-        for (int i = 1; i < parts.length; i++) {
-          if (b.getChildByName(parts[i]) == null)
-            return false;
-          b = b.makeProperty(parts[i].hashCode(), parts[i]);
-        }
-        return b.getChildByName(name) != null;
-      } catch (Exception e) {
-        return false;
-      }
-    });
-  }
-
   /**
-   * The other direction: R5 elements that R6 doesn't have, carried in R6 as 4.0 cross-version extensions
-   * (http://hl7.org/fhir/4.0/StructureDefinition/extension-[path].[element]). R5 to R6: add the extensions for
+   * The other direction: R5 elements that R6 doesn't have, carried in R6 as 5.0 cross-version extensions
+   * (http://hl7.org/fhir/5.0/StructureDefinition/extension-[path].[element]). R5 to R6: add the extensions for
    * the named elements of src (an R5 element whose path is path)
    */
   public static void r5ElementsToExtensions(org.hl7.fhir.r5.model.Base src, String path, List<org.hl7.fhir.model.core.Extension> extensions, String... names) throws FHIRException {
@@ -755,25 +588,8 @@ public class CrossVersionElements50_N {
         throw new FHIRException("Unknown element " + src.fhirType() + "." + name);
       }
       String url = url(path, "5.0", name);
-      for (org.hl7.fhir.r5.model.Base v : p.getValues()) {
-        if (v.isEmpty()) {
-          // nothing to carry (see addR5Extension)
-          continue;
-        }
-        if (v instanceof org.hl7.fhir.r5.model.Enumeration) {
-          org.hl7.fhir.model.core.CodeType code = new org.hl7.fhir.model.core.CodeType(v.primitiveValue());
-          ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement((org.hl7.fhir.r5.model.Element) v, code);
-          extensions.add(new org.hl7.fhir.model.core.Extension(url, code));
-        } else if (v instanceof org.hl7.fhir.r5.model.DataType && hasR6Type(v.fhirType())) {
-          extensions.add(new org.hl7.fhir.model.core.Extension(url, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType((org.hl7.fhir.r5.model.DataType) v)));
-        } else {
-          org.hl7.fhir.model.core.Extension ext = CrossVersionDatatype50_N.convertR5ElementToExtension(url, v);
-          // a data type R6 doesn't have (e.g. Contributor): the element might be a choice, so the type is recorded
-          if (!v.fhirType().contains("."))
-            ext.addExtension(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE, new org.hl7.fhir.model.core.CodeType(v.fhirType()));
-          extensions.add(ext);
-        }
-      }
+      for (org.hl7.fhir.r5.model.Base v : p.getValues())
+        addR6Extension(extensions, url, v);
     }
   }
 
@@ -835,7 +651,7 @@ public class CrossVersionElements50_N {
    */
   public static void copySameElements(Base src, org.hl7.fhir.r5.model.Base tgt, String... names) throws FHIRException {
     for (String name : names) {
-      Property p = src.getChildByName(name);
+      Property p = r6Child(src, name);
       if (p == null) {
         throw new FHIRException("Unknown element " + src.fhirType() + "." + name);
       }
@@ -852,17 +668,17 @@ public class CrossVersionElements50_N {
   }
 
   /**
-   * R5 to R6 for a choice element whose types changed: the value, if R6 allows its type, and otherwise a 4.0
+   * R5 to R6 for a choice element whose types changed: the value, if R6 allows its type, and otherwise a 5.0
    * extension. A 6.0 extension (an R6 type R5 doesn't allow, from {@link #choiceToR5}) is the R6 value
    */
   public static void choiceToR6(org.hl7.fhir.r5.model.Base src, List<org.hl7.fhir.r5.model.Extension> srcExtensions, String path, String name,
       Base tgt, List<org.hl7.fhir.model.core.Extension> tgtExtensions) throws FHIRException {
-    String url5 = url(path, "6.0", name);
-    tgtExtensions.removeIf(e -> url5.equals(e.getUrl()));
+    String url6 = url(path, "6.0", name);
+    tgtExtensions.removeIf(e -> url6.equals(e.getUrl()));
     org.hl7.fhir.r5.model.Property p = r5Child(src, name);
     if (p != null && p.hasValues()) {
       org.hl7.fhir.r5.model.Base v = p.getValues().get(0);
-      if (allows(tgt.getChildByName(name), v.fhirType()) && hasR6Type(v.fhirType()))
+      if (allows(r6Child(tgt, name), v.fhirType()) && hasR6Type(v.fhirType()))
         tgt.setProperty(name + "[x]", ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType((org.hl7.fhir.r5.model.DataType) v));
       else
         r5ElementsToExtensions(src, path, tgtExtensions, name);
@@ -875,9 +691,9 @@ public class CrossVersionElements50_N {
    */
   public static void choiceToR5(Base src, List<org.hl7.fhir.model.core.Extension> srcExtensions, String path, String name,
       org.hl7.fhir.r5.model.Base tgt, List<org.hl7.fhir.r5.model.Extension> tgtExtensions) throws FHIRException {
-    String url4 = url(path, "5.0", name);
-    tgtExtensions.removeIf(e -> url4.equals(e.getUrl()));
-    Property p = src.getChildByName(name);
+    String url5 = url(path, "5.0", name);
+    tgtExtensions.removeIf(e -> url5.equals(e.getUrl()));
+    Property p = r6Child(src, name);
     if (p != null && p.hasValues()) {
       Base v = p.getValues().get(0);
       org.hl7.fhir.r5.model.Property tp = r5Child(tgt, name);
@@ -890,19 +706,163 @@ public class CrossVersionElements50_N {
   }
 
   /**
+   * R5 to R6 for an element that is a list in R5 and a single value (or choice) in R6: the first value is R6's when
+   * convert makes a value of a type R6 allows (convert returns null when it can't), and the rest go in 5.0 extensions on tgt (all of
+   * them, in order, when the first can't be R6's). A 6.0 extension on src (an R6 value R5 can't hold, from
+   * {@link #choiceToListR5}) is R6's value
+   */
+  public static void listToChoiceR6(org.hl7.fhir.r5.model.Base src, List<org.hl7.fhir.r5.model.Extension> srcExtensions, String name,
+      Base tgt, List<org.hl7.fhir.model.core.Extension> tgtExtensions,
+      java.util.function.Function<org.hl7.fhir.r5.model.Base, org.hl7.fhir.model.core.DataType> convert) throws FHIRException {
+    String path = src.fhirType();
+    String url6 = url(path, "6.0", name);
+    tgtExtensions.removeIf(e -> url6.equals(e.getUrl()));
+    org.hl7.fhir.r5.model.Property p = r5Child(src, name);
+    List<org.hl7.fhir.r5.model.Base> values = p == null ? new ArrayList<>() : p.getValues();
+    int from = 0;
+    if (!values.isEmpty()) {
+      org.hl7.fhir.model.core.DataType first = convert.apply(values.get(0));
+      Property tp = r6Child(tgt, name);
+      if (first != null && allows(tp, first.fhirType())) {
+        tgt.setProperty(tp.getName(), first);
+        from = 1;
+      }
+    }
+    String url5 = url(path, "5.0", name);
+    for (org.hl7.fhir.r5.model.Base v : values.subList(from, values.size()))
+      addR6Extension(tgtExtensions, url5, v);
+    if (!srcExtensions.isEmpty())
+      extensionsToElementsForPath(srcExtensions, tgt, path, "6.0", name);
+  }
+
+  /**
+   * R6 to R5: the reverse of {@link #listToChoiceR6}. convert returns null for a value R5's list can't hold, which goes
+   * in a 6.0 extension on tgt instead
+   */
+  public static void choiceToListR5(Base src, List<org.hl7.fhir.model.core.Extension> srcExtensions, String name,
+      org.hl7.fhir.r5.model.Base tgt, List<org.hl7.fhir.r5.model.Extension> tgtExtensions,
+      java.util.function.Function<Base, org.hl7.fhir.r5.model.DataType> convert) throws FHIRException {
+    String path = src.fhirType();
+    String url5 = url(path, "5.0", name);
+    tgtExtensions.removeIf(e -> url5.equals(e.getUrl()));
+    Property p = r6Child(src, name);
+    if (p != null && p.hasValues()) {
+      Base v = p.getValues().get(0);
+      org.hl7.fhir.r5.model.DataType c = convert.apply(v);
+      org.hl7.fhir.r5.model.Property tp = r5Child(tgt, name);
+      if (c != null && tp != null && allows(tp.getTypeCode(), c.fhirType()))
+        tgt.setProperty(tp.getName(), c);
+      else
+        addR5Extension(tgtExtensions, url(path, "6.0", name), v);
+    }
+    if (!srcExtensions.isEmpty())
+      extensionsToR5Elements(srcExtensions, tgt, path, name);
+  }
+
+  /**
+   * R5 to R6 for an element whose type R6 narrowed (e.g. a CodeableReference that is a canonical in R6): to makes the R6
+   * value (null when it can't), and back makes the R5 value from it again. When back(to(src)) isn't src, src is kept
+   * whole in the 5.0 extension url on the R6 element that has the element (holderExtensions is its extension list), so
+   * the way back ({@link #widenToR5}) is exact
+   */
+  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> B narrowToR6(A src,
+      java.util.function.Function<A, B> to, java.util.function.Function<B, A> back, List<org.hl7.fhir.model.core.Extension> holderExtensions, String url) throws FHIRException {
+    if (src == null || src.isEmpty())
+      return null;
+    B v = to.apply(src);
+    A again = v == null ? null : back.apply(v);
+    if (again == null || !again.equalsDeep(src))
+      holderExtensions.add(new org.hl7.fhir.model.core.Extension(url, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src)));
+    return v;
+  }
+
+  /**
+   * R6 to R5: the reverse of {@link #narrowToR6}. holderExtensions are the R6 element's extensions, and tgtExtensions the
+   * R5 one's (the extension, which the copy methods copied, is removed from them)
+   */
+  @SuppressWarnings("unchecked")
+  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> A widenToR5(B src,
+      java.util.function.Function<B, A> back, List<org.hl7.fhir.model.core.Extension> holderExtensions, List<org.hl7.fhir.r5.model.Extension> tgtExtensions, String url) throws FHIRException {
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
+    for (org.hl7.fhir.model.core.Extension e : holderExtensions)
+      if (url.equals(e.getUrl()) && e.hasValue())
+        return (A) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue());
+    return src == null || src.isEmpty() ? null : back.apply(src);
+  }
+
+  /**
+   * As for {@link #narrowToR6}, for a list: when any value doesn't come back as it was, all of them are kept in the
+   * extension (in order) and R6's list is left empty
+   */
+  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> void narrowListToR6(List<A> src, List<B> tgt,
+      java.util.function.Function<A, B> to, java.util.function.Function<B, A> back, List<org.hl7.fhir.model.core.Extension> holderExtensions, String url) throws FHIRException {
+    List<B> res = new ArrayList<>();
+    boolean exact = true;
+    for (A a : src) {
+      B v = to.apply(a);
+      A again = v == null ? null : back.apply(v);
+      if (again == null || !again.equalsDeep(a))
+        exact = false;
+      res.add(v);
+    }
+    if (exact)
+      tgt.addAll(res);
+    else
+      for (A a : src)
+        holderExtensions.add(new org.hl7.fhir.model.core.Extension(url, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(a)));
+  }
+
+  /**
+   * R6 to R5: the reverse of {@link #narrowListToR6}
+   */
+  @SuppressWarnings("unchecked")
+  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> void widenListToR5(List<B> src, List<A> tgt,
+      java.util.function.Function<B, A> back, List<org.hl7.fhir.model.core.Extension> holderExtensions, List<org.hl7.fhir.r5.model.Extension> tgtExtensions, String url) throws FHIRException {
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
+    boolean kept = false;
+    for (org.hl7.fhir.model.core.Extension e : holderExtensions)
+      if (url.equals(e.getUrl()) && e.hasValue()) {
+        tgt.add((A) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue()));
+        kept = true;
+      }
+    if (!kept)
+      for (B b : src)
+        tgt.add(back.apply(b));
+  }
+
+  // an R5 value in a 5.0 extension (see r5ElementsToExtensions)
+  private static void addR6Extension(List<org.hl7.fhir.model.core.Extension> extensions, String url, org.hl7.fhir.r5.model.Base v) throws FHIRException {
+    if (v.isEmpty())
+      return;
+    if (v instanceof org.hl7.fhir.r5.model.Enumeration) {
+      org.hl7.fhir.model.core.CodeType code = new org.hl7.fhir.model.core.CodeType(v.primitiveValue());
+      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement((org.hl7.fhir.r5.model.Element) v, code);
+      extensions.add(new org.hl7.fhir.model.core.Extension(url, code));
+    } else if (v instanceof org.hl7.fhir.r5.model.DataType && hasR6Type(v.fhirType())) {
+      extensions.add(new org.hl7.fhir.model.core.Extension(url, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType((org.hl7.fhir.r5.model.DataType) v)));
+    } else {
+      org.hl7.fhir.model.core.Extension ext = CrossVersionDatatype50_N.convertR5ElementToExtension(url, v);
+      // a data type R6 doesn't have (Contributor): the element might be a choice, so the type is recorded
+      if (!v.fhirType().contains("."))
+        ext.addExtension(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE, new org.hl7.fhir.model.core.CodeType(v.fhirType()));
+      extensions.add(ext);
+    }
+  }
+
+  /**
    * R6 to R5 for a code: tgt is the R5 code the enumeration convertor made. If it has no R5 code (the R6 code isn't in
-   * the R5 value set), the R6 code goes in a 6.0 extension on the R5 element. If the R6 element carries a 4.0
+   * the R5 value set), the R6 code goes in a 6.0 extension on the R5 element. If the R6 element carries a 5.0
    * extension (an R5 code R6 doesn't have, from {@link #toR6Code}), that's the R5 code
    */
   public static <T extends Enum<?>> org.hl7.fhir.r5.model.Enumeration<T> toR5Code(org.hl7.fhir.model.core.Enumeration<?> src,
       org.hl7.fhir.r5.model.Enumeration<T> tgt, String path, String name) {
     if (tgt == null)
       return null;
-    String url4 = url(path, "5.0", name);
+    String url5 = url(path, "5.0", name);
     String url6 = url(path, "6.0", name);
-    if (tgt.hasExtension(url4)) {
-      tgt.setValueAsString(tgt.getExtensionByUrl(url4).getValue().primitiveValue());
-      tgt.getExtension().removeIf(e -> url4.equals(e.getUrl()));
+    if (tgt.hasExtension(url5)) {
+      tgt.setValueAsString(tgt.getExtensionByUrl(url5).getValue().primitiveValue());
+      tgt.getExtension().removeIf(e -> url5.equals(e.getUrl()));
     } else if (src != null && src.getValue() != null && isNull(tgt.getValue()) && !tgt.hasExtension(url6)) {
       tgt.setValue(null);
       tgt.addExtension(url6, new org.hl7.fhir.r5.model.CodeType(src.getValueAsString()));
@@ -917,57 +877,16 @@ public class CrossVersionElements50_N {
       org.hl7.fhir.model.core.Enumeration<T> tgt, String path, String name) {
     if (tgt == null)
       return null;
-    String url4 = url(path, "5.0", name);
+    String url5 = url(path, "5.0", name);
     String url6 = url(path, "6.0", name);
     if (tgt.hasExtension(url6)) {
       tgt.setValueAsString(tgt.getExtensionByUrl(url6).getValue().primitiveValue());
       tgt.getExtension().removeIf(e -> url6.equals(e.getUrl()));
-    } else if (src != null && src.getValue() != null && !isNull(src.getValue()) && isNull(tgt.getValue()) && !tgt.hasExtension(url4)) {
+    } else if (src != null && src.getValue() != null && !isNull(src.getValue()) && isNull(tgt.getValue()) && !tgt.hasExtension(url5)) {
       tgt.setValue(null);
-      tgt.addExtension(url4, new org.hl7.fhir.model.core.CodeType(src.getValueAsString()));
+      tgt.addExtension(url5, new org.hl7.fhir.model.core.CodeType(src.getValueAsString()));
     }
     return tgt;
-  }
-
-  /**
-   * R6 to R5 for a code copied as is: if R5 doesn't know the code, it goes in a 6.0 extension instead; a 4.0
-   * extension (from {@link #copyCodeToR6}) is the R5 code
-   */
-  public static void copyCodeToR5(org.hl7.fhir.model.core.PrimitiveType<?> src, org.hl7.fhir.r5.model.PrimitiveType<?> tgt, String path, String name) throws FHIRException {
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    String url4 = url(path, "5.0", name);
-    String url6 = url(path, "6.0", name);
-    if (tgt.hasExtension(url4)) {
-      tgt.setValueAsString(tgt.getExtensionByUrl(url4).getValue().primitiveValue());
-      tgt.getExtension().removeIf(e -> url4.equals(e.getUrl()));
-    } else if (src.getValue() != null) {
-      try {
-        tgt.setValueAsString(src.getValueAsString());
-      } catch (IllegalArgumentException | FHIRException e) {
-        tgt.setValue(null);
-        tgt.addExtension(url6, new org.hl7.fhir.r5.model.CodeType(src.getValueAsString()));
-      }
-    }
-  }
-
-  /**
-   * R5 to R6: the reverse of {@link #copyCodeToR5}
-   */
-  public static void copyCodeToR6(org.hl7.fhir.r5.model.PrimitiveType<?> src, org.hl7.fhir.model.core.PrimitiveType<?> tgt, String path, String name) throws FHIRException {
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    String url4 = url(path, "5.0", name);
-    String url6 = url(path, "6.0", name);
-    if (tgt.hasExtension(url6)) {
-      tgt.setValueAsString(tgt.getExtensionByUrl(url6).getValue().primitiveValue());
-      tgt.getExtension().removeIf(e -> url6.equals(e.getUrl()));
-    } else if (src.getValue() != null) {
-      try {
-        tgt.setValueAsString(src.getValueAsString());
-      } catch (IllegalArgumentException | FHIRException e) {
-        tgt.setValue(null);
-        tgt.addExtension(url4, new org.hl7.fhir.model.core.CodeType(src.getValueAsString()));
-      }
-    }
   }
 
   /**
@@ -1064,28 +983,46 @@ public class CrossVersionElements50_N {
     return converted;
   }
 
+  /**
+   * Whether check (a model's isValidCode) says code is valid. The R5 model's isValidCode throws for a code it doesn't
+   * know (unless invalid codes are configured to be accepted), rather than saying no
+   */
+  public static boolean isValidCode(java.util.function.Predicate<String> check, String code) {
+    try {
+      return code != null && check.test(code);
+    } catch (FHIRException e) {
+      return false;
+    }
+  }
+
   // the enumeration convertors use the NULL constant for 'no matching code'
   private static boolean isNull(Enum<?> e) {
     return e == null || "NULL".equals(e.name());
   }
 
   /**
-   * R5 to R6 for a code that R6 maps several R5 codes onto: if the R6 code doesn't make the same R5 code again
-   * (regenerated), the R5 code is kept as a 5.0 extension on the R6 code
-   */
-  public static void keepR5Code(org.hl7.fhir.r5.model.PrimitiveType<?> src, org.hl7.fhir.model.core.Element tgt, org.hl7.fhir.r5.model.PrimitiveType<?> regenerated, String url) {
-    if (src != null && src.hasValue() && tgt != null && (regenerated == null || !src.getValueAsString().equals(regenerated.getValueAsString())))
-      tgt.addExtension(url, new org.hl7.fhir.model.core.CodeType(src.getValueAsString()));
-  }
-
-  /**
-   * R6 to R5: the code kept by {@link #keepR5Code} (the extension was copied onto the R5 code with the rest)
+   * R6 to R5: the code kept by {@link #keepUnknownR5Code} (the extension was copied onto the R5 code with the rest)
    */
   public static void restoreR5Code(org.hl7.fhir.r5.model.PrimitiveType<?> tgt, String url) {
     if (tgt != null && tgt.hasExtension(url)) {
       tgt.setValueAsString(tgt.getExtensionByUrl(url).getValue().primitiveValue());
       tgt.getExtension().removeIf(e -> url.equals(e.getUrl()));
     }
+  }
+
+  /**
+   * Whether R6's element name of tgt allows the type of the (R6) value v (for a convertor that maps a choice itself)
+   */
+  public static boolean allowsR6(Base tgt, String name, Base v) {
+    return allows(r6Child(tgt, name), v.fhirType());
+  }
+
+  /**
+   * Whether R5's element name of tgt allows the type of the (R5) value v
+   */
+  public static boolean allowsR5(org.hl7.fhir.r5.model.Base tgt, String name, org.hl7.fhir.r5.model.Base v) {
+    org.hl7.fhir.r5.model.Property p = r5Child(tgt, name);
+    return p != null && allows(p.getTypeCode(), v.fhirType());
   }
 
   private static boolean allows(Property p, String type) {
@@ -1117,12 +1054,25 @@ public class CrossVersionElements50_N {
 
   // R5 datatypes that R6 doesn't have (they go into complex extensions)
   private static boolean hasR6Type(String type) {
-    return !org.hl7.fhir.utilities.Utilities.existsInList(type, "ProdCharacteristic", "SubstanceAmount", "MarketingStatus", "Population", "Contributor");
+    return !"Contributor".equals(type);
   }
 
   // the R5 property for name, allowing for choice elements (name[x])
+  // (by the generated name switch: getChildByName lists every property to find one)
   private static org.hl7.fhir.r5.model.Property r5Child(org.hl7.fhir.r5.model.Base b, String name) {
-    org.hl7.fhir.r5.model.Property p = b.getChildByName(name);
+    org.hl7.fhir.r5.model.Property p = b.getNamedProperty(name.hashCode(), name, false);
+    if (p == null)
+      p = b.getNamedProperty((name + "[x]").hashCode(), name + "[x]", false);
+    if (p == null)
+      p = b.getChildByName(name);
     return p != null ? p : b.getChildByName(name + "[x]");
+  }
+
+  // the R6 property for name, allowing for choice elements (name[x])
+  private static Property r6Child(Base b, String name) {
+    Property p = b.getNamedProperty(name, false);
+    if (p == null)
+      p = b.getNamedProperty(name + "[x]", false);
+    return p != null ? p : b.getChildByName(name);
   }
 }

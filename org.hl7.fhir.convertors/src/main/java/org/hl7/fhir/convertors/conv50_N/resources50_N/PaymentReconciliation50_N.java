@@ -46,7 +46,7 @@ public class PaymentReconciliation50_N {
     if (src.hasRequestor())
       tgt.setRequestor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getRequestor()));
     if (src.hasOutcome())
-      tgt.setOutcomeElement(convertPaymentOutcome(src.getOutcomeElement()));
+      tgt.setOutcomeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getOutcomeElement(), convertPaymentOutcome(src.getOutcomeElement()), src.fhirType(), "outcome"));
     if (src.hasDisposition())
       tgt.setDispositionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDispositionElement()));
     if (src.hasDate())
@@ -114,7 +114,7 @@ public class PaymentReconciliation50_N {
     if (src.hasRequestor())
       tgt.setRequestor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getRequestor()));
     if (src.hasOutcome())
-      tgt.setOutcomeElement(convertPaymentOutcome(src.getOutcomeElement()));
+      tgt.setOutcomeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getOutcomeElement(), convertPaymentOutcome(src.getOutcomeElement()), src.fhirType(), "outcome"));
     if (src.hasDisposition())
       tgt.setDispositionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDispositionElement()));
     if (src.hasDate())
@@ -163,8 +163,7 @@ public class PaymentReconciliation50_N {
       tgt.setPredecessor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getPredecessor()));
     if (src.hasTarget())
       tgt.setTarget(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getTarget()));
-    if (src.hasTargetItem())
-      tgt.setTargetItem(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTargetItem()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "targetItem", tgt, tgt.getExtension());
     if (src.hasExtension(ALLOCATION_CHARACTERISTICS_EXTENSION_URL))
       tgt.setCharacteristics(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.r5.model.Reference) src.getExtensionByUrl(ALLOCATION_CHARACTERISTICS_EXTENSION_URL).getValue()));
     if (src.hasEncounter())
@@ -201,8 +200,7 @@ public class PaymentReconciliation50_N {
       tgt.setPredecessor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getPredecessor()));
     if (src.hasTarget())
       tgt.setTarget(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getTarget()));
-    if (src.hasTargetItem())
-      tgt.setTargetItem(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTargetItem()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "targetItem", tgt, tgt.getExtension());
     if (src.hasCharacteristics())
       tgt.addExtension(ALLOCATION_CHARACTERISTICS_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getCharacteristics()));
     if (src.hasEncounter())
@@ -238,7 +236,7 @@ public class PaymentReconciliation50_N {
     if (src.hasExtension(NOTE_NUMBER_EXTENSION_URL))
       tgt.setNumberElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt((org.hl7.fhir.r5.model.PositiveIntType) src.getExtensionByUrl(NOTE_NUMBER_EXTENSION_URL).getValue()));
     if (src.hasType())
-      tgt.setTypeElement(convertNoteType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertNoteType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasText())
       tgt.setTextElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertStringToMarkDown(src.getTextElement()));
     return tgt;
@@ -254,7 +252,7 @@ public class PaymentReconciliation50_N {
     if (src.hasNumber())
       tgt.addExtension(NOTE_NUMBER_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getNumberElement()));
     if (src.hasType())
-      tgt.setTypeElement(convertNoteType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertNoteType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasText())
       tgt.setTextElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getTextElement()));
     return tgt;

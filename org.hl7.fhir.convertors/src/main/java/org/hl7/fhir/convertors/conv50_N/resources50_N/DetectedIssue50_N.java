@@ -28,7 +28,7 @@ public class DetectedIssue50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertDetectedIssueStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertDetectedIssueStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCategory())
       tgt.getCategoryList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasCode())
@@ -39,8 +39,7 @@ public class DetectedIssue50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasIdentified())
-      tgt.setIdentified(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getIdentified()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "identified", tgt, tgt.getExtension());
     if (src.hasAuthor())
       tgt.setAuthor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getAuthor()));
     for (org.hl7.fhir.r5.model.Reference t : src.getImplicated())
@@ -72,7 +71,7 @@ public class DetectedIssue50_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertDetectedIssueStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertDetectedIssueStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCategoryList())
       tgt.getCategory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasCode())
@@ -83,8 +82,7 @@ public class DetectedIssue50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasIdentified())
-      tgt.setIdentified(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getIdentified()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "identified", tgt, tgt.getExtension());
     if (src.hasAuthor())
       tgt.setAuthor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getAuthor()));
     for (org.hl7.fhir.model.core.Reference t : src.getImplicatedList())
@@ -239,8 +237,13 @@ public class DetectedIssue50_N {
     Enumeration<DetectedIssue.DetectedIssueSeverity> tgt = new Enumeration<DetectedIssue.DetectedIssueSeverity>(new DetectedIssue.DetectedIssueSeverityEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     for (Coding t : src.getCodingList()) {
-      if (DetectedIssue.DetectedIssueSeverity.isValidCode(t.getCode())) {
-        DetectedIssue.DetectedIssueSeverity e = DetectedIssue.DetectedIssueSeverity.fromCode(t.getCode());
+      DetectedIssue.DetectedIssueSeverity e;
+      try {
+        e = DetectedIssue.DetectedIssueSeverity.fromCode(t.getCode());
+      } catch (FHIRException x) {
+        e = null; // not an R5 code (the R5 model's isValidCode throws for these, rather than saying no)
+      }
+      if (e != null) {
         if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }

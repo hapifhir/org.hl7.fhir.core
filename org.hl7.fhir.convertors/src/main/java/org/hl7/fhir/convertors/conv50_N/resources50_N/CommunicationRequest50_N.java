@@ -43,8 +43,7 @@ public class CommunicationRequest50_N {
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
     for (org.hl7.fhir.r5.model.CommunicationRequest.CommunicationRequestPayloadComponent t : src.getPayload())
       tgt.getPayloadList().add(convertCommunicationRequestPayloadComponent(t));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasAuthoredOn())
       tgt.setAuthoredOnElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getAuthoredOnElement()));
     if (src.hasRequester())
@@ -95,8 +94,7 @@ public class CommunicationRequest50_N {
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
     for (org.hl7.fhir.model.core.CommunicationRequest.CommunicationRequestPayloadComponent t : src.getPayloadList())
       tgt.getPayload().add(convertCommunicationRequestPayloadComponent(t));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasAuthoredOn())
       tgt.setAuthoredOnElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getAuthoredOnElement()));
     if (src.hasRequester())
@@ -117,8 +115,7 @@ public class CommunicationRequest50_N {
       return null;
     org.hl7.fhir.model.core.CommunicationRequest.CommunicationRequestPayloadComponent tgt = new org.hl7.fhir.model.core.CommunicationRequest.CommunicationRequestPayloadComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasContent())
-      tgt.setContent(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getContent()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "content", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -127,8 +124,7 @@ public class CommunicationRequest50_N {
       return null;
     org.hl7.fhir.r5.model.CommunicationRequest.CommunicationRequestPayloadComponent tgt = new org.hl7.fhir.r5.model.CommunicationRequest.CommunicationRequestPayloadComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasContent())
-      tgt.setContent(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getContent()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "content", tgt, tgt.getExtension());
     return tgt;
   }
 

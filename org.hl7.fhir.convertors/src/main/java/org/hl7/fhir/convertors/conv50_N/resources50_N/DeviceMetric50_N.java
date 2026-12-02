@@ -31,7 +31,7 @@ public class DeviceMetric50_N {
     if (src.hasExtension(STATUS_EXTENSION_URL))
       tgt.setStatus(org.hl7.fhir.model.core.DeviceMetric.DeviceMetricStatus.fromCode(src.getExtensionByUrl(STATUS_EXTENSION_URL).getValue().primitiveValue()));
     if (src.hasOperationalStatus())
-      tgt.setOperationalStatusElement(convertDeviceMetricOperationalStatus(src.getOperationalStatusElement()));
+      tgt.setOperationalStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getOperationalStatusElement(), convertDeviceMetricOperationalStatus(src.getOperationalStatusElement()), src.fhirType(), "operationalStatus"));
     if (src.hasCategory())
       tgt.setCategory(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.r5CodeToConcept(src.getCategoryElement(), convertDeviceCategory(src.getCategoryElement()), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceMetric.category"));
     if (src.hasType())
@@ -61,7 +61,7 @@ public class DeviceMetric50_N {
     if (src.hasStatus())
       tgt.addExtension(STATUS_EXTENSION_URL, new org.hl7.fhir.r5.model.CodeType(src.getStatus().toCode()));
     if (src.hasOperationalStatus())
-      tgt.setOperationalStatusElement(convertDeviceMetricOperationalStatus(src.getOperationalStatusElement()));
+      tgt.setOperationalStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getOperationalStatusElement(), convertDeviceMetricOperationalStatus(src.getOperationalStatusElement()), src.fhirType(), "operationalStatus"));
     if (src.hasCategory())
       tgt.setCategoryElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.conceptToR5Code(src.getCategory(), convertDeviceCategory(src.getCategory()), e -> convertDeviceCategory(e), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceMetric.category"));
     if (src.hasType())
@@ -183,8 +183,13 @@ public class DeviceMetric50_N {
     Enumeration<DeviceMetric.DeviceMetricCategory> tgt = new Enumeration<DeviceMetric.DeviceMetricCategory>(new DeviceMetric.DeviceMetricCategoryEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     for (Coding t : src.getCodingList()) {
-      if (DeviceMetric.DeviceMetricCategory.isValidCode(t.getCode())) {
-        DeviceMetric.DeviceMetricCategory e = DeviceMetric.DeviceMetricCategory.fromCode(t.getCode());
+      DeviceMetric.DeviceMetricCategory e;
+      try {
+        e = DeviceMetric.DeviceMetricCategory.fromCode(t.getCode());
+      } catch (FHIRException x) {
+        e = null; // not an R5 code (the R5 model's isValidCode throws for these, rather than saying no)
+      }
+      if (e != null) {
         if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }
@@ -239,8 +244,13 @@ public class DeviceMetric50_N {
     Enumeration<DeviceMetric.DeviceMetricCalibrationType> tgt = new Enumeration<DeviceMetric.DeviceMetricCalibrationType>(new DeviceMetric.DeviceMetricCalibrationTypeEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     for (Coding t : src.getCodingList()) {
-      if (DeviceMetric.DeviceMetricCalibrationType.isValidCode(t.getCode())) {
-        DeviceMetric.DeviceMetricCalibrationType e = DeviceMetric.DeviceMetricCalibrationType.fromCode(t.getCode());
+      DeviceMetric.DeviceMetricCalibrationType e;
+      try {
+        e = DeviceMetric.DeviceMetricCalibrationType.fromCode(t.getCode());
+      } catch (FHIRException x) {
+        e = null; // not an R5 code (the R5 model's isValidCode throws for these, rather than saying no)
+      }
+      if (e != null) {
         if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }
@@ -267,8 +277,13 @@ public class DeviceMetric50_N {
     Enumeration<DeviceMetric.DeviceMetricCalibrationState> tgt = new Enumeration<DeviceMetric.DeviceMetricCalibrationState>(new DeviceMetric.DeviceMetricCalibrationStateEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     for (Coding t : src.getCodingList()) {
-      if (DeviceMetric.DeviceMetricCalibrationState.isValidCode(t.getCode())) {
-        DeviceMetric.DeviceMetricCalibrationState e = DeviceMetric.DeviceMetricCalibrationState.fromCode(t.getCode());
+      DeviceMetric.DeviceMetricCalibrationState e;
+      try {
+        e = DeviceMetric.DeviceMetricCalibrationState.fromCode(t.getCode());
+      } catch (FHIRException x) {
+        e = null; // not an R5 code (the R5 model's isValidCode throws for these, rather than saying no)
+      }
+      if (e != null) {
         if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }

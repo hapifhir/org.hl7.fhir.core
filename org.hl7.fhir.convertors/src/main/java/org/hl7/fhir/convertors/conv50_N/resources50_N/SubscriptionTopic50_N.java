@@ -19,8 +19,7 @@ public class SubscriptionTopic50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -71,8 +70,7 @@ public class SubscriptionTopic50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -122,7 +120,7 @@ public class SubscriptionTopic50_N {
     if (src.hasResource())
       tgt.setResourceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getResourceElement()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.SubscriptionTopic.InteractionTrigger> t : src.getSupportedInteraction())
-      tgt.getSupportedInteractionList().add(convertInteractionTrigger(t));
+      tgt.getSupportedInteractionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertInteractionTrigger(t), src.fhirType(), "supportedInteraction"));
     if (src.hasQueryCriteria()) {
       // the same elements in R5 and R6
       ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src.getQueryCriteria(), tgt.getQueryCriteria());
@@ -143,7 +141,7 @@ public class SubscriptionTopic50_N {
     if (src.hasResource())
       tgt.setResourceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getResourceElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.SubscriptionTopic.InteractionTrigger> t : src.getSupportedInteractionList())
-      tgt.getSupportedInteraction().add(convertInteractionTrigger(t));
+      tgt.getSupportedInteraction().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertInteractionTrigger(t), src.fhirType(), "supportedInteraction"));
     if (src.hasQueryCriteria()) {
       ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src.getQueryCriteria(), tgt.getQueryCriteria());
       org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.copySameElements(src.getQueryCriteria(), tgt.getQueryCriteria(), "previous", "resultForCreate", "current", "resultForDelete", "requireBoth");

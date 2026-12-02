@@ -110,7 +110,7 @@ public class Group50_N {
     if (src.hasExtension(COPYRIGHT_LABEL_EXTENSION_URL))
       tgt.setCopyrightLabelElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString((org.hl7.fhir.r5.model.StringType) src.getExtensionByUrl(COPYRIGHT_LABEL_EXTENSION_URL).getValue()));
     if (src.hasType())
-      tgt.setTypeElement(convertGroupType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertGroupType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasMembership())
       tgt.setMembershipElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getMembershipElement(), convertGroupMembershipBasis(src.getMembershipElement()), "Group", "membership"));
     if (src.hasCode())
@@ -170,7 +170,7 @@ public class Group50_N {
     if (src.hasCopyrightLabel())
       tgt.addExtension(COPYRIGHT_LABEL_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getCopyrightLabelElement()));
     if (src.hasType())
-      tgt.setTypeElement(convertGroupType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertGroupType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasMembership())
       tgt.setMembershipElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getMembershipElement(), convertGroupMembershipBasis(src.getMembershipElement()), "Group", "membership"));
     if (src.hasCode())
@@ -197,8 +197,7 @@ public class Group50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, CHAR_IGNORED_EXTENSION_URLS);
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     if (src.hasExclude())
       tgt.setExcludeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExcludeElement()));
     if (src.hasExtension(CHAR_DESCRIPTION_EXTENSION_URL))
@@ -228,8 +227,7 @@ public class Group50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     if (src.hasExclude())
       tgt.setExcludeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExcludeElement()));
     if (src.hasDescription())

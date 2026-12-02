@@ -26,7 +26,7 @@ public class Slot50_N {
     if (src.hasSchedule())
       tgt.setSchedule(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSchedule()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertSlotStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertSlotStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasStart())
       tgt.setStartElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Instant50_N.convertInstant(src.getStartElement()));
     if (src.hasEnd())
@@ -56,7 +56,7 @@ public class Slot50_N {
     if (src.hasSchedule())
       tgt.setSchedule(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSchedule()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertSlotStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertSlotStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasStart())
       tgt.setStartElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Instant50_N.convertInstant(src.getStartElement()));
     if (src.hasEnd())

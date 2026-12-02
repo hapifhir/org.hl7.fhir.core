@@ -47,7 +47,7 @@ public class Subscription50_N {
     if (src.hasContentType())
       tgt.setContentTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getContentTypeElement()));
     if (src.hasContent())
-      tgt.setContentElement(convertSubscriptionPayloadContent(src.getContentElement()));
+      tgt.setContentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getContentElement(), convertSubscriptionPayloadContent(src.getContentElement()), src.fhirType(), "content"));
     if (src.hasMaxCount())
       tgt.setMaxCountElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getMaxCountElement()));
     return tgt;
@@ -89,7 +89,7 @@ public class Subscription50_N {
     if (src.hasContentType())
       tgt.setContentTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getContentTypeElement()));
     if (src.hasContent())
-      tgt.setContentElement(convertSubscriptionPayloadContent(src.getContentElement()));
+      tgt.setContentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getContentElement(), convertSubscriptionPayloadContent(src.getContentElement()), src.fhirType(), "content"));
     if (src.hasMaxCount())
       tgt.setMaxCountElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getMaxCountElement()));
     return tgt;
