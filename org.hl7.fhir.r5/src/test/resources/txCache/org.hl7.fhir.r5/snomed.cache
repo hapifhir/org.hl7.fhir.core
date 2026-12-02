@@ -561,17 +561,17 @@ e: {
   "status" : "active",
   "experimental" : false,
   "expansion" : {
-    "identifier" : "urn:uuid:3d547c67-3376-4760-a5b0-1d6c3d82acf5",
-    "timestamp" : "2026-11-30T09:40:50+02:00",
+    "identifier" : "urn:uuid:aa836c2a-d1a3-435c-912f-77b0875dccdc",
+    "timestamp" : "2026-12-02T03:26:39+02:00",
     "total" : 32,
     "offset" : 0,
     "parameter" : [{
       "name" : "used-codesystem",
-      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20260530"
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
     },
     {
       "name" : "version",
-      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20260530"
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
     },
     {
       "name" : "excludeNested",
