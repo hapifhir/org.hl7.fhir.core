@@ -1,19 +1,5 @@
 package org.hl7.fhir.utilities;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.io.File;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Paths;
-import java.text.MessageFormat;
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
-import java.util.stream.Stream;
-
 import org.apache.commons.lang3.SystemUtils;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.utils.URLEncodedUtils;
@@ -21,7 +7,6 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.junit.jupiter.api.Assertions;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
@@ -30,6 +15,19 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Paths;
+import java.text.MessageFormat;
+import java.util.List;
+import java.util.Random;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UtilitiesTest {
 
@@ -66,7 +64,7 @@ class UtilitiesTest {
 
   @Test
   @DisplayName("Test Utilities.path maps temp directory correctly")
-  public void testTempDirPath() throws IOException {
+  void testTempDirPath() throws IOException {
     if (FhirSettings.hasTempPath()) {
       assertEquals(Utilities.path("[tmp]", TEST_TXT), FhirSettings.getTempPath() +File.separator+ TEST_TXT);
     } else {
@@ -76,7 +74,7 @@ class UtilitiesTest {
 
   @Test
   @DisplayName("Test Utilities.path maps user directory correctly")
-  public void testUserDirPath() throws IOException {
+  void testUserDirPath() throws IOException {
     assertEquals(Utilities.path("[user]", TEST_TXT), getUserDirectory() + TEST_TXT);
   }
 
@@ -326,7 +324,7 @@ class UtilitiesTest {
   @ParameterizedTest
   @MethodSource("windowsRootPaths")
   @EnabledOnOs({OS.WINDOWS})
-  public void testPathCantStartWithRootWindows(String[] pathStrings) {
+  void testPathCantStartWithRootWindows(String[] pathStrings) {
     testCantStartWithRoot(pathStrings);
   }
 
@@ -347,7 +345,7 @@ class UtilitiesTest {
   @ParameterizedTest
   @MethodSource("macAndLinuxRootPaths")
   @EnabledOnOs({OS.MAC, OS.LINUX})
-  public void testPathCantStartWithRootMacAndLinux(String[] pathStrings) {
+  void testPathCantStartWithRootMacAndLinux(String[] pathStrings) {
     testCantStartWithRoot(pathStrings);
   }
 
@@ -374,7 +372,7 @@ class UtilitiesTest {
   @ParameterizedTest
   @MethodSource("macAndLinuxNonFirstElementStartPaths")
   @EnabledOnOs({OS.MAC, OS.LINUX})
-  public void testPathMustStartWithFirstElementMacAndLinux(String[] pathStrings) {
+  void testPathMustStartWithFirstElementMacAndLinux(String[] pathStrings) {
     testPathMustStartWithFirstElement(pathStrings);
   }
 
@@ -397,7 +395,7 @@ class UtilitiesTest {
   @ParameterizedTest
   @MethodSource("macAndLinuxValidPaths")
   @EnabledOnOs({OS.MAC, OS.LINUX})
-  public void testValidPathsMacAndLinux(String[] pathStrings, String expectedPath) throws IOException {
+  void testValidPathsMacAndLinux(String[] pathStrings, String expectedPath) throws IOException {
     testValidPath(pathStrings,expectedPath);
   }
 
@@ -417,7 +415,7 @@ class UtilitiesTest {
   @ParameterizedTest
   @MethodSource("windowsValidPaths")
   @EnabledOnOs({OS.WINDOWS})
-  public void testValidPathsWindows(String[] pathStrings, String expectedPath) throws IOException {
+  void testValidPathsWindows(String[] pathStrings, String expectedPath) throws IOException {
     testValidPath(pathStrings,expectedPath);
   }
 
@@ -442,7 +440,7 @@ class UtilitiesTest {
 
   @ParameterizedTest
   @MethodSource("nullOrEmptyFirstEntryPaths")
-  public void testNullOrEmptyFirstPathEntryFails(String[] pathsStrings) {
+  void testNullOrEmptyFirstPathEntryFails(String[] pathsStrings) {
     RuntimeException thrown = Assertions.assertThrows(RuntimeException.class, () -> {
       Utilities.path(pathsStrings);
     });
@@ -494,6 +492,9 @@ class UtilitiesTest {
     checkEquals(new String[] {"A", "B"}, Utilities.simpleSplit("A,B", ","));
     checkEquals(new String[] {"", "A", "", "B", ""}, Utilities.simpleSplit(",A,,B,", ","));
     checkEquals(new String[] {"", "ONE", "", "TWO", "", "", "THREE", "", ""}, Utilities.simpleSplit("[stop]ONE[stop][stop]TWO[stop][stop][stop]THREE[stop][stop]", "[stop]"));
+    // an empty divider: each character (this went round for ever)
+    checkEquals(new String[] {"A", "B", "C"}, Utilities.simpleSplit("ABC", ""));
+    checkEquals(new String[] {""}, Utilities.simpleSplit("", ""));
   }
 
   private void checkEquals(String[] left, String[] right) {

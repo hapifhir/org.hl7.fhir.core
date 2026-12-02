@@ -64,7 +64,7 @@
           "Validation"
         ],
         "summary": "Validate a FHIR resource",
-        "description": "Validates the posted resource against the base specification for the FHIR version the\nserver was started with, plus any profiles supplied in `Resource.meta.profile` or in the\n`profile` query parameter.\n\nEvery query parameter is optional, but an **unrecognised** parameter name is an error:\nthe request fails with `400` and an `OperationOutcome` reading\n`Unable to process param <name>=<value>`. The same `400` is returned when a value cannot\nbe parsed (`bestPractice`, `checkDisplay`, `resourceIdRule`, and the three numeric\nparameters).\n\nEnum values are case sensitive where the underlying enum is matched by name\n(`bestPractice`, `checkDisplay`) and case insensitive where it is matched by code\n(`resourceIdRule`, `level`, `questionnaire`, `htmlInMarkdown`,\n`r5BundleRelativeReferencePolicy`).\n",
+        "description": "Validates the posted resource against the base specification for the FHIR version the\nserver was started with, plus any profiles supplied in `Resource.meta.profile` or in the\n`profile` query parameter.\n\nEvery query parameter is optional, but an **unrecognised** parameter name is an error:\nthe request fails with `400` and an `OperationOutcome` reading\n`Unable to process param <name>=<value>`. The same `400` is returned when a value cannot\nbe parsed (`bestPractice`, `resourceIdRule`, and the three numeric\nparameters).\n\nEnum values are case sensitive where the underlying enum is matched by name\n(`bestPractice`) and case insensitive where it is matched by code\n(`resourceIdRule`, `level`, `questionnaire`, `htmlInMarkdown`).\n",
         "parameters": [
           {
             "name": "profile",
@@ -149,21 +149,6 @@
             }
           },
           {
-            "name": "checkDisplay",
-            "in": "query",
-            "description": "How the display text on `Coding`/`CodeableConcept` is checked. Case sensitive - the value must match the enum constant exactly.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "Ignore",
-                "Check",
-                "CheckCaseAndSpace",
-                "CheckCase",
-                "CheckSpace"
-              ]
-            }
-          },
-          {
             "name": "resourceIdRule",
             "in": "query",
             "description": "Whether the outermost resource must carry `Resource.id`. Contained resources (always required) and Bundle entries (always optional) are unaffected.",
@@ -205,23 +190,9 @@
             }
           },
           {
-            "name": "r5BundleRelativeReferencePolicy",
-            "in": "query",
-            "description": "Whether relative references in a Bundle follow the R5 resolution rule. An unrecognised value raises an unhandled exception rather than a `400`.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "default",
-                "never",
-                "always"
-              ],
-              "default": "default"
-            }
-          },
-          {
             "name": "assumeValidRestReferences",
             "in": "query",
-            "description": "Assume references that look like RESTful URLs are valid, and infer the resource type from the URL.",
+            "description": "When a reference that looks like a RESTful URL (e.g. `Patient/123`) isn't resolved, infer the resource type from the URL. This does not affect whether references are resolved, or whether one that can't be resolved is reported - that's set by `-check-references` when the server is started.",
             "schema": {
               "type": "boolean",
               "default": false
@@ -404,6 +375,15 @@
             "name": "outputStyle",
             "in": "query",
             "description": "Accepted for parity with the CLI, but has no effect in server mode - the response is always an `OperationOutcome`.",
+            "schema": {
+              "type": "string"
+            },
+            "deprecated": true
+          },
+          {
+            "name": "checkDisplay",
+            "in": "query",
+            "description": "Ignored - this never had any effect. It is still accepted, so that existing clients don't get a `400`, but it will be removed.",
             "schema": {
               "type": "string"
             },
@@ -1055,6 +1035,77 @@
         }
       }
     },
+    "/canonical": {
+      "get": {
+        "tags": [
+          "Profile Operations"
+        ],
+        "summary": "Look up a canonical resource",
+        "description": "Returns the canonical resource (StructureDefinition, ValueSet, CodeSystem...) with the given canonical URL, as the engine's context knows it: from the core package, the loaded IGs and what they depend on. `404` when the context doesn't know it.\n\nIf the server was started with `-autoLoadPackages` and no version is asked for, a resource the context doesn't know is looked for the way the validator does: the package that defines it is worked out from the URL, downloaded if need be, and loaded into the engine for every later request. With a version, it is a `404` without looking, since the package version can't be chosen.\n\n**The context is shared by all clients**: everything loaded into it - with `-ig` at start up, or by any client with `/loadIG` - can be read by every client of the server, including unpublished content loaded from a local folder. Don't load anything into a server others can reach that they shouldn't see.",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "The canonical URL (absolute), optionally with a `|version` suffix.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "http://hl7.org/fhir/StructureDefinition/patient-birthPlace"
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "description": "The version wanted, if not given as a `|version` suffix on the url (not both). Without one, the version the context would use. The usual version matching rules apply.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The resource.",
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "application/fhir+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "description": "The context doesn't know a canonical resource with that URL (and version), as an `OperationOutcome`.",
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/snapshot": {
       "post": {
         "tags": [
@@ -1303,7 +1354,7 @@
                   "test-version": {
                     "type": "string",
                     "default": "current",
-                    "description": "Which published version of the test cases to run, e.g. `1.9.6` - a version of the tx-ecosystem IG, not a FHIR version. `current` is the ci-build, which changes whenever the tests do: pin a version in a pipeline.",
+                    "description": "Which published version of the test cases to run, e.g. `1.9.6` - a version of the tx-ecosystem IG, not a FHIR version. `current` is the ci-build, which changes whenever the tests do: pin a version in a pipeline. `current$<branch>` is the ci-build of a branch of the tests (branch names with a `/` aren't supported).",
                     "example": "1.9.6"
                   },
                   "externals": {
