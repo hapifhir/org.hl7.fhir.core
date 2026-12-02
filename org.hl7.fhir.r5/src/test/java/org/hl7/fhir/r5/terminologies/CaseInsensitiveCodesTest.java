@@ -14,6 +14,8 @@ import org.hl7.fhir.r5.model.Coding;
 import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.r5.model.Enumerations.FilterOperator;
 import org.hl7.fhir.r5.model.Enumerations.PublicationStatus;
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
+import org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity;
 import org.hl7.fhir.r5.model.Parameters;
 import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.ValueSet;
@@ -22,6 +24,7 @@ import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpander;
 import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpansionOutcome;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -51,6 +54,7 @@ class CaseInsensitiveCodesTest {
     cs.addProperty().setCode("flavour").setType(PropertyType.STRING);
     ConceptDefinitionComponent alpha = cs.addConcept().setCode("Alpha").setDisplay("Alpha");
     alpha.addConcept().setCode("Beta").setDisplay("Beta").addProperty().setCode("flavour").setValue(new StringType("sweet"));
+
     cs.addConcept().setCode("Gamma").setDisplay("Gamma");
     ctxt.cacheResource(cs);
     return ctxt;
@@ -78,6 +82,23 @@ class CaseInsensitiveCodesTest {
     case "property":
       inc.addFilter().setProperty("flavour").setOp(FilterOperator.EQUAL).setValue("sweet");
       break;
+    case "in-lower":
+      inc.addFilter().setProperty("concept").setOp(FilterOperator.IN).setValue("alpha,gamma");
+      break;
+    case "not-in-lower":
+      inc.addFilter().setProperty("concept").setOp(FilterOperator.NOTIN).setValue("alpha");
+      break;
+    case "descendent-of-lower":
+      inc.addFilter().setProperty("concept").setOp(FilterOperator.DESCENDENTOF).setValue("alpha");
+      break;
+    case "child-of-lower":
+      inc.addFilter().setProperty("concept").setOp(FilterOperator.CHILDOF).setValue("alpha");
+      break;
+    case "active-only":
+      // compose.inactive = false: only active codes, so the code is checked for being active
+      vs.getCompose().setInactive(false);
+      inc.addConcept().setCode("Alpha");
+      break;
     case "exclude":
       vs.getCompose().addExclude().setSystem(CS_URL).addConcept().setCode("beta");
       break;
@@ -87,35 +108,68 @@ class CaseInsensitiveCodesTest {
     return vs;
   }
 
+  /**
+   * When the code is valid, the result gives the code as the code system has it (csCode), with no errors or warnings,
+   * and an information issue (CODE_CASE_DIFFERENCE) only when the code was written in another case. csCode is empty
+   * when the code isn't valid
+   */
   @ParameterizedTest(name = "{0} {1}, caseSensitive {2}: {3}")
   @CsvSource({
-    "list,       Alpha, false, true",
-    "list,       alpha, false, true",
-    "list,       BETA,  false, true",
-    "list,       gamma, false, false",
-    "list-lower, Alpha, false, true",
-    "isa,        beta,  false, true",
-    "isa,        alpha, false, true",
-    "isa-lower,  Beta,  false, true",
-    "property,   beta,  false, true",
-    "exclude,    beta,  false, false",
-    "exclude,    gamma, false, true",
-    "list,       Alpha, true,  true",
-    "list,       alpha, true,  false",
-    "isa,        beta,  true,  false",
-    "property,   beta,  true,  false"
+    "list,                Alpha, false, true,  Alpha",
+    "list,                alpha, false, true,  Alpha",
+    "list,                BETA,  false, true,  Beta",
+    "list,                gamma, false, false,",
+    "list-lower,          Alpha, false, true,  Alpha",
+    "isa,                 beta,  false, true,  Beta",
+    "isa,                 alpha, false, true,  Alpha",
+    "isa-lower,           Beta,  false, true,  Beta",
+    "property,            beta,  false, true,  Beta",
+    "exclude,             beta,  false, false,",
+    "exclude,             gamma, false, true,  Gamma",
+    "in-lower,            Alpha, false, true,  Alpha",
+    "in-lower,            GAMMA, false, true,  Gamma",
+    "in-lower,            beta,  false, false,",
+    "not-in-lower,        Alpha, false, false,",
+    "not-in-lower,        beta,  false, true,  Beta",
+    "descendent-of-lower, beta,  false, true,  Beta",
+    "descendent-of-lower, Alpha, false, false,",
+    "child-of-lower,      BETA,  false, true,  Beta",
+    "child-of-lower,      alpha, false, false,",
+    "active-only,         alpha, false, true,  Alpha",
+    "active-only,         Alpha, false, true,  Alpha",
+    "list,                Alpha, true,  true,  Alpha",
+    "list,                alpha, true,  false,",
+    "isa,                 beta,  true,  false,",
+    "property,            beta,  true,  false,",
+    "in-lower,            Alpha, true,  false,",
+    "descendent-of-lower, Beta,  true,  false,",
+    "active-only,         Alpha, true,  true,  Alpha"
   })
-  void validateCode(String kind, String code, boolean caseSensitive, boolean expected) throws Exception {
+  void validateCode(String kind, String code, boolean caseSensitive, boolean expected, String csCode) throws Exception {
     SimpleWorkerContext ctxt = context(caseSensitive);
     ValidationResult vr = ctxt.validateCode(new ValidationOptions(), new Coding(CS_URL, code, null), valueSet(kind));
     assertEquals(expected, vr.isOk(), () -> vr.getMessage());
+    if (expected) {
+      assertEquals(csCode, vr.getCode());
+      List<String> problems = vr.getIssues().stream()
+        .filter(i -> i.getSeverity() == IssueSeverity.ERROR || i.getSeverity() == IssueSeverity.WARNING)
+        .map(i -> i.getDetails().getText()).collect(Collectors.toList());
+      assertEquals(List.of(), problems);
+      boolean caseNoted = vr.getIssues().stream()
+        .anyMatch(i -> I18nConstants.CODE_CASE_DIFFERENCE.equals(i.getExtensionString(ExtensionDefinitions.EXT_ISSUE_MSG_ID)));
+      assertEquals(!code.equals(csCode), caseNoted, "CODE_CASE_DIFFERENCE reported");
+    }
   }
 
   @ParameterizedTest(name = "{0}: {1}")
   @CsvSource({
-    "exclude,    Alpha|Gamma",
-    "list-lower, Alpha",
-    "isa-lower,  Alpha|Beta"
+    "exclude,             Alpha|Gamma",
+    "list-lower,          Alpha",
+    "isa-lower,           Alpha|Beta",
+    "in-lower,            Alpha|Gamma",
+    "not-in-lower,        Beta|Gamma",
+    "descendent-of-lower, Beta",
+    "child-of-lower,      Beta"
   })
   void expansion(String kind, String codes) throws Exception {
     SimpleWorkerContext ctxt = context(false);
