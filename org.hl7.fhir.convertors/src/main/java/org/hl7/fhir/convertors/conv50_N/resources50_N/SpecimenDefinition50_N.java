@@ -8,6 +8,9 @@ import org.hl7.fhir.exceptions.FHIRException;
 
 public class SpecimenDefinition50_N {
 
+  // R5 subject[x] is a CodeableConcept or Reference, R6 has only subjectReference: a concept is kept in this extension
+  public static final String SUBJECT_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-SpecimenDefinition.subject";
+
   // typeTested.container.device and container.additive.quantity are new in R6 - carried in R5
   // as cross-version extensions. container.type, cap and description were removed in R6 -
   // carried in R6 as cross-version extensions
@@ -43,6 +46,8 @@ public class SpecimenDefinition50_N {
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasSubjectReference())
       tgt.setSubjectReference(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubjectReference()));
+    else if (src.hasSubjectCodeableConcept())
+      tgt.addExtension(SUBJECT_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSubjectCodeableConcept()));
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
     if (src.hasPublisher())
@@ -84,7 +89,7 @@ public class SpecimenDefinition50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.SpecimenDefinition tgt = new org.hl7.fhir.r5.model.SpecimenDefinition();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, SUBJECT_EXTENSION_URL);
     if (src.hasUrl())
       tgt.setUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getUrlElement()));
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
@@ -106,6 +111,8 @@ public class SpecimenDefinition50_N {
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasSubjectReference())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubjectReference()));
+    else if (src.hasExtension(SUBJECT_EXTENSION_URL))
+      tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) src.getExtensionByUrl(SUBJECT_EXTENSION_URL).getValue()));
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
     if (src.hasPublisher())

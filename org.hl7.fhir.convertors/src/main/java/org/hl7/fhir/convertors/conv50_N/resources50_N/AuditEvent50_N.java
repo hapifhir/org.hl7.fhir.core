@@ -8,6 +8,11 @@ import org.hl7.fhir.exceptions.FHIRException;
 
 public class AuditEvent50_N {
 
+  // R5 category (a list) is R6 type (one), and R5 code (one) R6 subtype (a list): the values the other has no room for
+  // are kept, in order, in these extensions
+  public static final String CATEGORY_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-AuditEvent.category";
+  public static final String SUBTYPE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-AuditEvent.subtype";
+
   // AuditEvent.entity.description is new in R6 - carried in R5 as a cross-version extension
   public static final String ENTITY_DESCRIPTION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-AuditEvent.entity.description";
 
@@ -15,11 +20,16 @@ public class AuditEvent50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.AuditEvent tgt = new org.hl7.fhir.model.core.AuditEvent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
-    for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCategory())
-      tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, SUBTYPE_EXTENSION_URL);
+    for (int i = 0; i < src.getCategory().size(); i++)
+      if (i == 0)
+        tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCategory().get(0)));
+      else
+        tgt.addExtension(CATEGORY_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCategory().get(i)));
     if (src.hasCode())
       tgt.getSubtypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
+    for (org.hl7.fhir.r5.model.Extension e : src.getExtensionsByUrl(SUBTYPE_EXTENSION_URL))
+      tgt.getSubtypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) e.getValue()));
     if (src.hasAction())
       tgt.setActionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getActionElement(), convertAuditEventAction(src.getActionElement()), src.fhirType(), "action"));
     if (src.hasSeverity())
@@ -50,11 +60,16 @@ public class AuditEvent50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.AuditEvent tgt = new org.hl7.fhir.r5.model.AuditEvent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, CATEGORY_EXTENSION_URL);
     if (src.hasType())
       tgt.getCategory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    for (org.hl7.fhir.model.core.CodeableConcept t : src.getSubtypeList())
-      tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
+    for (org.hl7.fhir.model.core.Extension e : src.getExtensionsByUrl(CATEGORY_EXTENSION_URL))
+      tgt.getCategory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) e.getValue()));
+    for (int i = 0; i < src.getSubtypeList().size(); i++)
+      if (i == 0)
+        tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSubtypeList().get(0)));
+      else
+        tgt.addExtension(SUBTYPE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSubtypeList().get(i)));
     if (src.hasAction())
       tgt.setActionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getActionElement(), convertAuditEventAction(src.getActionElement()), src.fhirType(), "action"));
     if (src.hasSeverity())

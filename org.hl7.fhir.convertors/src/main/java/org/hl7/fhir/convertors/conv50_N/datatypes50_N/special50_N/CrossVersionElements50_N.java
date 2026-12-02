@@ -382,7 +382,7 @@ public class CrossVersionElements50_N {
       "additive", "cycle", "deviceVersion", "displayName", "duration", "endpoint", "gateway", "mode", "owner", "url",
       "version");
     handled("Device.udiCarrier", "deviceIdentifierSystem");
-    handled("DeviceAssociation", "focus", "operation", "relationship", "relationshipStatus");
+    handled("DeviceAssociation", "focus", "operation", "relationship", "relationshipStatus", "statusReason");
     handled("DeviceDefinition",
       "additive", "approvalDate", "copyright", "copyrightLabel", "date", "deviceVersion", "effectivePeriod",
       "experimental", "jurisdiction", "languageCode", "lastReviewDate", "name", "outputLanguage", "owner",
@@ -522,7 +522,7 @@ public class CrossVersionElements50_N {
     handled("ServiceRequest",
       "asNeeded", "asNeededFor", "bodySite", "bodyStructure", "instantiatesCanonical", "instantiatesUri",
       "statusReason");
-    handled("Specimen", "accessionIdentifier", "focus");
+    handled("Specimen", "focus");
     handled("Specimen.collection", "bodySite", "bodyStructure");
     handled("Specimen.container", "device");
     handled("Specimen.processing", "device", "performer");
@@ -561,6 +561,11 @@ public class CrossVersionElements50_N {
     handled("ArtifactAssessment", "citeAs");
     handled("Evidence", "citeAs");
     handled("Appointment.recurrenceTemplate.monthlyTemplate", "dayOfWeek", "nthWeekOfMonth");
+    handled("AuditEvent", "category", "subtype", "type", "code");
+    handled("ClinicalUseDefinition.contraindication", "indication");
+    handled("ClinicalUseDefinition.indication", "undesirableEffect", "intendedEffect");
+    handled("ImagingStudy.series.instance", "sopClass");
+    handled("MedicationRequest.dispenseRequest", "dispenserInstruction");
   }
 
   private static void handled(String path, String... names) {
@@ -828,6 +833,34 @@ public class CrossVersionElements50_N {
     if (!kept)
       for (B b : src)
         tgt.add(back.apply(b));
+  }
+
+  /**
+   * R5 to R6 for an element both versions have, with types that don't convert (e.g. R5 references where R6 has the
+   * content inline): R5's values go in 5.0 extensions on tgt, and the 6.0 extensions on src (R6's values, from
+   * {@link #typeChangedToR5}) are R6's values again
+   */
+  public static void typeChangedToR6(org.hl7.fhir.r5.model.Base src, List<org.hl7.fhir.r5.model.Extension> srcExtensions, String name,
+      Base tgt, List<org.hl7.fhir.model.core.Extension> tgtExtensions) throws FHIRException {
+    String path = src.fhirType();
+    String url6 = url(path, "6.0", name);
+    tgtExtensions.removeIf(e -> url6.equals(e.getUrl()));
+    r5ElementsToExtensions(src, path, tgtExtensions, name);
+    if (!srcExtensions.isEmpty())
+      extensionsToElementsForPath(srcExtensions, tgt, path, "6.0", name);
+  }
+
+  /**
+   * R6 to R5: the reverse of {@link #typeChangedToR6}
+   */
+  public static void typeChangedToR5(Base src, List<org.hl7.fhir.model.core.Extension> srcExtensions, String name,
+      org.hl7.fhir.r5.model.Base tgt, List<org.hl7.fhir.r5.model.Extension> tgtExtensions) throws FHIRException {
+    String path = src.fhirType();
+    String url5 = url(path, "5.0", name);
+    tgtExtensions.removeIf(e -> url5.equals(e.getUrl()));
+    elementsToExtensionsForPath(src, path, tgtExtensions, "6.0", name);
+    if (!srcExtensions.isEmpty())
+      extensionsToR5Elements(srcExtensions, tgt, path, name);
   }
 
   // an R5 value in a 5.0 extension (see r5ElementsToExtensions)

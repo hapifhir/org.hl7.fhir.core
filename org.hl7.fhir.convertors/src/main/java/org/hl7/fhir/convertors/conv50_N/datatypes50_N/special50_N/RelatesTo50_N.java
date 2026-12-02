@@ -12,17 +12,25 @@ import org.hl7.fhir.exceptions.FHIRException;
  */
 public class RelatesTo50_N {
 
-  public static boolean isPlain(org.hl7.fhir.r5.model.RelatedArtifact src) {
-    int targets = (src.hasDocument() ? 1 : 0) + (src.hasResourceReference() ? 1 : 0) + (src.hasResource() ? 1 : 0) + (src.hasCitation() ? 1 : 0);
-    return !src.hasId() && !src.hasExtension() && src.hasType() && targets == 1 && !src.hasClassifier() && !src.hasLabel()
+  /**
+   * The 6.0 extension that holds an R6 target R5's RelatedArtifact has no place for (a uri)
+   */
+  public static String targetUrl(String resource) {
+    return "http://hl7.org/fhir/6.0/StructureDefinition/extension-" + resource + ".relatesTo.target";
+  }
+
+  public static boolean isPlain(org.hl7.fhir.r5.model.RelatedArtifact src, String targetUrl) {
+    boolean uri = src.hasExtension(targetUrl);
+    int targets = (src.hasDocument() ? 1 : 0) + (src.hasResourceReference() ? 1 : 0) + (src.hasResource() ? 1 : 0) + (src.hasCitation() ? 1 : 0) + (uri ? 1 : 0);
+    return !src.hasId() && src.getExtension().size() == (uri ? 1 : 0) && src.hasType() && targets == 1 && !src.hasClassifier() && !src.hasLabel()
       && !src.hasDisplay() && !src.hasPublicationStatus() && !src.hasPublicationDate();
   }
 
   /**
    * R5 to R6: after the convertor has made tgt from src
    */
-  public static void keepR5(org.hl7.fhir.r5.model.RelatedArtifact src, org.hl7.fhir.model.core.Element tgt, String url) throws FHIRException {
-    if (src != null && tgt != null && !isPlain(src))
+  public static void keepR5(org.hl7.fhir.r5.model.RelatedArtifact src, org.hl7.fhir.model.core.Element tgt, String url, String targetUrl) throws FHIRException {
+    if (src != null && tgt != null && !isPlain(src, targetUrl))
       tgt.addExtension(url, RelatedArtifact50_N.convertRelatedArtifact(src));
   }
 

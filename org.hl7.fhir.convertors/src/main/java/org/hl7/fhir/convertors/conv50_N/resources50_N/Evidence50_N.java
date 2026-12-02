@@ -192,7 +192,7 @@ public class Evidence50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Evidence.EvidenceRelatesToComponent tgt = new org.hl7.fhir.model.core.Evidence.EvidenceRelatesToComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.targetUrl("Evidence"));
     if (src.hasTypeElement())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.typeToR6(src.getTypeElement(), "http://hl7.org/fhir/6.0/StructureDefinition/extension-Evidence.relatesTo.type"));
     if (src.hasDocument())
@@ -203,7 +203,9 @@ public class Evidence50_N {
       tgt.setTarget(Canonical50_N.convertCanonical(src.getResourceElement()));
     else if (src.hasCitation())
       tgt.setTarget(MarkDown50_N.convertMarkDown(src.getCitationElement()));
-    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.keepR5(src, tgt, "http://hl7.org/fhir/5.0/StructureDefinition/extension-Evidence.relatedArtifact");
+    if (src.hasExtension(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.targetUrl("Evidence")))
+      tgt.setTarget(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getExtensionByUrl(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.targetUrl("Evidence")).getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.keepR5(src, tgt, "http://hl7.org/fhir/5.0/StructureDefinition/extension-Evidence.relatedArtifact", org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.targetUrl("Evidence"));
     return tgt;
   }
 
@@ -225,6 +227,8 @@ public class Evidence50_N {
       tgt.setDocument(Attachment50_N.convertAttachment(src.getTargetAttachment()));
     else if (src.hasTargetMarkdownType())
       tgt.setCitationElement(MarkDown50_N.convertMarkDown(src.getTargetMarkdownType()));
+    else if (src.hasTarget()) // a uri: R5 has no place for it
+      tgt.addExtension(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.targetUrl("Evidence"), ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTarget()));
     return tgt;
   }
 

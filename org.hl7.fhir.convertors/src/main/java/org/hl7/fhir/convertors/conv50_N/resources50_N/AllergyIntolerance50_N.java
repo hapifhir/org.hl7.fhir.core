@@ -37,17 +37,19 @@ public class AllergyIntolerance50_N {
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "onset", tgt, tgt.getExtension());
     if (src.hasRecordedDate())
       tgt.setRecordedDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedDateElement()));
-    // R6 has recorder and asserter where R5 has participant; the way back writes an author participant, then an
-    // attester one (as 40_50 does), so only participants that come back exactly like that map to them, and every
-    // other participant goes in a 5.0 cross-version extension
+    // R6 has recorder and asserter where R5 has participant: the recorder is the actor of the first author participant,
+    // and the asserter that of the first attester one. When the participants are more than the way back makes from those
+    // two, all of them are also kept, in order, in 5.0 cross-version extensions, so the way back is exact
     java.util.List<AllergyIntolerance.AllergyIntoleranceParticipantComponent> participants = src.getParticipant();
-    int i = 0;
-    if (i < participants.size() && isPlainParticipant(participants.get(i), "author", "Author"))
-      tgt.setRecorder(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(participants.get(i++).getActor()));
-    if (i < participants.size() && isPlainParticipant(participants.get(i), "attester", "Attester"))
-      tgt.setAsserter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(participants.get(i++).getActor()));
-    for (; i < participants.size(); i++)
-      tgt.getExtensionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionDatatype50_N.convertR5ElementToExtension(PARTICIPANT_EXTENSION_URL, participants.get(i)));
+    AllergyIntolerance.AllergyIntoleranceParticipantComponent recorder = firstParticipant(participants, "author");
+    AllergyIntolerance.AllergyIntoleranceParticipantComponent asserter = firstParticipant(participants, "attester");
+    if (recorder != null)
+      tgt.setRecorder(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(recorder.getActor()));
+    if (asserter != null)
+      tgt.setAsserter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(asserter.getActor()));
+    if (!sameParticipants(participants, participantsFor(tgt.hasRecorder() ? tgt.getRecorder() : null, tgt.hasAsserter() ? tgt.getAsserter() : null)))
+      for (AllergyIntolerance.AllergyIntoleranceParticipantComponent p : participants)
+        tgt.getExtensionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionDatatype50_N.convertR5ElementToExtension(PARTICIPANT_EXTENSION_URL, p));
     if (src.hasLastOccurrence())
       tgt.setLastOccurrenceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getLastOccurrenceElement()));
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
@@ -83,19 +85,12 @@ public class AllergyIntolerance50_N {
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "onset", tgt, tgt.getExtension());
     if (src.hasRecordedDate())
       tgt.setRecordedDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedDateElement()));
-    if (src.hasRecorder()) {
-      AllergyIntolerance.AllergyIntoleranceParticipantComponent t = tgt.addParticipant();
-      t.getFunction().addCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "author", "Author");
-      t.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getRecorder()));
-    }
-    if (src.hasAsserter()) {
-      AllergyIntolerance.AllergyIntoleranceParticipantComponent t = tgt.addParticipant();
-      t.getFunction().addCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "attester", "Attester");
-      t.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getAsserter()));
-    }
-    for (org.hl7.fhir.model.core.Extension ext : src.getExtensionList())
-      if (PARTICIPANT_EXTENSION_URL.equals(ext.getUrl()))
-        org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionDatatype50_N.populateR5Element(ext, tgt.addParticipant());
+    if (src.getExtensionList().stream().anyMatch(e -> PARTICIPANT_EXTENSION_URL.equals(e.getUrl()))) {
+      for (org.hl7.fhir.model.core.Extension ext : src.getExtensionList())
+        if (PARTICIPANT_EXTENSION_URL.equals(ext.getUrl()))
+          org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionDatatype50_N.populateR5Element(ext, tgt.addParticipant());
+    } else
+      tgt.getParticipant().addAll(participantsFor(src.hasRecorder() ? src.getRecorder() : null, src.hasAsserter() ? src.getAsserter() : null));
     if (src.hasLastOccurrence())
       tgt.setLastOccurrenceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getLastOccurrenceElement()));
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())
@@ -257,17 +252,43 @@ public class AllergyIntolerance50_N {
   public static final String PARTICIPANT_TYPE = "http://terminology.hl7.org/CodeSystem/provenance-participant-type";
   public static final String PARTICIPANT_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-AllergyIntolerance.participant";
 
-  // a participant that is nothing but an actor and a function of the one coding the R6 to R5 conversion writes
-  private static boolean isPlainParticipant(AllergyIntolerance.AllergyIntoleranceParticipantComponent p, String code, String display) {
-    if (p.hasId() || p.hasExtension() || p.hasModifierExtension() || !p.hasActor() || !p.hasFunction())
-      return false;
-    org.hl7.fhir.r5.model.CodeableConcept f = p.getFunction();
-    if (f.hasId() || f.hasExtension() || f.hasText() || f.getCoding().size() != 1)
-      return false;
-    org.hl7.fhir.r5.model.Coding c = f.getCodingFirstRep();
-    return !c.hasId() && !c.hasExtension() && !c.hasVersion() && !c.hasUserSelected()
-      && PARTICIPANT_TYPE.equals(c.getSystem()) && code.equals(c.getCode()) && display.equals(c.getDisplay());
+  // the participants the way back makes for an R6 recorder and asserter
+  private static java.util.List<AllergyIntolerance.AllergyIntoleranceParticipantComponent> participantsFor(org.hl7.fhir.model.core.Reference recorder, org.hl7.fhir.model.core.Reference asserter) throws FHIRException {
+    java.util.List<AllergyIntolerance.AllergyIntoleranceParticipantComponent> res = new java.util.ArrayList<>();
+    if (recorder != null) {
+      AllergyIntolerance.AllergyIntoleranceParticipantComponent t = new AllergyIntolerance.AllergyIntoleranceParticipantComponent();
+      t.getFunction().addCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "author", "Author");
+      t.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(recorder));
+      res.add(t);
+    }
+    if (asserter != null) {
+      AllergyIntolerance.AllergyIntoleranceParticipantComponent t = new AllergyIntolerance.AllergyIntoleranceParticipantComponent();
+      t.getFunction().addCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "attester", "Attester");
+      t.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(asserter));
+      res.add(t);
+    }
+    return res;
   }
+
+  // the first participant with an actor whose function has one of the codes
+  private static AllergyIntolerance.AllergyIntoleranceParticipantComponent firstParticipant(java.util.List<AllergyIntolerance.AllergyIntoleranceParticipantComponent> participants, String... codes) {
+    for (AllergyIntolerance.AllergyIntoleranceParticipantComponent p : participants)
+      if (p.hasActor())
+        for (org.hl7.fhir.r5.model.Coding c : p.getFunction().getCoding())
+          if ("http://terminology.hl7.org/CodeSystem/provenance-participant-type".equals(c.getSystem()) && org.hl7.fhir.utilities.Utilities.existsInList(c.getCode(), codes))
+            return p;
+    return null;
+  }
+
+  private static boolean sameParticipants(java.util.List<AllergyIntolerance.AllergyIntoleranceParticipantComponent> a, java.util.List<AllergyIntolerance.AllergyIntoleranceParticipantComponent> b) {
+    if (a.size() != b.size())
+      return false;
+    for (int i = 0; i < a.size(); i++)
+      if (!a.get(i).equalsDeep(b.get(i)))
+        return false;
+    return true;
+  }
+
 
   // the R6 code system (the R6 examples use the terminology.hl7.org one, which is also read)
   private static final String SYSTEM_CATEGORY = "http://hl7.org/fhir/allergy-intolerance-category";

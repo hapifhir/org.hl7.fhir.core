@@ -242,7 +242,7 @@ public class Requirements50_N {
       return null;
     org.hl7.fhir.r5.model.StringType tgt = new org.hl7.fhir.r5.model.StringType();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    tgt.setValue(src.getReference() + "#" + src.getKey());
+    tgt.setValue(src.hasKey() ? src.getReference() + "#" + src.getKey() : src.getReference());
     return tgt;
   }
 
