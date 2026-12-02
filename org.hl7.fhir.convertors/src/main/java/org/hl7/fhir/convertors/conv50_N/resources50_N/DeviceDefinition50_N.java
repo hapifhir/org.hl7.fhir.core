@@ -12,6 +12,8 @@ import org.hl7.fhir.r5.model.*;
 
 public class DeviceDefinition50_N {
 
+  // R5 languageCode (CodeableConcepts) is R6 outputLanguage (codes): when a concept is more than its code, all are kept
+  public static final String LANGUAGE_CODE_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-DeviceDefinition.languageCode";
   public static final String HAS_PART_DEFINITION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceDefinition.hasPart.definition";
 
   // the canonical resource metadata (url..effectivePeriod), regulatoryIdentifier.identifierSystem
@@ -113,8 +115,8 @@ public class DeviceDefinition50_N {
       tgt.getSafetyList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.r5.model.ProductShelfLife t : src.getShelfLifeStorage())
       tgt.getShelfLifeStorageList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.ProductShelfLife50_N.convertProductShelfLife(t));
-    for (org.hl7.fhir.r5.model.CodeableConcept t : src.getLanguageCode())
-      tgt.getOutputLanguageList().add(convertLanguage(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowListToR6(src.getLanguageCode(), tgt.getOutputLanguageList(), (CodeableConcept t) -> convertLanguage(t), (CodeType t) -> convertLanguage(t),
+      tgt.getExtension(), LANGUAGE_CODE_EXTENSION_URL);
     for (org.hl7.fhir.r5.model.DeviceDefinition.DeviceDefinitionPropertyComponent t : src.getProperty())
       tgt.getPropertyList().add(convertDeviceDefinitionPropertyComponent(t));
     for (org.hl7.fhir.r5.model.DeviceDefinition.DeviceDefinitionLinkComponent t : src.getLink())
@@ -215,8 +217,7 @@ public class DeviceDefinition50_N {
       tgt.getSafety().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.model.core.ProductShelfLife t : src.getShelfLifeStorageList())
       tgt.getShelfLifeStorage().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.ProductShelfLife50_N.convertProductShelfLife(t));
-    for (org.hl7.fhir.model.core.CodeType t : src.getOutputLanguageList())
-      tgt.getLanguageCode().add(convertLanguage(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenListToR5(src.getOutputLanguageList(), tgt.getLanguageCode(), (CodeType t) -> convertLanguage(t), src.getExtension(), tgt.getExtension(), LANGUAGE_CODE_EXTENSION_URL);
     for (org.hl7.fhir.model.core.DeviceDefinition.DeviceDefinitionPropertyComponent t : src.getPropertyList())
       tgt.getProperty().add(convertDeviceDefinitionPropertyComponent(t));
     for (org.hl7.fhir.model.core.DeviceDefinition.DeviceDefinitionLinkComponent t : src.getLinkList())

@@ -13,6 +13,33 @@ import org.hl7.fhir.model.core.MarkdownType;
 
 public class MedicationRequest50_N {
 
+  // R5 dispenseRequest.dispenserInstruction are Annotations, R6's CodeableConcepts: plain text maps to text both ways,
+  // and when any is more than that, all of them are kept in the other version's extensions
+  public static final String DISPENSER_INSTRUCTION_R5_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-MedicationRequest.dispenseRequest.dispenserInstruction";
+  public static final String DISPENSER_INSTRUCTION_R6_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MedicationRequest.dispenseRequest.dispenserInstruction";
+
+  private static void dispenserInstructionToR6(org.hl7.fhir.r5.model.MedicationRequest.MedicationRequestDispenseRequestComponent src, org.hl7.fhir.model.core.MedicationRequest.MedicationRequestDispenseRequestComponent tgt) throws FHIRException {
+    boolean plain = src.getDispenserInstruction().stream().allMatch(a -> a.hasText() && !a.hasId() && !a.hasExtension() && !a.hasAuthor() && !a.hasTime() && !a.getTextElement().hasExtension() && !a.getTextElement().hasId());
+    for (org.hl7.fhir.r5.model.Annotation a : src.getDispenserInstruction())
+      if (plain)
+        tgt.getDispenserInstructionList().add(new org.hl7.fhir.model.core.CodeableConcept().setText(a.getText()));
+      else
+        tgt.addExtension(DISPENSER_INSTRUCTION_R5_EXTENSION_URL, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(a));
+    for (org.hl7.fhir.r5.model.Extension e : src.getExtensionsByUrl(DISPENSER_INSTRUCTION_R6_EXTENSION_URL))
+      tgt.getDispenserInstructionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) e.getValue()));
+  }
+
+  private static void dispenserInstructionToR5(org.hl7.fhir.model.core.MedicationRequest.MedicationRequestDispenseRequestComponent src, org.hl7.fhir.r5.model.MedicationRequest.MedicationRequestDispenseRequestComponent tgt) throws FHIRException {
+    for (org.hl7.fhir.model.core.Extension e : src.getExtensionsByUrl(DISPENSER_INSTRUCTION_R5_EXTENSION_URL))
+      tgt.getDispenserInstruction().add((org.hl7.fhir.r5.model.Annotation) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue()));
+    boolean plain = src.getDispenserInstructionList().stream().allMatch(c -> c.hasText() && !c.hasCoding() && !c.hasId() && !c.hasExtension() && !c.getTextElement().hasExtension() && !c.getTextElement().hasId());
+    for (org.hl7.fhir.model.core.CodeableConcept c : src.getDispenserInstructionList())
+      if (plain)
+        tgt.getDispenserInstruction().add(new org.hl7.fhir.r5.model.Annotation().setText(c.getText()));
+      else
+        tgt.addExtension(DISPENSER_INSTRUCTION_R6_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(c));
+  }
+
   // isRecordOfRequest and dispenseRequest.destination are new in R6 - carried in R5 as
   // cross-version extensions
   public static final String IS_RECORD_OF_REQUEST_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MedicationRequest.isRecordOfRequest";
@@ -180,7 +207,8 @@ public class MedicationRequest50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.MedicationRequest.MedicationRequestDispenseRequestComponent tgt = new org.hl7.fhir.model.core.MedicationRequest.MedicationRequestDispenseRequestComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, DISPENSE_DESTINATION_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, DISPENSE_DESTINATION_EXTENSION_URL, DISPENSER_INSTRUCTION_R6_EXTENSION_URL);
+    dispenserInstructionToR6(src, tgt);
     if (src.hasInitialFill())
       tgt.setInitialFill(convertMedicationRequestDispenseRequestInitialFillComponent(src.getInitialFill()));
     if (src.hasDispenseInterval())
@@ -206,7 +234,8 @@ public class MedicationRequest50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.MedicationRequest.MedicationRequestDispenseRequestComponent tgt = new org.hl7.fhir.r5.model.MedicationRequest.MedicationRequestDispenseRequestComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, DISPENSER_INSTRUCTION_R5_EXTENSION_URL);
+    dispenserInstructionToR5(src, tgt);
     if (src.hasInitialFill())
       tgt.setInitialFill(convertMedicationRequestDispenseRequestInitialFillComponent(src.getInitialFill()));
     if (src.hasDispenseInterval())

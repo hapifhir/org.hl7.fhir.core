@@ -18,9 +18,10 @@ public class Specimen50_N {
   public static final String CONTAINER_DEVICE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Specimen.container.device";
   public static final String PROCESSING_ADDITIVE_TYPE = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Specimen.processing.additive.type";
 
-  // R6 has no Specimen.accessionIdentifier: it is an identifier typed v2-0203#ACSN. On the way to R6 the accession
-  // identifier goes last in the list, typed ACSN when it has no type; on the way back the last identifier, when it is
-  // typed ACSN, is the accession identifier, and the type is dropped again when it is exactly the one added here.
+  // R6 has no Specimen.accessionIdentifier. On the way to R6 it goes last in the identifiers, typed v2-0203#ACSN when it
+  // has no type, so R6 readers see it; and, like any element R6 doesn't have, it is also carried whole in its 5.0
+  // extension. On the way back that extension is the accession identifier, and the identifier made from it is left
+  // out. An R6 identifier typed ACSN (with no extension) stays an identifier
   public static final String V2_0203 = "http://terminology.hl7.org/CodeSystem/v2-0203";
 
   static org.hl7.fhir.model.core.Identifier convertAccessionIdentifier(org.hl7.fhir.r5.model.Identifier src) {
@@ -30,26 +31,7 @@ public class Specimen50_N {
     return tgt;
   }
 
-  static boolean isAccessionIdentifier(org.hl7.fhir.model.core.Identifier id) {
-    if (!id.hasType())
-      return false;
-    for (org.hl7.fhir.model.core.Coding c : id.getType().getCodingList())
-      if (V2_0203.equals(c.getSystem()) && "ACSN".equals(c.getCode()))
-        return true;
-    return false;
-  }
 
-  static org.hl7.fhir.r5.model.Identifier convertAccessionIdentifier(org.hl7.fhir.model.core.Identifier src) {
-    org.hl7.fhir.r5.model.Identifier tgt = org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src);
-    org.hl7.fhir.r5.model.CodeableConcept type = tgt.getType();
-    if (type.getCoding().size() == 1 && !type.hasText() && !type.hasExtension() && !type.hasId()) {
-      org.hl7.fhir.r5.model.Coding c = type.getCodingFirstRep();
-      if (V2_0203.equals(c.getSystem()) && "ACSN".equals(c.getCode()) && "Accession ID".equals(c.getDisplay())
-        && !c.hasVersion() && !c.hasUserSelected() && !c.hasExtension() && !c.hasId())
-        tgt.setType(null);
-    }
-    return tgt;
-  }
 
   public static org.hl7.fhir.model.core.Specimen convertSpecimen(org.hl7.fhir.r5.model.Specimen src) throws FHIRException {
     if (src == null)
@@ -99,13 +81,17 @@ public class Specimen50_N {
     org.hl7.fhir.r5.model.Specimen tgt = new org.hl7.fhir.r5.model.Specimen();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
     java.util.List<org.hl7.fhir.model.core.Identifier> identifiers = src.getIdentifierList();
-    int last = identifiers.size() - 1;
-    for (int i = 0; i < identifiers.size(); i++) {
-      if (i == last && isAccessionIdentifier(identifiers.get(i)))
-        tgt.setAccessionIdentifier(convertAccessionIdentifier(identifiers.get(i)));
-      else
-        tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(identifiers.get(i)));
+    // the accession identifier came back from its extension (copyDomainResource): leave out the identifier made from it
+    int made = -1;
+    if (tgt.hasAccessionIdentifier()) {
+      org.hl7.fhir.model.core.Identifier accession = convertAccessionIdentifier(tgt.getAccessionIdentifier());
+      for (int i = identifiers.size() - 1; i >= 0 && made < 0; i--)
+        if (identifiers.get(i).equalsDeep(accession))
+          made = i;
     }
+    for (int i = 0; i < identifiers.size(); i++)
+      if (i != made)
+        tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(identifiers.get(i)));
     if (src.hasStatus())
       tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertSpecimenStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasType())
