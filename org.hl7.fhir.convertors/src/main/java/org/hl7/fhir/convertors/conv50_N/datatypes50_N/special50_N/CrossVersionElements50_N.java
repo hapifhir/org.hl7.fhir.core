@@ -674,6 +674,7 @@ public class CrossVersionElements50_N {
     handled("MeasureReport", "scoring", "improvementNotation");
     handled("NutritionOrder", "additive");
     handled("NutritionOrder.enteralFormula", "additive");
+    handled("Task", "focus");
   }
 
   private static void handled(String path, String... names) {

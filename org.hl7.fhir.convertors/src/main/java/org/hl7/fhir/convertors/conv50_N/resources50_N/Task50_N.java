@@ -43,6 +43,9 @@ public class Task50_N {
       Task.TaskFocusComponent tf = tgt.addFocus();
       tf.setValue(Reference50_N.convertReference(src.getFocus()));
     }
+    // R6 has any number of focus values, a Reference or a canonical each: the ones R5's single Reference couldn't
+    // hold came in 6.0 extensions, and follow it
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "focus", tgt.getExtension());
     if (src.hasFor())
       tgt.setFor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getFor()));
     if (src.hasEncounter())
@@ -111,8 +114,16 @@ public class Task50_N {
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDownToString(src.getDescriptionElement()));
-    for (org.hl7.fhir.model.core.Task.TaskFocusComponent t : src.getFocusList())
-      tgt.setFocus(convertTaskFocusComponent(t));
+    // R5 has one focus, a Reference: the first R6 focus, if it's a plain Reference; the rest (and a first one that
+    // is a canonical, or has an id or extensions of its own) go in 6.0 extensions
+    java.util.List<org.hl7.fhir.model.core.Task.TaskFocusComponent> focus = src.getFocusList();
+    if (!focus.isEmpty() && focus.get(0).getValue() instanceof org.hl7.fhir.model.core.Reference
+      && !focus.get(0).hasId() && !focus.get(0).hasExtension() && !focus.get(0).hasModifierExtension()) {
+      tgt.setFocus(Reference50_N.convertReference((org.hl7.fhir.model.core.Reference) focus.get(0).getValue()));
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesToR5(src, "focus", 1, tgt.getExtension());
+    } else {
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesToR5(src, "focus", 0, tgt.getExtension());
+    }
     if (src.hasFor())
       tgt.setFor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getFor()));
     if (src.hasEncounter())
