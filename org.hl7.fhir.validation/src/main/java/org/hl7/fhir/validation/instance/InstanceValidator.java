@@ -1082,6 +1082,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
       errors.add(validationMessage);
     }
+    finally {
+      session.getObjects().remove(ValidatorSession.MESSAGE_POSITION_INDEXES);
+    }
   }
 
   private void validateCodeAndTextWithAI(List<ValidationMessage> errors, NodeStack stack) {
@@ -1133,6 +1136,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     activeContentReferenceValidations.clear();
     trackedMessages.clear();
     messagesToRemove.clear();
+    session.getObjects().remove(ValidatorSession.MESSAGE_POSITION_INDEXES);
     executionId = UUID.randomUUID().toString();
     setParents(element);
     // Start validation time out tracker; set timeout to global setting (default 0 if null)
@@ -7213,30 +7217,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
   }
 
-  private static void addMessagesReplaceExistingIfMoreSevere(List<ValidationMessage> errors, List<ValidationMessage> newErrors) {
-    for (ValidationMessage newError : newErrors) {
-      int index = indexOfMatchingMessageAndLocation(errors, newError);
-      if (index == -1) {
-        errors.add(newError);
-      } else {
-        ValidationMessage existingError = errors.get(index);
-        if (newError.getLevel().ordinal() < existingError.getLevel().ordinal()) {
-          errors.set(index, newError);
-        }
-      }
-    }
+  private void addMessagesReplaceExistingIfMoreSevere(List<ValidationMessage> errors, List<ValidationMessage> newErrors) {
+    MessagePositionIndexes positionIndexes = (MessagePositionIndexes) session.getObjects().computeIfAbsent(ValidatorSession.MESSAGE_POSITION_INDEXES, key -> new MessagePositionIndexes());
+    positionIndexes.addMessagesReplaceExistingIfMoreSevere(errors, newErrors);
   }
 
-  private static int indexOfMatchingMessageAndLocation(List<ValidationMessage> messages, ValidationMessage message) {
-    for (int i = 0; i < messages.size(); i++) {
-      ValidationMessage iMessage = messages.get(i);
-      if (message.getMessage() != null && message.getMessage().equals(iMessage.getMessage())
-        && message.getLocation() != null && message.getStrippedLocation().equals(iMessage.getStrippedLocation())) {
-        return i;
-      }
-    }
-    return -1;
-  }
 
   public boolean startInner(ValidationContext valContext, List<ValidationMessage> errors, Element resource, Element element, StructureDefinition defn, NodeStack stack, boolean checkSpecials, ResourcePercentageLogger pct, ValidationMode mode, boolean fromContained) throws TimeoutException {
     // the first piece of business is to see if we've validated this resource against this profile before.
