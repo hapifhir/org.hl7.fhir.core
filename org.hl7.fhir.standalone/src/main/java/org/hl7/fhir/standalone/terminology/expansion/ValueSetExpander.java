@@ -148,7 +148,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
 
   @Getter @Setter
   private boolean noTerminologyServer;
-  private boolean checkCodesWhenExpanding;
   private boolean includeAbstract = true;
   private boolean debug;
   private boolean reportingOnVersionsInContains;
@@ -353,7 +352,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
 
   private String findParamValue(List<ValueSetExpansionParameterComponent> list, String name) {
     for (ValueSetExpansionParameterComponent p : list) {
-      if (name.equals(p.getName())) {
+      if (name.equals(p.getName()) && p.hasValue()) {
         return p.getValue().primitiveValue();
       }
     }
@@ -526,7 +525,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
       return vsSrc.getLanguage();
     }
     for (ValueSetExpansionParameterComponent p : vsSrc.getExpansion().getParameterList()) {
-      if ("displayLanguage".equals(p.getName())) {
+      if ("displayLanguage".equals(p.getName()) && p.hasValue()) {
         return p.getValue().primitiveValue();
       }
     }
@@ -548,7 +547,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     List<String> codes = new ArrayList<>();
     codes.add(focus.getCode());
     for (org.hl7.fhir.model.core.ValueSet.ConceptPropertyComponent p : focus.getPropertyList()) {
-      if ("alternateCode".equals(p.getCode()) && (altCodeParams.passes(p.getExtension())) && p.getValue().isPrimitive()) {
+      if ("alternateCode".equals(p.getCode()) && (altCodeParams.passes(p.getExtension())) && p.hasValue() && p.getValue().isPrimitive()) {
         codes.add(p.getValue().primitiveValue());        
       }
     }
@@ -584,7 +583,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     String vstatus = determineStatus(cs, def);
     if ((includeAbstract || !abs)  && filterFunc.includeConcept(cs, def) && passesOtherFilters(otherFilters, cs, def.getCode())) {
       for (String code : getCodesForConcept(def, expParams)) {
-        ValueSetExpansionContainsComponent t = addCode(wc, system, version, code, def.getDisplay(), cs.getLanguage(), parent, def.getDesignationList(), expParams,
+        ValueSetExpansionContainsComponent t = addCode(wc, system, version, code, def.getDisplay(), cs.getLanguage(), parent, withLanguage(cs, def.getDesignationList()), expParams,
           abs, inc, filters, noInactive, dep, vsProps, makeCSProps(def.getDefinition(), def.getPropertyList()), cs,
           null, def.getExtension(), null, exp, vstatus) ;
         if (np == null) {
@@ -643,7 +642,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     List<String> codes = new ArrayList<>();
     codes.add(focus.getCode());
     for (ConceptPropertyComponent p : focus.getPropertyList()) {
-      if ("alternateCode".equals(p.getCode()) && (altCodeParams.passes(p.getExtension())) && p.getValue().isPrimitive()) {
+      if ("alternateCode".equals(p.getCode()) && (altCodeParams.passes(p.getExtension())) && p.hasValue() && p.getValue().isPrimitive()) {
         codes.add(p.getValue().primitiveValue());        
       }
     }
@@ -882,7 +881,13 @@ public class ValueSetExpander extends ValueSetProcessBase {
     } catch (UnknownValueSetException e) {
       return new ValueSetExpansionOutcome(e.getMessage(), TerminologyServiceErrorClass.VALUESET_UNKNOWN, allErrors, false);
     } catch (VSCheckerException e) {
-      return new ValueSetExpansionOutcome(e.getMessage(), TerminologyServiceErrorClass.UNKNOWN, allErrors, e.getIssues());
+      // the failure may well be because of a supplement with the url of the code system
+      List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
+      if (e.getIssues() != null) {
+        issues.addAll(e.getIssues());
+      }
+      addSameUrlSupplementIssues(issues);
+      return new ValueSetExpansionOutcome(e.getMessage(), TerminologyServiceErrorClass.UNKNOWN, allErrors, issues);
     } catch (TerminologyServiceException e) {
       if (e.getOutcome() != null) {
         return (ValueSetExpansionOutcome) e.getOutcome();
@@ -910,14 +915,17 @@ public class ValueSetExpander extends ValueSetProcessBase {
     focus.getExpansion().setIdentifier(Factory.createUUID()); 
     checkCanonical(focus.getExpansion(), focus, focus);
     for (Extension ext : focus.getCompose().getExtensionsByUrl(ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, ExtensionDefinitions.EXT_VS_EXP_PARAM_OLD)) {
-      processParameter(ext.getExtensionString("name"), ext.getExtensionByUrl("value").getValue());
+      Extension value = ext.getExtensionByUrl("value");
+      processParameter(ext.getExtensionString("name"), value == null ? null : value.getValue());
     }
     for (ParametersParameterComponent p : expParams.getParameterList()) {
       processParameter(p.getName(), p.getValue());
     }
     expParams = checkComposeProperties(source, expParams);
     for (Extension s : focus.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
-      requiredSupplements.add(s.getValue().primitiveValue());
+      if (s.hasValue() && s.getValue().primitiveValue() != null) {
+        requiredSupplements.add(s.getValue().primitiveValue());
+      }
     }
     if (langs == null && focus.hasLanguage()) {
       langs = new AcceptLanguageHeader(focus.getLanguage(), true);
@@ -936,8 +944,8 @@ public class ValueSetExpander extends ValueSetProcessBase {
       if (dwc.isNoTotal()) {
         throw failAsTooCostly(context.formatMessage(I18nConstants.VALUESET_TOO_COSTLY, focus.getVersionedUrl(), ">" + MessageFormat.format("{0,number,#}", maxExpansionSize)));
       } else {
-        //Switch to VALUESET_TOO_COSTLY_COUNT for more verbose output. Commented parameters should remain in case this is needed.
-        throw failAsTooCostly(context.formatMessage(I18nConstants.VALUESET_TOO_COSTLY/*_COUNT*/, focus.getVersionedUrl(), ">" + MessageFormat.format("{0,number,#}", maxExpansionSize)/*, MessageFormat.format("{0,number,#}", dwc.getCount())*/));
+        // the size is known, so say it (as the other servers do); the message id reported is still VALUESET_TOO_COSTLY
+        throw failAsTooCostly(context.formatMessage(I18nConstants.VALUESET_TOO_COSTLY_COUNT, focus.getVersionedUrl(), MessageFormat.format("{0,number,#}", maxExpansionSize), MessageFormat.format("{0,number,#}", dwc.getCount())));
       }
     } else if (dwc.isCanBeHierarchy() && ((dwc.getCountParam() == 0) || dwc.getCountParam() > dwc.getCodes().size())) {
       for (ValueSetExpansionContainsComponent c : dwc.getRoots()) {
@@ -984,8 +992,10 @@ public class ValueSetExpander extends ValueSetProcessBase {
       issue.getDetails().addCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "not-found", null);
       List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
       issues.add(issue);
+      addSameUrlSupplementIssues(issues);
       return new ValueSetExpansionOutcome(issue.getDetails().getText(), TerminologyServiceErrorClass.BUSINESS_RULE, allErrors, issues);
     }
+    addExpansionIssues(sameUrlSupplementIssues());
     if (!expParams.hasParameter("includeDefinition") || !expParams.getParameterBool("includeDefinition")) {
       focus.setCompose(null);
       focus.getExtension().clear();
@@ -1012,6 +1022,9 @@ public class ValueSetExpander extends ValueSetProcessBase {
   }
 
   private void processParameter(String name, DataType value) {
+    if (value == null || value.primitiveValue() == null) {
+      return;
+    }
     if (Utilities.existsInList(name, "default-valueset-version")) {
       boolean found = false;
       for (var p : focus.getExpansion().getParameterList()) {
@@ -1096,14 +1109,17 @@ public class ValueSetExpander extends ValueSetProcessBase {
     focus.getExpansion().setIdentifier(Factory.createUUID()); 
     checkCanonical(focus.getExpansion(), focus, focus);
     for (Extension ext : focus.getCompose().getExtensionsByUrl(ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, ExtensionDefinitions.EXT_VS_EXP_PARAM_OLD)) {
-      processParameter(ext.getExtensionString("name"), ext.getExtensionByUrl("value").getValue());
+      Extension value = ext.getExtensionByUrl("value");
+      processParameter(ext.getExtensionString("name"), value == null ? null : value.getValue());
     }
     for (ParametersParameterComponent p : expParams.getParameterList()) {
       processParameter(p.getName(), p.getValue());
     }
     expParams = checkComposeProperties(source, expParams);
     for (Extension s : focus.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
-      requiredSupplements.add(s.getValue().primitiveValue());
+      if (s.hasValue() && s.getValue().primitiveValue() != null) {
+        requiredSupplements.add(s.getValue().primitiveValue());
+      }
     }
     if (langs == null && focus.hasLanguage()) {
       langs = new AcceptLanguageHeader(focus.getLanguage(), true);
@@ -1122,8 +1138,8 @@ public class ValueSetExpander extends ValueSetProcessBase {
       if (dwc.isNoTotal()) {
         throw failAsTooCostly(context.formatMessage(I18nConstants.VALUESET_TOO_COSTLY, focus.getVersionedUrl(), ">" + MessageFormat.format("{0,number,#}", maxExpansionSize)));
       } else {
-        //Switch to VALUESET_TOO_COSTLY_COUNT for more verbose output. Commented parameters should remain in case this is needed.
-        throw failAsTooCostly(context.formatMessage(I18nConstants.VALUESET_TOO_COSTLY/*_COUNT*/, focus.getVersionedUrl(), ">" + MessageFormat.format("{0,number,#}", maxExpansionSize)/*, MessageFormat.format("{0,number,#}", dwc.getCount())*/));
+        // the size is known, so say it (as the other servers do); the message id reported is still VALUESET_TOO_COSTLY
+        throw failAsTooCostly(context.formatMessage(I18nConstants.VALUESET_TOO_COSTLY_COUNT, focus.getVersionedUrl(), MessageFormat.format("{0,number,#}", maxExpansionSize), MessageFormat.format("{0,number,#}", dwc.getCount())));
       }
     } else if (dwc.isCanBeHierarchy() && ((dwc.getCountParam() == 0) || dwc.getCountParam() > dwc.getCodes().size())) {
       for (ValueSetExpansionContainsComponent c : dwc.getRoots()) {
@@ -1159,6 +1175,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     if (!requiredSupplements.isEmpty()) {      
       return new ValueSetExpansionOutcome(context.formatMessagePlural(requiredSupplements.size(), I18nConstants.VALUESET_SUPPLEMENT_MISSING, CommaSeparatedStringBuilder.build(requiredSupplements)), TerminologyServiceErrorClass.BUSINESS_RULE, allErrors, false);
     }
+    addExpansionIssues(sameUrlSupplementIssues());
     if (!expParams.hasParameter("includeDefinition") || !expParams.getParameterBool("includeDefinition")) {
       focus.setCompose(null);
       focus.getExtension().clear();
@@ -1170,6 +1187,34 @@ public class ValueSetExpander extends ValueSetProcessBase {
       focus.setText(null);
     }
     return new ValueSetExpansionOutcome(focus);
+  }
+
+  /**
+   * Issues about the expansion that don't stop it: they go in a contained OperationOutcome,
+   * referred to by the expansion-issue extension on the expansion
+   */
+  private void addExpansionIssues(List<OperationOutcomeIssueComponent> issues) {
+    if (issues.isEmpty()) {
+      return;
+    }
+    int n = 1;
+    while (hasContained(focus, "oo" + n)) {
+      n++;
+    }
+    OperationOutcome oo = new OperationOutcome(context.getModelContext());
+    oo.setId("oo" + n);
+    oo.getIssueList().addAll(issues);
+    focus.addContained(oo);
+    focus.getExpansion().addExtension(ExtensionDefinitions.EXT_EXPANSION_ISSUE, new Reference(context.getModelContext(), "#oo" + n));
+  }
+
+  private boolean hasContained(ValueSet vs, String id) {
+    for (Resource r : vs.getContainedList()) {
+      if (id.equals(r.getIdBase())) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private void stripVersions(List<ValueSetExpansionContainsComponent> contains) {
@@ -1284,7 +1329,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
    */
   private boolean checkNoInActiveFromParam(Parameters expParams) {
     for (ParametersParameterComponent p : expParams.getParameterList()) {
-      if (p.getName().equals("activeOnly")) {
+      if (p.getName().equals("activeOnly") && p.hasValue() && p.getValue().primitiveValue() != null) {
         return p.getValueBooleanType().getValue();
       }
     }
@@ -1518,8 +1563,12 @@ public class ValueSetExpander extends ValueSetProcessBase {
       if (dwc.getCountIncompleteSystems().contains(sv)) {
         dwc.setNoTotal(true);
       }
+      noteSupplementsWithCodeSystemUrl(inc.getSystem());
       String version = determineVersion(inc.getSystem(), inc.getVersion(), exp, expParams);
       CodeSystem cs = context.fetchSupplementedCodeSystem(inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), version, requiredSupplements, valueSet);
+      if (isSupplementWithCodeSystemUrl(cs)) {
+        cs = null; // the supplement's version is not a version of the code system it has the url of
+      }
       if (cs != null) {
         checkVersion(inc.getSystem(), cs.getVersion(), exp, expParams);
       }
@@ -1527,16 +1576,20 @@ public class ValueSetExpander extends ValueSetProcessBase {
         if (version == null) {
           throw failWithIssue(IssueType.NOTFOUND, OpIssueCode.NotFound, null, I18nConstants.UNKNOWN_CODESYSTEM_EXP, inc.getSystem());
         } else {
-          List<CodeSystem> list = context.fetchResourceVersions(CodeSystem.class, inc.getSystem());
-          if (list.size() == 0) {
-            throw failWithIssue(IssueType.NOTFOUND, OpIssueCode.NotFound, null, I18nConstants.UNKNOWN_CODESYSTEM_VERSION_EXP_NONE, inc.getSystem(), version);
-          } else {
-            List<String> versions = new ArrayList<>();
-            for (CodeSystem c : list) {
+          List<String> versions = new ArrayList<>();
+          boolean any = false;
+          for (CodeSystem c : context.fetchResourceVersions(CodeSystem.class, inc.getSystem())) {
+            // a supplement with the url of the code system: its version is not a version of the code system
+            if (!c.hasSupplements()) {
+              any = true;
               if (c.hasVersion()) {
                 versions.add(c.getVersion());
               }
             }
+          }
+          if (!any) {
+            throw failWithIssue(IssueType.NOTFOUND, OpIssueCode.NotFound, null, I18nConstants.UNKNOWN_CODESYSTEM_VERSION_EXP_NONE, inc.getSystem(), version);
+          } else {
             Collections.sort(versions);
             throw failWithIssue(IssueType.NOTFOUND, OpIssueCode.NotFound, null, I18nConstants.UNKNOWN_CODESYSTEM_VERSION_EXP, inc.getSystem(), version, presentVersionList(versions));
           }
@@ -1584,13 +1637,13 @@ public class ValueSetExpander extends ValueSetProcessBase {
     String result = version;
     List<ParametersParameterComponent> rules = new ArrayList<>();
     for (ParametersParameterComponent p : expParams.getParameterList()) {
-      if ("force-system-version".equalsIgnoreCase(p.getName()) && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(system+"|")) {
+      if ("force-system-version".equalsIgnoreCase(p.getName()) && p.hasValue() && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(system+"|")) {
         rules.add(p);
       }
-      if ("system-version".equalsIgnoreCase(p.getName()) && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(system+"|")) {
+      if ("system-version".equalsIgnoreCase(p.getName()) && p.hasValue() && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(system+"|")) {
         rules.add(p);
       }
-      if ("check-system-version".equalsIgnoreCase(p.getName()) && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(system+"|")) {
+      if ("check-system-version".equalsIgnoreCase(p.getName()) && p.hasValue() && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(system+"|")) {
         rules.add(p);
       }
     }
@@ -1642,7 +1695,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     String result = version;
     List<ParametersParameterComponent> rules = new ArrayList<>();
     for (ParametersParameterComponent p : expParams.getParameterList()) {
-      if ("check-system-version".equalsIgnoreCase(p.getName()) && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(system+"|")) {
+      if ("check-system-version".equalsIgnoreCase(p.getName()) && p.hasValue() && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(system+"|")) {
         rules.add(p);
       }
     }
@@ -1661,7 +1714,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
 
   private boolean hasParam(ValueSetExpansionComponent exp, String name, String s) {
     for (ValueSetExpansionParameterComponent t : exp.getParameterList()) {
-      if (t.getName().equals(name) && t.getValue().primitiveValue() != null && t.getValue().primitiveValue().equals(s)) {
+      if (t.getName().equals(name) && t.hasValue() && t.getValue().primitiveValue() != null && t.getValue().primitiveValue().equals(s)) {
         return true;
       }
     }
@@ -1775,7 +1828,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
         dwc.setCanBeHierarchy(false);
         for (ConceptReferenceComponent c : inc.getConceptList()) {
           c.checkNoModifiers("Code in Value Set", "expanding");
-          ConceptDefinitionComponent def = CodeSystemUtilities.findCodeOrAltCode(cs.getConceptList(), c.getCode(), null);
+          ConceptDefinitionComponent def = CodeSystemUtilities.findCodeOrAltCode(cs.getConceptList(), c.getCode());
           if (def == null) {
             // a code in a code space the code system reserves for users to define their own codes: listed, it
             // is in the expansion (with an extension-codes supplement's display, or the code space's default)
@@ -1789,9 +1842,10 @@ public class ValueSetExpander extends ValueSetProcessBase {
             } else if (cs.getContent() == CodeSystemContentMode.EXAMPLE) {
               addExampleWarning(exp, cs);
             } else {
-              if (checkCodesWhenExpanding) {
-                throw createTerminologyServiceException("Unable to find code '" + c.getCode() + "' in code system " + cs.getUrl());
-              }
+              // the internal terminology server is strict about this: the code system and the value set
+              // are expected to agree (terminology versions are controlled more tightly here than in the
+              // general ecosystem), so a listed code the code system doesn't have is an error, not a warning
+              throw unknownCodeError(I18nConstants.VALUESET_EXPANSION_INCLUDE_UNKNOWN_CODE_ERROR, c.getCode(), cs.getVersionedUrl());
             }
           } else {
             def.checkNoModifiers("Code in Code System", "expanding");
@@ -1799,7 +1853,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
             isAbstract = CodeSystemUtilities.isNotSelectable(cs, def);
             String vstatus = determineStatus(cs, def);
             addCode(dwc, inc.getSystem(), cs.getVersion(), c.getCode(), !Utilities.noString(c.getDisplay()) ? c.getDisplay() : def.getDisplay(), c.hasDisplay() ? vsSrc.getLanguage() : cs.getLanguage(),
-              null, mergeDesignations(def, convertDesignations(c.getDesignationList())), expParams, isAbstract, inactive, imports, noInactive, false,
+              null, mergeDesignations(cs, def, convertDesignations(c.getDesignationList())), expParams, isAbstract, inactive, imports, noInactive, false,
               exp.getPropertyList(), makeCSProps(def.getDefinition(), def.getPropertyList()), cs, null, def.getExtension(), c.getExtension(), exp, vstatus);
           }
         }
@@ -1824,6 +1878,30 @@ public class ValueSetExpander extends ValueSetProcessBase {
     }
   }
 
+  /**
+   * A code that the value set names (listed, or as the value of a concept filter) isn't in its
+   * (complete) code system: the value set can't be expanded. An error, with the issue the client
+   * gets (code-invalid / invalid-code), rather than a warning on the expansion
+   */
+  private VSCheckerException unknownCodeError(String msgId, Object... params) {
+    String msg = context.formatMessage(msgId, params);
+    List<OperationOutcomeIssueComponent> issues = makeIssue(IssueSeverity.ERROR, IssueType.CODEINVALID, null, msg, OpIssueCode.InvalidCode, null, msgId);
+    return new VSCheckerException(msg, issues, TerminologyServiceErrorClass.PROCESSING);
+  }
+
+  /**
+   * The value of a concept filter (is-a, descendent-of, child-of) isn't a code in the code system. For an
+   * include in a complete code system, that's an error: the value set can't be expanded (see unknownCodeError).
+   * Otherwise (an exclude, or a code system that isn't complete) it's what it always was
+   */
+  private FHIRException unknownFilterCode(ConceptSetComponent inc, CodeSystem cs, ConceptSetFilterComponent fc, boolean exclude) {
+    if (!exclude && cs.getContent() == CodeSystemContentMode.COMPLETE) {
+      return unknownCodeError(I18nConstants.VALUESET_EXPANSION_FILTER_UNKNOWN_CODE_ERROR, fc.getProperty(), fc.getOp().toCode(), fc.getValue(), cs.getVersionedUrl());
+    } else {
+      return createTerminologyServiceException("Code '" + fc.getValue() + "' not found in system '" + inc.getSystem() + "'");
+    }
+  }
+
   private void processFilter(ConceptSetComponent inc, ValueSetExpansionComponent exp, Parameters expParams, List<ValueSet> imports, CodeSystem cs, boolean noInactive, 
       ConceptSetFilterComponent fc, WorkingContext wc, List<WorkingContext> filters, boolean exclude, String vspath)
       throws OperationIsTooCostly {
@@ -1838,8 +1916,9 @@ public class ValueSetExpander extends ValueSetProcessBase {
     if (("concept".equals(fc.getProperty()) || "code".equals(fc.getProperty()) ) && fc.getOp() == FilterOperator.ISA) {
       // special: all codes in the target code system under the value
       ConceptDefinitionComponent def = getConceptForCode(cs.getConceptList(), fc.getValue());
-      if (def == null)
-        throw createTerminologyServiceException("Code '" + fc.getValue() + "' not found in system '" + inc.getSystem() + "'");
+      if (def == null) {
+        throw unknownFilterCode(inc, cs, fc, exclude);
+      }
       if (exclude) {
         excludeCodeAndDescendents(wc, cs, inc.getSystem(), inc.getVersion(), def, null, imports, null, new AllConceptsFilter(allErrors), filters, exp, Integer.MAX_VALUE);
       } else {
@@ -1860,8 +1939,9 @@ public class ValueSetExpander extends ValueSetProcessBase {
     } else if ("concept".equals(fc.getProperty()) && fc.getOp() == FilterOperator.DESCENDENTOF) {
       // special: all codes in the target code system under the value
       ConceptDefinitionComponent def = getConceptForCode(cs.getConceptList(), fc.getValue());
-      if (def == null)
-        throw createTerminologyServiceException("Code '" + fc.getValue() + "' not found in system '" + inc.getSystem() + "'");
+      if (def == null) {
+        throw unknownFilterCode(inc, cs, fc, exclude);
+      }
       for (ConceptDefinitionComponent c : def.getConceptList())
         if (exclude) {
           excludeCodeAndDescendents(wc, cs, inc.getSystem(), inc.getVersion(), c, null, imports, null, new AllConceptsFilter(allErrors), filters, exp, Integer.MAX_VALUE);
@@ -1881,8 +1961,9 @@ public class ValueSetExpander extends ValueSetProcessBase {
     } else if ("concept".equals(fc.getProperty()) && fc.getOp() == FilterOperator.CHILDOF) {
       // special: all codes in the target code system under the value
       ConceptDefinitionComponent def = getConceptForCode(cs.getConceptList(), fc.getValue());
-      if (def == null)
-        throw createTerminologyServiceException("Code '" + fc.getValue() + "' not found in system '" + inc.getSystem() + "'");
+      if (def == null) {
+        throw unknownFilterCode(inc, cs, fc, exclude);
+      }
       for (ConceptDefinitionComponent c : def.getConceptList())
         if (exclude) {
           excludeCodeAndDescendents(wc, cs, inc.getSystem(), inc.getVersion(), c, null, imports, null, new AllConceptsFilter(allErrors), filters, exp, 0);
@@ -1914,7 +1995,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
               excludeCode(wc, inc.getSystem(), inc.getVersion(), code);
             } else {
               String vstatus = determineStatus(cs, def);
-              addCode(wc, inc.getSystem(), inc.getVersion(), code, def.getDisplay(), cs.getLanguage(), null, def.getDesignationList(), expParams, CodeSystemUtilities.isNotSelectable(cs, def), CodeSystemUtilities.isInactive(cs, def),
+              addCode(wc, inc.getSystem(), inc.getVersion(), code, def.getDisplay(), cs.getLanguage(), null, withLanguage(cs, def.getDesignationList()), expParams, CodeSystemUtilities.isNotSelectable(cs, def), CodeSystemUtilities.isInactive(cs, def),
                 imports, noInactive, false, exp.getPropertyList(), makeCSProps(def.getDefinition(), def.getPropertyList()), cs, null, def.getExtension(), null, exp, vstatus);
             }
           }
@@ -1944,7 +2025,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
                 excludeCode(wc, inc.getSystem(), inc.getVersion(), code);
               } else {
                 String vstatus = determineStatus(cs, def);
-                addCode(wc, inc.getSystem(), inc.getVersion(), code, def.getDisplay(), cs.getLanguage(), null, def.getDesignationList(), expParams, CodeSystemUtilities.isNotSelectable(cs, def), CodeSystemUtilities.isInactive(cs, def),
+                addCode(wc, inc.getSystem(), inc.getVersion(), code, def.getDisplay(), cs.getLanguage(), null, withLanguage(cs, def.getDesignationList()), expParams, CodeSystemUtilities.isNotSelectable(cs, def), CodeSystemUtilities.isInactive(cs, def),
                   imports, noInactive, false, exp.getPropertyList(), makeCSProps(def.getDefinition(), def.getPropertyList()), cs, null, def.getExtension(), null, exp, vstatus);
               }
             }
@@ -1988,11 +2069,36 @@ public class ValueSetExpander extends ValueSetProcessBase {
     return Utilities.existsInList(property, "notSelectable");
   }
 
-  private List<ConceptDefinitionDesignationComponent> mergeDesignations(ConceptDefinitionComponent def,
+  /**
+   * A designation with no language of its own is in its code system's language (CodeSystem.language), so it
+   * goes into the expansion with that language. Returns the list unchanged if there is nothing to fill in,
+   * else a new list with copies that have the language. A designation merged in from a supplement that has
+   * no language (see CodeSystemUtilities.mergeSupplements) is left alone: its language is unknown
+   */
+  private List<ConceptDefinitionDesignationComponent> withLanguage(CodeSystem cs, List<ConceptDefinitionDesignationComponent> designations) {
+    if (cs == null || !cs.hasLanguage() || designations == null) {
+      return designations;
+    }
+    List<ConceptDefinitionDesignationComponent> res = null;
+    for (int i = 0; i < designations.size(); i++) {
+      ConceptDefinitionDesignationComponent d = designations.get(i);
+      if (!d.hasLanguage() && !d.hasUserData(UserDataNames.tx_designation_no_language)) {
+        if (res == null) {
+          res = new ArrayList<>(designations);
+        }
+        ConceptDefinitionDesignationComponent c = d.copy(EnumSet.of(Base.CopyObjectOptions.USER_DATA));
+        c.setLanguage(cs.getLanguage());
+        res.set(i, c);
+      }
+    }
+    return res == null ? designations : res;
+  }
+
+  private List<ConceptDefinitionDesignationComponent> mergeDesignations(CodeSystem cs, ConceptDefinitionComponent def,
       List<ConceptDefinitionDesignationComponent> list) {
     List<ConceptDefinitionDesignationComponent> res = new ArrayList<>();
     if (def != null) {
-      res.addAll(def.getDesignationList());
+      res.addAll(withLanguage(cs, def.getDesignationList()));
     }
     res.addAll(list);
     return res;
@@ -2055,14 +2161,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
 
   private String key(ValueSetExpansionContainsComponent c) {
     return key(c.getSystem(), c.getVersion(), c.getCode());
-  }
-
-  public boolean isCheckCodesWhenExpanding() {
-    return checkCodesWhenExpanding;
-  }
-
-  public void setCheckCodesWhenExpanding(boolean checkCodesWhenExpanding) {
-    this.checkCodesWhenExpanding = checkCodesWhenExpanding;
   }
 
   private boolean passesOtherFilters(List<WorkingContext> otherFilters, CodeSystem cs, String code) {
