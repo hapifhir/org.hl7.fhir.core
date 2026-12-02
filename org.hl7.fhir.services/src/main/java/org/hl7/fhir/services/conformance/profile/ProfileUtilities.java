@@ -5030,7 +5030,7 @@ public class ProfileUtilities {
   private org.hl7.fhir.services.elementmodel.Element createExampleElement(StructureDefinition profile, ElementDefinition ed, ExampleValueAccessor accessor) throws FHIRException {
     DataType v = accessor.getExampleValue(ed);
     if (v != null) {
-      return new ObjectConverter(context).convert(new Property(context, ed, profile), v);
+      return new ObjectConverter(context, this).convert(new Property(context, ed, profile), v);
     } else {
       org.hl7.fhir.services.elementmodel.Element res = new org.hl7.fhir.services.elementmodel.Element(tail(ed.getPath()), new Property(context, ed, profile));
       boolean hasValue = false;
