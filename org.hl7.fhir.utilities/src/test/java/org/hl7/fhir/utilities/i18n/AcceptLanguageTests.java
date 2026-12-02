@@ -60,7 +60,9 @@ public class AcceptLanguageTests {
     "en-a-bbb, true", "en-a-bbb-b-ccc, true", "en-a-bbb-x-priv, true", "x-whatever, true", "zh-yue-HK, true",
     "i-klingon, true", "en-GB-oed, true", "EN-us, true",
     "en-a-bbb-a-ccc, false", "sl-rozaj-rozaj, false", "en-a, false", "en-x, false", "e, false", "en--us, false",
-    "en-, false", "toolonglanguage, false", "en-US-x, false", "en_US, false", "123, false", "en-a-b, false"
+    "en-, false", "toolonglanguage, false", "en-US-x, false", "en_US, false", "123, false", "en-a-b, false",
+    // non-ASCII letters that lowercase to ASCII ones: U+212A (Kelvin sign) to k, U+0130 (I with dot above) to i and a combining dot
+    "Ka, false", "en-Kr, false", "İt, false"
   })
   void wellFormed(String code, boolean wellFormed) {
     Assertions.assertEquals(wellFormed, LanguageTag.isWellFormed(code), code);
@@ -76,6 +78,7 @@ public class AcceptLanguageTests {
     Assertions.assertEquals("de,fr;q=0.5", AcceptLanguageHeader.readableEntries("de, en_US;q=0.8, fr;q=0.5"));
     Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;q=2"));
     Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;level=1"));
+    Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,Ka;q=0.5"));
     // weights as RFC 9110 writes them, and only those
     Assertions.assertEquals("de,fr;q=0.125,it;q=1.000,es;q=0.", AcceptLanguageHeader.readableEntries("de,fr;q=0.125,it;q=1.000,es;q=0."));
     Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;q=NaN"));

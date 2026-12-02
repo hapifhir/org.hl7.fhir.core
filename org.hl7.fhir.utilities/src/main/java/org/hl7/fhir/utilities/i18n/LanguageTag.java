@@ -145,6 +145,10 @@ public class LanguageTag {
     if (Utilities.noString(code) || code.startsWith("-") || code.endsWith("-") || code.contains("--")) {
       return false;
     }
+    // checked before lowercasing: toLowerCase turns some non-ASCII characters into ASCII ones (U+212A, the Kelvin sign, becomes k)
+    if (!isAsciiAlphaNumOrHyphen(code)) {
+      return false;
+    }
     String lc = code.toLowerCase(java.util.Locale.ROOT);
     if (Utilities.existsInList(lc, IRREGULAR)) {
       return true;
@@ -213,6 +217,15 @@ public class LanguageTag {
 
   private static boolean isPrivateUse(String[] parts, int c) {
     return c < parts.length - 1; // the parts after the x are already known to be 1-8 alphanumerics
+  }
+
+  private static boolean isAsciiAlphaNumOrHyphen(String s) {
+    for (char ch : s.toCharArray()) {
+      if (!((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '-')) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private static boolean isAlpha(String s) {
