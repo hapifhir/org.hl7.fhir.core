@@ -328,6 +328,7 @@ public class RenderingContext extends RenderingI18nContext {
   
   private Map<KnownLinkType, String> links = new HashMap<>();
   private Map<String, StringPair> namedLinks = new HashMap<>();
+  private Map<String, MappingSpace> mappingSpaces = new HashMap<>(); // by url - see MappingSpace.loadMappingSpaces
   private boolean addName = false;
   private Map<String, String> typeMap = new HashMap<>(); // type aliases that can be resolved in Markdown type links (mainly for cross-version usage)
   private int base64Limit = 1024;
@@ -437,6 +438,7 @@ public class RenderingContext extends RenderingI18nContext {
 
     res.terminologyServiceOptions = terminologyServiceOptions.copy();
     res.typeMap.putAll(typeMap);
+    res.mappingSpaces = mappingSpaces;
     res.multiLanguagePolicy = multiLanguagePolicy;
     res.allowedLanguages.addAll(allowedLanguages);
     if (copyAnchors) {
@@ -880,6 +882,14 @@ public class RenderingContext extends RenderingI18nContext {
     return this;
   }
 
+  /**
+   * Metadata about the targets of StructureDefinition.mapping.uri (e.g. http://hl7.org/v2), keyed by url.
+   * Populate from the core package with MappingSpace.loadMappingSpaces(worker.getBinaryForKey("mappingSpaces.details"))
+   */
+  public Map<String, MappingSpace> getMappingSpaces() {
+    return mappingSpaces;
+  }
+
   public Map<String, StringPair> getNamedLinks() {
     return namedLinks;
   }
@@ -1164,6 +1174,16 @@ public class RenderingContext extends RenderingI18nContext {
 
   public Set<String> getAnchors() {
     return anchors;
+  }
+
+  /**
+   * Replaces the set of anchors already used in the output (see hasAnchor and addAnchor). Copies made with
+   * copy(true) afterwards share the new set; copies made before keep the old one. A host application can use this
+   * to give the context a set of its own, to track which anchors rendering uses
+   */
+  public RenderingContext setAnchors(Set<String> anchors) {
+    this.anchors = Objects.requireNonNull(anchors);
+    return this;
   }
 
   public void clearAnchors() {
