@@ -675,6 +675,9 @@ public class CrossVersionElements50_N {
     handled("NutritionOrder", "additive");
     handled("NutritionOrder.enteralFormula", "additive");
     handled("Task", "focus");
+    handled("MedicationRequest", "renderedDosageInstruction");
+    handled("MedicationDispense", "renderedDosageInstruction");
+    handled("MedicationStatement", "renderedDosageInstruction");
   }
 
   private static void handled(String path, String... names) {

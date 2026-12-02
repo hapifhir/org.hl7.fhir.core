@@ -53,11 +53,11 @@ public class MedicationStatement50_N {
     for (org.hl7.fhir.r5.model.Dosage t : src.getDosage()) {
       DosageDetails.DosageDetailsStepComponent dd = tgt.getDosage().getStepFirstRep();
       dd.addComponent(Dosage50_N.convertDosage(t));
-      MarkdownType instructions = MarkDown50_N.convertStringToMarkDown(t.getPatientInstructionElement());
-      if (instructions != null) {
-        tgt.getDosage().setRenderedInstructionElement(instructions);
-      }
     }
+    // R5 renders the whole instruction on the resource, R6 in the DosageDetails (a dosage's patientInstruction is
+    // the dosage's own, and stays there)
+    if (src.hasRenderedDosageInstruction())
+      tgt.getDosage().setRenderedInstructionElement(MarkDown50_N.convertMarkDown(src.getRenderedDosageInstructionElement()));
     if (src.hasAdherence())
       tgt.setAdherence(convertMedicationStatementAdherenceComponent(src.getAdherence()));
     return tgt;
@@ -99,15 +99,11 @@ public class MedicationStatement50_N {
     for (org.hl7.fhir.model.core.Reference t : src.getRelatedClinicalInformationList())
       tgt.getRelatedClinicalInformation().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasDosage()) {
-      org.hl7.fhir.r5.model.StringType instructions = MarkDown50_N.convertMarkDownToString(src.getDosage().getRenderedInstructionElement());
+      if (src.getDosage().hasRenderedInstruction())
+        tgt.setRenderedDosageInstructionElement(MarkDown50_N.convertMarkDown(src.getDosage().getRenderedInstructionElement()));
       for (DosageDetails.DosageDetailsStepComponent t : src.getDosage().getStepList()) {
         for (org.hl7.fhir.model.core.Dosage tt : t.getComponentList()) {
-          org.hl7.fhir.r5.model.Dosage d = Dosage50_N.convertDosage((org.hl7.fhir.model.core.Dosage) tt);
-          if (instructions != null) {
-            d.setPatientInstructionElement(instructions);
-            instructions = null;
-          }
-          tgt.addDosage(d);
+          tgt.addDosage(Dosage50_N.convertDosage((org.hl7.fhir.model.core.Dosage) tt));
         }
       }
     }
