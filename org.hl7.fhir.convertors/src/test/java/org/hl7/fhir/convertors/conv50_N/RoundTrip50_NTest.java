@@ -31,7 +31,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Round trip tests for R5 <-> R6 conversion, driven by the examples from the two specifications.
+ * Round trip tests for R5 <-> R6 conversion, driven by the examples from the two specifications and by synthetic cases.
  * <p>
  * Layout, under conversion/roundtrip50_N in fhir-test-cases:
  * <pre>
@@ -61,6 +61,10 @@ import org.junit.jupiter.params.provider.MethodSource;
  * The source files are:
  * <ul>
  *   <li>the examples from the specifications, put in place by {@link RoundTrip50_NSeeder}</li>
+ *   <li>synthetic-[type]-[n].json: resources that populate nearly every element of each type, written by
+ *     {@link RoundTrip50_NSynthesiser}. The examples only use some of the elements; these are what checks the rest,
+ *     including that an element a convertor maps itself is listed in CrossVersionElements50_N.HANDLED (one that isn't
+ *     comes back twice) and that one listed there is really mapped (one that isn't is lost)</li>
  *   <li>case-[name].json: hand written cases for particular problems</li>
  * </ul> All of them must be resources the convertors support: the types they don't
  * support are listed in {@link #R5_UNSUPPORTED} and {@link #R6_UNSUPPORTED}, which {@link #testUnsupportedTypes}

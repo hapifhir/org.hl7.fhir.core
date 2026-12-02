@@ -10,6 +10,10 @@ import org.hl7.fhir.model.core.CodeableConcept;
 
 public class Goal50_N {
 
+  // R6 lifecycleStatusReason (CodeableConcepts) is R5 statusReason (a string): one concept that is only text maps to it,
+  // and anything else is kept in this extension
+  public static final String LIFECYCLE_STATUS_REASON_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Goal.lifecycleStatusReason";
+
   // Goal.acceptance and Goal.recorder are new in R6, and have no R5 equivalents - they are 
   // carried in R5 as cross-version extensions (acceptance as a complex extension)
   public static final String ACCEPTANCE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Goal.acceptance";
@@ -19,13 +23,15 @@ public class Goal50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Goal tgt = new org.hl7.fhir.model.core.Goal();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, ACCEPTANCE_EXTENSION_URL, RECORDER_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, ACCEPTANCE_EXTENSION_URL, RECORDER_EXTENSION_URL, LIFECYCLE_STATUS_REASON_EXTENSION_URL);
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasLifecycleStatus())
       tgt.setLifecycleStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getLifecycleStatusElement(), convertGoalLifecycleStatus(src.getLifecycleStatusElement()), src.fhirType(), "lifecycleStatus"));
     if (src.hasStatusReason())
       tgt.getLifecycleStatusReasonList().add(new CodeableConcept().setTextElement(String50_N.convertString(src.getStatusReasonElement())));
+    for (org.hl7.fhir.r5.model.Extension e : src.getExtensionsByUrl(LIFECYCLE_STATUS_REASON_EXTENSION_URL))
+      tgt.getLifecycleStatusReasonList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) e.getValue()));
     if (src.hasAchievementStatus())
       tgt.setAchievementStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getAchievementStatus()));
     if (src.hasStatusDate())
@@ -72,8 +78,13 @@ public class Goal50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasLifecycleStatus())
       tgt.setLifecycleStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getLifecycleStatusElement(), convertGoalLifecycleStatus(src.getLifecycleStatusElement()), src.fhirType(), "lifecycleStatus"));
-    for (org.hl7.fhir.model.core.CodeableConcept t : src.getLifecycleStatusReasonList())
-      tgt.setStatusReasonElement(String50_N.convertString(t.getTextElement()));
+    java.util.List<org.hl7.fhir.model.core.CodeableConcept> reasons = src.getLifecycleStatusReasonList();
+    org.hl7.fhir.model.core.CodeableConcept only = reasons.size() == 1 ? reasons.get(0) : null;
+    if (only != null && only.hasText() && !only.hasCoding() && !only.hasId() && !only.hasExtension())
+      tgt.setStatusReasonElement(String50_N.convertString(only.getTextElement()));
+    else
+      for (org.hl7.fhir.model.core.CodeableConcept t : reasons)
+        tgt.addExtension(LIFECYCLE_STATUS_REASON_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasAchievementStatus())
       tgt.setAchievementStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getAchievementStatus()));
     if (src.hasAchievementStatusDate())

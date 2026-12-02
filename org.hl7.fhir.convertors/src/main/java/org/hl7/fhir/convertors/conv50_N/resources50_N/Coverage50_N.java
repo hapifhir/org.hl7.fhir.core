@@ -57,8 +57,8 @@ public class Coverage50_N {
       tgt.getClass_List().add(convertClassComponent(t));
     if (src.hasOrder())
       tgt.setOrderElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getOrderElement()));
-    if (src.hasNetwork())
-      tgt.setNetwork(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReferenceFromString(src.getNetworkElement()));
+    tgt.setNetwork(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR6(src.getNetworkElement(), (org.hl7.fhir.r5.model.StringType v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReferenceFromString(v), src.getExtension(), tgt.getExtension(),
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "network")));
     for (org.hl7.fhir.r5.model.Coverage.CostToBeneficiaryComponent t : src.getCostToBeneficiary())
       tgt.getCostToBeneficiaryList().add(convertCostToBeneficiaryComponent(t));
     if (src.hasSubrogation())
@@ -107,8 +107,9 @@ public class Coverage50_N {
       tgt.getClass_().add(convertClassComponent(t));
     if (src.hasOrder())
       tgt.setOrderElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getOrderElement()));
-    if (src.hasNetwork())
-      tgt.setNetworkElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReferenceToString(src.getNetwork()));
+    // R6 network is a Reference, R5's a string: a reference that is more than its url is kept whole
+    tgt.setNetworkElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowToR5(src.getNetwork(), (org.hl7.fhir.model.core.Reference v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReferenceToString(v),
+      (org.hl7.fhir.r5.model.StringType v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReferenceFromString(v), tgt.getExtension(), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "network")));
     for (org.hl7.fhir.model.core.Coverage.CostToBeneficiaryComponent t : src.getCostToBeneficiaryList())
       tgt.getCostToBeneficiary().add(convertCostToBeneficiaryComponent(t));
     if (src.hasSubrogation())

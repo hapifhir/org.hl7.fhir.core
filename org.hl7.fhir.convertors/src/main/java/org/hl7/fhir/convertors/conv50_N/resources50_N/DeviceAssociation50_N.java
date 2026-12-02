@@ -44,7 +44,7 @@ public class DeviceAssociation50_N {
       tgt.setStatusElement(convertDeviceAssociationStatusCodes(src.getStatus()));
       tgt.setRelationship(convertDeviceAssociationRelationshipCodes(src.getStatus()));
     }
-    if (src.hasExtension(STATUS_EXTENSION_URL))
+    if (src.hasExtension(STATUS_EXTENSION_URL) && src.getExtensionByUrl(STATUS_EXTENSION_URL).hasValue())
       tgt.getStatusElement().setValueAsString(src.getExtensionByUrl(STATUS_EXTENSION_URL).getValue().primitiveValue());
     if (src.hasStatus() && !src.getStatus().equalsDeep(r5Status(tgt)))
       tgt.addExtension(R5_STATUS_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatus()));

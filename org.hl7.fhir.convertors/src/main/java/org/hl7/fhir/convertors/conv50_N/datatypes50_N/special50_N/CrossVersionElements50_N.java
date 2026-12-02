@@ -570,6 +570,8 @@ public class CrossVersionElements50_N {
     handled("Procedure", "followUp");
     handled("ClinicalUseDefinition", "subject");
     handled("AdverseEvent", "resultingEffect");
+    handled("Immunization.protocolApplied", "doseNumber", "seriesDoses");
+    handled("Coverage", "network");
   }
 
   private static void handled(String path, String... names) {
@@ -970,7 +972,7 @@ public class CrossVersionElements50_N {
       return null;
     String url5 = url(path, "5.0", name);
     String url6 = url(path, "6.0", name);
-    if (tgt.hasExtension(url5)) {
+    if (tgt.hasExtension(url5) && tgt.getExtensionByUrl(url5).hasValue()) {
       tgt.setValueAsString(tgt.getExtensionByUrl(url5).getValue().primitiveValue());
       tgt.getExtension().removeIf(e -> url5.equals(e.getUrl()));
     } else if (src != null && src.getValue() != null && isNull(tgt.getValue()) && !tgt.hasExtension(url6)) {
@@ -989,9 +991,9 @@ public class CrossVersionElements50_N {
       return null;
     String url5 = url(path, "5.0", name);
     String url6 = url(path, "6.0", name);
-    if (tgt.hasExtension(url6)) {
+    if (tgt.hasExtension(url6) && tgt.getExtensionByUrl(url6).hasValue()) {
       tgt.setValueAsString(tgt.getExtensionByUrl(url6).getValue().primitiveValue());
-      tgt.getExtension().removeIf(e -> url6.equals(e.getUrl()));
+      tgt.getExtensionList().removeIf(e -> url6.equals(e.getUrl()));
     } else if (src != null && src.getValue() != null && !isNull(src.getValue()) && isNull(tgt.getValue()) && !tgt.hasExtension(url5)) {
       tgt.setValue(null);
       tgt.addExtension(url5, new org.hl7.fhir.model.core.CodeType(src.getValueAsString()));
@@ -1114,7 +1116,7 @@ public class CrossVersionElements50_N {
    * R6 to R5: the code kept by {@link #keepUnknownR5Code} (the extension was copied onto the R5 code with the rest)
    */
   public static void restoreR5Code(org.hl7.fhir.r5.model.PrimitiveType<?> tgt, String url) {
-    if (tgt != null && tgt.hasExtension(url)) {
+    if (tgt != null && tgt.hasExtension(url) && tgt.getExtensionByUrl(url).hasValue()) {
       tgt.setValueAsString(tgt.getExtensionByUrl(url).getValue().primitiveValue());
       tgt.getExtension().removeIf(e -> url.equals(e.getUrl()));
     }
