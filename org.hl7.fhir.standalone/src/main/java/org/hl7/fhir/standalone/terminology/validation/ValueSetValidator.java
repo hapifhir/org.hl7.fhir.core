@@ -1191,14 +1191,14 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
       List<String> reasons = new ArrayList<>();
       for (ConceptReferenceComponent c : inc.getConceptList()) {
-        if (CodeSystemUtilities.findCodeOrAltCode(cs.getConceptList(), c.getCode()) == null && CodeSystemUtilities.findReservedCodeConcept(cs, c.getCode()) == null) {
+        if (isUnknownCode(cs, c.getCode()) && CodeSystemUtilities.findReservedCodeConcept(cs, c.getCode()) == null) {
           reasons.add(context.formatMessage(I18nConstants.VALUESET_EXPANSION_INCLUDE_UNKNOWN_CODE_ERROR, c.getCode(), cs.getVersionedUrl()));
         }
       }
       for (ConceptSetFilterComponent f : inc.getFilterList()) {
         if (f.hasValue() && Utilities.existsInList(f.getProperty(), "concept", "code") && f.getOp() != null
             && Utilities.existsInList(f.getOp().toCode(), "=", "is-a", "descendent-of", "child-of", "descendent-leaf", "generalizes")
-            && CodeSystemUtilities.findCodeOrAltCode(cs.getConceptList(), f.getValue()) == null) {
+            && isUnknownCode(cs, f.getValue())) {
           reasons.add(context.formatMessage(I18nConstants.VALUESET_EXPANSION_FILTER_UNKNOWN_CODE_ERROR, f.getProperty(), f.getOp().toCode(), f.getValue(), cs.getVersionedUrl()));
         }
       }
@@ -1208,6 +1208,20 @@ public class ValueSetValidator extends ValueSetProcessBase {
         res.getIssues().addAll(makeIssue(IssueSeverity.ERROR, IssueType.INVALID, null, m, OpIssueCode.VSProcessing, null, I18nConstants.VALUESET_INVALID_FOR_VALIDATION));
       }
     }
+  }
+
+  /**
+   * Whether a code that the value set names is unknown to its (complete) code system. A special
+   * code system such as urn:ietf:rfc:3986 has no concept list, but it does define what one of its
+   * codes looks like, so ask it the way the membership check does: anything it recognises is a
+   * code it has.
+   */
+  private boolean isUnknownCode(CodeSystem cs, String code) {
+    SpecialCodeSystem special = (SpecialCodeSystem) cs.getUserData(UserDataNames.tx_cs_special);
+    if (special != null) {
+      return special.findConcept(new Coding().setCode(code)) == null;
+    }
+    return CodeSystemUtilities.findCodeOrAltCode(cs.getConceptList(), code) == null;
   }
 
   private String getCodeSystemVersionFromValueSet(String system, String version, String code, String display) {
