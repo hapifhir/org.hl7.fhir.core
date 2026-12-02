@@ -2981,12 +2981,12 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       expression = fpe.parse(expr);
       ctxt.setUserData(key, expression);
     } else {
-      // this code had a field trip out into production for a few weeks in Nov 2026, and
-      // it was not triggered out in the wild. So it is not retired as unnecessary  but users can bring it back with debug mode
+      // this check ran in production for a few weeks in Nov 2026 and never fired, so it only runs in debug mode now
+      // (kept rather than retired, in case something unimagined turns up)
       if (settings.isDebug()) {
         ExpressionNode exprNew = fpe.parse(expr);
         if (!exprNew.toString().equals(expression.toString())) {
-          throw new Error("The cached FHIRPath expression ["+expression.toString()+"] does not match the current one ["+exprNew.toString()+"], so there is a bug in the caching somwhere.");
+          throw new Error("The cached FHIRPath expression ["+expression.toString()+"] does not match the current one ["+exprNew.toString()+"], so there is a bug in the caching somewhere");
         }
       }
     }
@@ -3547,8 +3547,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
       }
       if (type.equals("dateTime")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //anchored, non-overlapping alternation; FHIR dateTime format, safe
         boolean dok = ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path,
             DATETIME_FORMAT.matcher(elementValue).matches(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_VALID, elementValue) && ok;
         if (isCoreDefinition(profile) || (context.hasExtension(ExtensionDefinitions.EXT_DATE_RULES) && ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES).contains("tz-for-time"))) {
@@ -3572,8 +3570,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         ok = ok && dok;
       }
       if (type.equals("time")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //fixed-width, non-overlapping; FHIR time format, safe
         boolean timeValid = TIME_FORMAT.matcher(elementValue).matches();
         ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, timeValid, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_TIME_VALID, elementValue) && ok;
         if (ok) {
@@ -3594,8 +3590,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
       }
       if (type.equals("date")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //anchored, non-overlapping alternation; FHIR date format, safe
         boolean dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, DATE_FORMAT.matcher(elementValue).matches(),
           I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATE_VALID, elementValue);
         if (dok) {
@@ -3697,8 +3691,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
       }
       if (type.equals("instant")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //anchored, non-overlapping alternation; FHIR instant format, safe
         boolean dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path,
             INSTANT_FORMAT.matcher(elementValue).matches(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REGEX, elementValue);
         if (dok) {
@@ -5362,14 +5354,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       // special known URLs that can't be validated but are known to be valid
       return true;
     } else {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //simple character class, safe
       boolean refIsNonWhitespace = NON_WHITESPACE.matcher(ref).matches();
       ok = rule(errors, "2025-05-07", IssueType.INVALID, element.line(), element.col(), path, refIsNonWhitespace, I18nConstants.REFERENCE_REF_INVALID_REF, ref) && ok;
     }
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //simple character class, safe
     boolean refHasNoWhitespace = NON_WHITESPACE.matcher(ref).matches();
     if (refHasNoWhitespace) {
       warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, !isSuspiciousReference(ref), I18nConstants.REFERENCE_REF_SUSPICIOUS, ref);

@@ -76,6 +76,14 @@ public class AcceptLanguageTests {
     Assertions.assertEquals("de,fr;q=0.5", AcceptLanguageHeader.readableEntries("de, en_US;q=0.8, fr;q=0.5"));
     Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;q=2"));
     Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;level=1"));
+    // weights as RFC 9110 writes them, and only those
+    Assertions.assertEquals("de,fr;q=0.125,it;q=1.000,es;q=0.", AcceptLanguageHeader.readableEntries("de,fr;q=0.125,it;q=1.000,es;q=0."));
+    Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;q=NaN"));
+    Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;q=5e-1"));
+    Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;q=.5"));
+    Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;q=1.5"));
+    Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;q=0.1234"));
+    Assertions.assertEquals("de", AcceptLanguageHeader.readableEntries("de,fr;q="));
     // none can be read
     Assertions.assertNull(AcceptLanguageHeader.readableEntries("en-a-bbb-a-ccc"));
     Assertions.assertNull(AcceptLanguageHeader.readableEntries(null));

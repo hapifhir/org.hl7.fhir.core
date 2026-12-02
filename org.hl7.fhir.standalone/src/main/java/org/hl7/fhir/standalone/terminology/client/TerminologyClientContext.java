@@ -201,27 +201,35 @@ public class TerminologyClientContext {
     return cached;
   }
 
+  /**
+   * The key a resource is listed by in the server's cache (see getCached()): its versioned url (url|version, or just
+   * the url when it has no version). The same whichever way it was sent - as a tx-resource, or as an operation's
+   * value set - since the server keeps both
+   */
+  public static String cacheKey(CanonicalResource cr) {
+    return cr.getVUrl();
+  }
+
   public boolean alreadyCached(CanonicalResource cr) {
-    return cached.contains(cr.getVUrl());
+    return cached.contains(cacheKey(cr));
   }
 
   public void addToCache(CanonicalResource cr) {
-    cached.add(cr.getVUrl());
+    cached.add(cacheKey(cr));
   }
 
   /**
-   * Whether the server's cache has this value set because it was sent as an operation's value set
-   * (valueSet, not tx-resource: the server keeps that too), so that it can be sent by its url. Listed
-   * as url|version, as addServerValidationParameters does
+   * Whether the server's cache has this value set (sent as an operation's value set, or as a tx-resource: the
+   * server keeps both), so that it can be named by its url instead of being sent again
    */
   public boolean isValueSetCached(ValueSet vs) {
-    return usingCache() && vs != null && vs.getUrl() != null && cached.contains(vs.getUrl() + "|" + vs.getVersion());
+    return usingCache() && vs != null && vs.getUrl() != null && cached.contains(cacheKey(vs));
   }
 
   /** A value set sent as an operation's value set: the server's cache has it now (see isValueSetCached) */
   public void valueSetCached(ValueSet vs) {
     if (usingCache() && vs != null && vs.getUrl() != null) {
-      cached.add(vs.getUrl() + "|" + vs.getVersion());
+      cached.add(cacheKey(vs));
     }
   }
 

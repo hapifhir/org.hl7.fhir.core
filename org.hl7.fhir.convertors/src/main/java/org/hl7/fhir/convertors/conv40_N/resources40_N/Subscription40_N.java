@@ -412,7 +412,7 @@ public class Subscription40_N {
     return p.hasId() || p.hasExtension() || p.hasModifierExtension()
       || (p.hasNameElement() && (p.getNameElement().hasId() || p.getNameElement().hasExtension()))
       || (p.hasValueElement() && (p.getValueElement().hasId() || p.getValueElement().hasExtension()))
-      || headerToParameter(parameterToHeader(p)) == null || !headerToParameter(parameterToHeader(p)).equalsDeep(p);
+      || !p.equalsDeep(headerToParameter(parameterToHeader(p)));
   }
 
   private static String parameterToHeader(SubscriptionParameterComponent p) {

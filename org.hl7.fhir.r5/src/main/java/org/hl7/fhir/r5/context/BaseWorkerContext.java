@@ -2303,7 +2303,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   protected void addServerValidationParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext terminologyClientContext, ValueSet vs, Parameters pin, ValidationOptions options, Set<String> systems) {
     if (vs != null) {
-      if (terminologyClientContext != null && terminologyClientContext.isTxCaching() && terminologyClientContext.getCacheId() != null && vs.getUrl() != null && terminologyClientContext.getCached().contains(vs.getUrl() + "|" + vs.getVersion())) {
+      if (terminologyClientContext != null && terminologyClientContext.isValueSetCached(vs)) {
         pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
         if (vs.hasVersion()) {
           pin.addParameter().setName("valueSetVersion").setValue(new StringType(vs.getVersion()));
@@ -2316,8 +2316,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           vs.setExpansion(null);
         }
         pin.addParameter().setName("valueSet").setResource(vs);
-        if (vs.getUrl() != null) {
-          terminologyClientContext.getCached().add(vs.getUrl() + "|" + vs.getVersion());
+        if (terminologyClientContext != null) {
+          terminologyClientContext.valueSetCached(vs);
         }
       }
       addDependentResources(opCtxt, terminologyClientContext, pin, vs);

@@ -95,11 +95,12 @@ public class TxServiceTestHelper {
     } else {
       ValidationOptions options = new ValidationOptions(FhirPublication.R5);
       boolean inferSystem = valueSet != null;
+      // the test's Accept-Language header: a server leaves out the entries it can't read
+      String headerLang = AcceptLanguageHeader.readableEntries(lang);
       if (p.hasParameter("displayLanguage")) {
         options = options.withLanguage(p.getParameterString("displayLanguage"));
-      } else if (AcceptLanguageHeader.readableEntries(lang) != null) {
-        // the test's Accept-Language header: a server leaves out the entries it can't read
-        options = options.withLanguage(AcceptLanguageHeader.readableEntries(lang));
+      } else if (headerLang != null) {
+        options = options.withLanguage(headerLang);
       }
       if (p.hasParameter("valueset-membership-only") && "true".equals(p.getParameterString("valueset-membership-only"))) {
         options = options.withCheckValueSetOnly();

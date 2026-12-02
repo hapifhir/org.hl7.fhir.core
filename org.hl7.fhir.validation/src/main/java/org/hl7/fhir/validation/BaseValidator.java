@@ -1119,8 +1119,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
         // if this something we complain about?
         // not if it's in a package, or it looks like a restful URL and it's one of the canonical resource types
         boolean ok = context.hasResource(Resource.class, ref);
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //Regex sourced from URI_REGEX_XVER configured at initialization; known FHIR resource name alternation
         boolean refMatchesUrl = urlPattern.matcher(ref).matches();
         if (!ok && refMatchesUrl) {
           String tt = extractResourceType(ref);
@@ -1153,8 +1151,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     } else {
       // split into base, type, and id
       String u = null;
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //Regex sourced from URI_REGEX_XVER configured at initialization; known FHIR resource name alternation
       boolean fullUrlMatchesUrl = fullUrl != null && urlPattern.matcher(fullUrl).matches();
       if (fullUrlMatchesUrl && fullUrl.endsWith(type + "/" + id)) {
         u = fullUrl.substring(0, fullUrl.length() - (type + "/" + id).length()) + ref;
@@ -1455,8 +1451,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       return null;
 
     } else {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //Regex sourced from URI_REGEX_XVER configured at initialization; known FHIR resource name alternation
       boolean fullUrlIsRestful = urlPattern.matcher(fullUrl).matches();
       if (!fullUrlIsRestful) {
         // the bundle resolution rules only define how to resolve a relative reference against a RESTful fullUrl (or, in a

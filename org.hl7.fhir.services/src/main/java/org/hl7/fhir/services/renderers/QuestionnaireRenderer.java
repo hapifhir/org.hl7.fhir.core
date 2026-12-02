@@ -837,7 +837,7 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
     } 
     if (i.hasPrimitiveValue("answerValueSet")) { 
       XhtmlNode ans = item(ul, context.formatPhrase(RenderingI18nContext.QUEST_ANSWERS)); 
-      if (!Utilities.noString(i.primitiveValue("answerValueSet")) && i.primitiveValue("answerValueSet").startsWith("#")) { 
+      if (i.primitiveValue("answerValueSet").startsWith("#")) { 
         ResourceWrapper vs = q.getContained(i.primitiveValue("answerValueSet").substring(1)); 
         if (vs == null) {
           ans.tx(i.primitiveValue("answerValueSet"));
@@ -943,7 +943,7 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
     // has() is true for an answerValueSet with no value (e.g. only extensions), which would hide the answerOptions (#2634)
     if (i.has("answerValueSet") && !Utilities.noString(i.primitiveValue("answerValueSet"))) { 
       ValueSet vs = null; 
-      if (!Utilities.noString(i.primitiveValue("answerValueSet")) && i.primitiveValue("answerValueSet").startsWith("#")) { 
+      if (i.primitiveValue("answerValueSet").startsWith("#")) { 
         ResourceWrapper contained = q.getContained(i.primitiveValue("answerValueSet").substring(1));
         vs = contained == null ? null : (ValueSet) contained.getResourceNative(); 
         if (vs != null && !vs.hasUrl()) { 
