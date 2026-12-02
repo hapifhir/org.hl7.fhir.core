@@ -1,5 +1,6 @@
 ## Validator Changes
 
+* Fix NullPointerException when an advisor file is used together with `-disable-default-resource-fetcher`
 * Validator: stop comparing every new validation message with all earlier ones when merging and de-duplicating messages - on large bundles this was about half the validation time (#2911)
 
 ## Other code changes
