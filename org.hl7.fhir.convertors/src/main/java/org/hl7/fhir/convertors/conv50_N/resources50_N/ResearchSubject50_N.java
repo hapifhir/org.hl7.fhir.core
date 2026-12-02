@@ -18,11 +18,36 @@ public class ResearchSubject50_N {
   // is made to map between it and the R5 assigned/actualComparisonGroup ids)
   public static final String COMPARISON_GROUP_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ResearchSubject.comparisonGroup";
 
+  public static final String PROGRESS_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ResearchSubject.progress";
+  public static final String SUBJECT_STATE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ResearchSubject.subjectState";
+  public static final String SUBJECT_MILESTONE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ResearchSubject.subjectMilestone";
+
+  // R5 progress to R6: a Milestone type is a subjectMilestone, anything else a subjectState
+  private static void progressToR6(java.util.List<ResearchSubject.ResearchSubjectProgressComponent> progress, org.hl7.fhir.model.core.ResearchSubject tgt) throws FHIRException {
+    for (ResearchSubject.ResearchSubjectProgressComponent t : progress) {
+      if (t.getType().hasCoding("http://terminology.hl7.org/CodeSystem/research-subject-state-type", "Milestone")) {
+        tgt.getSubjectMilestoneList().add(convertResearchSubjectSubjectMilestoneComponent(t));
+      } else {
+        tgt.getSubjectStateList().add(convertResearchSubjectSubjectStateComponent(t));
+      }
+    }
+  }
+
+  // R6 subjectState and subjectMilestone to R5 progress (the states, then the milestones)
+  private static java.util.List<ResearchSubject.ResearchSubjectProgressComponent> progressToR5(org.hl7.fhir.model.core.ResearchSubject src) throws FHIRException {
+    java.util.List<ResearchSubject.ResearchSubjectProgressComponent> res = new java.util.ArrayList<>();
+    for (org.hl7.fhir.model.core.ResearchSubject.ResearchSubjectSubjectStateComponent t : src.getSubjectStateList())
+      res.add(convertResearchSubjectSubjectStateComponent(t));
+    for (org.hl7.fhir.model.core.ResearchSubject.ResearchSubjectSubjectMilestoneComponent t : src.getSubjectMilestoneList())
+      res.add(convertResearchSubjectSubjectMilestoneComponent(t));
+    return res;
+  }
+
   public static org.hl7.fhir.model.core.ResearchSubject convertResearchSubject(org.hl7.fhir.r5.model.ResearchSubject src) throws FHIRException {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.ResearchSubject tgt = new org.hl7.fhir.model.core.ResearchSubject();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, COMPARISON_GROUP_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, COMPARISON_GROUP_EXTENSION_URL, SUBJECT_STATE_EXTENSION_URL, SUBJECT_MILESTONE_EXTENSION_URL);
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
@@ -33,12 +58,15 @@ public class ResearchSubject50_N {
       tgt.setStudy(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getStudy()));
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
-    for (ResearchSubject.ResearchSubjectProgressComponent t : src.getProgress()) {
-      if (t.getType().hasCoding("http://terminology.hl7.org/CodeSystem/research-subject-state-type", "Milestone")) {
-        tgt.getSubjectMilestoneList().add(convertResearchSubjectSubjectMilestoneComponent(t));
-      } else {
-        tgt.getSubjectStateList().add(convertResearchSubjectSubjectStateComponent(t));
-      }
+    // R5 progress is R6 subjectState and subjectMilestone. When one side's elements don't come back from the other's
+    // exactly, they are also kept whole in cross-version extensions, and the way back uses those
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasR5Extension(src.getExtension(), SUBJECT_STATE_EXTENSION_URL) || org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasR5Extension(src.getExtension(), SUBJECT_MILESTONE_EXTENSION_URL)) {
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extensionsToElementsForPath(src.getExtension(), tgt, "ResearchSubject", "6.0", "subjectState", "subjectMilestone");
+      tgt.getExtension().removeIf(e -> SUBJECT_STATE_EXTENSION_URL.equals(e.getUrl()) || SUBJECT_MILESTONE_EXTENSION_URL.equals(e.getUrl()));
+    } else {
+      progressToR6(src.getProgress(), tgt);
+      if (!org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameR5(src.getProgress(), progressToR5(tgt)))
+        org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.r5ElementsToExtensions(src, "ResearchSubject", tgt.getExtension(), "progress");
     }
     if (src.hasAssignedComparisonGroup())
       tgt.addExtension(ASSIGNED_COMPARISON_GROUP_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getAssignedComparisonGroupElement()));
@@ -66,10 +94,16 @@ public class ResearchSubject50_N {
       tgt.setStudy(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getStudy()));
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
-    for (org.hl7.fhir.model.core.ResearchSubject.ResearchSubjectSubjectStateComponent t : src.getSubjectStateList())
-      tgt.getProgress().add(convertResearchSubjectSubjectStateComponent(t));
-    for (org.hl7.fhir.model.core.ResearchSubject.ResearchSubjectSubjectMilestoneComponent t : src.getSubjectMilestoneList())
-      tgt.getProgress().add(convertResearchSubjectSubjectMilestoneComponent(t));
+    tgt.getExtension().removeIf(e -> PROGRESS_EXTENSION_URL.equals(e.getUrl()));
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasR6Extension(src.getExtension(), PROGRESS_EXTENSION_URL)) {
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extensionsToR5Elements(src.getExtension(), tgt, "ResearchSubject", "progress");
+    } else {
+      tgt.getProgress().addAll(progressToR5(src));
+      org.hl7.fhir.model.core.ResearchSubject again = new org.hl7.fhir.model.core.ResearchSubject();
+      progressToR6(tgt.getProgress(), again);
+      if (!org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameR6(src.getSubjectStateList(), again.getSubjectStateList()) || !org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameR6(src.getSubjectMilestoneList(), again.getSubjectMilestoneList()))
+        org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.elementsToExtensionsForPath(src, "ResearchSubject", tgt.getExtension(), "6.0", "subjectState", "subjectMilestone");
+    }
     if (src.hasExtension(ASSIGNED_COMPARISON_GROUP_EXTENSION_URL))
       tgt.setAssignedComparisonGroupElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId((org.hl7.fhir.model.core.IdType) src.getExtensionByUrl(ASSIGNED_COMPARISON_GROUP_EXTENSION_URL).getValue()));
     if (src.hasExtension(ACTUAL_COMPARISON_GROUP_EXTENSION_URL))

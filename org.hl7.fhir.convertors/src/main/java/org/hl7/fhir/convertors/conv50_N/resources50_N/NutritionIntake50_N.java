@@ -47,6 +47,13 @@ public class NutritionIntake50_N {
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "reported", tgt, tgt.getExtension());
     for (NutritionIntake.NutritionIntakeConsumedItemComponent t : src.getConsumedItem())
       tgt.getNutritionItemList().add(convertNutritionIntakeNutritionItemComponent(t));
+    // R5 consumedItem is R6 nutritionItem (consumed and not consumed items): when one side's don't come back from the
+    // other's exactly, they are also kept whole in cross-version extensions, which the way back uses
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, "nutritionItem", tgt.getExtension());
+    org.hl7.fhir.r5.model.NutritionIntake againR5 = new org.hl7.fhir.r5.model.NutritionIntake();
+    for (org.hl7.fhir.model.core.NutritionIntake.NutritionIntakeNutritionItemComponent t : tgt.getNutritionItemList())
+      againR5.getConsumedItem().add(convertNutritionIntakeNutritionItemComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR5IfNotRegenerated(src, againR5, "consumedItem", tgt.getExtension());
     for (org.hl7.fhir.r5.model.NutritionIntake.NutritionIntakePerformerComponent t : src.getPerformer())
       tgt.getPerformerList().add(convertNutritionIntakePerformerComponent(t));
     if (src.hasLocation())
@@ -91,6 +98,11 @@ public class NutritionIntake50_N {
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "reported", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.NutritionIntake.NutritionIntakeNutritionItemComponent t : src.getNutritionItemList())
       tgt.getConsumedItem().add(convertNutritionIntakeNutritionItemComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR5(src.getExtension(), tgt, "consumedItem", tgt.getExtension());
+    org.hl7.fhir.model.core.NutritionIntake againR6 = new org.hl7.fhir.model.core.NutritionIntake();
+    for (NutritionIntake.NutritionIntakeConsumedItemComponent t : tgt.getConsumedItem())
+      againR6.getNutritionItemList().add(convertNutritionIntakeNutritionItemComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, againR6, "nutritionItem", tgt.getExtension());
     for (org.hl7.fhir.model.core.NutritionIntake.NutritionIntakePerformerComponent t : src.getPerformerList())
       tgt.getPerformer().add(convertNutritionIntakePerformerComponent(t));
     if (src.hasLocation())

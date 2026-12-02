@@ -109,6 +109,9 @@ public class Evidence50_N {
       tgt.getStatisticList().add(convertEvidenceStatisticComponent(t));
     for (org.hl7.fhir.r5.model.Evidence.EvidenceCertaintyComponent t : src.getCertainty())
       tgt.getCertaintyList().add(convertEvidenceCertaintyComponent(t));
+    // R6 elements that R5 couldn't give back were kept whole on the way to R5
+    for (String name : new String[] {"statistic"})
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, name, tgt.getExtension());
     return tgt;
   }
 
@@ -187,6 +190,14 @@ public class Evidence50_N {
       tgt.getStatistic().add(convertEvidenceStatisticComponent(t));
     for (org.hl7.fhir.model.core.Evidence.EvidenceCertaintyComponent t : src.getCertaintyList())
       tgt.getCertainty().add(convertEvidenceCertaintyComponent(t));
+    // elements R6 holds more of than R5 (other types, codes, structure): those the R5 resource doesn't give back are
+    // also kept whole
+    String[] kept = new String[] {"statistic"};
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasAnyValue(src, kept)) {
+      org.hl7.fhir.model.core.Evidence again = convertEvidence(tgt);
+      for (String name : kept)
+        org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, again, name, tgt.getExtension());
+    }
     return tgt;
   }
 

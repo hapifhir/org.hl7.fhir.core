@@ -45,6 +45,13 @@ public class ArtifactAssessment50_N {
       tgt.setLastReviewDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(src.getLastReviewDateElement()));
     for (org.hl7.fhir.r5.model.ArtifactAssessment.ArtifactAssessmentContentComponent t : src.getContent())
       tgt.getContentList().add(convertArtifactAssessmentContentComponent(t));
+    // R6 restructured content (relatesTo for relatedArtifact, a list of authors, no informationType): when one side's
+    // content doesn't come back from the other's exactly, it is also kept whole, and the way back uses that
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, "content", tgt.getExtension());
+    org.hl7.fhir.r5.model.ArtifactAssessment againR5 = new org.hl7.fhir.r5.model.ArtifactAssessment();
+    for (org.hl7.fhir.model.core.ArtifactAssessment.ArtifactAssessmentContentComponent t : tgt.getContentList())
+      againR5.getContent().add(convertArtifactAssessmentContentComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR5IfNotRegenerated(src, againR5, "content", tgt.getExtension());
     if (src.hasWorkflowStatus())
       tgt.setWorkflowStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getWorkflowStatusElement(), convertArtifactAssessmentWorkflowStatus(src.getWorkflowStatusElement()), src.fhirType(), "workflowStatus"));
     if (src.hasDisposition())
@@ -82,6 +89,11 @@ public class ArtifactAssessment50_N {
       tgt.setLastReviewDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(src.getLastReviewDateElement()));
     for (org.hl7.fhir.model.core.ArtifactAssessment.ArtifactAssessmentContentComponent t : src.getContentList())
       tgt.getContent().add(convertArtifactAssessmentContentComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR5(src.getExtension(), tgt, "content", tgt.getExtension());
+    org.hl7.fhir.model.core.ArtifactAssessment againR6 = new org.hl7.fhir.model.core.ArtifactAssessment();
+    for (org.hl7.fhir.r5.model.ArtifactAssessment.ArtifactAssessmentContentComponent t : tgt.getContent())
+      againR6.getContentList().add(convertArtifactAssessmentContentComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, againR6, "content", tgt.getExtension());
     if (src.hasWorkflowStatus())
       tgt.setWorkflowStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getWorkflowStatusElement(), convertArtifactAssessmentWorkflowStatus(src.getWorkflowStatusElement()), src.fhirType(), "workflowStatus"));
     if (src.hasDisposition())

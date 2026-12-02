@@ -112,6 +112,8 @@ public class ActivityDefinition50_N {
       tgt.setTransformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getTransformElement()));
     for (org.hl7.fhir.r5.model.ActivityDefinition.ActivityDefinitionDynamicValueComponent t : src.getDynamicValue())
       tgt.getDynamicValueList().add(convertActivityDefinitionDynamicValueComponent(t));
+    // an R6 dosageInstruction the R5 dosages don't give back (steps, safety...) was kept whole on the way to R5
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, "dosageInstruction", tgt.getExtension());
     return tgt;
   }
 
@@ -219,6 +221,10 @@ public class ActivityDefinition50_N {
       tgt.setTransformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getTransformElement()));
     for (org.hl7.fhir.model.core.ActivityDefinition.ActivityDefinitionDynamicValueComponent t : src.getDynamicValueList())
       tgt.getDynamicValue().add(convertActivityDefinitionDynamicValueComponent(t));
+    // R6 dosageInstruction is one DosageDetails (steps of dosages, safety), R5 has a list of dosages: when those don't give it back, it
+    // is also kept whole
+    if (src.hasDosageInstruction())
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, convertActivityDefinition(tgt), "dosageInstruction", tgt.getExtension());
     return tgt;
   }
 

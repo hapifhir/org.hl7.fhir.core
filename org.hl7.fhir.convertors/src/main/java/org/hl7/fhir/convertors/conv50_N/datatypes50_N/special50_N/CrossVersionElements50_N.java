@@ -572,6 +572,9 @@ public class CrossVersionElements50_N {
     handled("AdverseEvent", "resultingEffect");
     handled("Immunization.protocolApplied", "doseNumber", "seriesDoses");
     handled("Coverage", "network");
+    handled("ResearchStudy.objective", "outcomeMeasure");
+    handled("ResearchStudy.outcomeMeasure", "reference", "type");
+    handled("ResearchStudy.objective.outcomeMeasure", "endpoint", "type");
   }
 
   private static void handled(String path, String... names) {
@@ -940,6 +943,99 @@ public class CrossVersionElements50_N {
     if (!kept)
       for (A a : src)
         tgt.add(back.apply(a));
+  }
+
+  /**
+   * Whether two lists hold the same elements in the same order (for a convertor that restructures elements, to see
+   * whether the other version gives them back)
+   */
+  public static boolean sameR5(List<? extends org.hl7.fhir.r5.model.Base> a, List<? extends org.hl7.fhir.r5.model.Base> b) {
+    if (a.size() != b.size())
+      return false;
+    for (int i = 0; i < a.size(); i++)
+      if (!a.get(i).equalsDeep(b.get(i)))
+        return false;
+    return true;
+  }
+
+  public static boolean sameR6(List<? extends Base> a, List<? extends Base> b) {
+    if (a.size() != b.size())
+      return false;
+    for (int i = 0; i < a.size(); i++)
+      if (!a.get(i).equalsDeep(b.get(i)))
+        return false;
+    return true;
+  }
+
+  /**
+   * Whether any of the named elements of src has a value (so a convertor only checks the elements that are there)
+   */
+  public static boolean hasAnyValue(Base src, String... names) {
+    for (String name : names)
+      if (hasValue(src, name))
+        return true;
+    return false;
+  }
+
+  public static boolean hasR5Extension(List<org.hl7.fhir.r5.model.Extension> extensions, String url) {
+    return extensions.stream().anyMatch(e -> url.equals(e.getUrl()));
+  }
+
+  public static boolean hasR6Extension(List<org.hl7.fhir.model.core.Extension> extensions, String url) {
+    return extensions.stream().anyMatch(e -> url.equals(e.getUrl()));
+  }
+
+  /**
+   * R5 to R6 for an element a convertor restructures: again is what the way back makes of tgt. When the R5 element
+   * name of src isn't what again has, src's values are kept whole in 5.0 extensions on tgt (tgtExtensions), and
+   * {@link #restoreR5} uses them on the way back
+   */
+  public static void keepR5IfNotRegenerated(org.hl7.fhir.r5.model.Base src, org.hl7.fhir.r5.model.Base again, String name, List<org.hl7.fhir.model.core.Extension> tgtExtensions) throws FHIRException {
+    org.hl7.fhir.r5.model.Property a = r5Child(src, name);
+    org.hl7.fhir.r5.model.Property b = r5Child(again, name);
+    if (a != null && b != null && !sameR5(a.getValues(), b.getValues()))
+      r5ElementsToExtensions(src, src.fhirType(), tgtExtensions, name);
+  }
+
+  /**
+   * R6 to R5: when R5 values of the element name were kept by {@link #keepR5IfNotRegenerated}, they replace what the
+   * convertor made of tgt's element (the extensions are removed from tgtExtensions)
+   */
+  public static void restoreR5(List<org.hl7.fhir.model.core.Extension> srcExtensions, org.hl7.fhir.r5.model.Base tgt, String name, List<org.hl7.fhir.r5.model.Extension> tgtExtensions) throws FHIRException {
+    String path = tgt.fhirType();
+    String url = url(path, "5.0", name);
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
+    if (!hasR6Extension(srcExtensions, url))
+      return;
+    org.hl7.fhir.r5.model.Property p = r5Child(tgt, name);
+    for (org.hl7.fhir.r5.model.Base v : new ArrayList<>(p.getValues()))
+      tgt.removeChild(p.getName(), v);
+    extensionsToR5Elements(srcExtensions, tgt, path, name);
+  }
+
+  /**
+   * R6 to R5, the mirror of {@link #keepR5IfNotRegenerated}
+   */
+  public static void keepR6IfNotRegenerated(Base src, Base again, String name, List<org.hl7.fhir.r5.model.Extension> tgtExtensions) throws FHIRException {
+    Property a = r6Child(src, name);
+    Property b = r6Child(again, name);
+    if (a != null && b != null && !sameR6(a.getValues(), b.getValues()))
+      elementsToExtensionsForPath(src, src.fhirType(), tgtExtensions, "6.0", name);
+  }
+
+  /**
+   * R5 to R6, the mirror of {@link #restoreR5}
+   */
+  public static void restoreR6(List<org.hl7.fhir.r5.model.Extension> srcExtensions, Base tgt, String name, List<org.hl7.fhir.model.core.Extension> tgtExtensions) throws FHIRException {
+    String path = tgt.fhirType();
+    String url = url(path, "6.0", name);
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
+    if (!hasR5Extension(srcExtensions, url))
+      return;
+    Property p = r6Child(tgt, name);
+    for (Base v : new ArrayList<>(p.getValues()))
+      tgt.removeChild(p.getName(), v);
+    extensionsToElementsForPath(srcExtensions, tgt, path, "6.0", name);
   }
 
   // an R5 value in a 5.0 extension (see r5ElementsToExtensions)

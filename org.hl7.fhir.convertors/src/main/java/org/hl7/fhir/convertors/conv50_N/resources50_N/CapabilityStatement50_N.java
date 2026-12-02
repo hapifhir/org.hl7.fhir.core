@@ -15,7 +15,6 @@ public class CapabilityStatement50_N {
   public static final String ACTOR_DEFINITION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-CapabilityStatement.actorDefinition";
   public static final String RESOURCE_DEFINITION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-CapabilityStatement.rest.resource.definition";
 
-  private static final String RESTFUL_INTERACTION_TYPE = "";
 
   public static org.hl7.fhir.model.core.CapabilityStatement convertCapabilityStatement(org.hl7.fhir.r5.model.CapabilityStatement src) throws FHIRException {
     if (src == null)
@@ -83,6 +82,9 @@ public class CapabilityStatement50_N {
       tgt.getMessagingList().add(convertCapabilityStatementMessagingComponent(t));
     for (org.hl7.fhir.r5.model.CapabilityStatement.CapabilityStatementDocumentComponent t : src.getDocument())
       tgt.getDocumentList().add(convertCapabilityStatementDocumentComponent(t));
+    // R6 elements that R5 couldn't give back were kept whole on the way to R5
+    for (String name : new String[] {"rest"})
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, name, tgt.getExtension());
     return tgt;
   }
 
@@ -152,6 +154,14 @@ public class CapabilityStatement50_N {
       tgt.getMessaging().add(convertCapabilityStatementMessagingComponent(t));
     for (org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementDocumentComponent t : src.getDocumentList())
       tgt.getDocument().add(convertCapabilityStatementDocumentComponent(t));
+    // elements R6 holds more of than R5 (other types, codes, structure): those the R5 resource doesn't give back are
+    // also kept whole
+    String[] kept = new String[] {"rest"};
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasAnyValue(src, kept)) {
+      org.hl7.fhir.model.core.CapabilityStatement again = convertCapabilityStatement(tgt);
+      for (String name : kept)
+        org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, again, name, tgt.getExtension());
+    }
     return tgt;
   }
 
@@ -1091,9 +1101,7 @@ public class CapabilityStatement50_N {
       return null;
     org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.CapabilityStatement.TypeRestfulInteraction> tgt = new org.hl7.fhir.model.core.Enumeration<>(new org.hl7.fhir.model.core.CapabilityStatement.TypeRestfulInteractionEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.hasExtension(RESTFUL_INTERACTION_TYPE)) {
-      tgt.setValue(org.hl7.fhir.model.core.CapabilityStatement.TypeRestfulInteraction.fromCode(src.getExtensionString(RESTFUL_INTERACTION_TYPE)));
-    } else if (src.getValue() != null) {
+    if (src.getValue() != null) {
       switch (src.getValue()) {
         case READ:
           tgt.setValue(org.hl7.fhir.model.core.CapabilityStatement.TypeRestfulInteraction.READ);
@@ -1166,7 +1174,8 @@ public class CapabilityStatement50_N {
           tgt.setValue(org.hl7.fhir.r5.model.CapabilityStatement.TypeRestfulInteraction.SEARCHTYPE);
           break;
         default:
-          tgt.addExtension(RESTFUL_INTERACTION_TYPE, new org.hl7.fhir.r5.model.CodeType(src.getCode()));
+          // an R6 interaction R5 doesn't have: toR5Code keeps it in a 6.0 extension
+          tgt.setValue(org.hl7.fhir.r5.model.CapabilityStatement.TypeRestfulInteraction.NULL);
           break;
       }
     }

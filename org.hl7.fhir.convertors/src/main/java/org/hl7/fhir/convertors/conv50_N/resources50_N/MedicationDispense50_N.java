@@ -84,6 +84,8 @@ public class MedicationDispense50_N {
       tgt.setSubstitution(convertMedicationDispenseSubstitutionComponent(src.getSubstitution()));
     for (org.hl7.fhir.r5.model.Reference t : src.getEventHistory())
       tgt.getEventHistoryList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    // an R6 dosageInstruction the R5 dosages don't give back (steps, safety...) was kept whole on the way to R5
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, "dosageInstruction", tgt.getExtension());
     return tgt;
   }
 
@@ -156,6 +158,10 @@ public class MedicationDispense50_N {
       tgt.setSubstitution(convertMedicationDispenseSubstitutionComponent(src.getSubstitution()));
     for (org.hl7.fhir.model.core.Reference t : src.getEventHistoryList())
       tgt.getEventHistory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    // R6 dosageInstruction is one DosageDetails (steps of dosages, safety), R5 has a list of dosages: when those don't give it back, it
+    // is also kept whole
+    if (src.hasDosageInstruction())
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, convertMedicationDispense(tgt), "dosageInstruction", tgt.getExtension());
     return tgt;
   }
 

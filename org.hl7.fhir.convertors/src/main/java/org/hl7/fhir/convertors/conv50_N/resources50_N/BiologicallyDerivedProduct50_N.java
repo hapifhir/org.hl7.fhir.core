@@ -47,6 +47,9 @@ public class BiologicallyDerivedProduct50_N {
       tgt.setStorageTempRequirements(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Range50_N.convertRange(src.getStorageTempRequirements()));
     for (org.hl7.fhir.r5.model.BiologicallyDerivedProduct.BiologicallyDerivedProductPropertyComponent t : src.getProperty())
       tgt.getPropertyList().add(convertBiologicallyDerivedProductPropertyComponent(t));
+    // R6 elements that R5 couldn't give back were kept whole on the way to R5
+    for (String name : new String[] {"productCategory"})
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, name, tgt.getExtension());
     return tgt;
   }
 
@@ -83,6 +86,14 @@ public class BiologicallyDerivedProduct50_N {
       tgt.setStorageTempRequirements(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Range50_N.convertRange(src.getStorageTempRequirements()));
     for (org.hl7.fhir.model.core.BiologicallyDerivedProduct.BiologicallyDerivedProductPropertyComponent t : src.getPropertyList())
       tgt.getProperty().add(convertBiologicallyDerivedProductPropertyComponent(t));
+    // elements R6 holds more of than R5 (other types, codes, structure): those the R5 resource doesn't give back are
+    // also kept whole
+    String[] kept = new String[] {"productCategory"};
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasAnyValue(src, kept)) {
+      org.hl7.fhir.model.core.BiologicallyDerivedProduct again = convertBiologicallyDerivedProduct(tgt);
+      for (String name : kept)
+        org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, again, name, tgt.getExtension());
+    }
     return tgt;
   }
 

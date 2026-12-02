@@ -59,6 +59,8 @@ public class MedicationStatement50_N {
       tgt.getDosage().setRenderedInstructionElement(MarkDown50_N.convertMarkDown(src.getRenderedDosageInstructionElement()));
     if (src.hasAdherence())
       tgt.setAdherence(convertMedicationStatementAdherenceComponent(src.getAdherence()));
+    // an R6 dosage the R5 dosages don't give back (steps, safety...) was kept whole on the way to R5
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, "dosage", tgt.getExtension());
     return tgt;
   }
 
@@ -107,6 +109,10 @@ public class MedicationStatement50_N {
     }
     if (src.hasAdherence())
       tgt.setAdherence(convertMedicationStatementAdherenceComponent(src.getAdherence()));
+    // R6 dosage is one DosageDetails (steps of dosages, safety), R5 has a list of dosages: when those don't give it back, it
+    // is also kept whole
+    if (src.hasDosage())
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, convertMedicationStatement(tgt), "dosage", tgt.getExtension());
     return tgt;
   }
 

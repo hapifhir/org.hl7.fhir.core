@@ -46,8 +46,6 @@ public class DeviceAssociation50_N {
     }
     if (src.hasExtension(STATUS_EXTENSION_URL) && src.getExtensionByUrl(STATUS_EXTENSION_URL).hasValue())
       tgt.getStatusElement().setValueAsString(src.getExtensionByUrl(STATUS_EXTENSION_URL).getValue().primitiveValue());
-    if (src.hasStatus() && !src.getStatus().equalsDeep(r5Status(tgt)))
-      tgt.addExtension(R5_STATUS_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatus()));
     // R5 has a list of statusReason, R6 one: the first is R6's, the rest are kept
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.listToChoiceR6(src, src.getExtension(), "statusReason", tgt, tgt.getExtension(), v -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) v));
     if (src.hasExtension(RELATIONSHIP_STATUS_EXTENSION_URL))
@@ -60,6 +58,12 @@ public class DeviceAssociation50_N {
       tgt.getBodyStructureList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getBodyStructure()));
     if (src.hasPeriod())
       tgt.setPeriod(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Period50_N.convertPeriod(src.getPeriod()));
+    // R6 elements that R5 couldn't give back were kept whole on the way to R5
+    for (String name : new String[] {"bodyStructure", "relationship"})
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, name, tgt.getExtension());
+    // checked after R6's elements are restored, so it compares with what the way back really starts from
+    if (src.hasStatus() && !src.getStatus().equalsDeep(r5Status(tgt)))
+      tgt.addExtension(R5_STATUS_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatus()));
     return tgt;
   }
 
@@ -106,6 +110,14 @@ public class DeviceAssociation50_N {
       tgt.setBodyStructure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToRef(t));
     if (src.hasPeriod())
       tgt.setPeriod(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Period50_N.convertPeriod(src.getPeriod()));
+    // elements R6 holds more of than R5 (other types, codes, structure): those the R5 resource doesn't give back are
+    // also kept whole
+    String[] kept = new String[] {"bodyStructure", "relationship"};
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasAnyValue(src, kept)) {
+      org.hl7.fhir.model.core.DeviceAssociation again = convertDeviceAssociation(tgt);
+      for (String name : kept)
+        org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, again, name, tgt.getExtension());
+    }
     return tgt;
   }
 
