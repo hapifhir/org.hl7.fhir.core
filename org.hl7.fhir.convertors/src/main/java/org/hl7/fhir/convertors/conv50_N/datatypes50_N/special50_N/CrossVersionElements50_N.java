@@ -251,8 +251,11 @@ public class CrossVersionElements50_N {
     if (src.isPrimitive() || src instanceof org.hl7.fhir.r5.model.Extension)
       return;
     // only the same element on both sides: a convertor also copies between types (a CodeableConcept into a
-    // CodeableReference), and then the elements one has and the other hasn't are not the same element's
-    if (!src.fhirType().equals(tgt.fhirType()))
+    // CodeableReference), and then the elements one has and the other hasn't are not the same element's. A backbone
+    // element the convertor maps to one of another name (R5 SubscriptionTopic.resourceTrigger, R6 trigger) is the
+    // same element: the extensions are named by each side's own path
+    if (!src.fhirType().equals(tgt.fhirType())
+        && !(src instanceof org.hl7.fhir.r5.model.BackboneElement && tgt instanceof org.hl7.fhir.model.core.BackboneElement))
       return;
     String path = src.fhirType();
     for (org.hl7.fhir.r5.model.Property p : src.children()) {
@@ -275,7 +278,8 @@ public class CrossVersionElements50_N {
     if (src.isPrimitive() || src instanceof org.hl7.fhir.model.core.Extension)
       return;
     // only the same element on both sides (see carryToR6)
-    if (!src.fhirType().equals(tgt.fhirType()))
+    if (!src.fhirType().equals(tgt.fhirType())
+        && !(src instanceof org.hl7.fhir.model.core.BackboneElement && tgt instanceof org.hl7.fhir.r5.model.BackboneElement))
       return;
     newElementsToR5(src, tgt, tgtExtensions);
     String path = tgt.fhirType();
@@ -674,6 +678,8 @@ public class CrossVersionElements50_N {
     handled("MeasureReport", "scoring", "improvementNotation");
     handled("NutritionOrder", "additive");
     handled("NutritionOrder.enteralFormula", "additive");
+    handled("NutritionOrder.additive", "modularType");
+    handled("NutritionOrder.enteralFormula.additive", "type");
     handled("Task", "focus");
     handled("MedicationRequest", "renderedDosageInstruction");
     handled("MedicationDispense", "renderedDosageInstruction");
