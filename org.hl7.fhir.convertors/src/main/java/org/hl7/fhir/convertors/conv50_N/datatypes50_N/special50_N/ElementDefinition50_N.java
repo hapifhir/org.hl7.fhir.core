@@ -353,7 +353,7 @@ public class ElementDefinition50_N {
     org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent tgt = new org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasStrength())
-      tgt.setStrengthElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertBindingStrength(src.getStrengthElement()));
+      tgt.setStrengthElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStrengthElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertBindingStrength(src.getStrengthElement()), src.fhirType(), "strength"));
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDescriptionElement()));
     if (src.hasValueSet())
@@ -369,7 +369,7 @@ public class ElementDefinition50_N {
     org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent tgt = new org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasStrength())
-      tgt.setStrengthElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertBindingStrength(src.getStrengthElement()));
+      tgt.setStrengthElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStrengthElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertBindingStrength(src.getStrengthElement()), src.fhirType(), "strength"));
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDescriptionElement()));
     if (src.hasValueSet())

@@ -42,11 +42,11 @@ public class NutritionOrder50_N {
     if (src.hasGroupIdentifier())
       tgt.setGroupIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getGroupIdentifier()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasIntent())
-      tgt.setIntentElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestIntent(src.getIntentElement()));
+      tgt.setIntentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getIntentElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestIntent(src.getIntentElement()), src.fhirType(), "intent"));
     if (src.hasPriority())
-      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()));
+      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getPriorityElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()), src.fhirType(), "priority"));
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
@@ -96,11 +96,11 @@ public class NutritionOrder50_N {
     if (src.hasGroupIdentifier())
       tgt.setGroupIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getGroupIdentifier()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasIntent())
-      tgt.setIntentElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestIntent(src.getIntentElement()));
+      tgt.setIntentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getIntentElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestIntent(src.getIntentElement()), src.fhirType(), "intent"));
     if (src.hasPriority())
-      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()));
+      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getPriorityElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()), src.fhirType(), "priority"));
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())

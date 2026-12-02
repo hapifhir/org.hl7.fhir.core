@@ -53,7 +53,7 @@ public class Evidence50_N {
       tgt.setCiteAsElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowToR6(src.getCiteAs(), v -> v instanceof org.hl7.fhir.r5.model.MarkdownType ? org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown((org.hl7.fhir.r5.model.MarkdownType) v) : null,
         (org.hl7.fhir.model.core.MarkdownType v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(v), tgt.getExtension(), CITE_AS_EXTENSION_URL));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -102,6 +102,7 @@ public class Evidence50_N {
       tgt.getVariableDefinitionList().add(convertEvidenceVariableDefinitionComponent(t));
     if (src.hasSynthesisType())
       tgt.getSynthesisTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSynthesisType()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "synthesisType", tgt.getExtension());
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getStudyDesign())
       tgt.getStudyDesignList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.r5.model.Evidence.EvidenceStatisticComponent t : src.getStatistic())
@@ -130,7 +131,7 @@ public class Evidence50_N {
     if (src.hasCiteAsElement() || src.hasExtension(CITE_AS_EXTENSION_URL))
       tgt.setCiteAs(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getCiteAsElement(), (org.hl7.fhir.model.core.MarkdownType v) -> (org.hl7.fhir.r5.model.DataType) org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(v), src.getExtension(), tgt.getExtension(), CITE_AS_EXTENSION_URL));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -177,8 +178,9 @@ public class Evidence50_N {
     }
     for (org.hl7.fhir.model.core.Evidence.EvidenceVariableDefinitionComponent t : src.getVariableDefinitionList())
       tgt.getVariableDefinition().add(convertEvidenceVariableDefinitionComponent(t));
-    for (org.hl7.fhir.model.core.CodeableConcept t : src.getSynthesisTypeList())
-      tgt.setSynthesisType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
+    if (src.hasSynthesisType())
+      tgt.setSynthesisType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSynthesisTypeList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "synthesisType", tgt.getExtension()); // R6 allows more than one
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getStudyDesignList())
       tgt.getStudyDesign().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.model.core.Evidence.EvidenceStatisticComponent t : src.getStatisticList())
@@ -510,6 +512,7 @@ public class Evidence50_N {
       tgt.setRating(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRating()));
     if (src.hasRater())
       tgt.getRaterList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getRaterElement()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "rater", tgt.getExtension());
     for (org.hl7.fhir.r5.model.Evidence.EvidenceCertaintyComponent t : src.getSubcomponent())
       tgt.getSubcomponentList().add(convertEvidenceCertaintyComponent(t));
     return tgt;
@@ -528,8 +531,9 @@ public class Evidence50_N {
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasRating())
       tgt.setRating(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRating()));
-    for (org.hl7.fhir.model.core.StringType t : src.getRaterList())
-      tgt.setRaterElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(t));
+    if (src.hasRater())
+      tgt.setRaterElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getRaterList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "rater", tgt.getExtension()); // R6 allows more than one
     for (org.hl7.fhir.model.core.Evidence.EvidenceCertaintyComponent t : src.getSubcomponentList())
       tgt.getSubcomponent().add(convertEvidenceCertaintyComponent(t));
     return tgt;

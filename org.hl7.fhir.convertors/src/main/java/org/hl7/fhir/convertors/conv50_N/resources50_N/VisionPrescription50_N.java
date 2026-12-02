@@ -28,7 +28,7 @@ public class VisionPrescription50_N {
     if (src.hasExtension(GROUP_IDENTIFIER_EXTENSION_URL))
       tgt.setGroupIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier((org.hl7.fhir.r5.model.Identifier) src.getExtensionByUrl(GROUP_IDENTIFIER_EXTENSION_URL).getValue()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFinancialResourceStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFinancialResourceStatusCodes(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExtension(INTENT_EXTENSION_URL))
       tgt.setIntent(org.hl7.fhir.model.core.Enumerations.RequestIntent.fromCode(src.getExtensionByUrl(INTENT_EXTENSION_URL).getValue().primitiveValue()));
     if (src.hasExtension(PRIORITY_EXTENSION_URL))
@@ -62,7 +62,7 @@ public class VisionPrescription50_N {
     if (src.hasGroupIdentifier())
       tgt.addExtension(GROUP_IDENTIFIER_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getGroupIdentifier()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFinancialResourceStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFinancialResourceStatusCodes(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasIntent())
       tgt.addExtension(INTENT_EXTENSION_URL, new org.hl7.fhir.r5.model.CodeType(src.getIntent().toCode()));
     if (src.hasPriority())

@@ -8,6 +8,8 @@ import org.hl7.fhir.exceptions.FHIRException;
 
 public class ImagingSelection50_N {
 
+  public static final String INSTANCE_IMAGE_REGION_3D_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ImagingSelection.instance.imageRegion3D";
+
   // modality and the instance selection lists (frameNumber etc) are new in R6 - carried in R5
   // as cross-version extensions. instance.subset was removed in R6 - carried in R6 as a
   // cross-version extension
@@ -55,14 +57,20 @@ public class ImagingSelection50_N {
       tgt.setFrameOfReferenceUidElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getFrameOfReferenceUidElement()));
     if (src.hasBodySite())
       tgt.getBodySiteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getBodySite()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "bodySite", tgt.getExtension());
     for (org.hl7.fhir.r5.model.Reference t : src.getFocus())
       tgt.getFocusList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.r5.model.Reference t : src.getEndpoint())
       tgt.getEndpointList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    // R5 has imageRegion3D on each instance, R6 on the selection: the first instance's are R6's, and every other
+    // instance keeps its own in a 5.0 extension (the generic carrying, as for any element R6 doesn't have)
     for (org.hl7.fhir.r5.model.ImagingSelection.ImagingSelectionInstanceComponent t : src.getInstance())
       tgt.getInstanceList().add(convertImagingSelectionInstanceComponent(t));
-    for (org.hl7.fhir.r5.model.ImagingSelection.ImageRegion3DComponent t : src.getInstanceFirstRep().getImageRegion3D())
-      tgt.getImageRegion3DList().add(convertImageRegion3DComponent(t));
+    if (src.hasInstance()) {
+      for (org.hl7.fhir.r5.model.ImagingSelection.ImageRegion3DComponent t : src.getInstance().get(0).getImageRegion3D())
+        tgt.getImageRegion3DList().add(convertImageRegion3DComponent(t));
+      tgt.getInstanceList().get(0).getExtension().removeIf(e -> INSTANCE_IMAGE_REGION_3D_EXTENSION_URL.equals(e.getUrl()));
+    }
     return tgt;
   }
 
@@ -98,16 +106,18 @@ public class ImagingSelection50_N {
       tgt.setSeriesNumberElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getSeriesNumberElement()));
     if (src.hasFrameOfReferenceUid())
       tgt.setFrameOfReferenceUidElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getFrameOfReferenceUidElement()));
-    for (org.hl7.fhir.model.core.CodeableReference t : src.getBodySiteList())
-      tgt.setBodySite(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
+    if (src.hasBodySite())
+      tgt.setBodySite(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getBodySiteList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "bodySite", tgt.getExtension()); // R6 allows more than one
     for (org.hl7.fhir.model.core.Reference t : src.getFocusList())
       tgt.getFocus().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.model.core.Reference t : src.getEndpointList())
       tgt.getEndpoint().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.model.core.ImagingSelection.ImagingSelectionInstanceComponent t : src.getInstanceList())
       tgt.getInstance().add(convertImagingSelectionInstanceComponent(t));
-    for (org.hl7.fhir.model.core.ImagingSelection.ImageRegion3DComponent t : src.getImageRegion3DList())
-      tgt.getInstanceFirstRep().getImageRegion3D().add(convertImageRegion3DComponent(t));
+    if (src.hasImageRegion3D() && !tgt.getInstanceFirstRep().hasImageRegion3D())
+      for (org.hl7.fhir.model.core.ImagingSelection.ImageRegion3DComponent t : src.getImageRegion3DList())
+        tgt.getInstanceFirstRep().getImageRegion3D().add(convertImageRegion3DComponent(t));
     return tgt;
   }
 

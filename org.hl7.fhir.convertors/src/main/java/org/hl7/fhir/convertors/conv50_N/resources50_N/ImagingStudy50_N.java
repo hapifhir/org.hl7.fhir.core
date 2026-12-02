@@ -136,6 +136,7 @@ public class ImagingStudy50_N {
       tgt.getEndpointList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasBodySite())
       tgt.getBodySiteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getBodySite()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "bodySite", tgt.getExtension());
     for (org.hl7.fhir.r5.model.Reference t : src.getSpecimen())
       tgt.getSpecimenList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStarted())
@@ -166,8 +167,9 @@ public class ImagingStudy50_N {
       tgt.setNumberOfInstancesElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getNumberOfInstancesElement()));
     for (org.hl7.fhir.model.core.Reference t : src.getEndpointList())
       tgt.getEndpoint().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
-    for (org.hl7.fhir.model.core.CodeableReference t : src.getBodySiteList())
-      tgt.setBodySite(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
+    if (src.hasBodySite())
+      tgt.setBodySite(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getBodySiteList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "bodySite", tgt.getExtension()); // R6 allows more than one
     for (org.hl7.fhir.model.core.Reference t : src.getSpecimenList())
       tgt.getSpecimen().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStarted())

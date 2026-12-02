@@ -31,7 +31,7 @@ public class ConceptMap50_N {
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -100,7 +100,7 @@ public class ConceptMap50_N {
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -304,7 +304,7 @@ public class ConceptMap50_N {
     if (src.hasValueSet())
       tgt.setValueSetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getValueSetElement()));
     if (src.hasRelationship())
-      tgt.setRelationshipElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertConceptMapRelationship(src.getRelationshipElement()));
+      tgt.setRelationshipElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getRelationshipElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertConceptMapRelationship(src.getRelationshipElement()), src.fhirType(), "relationship"));
     if (src.hasComment())
       tgt.setCommentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getCommentElement()));
     for (org.hl7.fhir.r5.model.ConceptMap.MappingPropertyComponent t : src.getProperty())
@@ -328,7 +328,7 @@ public class ConceptMap50_N {
     if (src.hasValueSet())
       tgt.setValueSetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getValueSetElement()));
     if (src.hasRelationship())
-      tgt.setRelationshipElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertConceptMapRelationship(src.getRelationshipElement()));
+      tgt.setRelationshipElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getRelationshipElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertConceptMapRelationship(src.getRelationshipElement()), src.fhirType(), "relationship"));
     if (src.hasComment())
       tgt.setCommentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getCommentElement()));
     for (org.hl7.fhir.model.core.ConceptMap.MappingPropertyComponent t : src.getPropertyList())
@@ -404,7 +404,7 @@ public class ConceptMap50_N {
     if (src.hasValueSet())
       tgt.setValueSetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getValueSetElement()));
     if (src.hasRelationship())
-      tgt.setRelationshipElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertConceptMapRelationship(src.getRelationshipElement()));
+      tgt.setRelationshipElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getRelationshipElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertConceptMapRelationship(src.getRelationshipElement()), src.fhirType(), "relationship"));
     if (src.hasOtherMap())
       tgt.setOtherMapElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getOtherMapElement()));
     return tgt;
@@ -426,7 +426,7 @@ public class ConceptMap50_N {
     if (src.hasValueSet())
       tgt.setValueSetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getValueSetElement()));
     if (src.hasRelationship())
-      tgt.setRelationshipElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertConceptMapRelationship(src.getRelationshipElement()));
+      tgt.setRelationshipElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getRelationshipElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertConceptMapRelationship(src.getRelationshipElement()), src.fhirType(), "relationship"));
     if (src.hasOtherMap())
       tgt.setOtherMapElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getOtherMapElement()));
     return tgt;

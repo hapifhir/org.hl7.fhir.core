@@ -34,7 +34,7 @@ public class SearchParameter50_N {
     if (src.hasDerivedFrom())
       tgt.setDerivedFromElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getDerivedFromElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -62,7 +62,7 @@ public class SearchParameter50_N {
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.VersionIndependentResourceTypesAll> t : src.getBase())
       tgt.getBaseList().add(convertResourceType(t));
     if (src.hasType())
-      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasExpression())
       tgt.setExpressionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getExpressionElement()));
     if (src.hasProcessingMode())
@@ -105,7 +105,7 @@ public class SearchParameter50_N {
     if (src.hasDerivedFrom())
       tgt.setDerivedFromElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getDerivedFromElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -133,7 +133,7 @@ public class SearchParameter50_N {
     for (org.hl7.fhir.model.core.UriType t : src.getBaseList())
       tgt.getBase().add(convertResourceType(t));
     if (src.hasType())
-      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasExpression())
       tgt.setExpressionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getExpressionElement()));
     if (src.hasProcessingMode())
@@ -357,12 +357,17 @@ public class SearchParameter50_N {
     return tgt;
   }
 
+  // R6 base and target are uris, R5's resource type codes: a uri that isn't an R5 resource type is kept in this extension
+  public static final String RESOURCE_TYPE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-SearchParameter.base";
+
   private static UriType convertResourceType(Enumeration<Enumerations.VersionIndependentResourceTypesAll> src) {
     if (src == null || src.isEmpty())
       return null;
     UriType tgt = new UriType();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.getValue() != null) {
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, RESOURCE_TYPE_EXTENSION_URL);
+    if (src.hasExtension(RESOURCE_TYPE_EXTENSION_URL)) {
+      tgt.setValue(src.getExtensionByUrl(RESOURCE_TYPE_EXTENSION_URL).getValue().primitiveValue());
+    } else if (src.getValue() != null) {
       tgt.setValue(src.getCode());
     }
     return tgt;
@@ -377,6 +382,8 @@ public class SearchParameter50_N {
     if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.isValidCode(Enumerations.VersionIndependentResourceTypesAll::isValidCode, src.getValue())) {
       Enumerations.VersionIndependentResourceTypesAll e = Enumerations.VersionIndependentResourceTypesAll.fromCode(src.getValue());
       tgt.setValue(e);
+    } else if (src.getValue() != null) {
+      tgt.addExtension(RESOURCE_TYPE_EXTENSION_URL, new org.hl7.fhir.r5.model.UriType(src.getValue()));
     }
     return tgt;
   }

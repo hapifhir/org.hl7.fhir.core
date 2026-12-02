@@ -25,7 +25,7 @@ public class Quantity50_N {
     if (src.hasValue())
       tgt.setValueElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getValueElement()));
     if (src.hasComparator())
-      tgt.setComparatorElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertQuantityComparator(src.getComparatorElement()));
+      tgt.setComparatorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getComparatorElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertQuantityComparator(src.getComparatorElement()), src.fhirType(), "comparator"));
     if (src.hasUnit())
       tgt.setUnitElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getUnitElement()));
     if (src.hasSystem())
@@ -51,7 +51,7 @@ public class Quantity50_N {
     if (src.hasValue())
       tgt.setValueElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getValueElement()));
     if (src.hasComparator())
-      tgt.setComparatorElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertQuantityComparator(src.getComparatorElement()));
+      tgt.setComparatorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getComparatorElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertQuantityComparator(src.getComparatorElement()), src.fhirType(), "comparator"));
     if (src.hasUnit())
       tgt.setUnitElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getUnitElement()));
     if (src.hasSystem())

@@ -104,6 +104,7 @@ public class ArtifactAssessment50_N {
       tgt.setQuantity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getQuantity()));
     if (src.hasAuthor())
       tgt.getAuthorList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getAuthor()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "author", tgt.getExtension());
     for (org.hl7.fhir.r5.model.UriType t : src.getPath())
       tgt.getPathList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(t));
     // todo: R5 content.relatedArtifact <-> R6 content.relatesTo is not handled yet
@@ -129,8 +130,9 @@ public class ArtifactAssessment50_N {
       tgt.getClassifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasQuantity())
       tgt.setQuantity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getQuantity()));
-    for (org.hl7.fhir.model.core.Reference t : src.getAuthorList())
-      tgt.setAuthor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    if (src.hasAuthor())
+      tgt.setAuthor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getAuthorList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "author", tgt.getExtension()); // R6 allows more than one
     for (org.hl7.fhir.model.core.UriType t : src.getPathList())
       tgt.getPath().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(t));
     // todo: R5 content.relatedArtifact <-> R6 content.relatesTo is not handled yet
