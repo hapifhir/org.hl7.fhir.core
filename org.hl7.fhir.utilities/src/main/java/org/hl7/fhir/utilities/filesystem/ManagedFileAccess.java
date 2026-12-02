@@ -112,6 +112,17 @@ public class ManagedFileAccess {
    * @param paths the folders, absolute or relative to the current folder
    */
   public static synchronized void setAllowedPaths(List<String> paths) {
+    allowedPaths = java.util.Collections.unmodifiableList(getRealAndUniquePaths(paths));
+  }
+
+  /**
+   * Resolves each path to where it really is (see {@link #realPath}), or to its normalised absolute form if it can't
+   * be resolved, then drops duplicates and paths inside other ones (see {@link #getUniquePaths})
+   *
+   * @param paths the folders, absolute or relative to the current folder. Null entries are ignored
+   * @return the real paths, with no duplicates and none inside another
+   */
+  private static @Nonnull List<String> getRealAndUniquePaths(List<String> paths) {
     final List<String> realPaths = new ArrayList<>();
     if (paths != null) {
       for (String path : paths) {
@@ -121,8 +132,7 @@ public class ManagedFileAccess {
         }
       }
     }
-    final List<String> uniquePaths = getUniquePaths(realPaths);
-    allowedPaths = java.util.Collections.unmodifiableList(uniquePaths);
+    return getUniquePaths(realPaths);
   }
 
   protected static @Nonnull List<String> getUniquePaths(List<String> realPaths) {
@@ -165,11 +175,11 @@ public class ManagedFileAccess {
     if (allowedPaths.isEmpty()) {
       throw new IllegalStateException("File access isn't limited to any folders, so folders can't be added to the allowed ones");
     }
-    List<String> allowed = new ArrayList<>(allowedPaths);
-    if (paths != null) {
-      allowed.addAll(paths);
-    }
-    setAllowedPaths(allowed);
+    // the existing paths were resolved when they were set, so they are kept as they are: resolving them again could
+    // follow a link created since then (to somewhere outside the limit). Only the new ones are resolved
+    final List<String> allowed = new ArrayList<>(allowedPaths);
+    allowed.addAll(getRealAndUniquePaths(paths));
+    allowedPaths = java.util.Collections.unmodifiableList(getUniquePaths(allowed));
   }
 
   /**
