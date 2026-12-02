@@ -123,6 +123,11 @@ public class SubscriptionTopic50_N {
       tgt.setResourceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getResourceElement()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.SubscriptionTopic.InteractionTrigger> t : src.getSupportedInteraction())
       tgt.getSupportedInteractionList().add(convertInteractionTrigger(t));
+    if (src.hasQueryCriteria()) {
+      // the same elements in R5 and R6
+      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src.getQueryCriteria(), tgt.getQueryCriteria());
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.copySameElements(src.getQueryCriteria(), tgt.getQueryCriteria(), "previous", "resultForCreate", "current", "resultForDelete", "requireBoth");
+    }
     if (src.hasFhirPathCriteria())
       tgt.setFhirPathCriteriaElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getFhirPathCriteriaElement()));
     return tgt;
@@ -139,6 +144,10 @@ public class SubscriptionTopic50_N {
       tgt.setResourceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getResourceElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.SubscriptionTopic.InteractionTrigger> t : src.getSupportedInteractionList())
       tgt.getSupportedInteraction().add(convertInteractionTrigger(t));
+    if (src.hasQueryCriteria()) {
+      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src.getQueryCriteria(), tgt.getQueryCriteria());
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.copySameElements(src.getQueryCriteria(), tgt.getQueryCriteria(), "previous", "resultForCreate", "current", "resultForDelete", "requireBoth");
+    }
     if (src.hasFhirPathCriteria())
       tgt.setFhirPathCriteriaElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getFhirPathCriteriaElement()));
     return tgt;
