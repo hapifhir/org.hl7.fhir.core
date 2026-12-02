@@ -315,8 +315,8 @@ public class Coverage40_N {
   }
 
   private static boolean isValueOnly(org.hl7.fhir.model.core.Identifier t) {
-    return t.hasValue() && !t.hasSystem() && !t.hasUse() && !t.hasType() && !t.hasPeriod() && !t.hasAssigner() && !t.hasId() && !t.hasExtension()
-      && !t.getValueElement().hasExtension();
+    // (the value's id and extensions are the R4 string's)
+    return t.hasValue() && !t.hasSystem() && !t.hasUse() && !t.hasType() && !t.hasPeriod() && !t.hasAssigner() && !t.hasId() && !t.hasExtension();
   }
 
   // whether an R4 payor is a patient or related person (R6 paymentBy.party) rather than an organisation (R6 insurer)

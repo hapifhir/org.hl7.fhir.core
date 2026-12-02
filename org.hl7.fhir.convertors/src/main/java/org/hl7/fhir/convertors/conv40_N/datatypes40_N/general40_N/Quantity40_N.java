@@ -95,20 +95,22 @@ public class Quantity40_N {
   public static void copyQuantity(org.hl7.fhir.r4.model.Quantity src, org.hl7.fhir.model.core.Quantity tgt) throws FHIRException {
     if (src == null || tgt == null) return;
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
-    if (src.hasValue()) tgt.setValue(src.getValue());
+    // the elements, not just their values, so their ids and extensions come too
+    if (src.hasValue()) tgt.setValueElement(Decimal40_N.convertDecimal(src.getValueElement()));
     if (src.hasComparator()) tgt.setComparatorElement(CrossVersionElements40_N.toR6Code(src.getComparatorElement(), convertQuantityComparator(src.getComparatorElement()), src.fhirType(), "comparator"));
-    if (src.hasUnit()) tgt.setUnit(src.getUnit());
-    if (src.hasSystem()) tgt.setSystem(src.getSystem());
-    if (src.hasCode()) tgt.setCode(src.getCode());
+    if (src.hasUnit()) tgt.setUnitElement(String40_N.convertString(src.getUnitElement()));
+    if (src.hasSystem()) tgt.setSystemElement(Uri40_N.convertUri(src.getSystemElement()));
+    if (src.hasCode()) tgt.setCodeElement(Code40_N.convertCode(src.getCodeElement()));
   }
 
   public static void copyQuantity(org.hl7.fhir.model.core.Quantity src, org.hl7.fhir.r4.model.Quantity tgt) throws FHIRException {
     if (src == null || tgt == null) return;
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
-    if (src.hasValue()) tgt.setValue(src.getValue());
+    // the elements, not just their values, so their ids and extensions come too
+    if (src.hasValue()) tgt.setValueElement(Decimal40_N.convertDecimal(src.getValueElement()));
     if (src.hasComparator()) tgt.setComparatorElement(CrossVersionElements40_N.toR4Code(src.getComparatorElement(), convertQuantityComparator(src.getComparatorElement()), src.fhirType(), "comparator"));
-    if (src.hasUnit()) tgt.setUnit(src.getUnit());
-    if (src.hasSystem()) tgt.setSystem(src.getSystem());
-    if (src.hasCode()) tgt.setCode(src.getCode());
+    if (src.hasUnit()) tgt.setUnitElement(String40_N.convertString(src.getUnitElement()));
+    if (src.hasSystem()) tgt.setSystemElement(Uri40_N.convertUri(src.getSystemElement()));
+    if (src.hasCode()) tgt.setCodeElement(Code40_N.convertCode(src.getCodeElement()));
   }
 }

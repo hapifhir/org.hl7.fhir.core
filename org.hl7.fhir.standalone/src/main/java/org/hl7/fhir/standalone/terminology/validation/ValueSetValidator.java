@@ -27,6 +27,8 @@ import org.hl7.fhir.model.core.OperationOutcome.IssueType;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.core.ValueSet.*;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities;
+import org.hl7.fhir.standalone.terminology.expansion.KnownProperties;
+import org.hl7.fhir.standalone.terminology.expansion.PropertyFilter;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientManager;
 import org.hl7.fhir.standalone.terminology.providers.CodeSystemProvider;
 import org.hl7.fhir.standalone.terminology.providers.SpecialCodeSystem;
@@ -1191,15 +1193,16 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
       List<String> reasons = new ArrayList<>();
       for (ConceptReferenceComponent c : inc.getConceptList()) {
-        if (CodeSystemUtilities.findCodeOrAltCode(cs.getConceptList(), c.getCode()) == null && CodeSystemUtilities.findReservedCodeConcept(cs, c.getCode()) == null) {
-          reasons.add(context.formatMessage(I18nConstants.VALUESET_EXPANSION_INCLUDE_UNKNOWN_CODE_ERROR, c.getCode(), cs.getVersionedUrl()));
+        if (CodeSystemUtilities.findCodeOrAltCode(cs.getConceptList(), c.getCode()) == null && CodeSystemUtilities.findReservedCodeConcept(cs, c.getCode()) == null
+            && findCodeAnyCase(cs, c.getCode()) == null) {
+          reasons.add(context.formatMessage(I18nConstants.VALUESET_INVALID_INCLUDE_UNKNOWN_CODE, c.getCode(), cs.getVersionedUrl()));
         }
       }
       for (ConceptSetFilterComponent f : inc.getFilterList()) {
         if (f.hasValue() && Utilities.existsInList(f.getProperty(), "concept", "code") && f.getOp() != null
             && Utilities.existsInList(f.getOp().toCode(), "=", "is-a", "descendent-of", "child-of", "descendent-leaf", "generalizes")
-            && CodeSystemUtilities.findCodeOrAltCode(cs.getConceptList(), f.getValue()) == null) {
-          reasons.add(context.formatMessage(I18nConstants.VALUESET_EXPANSION_FILTER_UNKNOWN_CODE_ERROR, f.getProperty(), f.getOp().toCode(), f.getValue(), cs.getVersionedUrl()));
+            && CodeSystemUtilities.findCodeOrAltCode(cs.getConceptList(), f.getValue()) == null && findCodeAnyCase(cs, f.getValue()) == null) {
+          reasons.add(context.formatMessage(I18nConstants.VALUESET_INVALID_FILTER_UNKNOWN_CODE, f.getProperty(), f.getOp().toCode(), f.getValue(), cs.getVersionedUrl()));
         }
       }
       for (String reason : reasons) {
@@ -1752,7 +1755,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
 
   private ConceptDefinitionComponent findCodeInConcept(ConceptDefinitionComponent concept, String code, boolean caseSensitive, AlternateCodesProcessingRules altCodeRules) {
     opContext.deadCheck("findCodeInConcept: "+code.toString()+", "+concept.toString());
-    if (code.equals(concept.getCode())) {
+    if (code.equals(concept.getCode()) || (!caseSensitive && code.equalsIgnoreCase(concept.getCode()))) {
       return concept;
     }
     ConceptDefinitionComponent cc = findCodeInConcept(concept.getConceptList(), code, caseSensitive, altCodeRules);
@@ -2215,9 +2218,10 @@ public class ValueSetValidator extends ValueSetProcessBase {
         String tv = t.getValue().primitiveValue().substring(system.length() + 1);
         if (!b) {
           result = tv;
+          b = true;
           vssrc.setElement(t.getValue());
         } else if (!tv.equals(result)) {
-          throw failWithIssue(IssueType.EXCEPTION, OpIssueCode.VersionError, null, I18nConstants.SYSTEM_VERSION_MULTIPLE_OVERRIDE, system, result, tv);
+          throw failWithRequestIssue(IssueType.EXCEPTION, OpIssueCode.VersionError, null, I18nConstants.SYSTEM_VERSION_MULTIPLE_OVERRIDE, system, result, tv);
         }
       }
     }
@@ -2228,9 +2232,10 @@ public class ValueSetValidator extends ValueSetProcessBase {
           String tv = t.getValue().primitiveValue().substring(system.length() + 1);
           if (!b) {
             result = tv;
+            b = true;
             vssrc.setElement(t.getValue());
           } else if (!tv.equals(result)) {
-            throw failWithIssue(IssueType.EXCEPTION, OpIssueCode.VersionError, null, I18nConstants.SYSTEM_VERSION_MULTIPLE_DEFAULT, system, result, tv);
+            throw failWithRequestIssue(IssueType.EXCEPTION, OpIssueCode.VersionError, null, I18nConstants.SYSTEM_VERSION_MULTIPLE_DEFAULT, system, result, tv);
           }
         }
       }
@@ -2420,8 +2425,11 @@ public class ValueSetValidator extends ValueSetProcessBase {
       info.setFoundVersion(cs.getVersion());
       checkVersion(path, vsi.getSystem(), cs.getVersion(), va, issues);
       checkCanonical(info.getIssues(), path, cs, valueset);
+      // filters, the listed concepts and the inactive check use the code as the code system has it: in a
+      // code system that isn't case sensitive the code may be written in another case
+      String csCode = codeSystemForm(cs, code);
       if ((valueset.getCompose().hasInactive() && !valueset.getCompose().getInactive()) || options.isActiveOnly()) {
-        if (!excluding && CodeSystemUtilities.isInactive(cs, code)) {
+        if (!excluding && CodeSystemUtilities.isInactive(cs, csCode)) {
           info.addIssue(makeIssue(IssueSeverity.ERROR, IssueType.BUSINESSRULE, path+".code", context.formatMessage(I18nConstants.STATUS_CODE_WARNING_CODE, "not active", code), OpIssueCode.CodeRule, null, I18nConstants.STATUS_CODE_WARNING_CODE));
           return false;
         }
@@ -2433,7 +2441,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
         ok = true;
         int i = 0;
         for (ConceptSetFilterComponent f : vsi.getFilterList()) {
-          if (!codeInFilter(cs, vspath+".filter["+i+"]", system, f, code)) {
+          if (!codeInFilter(cs, vspath+".filter["+i+"]", system, f, csCode)) {
             return false;
           }
           i++;
@@ -2444,7 +2452,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       ok = validateCodeInConceptList(code, cs, list, allAltCodes, excluding) || isReservedCodeMember(cs, vsi, code);
       if (ok && vsi.hasConcept()) {
         for (ConceptReferenceComponent cc : vsi.getConceptList()) {
-          if (cc.getCode().equals(code)) {
+          if (cc.getCode().equals(code) || cc.getCode().equals(csCode) || (!cs.getCaseSensitive() && cc.getCode().equalsIgnoreCase(code))) {
             String sstatus = cc.getExtensionString(ExtensionDefinitions.EXT_STANDARDS_STATUS);
             if (!excluding && Utilities.existsInList(sstatus, "withdrawn", "deprecated")) {
               String msg = context.formatMessage(I18nConstants.CONCEPT_DEPRECATED_IN_VALUESET, cs.getUrl(), cc.getCode(), sstatus, valueset.getVersionedUrl());
@@ -2501,21 +2509,20 @@ public class ValueSetValidator extends ValueSetProcessBase {
     else if ("code".equals(f.getProperty()) && f.getOp() == FilterOperator.EQUAL)
       return codeInCodeEquals(cs, f, code);
     else if ("code".equals(f.getProperty()) && f.getOp() == FilterOperator.IN)
-      return codeInList(f, code);
+      return codeInList(cs, f, code);
     else if ("code".equals(f.getProperty()) && f.getOp() == FilterOperator.NOTIN)
-      return !codeInList(f, code);
-    else if (CodeSystemUtilities.isDefinedProperty(cs, f.getProperty())) {
-      return codeInPropertyFilter(cs, f, code);
-    } else if (isKnownProperty(f.getProperty())) {
+      return !codeInList(cs, f, code);
+    else if (KnownProperties.isKnownProperty(cs, f.getProperty())) {
+      // notSelectable, status, inactive, deprecated have their built-in meaning, whether or not
+      // the code system declares them (see KnownProperties) - checked first, as the expander does
       return codeInKnownPropertyFilter(cs, f, code);
+    } else if (CodeSystemUtilities.isDefinedProperty(cs, f.getProperty()) || CodeSystemUtilities.redefinesStandardProperty(cs, f.getProperty())) {
+      // (a standard property code the code system declares with a uri of its own is its own property)
+      return codeInPropertyFilter(cs, f, code);
     } else {
       log.error("todo: handle filters with property = "+f.getProperty()+" "+f.getOp().toCode());
       throw new FHIRException(context.formatMessage(I18nConstants.UNABLE_TO_HANDLE_SYSTEM__FILTER_WITH_PROPERTY__, cs.getUrl(), f.getProperty(), f.getOp().toCode()));
     }
-  }
-
-  private boolean isKnownProperty(String code) {
-    return Utilities.existsInList(code, "notSelectable");
   }
 
   private boolean codeInPropertyFilter(CodeSystem cs, ConceptSetFilterComponent f, String code) {
@@ -2531,7 +2538,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
         return d != null && f.getValue().equals(d.primitiveValue());
       }
     case EXISTS: 
-      return CodeSystemUtilities.getProperty(cs, code, f.getProperty()) != null;
+      return PropertyFilter.existsFilterMatches(f.getValue(), CodeSystemUtilities.getProperty(cs, code, f.getProperty()) != null);
     case REGEX:
       if (f.getValue() == null) {
         return false;
@@ -2584,26 +2591,12 @@ public class ValueSetValidator extends ValueSetProcessBase {
   }
   
   private boolean codeInKnownPropertyFilter(CodeSystem cs, ConceptSetFilterComponent f, String code) {
-
-    switch (f.getOp()) {
-    case EQUAL:
-      if (f.getValue() == null) {
-        return false;
-      }
-      DataType d = CodeSystemUtilities.getProperty(cs, code, f.getProperty());
-      return d != null && f.getValue().equals(d.primitiveValue());
-    case EXISTS: 
-      return CodeSystemUtilities.getProperty(cs, code, f.getProperty()) != null;
-    case REGEX:
-      if (f.getValue() == null) {
-        return false;
-      }
-      d = CodeSystemUtilities.getProperty(cs, code, f.getProperty());
-      return d != null && d.primitiveValue() != null && regexMatchSafe(d.primitiveValue(), f.getValue());
-    default:
+    if (!KnownProperties.isSupportedOperation(f.getOp())) {
       log.error("todo: handle known property filters with op = "+f.getOp());
       throw new FHIRException(context.formatMessage(I18nConstants.UNABLE_TO_HANDLE_SYSTEM__PROPERTY_FILTER_WITH_OP__, cs.getUrl(), f.getOp()));
     }
+    ConceptDefinitionComponent def = CodeSystemUtilities.findCode(cs.getConceptList(), code);
+    return def != null && KnownProperties.selects(f, KnownProperties.getValue(cs, def, f.getProperty()));
   }
 
   private boolean codeInRegexFilter(CodeSystem cs, ConceptSetFilterComponent f, String code) {
@@ -2632,16 +2625,17 @@ public class ValueSetValidator extends ValueSetProcessBase {
     case ISNOTA: return !codeInConceptIsAFilter(cs, f, code, false);
     case DESCENDENTOF: return codeInConceptIsAFilter(cs, f, code, true); 
     case CHILDOF: return codeInConceptChildOfFilter(cs, f, code);
-    case IN: return codeInList(f, code);
-    case NOTIN: return !codeInList(f, code);
+    case IN: return codeInList(cs, f, code);
+    case NOTIN: return !codeInList(cs, f, code);
     default:
       log.error("todo: handle concept filters with op = "+f.getOp());
       throw new FHIRException(context.formatMessage(I18nConstants.UNABLE_TO_HANDLE_SYSTEM__CONCEPT_FILTER_WITH_OP__, cs.getUrl(), f.getOp()));
     }
   }
 
-  // concept in / code in: the code is one of the listed codes (comma separated)
-  private boolean codeInList(ConceptSetFilterComponent f, String code) {
+  // concept in / code in: the code is one of the listed codes (comma separated). The listed codes are taken as the
+  // code system has them: in a code system that isn't case sensitive they may be written in another case
+  private boolean codeInList(CodeSystem cs, ConceptSetFilterComponent f, String code) {
     if (f.getValue() == null || code == null) {
       return false;
     }
@@ -2649,7 +2643,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
     //single literal character split
     String[] listed = f.getValue().split("\\,");
     for (String v : listed) {
-      if (code.equals(v.trim())) {
+      if (code.equals(codeSystemForm(cs, v.trim()))) {
         return true;
       }
     }
@@ -2709,7 +2703,8 @@ public class ValueSetValidator extends ValueSetProcessBase {
       return false;
     }
     ConceptDefinitionComponent cc2 = findCodeInConcept(cc, code, cs.getCaseSensitive(), altCodeParams);
-    return cc2 != null && cc2 != cc;
+    // the root itself (is-a) may be written in another case than the filter has it
+    return cc2 != null && (cc2 != cc || !excludeRoot);
   }
 
   public boolean validateCodeInConceptList(String code, CodeSystem def, List<ConceptDefinitionComponent> list, AlternateCodesProcessingRules altCodeRules, boolean excluding) {

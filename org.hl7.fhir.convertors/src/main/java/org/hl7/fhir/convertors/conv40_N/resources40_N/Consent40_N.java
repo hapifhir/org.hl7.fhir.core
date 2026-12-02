@@ -71,8 +71,10 @@ public class Consent40_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Consent tgt = new org.hl7.fhir.model.core.Consent();
-    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyDomainResource(src, tgt, CrossVersionElements40_N.urls("Consent", "5.0", new String[] {"period", "sourceAttachment", "sourceReference", "provision", "grantor", "controller", "policyBasis", "policyText", "regulatoryBasis"}, CrossVersionElements40_N.urls("Consent", "6.0", new String[] {}, DATETIME_EXTENSION_URL)));
-    CrossVersionElements40_N.extensionsToElements(src.getExtension(), tgt, "5.0", "period", "policyBasis", "policyText", "regulatoryBasis");
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyDomainResource(src, tgt, CrossVersionElements40_N.urls("Consent", "5.0", new String[] {"period", "sourceAttachment", "sourceReference", "provision", "grantor", "controller", "policyText", "regulatoryBasis"}, CrossVersionElements40_N.urls("Consent", "6.0", new String[] {"policyBasis"}, DATETIME_EXTENSION_URL)));
+    CrossVersionElements40_N.extensionsToElements(src.getExtension(), tgt, "5.0", "period", "policyText", "regulatoryBasis");
+    // policyBasis is a 6.0 extension: R5 has it, but with url where R6 has uri
+    CrossVersionElements40_N.extensionsToElements(src.getExtension(), tgt, "6.0", "policyBasis");
     // R6 dropped scope, policy and policyRule
     CrossVersionElements40_N.r4ElementsToExtensions(src, "Consent", tgt.getExtension(), "scope", "policy", "policyRule");
     for (org.hl7.fhir.r4.model.Identifier t : src.getIdentifier())
@@ -122,7 +124,10 @@ public class Consent40_N {
       return null;
     org.hl7.fhir.r4.model.Consent tgt = new org.hl7.fhir.r4.model.Consent();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyDomainResource(src, tgt, CrossVersionElements40_N.urls("Consent", "4.0", new String[] {"scope", "policy", "policyRule"}, DATETIME_EXTENSION_URL));
-    CrossVersionElements40_N.elementsToExtensions(src, tgt.getExtension(), "5.0", "period", "grantor", "controller", "policyBasis", "policyText", "regulatoryBasis");
+    CrossVersionElements40_N.elementsToExtensions(src, tgt.getExtension(), "5.0", "period", "grantor", "controller");
+    // policyBasis is a 6.0 extension: R5 has it, but with url where R6 has uri
+    CrossVersionElements40_N.elementsToExtensions(src, tgt.getExtension(), "6.0", "policyBasis");
+    CrossVersionElements40_N.elementsToExtensions(src, tgt.getExtension(), "5.0", "policyText", "regulatoryBasis");
     CrossVersionElements40_N.extensionsToR4Elements(src.getExtension(), tgt, "Consent", "scope", "policy", "policyRule");
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.addIdentifier(Identifier40_N.convertIdentifier(t));
@@ -157,7 +162,12 @@ public class Consent40_N {
     // R4 has a single provision: the first, and the rest in the extension
     for (org.hl7.fhir.model.core.Consent.ProvisionComponent t : src.getProvisionList()) {
       if (!tgt.hasProvision())
+      {
         tgt.setProvision(convertprovisionComponent(t, src.hasDecision() ? convertConsentProvisionType(src.getDecisionElement()).getValue() : null));
+        // the root type is the decision, with its id and extensions
+        if (src.hasDecision())
+          tgt.getProvision().setTypeElement(convertConsentProvisionType(src.getDecisionElement()));
+      }
       else
         tgt.addExtension(CrossVersionDatatype40_N.convertToExtension(CrossVersionElements40_N.url("Consent", "5.0", "provision"), t));
     }
@@ -285,8 +295,12 @@ public class Consent40_N {
       return null;
     org.hl7.fhir.model.core.Consent.ProvisionComponent tgt = new org.hl7.fhir.model.core.Consent.ProvisionComponent();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
-    if (!root && src.hasType() && src.getType() != expected)
-      tgt.addModifierExtension(PROVISION_TYPE_EXTENSION_URL, new org.hl7.fhir.model.core.CodeType(src.getTypeElement().getValueAsString()));
+    // (also when the type has an id or extensions of its own, which only the extension can carry)
+    if (!root && src.hasType() && (src.getType() != expected || src.getTypeElement().hasId() || src.getTypeElement().hasExtension())) {
+      org.hl7.fhir.model.core.CodeType type = new org.hl7.fhir.model.core.CodeType(src.getTypeElement().getValueAsString());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getTypeElement(), type);
+      tgt.addModifierExtension(PROVISION_TYPE_EXTENSION_URL, type);
+    }
     org.hl7.fhir.r4.model.Consent.ConsentProvisionType childExpected = opposite(src.hasType() ? src.getType() : expected);
     if (src.hasPeriod())
       tgt.setPeriod(Period40_N.convertPeriod(src.getPeriod()));
@@ -335,12 +349,18 @@ public class Consent40_N {
       return null;
     org.hl7.fhir.r4.model.Consent.ProvisionComponent tgt = new org.hl7.fhir.r4.model.Consent.ProvisionComponent();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt, PROVISION_TYPE_EXTENSION_URL);
+    org.hl7.fhir.model.core.DataType typeValue = null;
     for (org.hl7.fhir.model.core.Extension ext : src.getModifierExtensionList()) {
-      if (PROVISION_TYPE_EXTENSION_URL.equals(ext.getUrl()) && ext.hasValue())
+      if (PROVISION_TYPE_EXTENSION_URL.equals(ext.getUrl()) && ext.hasValue()) {
         type = org.hl7.fhir.r4.model.Consent.ConsentProvisionType.fromCode(ext.getValue().primitiveValue());
+        typeValue = ext.getValue();
+      }
     }
     if (type != null)
       tgt.setType(type);
+    // the type's own id and extensions
+    if (typeValue != null)
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(typeValue, tgt.getTypeElement());
     if (src.hasPeriod())
       tgt.setPeriod(Period40_N.convertPeriod(src.getPeriod()));
     for (org.hl7.fhir.model.core.Consent.ProvisionActorComponent t : src.getActorList())

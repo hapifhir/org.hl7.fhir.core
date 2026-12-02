@@ -1,5 +1,6 @@
 package org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N;
 
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.Utilities40_N;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -87,6 +88,9 @@ public class CrossVersionElements40_N {
       org.hl7.fhir.r4.model.CodeType code = new org.hl7.fhir.r4.model.CodeType(v.primitiveValue());
       ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement((org.hl7.fhir.model.core.Element) v, code);
       extensions.add(new org.hl7.fhir.r4.model.Extension(url, code));
+    } else if (v instanceof org.hl7.fhir.model.core.Resource) {
+      // R4 extensions can't hold a resource (no R6-only element that holds one is known to get here)
+      throw new FHIRException("Unable to carry a resource (" + v.fhirType() + ") in the R4 extension " + url);
     } else if (CrossVersionDatatype40_N.isR4Type(v)) {
       extensions.add(new org.hl7.fhir.r4.model.Extension(url, ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType((org.hl7.fhir.model.core.DataType) v)));
     } else if (v.isPrimitive()) {
@@ -159,8 +163,9 @@ public class CrossVersionElements40_N {
           String type = ext.hasValue() ? ext.getValue().getExtensionString(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE)
             : ext.getExtensionString(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE);
           if (ext.hasValue() && type != null) {
-            // a primitive type R4 doesn't have (see addR4Extension)
+            // a primitive type R4 doesn't have (see addR4Extension): the string's id and extensions are the value's
             org.hl7.fhir.model.core.DataType v = (org.hl7.fhir.model.core.DataType) org.hl7.fhir.model.core.ResourceFactory.createType(type);
+            ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(ext.getValue(), v, org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE);
             ((org.hl7.fhir.model.core.PrimitiveType<?>) v).setValueAsString(ext.getValue().primitiveValue());
             tgt.setProperty(p.getName(), v);
           } else if (ext.hasValue()) {
@@ -501,12 +506,10 @@ public class CrossVersionElements40_N {
       tgt.setValueAsString(tgt.getExtensionByUrl(url4).getValue().primitiveValue());
       tgt.getExtension().removeIf(e -> url4.equals(e.getUrl()));
     } else if (src.getValue() != null) {
-      try {
+      if (Utilities40_N.canHoldR4(tgt, src.getValueAsString()))
         tgt.setValueAsString(src.getValueAsString());
-      } catch (IllegalArgumentException | FHIRException e) {
-        tgt.setValue(null);
+      else
         tgt.addExtension(url6, new org.hl7.fhir.r4.model.CodeType(src.getValueAsString()));
-      }
     }
   }
 
@@ -521,12 +524,10 @@ public class CrossVersionElements40_N {
       tgt.setValueAsString(tgt.getExtensionByUrl(url6).getValue().primitiveValue());
       tgt.getExtension().removeIf(e -> url6.equals(e.getUrl()));
     } else if (src.getValue() != null) {
-      try {
+      if (Utilities40_N.canHoldR6(tgt, src.getValueAsString()))
         tgt.setValueAsString(src.getValueAsString());
-      } catch (IllegalArgumentException | FHIRException e) {
-        tgt.setValue(null);
+      else
         tgt.addExtension(url4, new org.hl7.fhir.model.core.CodeType(src.getValueAsString()));
-      }
     }
   }
 

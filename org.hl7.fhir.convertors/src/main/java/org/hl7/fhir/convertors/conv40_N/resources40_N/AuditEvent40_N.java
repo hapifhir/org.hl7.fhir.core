@@ -66,7 +66,7 @@ public class AuditEvent40_N {
     org.hl7.fhir.model.core.Coding c = src.getCode();
     if (src.hasId() || src.hasExtension() || src.hasModifierExtension() || src.getDetailList().size() > 1)
       return false;
-    if (src.hasCode() && (!OUTCOME_SYSTEM.equals(c.getSystem()) || c.hasDisplay() || c.hasVersion() || c.hasUserSelected() || c.hasId() || c.hasExtension()))
+    if (src.hasCode() && Coding40_N.hasMoreThanCode(c, OUTCOME_SYSTEM))
       return false;
     if (src.hasDetail()) {
       org.hl7.fhir.model.core.CodeableConcept d = src.getDetailFirstRep();
@@ -98,8 +98,11 @@ public class AuditEvent40_N {
     if (src.hasExtension(OUTCOME_EXTENSION_URL)) {
       CrossVersionDatatype40_N.populateDatatype(src.getExtensionByUrl(OUTCOME_EXTENSION_URL), tgt.getOutcome());
     } else {
-      if (src.hasOutcome())
+      if (src.hasOutcome()) {
         tgt.getOutcome().getCode().setSystem(OUTCOME_SYSTEM).setCode(src.getOutcome().toCode());
+        // the outcome's own id and extensions go on Coding.code
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getOutcomeElement(), tgt.getOutcome().getCode().getCodeElement());
+      }
       if (src.hasOutcomeDesc())
         tgt.getOutcome().getDetailFirstRep().setTextElement(String40_N.convertString(src.getOutcomeDescElement()));
     }
@@ -133,11 +136,17 @@ public class AuditEvent40_N {
     if (src.hasRecorded())
       tgt.setRecordedElement(Instant40_N.convertInstant(src.getRecordedElement()));
     if (src.hasOutcome()) {
-      if (OUTCOME_SYSTEM.equals(src.getOutcome().getCode().getSystem()))
+      // (a code R4 doesn't have leaves R4 outcome empty, and the outcome is kept in the extension)
+      boolean r4Code = OUTCOME_SYSTEM.equals(src.getOutcome().getCode().getSystem())
+        && org.hl7.fhir.convertors.conv40_N.datatypes40_N.Utilities40_N.canHoldR4(tgt.getOutcomeElement(), src.getOutcome().getCode().getCode());
+      if (r4Code) {
         tgt.getOutcomeElement().setValueAsString(src.getOutcome().getCode().getCode());
-      if (src.getOutcome().getDetailFirstRep().hasText())
+        if (src.getOutcome().getCode().hasCodeElement())
+          ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getOutcome().getCode().getCodeElement(), tgt.getOutcomeElement());
+      }
+      if (src.getOutcome().hasDetail() && src.getOutcome().getDetailFirstRep().hasText())
         tgt.setOutcomeDescElement(String40_N.convertString(src.getOutcome().getDetailFirstRep().getTextElement()));
-      if (!isR4Outcome(src.getOutcome()))
+      if (!isR4Outcome(src.getOutcome()) || (src.getOutcome().getCode().hasCode() && !r4Code))
         tgt.addExtension(CrossVersionDatatype40_N.convertToExtension(OUTCOME_EXTENSION_URL, src.getOutcome()));
     }
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getAuthorizationList())
@@ -239,14 +248,20 @@ public class AuditEvent40_N {
       if (src.getNetwork().hasExtension(NETWORK_EXTENSION_URL))
         tgt.setNetwork(ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(src.getNetwork().getExtensionByUrl(NETWORK_EXTENSION_URL).getValue()));
       else if (src.getNetwork().hasAddress()) {
-        if (src.getNetwork().getType() == org.hl7.fhir.r4.model.AuditEvent.AuditEventAgentNetworkType._5)
-          tgt.setNetwork(new org.hl7.fhir.model.core.UriType(src.getNetwork().getAddress()));
-        else
-          tgt.setNetwork(new org.hl7.fhir.model.core.StringType(src.getNetwork().getAddress()));
+        org.hl7.fhir.model.core.PrimitiveType<String> address = src.getNetwork().getType() == org.hl7.fhir.r4.model.AuditEvent.AuditEventAgentNetworkType._5
+          ? new org.hl7.fhir.model.core.UriType(src.getNetwork().getAddress()) : new org.hl7.fhir.model.core.StringType(src.getNetwork().getAddress());
+        // with the address's own id and extensions
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getNetwork().getAddressElement(), address);
+        tgt.setNetwork(address);
       }
       // (type 5 is a uri, unless there's no address to say so)
-      if (src.getNetwork().hasType() && (src.getNetwork().getType() != org.hl7.fhir.r4.model.AuditEvent.AuditEventAgentNetworkType._5 || !src.getNetwork().hasAddress()))
-        tgt.addExtension(NETWORK_TYPE_EXTENSION_URL, new org.hl7.fhir.model.core.CodeType(src.getNetwork().getTypeElement().getValueAsString()));
+      // (and when the type has an id or extensions of its own, which the extension carries)
+      if (src.getNetwork().hasType() && (src.getNetwork().getType() != org.hl7.fhir.r4.model.AuditEvent.AuditEventAgentNetworkType._5 || !src.getNetwork().hasAddress()
+          || src.getNetwork().getTypeElement().hasId() || src.getNetwork().getTypeElement().hasExtension())) {
+        org.hl7.fhir.model.core.CodeType type = new org.hl7.fhir.model.core.CodeType(src.getNetwork().getTypeElement().getValueAsString());
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getNetwork().getTypeElement(), type);
+        tgt.addExtension(NETWORK_TYPE_EXTENSION_URL, type);
+      }
     }
     for (org.hl7.fhir.r4.model.CodeableConcept t : src.getPurposeOfUse())
       tgt.addAuthorization(CodeableConcept40_N.convertCodeableConcept(t));
@@ -272,8 +287,11 @@ public class AuditEvent40_N {
     for (org.hl7.fhir.model.core.UriType t : src.getPolicyList()) tgt.getPolicy().add(Uri40_N.convertUri(t));
     if (src.hasNetworkStringType() || src.hasNetworkUriType()) {
       tgt.getNetwork().setAddress(src.getNetwork().primitiveValue());
-      if (src.hasExtension(NETWORK_TYPE_EXTENSION_URL))
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getNetwork(), tgt.getNetwork().getAddressElement());
+      if (src.hasExtension(NETWORK_TYPE_EXTENSION_URL)) {
         tgt.getNetwork().getTypeElement().setValueAsString(src.getExtensionByUrl(NETWORK_TYPE_EXTENSION_URL).getValue().primitiveValue());
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getExtensionByUrl(NETWORK_TYPE_EXTENSION_URL).getValue(), tgt.getNetwork().getTypeElement());
+      }
       else if (src.hasNetworkUriType())
         tgt.getNetwork().setType(org.hl7.fhir.r4.model.AuditEvent.AuditEventAgentNetworkType._5);
     } else if (src.hasNetwork()) {
@@ -281,8 +299,10 @@ public class AuditEvent40_N {
       tgt.getNetwork().addExtension(NETWORK_EXTENSION_URL, ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(src.getNetwork()));
     }
     // an R4 network type with no address
-    if (!src.hasNetworkStringType() && !src.hasNetworkUriType() && src.hasExtension(NETWORK_TYPE_EXTENSION_URL))
+    if (!src.hasNetworkStringType() && !src.hasNetworkUriType() && src.hasExtension(NETWORK_TYPE_EXTENSION_URL)) {
       tgt.getNetwork().getTypeElement().setValueAsString(src.getExtensionByUrl(NETWORK_TYPE_EXTENSION_URL).getValue().primitiveValue());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getExtensionByUrl(NETWORK_TYPE_EXTENSION_URL).getValue(), tgt.getNetwork().getTypeElement());
+    }
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getAuthorizationList())
       tgt.addPurposeOfUse(CodeableConcept40_N.convertCodeableConcept(t));
     return tgt;
@@ -298,7 +318,7 @@ public class AuditEvent40_N {
       if (src.getSiteElement().hasExtension(SITE_EXTENSION_URL))
         tgt.setSite(Reference40_N.convertReference((org.hl7.fhir.r4.model.Reference) src.getSiteElement().getExtensionByUrl(SITE_EXTENSION_URL).getValue()));
       else
-        tgt.getSite().setDisplay(src.getSite());
+        tgt.getSite().setDisplayElement(String40_N.convertString(src.getSiteElement()));
     }
     if (src.hasObserver())
       tgt.setObserver(Reference40_N.convertReference(src.getObserver()));
@@ -313,7 +333,8 @@ public class AuditEvent40_N {
     org.hl7.fhir.r4.model.AuditEvent.AuditEventSourceComponent tgt = new org.hl7.fhir.r4.model.AuditEvent.AuditEventSourceComponent();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
     if (src.hasSite()) {
-      tgt.setSite(src.getSite().getDisplay());
+      if (src.getSite().hasDisplayElement())
+        tgt.setSiteElement(String40_N.convertString(src.getSite().getDisplayElement()));
       org.hl7.fhir.model.core.Reference r = src.getSite();
       if (r.hasReference() || r.hasIdentifier() || r.hasType() || r.hasId() || r.hasExtension() || !r.hasDisplay())
         tgt.getSiteElement().addExtension(SITE_EXTENSION_URL, Reference40_N.convertReference(r));
