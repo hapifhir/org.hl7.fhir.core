@@ -25,8 +25,7 @@ public class ActorDefinition50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -78,8 +77,7 @@ public class ActorDefinition50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -126,7 +124,7 @@ public class ActorDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasExtension("http://hl7.org/fhir/6.0/StructureDefinition/extension-ActorDefinition.type")) {
       tgt.setValue(Enumerations.ActorDefinitionActorType.fromCode(src.getExtensionString("http://hl7.org/fhir/6.0/StructureDefinition/extension-ActorDefinition.type")));
-    } else {
+    } else if (src.getValue() != null) {
       switch (src.getValue()) {
         case PERSON:
           tgt.setValue(Enumerations.ActorDefinitionActorType.PERSON);

@@ -425,10 +425,10 @@ public class DeviceDefinition50_N {
       return null;
     org.hl7.fhir.model.core.DeviceDefinition.DeviceDefinitionHasPartComponent tgt = new org.hl7.fhir.model.core.DeviceDefinition.DeviceDefinitionHasPartComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, HAS_PART_DEFINITION_EXTENSION_URL);
+    // R5's reference (a Reference) has no place in R6's definition (canonical or CodeableConcept): it is carried in a
+    // 5.0 extension like any element R6 doesn't have
     if (src.hasExtension(HAS_PART_DEFINITION_EXTENSION_URL))
       tgt.setDefinition(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getExtensionByUrl(HAS_PART_DEFINITION_EXTENSION_URL).getValue()));
-    else if (src.hasReference())
-      tgt.setDefinition(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getReference()));
     if (src.hasCount())
       tgt.setCountElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getCountElement()));
     return tgt;
@@ -551,8 +551,7 @@ public class DeviceDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -563,8 +562,7 @@ public class DeviceDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -575,8 +573,12 @@ public class DeviceDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasRelation())
       tgt.setRelation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(src.getRelation()));
-    if (src.hasRelatedDevice())
-      tgt.setRelatedDevice(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getRelatedDevice()));
+    // R5 relatedDevice is a CodeableReference, R6's a CodeableConcept or canonical: a concept alone is R6's, a reference is kept
+    org.hl7.fhir.r5.model.CodeableReference rd = src.getRelatedDevice();
+    if (src.hasRelatedDevice() && rd.hasConcept() && !rd.hasReference() && !rd.hasId() && !rd.hasExtension())
+      tgt.setRelatedDevice(CodeableReference50_N.convertCodeableReferenceToCC(rd));
+    else
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "relatedDevice", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -589,8 +591,8 @@ public class DeviceDefinition50_N {
       tgt.setRelation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(src.getRelation()));
     if (src.hasRelatedDeviceCodeableConcept())
       tgt.setRelatedDevice(CodeableReference50_N.convertCodeableReference(src.getRelatedDeviceCodeableConcept()));
-    if (src.hasRelatedDeviceCanonicalType())
-      tgt.setRelatedDevice(CodeableReference50_N.convertCodeableReference(src.getRelatedDeviceCodeableConcept()));
+    else
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "relatedDevice", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -674,7 +676,7 @@ public class DeviceDefinition50_N {
     if (src.hasRecall())
       tgt.setRecallElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getRecallElement()));
     if (src.hasScope())
-      tgt.setScopeElement(convertDeviceCorrectiveActionScope(src.getScopeElement()));
+      tgt.setScopeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getScopeElement(), convertDeviceCorrectiveActionScope(src.getScopeElement()), src.fhirType(), "scope"));
     if (src.hasPeriod())
       tgt.setPeriod(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Period50_N.convertPeriod(src.getPeriod()));
     return tgt;
@@ -688,7 +690,7 @@ public class DeviceDefinition50_N {
     if (src.hasRecall())
       tgt.setRecallElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getRecallElement()));
     if (src.hasScope())
-      tgt.setScopeElement(convertDeviceCorrectiveActionScope(src.getScopeElement()));
+      tgt.setScopeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getScopeElement(), convertDeviceCorrectiveActionScope(src.getScopeElement()), src.fhirType(), "scope"));
     if (src.hasPeriod())
       tgt.setPeriod(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Period50_N.convertPeriod(src.getPeriod()));
     return tgt;
@@ -819,8 +821,13 @@ public class DeviceDefinition50_N {
     Enumeration<DeviceDefinition.DeviceProductionIdentifierInUDI> tgt = new Enumeration<DeviceDefinition.DeviceProductionIdentifierInUDI>(new DeviceDefinition.DeviceProductionIdentifierInUDIEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     for (org.hl7.fhir.model.core.Coding t : src.getCodingList()) {
-      if (DeviceDefinition.DeviceProductionIdentifierInUDI.isValidCode(t.getCode())) {
-        DeviceDefinition.DeviceProductionIdentifierInUDI e = DeviceDefinition.DeviceProductionIdentifierInUDI.fromCode(t.getCode());
+      DeviceDefinition.DeviceProductionIdentifierInUDI e;
+      try {
+        e = DeviceDefinition.DeviceProductionIdentifierInUDI.fromCode(t.getCode());
+      } catch (FHIRException x) {
+        e = null; // not an R5 code (the R5 model's isValidCode throws for these, rather than saying no)
+      }
+      if (e != null) {
         if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }
@@ -846,8 +853,13 @@ public class DeviceDefinition50_N {
     Enumeration<DeviceDefinition.DeviceDefinitionRegulatoryIdentifierType> tgt = new Enumeration<DeviceDefinition.DeviceDefinitionRegulatoryIdentifierType>(new DeviceDefinition.DeviceDefinitionRegulatoryIdentifierTypeEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     for (org.hl7.fhir.model.core.Coding t : src.getCodingList()) {
-      if (DeviceDefinition.DeviceDefinitionRegulatoryIdentifierType.isValidCode(t.getCode())) {
-        DeviceDefinition.DeviceDefinitionRegulatoryIdentifierType e = DeviceDefinition.DeviceDefinitionRegulatoryIdentifierType.fromCode(t.getCode());
+      DeviceDefinition.DeviceDefinitionRegulatoryIdentifierType e;
+      try {
+        e = DeviceDefinition.DeviceDefinitionRegulatoryIdentifierType.fromCode(t.getCode());
+      } catch (FHIRException x) {
+        e = null; // not an R5 code (the R5 model's isValidCode throws for these, rather than saying no)
+      }
+      if (e != null) {
         if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }
@@ -873,8 +885,13 @@ public class DeviceDefinition50_N {
     Enumeration<Enumerations.DeviceNameType> tgt = new Enumeration<Enumerations.DeviceNameType>(new Enumerations.DeviceNameTypeEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     for (org.hl7.fhir.model.core.Coding t : src.getCodingList()) {
-      if (Enumerations.DeviceNameType.isValidCode(t.getCode())) {
-        Enumerations.DeviceNameType e = Enumerations.DeviceNameType.fromCode(t.getCode());
+      Enumerations.DeviceNameType e;
+      try {
+        e = Enumerations.DeviceNameType.fromCode(t.getCode());
+      } catch (FHIRException x) {
+        e = null; // not an R5 code (the R5 model's isValidCode throws for these, rather than saying no)
+      }
+      if (e != null) {
         if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }

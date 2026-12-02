@@ -17,8 +17,7 @@ public class DataRequirement50_N {
       tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(src.getTypeElement()));
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getProfile())
       tgt.getProfileList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
-    if (src.hasSubject())
-      tgt.setSubject(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getSubject()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "subject", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.StringType t : src.getMustSupport())
       tgt.getMustSupportList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(t));
     for (org.hl7.fhir.r5.model.DataRequirement.DataRequirementCodeFilterComponent t : src.getCodeFilter())
@@ -43,8 +42,7 @@ public class DataRequirement50_N {
       tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(src.getTypeElement()));
     for (org.hl7.fhir.model.core.CanonicalType t : src.getProfileList())
       tgt.getProfile().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
-    if (src.hasSubject())
-      tgt.setSubject(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getSubject()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "subject", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.StringType t : src.getMustSupportList())
       tgt.getMustSupport().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(t));
     for (org.hl7.fhir.model.core.DataRequirement.DataRequirementCodeFilterComponent t : src.getCodeFilterList())
@@ -101,8 +99,7 @@ public class DataRequirement50_N {
       tgt.setPathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getPathElement()));
     if (src.hasSearchParam())
       tgt.setSearchParamElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getSearchParamElement()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -115,8 +112,7 @@ public class DataRequirement50_N {
       tgt.setPathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getPathElement()));
     if (src.hasSearchParam())
       tgt.setSearchParamElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getSearchParamElement()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -130,9 +126,8 @@ public class DataRequirement50_N {
     if (src.hasSearchParam())
       tgt.setSearchParamElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getSearchParamElement()));
     if (src.hasComparator())
-      tgt.setComparatorElement(convertValueFilterComparator(src.getComparatorElement()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+      tgt.setComparatorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getComparatorElement(), convertValueFilterComparator(src.getComparatorElement()), src.fhirType(), "comparator"));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -146,9 +141,8 @@ public class DataRequirement50_N {
     if (src.hasSearchParam())
       tgt.setSearchParamElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getSearchParamElement()));
     if (src.hasComparator())
-      tgt.setComparatorElement(convertValueFilterComparator(src.getComparatorElement()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+      tgt.setComparatorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getComparatorElement(), convertValueFilterComparator(src.getComparatorElement()), src.fhirType(), "comparator"));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -160,7 +154,7 @@ public class DataRequirement50_N {
     if (src.hasPath())
       tgt.setPathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getPathElement()));
     if (src.hasDirection())
-      tgt.setDirectionElement(convertSortDirection(src.getDirectionElement()));
+      tgt.setDirectionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getDirectionElement(), convertSortDirection(src.getDirectionElement()), src.fhirType(), "direction"));
     return tgt;
   }
 
@@ -172,7 +166,7 @@ public class DataRequirement50_N {
     if (src.hasPath())
       tgt.setPathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getPathElement()));
     if (src.hasDirection())
-      tgt.setDirectionElement(convertSortDirection(src.getDirectionElement()));
+      tgt.setDirectionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getDirectionElement(), convertSortDirection(src.getDirectionElement()), src.fhirType(), "direction"));
     return tgt;
   }
 

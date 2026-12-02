@@ -19,8 +19,7 @@ public class StructureDefinition50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -54,7 +53,7 @@ public class StructureDefinition50_N {
     for (org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionMappingComponent t : src.getMapping())
       tgt.getMappingList().add(convertStructureDefinitionMappingComponent(t));
     if (src.hasKind())
-      tgt.setKindElement(convertStructureDefinitionKind(src.getKindElement()));
+      tgt.setKindElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getKindElement(), convertStructureDefinitionKind(src.getKindElement()), src.fhirType(), "kind"));
     if (src.hasAbstract())
       tgt.setAbstractElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getAbstractElement()));
     for (org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionContextComponent t : src.getContext())
@@ -66,7 +65,7 @@ public class StructureDefinition50_N {
     if (src.hasBaseDefinition())
       tgt.setBaseDefinitionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getBaseDefinitionElement()));
     if (src.hasDerivation())
-      tgt.setDerivationElement(convertTypeDerivationRule(src.getDerivationElement()));
+      tgt.setDerivationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getDerivationElement(), convertTypeDerivationRule(src.getDerivationElement()), src.fhirType(), "derivation"));
     if (src.hasSnapshot())
       tgt.setSnapshot(convertStructureDefinitionSnapshotComponent(src.getSnapshot()));
     if (src.hasDifferential())
@@ -85,8 +84,7 @@ public class StructureDefinition50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -120,7 +118,7 @@ public class StructureDefinition50_N {
     for (org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionMappingComponent t : src.getMappingList())
       tgt.getMapping().add(convertStructureDefinitionMappingComponent(t));
     if (src.hasKind())
-      tgt.setKindElement(convertStructureDefinitionKind(src.getKindElement()));
+      tgt.setKindElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getKindElement(), convertStructureDefinitionKind(src.getKindElement()), src.fhirType(), "kind"));
     if (src.hasAbstract())
       tgt.setAbstractElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getAbstractElement()));
     for (org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionContextComponent t : src.getContextList())
@@ -132,7 +130,7 @@ public class StructureDefinition50_N {
     if (src.hasBaseDefinition())
       tgt.setBaseDefinitionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getBaseDefinitionElement()));
     if (src.hasDerivation())
-      tgt.setDerivationElement(convertTypeDerivationRule(src.getDerivationElement()));
+      tgt.setDerivationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getDerivationElement(), convertTypeDerivationRule(src.getDerivationElement()), src.fhirType(), "derivation"));
     if (src.hasSnapshot())
       tgt.setSnapshot(convertStructureDefinitionSnapshotComponent(src.getSnapshot()));
     if (src.hasDifferential())
@@ -178,7 +176,7 @@ public class StructureDefinition50_N {
     org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionContextComponent tgt = new org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionContextComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
-      tgt.setTypeElement(convertExtensionContextType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertExtensionContextType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasExpression())
       tgt.setExpressionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getExpressionElement()));
     return tgt;
@@ -190,7 +188,7 @@ public class StructureDefinition50_N {
     org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionContextComponent tgt = new org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionContextComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
-      tgt.setTypeElement(convertExtensionContextType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertExtensionContextType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasExpression())
       tgt.setExpressionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getExpressionElement()));
     return tgt;

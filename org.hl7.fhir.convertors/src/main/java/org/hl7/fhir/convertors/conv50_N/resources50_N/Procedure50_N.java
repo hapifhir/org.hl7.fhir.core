@@ -36,14 +36,12 @@ public class Procedure50_N {
       tgt.setFocus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getFocus()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasRecorded())
       tgt.setRecordedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedElement()));
     if (src.hasRecorder())
       tgt.setRecorder(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getRecorder()));
-    if (src.hasReported())
-      tgt.setReported(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getReported()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "reported", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.Procedure.ProcedurePerformerComponent t : src.getPerformer())
       tgt.getPerformerList().add(convertProcedurePerformerComponent(t));
     if (src.hasLocation())
@@ -98,14 +96,12 @@ public class Procedure50_N {
       tgt.setFocus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getFocus()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasRecorded())
       tgt.setRecordedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedElement()));
     if (src.hasRecorder())
       tgt.setRecorder(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getRecorder()));
-    if (src.hasReported())
-      tgt.setReported(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getReported()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "reported", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.Procedure.ProcedurePerformerComponent t : src.getPerformerList())
       tgt.getPerformer().add(convertProcedurePerformerComponent(t));
     if (src.hasLocation())

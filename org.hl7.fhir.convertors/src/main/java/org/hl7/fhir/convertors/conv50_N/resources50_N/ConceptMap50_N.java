@@ -25,8 +25,7 @@ public class ConceptMap50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -77,10 +76,8 @@ public class ConceptMap50_N {
       tgt.getAdditionalAttributeList().add(convertAdditionalAttributeComponent(t));
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(ALLOWED_RELATIONSHIP_EXTENSION_URL))
       tgt.addAllowedRelationship(org.hl7.fhir.model.core.Enumerations.ConceptMapRelationship.fromCode(t.getValue().primitiveValue()));
-    if (src.hasSourceScope())
-      tgt.setSourceScope(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getSourceScope()));
-    if (src.hasTargetScope())
-      tgt.setTargetScope(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTargetScope()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "sourceScope", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "targetScope", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.ConceptMap.ConceptMapGroupComponent t : src.getGroup())
       tgt.getGroupList().add(convertConceptMapGroupComponent(t));
     return tgt;
@@ -97,8 +94,7 @@ public class ConceptMap50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -149,10 +145,8 @@ public class ConceptMap50_N {
       tgt.getAdditionalAttribute().add(convertAdditionalAttributeComponent(t));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.ConceptMapRelationship> t : src.getAllowedRelationshipList())
       tgt.addExtension(ALLOWED_RELATIONSHIP_EXTENSION_URL, new org.hl7.fhir.r5.model.CodeType(t.getValue().toCode()));
-    if (src.hasSourceScope())
-      tgt.setSourceScope(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getSourceScope()));
-    if (src.hasTargetScope())
-      tgt.setTargetScope(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTargetScope()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "sourceScope", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "targetScope", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent t : src.getGroupList())
       tgt.getGroup().add(convertConceptMapGroupComponent(t));
     return tgt;
@@ -170,7 +164,7 @@ public class ConceptMap50_N {
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDescriptionElement()));
     if (src.hasType())
-      tgt.setTypeElement(convertConceptMapPropertyType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertConceptMapPropertyType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasSystem())
       tgt.setSystemElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getSystemElement()));
     return tgt;
@@ -188,7 +182,7 @@ public class ConceptMap50_N {
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDescriptionElement()));
     if (src.hasType())
-      tgt.setTypeElement(convertConceptMapPropertyType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertConceptMapPropertyType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasSystem())
       tgt.setSystemElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getSystemElement()));
     return tgt;
@@ -206,7 +200,7 @@ public class ConceptMap50_N {
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDescriptionElement()));
     if (src.hasType())
-      tgt.setTypeElement(convertConceptMapAttributeType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertConceptMapAttributeType(src.getTypeElement()), src.fhirType(), "type"));
     return tgt;
   }
 
@@ -222,7 +216,7 @@ public class ConceptMap50_N {
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDescriptionElement()));
     if (src.hasType())
-      tgt.setTypeElement(convertConceptMapAttributeType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertConceptMapAttributeType(src.getTypeElement()), src.fhirType(), "type"));
     return tgt;
   }
 
@@ -353,8 +347,7 @@ public class ConceptMap50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
       tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getCodeElement()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -365,8 +358,7 @@ public class ConceptMap50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
       tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getCodeElement()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -377,8 +369,7 @@ public class ConceptMap50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasAttribute())
       tgt.setAttributeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getAttributeElement()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     if (src.hasValueSet())
       tgt.setValueSetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getValueSetElement()));
     return tgt;
@@ -391,8 +382,7 @@ public class ConceptMap50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasAttribute())
       tgt.setAttributeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getAttributeElement()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     if (src.hasValueSet())
       tgt.setValueSetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getValueSetElement()));
     return tgt;
@@ -404,7 +394,7 @@ public class ConceptMap50_N {
     org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupUnmappedComponent tgt = new org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupUnmappedComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, UNMAPPED_COMMENT_EXTENSION_URL);
     if (src.hasMode())
-      tgt.setModeElement(convertConceptMapGroupUnmappedMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getModeElement(), convertConceptMapGroupUnmappedMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasCode())
       tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getCodeElement()));
     if (src.hasDisplay())
@@ -426,7 +416,7 @@ public class ConceptMap50_N {
     org.hl7.fhir.r5.model.ConceptMap.ConceptMapGroupUnmappedComponent tgt = new org.hl7.fhir.r5.model.ConceptMap.ConceptMapGroupUnmappedComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMode())
-      tgt.setModeElement(convertConceptMapGroupUnmappedMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getModeElement(), convertConceptMapGroupUnmappedMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasCode())
       tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getCodeElement()));
     if (src.hasDisplay())

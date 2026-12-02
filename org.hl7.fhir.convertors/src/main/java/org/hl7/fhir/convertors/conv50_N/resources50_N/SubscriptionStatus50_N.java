@@ -22,7 +22,7 @@ public class SubscriptionStatus50_N {
     if (src.hasStatus())
       tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSubscriptionStatusCodes(src.getStatusElement()));
     if (src.hasType())
-      tgt.setTypeElement(convertSubscriptionNotificationType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertSubscriptionNotificationType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasEventsSinceSubscriptionStart())
       tgt.setEventsSinceSubscriptionStartElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer6450_N.convertInteger64(src.getEventsSinceSubscriptionStartElement()));
     for (org.hl7.fhir.r5.model.SubscriptionStatus.SubscriptionStatusNotificationEventComponent t : src.getNotificationEvent())
@@ -44,7 +44,7 @@ public class SubscriptionStatus50_N {
     if (src.hasStatus())
       tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSubscriptionStatusCodes(src.getStatusElement()));
     if (src.hasType())
-      tgt.setTypeElement(convertSubscriptionNotificationType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertSubscriptionNotificationType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasEventsSinceSubscriptionStart())
       tgt.setEventsSinceSubscriptionStartElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer6450_N.convertInteger64(src.getEventsSinceSubscriptionStartElement()));
     for (org.hl7.fhir.model.core.SubscriptionStatus.SubscriptionStatusNotificationEventComponent t : src.getNotificationEventList())

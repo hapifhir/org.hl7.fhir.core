@@ -28,7 +28,7 @@ public class ImagingSelection50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertImagingSelectionStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertImagingSelectionStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCategory())
       tgt.getCategoryList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasExtension(MODALITY_EXTENSION_URL))
@@ -43,8 +43,8 @@ public class ImagingSelection50_N {
       tgt.getPerformerList().add(convertImagingSelectionPerformerComponent(t));
     for (org.hl7.fhir.r5.model.Reference t : src.getBasedOn())
       tgt.getBasedOnList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
-    for (org.hl7.fhir.r5.model.Reference t : src.getDerivedFrom())
-      tgt.setDerivedFrom(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    // a list in R5, one in R6: the first is R6's, the rest are kept in 5.0 extensions
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.listToChoiceR6(src, src.getExtension(), "derivedFrom", tgt, tgt.getExtension(), v -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.r5.model.Reference) v));
     if (src.hasStudyUid())
       tgt.setStudyUidElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getStudyUidElement()));
     if (src.hasSeriesUid())
@@ -74,7 +74,7 @@ public class ImagingSelection50_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertImagingSelectionStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertImagingSelectionStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCategoryList())
       tgt.getCategory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasModality())
@@ -89,8 +89,7 @@ public class ImagingSelection50_N {
       tgt.getPerformer().add(convertImagingSelectionPerformerComponent(t));
     for (org.hl7.fhir.model.core.Reference t : src.getBasedOnList())
       tgt.getBasedOn().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
-    if (src.hasDerivedFrom())
-      tgt.addDerivedFrom(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getDerivedFrom()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToListR5(src, src.getExtension(), "derivedFrom", tgt, tgt.getExtension(), v -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.model.core.Reference) v));
     if (src.hasStudyUid())
       tgt.setStudyUidElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getStudyUidElement()));
     if (src.hasSeriesUid())
@@ -206,7 +205,7 @@ public class ImagingSelection50_N {
     org.hl7.fhir.model.core.ImagingSelection.ImageRegion2DComponent tgt = new org.hl7.fhir.model.core.ImagingSelection.ImageRegion2DComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasRegionType())
-      tgt.setRegionTypeElement(convertImagingSelection2DGraphicType(src.getRegionTypeElement()));
+      tgt.setRegionTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getRegionTypeElement(), convertImagingSelection2DGraphicType(src.getRegionTypeElement()), src.fhirType(), "regionType"));
     for (org.hl7.fhir.r5.model.DecimalType t : src.getCoordinate())
       tgt.getCoordinateList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(t));
     return tgt;
@@ -218,7 +217,7 @@ public class ImagingSelection50_N {
     org.hl7.fhir.r5.model.ImagingSelection.ImageRegion2DComponent tgt = new org.hl7.fhir.r5.model.ImagingSelection.ImageRegion2DComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasRegionType())
-      tgt.setRegionTypeElement(convertImagingSelection2DGraphicType(src.getRegionTypeElement()));
+      tgt.setRegionTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getRegionTypeElement(), convertImagingSelection2DGraphicType(src.getRegionTypeElement()), src.fhirType(), "regionType"));
     for (org.hl7.fhir.model.core.DecimalType t : src.getCoordinateList())
       tgt.getCoordinate().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(t));
     return tgt;
@@ -230,7 +229,7 @@ public class ImagingSelection50_N {
     org.hl7.fhir.model.core.ImagingSelection.ImageRegion3DComponent tgt = new org.hl7.fhir.model.core.ImagingSelection.ImageRegion3DComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasRegionType())
-      tgt.setRegionTypeElement(convertImagingSelection3DGraphicType(src.getRegionTypeElement()));
+      tgt.setRegionTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getRegionTypeElement(), convertImagingSelection3DGraphicType(src.getRegionTypeElement()), src.fhirType(), "regionType"));
     for (org.hl7.fhir.r5.model.DecimalType t : src.getCoordinate())
       tgt.getCoordinateList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(t));
     return tgt;
@@ -242,7 +241,7 @@ public class ImagingSelection50_N {
     org.hl7.fhir.r5.model.ImagingSelection.ImageRegion3DComponent tgt = new org.hl7.fhir.r5.model.ImagingSelection.ImageRegion3DComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasRegionType())
-      tgt.setRegionTypeElement(convertImagingSelection3DGraphicType(src.getRegionTypeElement()));
+      tgt.setRegionTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getRegionTypeElement(), convertImagingSelection3DGraphicType(src.getRegionTypeElement()), src.fhirType(), "regionType"));
     for (org.hl7.fhir.model.core.DecimalType t : src.getCoordinateList())
       tgt.getCoordinate().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(t));
     return tgt;

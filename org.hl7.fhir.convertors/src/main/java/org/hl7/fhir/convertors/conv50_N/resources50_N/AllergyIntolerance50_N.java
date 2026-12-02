@@ -27,15 +27,14 @@ public class AllergyIntolerance50_N {
     for (org.hl7.fhir.r5.model.Enumeration<AllergyIntolerance.AllergyIntoleranceCategory> t : src.getCategory())
       tgt.getCategoryList().add(convertCategory(t));
     if (src.hasCriticality())
-      tgt.setCriticalityElement(convertAllergyIntoleranceCriticality(src.getCriticalityElement()));
+      tgt.setCriticalityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getCriticalityElement(), convertAllergyIntoleranceCriticality(src.getCriticalityElement()), src.fhirType(), "criticality"));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOnset())
-      tgt.setOnset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOnset()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "onset", tgt, tgt.getExtension());
     if (src.hasRecordedDate())
       tgt.setRecordedDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedDateElement()));
     // R6 has recorder and asserter where R5 has participant; the way back writes an author participant, then an
@@ -74,15 +73,14 @@ public class AllergyIntolerance50_N {
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCategoryList())
       tgt.getCategory().add(convertCategory(t));
     if (src.hasCriticality())
-      tgt.setCriticalityElement(convertAllergyIntoleranceCriticality(src.getCriticalityElement()));
+      tgt.setCriticalityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getCriticalityElement(), convertAllergyIntoleranceCriticality(src.getCriticalityElement()), src.fhirType(), "criticality"));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOnset())
-      tgt.setOnset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOnset()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "onset", tgt, tgt.getExtension());
     if (src.hasRecordedDate())
       tgt.setRecordedDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedDateElement()));
     if (src.hasRecorder()) {
@@ -122,7 +120,7 @@ public class AllergyIntolerance50_N {
     if (src.hasOnset())
       tgt.setOnsetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getOnsetElement()));
     if (src.hasSeverity())
-      tgt.setSeverityElement(convertAllergyIntoleranceSeverity(src.getSeverityElement()));
+      tgt.setSeverityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getSeverityElement(), convertAllergyIntoleranceSeverity(src.getSeverityElement()), src.fhirType(), "severity"));
     if (src.hasExposureRoute())
       tgt.setExposureRoute(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getExposureRoute()));
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
@@ -144,7 +142,7 @@ public class AllergyIntolerance50_N {
     if (src.hasOnset())
       tgt.setOnsetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getOnsetElement()));
     if (src.hasSeverity())
-      tgt.setSeverityElement(convertAllergyIntoleranceSeverity(src.getSeverityElement()));
+      tgt.setSeverityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getSeverityElement(), convertAllergyIntoleranceSeverity(src.getSeverityElement()), src.fhirType(), "severity"));
     if (src.hasExposureRoute())
       tgt.setExposureRoute(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getExposureRoute()));
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())

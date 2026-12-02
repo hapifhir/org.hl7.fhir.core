@@ -41,12 +41,10 @@ public class NutritionIntake50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasRecorded())
       tgt.setRecordedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedElement()));
-    if (src.hasReported())
-      tgt.setReported(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getReported()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "reported", tgt, tgt.getExtension());
     for (NutritionIntake.NutritionIntakeConsumedItemComponent t : src.getConsumedItem())
       tgt.getNutritionItemList().add(convertNutritionIntakeNutritionItemComponent(t));
     for (org.hl7.fhir.r5.model.NutritionIntake.NutritionIntakePerformerComponent t : src.getPerformer())
@@ -87,12 +85,10 @@ public class NutritionIntake50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasRecorded())
       tgt.setRecordedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedElement()));
-    if (src.hasReported())
-      tgt.setReported(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getReported()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "reported", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.NutritionIntake.NutritionIntakeNutritionItemComponent t : src.getNutritionItemList())
       tgt.getConsumedItem().add(convertNutritionIntakeNutritionItemComponent(t));
     for (org.hl7.fhir.model.core.NutritionIntake.NutritionIntakePerformerComponent t : src.getPerformerList())

@@ -34,9 +34,9 @@ public class OperationOutcome50_N {
     org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent tgt = new org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasSeverity())
-      tgt.setSeverityElement(convertIssueSeverity(src.getSeverityElement()));
+      tgt.setSeverityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getSeverityElement(), convertIssueSeverity(src.getSeverityElement()), src.fhirType(), "severity"));
     if (src.hasCode())
-      tgt.setCodeElement(convertIssueType(src.getCodeElement()));
+      tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getCodeElement(), convertIssueType(src.getCodeElement()), src.fhirType(), "code"));
     if (src.hasDetails())
       tgt.setDetails(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getDetails()));
     if (src.hasDiagnostics())
@@ -52,9 +52,9 @@ public class OperationOutcome50_N {
     org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent tgt = new org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasSeverity())
-      tgt.setSeverityElement(convertIssueSeverity(src.getSeverityElement()));
+      tgt.setSeverityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getSeverityElement(), convertIssueSeverity(src.getSeverityElement()), src.fhirType(), "severity"));
     if (src.hasCode())
-      tgt.setCodeElement(convertIssueType(src.getCodeElement()));
+      tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getCodeElement(), convertIssueType(src.getCodeElement()), src.fhirType(), "code"));
     if (src.hasDetails())
       tgt.setDetails(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getDetails()));
     if (src.hasDiagnostics())

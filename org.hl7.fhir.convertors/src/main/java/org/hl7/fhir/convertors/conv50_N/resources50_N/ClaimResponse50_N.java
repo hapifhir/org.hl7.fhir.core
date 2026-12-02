@@ -210,8 +210,7 @@ public class ClaimResponse50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasWhen())
-      tgt.setWhen(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getWhen()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "when", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -222,8 +221,7 @@ public class ClaimResponse50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasWhen())
-      tgt.setWhen(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getWhen()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "when", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -448,10 +446,8 @@ public class ClaimResponse50_N {
       tgt.getModifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getProgramCode())
       tgt.getProgramCodeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
-    if (src.hasServiced())
-      tgt.setServiced(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getServiced()));
-    if (src.hasLocation())
-      tgt.setLocation(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getLocation()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "serviced", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "location", tgt, tgt.getExtension());
     if (src.hasQuantity())
       tgt.setQuantity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getQuantity()));
     if (src.hasUnitPrice())
@@ -508,10 +504,8 @@ public class ClaimResponse50_N {
       tgt.getModifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getProgramCodeList())
       tgt.getProgramCode().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
-    if (src.hasServiced())
-      tgt.setServiced(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getServiced()));
-    if (src.hasLocation())
-      tgt.setLocation(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getLocation()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "serviced", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "location", tgt, tgt.getExtension());
     if (src.hasQuantity())
       tgt.setQuantity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getQuantity()));
     if (src.hasUnitPrice())

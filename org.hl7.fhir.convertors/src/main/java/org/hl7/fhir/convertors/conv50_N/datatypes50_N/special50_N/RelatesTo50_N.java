@@ -26,6 +26,34 @@ public class RelatesTo50_N {
       tgt.addExtension(url, RelatedArtifact50_N.convertRelatedArtifact(src));
   }
 
+  public static final String TYPE_SYSTEM = "http://terminology.hl7.org/CodeSystem/artifact-relationship-type";
+
+  /**
+   * R5 to R6: the type code as a concept, or the concept the way R6 to R5 kept it in the 6.0 extension url
+   */
+  public static org.hl7.fhir.model.core.CodeableConcept typeToR6(org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.RelatedArtifact.RelatedArtifactType> src, String url) throws FHIRException {
+    org.hl7.fhir.model.core.CodeableConcept cc = new org.hl7.fhir.model.core.CodeableConcept();
+    org.hl7.fhir.convertors.context.ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, cc, url);
+    if (src.getValue() != null && src.getValue() != org.hl7.fhir.r5.model.RelatedArtifact.RelatedArtifactType.NULL)
+      cc.addCoding(TYPE_SYSTEM, src.getValue().toCode(), src.getValue().getDisplay());
+    return CrossVersionElements50_N.r5CodeToConcept(src, cc, url);
+  }
+
+  /**
+   * R6 to R5: the code. When the concept is more than the R5 code makes again (another code, system or display, text,
+   * more codings), the whole concept is kept in the 6.0 extension url on the code
+   */
+  public static org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.RelatedArtifact.RelatedArtifactType> typeToR5(org.hl7.fhir.model.core.CodeableConcept src, String url) throws FHIRException {
+    org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.RelatedArtifact.RelatedArtifactType> c = new org.hl7.fhir.r5.model.Enumeration<>(new org.hl7.fhir.r5.model.RelatedArtifact.RelatedArtifactTypeEnumFactory());
+    org.hl7.fhir.convertors.context.ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, c);
+    try {
+      c.setValue(org.hl7.fhir.r5.model.RelatedArtifact.RelatedArtifactType.fromCode(src.getCodingFirstRep().getCode()));
+    } catch (FHIRException e) {
+      // not an R5 code: the concept goes in the extension
+    }
+    return CrossVersionElements50_N.conceptToR5Code(src, c, t -> typeToR6(t, url), url);
+  }
+
   /**
    * R6 to R5: the R5 RelatedArtifact kept by {@link #keepR5}, or null
    */

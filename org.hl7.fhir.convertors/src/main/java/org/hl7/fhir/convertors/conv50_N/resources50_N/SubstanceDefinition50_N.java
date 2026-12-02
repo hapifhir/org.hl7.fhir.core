@@ -166,8 +166,7 @@ public class SubstanceDefinition50_N {
       tgt.setOpticalActivity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getOpticalActivity()));
     if (src.hasMolecularFormula())
       tgt.setMolecularFormulaElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getMolecularFormulaElement()));
-    if (src.hasAmount())
-      tgt.setAmount(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAmount()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "amount", tgt, tgt.getExtension());
     if (src.hasMeasurementType())
       tgt.setMeasurementType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getMeasurementType()));
     return tgt;
@@ -190,8 +189,7 @@ public class SubstanceDefinition50_N {
       tgt.setOpticalActivity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getOpticalActivity()));
     if (src.hasMolecularFormula())
       tgt.setMolecularFormulaElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getMolecularFormulaElement()));
-    if (src.hasAmount())
-      tgt.setAmount(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAmount()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "amount", tgt, tgt.getExtension());
     if (src.hasMeasurementType())
       tgt.setMeasurementType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getMeasurementType()));
     return tgt;
@@ -236,8 +234,7 @@ public class SubstanceDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -248,8 +245,7 @@ public class SubstanceDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -492,14 +488,12 @@ public class SubstanceDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, MEASUREMENT_TYPE_EXTENSION_URL, INTERACTION_EXTENSION_URL, ORGANISM_EXTENSION_URL, ORGANISM_TYPE_EXTENSION_URL);
     if (src.hasRatioHighLimitAmount())
       tgt.addExtension(RATIO_HIGH_LIMIT_AMOUNT_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Ratio50_N.convertRatio(src.getRatioHighLimitAmount()));
-    if (src.hasSubstanceDefinition())
-      tgt.setSubstanceDefinition(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getSubstanceDefinition()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "substanceDefinition", tgt, tgt.getExtension());
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasIsDefining())
       tgt.setIsDefiningElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getIsDefiningElement()));
-    if (src.hasAmount())
-      tgt.setAmount(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAmount()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "amount", tgt, tgt.getExtension());
     if (src.hasComparator())
       tgt.setComparator(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getComparator()));
     if (src.hasExtension(MEASUREMENT_TYPE_EXTENSION_URL))
@@ -522,14 +516,12 @@ public class SubstanceDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, RATIO_HIGH_LIMIT_AMOUNT_EXTENSION_URL);
     if (src.hasExtension(RATIO_HIGH_LIMIT_AMOUNT_EXTENSION_URL))
       tgt.setRatioHighLimitAmount(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Ratio50_N.convertRatio((org.hl7.fhir.model.core.Ratio) src.getExtensionByUrl(RATIO_HIGH_LIMIT_AMOUNT_EXTENSION_URL).getValue()));
-    if (src.hasSubstanceDefinition())
-      tgt.setSubstanceDefinition(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getSubstanceDefinition()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "substanceDefinition", tgt, tgt.getExtension());
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasIsDefining())
       tgt.setIsDefiningElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getIsDefiningElement()));
-    if (src.hasAmount())
-      tgt.setAmount(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAmount()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "amount", tgt, tgt.getExtension());
     if (src.hasComparator())
       tgt.setComparator(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getComparator()));
     if (src.hasMeasurementType())

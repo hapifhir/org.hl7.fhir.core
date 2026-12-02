@@ -51,16 +51,14 @@ public class ServiceRequest50_N {
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getCode()));
     for (org.hl7.fhir.r5.model.ServiceRequest.ServiceRequestOrderDetailComponent t : src.getOrderDetail())
       tgt.getOrderDetailList().add(convertServiceRequestOrderDetailComponent(t));
-    if (src.hasQuantity())
-      tgt.setQuantity(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getQuantity()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "quantity", tgt, tgt.getExtension());
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     for (org.hl7.fhir.r5.model.Reference t : src.getFocus())
       tgt.getFocusList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasAsNeededBooleanType())
       tgt.setAsNeededElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getAsNeededBooleanType()));
     if (src.hasAsNeededCodeableConcept())
@@ -134,16 +132,14 @@ public class ServiceRequest50_N {
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getCode()));
     for (org.hl7.fhir.model.core.ServiceRequest.ServiceRequestOrderDetailComponent t : src.getOrderDetailList())
       tgt.getOrderDetail().add(convertServiceRequestOrderDetailComponent(t));
-    if (src.hasQuantity())
-      tgt.setQuantity(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getQuantity()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "quantity", tgt, tgt.getExtension());
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     for (org.hl7.fhir.model.core.Reference t : src.getFocusList())
       tgt.getFocus().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     // R5 asNeeded[x] is a boolean or one reason; R6 has a boolean and a list of reasons. The first reason is R5's
     // asNeededCodeableConcept, and then the boolean and the other reasons go in 6.0 extensions
     if (src.hasAsNeededFor()) {
@@ -225,8 +221,7 @@ public class ServiceRequest50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -237,8 +232,7 @@ public class ServiceRequest50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -247,8 +241,7 @@ public class ServiceRequest50_N {
       return null;
     org.hl7.fhir.model.core.ServiceRequest.ServiceRequestPatientInstructionComponent tgt = new org.hl7.fhir.model.core.ServiceRequest.ServiceRequestPatientInstructionComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasInstruction())
-      tgt.setInstruction(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getInstruction()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "instruction", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -257,8 +250,7 @@ public class ServiceRequest50_N {
       return null;
     org.hl7.fhir.r5.model.ServiceRequest.ServiceRequestPatientInstructionComponent tgt = new org.hl7.fhir.r5.model.ServiceRequest.ServiceRequestPatientInstructionComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasInstruction())
-      tgt.setInstruction(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getInstruction()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "instruction", tgt, tgt.getExtension());
     return tgt;
   }
 

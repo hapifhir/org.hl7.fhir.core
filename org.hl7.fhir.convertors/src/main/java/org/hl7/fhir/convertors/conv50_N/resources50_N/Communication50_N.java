@@ -109,8 +109,7 @@ public class Communication50_N {
       return null;
     org.hl7.fhir.model.core.Communication.CommunicationPayloadComponent tgt = new org.hl7.fhir.model.core.Communication.CommunicationPayloadComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasContent())
-      tgt.setContent(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getContent()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "content", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -119,8 +118,7 @@ public class Communication50_N {
       return null;
     org.hl7.fhir.r5.model.Communication.CommunicationPayloadComponent tgt = new org.hl7.fhir.r5.model.Communication.CommunicationPayloadComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasContent())
-      tgt.setContent(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getContent()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "content", tgt, tgt.getExtension());
     return tgt;
   }
 

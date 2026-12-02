@@ -14,15 +14,14 @@ public class TriggerDefinition50_N {
     org.hl7.fhir.model.core.TriggerDefinition tgt = new org.hl7.fhir.model.core.TriggerDefinition();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasType())
-      tgt.setTypeElement(convertTriggerType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertTriggerType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasSubscriptionTopic())
       tgt.setSubscriptionTopicElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getSubscriptionTopicElement()));
-    if (src.hasTiming())
-      tgt.setTiming(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTiming()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "timing", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.DataRequirement t : src.getData())
       tgt.getDataList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.DataRequirement50_N.convertDataRequirement(t));
     if (src.hasCondition())
@@ -36,15 +35,14 @@ public class TriggerDefinition50_N {
     org.hl7.fhir.r5.model.TriggerDefinition tgt = new org.hl7.fhir.r5.model.TriggerDefinition();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasType())
-      tgt.setTypeElement(convertTriggerType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertTriggerType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasSubscriptionTopic())
       tgt.setSubscriptionTopicElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getSubscriptionTopicElement()));
-    if (src.hasTiming())
-      tgt.setTiming(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTiming()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "timing", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.DataRequirement t : src.getDataList())
       tgt.getData().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.DataRequirement50_N.convertDataRequirement(t));
     if (src.hasCondition())

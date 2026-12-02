@@ -28,8 +28,7 @@ public class Practitioner50_N {
       tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()));
     if (src.hasBirthDate())
       tgt.setBirthDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(src.getBirthDateElement()));
-    if (src.hasDeceased())
-      tgt.setDeceased(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDeceased()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "deceased", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.Address t : src.getAddress())
       tgt.getAddressList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Address50_N.convertAddress(t));
     for (org.hl7.fhir.r5.model.Attachment t : src.getPhoto())
@@ -58,8 +57,7 @@ public class Practitioner50_N {
       tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()));
     if (src.hasBirthDate())
       tgt.setBirthDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(src.getBirthDateElement()));
-    if (src.hasDeceased())
-      tgt.setDeceased(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDeceased()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "deceased", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.Address t : src.getAddressList())
       tgt.getAddress().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Address50_N.convertAddress(t));
     for (org.hl7.fhir.model.core.Attachment t : src.getPhotoList())

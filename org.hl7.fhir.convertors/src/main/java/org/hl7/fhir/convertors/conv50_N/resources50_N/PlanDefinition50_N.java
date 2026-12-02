@@ -22,8 +22,7 @@ public class PlanDefinition50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -36,8 +35,7 @@ public class PlanDefinition50_N {
       tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
-    if (src.hasSubject())
-      tgt.setSubject(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getSubject()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "subject", tgt, tgt.getExtension());
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
     if (src.hasPublisher())
@@ -84,8 +82,7 @@ public class PlanDefinition50_N {
       tgt.getActorList().add(convertPlanDefinitionActorComponent(t));
     for (org.hl7.fhir.r5.model.PlanDefinition.PlanDefinitionActionComponent t : src.getAction())
       tgt.getActionList().add(convertPlanDefinitionActionComponent(t));
-    if (src.hasAsNeeded())
-      tgt.setAsNeeded(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAsNeeded()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "asNeeded", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -100,8 +97,7 @@ public class PlanDefinition50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -114,8 +110,7 @@ public class PlanDefinition50_N {
       tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
-    if (src.hasSubject())
-      tgt.setSubject(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getSubject()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "subject", tgt, tgt.getExtension());
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
     if (src.hasPublisher())
@@ -162,8 +157,7 @@ public class PlanDefinition50_N {
       tgt.getActor().add(convertPlanDefinitionActorComponent(t));
     for (org.hl7.fhir.model.core.PlanDefinition.PlanDefinitionActionComponent t : src.getActionList())
       tgt.getAction().add(convertPlanDefinitionActionComponent(t));
-    if (src.hasAsNeeded())
-      tgt.setAsNeeded(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAsNeeded()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "asNeeded", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -218,8 +212,7 @@ public class PlanDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMeasure())
       tgt.setMeasure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getMeasure()));
-    if (src.hasDetail())
-      tgt.setDetail(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDetail()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "detail", tgt, tgt.getExtension());
     if (src.hasDue())
       tgt.setDue(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Duration50_N.convertDuration(src.getDue()));
     return tgt;
@@ -232,8 +225,7 @@ public class PlanDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMeasure())
       tgt.setMeasure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getMeasure()));
-    if (src.hasDetail())
-      tgt.setDetail(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDetail()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "detail", tgt, tgt.getExtension());
     if (src.hasDue())
       tgt.setDue(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Duration50_N.convertDuration(src.getDue()));
     return tgt;
@@ -324,8 +316,7 @@ public class PlanDefinition50_N {
       tgt.getDocumentationList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.RelatedArtifact50_N.convertRelatedArtifact(t));
     for (org.hl7.fhir.r5.model.IdType t : src.getGoalId())
       tgt.getGoalIdList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertIdToString(t));
-    if (src.hasSubject())
-      tgt.setSubject(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getSubject()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "subject", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.TriggerDefinition t : src.getTrigger())
       tgt.getTriggerList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.TriggerDefinition50_N.convertTriggerDefinition(t));
     for (org.hl7.fhir.r5.model.PlanDefinition.PlanDefinitionActionConditionComponent t : src.getCondition())
@@ -336,8 +327,7 @@ public class PlanDefinition50_N {
       tgt.getOutputList().add(convertPlanDefinitionActionOutputComponent(t));
     for (org.hl7.fhir.r5.model.PlanDefinition.PlanDefinitionActionRelatedActionComponent t : src.getRelatedAction())
       tgt.getRelatedActionList().add(convertPlanDefinitionActionRelatedActionComponent(t));
-    if (src.hasTiming())
-      tgt.setTiming(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTiming()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "timing", tgt, tgt.getExtension());
     if (src.hasLocation())
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getLocation()));
     for (org.hl7.fhir.r5.model.PlanDefinition.PlanDefinitionActionParticipantComponent t : src.getParticipant())
@@ -356,8 +346,7 @@ public class PlanDefinition50_N {
       tgt.setPrecheckBehaviorElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionPrecheckBehavior(src.getPrecheckBehaviorElement()));
     if (src.hasCardinalityBehavior())
       tgt.setCardinalityBehaviorElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionCardinalityBehavior(src.getCardinalityBehaviorElement()));
-    if (src.hasDefinition())
-      tgt.setDefinition(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDefinition()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "definition", tgt, tgt.getExtension());
     if (src.hasTransform())
       tgt.setTransformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getTransformElement()));
     for (org.hl7.fhir.r5.model.PlanDefinition.PlanDefinitionActionDynamicValueComponent t : src.getDynamicValue())
@@ -392,8 +381,7 @@ public class PlanDefinition50_N {
       tgt.getDocumentation().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.RelatedArtifact50_N.convertRelatedArtifact(t));
     for (org.hl7.fhir.model.core.StringType t : src.getGoalIdList())
       tgt.getGoalId().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(t));
-    if (src.hasSubject())
-      tgt.setSubject(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getSubject()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "subject", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.TriggerDefinition t : src.getTriggerList())
       tgt.getTrigger().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.TriggerDefinition50_N.convertTriggerDefinition(t));
     for (org.hl7.fhir.model.core.PlanDefinition.PlanDefinitionActionConditionComponent t : src.getConditionList())
@@ -404,8 +392,7 @@ public class PlanDefinition50_N {
       tgt.getOutput().add(convertPlanDefinitionActionOutputComponent(t));
     for (org.hl7.fhir.model.core.PlanDefinition.PlanDefinitionActionRelatedActionComponent t : src.getRelatedActionList())
       tgt.getRelatedAction().add(convertPlanDefinitionActionRelatedActionComponent(t));
-    if (src.hasTiming())
-      tgt.setTiming(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTiming()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "timing", tgt, tgt.getExtension());
     if (src.hasLocation())
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getLocation()));
     for (org.hl7.fhir.model.core.PlanDefinition.PlanDefinitionActionParticipantComponent t : src.getParticipantList())
@@ -424,8 +411,7 @@ public class PlanDefinition50_N {
       tgt.setPrecheckBehaviorElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionPrecheckBehavior(src.getPrecheckBehaviorElement()));
     if (src.hasCardinalityBehavior())
       tgt.setCardinalityBehaviorElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionCardinalityBehavior(src.getCardinalityBehaviorElement()));
-    if (src.hasDefinition())
-      tgt.setDefinition(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDefinition()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "definition", tgt, tgt.getExtension());
     if (src.hasTransform())
       tgt.setTransformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getTransformElement()));
     for (org.hl7.fhir.model.core.PlanDefinition.PlanDefinitionActionDynamicValueComponent t : src.getDynamicValueList())
@@ -526,8 +512,7 @@ public class PlanDefinition50_N {
       tgt.setRelationshipElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionRelationshipType(src.getRelationshipElement()));
     if (src.hasEndRelationship())
       tgt.setEndRelationshipElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionRelationshipType(src.getEndRelationshipElement()));
-    if (src.hasOffset())
-      tgt.setOffset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOffset()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "offset", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -542,8 +527,7 @@ public class PlanDefinition50_N {
       tgt.setRelationshipElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionRelationshipType(src.getRelationshipElement()));
     if (src.hasEndRelationship())
       tgt.setEndRelationshipElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertActionRelationshipType(src.getEndRelationshipElement()));
-    if (src.hasOffset())
-      tgt.setOffset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOffset()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "offset", tgt, tgt.getExtension());
     return tgt;
   }
 

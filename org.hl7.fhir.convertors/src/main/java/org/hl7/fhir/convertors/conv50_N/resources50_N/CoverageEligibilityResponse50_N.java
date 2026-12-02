@@ -23,13 +23,12 @@ public class CoverageEligibilityResponse50_N {
     if (src.hasExtension(STATUS_REASON_EXTENSION_URL))
       tgt.setStatusReason(src.getExtensionByUrl(STATUS_REASON_EXTENSION_URL).getValue().primitiveValue());
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.CoverageEligibilityResponse.EligibilityResponsePurpose> t : src.getPurpose())
-      tgt.getPurposeList().add(convertEligibilityResponsePurpose(t));
+      tgt.getPurposeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertEligibilityResponsePurpose(t), src.fhirType(), "purpose"));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     for (org.hl7.fhir.r5.model.CoverageEligibilityResponse.CoverageEligibilityResponseEventComponent t : src.getEvent())
       tgt.getEventList().add(convertCoverageEligibilityResponseEventComponent(t));
-    if (src.hasServiced())
-      tgt.setServiced(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getServiced()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "serviced", tgt, tgt.getExtension());
     if (src.hasCreated())
       tgt.setCreatedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getCreatedElement()));
     if (src.hasRequestor())
@@ -37,7 +36,7 @@ public class CoverageEligibilityResponse50_N {
     if (src.hasRequest())
       tgt.setRequest(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getRequest()));
     if (src.hasOutcome())
-      tgt.setOutcomeElement(convertEligibilityOutcome(src.getOutcomeElement()));
+      tgt.setOutcomeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getOutcomeElement(), convertEligibilityOutcome(src.getOutcomeElement()), src.fhirType(), "outcome"));
     if (src.hasDisposition())
       tgt.setDispositionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDispositionElement()));
     if (src.hasInsurer())
@@ -65,13 +64,12 @@ public class CoverageEligibilityResponse50_N {
     if (src.hasStatusReason())
       tgt.addExtension(STATUS_REASON_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getStatusReasonElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.CoverageEligibilityResponse.EligibilityResponsePurpose> t : src.getPurposeList())
-      tgt.getPurpose().add(convertEligibilityResponsePurpose(t));
+      tgt.getPurpose().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertEligibilityResponsePurpose(t), src.fhirType(), "purpose"));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     for (org.hl7.fhir.model.core.CoverageEligibilityResponse.CoverageEligibilityResponseEventComponent t : src.getEventList())
       tgt.getEvent().add(convertCoverageEligibilityResponseEventComponent(t));
-    if (src.hasServiced())
-      tgt.setServiced(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getServiced()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "serviced", tgt, tgt.getExtension());
     if (src.hasCreated())
       tgt.setCreatedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getCreatedElement()));
     if (src.hasRequestor())
@@ -79,7 +77,7 @@ public class CoverageEligibilityResponse50_N {
     if (src.hasRequest())
       tgt.setRequest(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getRequest()));
     if (src.hasOutcome())
-      tgt.setOutcomeElement(convertEligibilityOutcome(src.getOutcomeElement()));
+      tgt.setOutcomeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getOutcomeElement(), convertEligibilityOutcome(src.getOutcomeElement()), src.fhirType(), "outcome"));
     if (src.hasDisposition())
       tgt.setDispositionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDispositionElement()));
     if (src.hasInsurer())
@@ -102,8 +100,7 @@ public class CoverageEligibilityResponse50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasWhen())
-      tgt.setWhen(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getWhen()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "when", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -114,8 +111,7 @@ public class CoverageEligibilityResponse50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasWhen())
-      tgt.setWhen(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getWhen()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "when", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -230,10 +226,8 @@ public class CoverageEligibilityResponse50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasAllowed())
-      tgt.setAllowed(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAllowed()));
-    if (src.hasUsed())
-      tgt.setUsed(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getUsed()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "allowed", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "used", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -244,10 +238,8 @@ public class CoverageEligibilityResponse50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasAllowed())
-      tgt.setAllowed(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAllowed()));
-    if (src.hasUsed())
-      tgt.setUsed(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getUsed()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "allowed", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "used", tgt, tgt.getExtension());
     return tgt;
   }
 

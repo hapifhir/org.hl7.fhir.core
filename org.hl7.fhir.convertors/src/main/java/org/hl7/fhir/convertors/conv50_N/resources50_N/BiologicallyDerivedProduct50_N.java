@@ -97,8 +97,7 @@ public class BiologicallyDerivedProduct50_N {
       tgt.setSourcePatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSource()));
     if (src.hasExtension(COLLECTION_SOURCE_ORGANIZATION_EXTENSION_URL))
       tgt.setSourceOrganization(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.r5.model.Reference) src.getExtensionByUrl(COLLECTION_SOURCE_ORGANIZATION_EXTENSION_URL).getValue()));
-    if (src.hasCollected())
-      tgt.setCollected(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getCollected()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "collected", tgt, tgt.getExtension());
     if (src.hasExtension(COLLECTION_PROCEDURE_EXTENSION_URL))
       tgt.setProcedure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.r5.model.Reference) src.getExtensionByUrl(COLLECTION_PROCEDURE_EXTENSION_URL).getValue()));
     return tgt;
@@ -115,8 +114,7 @@ public class BiologicallyDerivedProduct50_N {
       tgt.setSource(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSourcePatient()));
     if (src.hasSourceOrganization())
       tgt.addExtension(COLLECTION_SOURCE_ORGANIZATION_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSourceOrganization()));
-    if (src.hasCollected())
-      tgt.setCollected(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getCollected()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "collected", tgt, tgt.getExtension());
     if (src.hasProcedure())
       tgt.addExtension(COLLECTION_PROCEDURE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getProcedure()));
     return tgt;
@@ -129,8 +127,7 @@ public class BiologicallyDerivedProduct50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -141,8 +138,7 @@ public class BiologicallyDerivedProduct50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
