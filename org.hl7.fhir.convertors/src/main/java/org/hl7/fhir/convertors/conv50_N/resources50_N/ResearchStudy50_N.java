@@ -27,6 +27,38 @@ public class ResearchStudy50_N {
   public static final String OM_ENDPOINT_ANALYSIS_PLAN_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ResearchStudy.objective.outcomeMeasure.endpointAnalysisPlan";
   public static final String OM_EVENT_HANDLING_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ResearchStudy.objective.outcomeMeasure.eventHandling";
 
+  // the elements R6 restructured, R5 to R6
+  private static void restructuredToR6(org.hl7.fhir.r5.model.ResearchStudy src, org.hl7.fhir.model.core.ResearchStudy tgt) throws FHIRException {
+    if (src.hasPrimaryPurposeType())
+      tgt.getPurposeTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getPrimaryPurposeType()));
+    for (org.hl7.fhir.r5.model.ResearchStudy.ResearchStudyComparisonGroupComponent t : src.getComparisonGroup())
+      tgt.getComparisonGroupList().add(convertResearchStudyComparisonGroupComponent(t));
+    for (org.hl7.fhir.r5.model.ResearchStudy.ResearchStudyObjectiveComponent t : src.getObjective())
+      tgt.getObjectiveList().add(convertResearchStudyObjectiveComponent(t));
+    if (!src.getOutcomeMeasure().isEmpty()) {
+      // outcomeMeasure moved from the root (R5) to objective (R6) - attach to the first objective
+      org.hl7.fhir.model.core.ResearchStudy.ResearchStudyObjectiveComponent obj = tgt.getObjectiveList().isEmpty() ? tgt.addObjective() : tgt.getObjectiveList().get(0);
+      for (org.hl7.fhir.r5.model.ResearchStudy.ResearchStudyOutcomeMeasureComponent t : src.getOutcomeMeasure())
+        obj.getOutcomeMeasureList().add(convertResearchStudyObjectiveOutcomeMeasureComponent(t));
+    }
+  }
+
+  // and R6 to R5
+  private static void restructuredToR5(org.hl7.fhir.model.core.ResearchStudy src, org.hl7.fhir.r5.model.ResearchStudy tgt) throws FHIRException {
+    if (src.hasPurposeType())
+      tgt.setPrimaryPurposeType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getPurposeTypeList().get(0)));
+    for (org.hl7.fhir.model.core.ResearchStudy.ResearchStudyComparisonGroupComponent t : src.getComparisonGroupList())
+      tgt.getComparisonGroup().add(convertResearchStudyComparisonGroupComponent(t));
+    for (org.hl7.fhir.model.core.ResearchStudy.ResearchStudyObjectiveComponent t : src.getObjectiveList()) {
+      // an objective that only holds outcome measures is the one the way to R6 made for R5's outcomeMeasure
+      org.hl7.fhir.r5.model.ResearchStudy.ResearchStudyObjectiveComponent o = convertResearchStudyObjectiveComponent(t);
+      if (!o.isEmpty())
+        tgt.getObjective().add(o);
+      for (org.hl7.fhir.model.core.ResearchStudy.ResearchStudyObjectiveOutcomeMeasureComponent om : t.getOutcomeMeasureList())
+        tgt.getOutcomeMeasure().add(convertResearchStudyObjectiveOutcomeMeasureComponent(om));
+    }
+  }
+
   public static org.hl7.fhir.model.core.ResearchStudy convertResearchStudy(org.hl7.fhir.r5.model.ResearchStudy src) throws FHIRException {
     if (src == null)
       return null;
@@ -56,8 +88,6 @@ public class ResearchStudy50_N {
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
     if (src.hasStatus())
       tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
-    if (src.hasPrimaryPurposeType())
-      tgt.getPurposeTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getPrimaryPurposeType()));
     if (src.hasPhase())
       tgt.setPhase(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getPhase()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getStudyDesign())
@@ -90,16 +120,15 @@ public class ResearchStudy50_N {
       tgt.setWhyStopped(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getWhyStopped()));
     if (src.hasRecruitment())
       tgt.setRecruitment(convertResearchStudyRecruitmentComponent(src.getRecruitment()));
-    for (org.hl7.fhir.r5.model.ResearchStudy.ResearchStudyComparisonGroupComponent t : src.getComparisonGroup())
-      tgt.getComparisonGroupList().add(convertResearchStudyComparisonGroupComponent(t));
-    for (org.hl7.fhir.r5.model.ResearchStudy.ResearchStudyObjectiveComponent t : src.getObjective())
-      tgt.getObjectiveList().add(convertResearchStudyObjectiveComponent(t));
-    if (!src.getOutcomeMeasure().isEmpty()) {
-      // outcomeMeasure moved from the root (R5) to objective (R6) - attach to the first objective
-      org.hl7.fhir.model.core.ResearchStudy.ResearchStudyObjectiveComponent obj = tgt.getObjectiveList().isEmpty() ? tgt.addObjective() : tgt.getObjectiveList().get(0);
-      for (org.hl7.fhir.r5.model.ResearchStudy.ResearchStudyOutcomeMeasureComponent t : src.getOutcomeMeasure())
-        obj.getOutcomeMeasureList().add(convertResearchStudyObjectiveOutcomeMeasureComponent(t));
-    }
+    // purposeType, comparisonGroup, objective and outcomeMeasure are restructured in R6: an element that doesn't come
+    // back as it was is also kept whole in cross-version extensions, which the way back uses
+    restructuredToR6(src, tgt);
+    for (String name : new String[] {"purposeType", "comparisonGroup", "objective"})
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, name, tgt.getExtension());
+    org.hl7.fhir.r5.model.ResearchStudy againR5 = new org.hl7.fhir.r5.model.ResearchStudy();
+    restructuredToR5(tgt, againR5);
+    for (String name : new String[] {"primaryPurposeType", "comparisonGroup", "objective", "outcomeMeasure"})
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR5IfNotRegenerated(src, againR5, name, tgt.getExtension());
     for (org.hl7.fhir.r5.model.Reference t : src.getResult())
       tgt.getResultList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     return tgt;
@@ -134,8 +163,6 @@ public class ResearchStudy50_N {
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
     if (src.hasStatus())
       tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
-    for (org.hl7.fhir.model.core.CodeableConcept t : src.getPurposeTypeList())
-      tgt.setPrimaryPurposeType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasPhase())
       tgt.setPhase(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getPhase()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getStudyDesignList())
@@ -168,13 +195,13 @@ public class ResearchStudy50_N {
       tgt.setWhyStopped(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getWhyStopped()));
     if (src.hasRecruitment())
       tgt.setRecruitment(convertResearchStudyRecruitmentComponent(src.getRecruitment()));
-    for (org.hl7.fhir.model.core.ResearchStudy.ResearchStudyComparisonGroupComponent t : src.getComparisonGroupList())
-      tgt.getComparisonGroup().add(convertResearchStudyComparisonGroupComponent(t));
-    for (org.hl7.fhir.model.core.ResearchStudy.ResearchStudyObjectiveComponent t : src.getObjectiveList()) {
-      tgt.getObjective().add(convertResearchStudyObjectiveComponent(t));
-      for (org.hl7.fhir.model.core.ResearchStudy.ResearchStudyObjectiveOutcomeMeasureComponent om : t.getOutcomeMeasureList())
-        tgt.getOutcomeMeasure().add(convertResearchStudyObjectiveOutcomeMeasureComponent(om));
-    }
+    restructuredToR5(src, tgt);
+    for (String name : new String[] {"primaryPurposeType", "comparisonGroup", "objective", "outcomeMeasure"})
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR5(src.getExtension(), tgt, name, tgt.getExtension());
+    org.hl7.fhir.model.core.ResearchStudy againR6 = new org.hl7.fhir.model.core.ResearchStudy();
+    restructuredToR6(tgt, againR6);
+    for (String name : new String[] {"purposeType", "comparisonGroup", "objective"})
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, againR6, name, tgt.getExtension());
     for (org.hl7.fhir.model.core.Reference t : src.getResultList())
       tgt.getResult().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     return tgt;
