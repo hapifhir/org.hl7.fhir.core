@@ -12,7 +12,7 @@ public class Duration50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Duration tgt = new org.hl7.fhir.model.core.Duration();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    Quantity50_N.copyQuantity(src, tgt); // a profile on Quantity, with no elements of its own
     return tgt;
   }
 
@@ -20,7 +20,7 @@ public class Duration50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.Duration tgt = new org.hl7.fhir.r5.model.Duration();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    Quantity50_N.copyQuantity(src, tgt); // a profile on Quantity, with no elements of its own
     return tgt;
   }
 
