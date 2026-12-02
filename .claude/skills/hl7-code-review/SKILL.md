@@ -74,7 +74,7 @@ Use the AskUserQuestion tool to ask whether to run the full review. Put the exac
 
 - Option 2: **Review without the command**. Description: a lighter review using only this skill and the conversation.
 
-If the user picks the command, invoke it with the Skill tool (`skill: "hl7-large-code-review"`, `args: "<PR#> <branch>"`). If they decline, do a lighter review: start one `fhir-core-reviewer` agent on the PR diff (`gh pr diff <n>`, or the merge-base diff of the local branch) and report its verified findings.
+If the user picks the command, invoke it with the Skill tool (`skill: "hl7-large-code-review"`, `args: "<PR#> <branch>"`). If they decline, do a lighter review: start one `fhir-core-reviewer` agent on the PR diff (`gh pr diff <n>`, or the merge-base diff of the local branch) and report its verified findings. Before starting it, ask the user with AskUserQuestion which model it should run on: **Opus (Recommended)**, which gives the best review quality but uses the most usage, **Sonnet**, which is cheaper, or **Same as this session**. Pass the choice as the Agent tool's `model` parameter (`opus` or `sonnet`), or omit the parameter for "Same as this session".
 
 ## Reviewing txCache Changes
 

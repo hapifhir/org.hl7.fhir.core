@@ -28,6 +28,7 @@ git diff --stat "$BASE" <branch>
 - Separate generated model code (`// This file is generated code` header), txCache files and other test resources, and hand-written code.
 - If the PR changes public API, resolve the kindling, fhir-ig-publisher and validator-wrapper paths now (see "Sibling repositories" in `CLAUDE.md`). Also ask the user whether to check hapi-fhir (see "Downstream consumers"). If they agree, resolve its path too, so the step 3 agents can check them.
 - If the PR's tests use fhir-test-cases resources, resolve its path (see "Sibling repositories" in `CLAUDE.md`) and run `git -C <path> fetch -q origin`. Check whether `origin/<branch>` exists there with the same name as the core PR branch. Put the path and the ref to use (that branch or `origin/master`) in the step 3 briefs.
+- Ask the user with AskUserQuestion which model the step 3 reviewers should run on. The options are **Opus (Recommended)**, which gives the best review quality but uses the most usage, **Sonnet**, which is cheaper, and **Same as this session**. If the user already named a model in their request, use it without asking.
 
 ## Step 2: SpotBugs, in the background
 
@@ -35,7 +36,7 @@ Use the `spotbugs-diff` skill with `$BASE` and the PR head. It takes about 30–
 
 ## Step 3: Parallel review
 
-Start about 3 `fhir-core-reviewer` agents in one message (`subagent_type: fhir-core-reviewer`), one per area:
+Start about 3 `fhir-core-reviewer` agents in one message (`subagent_type: fhir-core-reviewer`), one per area. Pass the model chosen in step 1 as the Agent tool's `model` parameter (`opus` or `sonnet`) on each of them. For "Same as this session", omit the parameter. The areas are:
 - **Validator, HTTP and utilities**
 - **FHIRPath, context and terminology**, including the per-version copies
 - **Renderers, convertors, generated code and test resources**

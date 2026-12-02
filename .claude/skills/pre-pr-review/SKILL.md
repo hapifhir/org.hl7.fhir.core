@@ -27,6 +27,8 @@ git log --oneline "$BASE"..HEAD
 
 ## 2. Review in parallel
 
+First, ask the user with AskUserQuestion which model the reviewers should run on. The options are **Opus (Recommended)**, which gives the best review quality but uses the most usage, **Sonnet**, which is cheaper, and **Same as this session**. Pass the choice as the Agent tool's `model` parameter (`opus` or `sonnet`) on every reviewer agent. For "Same as this session", omit the parameter. If the user already named a model in their request or the arguments, use it without asking.
+
 Start `fhir-core-reviewer` agents with the Agent tool (`subagent_type: fhir-core-reviewer`). Send all of them in one message so they run at the same time.
 - Up to about 15 hand-written files: start one agent with all of them.
 - More than that: start up to 3 agents, split by area. The areas are (a) validator, HTTP and utilities; (b) FHIRPath, context and terminology; (c) renderers, convertors, generated code and test resources.
