@@ -59,6 +59,8 @@ public class GraphDefinition40_N {
   private static final String[] V5 = {"identifier", "versionAlgorithm", "title", "copyright", "copyrightLabel"};
   public static final String NODE_ID_URL = CrossVersionElements40_N.url("GraphDefinition.node", "5.0", "nodeId");
   public static final String NODE_DESCRIPTION_URL = CrossVersionElements40_N.url("GraphDefinition.node", "5.0", "description");
+  // R6 start (the start node's id), when it has an id or extensions of its own that R4 start (the type) can't carry
+  public static final String START_URL = CrossVersionElements40_N.url(GD, "5.0", "start");
 
   private static class ToR6 {
     private final org.hl7.fhir.model.api.GraphDefinition tgt;
@@ -71,11 +73,15 @@ public class GraphDefinition40_N {
     void convert(org.hl7.fhir.r4.model.GraphDefinition src) throws FHIRException {
       if (src.hasStart() || src.hasProfile()) {
         org.hl7.fhir.model.api.GraphDefinition.GraphDefinitionNodeComponent node = node(src.getExtension());
-        if (src.hasStart())
+        if (src.hasStart()) {
           node.getTypeElement().setValueAsString(src.getStart());
+          ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getStartElement(), node.getTypeElement());
+        }
         if (src.hasProfile())
           node.setProfileElement(Canonical40_N.convertCanonical(src.getProfileElement()));
         tgt.setStart(node.getNodeId());
+        if (src.hasExtension(START_URL))
+          ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getExtensionByUrl(START_URL).getValue(), tgt.getStartElement());
         for (org.hl7.fhir.r4.model.GraphDefinition.GraphDefinitionLinkComponent link : src.getLink())
           link(node.getNodeId(), link);
       }
@@ -87,10 +93,15 @@ public class GraphDefinition40_N {
       org.hl7.fhir.model.api.GraphDefinition.GraphDefinitionNodeComponent node = tgt.addNode();
       node.setNodeId("node" + (counter++));
       for (org.hl7.fhir.r4.model.Extension e : extensions) {
-        if (NODE_ID_URL.equals(e.getUrl()))
+        // (with their own ids and extensions)
+        if (NODE_ID_URL.equals(e.getUrl())) {
           node.setNodeId(e.getValue().primitiveValue());
-        if (NODE_DESCRIPTION_URL.equals(e.getUrl()))
+          ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(e.getValue(), node.getNodeIdElement());
+        }
+        if (NODE_DESCRIPTION_URL.equals(e.getUrl())) {
           node.setDescription(e.getValue().primitiveValue());
+          ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(e.getValue(), node.getDescriptionElement());
+        }
       }
       return node;
     }
@@ -114,8 +125,10 @@ public class GraphDefinition40_N {
         link.setSourceId(sourceId);
         org.hl7.fhir.model.api.GraphDefinition.GraphDefinitionNodeComponent node = node(target.getExtension());
         ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(target, node, NODE_ID_URL, NODE_DESCRIPTION_URL);
-        if (target.hasType())
+        if (target.hasType()) {
           node.getTypeElement().setValueAsString(target.getType());
+          ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(target.getTypeElement(), node.getTypeElement());
+        }
         if (target.hasProfile())
           node.setProfileElement(Canonical40_N.convertCanonical(target.getProfileElement()));
         link.setTargetId(node.getNodeId());
@@ -151,8 +164,15 @@ public class GraphDefinition40_N {
       org.hl7.fhir.model.api.GraphDefinition.GraphDefinitionNodeComponent start = node(src.getStart());
       if (start != null) {
         usedNodes.add(start);
-        if (start.hasType())
+        if (start.hasType()) {
           tgt.setStart(start.getTypeElement().getValueAsString());
+          ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(start.getTypeElement(), tgt.getStartElement());
+        }
+        if (src.getStartElement().hasId() || src.getStartElement().hasExtension()) {
+          org.hl7.fhir.r4.model.IdType id = new org.hl7.fhir.r4.model.IdType(src.getStart());
+          ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getStartElement(), id);
+          tgt.addExtension(START_URL, id);
+        }
         if (start.hasProfile())
           tgt.setProfileElement(Canonical40_N.convertCanonical(start.getProfileElement()));
         nodeExtensions(start, tgt.getExtension());
@@ -178,10 +198,14 @@ public class GraphDefinition40_N {
     // the node id, unless it's what R4 -> R6 would generate; and the description
     private void nodeExtensions(org.hl7.fhir.model.api.GraphDefinition.GraphDefinitionNodeComponent node, java.util.List<org.hl7.fhir.r4.model.Extension> tgt) {
       String id = "node" + (counter++);
-      if (!id.equals(node.getNodeId()))
-        tgt.add(new org.hl7.fhir.r4.model.Extension(NODE_ID_URL, new org.hl7.fhir.r4.model.IdType(node.getNodeId())));
-      if (node.hasDescription())
-        tgt.add(new org.hl7.fhir.r4.model.Extension(NODE_DESCRIPTION_URL, new org.hl7.fhir.r4.model.StringType(node.getDescription())));
+      // (also when the id has an id or extensions of its own)
+      if (!id.equals(node.getNodeId()) || node.getNodeIdElement().hasId() || node.getNodeIdElement().hasExtension()) {
+        org.hl7.fhir.r4.model.IdType nodeId = new org.hl7.fhir.r4.model.IdType(node.getNodeId());
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(node.getNodeIdElement(), nodeId);
+        tgt.add(new org.hl7.fhir.r4.model.Extension(NODE_ID_URL, nodeId));
+      }
+      if (node.hasDescriptionElement())
+        tgt.add(new org.hl7.fhir.r4.model.Extension(NODE_DESCRIPTION_URL, String40_N.convertString(node.getDescriptionElement())));
     }
 
     private void links(String sourceId, java.util.List<org.hl7.fhir.r4.model.GraphDefinition.GraphDefinitionLinkComponent> tgtList, java.util.List<String> path) throws FHIRException {
@@ -215,8 +239,10 @@ public class GraphDefinition40_N {
         org.hl7.fhir.r4.model.GraphDefinition.GraphDefinitionLinkTargetComponent target = current.addTarget();
         ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(node, target);
         nodeExtensions(node, target.getExtension());
-        if (node.hasType())
+        if (node.hasType()) {
           target.setType(node.getTypeElement().getValueAsString());
+          ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(node.getTypeElement(), target.getTypeElement());
+        }
         if (node.hasProfile())
           target.setProfileElement(Canonical40_N.convertCanonical(node.getProfileElement()));
         if (l.hasParams())
@@ -254,7 +280,7 @@ public class GraphDefinition40_N {
       return null;
     org.hl7.fhir.model.api.GraphDefinition tgt = new org.hl7.fhir.model.api.GraphDefinition();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyDomainResource(src, tgt, CrossVersionElements40_N.urls(GD, "5.0", V5,
-      CrossVersionElements40_N.urls(GD, "5.0", new String[] {"node", "link"}, NODE_ID_URL, NODE_DESCRIPTION_URL)));
+      CrossVersionElements40_N.urls(GD, "5.0", new String[] {"node", "link"}, NODE_ID_URL, NODE_DESCRIPTION_URL, START_URL)));
     if (src.hasUrl())
       tgt.setUrlElement(Uri40_N.convertUri(src.getUrlElement()));
     if (src.hasVersion())

@@ -112,7 +112,7 @@ public class TestPlan40_N {
     if (src.hasTitle())
       tgt.addExtension(TP_TITLE, String40_N.convertString(src.getTitleElement()));
     if (src.hasStatus())
-      tgt.addExtension(TP_STATUS, new org.hl7.fhir.r4.model.CodeType(src.getStatus().toCode()));
+      tgt.addExtension(TP_STATUS, codeWithElement(src.getStatus().toCode(), src.getStatusElement()));
     if (src.hasExperimental())
       tgt.addExtension(TP_EXPERIMENTAL, Boolean40_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -183,8 +183,10 @@ public class TestPlan40_N {
       tgt.setNameElement(String40_N.convertString((org.hl7.fhir.r4.model.StringType) src.getExtensionByUrl(TP_NAME).getValue()));
     if (src.hasExtension(TP_TITLE))
       tgt.setTitleElement(String40_N.convertString((org.hl7.fhir.r4.model.StringType) src.getExtensionByUrl(TP_TITLE).getValue()));
-    if (src.hasExtension(TP_STATUS))
+    if (src.hasExtension(TP_STATUS)) {
       tgt.setStatus(org.hl7.fhir.model.core.Enumerations.PublicationStatus.fromCode(src.getExtensionByUrl(TP_STATUS).getValue().primitiveValue()));
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement((org.hl7.fhir.r4.model.Element) src.getExtensionByUrl(TP_STATUS).getValue(), tgt.getStatusElement());
+    }
     if (src.hasExtension(TP_EXPERIMENTAL))
       tgt.setExperimentalElement(Boolean40_N.convertBoolean((org.hl7.fhir.r4.model.BooleanType) src.getExtensionByUrl(TP_EXPERIMENTAL).getValue()));
     if (src.hasExtension(TP_DATE))
@@ -463,4 +465,10 @@ public class TestPlan40_N {
       tgt.setModeElement(Code40_N.convertCode((org.hl7.fhir.r4.model.CodeType) src.getExtensionByUrl("mode").getValue()));
   }
 
+  // an R6 code as an R4 code, with the R6 element's id and extensions
+  private static org.hl7.fhir.r4.model.CodeType codeWithElement(String code, org.hl7.fhir.model.core.Element element) {
+    org.hl7.fhir.r4.model.CodeType tgt = new org.hl7.fhir.r4.model.CodeType(code);
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(element, tgt);
+    return tgt;
+  }
 }

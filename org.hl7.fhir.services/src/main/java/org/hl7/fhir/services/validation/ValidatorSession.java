@@ -14,6 +14,7 @@ import java.util.Map;
 public class ValidatorSession {
 
   public static final String VIEW_DEFINITION_CONTEXT = "VIEW_DEFINITION_CONTEXT";
+  public static final String MESSAGE_POSITION_INDEXES = "MESSAGE_POSITION_INDEXES";
   
   private Map<String, Object> objects = new HashMap<>();
   protected String sessionId;

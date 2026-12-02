@@ -4028,7 +4028,7 @@ public class FHIRPathEngine {
     case Extension: {
       checkParamTypes(exp, exp.getFunction().toCode(), paramTypes,
           new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
-      return new TypeDetails(CollectionStatus.SINGLETON, "Extension");
+      return new TypeDetails(CollectionStatus.ORDERED, "Extension");
     }
     case AnyTrue:
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);

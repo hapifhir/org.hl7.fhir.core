@@ -1942,7 +1942,7 @@ public class FHIRPathEngine {
     }
     case Extension: {
       checkParamTypes(exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, "string"));
-      return new TypeDetails(CollectionStatus.SINGLETON, "Extension");
+      return new TypeDetails(CollectionStatus.ORDERED, "Extension");
     }
     case Custom: {
       return hostServices.checkFunction(context.appInfo, exp.getName(), paramTypes);

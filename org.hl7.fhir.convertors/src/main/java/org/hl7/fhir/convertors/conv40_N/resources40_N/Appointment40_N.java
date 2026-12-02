@@ -49,8 +49,8 @@ public class Appointment40_N {
 
   private static boolean isTextOnly(org.hl7.fhir.model.core.CodeableReference cr) {
     org.hl7.fhir.model.core.CodeableConcept c = cr.getConcept();
-    return !cr.hasReference() && !cr.hasId() && !cr.hasExtension() && c.hasText() && !c.hasCoding() && !c.hasId() && !c.hasExtension()
-      && !c.getTextElement().hasId() && !c.getTextElement().hasExtension();
+    // (the text's id and extensions are the R4 string's)
+    return !cr.hasReference() && !cr.hasId() && !cr.hasExtension() && c.hasText() && !c.hasCoding() && !c.hasId() && !c.hasExtension();
   }
 
   // R6 participant.required is a boolean: R4's information-only code goes here

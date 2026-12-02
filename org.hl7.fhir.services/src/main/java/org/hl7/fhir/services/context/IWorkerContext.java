@@ -269,6 +269,20 @@ public interface IWorkerContext {
   public StructureDefinition fetchTypeDefinition(String typeName);
 
   /**
+   * As fetchTypeDefinition, but without generating the snapshot of the type definition: for when only the type
+   * definition's own properties are needed (its extensions, kind etc), including while its snapshot is being generated
+   * (e.g. a logical model with elements whose type is the model itself)
+   *
+   * The default is for contexts that don't generate snapshots on demand
+   *
+   * @param typeName
+   * @return the type definition, or null
+   */
+  default public StructureDefinition fetchTypeDefinitionRaw(String typeName) {
+    return fetchTypeDefinition(typeName);
+  }
+
+  /**
    * This finds all the structure definitions that have the given typeName
    *
    * @param typeName

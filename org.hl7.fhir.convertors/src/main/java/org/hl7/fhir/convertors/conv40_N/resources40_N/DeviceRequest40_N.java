@@ -139,9 +139,9 @@ public class DeviceRequest40_N {
       tgt.setAuthoredOnElement(DateTime40_N.convertDateTime(src.getAuthoredOnElement()));
     if (src.hasRequester())
       tgt.setRequester(Reference40_N.convertReference(src.getRequester()));
-    if (src.getPerformer().hasConcept())
+    if (src.hasPerformer() && src.getPerformer().hasConcept())
       tgt.setPerformerType(CodeableConcept40_N.convertCodeableConcept(src.getPerformer().getConcept()));
-    if (src.getPerformer().hasReference())
+    if (src.hasPerformer() && src.getPerformer().hasReference())
       tgt.setPerformer(Reference40_N.convertReference(src.getPerformer().getReference()));
     CodeableConcept40_N.convertReasonsToR4(src.getReasonList(), tgt.getReasonCode(), tgt.getReasonReference());
     for (org.hl7.fhir.model.core.Reference t : src.getInsuranceList()) tgt.addInsurance(Reference40_N.convertReference(t));

@@ -219,8 +219,12 @@ public class MessageHeader40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt, RESPONSE_IDENTIFIER_EXTENSION_URL);
     if (src.hasExtension(RESPONSE_IDENTIFIER_EXTENSION_URL))
       tgt.setIdentifier(Identifier40_N.convertIdentifier((org.hl7.fhir.r4.model.Identifier) src.getExtensionByUrl(RESPONSE_IDENTIFIER_EXTENSION_URL).getValue()));
-    else if (src.hasIdentifier())
-      tgt.setIdentifier(new org.hl7.fhir.model.core.Identifier().setValue(src.getIdentifier()));
+    else if (src.hasIdentifier()) {
+      // the R4 id becomes Identifier.value: its id and extensions go on the value element
+      org.hl7.fhir.model.core.StringType value = new org.hl7.fhir.model.core.StringType(src.getIdentifier());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getIdentifierElement(), value);
+      tgt.setIdentifier(new org.hl7.fhir.model.core.Identifier().setValueElement(value));
+    }
     if (src.hasCode())
       tgt.setCodeElement(CrossVersionElements40_N.toR6Code(src.getCodeElement(), convertResponseType(src.getCodeElement()), src.fhirType(), "code"));
     if (src.hasDetails())
@@ -234,7 +238,10 @@ public class MessageHeader40_N {
     org.hl7.fhir.r4.model.MessageHeader.MessageHeaderResponseComponent tgt = new org.hl7.fhir.r4.model.MessageHeader.MessageHeaderResponseComponent();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
     if (src.hasIdentifier()) {
-      tgt.setIdentifierElement(new org.hl7.fhir.r4.model.IdType(src.getIdentifier().getValue()));
+      org.hl7.fhir.r4.model.IdType id = new org.hl7.fhir.r4.model.IdType(src.getIdentifier().getValue());
+      if (src.getIdentifier().hasValueElement())
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getIdentifier().getValueElement(), id);
+      tgt.setIdentifierElement(id);
       // R4 only has the value: if there's more, the whole identifier goes in the cross-version extension
       if (!src.getIdentifier().copy(org.hl7.fhir.model.Base.COPY_NOTHING).setValue(null).isEmpty())
         tgt.addExtension(RESPONSE_IDENTIFIER_EXTENSION_URL, Identifier40_N.convertIdentifier(src.getIdentifier()));
