@@ -2425,8 +2425,11 @@ public class ValueSetValidator extends ValueSetProcessBase {
       info.setFoundVersion(cs.getVersion());
       checkVersion(path, vsi.getSystem(), cs.getVersion(), va, issues);
       checkCanonical(info.getIssues(), path, cs, valueset);
+      // filters, the listed concepts and the inactive check use the code as the code system has it: in a
+      // code system that isn't case sensitive the code may be written in another case
+      String csCode = codeSystemForm(cs, code);
       if ((valueset.getCompose().hasInactive() && !valueset.getCompose().getInactive()) || options.isActiveOnly()) {
-        if (!excluding && CodeSystemUtilities.isInactive(cs, code)) {
+        if (!excluding && CodeSystemUtilities.isInactive(cs, csCode)) {
           info.addIssue(makeIssue(IssueSeverity.ERROR, IssueType.BUSINESSRULE, path+".code", context.formatMessage(I18nConstants.STATUS_CODE_WARNING_CODE, "not active", code), OpIssueCode.CodeRule, null, I18nConstants.STATUS_CODE_WARNING_CODE));
           return false;
         }
@@ -2434,9 +2437,6 @@ public class ValueSetValidator extends ValueSetProcessBase {
       if (cs.getContent() == CodeSystemContentMode.FRAGMENT) {
         info.markFromFragment();
       }
-      // filters and the listed concepts are checked with the code as the code system has it: in a
-      // code system that isn't case sensitive the code may be written in another case
-      String csCode = codeSystemForm(cs, code);
       if (vsi.hasFilter()) {
         ok = true;
         int i = 0;
@@ -2509,9 +2509,9 @@ public class ValueSetValidator extends ValueSetProcessBase {
     else if ("code".equals(f.getProperty()) && f.getOp() == FilterOperator.EQUAL)
       return codeInCodeEquals(cs, f, code);
     else if ("code".equals(f.getProperty()) && f.getOp() == FilterOperator.IN)
-      return codeInList(f, code);
+      return codeInList(cs, f, code);
     else if ("code".equals(f.getProperty()) && f.getOp() == FilterOperator.NOTIN)
-      return !codeInList(f, code);
+      return !codeInList(cs, f, code);
     else if (KnownProperties.isKnownProperty(cs, f.getProperty())) {
       // notSelectable, status, inactive, deprecated have their built-in meaning, whether or not
       // the code system declares them (see KnownProperties) - checked first, as the expander does
@@ -2625,16 +2625,17 @@ public class ValueSetValidator extends ValueSetProcessBase {
     case ISNOTA: return !codeInConceptIsAFilter(cs, f, code, false);
     case DESCENDENTOF: return codeInConceptIsAFilter(cs, f, code, true); 
     case CHILDOF: return codeInConceptChildOfFilter(cs, f, code);
-    case IN: return codeInList(f, code);
-    case NOTIN: return !codeInList(f, code);
+    case IN: return codeInList(cs, f, code);
+    case NOTIN: return !codeInList(cs, f, code);
     default:
       log.error("todo: handle concept filters with op = "+f.getOp());
       throw new FHIRException(context.formatMessage(I18nConstants.UNABLE_TO_HANDLE_SYSTEM__CONCEPT_FILTER_WITH_OP__, cs.getUrl(), f.getOp()));
     }
   }
 
-  // concept in / code in: the code is one of the listed codes (comma separated)
-  private boolean codeInList(ConceptSetFilterComponent f, String code) {
+  // concept in / code in: the code is one of the listed codes (comma separated). The listed codes are taken as the
+  // code system has them: in a code system that isn't case sensitive they may be written in another case
+  private boolean codeInList(CodeSystem cs, ConceptSetFilterComponent f, String code) {
     if (f.getValue() == null || code == null) {
       return false;
     }
@@ -2642,7 +2643,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
     //single literal character split
     String[] listed = f.getValue().split("\\,");
     for (String v : listed) {
-      if (code.equals(v.trim())) {
+      if (code.equals(codeSystemForm(cs, v.trim()))) {
         return true;
       }
     }
