@@ -12,6 +12,15 @@ public class Quantity50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Quantity tgt = new org.hl7.fhir.model.core.Quantity();
+    copyQuantity(src, tgt);
+    return tgt;
+  }
+
+  /**
+   * The elements of a Quantity, for Quantity and for the types that are profiles on it (Age, Count, Distance,
+   * Duration, MoneyQuantity, SimpleQuantity), which have no elements of their own
+   */
+  public static void copyQuantity(org.hl7.fhir.r5.model.Quantity src, org.hl7.fhir.model.core.Quantity tgt) throws FHIRException {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasValue())
       tgt.setValueElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getValueElement()));
@@ -23,13 +32,21 @@ public class Quantity50_N {
       tgt.setSystemElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getSystemElement()));
     if (src.hasCode())
       tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getCodeElement()));
-    return tgt;
   }
 
   public static org.hl7.fhir.r5.model.Quantity convertQuantity(org.hl7.fhir.model.core.Quantity src) throws FHIRException {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.Quantity tgt = new org.hl7.fhir.r5.model.Quantity();
+    copyQuantity(src, tgt);
+    return tgt;
+  }
+
+  /**
+   * The elements of a Quantity, for Quantity and for the types that are profiles on it (Age, Count, Distance,
+   * Duration, MoneyQuantity, SimpleQuantity), which have no elements of their own
+   */
+  public static void copyQuantity(org.hl7.fhir.model.core.Quantity src, org.hl7.fhir.r5.model.Quantity tgt) throws FHIRException {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasValue())
       tgt.setValueElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getValueElement()));
@@ -41,7 +58,6 @@ public class Quantity50_N {
       tgt.setSystemElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getSystemElement()));
     if (src.hasCode())
       tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getCodeElement()));
-    return tgt;
   }
 
 }
