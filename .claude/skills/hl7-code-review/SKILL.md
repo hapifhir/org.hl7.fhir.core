@@ -5,16 +5,7 @@ description: Code review entry point for org.hl7.fhir.core and its sibling repos
 
 # HL7 Code Review Skill
 
-This skill supports code review for org.hl7.fhir.core and its sibling repos. They are often checked out next to this repo, but not always. Resolve a sibling's real path as described in "Sibling repositories" in `CLAUDE.md` before using it.
-
-## Projects
-
-| Usual location (found by git remote, see CLAUDE.md) | GitHub repo |
-|---|---|
-| `.` | `hapifhir/org.hl7.fhir.core` |
-| `../fhir-ig-publisher` | `HL7/fhir-ig-publisher` |
-| `../kindling` | `HL7/kindling` |
-| `../fhir-test-cases` | `FHIR/fhir-test-cases` |
+This skill supports code review for org.hl7.fhir.core and its sibling repos. The sibling repos and how to find their local checkouts are listed in "Sibling repositories" in `CLAUDE.md`. Resolve a sibling's real path that way before using it.
 
 ## Offering the Full PR Review Command
 
@@ -94,17 +85,7 @@ For each changed txCache file, examine what changed:
 gh pr diff <PR_NUMBER> -- 'path/to/txCache/file'
 ```
 
-txCache files are cached terminology server responses stored under `src/test/resources/txCache/` in the `r5`, `standalone`, `validation` and `convertors` modules. They are organised by:
-- **Module** (e.g., `org.hl7.fhir.validation`, `org.hl7.fhir.r5`)
-- **FHIR version** (e.g., `4.0.1`, `5.0.0`, `r5`)
-- **Code system or query type** (e.g., `snomed.cache`, `loinc.cache`, `cs-externals.json`)
-
-Common file types and what to look for:
-- `*.cache` files — cached code system or value set validation responses; check if changes reflect legitimate new terminology queries or updated server responses
-- `cs-externals.json` / `vs-externals.json` — index of external code systems/value sets; check for new or removed entries
-- `system-map.json` — mapping of system URLs; check for new system aliases or corrections
-- `servers.ini` / `version.ctl` — server metadata; usually safe to accept without deep review
-- `.terminologyCapabilities.*.cache` — server capability snapshots; safe to accept if server URL looks expected
+Read `.claude/rules/txcache.md` for what each txCache file type is and what to check in it. That rule loads on its own only when Claude opens a txCache file, not when it reads a PR diff, so read it explicitly.
 
 ### 3. Output a summary
 
