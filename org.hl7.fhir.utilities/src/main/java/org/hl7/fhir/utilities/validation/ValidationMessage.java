@@ -730,7 +730,10 @@ public class ValidationMessage implements Comparator<ValidationMessage>, Compara
     String loc = location;
     while (loc.contains("/*")) {
       int b = loc.indexOf("/*");
-      int e = loc.indexOf("*/");
+      int e = loc.indexOf("*/", b + 2);
+      if (e == -1) {
+        break;
+      }
       loc = loc.substring(0, b) + loc.substring(e + 2);
     }
     return loc;
