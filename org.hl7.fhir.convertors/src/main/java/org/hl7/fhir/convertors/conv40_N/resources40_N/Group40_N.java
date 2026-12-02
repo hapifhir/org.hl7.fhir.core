@@ -76,6 +76,8 @@ public class Group40_N {
         tgt.setStatus(Enumerations.PublicationStatus.UNKNOWN);
         tgt.getStatusElement().addExtension(ACTIVE_EXTENSION_URL, new org.hl7.fhir.model.core.BooleanType(false));
       }
+      // active's id and extensions are status's
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getActiveElement(), tgt.getStatusElement(), STATUS_EXTENSION_URL);
     }
     if (src.hasType())
       tgt.setTypeElement(CrossVersionElements40_N.toR6Code(src.getTypeElement(), convertGroupType(src.getTypeElement()), src.fhirType(), "type"));
@@ -83,6 +85,9 @@ public class Group40_N {
       tgt.setMembership(src.getActualElement().hasExtension(MEMBERSHIP_EXTENSION_URL)
         ? GroupMembershipBasis.fromCode(src.getActualElement().getExtensionByUrl(MEMBERSHIP_EXTENSION_URL).getValue().primitiveValue())
         : src.getActual() ? GroupMembershipBasis.ENUMERATED : GroupMembershipBasis.DEFINITIONAL);
+    // actual's id and extensions are membership's
+    if (src.hasActual())
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getActualElement(), tgt.getMembershipElement(), MEMBERSHIP_EXTENSION_URL);
     if (src.hasCode())
       tgt.setCode(CodeableConcept40_N.convertCodeableConcept(src.getCode()));
     if (src.hasName())
@@ -111,6 +116,7 @@ public class Group40_N {
       tgt.addIdentifier(Identifier40_N.convertIdentifier(t));
     if (src.hasStatus()) {
       tgt.setActive(src.getStatus() == Enumerations.PublicationStatus.ACTIVE);
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getStatusElement(), tgt.getActiveElement(), ACTIVE_EXTENSION_URL);
       // anything but active (or unknown standing for active = false) is false, with the real status in an extension
       if (src.getStatus() != Enumerations.PublicationStatus.ACTIVE && !(src.getStatus() == Enumerations.PublicationStatus.UNKNOWN && src.getStatusElement().hasExtension(ACTIVE_EXTENSION_URL)))
         tgt.getActiveElement().addExtension(STATUS_EXTENSION_URL, new org.hl7.fhir.r4.model.CodeType(src.getStatusElement().getCode()));
@@ -120,6 +126,7 @@ public class Group40_N {
     if (src.hasMembership())
     {
       tgt.setActual(src.getMembership() == GroupMembershipBasis.ENUMERATED);
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getMembershipElement(), tgt.getActualElement());
       // R4 actual can't say conceptual: keep the code
       if (src.getMembership() == GroupMembershipBasis.CONCEPTUAL)
         tgt.getActualElement().addExtension(MEMBERSHIP_EXTENSION_URL, new org.hl7.fhir.r4.model.CodeType(src.getMembershipElement().getCode()));

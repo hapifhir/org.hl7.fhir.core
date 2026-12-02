@@ -109,6 +109,7 @@ public class CapabilityStatement40_N {
     for (org.hl7.fhir.r4.model.CodeType t : src.getPatchFormat()) {
       var s = new org.hl7.fhir.model.core.Enumeration<>(new org.hl7.fhir.model.core.CapabilityStatement.PatchMimeTypesEnumFactory());
       s.setValueAsString(t.getValueAsString());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(t, s);
       tgt.getPatchFormatList().add(s);
     };
     for (org.hl7.fhir.r4.model.CanonicalType t : src.getImplementationGuide())
@@ -172,7 +173,11 @@ public class CapabilityStatement40_N {
     if (src.hasFhirVersion())
       tgt.setFhirVersionElement(Enumerations40_N.convertFHIRVersion(src.getFhirVersionElement()));
     for (org.hl7.fhir.model.core.CodeType t : src.getFormatList()) tgt.getFormat().add(Code40_N.convertCode(t));
-    for (Enumeration<org.hl7.fhir.model.core.CapabilityStatement.PatchMimeTypes> t : src.getPatchFormatList()) tgt.getPatchFormat().add(new CodeType(t.getCode()));
+    for (Enumeration<org.hl7.fhir.model.core.CapabilityStatement.PatchMimeTypes> t : src.getPatchFormatList()) {
+      CodeType c = new CodeType(t.getCode());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(t, c);
+      tgt.getPatchFormat().add(c);
+    }
     for (org.hl7.fhir.model.core.CanonicalType t : src.getImplementationGuideList())
       tgt.getImplementationGuide().add(Canonical40_N.convertCanonical(t));
     for (org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestComponent t : src.getRestList())

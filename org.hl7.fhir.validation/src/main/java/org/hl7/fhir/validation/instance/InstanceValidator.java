@@ -133,6 +133,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.Base64;
+import java.util.regex.Pattern;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
@@ -151,6 +152,24 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 public class InstanceValidator extends BaseValidator implements IResourceValidator {
 
   public static final String NON_WHITESPACE_REGEX = "\\S+";
+
+  // the validator's own fixed expressions, compiled once: String.matches compiles the expression on every call,
+  // and these are checked for every primitive of their type
+  @SuppressWarnings("checkstyle:patternUsage")
+  //simple character class, safe
+  private static final Pattern NON_WHITESPACE = Pattern.compile(NON_WHITESPACE_REGEX);
+  @SuppressWarnings("checkstyle:patternUsage")
+  //anchored, non-overlapping alternation; FHIR dateTime format, safe
+  private static final Pattern DATETIME_FORMAT = Pattern.compile("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?)?)?)?");
+  @SuppressWarnings("checkstyle:patternUsage")
+  //fixed-width, non-overlapping; FHIR time format, safe
+  private static final Pattern TIME_FORMAT = Pattern.compile("([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)");
+  @SuppressWarnings("checkstyle:patternUsage")
+  //anchored, non-overlapping alternation; FHIR date format, safe
+  private static final Pattern DATE_FORMAT = Pattern.compile("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1]))?)?");
+  @SuppressWarnings("checkstyle:patternUsage")
+  //anchored, non-overlapping alternation; FHIR instant format, safe
+  private static final Pattern INSTANT_FORMAT = Pattern.compile("-?[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))");
   private final TranslationValidator translationValidator;
 
   public enum MatchetypeStatus {
@@ -2962,9 +2981,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       expression = fpe.parse(expr);
       ctxt.setUserData(key, expression);
     } else {
-      ExpressionNode exprNew = fpe.parse(expr);
-      if (!exprNew.toString().equals(expression.toString())) {
-        throw new Error("Different");
+      // this check ran in production for a few weeks in Nov 2026 and never fired, so it only runs in debug mode now
+      // (kept rather than retired, in case something unimagined turns up)
+      if (settings.isDebug()) {
+        ExpressionNode exprNew = fpe.parse(expr);
+        if (!exprNew.toString().equals(expression.toString())) {
+          throw new Error("The cached FHIRPath expression ["+expression.toString()+"] does not match the current one ["+exprNew.toString()+"], so there is a bug in the caching somewhere");
+        }
       }
     }
     return expression;
@@ -3351,12 +3374,17 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           ok = false;
         }
       }
-      Set<String> badChars = new HashSet<>();
-      for (char ch : elementValue.toCharArray()) {
+      // this runs on every primitive, so only make the set when there's a bad character
+      Set<String> badChars = Collections.emptySet();
+      for (int i = 0; i < elementValue.length(); i++) {
+        char ch = elementValue.charAt(i);
         if (ch < 32 && !(ch == '\r' || ch == '\n' || ch == '\t')) {
           // can't get to here with xml - the parser fails if you try
+          if (badChars.isEmpty()) {
+            badChars = new HashSet<>();
+          }
           badChars.add(Integer.toHexString(ch));
-        }        
+        }
       }
       warningPlural(errors, "2023-07-26", IssueType.INVALID, e.line(), e.col(), path, badChars.isEmpty(), badChars.size(), I18nConstants.UNICODE_XML_BAD_CHARS, badChars.toString());      
     }
@@ -3522,8 +3550,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, non-overlapping alternation; FHIR dateTime format, safe
         boolean dok = ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path,
-            elementValue
-            .matches("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?)?)?)?"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_VALID, elementValue) && ok;
+            DATETIME_FORMAT.matcher(elementValue).matches(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_VALID, elementValue) && ok;
         if (isCoreDefinition(profile) || (context.hasExtension(ExtensionDefinitions.EXT_DATE_RULES) && ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES).contains("tz-for-time"))) {
           dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !hasTime(elementValue) || hasTimeZone(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_TZ) && dok;
         }
@@ -3547,11 +3574,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       if (type.equals("time")) {
         @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //fixed-width, non-overlapping; FHIR time format, safe
-        boolean timeValid = elementValue.matches("([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)");
+        boolean timeValid = TIME_FORMAT.matcher(elementValue).matches();
         ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, timeValid, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_TIME_VALID, elementValue) && ok;
         if (ok) {
           try {
-            TimeType v = new ObjectConverter(getContext()).readAsTime(e);
+            TimeType v = ObjectConverter.readAsTime(e);
             ok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueTimeType() || !context.getMaxValueTimeType().hasValue() || !context.getMaxValueTimeType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, (context.hasMaxValueTimeType() ? context.getMaxValueTimeType().primitiveValue() : "")) && ok;
             ok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMinValueTimeType() || !context.getMinValueTimeType().hasValue() || !context.getMinValueTimeType().after(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_LT, (context.hasMinValueTimeType() ? context.getMinValueTimeType().primitiveValue() : "")) && ok;
           } catch (Exception ex) {
@@ -3569,7 +3596,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       if (type.equals("date")) {
         @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, non-overlapping alternation; FHIR date format, safe
-        boolean dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, elementValue.matches("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1]))?)?"),
+        boolean dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, DATE_FORMAT.matcher(elementValue).matches(),
           I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATE_VALID, elementValue);
         if (dok) {
           dok = checkMinMaxValueDate(errors, path, context, e, node) && dok;
@@ -3673,7 +3700,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, non-overlapping alternation; FHIR instant format, safe
         boolean dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path,
-            elementValue.matches("-?[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REGEX, elementValue);
+            INSTANT_FORMAT.matcher(elementValue).matches(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REGEX, elementValue);
         if (dok) {
           dok = checkMinMaxValueDateTime(errors, path, context, e, node) && dok;
         }
@@ -3786,7 +3813,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   private boolean checkMinMaxValueDate(List<ValidationMessage> errors, String path, ElementDefinition context, Element e, NodeStack node) {
     boolean dok = true;
     try {
-      DateTimeType v = new ObjectConverter(getContext()).readAsDateTime(e);
+      DateTimeType v = ObjectConverter.readAsDateTime(e);
       if (context.hasMaxValue()) {
         if (context.hasMaxValueDateType()) {
           dok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueDateType().hasValue() ||
@@ -3838,7 +3865,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   private boolean checkMinMaxValueDateTime(List<ValidationMessage> errors, String path, ElementDefinition context, Element e, NodeStack node) {
     boolean dok = true;
     try {
-      DateTimeType v = new ObjectConverter(getContext()).readAsDateTime(e);
+      DateTimeType v = ObjectConverter.readAsDateTime(e);
       if (context.hasMaxValue()) {
         if (context.hasMaxValueDateTimeType()) {
           dok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueDateTimeType().hasValue() ||
@@ -5337,13 +5364,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     } else {
       @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //simple character class, safe
-      boolean refIsNonWhitespace = ref.matches(NON_WHITESPACE_REGEX);
+      boolean refIsNonWhitespace = NON_WHITESPACE.matcher(ref).matches();
       ok = rule(errors, "2025-05-07", IssueType.INVALID, element.line(), element.col(), path, refIsNonWhitespace, I18nConstants.REFERENCE_REF_INVALID_REF, ref) && ok;
     }
 
     @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class, safe
-    boolean refHasNoWhitespace = ref.matches(NON_WHITESPACE_REGEX);
+    boolean refHasNoWhitespace = NON_WHITESPACE.matcher(ref).matches();
     if (refHasNoWhitespace) {
       warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, !isSuspiciousReference(ref), I18nConstants.REFERENCE_REF_SUSPICIOUS, ref);
     }

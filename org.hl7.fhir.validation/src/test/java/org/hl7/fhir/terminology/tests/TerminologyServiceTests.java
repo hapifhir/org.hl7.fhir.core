@@ -20,6 +20,7 @@ import org.hl7.fhir.services.testing.CompareUtilities;
 import org.hl7.fhir.standalone.terminology.subsumption.SubsumptionException;
 import org.hl7.fhir.standalone.terminology.subsumption.SubsumptionOutcome;
 import org.hl7.fhir.standalone.terminology.subsumption.TerminologySubsumptionTester;
+import org.hl7.fhir.utilities.i18n.AcceptLanguageHeader;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.UUIDUtilities;
 import org.hl7.fhir.utilities.Utilities;
@@ -347,8 +348,10 @@ private static TxTestData testData;
     }
     boolean hierarchical = p.hasParameter("excludeNested") ? p.getParameterBool("excludeNested") == false : true;
     Assertions.assertNotNull(vs);
-    if (lang != null && !p.hasParameter("displayLanguage")) {
-      p.addParameter("displayLanguage", new CodeType(lang));
+    // the test's Accept-Language header: a server leaves out the entries it can't read
+    String headerLang = AcceptLanguageHeader.readableEntries(lang);
+    if (headerLang != null && !p.hasParameter("displayLanguage")) {
+      p.addParameter("displayLanguage", new CodeType(headerLang));
     }
     ValueSetExpansionOutcome vse = engine.getContext().expandVS(new ExpansionOptions( false, hierarchical, 0, false, null), vs,p, true);
     Expected exp = expected(responses, vse.getValueset() == null);

@@ -11,6 +11,8 @@ import org.hl7.fhir.utilities.Utilities;
 public class Utilities40_N {
 
   public static void convertType(org.hl7.fhir.r4.model.PrimitiveType<?> src, org.hl7.fhir.model.core.Enumeration<FHIRTypes> tgt) {
+    // the element, not just its value, so its id and extensions come too
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     String code = src.primitiveValue();
     if (Utilities.existsInList(code, "Media")) {
       setType(tgt, code, "DocumentReference");
@@ -68,6 +70,7 @@ public class Utilities40_N {
   }
 
   public static void convertType(org.hl7.fhir.model.core.Enumeration<FHIRTypes> src, org.hl7.fhir.r4.model.CodeType tgt) {
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt, VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE);
     if (src.hasExtension(VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE)) {
       tgt.setValueAsString(src.getExtensionString(VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE));
     } else {
@@ -151,7 +154,8 @@ public class Utilities40_N {
    */
   public static org.hl7.fhir.r4.model.Type convertCodeableConceptToPositiveIntOrString(org.hl7.fhir.model.core.CodeableConcept src, String url) throws FHIRException {
     org.hl7.fhir.r4.model.Type tgt = convertCodeableConceptToPositiveIntOrString(src);
-    if (tgt != null && (src.hasCoding() || src.hasId())) {
+    // (the concept's id is the value's, and comes back with it; the text's id and extensions have nowhere else to go)
+    if (tgt != null && (src.hasCoding() || src.getTextElement().hasId() || src.getTextElement().hasExtension())) {
       org.hl7.fhir.r4.model.CodeableConcept cc = (org.hl7.fhir.r4.model.CodeableConcept) ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(src);
       cc.getExtension().removeIf(e -> VersionConvertorConstants.EXT_ORIGINAL_DATATYPE.equals(e.getUrl()));
       ((org.hl7.fhir.r4.model.Element) tgt).addExtension(url, cc);
@@ -169,7 +173,39 @@ public class Utilities40_N {
       tgt.getExtension().removeIf(e -> url.equals(e.getUrl()));
       tgt.setId(kept.getId());
       tgt.getCodingList().addAll(kept.getCodingList());
+      if (kept.hasText())
+        tgt.setTextElement(kept.getTextElement());
     }
     return tgt;
+  }
+
+  /**
+   * Whether an R4 primitive can hold a value (set as a string): anything can, except an Enumeration, which only
+   * holds the codes its enumeration has. (The R4 enumerations have no isValidCode(): fromCode() throws for a code
+   * they don't have, so this is where that's caught, rather than around every setValueAsString())
+   */
+  public static boolean canHoldR4(org.hl7.fhir.r4.model.PrimitiveType<?> tgt, String value) {
+    if (!(tgt instanceof org.hl7.fhir.r4.model.Enumeration) || value == null || value.isEmpty())
+      return true;
+    try {
+      ((org.hl7.fhir.r4.model.Enumeration<?>) tgt).getEnumFactory().fromCode(value);
+      return true;
+    } catch (IllegalArgumentException | FHIRException e) {
+      return false;
+    }
+  }
+
+  /**
+   * Whether an R6 primitive can hold a value (set as a string): see canHoldR4
+   */
+  public static boolean canHoldR6(org.hl7.fhir.model.core.PrimitiveType<?> tgt, String value) {
+    if (!(tgt instanceof org.hl7.fhir.model.core.Enumeration) || value == null || value.isEmpty())
+      return true;
+    try {
+      ((org.hl7.fhir.model.core.Enumeration<?>) tgt).getEnumFactory().fromCode(value);
+      return true;
+    } catch (IllegalArgumentException | FHIRException e) {
+      return false;
+    }
   }
 }

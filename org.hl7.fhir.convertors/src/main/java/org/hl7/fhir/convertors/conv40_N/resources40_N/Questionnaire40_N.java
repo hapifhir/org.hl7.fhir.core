@@ -199,6 +199,7 @@ public class Questionnaire40_N {
       org.hl7.fhir.r4.model.Type v = src.getExtensionByUrl(ANSWER_CONSTRAINT_EXTENSION_URL).getValue();
       if (v != null && v.primitiveValue() != null) {
         tgt.setAnswerConstraint(QuestionnaireAnswerConstraint.fromCode(v.primitiveValue()));
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement((org.hl7.fhir.r4.model.Element) v, tgt.getAnswerConstraintElement());
       }
     }
     for (org.hl7.fhir.r4.model.Questionnaire.QuestionnaireItemEnableWhenComponent t : src.getEnableWhen())
@@ -242,10 +243,14 @@ public class Questionnaire40_N {
       tgt.setTextElement(String40_N.convertString(src.getTextElement()));
     if (src.hasType())
       tgt.setTypeElement(convertQuestionnaireItemType(src.getTypeElement(), src.getAnswerConstraint()));
-    if (src.hasAnswerConstraint() && !(src.getAnswerConstraint() == QuestionnaireAnswerConstraint.OPTIONSORSTRING && tgt.getType() == QuestionnaireItemType.OPENCHOICE)) {
-      // only optionsOrString on an open-choice item is carried by the R4 item type. Anything else (optionsOrType,
-      // an explicit optionsOnly, a constraint on a non-coding item) goes into the cross-version extension (#2549)
-      tgt.addExtension(ANSWER_CONSTRAINT_EXTENSION_URL, new org.hl7.fhir.r4.model.CodeType(src.getAnswerConstraint().toCode()));
+    if (src.hasAnswerConstraint() && (!(src.getAnswerConstraint() == QuestionnaireAnswerConstraint.OPTIONSORSTRING && tgt.getType() == QuestionnaireItemType.OPENCHOICE)
+        || src.getAnswerConstraintElement().hasId() || src.getAnswerConstraintElement().hasExtension())) {
+      // only optionsOrString on an open-choice item is carried by the R4 item type (and then only if the element has
+      // no id or extensions). Anything else (optionsOrType, an explicit optionsOnly, a constraint on a non-coding item)
+      // goes into the cross-version extension (#2549), with the element's id and extensions
+      org.hl7.fhir.r4.model.CodeType code = new org.hl7.fhir.r4.model.CodeType(src.getAnswerConstraint().toCode());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getAnswerConstraintElement(), code);
+      tgt.addExtension(ANSWER_CONSTRAINT_EXTENSION_URL, code);
     }
     for (org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemEnableWhenComponent t : src.getEnableWhenList())
       tgt.addEnableWhen(convertQuestionnaireItemEnableWhenComponent(t));

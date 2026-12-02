@@ -111,6 +111,7 @@ class CodeableReference40_NTest {
     assertEquals(2, r4.getExtensionsByUrl(VersionConvertorConstants.EXT_PROCEDURE_OUTCOME).size());
 
     org.hl7.fhir.model.core.Procedure back = (org.hl7.fhir.model.core.Procedure) VersionConvertorFactory_40_N.convertResource(r4);
+    assertEquals(2, back.getOutcomeList().size());
     assertEquals("Observation/o1", back.getOutcomeList().get(0).getReference().getReference());
     assertEquals("o2", back.getOutcomeList().get(1).getConcept().getCodingFirstRep().getCode());
   }

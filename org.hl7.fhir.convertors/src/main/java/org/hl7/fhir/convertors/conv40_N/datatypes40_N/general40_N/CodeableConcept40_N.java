@@ -128,8 +128,11 @@ public class CodeableConcept40_N {
    */
   public static org.hl7.fhir.r4.model.StringType convertCodeableConceptToString(org.hl7.fhir.model.core.CodeableConcept src, String url) throws FHIRException {
     if (src == null) return null;
-    org.hl7.fhir.r4.model.StringType tgt = new org.hl7.fhir.r4.model.StringType(src.hasText() ? src.getText() : src.hasCoding() ? src.getCodingFirstRep().getCode() : null);
-    if (src.hasCoding() || src.hasId() || src.hasExtension() || src.getTextElement().hasExtension())
+    // the text's id and extensions are the string's (convertStringToCodeableConcept puts them back), so they don't
+    // need the concept kept
+    org.hl7.fhir.r4.model.StringType tgt = src.hasText() ? String40_N.convertString(src.getTextElement())
+      : new org.hl7.fhir.r4.model.StringType(src.hasCoding() ? src.getCodingFirstRep().getCode() : null);
+    if (src.hasCoding() || src.hasId() || src.hasExtension())
       tgt.addExtension(url, convertCodeableConcept(src));
     return tgt;
   }

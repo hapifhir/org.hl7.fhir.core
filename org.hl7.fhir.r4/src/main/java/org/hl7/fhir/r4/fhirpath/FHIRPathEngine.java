@@ -3949,8 +3949,12 @@ public class FHIRPathEngine {
         }
         if (canRestrictTargets) {
           TypeDetails td = focus.copy();
-          td.getTargets().clear();
-          td.getTargets().addAll(targets);
+          if (td.getTargets() != null) {
+            td.getTargets().clear();
+          }
+          for (String t : targets) {
+            td.addTarget(t);
+          }
           return td;
         } else {
           return focus;
@@ -4195,8 +4199,10 @@ public class FHIRPathEngine {
             typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_UNKNOWN_EXTENSION, url), I18nConstants.FHIRPATH_UNKNOWN_EXTENSION));
           }
         }
-        return new TypeDetails(CollectionStatus.SINGLETON, "Extension");
+        return new TypeDetails(CollectionStatus.ORDERED, "Extension");
       }
+      // the url isn't a constant, so which extensions isn't known, but they are extensions
+      return new TypeDetails(CollectionStatus.ORDERED, "Extension");
     }
     case AnyTrue: 
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
@@ -7287,7 +7293,7 @@ public class FHIRPathEngine {
                   if (elementDependencies != null) {
                     elementDependencies.add(ed);
                   }
-                  result.addType("System.string");
+                  result.addType(TypeDetails.FP_String);
                 } else if (t.getCode().equals("Element") || t.getCode().equals("BackboneElement")) {
                   if (elementDependencies != null) {
                     elementDependencies.add(ed);
@@ -7330,7 +7336,7 @@ public class FHIRPathEngine {
                     if (elementDependencies != null) {
                       elementDependencies.add(ed.definition);
                     }
-                    result.addType(TypeDetails.FP_NS, "System.String");
+                    result.addType(TypeDetails.FP_String);
                   }
                   break; // throw new PathEngineException("Illegal reference to primitive value attribute @ "+path);
                 }

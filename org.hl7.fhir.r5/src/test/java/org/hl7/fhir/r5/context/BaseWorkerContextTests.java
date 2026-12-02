@@ -1268,4 +1268,163 @@ public class BaseWorkerContextTests {
     Mockito.verify(terminologyCache).cacheValueSet(vs, null, persistent);
     Mockito.verify(terminologyCache).cacheCodeSystem(cs, null, persistent);
   }
+
+
+  // ---- an $expand of a value set the server's cache already has goes by url ---------------------
+
+  /** the master server, with a client side cache (cache-control advertised and started) when cached */
+  private TerminologyClientContext masterWithCache(boolean cached) throws IOException {
+    CapabilityStatement cs = new CapabilityStatement();
+    cs.setSoftware(new CapabilityStatement.CapabilityStatementSoftwareComponent().setVersion("test"));
+    CapabilityStatement.CapabilityStatementRestComponent rest = cs.addRest();
+    rest.addOperation().setName("expand").setDefinition("http://hl7.org/fhir/OperationDefinition/ValueSet-expand");
+    if (cached) {
+      rest.addOperation().setName("cache-control").setDefinition("http://hl7.org/fhir/tools/OperationDefinition/cache-control");
+      Parameters started = new Parameters();
+      started.addParameter().setName("cache-id").setValue(new IdType("cid-1"));
+      Parameters restarted = new Parameters();
+      restarted.addParameter().setName("cache-id").setValue(new IdType("cid-2"));
+      lenient().when(terminologyClient.cacheControl(eq(ITerminologyClient5.CacheControlMode.START_CACHE), any())).thenReturn(started, restarted);
+      lenient().when(terminologyClient.addClientHeader(any())).thenReturn(terminologyClient);
+    }
+    lenient().when(terminologyClient.getCapabilitiesStatement()).thenReturn(cs);
+    lenient().when(terminologyClient.getTerminologyCapabilities()).thenReturn(new TerminologyCapabilities());
+    TerminologyClientContext tc = context.terminologyClientManager.setMasterClient(terminologyClient, (String) null);
+    assertEquals(cached, tc.usingCache());
+    return tc;
+  }
+
+  private ValueSet expandableValueSet(String version) {
+    ValueSet vs = new ValueSet();
+    vs.setUrl("http://example.org/fhir/ValueSet/big");
+    vs.setVersion(version);
+    // the local expansion comes to nothing, so the server is asked
+    Mockito.doReturn(expectedExpansionResult).when(valueSetExpanderSimple).expand(eq(vs), any());
+    Mockito.doReturn(valueSetExpanderSimple).when(context).constructValueSetExpanderSimple(any());
+    return vs;
+  }
+
+  private ValueSetExpansionOutcome expand(ValueSet vs) {
+    return context.expandVS(new ExpansionOptions().withHierarchical(true).withCacheOk(false), vs, new Parameters(), false);
+  }
+
+  /** What one $expand sent: the value set (or null), and its url and valueSetVersion parameters */
+  private static class Sent {
+    final ValueSet vs;
+    final String url;
+    final String version;
+
+    Sent(ValueSet vs, Parameters p) {
+      this.vs = vs;
+      this.url = p.hasParameter("url") ? p.getParameterValue("url").primitiveValue() : null;
+      this.version = p.hasParameter("valueSetVersion") ? p.getParameterValue("valueSetVersion").primitiveValue() : null;
+    }
+  }
+
+  /**
+   * Answers each $expand with what's next in answers (a ValueSet is returned, an exception thrown),
+   * and records what each sent as it was sent (the parameters are changed for a retry)
+   */
+  private List<Sent> expansions(Object... answers) {
+    List<Sent> sent = new ArrayList<>();
+    AtomicInteger n = new AtomicInteger();
+    Mockito.doAnswer(inv -> {
+      sent.add(new Sent(inv.getArgument(0), inv.getArgument(1)));
+      Object a = answers[Math.min(n.getAndIncrement(), answers.length - 1)];
+      if (a instanceof RuntimeException) {
+        throw (RuntimeException) a;
+      }
+      return a;
+    }).when(terminologyClient).expandValueset(any(), any(Parameters.class));
+    return sent;
+  }
+
+  private static ValueSet expansionOf(ValueSet vs) {
+    ValueSet expanded = new ValueSet();
+    expanded.setUrl(vs.getUrl());
+    return expanded;
+  }
+
+  private static EFhirClientException cacheGone() {
+    OperationOutcome oo = new OperationOutcome();
+    oo.addIssue().setSeverity(OperationOutcome.IssueSeverity.ERROR).setCode(OperationOutcome.IssueType.NOTFOUND).getDetails()
+      .addCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "cache-id-unknown", null);
+    return new EFhirClientException(404, "The cache 'cid-1' was dropped", oo);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"1.0.0", ""})
+  void testExpandOfACachedValueSetGoesByUrl(String version) throws IOException {
+    TerminologyClientContext.setAllowNonConformantServers(true);
+    TerminologyClientContext.setCanUseCacheId(true);
+    try {
+      masterWithCache(true);
+      ValueSet vs = expandableValueSet(version.isEmpty() ? null : version);
+      ValueSet expanded = expansionOf(vs);
+      List<Sent> sent = expansions(expanded);
+
+      assertSame(expanded, expand(vs).getValueset());
+      assertSame(expanded, expand(vs).getValueset());
+
+      assertEquals(2, sent.size());
+      // the first sends the value set (the server's cache keeps it), the second names it
+      assertSame(vs, sent.get(0).vs);
+      assertNull(sent.get(0).url);
+      assertNull(sent.get(1).vs);
+      assertEquals(vs.getUrl(), sent.get(1).url);
+      assertEquals(version.isEmpty() ? null : version, sent.get(1).version);
+    } finally {
+      TerminologyClientContext.setCanUseCacheId(false);
+      TerminologyClientContext.setAllowNonConformantServers(false);
+    }
+  }
+
+  @Test
+  void testExpandWithoutACacheSendsTheValueSetEveryTime() throws IOException {
+    TerminologyClientContext.setAllowNonConformantServers(true);
+    try {
+      masterWithCache(false);
+      ValueSet vs = expandableValueSet("1.0.0");
+      List<Sent> sent = expansions(expansionOf(vs));
+
+      expand(vs);
+      expand(vs);
+      assertEquals(2, sent.size());
+      for (Sent s : sent) {
+        assertSame(vs, s.vs);
+        assertNull(s.url);
+      }
+    } finally {
+      TerminologyClientContext.setAllowNonConformantServers(false);
+    }
+  }
+
+  @Test
+  void testExpandByUrlWhenTheCacheIsGoneSendsTheValueSetToTheNewCache() throws IOException {
+    TerminologyClientContext.setAllowNonConformantServers(true);
+    TerminologyClientContext.setCanUseCacheId(true);
+    try {
+      TerminologyClientContext tc = masterWithCache(true);
+      ValueSet vs = expandableValueSet("1.0.0");
+      ValueSet expanded = expansionOf(vs);
+      // the second request (by url) finds the server has lost the cache; sent again, it works
+      List<Sent> sent = expansions(expanded, cacheGone(), expanded);
+
+      expand(vs);
+      assertSame(expanded, expand(vs).getValueset());
+
+      assertEquals(3, sent.size());
+      assertNull(sent.get(1).vs);
+      assertEquals(vs.getUrl(), sent.get(1).url);
+      // the new cache doesn't have it: sent, not named
+      assertSame(vs, sent.get(2).vs);
+      assertNull(sent.get(2).url);
+      assertNull(sent.get(2).version);
+      assertEquals("cid-2", tc.getCacheId());
+      assertTrue(tc.isValueSetCached(vs));
+    } finally {
+      TerminologyClientContext.setCanUseCacheId(false);
+      TerminologyClientContext.setAllowNonConformantServers(false);
+    }
+  }
 }
