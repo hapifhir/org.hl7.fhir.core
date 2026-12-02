@@ -688,6 +688,9 @@ public class CrossVersionElements50_N {
     // doesn't make elements of those extensions a second time)
     handled("ServiceRequest", "bodyStructure");
     handled("Specimen.container", "device");
+    // the testing IG convertor (igs/rN/testing/TestingR5Convertor) carries these itself
+    handled("TestReport", "description");
+    handled("TestScript", "testSystem");
     // R5 NutritionIntake.consumedItem is R6 nutritionItem with its consumedItem / notConsumedItem lists (a renamed
     // backbone element, which the scanner can't follow)
     handled("NutritionIntake.consumedItem", "schedule", "amount", "rate", "notConsumed", "notConsumedReason");
