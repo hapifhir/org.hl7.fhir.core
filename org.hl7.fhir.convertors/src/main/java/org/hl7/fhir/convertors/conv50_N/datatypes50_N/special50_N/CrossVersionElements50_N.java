@@ -544,7 +544,7 @@ public class CrossVersionElements50_N {
     handled("DeviceRequest", "code", "location", "product");
     handled("DiagnosticReport",
       "communication", "comparison", "procedure", "recommendation", "relatesTo", "statusReason");
-    handled("DocumentReference", "bodySite", "bodyStructure", "related");
+    handled("DocumentReference", "bodySite", "bodyStructure");
     handled("Dosage", "condition", "safety");
     handled("ElementDefinition.binding.additional", "key");
     handled("Encounter", "businessStatus");
@@ -680,6 +680,23 @@ public class CrossVersionElements50_N {
     handled("NutritionOrder.enteralFormula", "additive");
     handled("NutritionOrder.additive", "modularType");
     handled("NutritionOrder.enteralFormula.additive", "type");
+    // R5's names for the enteral formula elements R6 renamed (the convertor takes two parameters, so the scanner
+    // doesn't see it); type and routeOfAdministration are lists in R6, the extra values travel in 6.0 extensions
+    // R5 ServiceRequest.bodySite is part of R6 bodyStructure (the convertor maps it)
+    handled("ServiceRequest", "bodySite");
+    // elements whose extra or unfitting values the convertors carry in extensions themselves (so the generic carrying
+    // doesn't make elements of those extensions a second time)
+    handled("ServiceRequest", "bodyStructure");
+    handled("Specimen.container", "device");
+    handled("Procedure", "outcome");
+    handled("ImagingStudy", "procedure");
+    handled("Claim.diagnosis", "diagnosis");
+    handled("Claim.procedure", "procedure");
+    handled("ExplanationOfBenefit.diagnosis", "diagnosis");
+    handled("ExplanationOfBenefit.procedure", "procedure");
+    handled("DeviceDefinition.hasPart", "definition");
+    handled("NutritionOrder.enteralFormula", "type", "routeOfAdministration");
+    handled("NutritionOrder.enteralFormula", "baseFormulaType", "baseFormulaProductName", "maxVolumeToDeliver", "routeOfAdministration");
     handled("Task", "focus");
     handled("MedicationRequest", "renderedDosageInstruction");
     handled("MedicationDispense", "renderedDosageInstruction");
@@ -944,6 +961,69 @@ public class CrossVersionElements50_N {
         tgt.addExtension(url4, new org.hl7.fhir.model.core.CodeType(src.getValueAsString()));
       }
     }
+  }
+
+  /**
+   * R5 to R6 for a code an enumeration convertor maps: when R6 has no such code (the convertor left no value, which
+   * would be written as "?"), the R5 code is kept in a 5.0 extension on the R6 element instead. The way back is
+   * {@link #restoreR5Code} with the same url
+   */
+  public static <T extends Enum<?>> org.hl7.fhir.model.core.Enumeration<T> keepUnknownR5Code(org.hl7.fhir.r5.model.PrimitiveType<?> src,
+      org.hl7.fhir.model.core.Enumeration<T> tgt, String path, String name) {
+    if (tgt != null && src != null && src.hasValue() && isNull(tgt.getValue())) {
+      tgt.setValue(null);
+      String url = url(path, "5.0", name);
+      if (!tgt.hasExtension(url))
+        tgt.addExtension(url, new org.hl7.fhir.model.core.CodeType(src.getValueAsString()));
+    }
+    return tgt;
+  }
+
+  /**
+   * Whether system is the code system r5System names: the same url, or the terminology.hl7.org url of a code system
+   * that R5 names by its hl7.org/fhir url (the R6 examples use the terminology.hl7.org urls)
+   */
+  public static boolean sameCodeSystem(String r5System, String system) {
+    if (r5System == null || system == null)
+      return false;
+    if (r5System.equals(system))
+      return true;
+    String core = "http://hl7.org/fhir/";
+    return r5System.startsWith(core) && system.equals("http://terminology.hl7.org/CodeSystem/" + r5System.substring(core.length()));
+  }
+
+  /**
+   * R6 to R5, for an R6 CodeableConcept that is a code in R5: tgt is the R5 code the convertor made (back is the
+   * convertor the other way). When back would not make the concept again as it was (another system or display, more
+   * codings, text, extensions), the whole concept goes in the 6.0 extension url on tgt instead, so the way back
+   * ({@link #r5CodeToConcept}) is exact
+   */
+  @SuppressWarnings("unchecked")
+  public static <T extends org.hl7.fhir.r5.model.PrimitiveType<?>> T conceptToR5Code(org.hl7.fhir.model.core.CodeableConcept src, T tgt,
+      java.util.function.Function<T, org.hl7.fhir.model.core.CodeableConcept> back, String url) throws FHIRException {
+    if (tgt == null || src == null)
+      return tgt;
+    T bare = (T) tgt.copy();
+    bare.getExtension().clear();
+    bare.setId(null);
+    org.hl7.fhir.model.core.CodeableConcept regenerated = bare.hasValue() && !"?".equals(bare.getValueAsString()) ? back.apply(bare) : null;
+    if (regenerated == null || !regenerated.equalsDeep(src)) {
+      tgt.getExtension().clear();
+      tgt.setId(null);
+      tgt.addExtension(url, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src));
+    }
+    return tgt;
+  }
+
+  /**
+   * R5 to R6: the reverse of {@link #conceptToR5Code}: the concept kept in the extension url on src, or else
+   * converted (what the convertor made of the R5 code)
+   */
+  public static org.hl7.fhir.model.core.CodeableConcept r5CodeToConcept(org.hl7.fhir.r5.model.PrimitiveType<?> src,
+      org.hl7.fhir.model.core.CodeableConcept converted, String url) throws FHIRException {
+    if (src != null && src.hasExtension(url) && src.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.r5.model.CodeableConcept)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(url).getValue());
+    return converted;
   }
 
   // the enumeration convertors use the NULL constant for 'no matching code'

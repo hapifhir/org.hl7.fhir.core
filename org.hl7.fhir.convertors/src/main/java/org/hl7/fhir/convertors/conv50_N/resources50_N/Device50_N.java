@@ -477,9 +477,15 @@ public class Device50_N {
     return tgt;
   }
 
+  // R6 Device.name.type is a CodeableConcept, R5's a code. When the R5 code can't give the R6 concept back as it
+  // was (another display, more codings, text), the whole concept is kept in a 6.0 extension on the R5 code
+  public static final String NAME_TYPE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Device.name.type";
+
   private static CodeableConcept convertDeviceNameType(Enumeration<Enumerations.DeviceNameType> src) {
     if (src == null || src.isEmpty())
       return null;
+    if (src.hasExtension(NAME_TYPE_EXTENSION_URL) && src.getExtensionByUrl(NAME_TYPE_EXTENSION_URL).getValue() instanceof org.hl7.fhir.r5.model.CodeableConcept)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(NAME_TYPE_EXTENSION_URL).getValue());
     CodeableConcept tgt = new CodeableConcept();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.getValue() != null) {
@@ -492,15 +498,25 @@ public class Device50_N {
     if (src == null || src.isEmpty())
       return null;
     Enumeration<Enumerations.DeviceNameType> tgt = new Enumeration<Enumerations.DeviceNameType>(new Enumerations.DeviceNameTypeEnumFactory());
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     for (Coding t : src.getCodingList()) {
       if (Enumerations.DeviceNameType.isValidCode(t.getCode())) {
         Enumerations.DeviceNameType e = Enumerations.DeviceNameType.fromCode(t.getCode());
-        if (e.getSystem().equals(t.getSystem())) {
+        if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
+          break;
         }
       }
     }
+    // what the way back would make of the code: one coding, system and code, nothing else
+    boolean plain = tgt.getValue() != null && !src.hasId() && !src.hasExtension() && !src.hasText() && src.getCodingList().size() == 1;
+    if (plain) {
+      Coding c = src.getCodingList().get(0);
+      plain = !c.hasId() && !c.hasExtension() && !c.hasVersion() && !c.hasDisplay() && !c.hasUserSelected();
+    }
+    if (plain)
+      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    else
+      tgt.addExtension(NAME_TYPE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src));
     return tgt;
   }
 

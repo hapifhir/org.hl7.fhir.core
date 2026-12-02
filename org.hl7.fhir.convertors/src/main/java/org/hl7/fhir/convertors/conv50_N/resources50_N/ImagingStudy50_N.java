@@ -10,6 +10,8 @@ import org.hl7.fhir.r5.model.CodeableReference;
 
 public class ImagingStudy50_N {
 
+  public static final String PROCEDURE_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ImagingStudy.procedure";
+
   // series.instance.numberOfFrames is new in R6 - carried in R5 as a cross-version extension.
   // series.laterality was removed in R6 - carried in R6 as a cross-version extension
   public static final String NUMBER_OF_FRAMES_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ImagingStudy.series.instance.numberOfFrames";
@@ -34,8 +36,16 @@ public class ImagingStudy50_N {
       tgt.setStartedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getStartedElement()));
     for (org.hl7.fhir.r5.model.Reference t : src.getBasedOn())
       tgt.getBasedOnList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    // R5 procedure is CodeableReference, R6's Reference: when every value is a plain reference they are R6's;
+    // otherwise all of them go in 5.0 extensions (all, to keep their order)
+    boolean references = true;
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getProcedure())
-      tgt.getProcedureList().add(CodeableReference50_N.convertCodeableReferenceToRef(t));
+      references = references && t.hasReference() && !t.hasConcept() && !t.hasId() && !t.hasExtension();
+    for (org.hl7.fhir.r5.model.CodeableReference t : src.getProcedure())
+      if (references)
+        tgt.getProcedureList().add(CodeableReference50_N.convertCodeableReferenceToRef(t));
+      else
+        tgt.addExtension(PROCEDURE_EXTENSION_URL, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(t));
     if (src.hasReferrer())
       tgt.setReferrer(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getReferrer()));
     for (org.hl7.fhir.r5.model.Reference t : src.getEndpoint())
@@ -61,7 +71,7 @@ public class ImagingStudy50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.ImagingStudy tgt = new org.hl7.fhir.r5.model.ImagingStudy();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, PROCEDURE_EXTENSION_URL);
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
@@ -78,6 +88,9 @@ public class ImagingStudy50_N {
       tgt.getBasedOn().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.model.core.Reference t : src.getProcedureList())
       tgt.getProcedure().add(CodeableReference50_N.convertCodeableReference(t));
+    for (org.hl7.fhir.model.core.Extension ext : src.getExtensionList())
+      if (PROCEDURE_EXTENSION_URL.equals(ext.getUrl()) && ext.getValue() instanceof org.hl7.fhir.model.core.CodeableReference)
+        tgt.getProcedure().add(CodeableReference50_N.convertCodeableReference((org.hl7.fhir.model.core.CodeableReference) ext.getValue()));
     if (src.hasReferrer())
       tgt.setReferrer(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getReferrer()));
     for (org.hl7.fhir.model.core.Reference t : src.getEndpointList())

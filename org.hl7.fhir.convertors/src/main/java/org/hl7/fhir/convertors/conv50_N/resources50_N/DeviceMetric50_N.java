@@ -33,7 +33,7 @@ public class DeviceMetric50_N {
     if (src.hasOperationalStatus())
       tgt.setOperationalStatusElement(convertDeviceMetricOperationalStatus(src.getOperationalStatusElement()));
     if (src.hasCategory())
-      tgt.setCategory(convertDeviceCategory(src.getCategoryElement()));
+      tgt.setCategory(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.r5CodeToConcept(src.getCategoryElement(), convertDeviceCategory(src.getCategoryElement()), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceMetric.category"));
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasDevice())
@@ -41,7 +41,7 @@ public class DeviceMetric50_N {
     if (src.hasUnit())
       tgt.setUnit(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getUnit()));
     if (src.hasColor())
-      tgt.setColor(convertDeviceColor(src.getColorElement()));
+      tgt.setColor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.r5CodeToConcept(src.getColorElement(), convertDeviceColor(src.getColorElement()), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceMetric.color"));
     if (src.hasMeasurementFrequency())
       tgt.setMeasurementFrequency(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getMeasurementFrequency()));
     if (src.hasExtension(AVAILABILITY_EXTENSION_URL))
@@ -63,7 +63,7 @@ public class DeviceMetric50_N {
     if (src.hasOperationalStatus())
       tgt.setOperationalStatusElement(convertDeviceMetricOperationalStatus(src.getOperationalStatusElement()));
     if (src.hasCategory())
-      tgt.setCategoryElement(convertDeviceCategory(src.getCategory()));
+      tgt.setCategoryElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.conceptToR5Code(src.getCategory(), convertDeviceCategory(src.getCategory()), e -> convertDeviceCategory(e), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceMetric.category"));
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasDevice())
@@ -71,7 +71,7 @@ public class DeviceMetric50_N {
     if (src.hasUnit())
       tgt.setUnit(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getUnit()));
     if (src.hasColor())
-      tgt.setColorElement(convertDeviceColor(src.getColor()));
+      tgt.setColorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.conceptToR5Code(src.getColor(), convertDeviceColor(src.getColor()), e -> convertDeviceColor(e), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceMetric.color"));
     if (src.hasMeasurementFrequency())
       tgt.setMeasurementFrequency(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getMeasurementFrequency()));
     if (src.hasAvailability())
@@ -87,9 +87,9 @@ public class DeviceMetric50_N {
     org.hl7.fhir.model.core.DeviceMetric.DeviceMetricCalibrationComponent tgt = new org.hl7.fhir.model.core.DeviceMetric.DeviceMetricCalibrationComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
-      tgt.setType(convertDeviceType(src.getTypeElement()));
+      tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.r5CodeToConcept(src.getTypeElement(), convertDeviceType(src.getTypeElement()), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceMetric.calibration.type"));
     if (src.hasState())
-      tgt.setState(convertDeviceState(src.getStateElement()));
+      tgt.setState(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.r5CodeToConcept(src.getStateElement(), convertDeviceState(src.getStateElement()), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceMetric.calibration.state"));
     if (src.hasTime())
       tgt.setTimeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Instant50_N.convertInstant(src.getTimeElement()));
     return tgt;
@@ -101,9 +101,9 @@ public class DeviceMetric50_N {
     org.hl7.fhir.r5.model.DeviceMetric.DeviceMetricCalibrationComponent tgt = new org.hl7.fhir.r5.model.DeviceMetric.DeviceMetricCalibrationComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
-      tgt.setTypeElement(convertDeviceType(src.getType()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.conceptToR5Code(src.getType(), convertDeviceType(src.getType()), e -> convertDeviceType(e), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceMetric.calibration.type"));
     if (src.hasState())
-      tgt.setStateElement(convertDeviceState(src.getState()));
+      tgt.setStateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.conceptToR5Code(src.getState(), convertDeviceState(src.getState()), e -> convertDeviceState(e), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceMetric.calibration.state"));
     if (src.hasTime())
       tgt.setTimeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Instant50_N.convertInstant(src.getTimeElement()));
     return tgt;
@@ -185,7 +185,7 @@ public class DeviceMetric50_N {
     for (Coding t : src.getCodingList()) {
       if (DeviceMetric.DeviceMetricCategory.isValidCode(t.getCode())) {
         DeviceMetric.DeviceMetricCategory e = DeviceMetric.DeviceMetricCategory.fromCode(t.getCode());
-        if (e.getSystem().equals(t.getSystem())) {
+        if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }
       }
@@ -241,7 +241,7 @@ public class DeviceMetric50_N {
     for (Coding t : src.getCodingList()) {
       if (DeviceMetric.DeviceMetricCalibrationType.isValidCode(t.getCode())) {
         DeviceMetric.DeviceMetricCalibrationType e = DeviceMetric.DeviceMetricCalibrationType.fromCode(t.getCode());
-        if (e.getSystem().equals(t.getSystem())) {
+        if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }
       }
@@ -269,7 +269,7 @@ public class DeviceMetric50_N {
     for (Coding t : src.getCodingList()) {
       if (DeviceMetric.DeviceMetricCalibrationState.isValidCode(t.getCode())) {
         DeviceMetric.DeviceMetricCalibrationState e = DeviceMetric.DeviceMetricCalibrationState.fromCode(t.getCode());
-        if (e.getSystem().equals(t.getSystem())) {
+        if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }
       }

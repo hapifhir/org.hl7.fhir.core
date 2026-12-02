@@ -12,6 +12,8 @@ import org.hl7.fhir.r5.model.*;
 
 public class DeviceDefinition50_N {
 
+  public static final String HAS_PART_DEFINITION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceDefinition.hasPart.definition";
+
   // the canonical resource metadata (url..effectivePeriod), regulatoryIdentifier.identifierSystem
   // and additive are all new in R6 - carried in R5 as cross-version extensions.
   // DeviceDefinition.owner was removed in R6 - carried in R6 as a cross-version extension
@@ -422,8 +424,10 @@ public class DeviceDefinition50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.DeviceDefinition.DeviceDefinitionHasPartComponent tgt = new org.hl7.fhir.model.core.DeviceDefinition.DeviceDefinitionHasPartComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasReference())
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, HAS_PART_DEFINITION_EXTENSION_URL);
+    if (src.hasExtension(HAS_PART_DEFINITION_EXTENSION_URL))
+      tgt.setDefinition(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getExtensionByUrl(HAS_PART_DEFINITION_EXTENSION_URL).getValue()));
+    else if (src.hasReference())
       tgt.setDefinition(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getReference()));
     if (src.hasCount())
       tgt.setCountElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getCountElement()));
@@ -435,8 +439,14 @@ public class DeviceDefinition50_N {
       return null;
     org.hl7.fhir.r5.model.DeviceDefinition.DeviceDefinitionHasPartComponent tgt = new org.hl7.fhir.r5.model.DeviceDefinition.DeviceDefinitionHasPartComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasDefinition())
-      tgt.setReference((org.hl7.fhir.r5.model.Reference) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDefinition()));
+    // R6 definition is canonical or Reference, R5 reference only a Reference: a canonical goes in a 6.0 extension
+    if (src.hasDefinition()) {
+      org.hl7.fhir.r5.model.DataType definition = ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDefinition());
+      if (definition instanceof org.hl7.fhir.r5.model.Reference)
+        tgt.setReference((org.hl7.fhir.r5.model.Reference) definition);
+      else
+        tgt.addExtension(HAS_PART_DEFINITION_EXTENSION_URL, definition);
+    }
     if (src.hasCount())
       tgt.setCountElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getCountElement()));
     return tgt;
@@ -811,7 +821,7 @@ public class DeviceDefinition50_N {
     for (org.hl7.fhir.model.core.Coding t : src.getCodingList()) {
       if (DeviceDefinition.DeviceProductionIdentifierInUDI.isValidCode(t.getCode())) {
         DeviceDefinition.DeviceProductionIdentifierInUDI e = DeviceDefinition.DeviceProductionIdentifierInUDI.fromCode(t.getCode());
-        if (e.getSystem().equals(t.getSystem())) {
+        if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }
       }
@@ -838,7 +848,7 @@ public class DeviceDefinition50_N {
     for (org.hl7.fhir.model.core.Coding t : src.getCodingList()) {
       if (DeviceDefinition.DeviceDefinitionRegulatoryIdentifierType.isValidCode(t.getCode())) {
         DeviceDefinition.DeviceDefinitionRegulatoryIdentifierType e = DeviceDefinition.DeviceDefinitionRegulatoryIdentifierType.fromCode(t.getCode());
-        if (e.getSystem().equals(t.getSystem())) {
+        if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }
       }
@@ -865,7 +875,7 @@ public class DeviceDefinition50_N {
     for (org.hl7.fhir.model.core.Coding t : src.getCodingList()) {
       if (Enumerations.DeviceNameType.isValidCode(t.getCode())) {
         Enumerations.DeviceNameType e = Enumerations.DeviceNameType.fromCode(t.getCode());
-        if (e.getSystem().equals(t.getSystem())) {
+        if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }
       }

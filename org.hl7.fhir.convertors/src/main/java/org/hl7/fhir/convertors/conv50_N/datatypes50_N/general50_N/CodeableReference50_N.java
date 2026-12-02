@@ -155,4 +155,78 @@ public class CodeableReference50_N {
     return Reference50_N.convertReference(src.getReference());
   }
 
+  // a CodeableReference that is only a concept (concept true) or only a reference
+  public static boolean isPlain(org.hl7.fhir.model.core.CodeableReference src, boolean concept) {
+    return !src.hasId() && !src.hasExtension() && (concept ? src.hasConcept() && !src.hasReference() : src.hasReference() && !src.hasConcept());
+  }
+
+  /**
+   * R6 to R5, for an R6 list of CodeableReference where R5 has one CodeableConcept (concept true) or one Reference:
+   * the first value, when it fits, is R5's (returned); the others (all of them, if the first doesn't fit, to keep their
+   * order) go in extensions with the url, added to extensions (the R5 holder's)
+   */
+  public static org.hl7.fhir.r5.model.DataType firstToR5(java.util.List<org.hl7.fhir.model.core.CodeableReference> src, boolean concept,
+      java.util.List<org.hl7.fhir.r5.model.Extension> extensions, String url) throws FHIRException {
+    org.hl7.fhir.r5.model.DataType value = null;
+    int from = 0;
+    if (!src.isEmpty() && isPlain(src.get(0), concept)) {
+      value = concept ? convertCodeableReferenceToCC(src.get(0)) : convertCodeableReferenceToRef(src.get(0));
+      from = 1;
+    }
+    for (int i = from; i < src.size(); i++)
+      extensions.add(new org.hl7.fhir.r5.model.Extension(url, convertCodeableReference(src.get(i))));
+    return value;
+  }
+
+  /**
+   * R6 to R5, for an R6 list of CodeableReference where R5 has a list of CodeableConcept: when every value is a plain
+   * concept they are R5's; otherwise all of them go in extensions with the url (all, to keep their order), added to
+   * extensions (the R5 holder's). The way back is {@link #restToR6}
+   */
+  public static void conceptsToR5(java.util.List<org.hl7.fhir.model.core.CodeableReference> src, java.util.List<org.hl7.fhir.r5.model.CodeableConcept> tgt,
+      java.util.List<org.hl7.fhir.r5.model.Extension> extensions, String url) throws FHIRException {
+    boolean concepts = true;
+    for (org.hl7.fhir.model.core.CodeableReference t : src)
+      concepts = concepts && isPlain(t, true);
+    for (org.hl7.fhir.model.core.CodeableReference t : src)
+      if (concepts)
+        tgt.add(convertCodeableReferenceToCC(t));
+      else
+        extensions.add(new org.hl7.fhir.r5.model.Extension(url, convertCodeableReference(t)));
+  }
+
+  /**
+   * R5 to R6: the values {@link #firstToR5} kept in extensions (the R5 holder's), added to tgt after R5's own value.
+   * The caller leaves the extension url out when it copies the holder's extensions
+   */
+  public static void restToR6(java.util.List<org.hl7.fhir.r5.model.Extension> extensions, String url, java.util.List<org.hl7.fhir.model.core.CodeableReference> tgt) throws FHIRException {
+    for (org.hl7.fhir.r5.model.Extension ext : extensions)
+      if (url.equals(ext.getUrl()) && ext.getValue() instanceof org.hl7.fhir.r5.model.CodeableReference)
+        tgt.add(convertCodeableReference((org.hl7.fhir.r5.model.CodeableReference) ext.getValue()));
+  }
+
+  /**
+   * R6 to R5, for an R5 choice of CodeableConcept | Reference that R6 made a CodeableReference: returns the value R5's
+   * choice can hold. When the CodeableReference has both a concept and a reference, or its own id or extensions, it
+   * is also kept whole in the extension url on holder (the R5 element with the choice), so the way back is exact
+   */
+  public static org.hl7.fhir.r5.model.DataType convertCodeableReferenceToChoice(org.hl7.fhir.model.core.CodeableReference src, org.hl7.fhir.r5.model.Element holder, String url) throws FHIRException {
+    if (src == null)
+      return null;
+    org.hl7.fhir.r5.model.DataType value = convertCodeableReferenceEither(src);
+    if (value == null || src.hasId() || src.hasExtension() || (src.hasConcept() && src.hasReference()))
+      holder.addExtension(url, convertCodeableReference(src));
+    return value;
+  }
+
+  /**
+   * R5 to R6: the reverse of {@link #convertCodeableReferenceToChoice}. The caller leaves the extension url out when it
+   * copies holder's extensions
+   */
+  public static org.hl7.fhir.model.core.CodeableReference convertChoiceToCodeableReference(org.hl7.fhir.r5.model.DataType value, org.hl7.fhir.r5.model.Element holder, String url) throws FHIRException {
+    if (holder.hasExtension(url) && holder.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.r5.model.CodeableReference)
+      return convertCodeableReference((org.hl7.fhir.r5.model.CodeableReference) holder.getExtensionByUrl(url).getValue());
+    return value == null ? null : convertCodeableReferenceEither(value);
+  }
+
 }

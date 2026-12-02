@@ -60,6 +60,8 @@ public class Resource50_N {
       return SubscriptionTopic50_N.convertSubscriptionTopic((org.hl7.fhir.r5.model.SubscriptionTopic) src);
 //    if (src instanceof org.hl7.fhir.r5.model.TestPlan)
 //      return TestPlan50_N.convertTestPlan((org.hl7.fhir.r5.model.TestPlan) src);
+    if (src instanceof org.hl7.fhir.r5.model.Basic)
+      return Basic50_N.convertBasic((org.hl7.fhir.r5.model.Basic) src);
     if (src instanceof org.hl7.fhir.r5.model.Binary)
       return Binary50_N.convertBinary((org.hl7.fhir.r5.model.Binary) src);
     if (src instanceof org.hl7.fhir.r5.model.BiologicallyDerivedProduct)

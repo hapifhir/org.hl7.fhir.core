@@ -216,7 +216,7 @@ public class ResearchStudy50_N {
     if (src.hasType()) {
       org.hl7.fhir.model.core.CodeableConcept cc = new org.hl7.fhir.model.core.CodeableConcept();
       ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src.getTypeElement(), cc);
-      cc.addCoding("http://terminology.hl7.org/ValueSet/artifact-relationship-type", src.getType().toCode(), src.getType().getDisplay());
+      cc.addCoding("http://terminology.hl7.org/CodeSystem/artifact-relationship-type", src.getType().toCode(), src.getType().getDisplay());
       tgt.setType(cc);
     }
     if (src.hasDocument())

@@ -197,7 +197,7 @@ public class Evidence50_N {
     if (src.hasType()) {
       org.hl7.fhir.model.core.CodeableConcept cc = new org.hl7.fhir.model.core.CodeableConcept();
       ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src.getTypeElement(), cc);
-      cc.addCoding("http://terminology.hl7.org/ValueSet/artifact-relationship-type", src.getType().toCode(), src.getType().getDisplay());
+      cc.addCoding("http://terminology.hl7.org/CodeSystem/artifact-relationship-type", src.getType().toCode(), src.getType().getDisplay());
       tgt.setType(cc);
     }
     if (src.hasDocument())
@@ -603,7 +603,7 @@ public class Evidence50_N {
     for (Coding t : src.getCodingList()) {
       if (Enumerations.EvidenceVariableHandling.isValidCode(t.getCode())) {
         Enumerations.EvidenceVariableHandling e = Enumerations.EvidenceVariableHandling.fromCode(t.getCode());
-        if (e.getSystem().equals(t.getSystem())) {
+        if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }
       }

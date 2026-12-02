@@ -34,7 +34,7 @@ public class DetectedIssue50_N {
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasSeverity())
-      tgt.setSeverity(convertSeverity(src.getSeverityElement()));
+      tgt.setSeverity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.r5CodeToConcept(src.getSeverityElement(), convertSeverity(src.getSeverityElement()), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DetectedIssue.severity"));
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
@@ -78,7 +78,7 @@ public class DetectedIssue50_N {
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasSeverity())
-      tgt.setSeverityElement(convertSeverity(src.getSeverity()));
+      tgt.setSeverityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.conceptToR5Code(src.getSeverity(), convertSeverity(src.getSeverity()), e -> convertSeverity(e), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DetectedIssue.severity"));
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
@@ -241,7 +241,7 @@ public class DetectedIssue50_N {
     for (Coding t : src.getCodingList()) {
       if (DetectedIssue.DetectedIssueSeverity.isValidCode(t.getCode())) {
         DetectedIssue.DetectedIssueSeverity e = DetectedIssue.DetectedIssueSeverity.fromCode(t.getCode());
-        if (e.getSystem().equals(t.getSystem())) {
+        if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameCodeSystem(e.getSystem(), t.getSystem())) {
           tgt.setValue(e);
         }
       }

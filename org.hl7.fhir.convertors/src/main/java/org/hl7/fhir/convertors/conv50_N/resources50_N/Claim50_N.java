@@ -289,8 +289,8 @@ public class Claim50_N {
       tgt.setSubCategory(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(SUPPORTING_INFO_SUB_CATEGORY_EXTENSION_URL).getValue()));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasTiming())
-      tgt.setTiming(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTiming()));
+    // the choice's types differ between R5 and R6: a value of a type the other side lacks travels in an extension
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), "Claim.supportingInfo", "timing", tgt, tgt.getExtensionList());
     if (src.hasValue())
       tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
     if (src.hasReason())
@@ -311,8 +311,7 @@ public class Claim50_N {
       tgt.addExtension(SUPPORTING_INFO_SUB_CATEGORY_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSubCategory()));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasTiming())
-      tgt.setTiming(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTiming()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtensionList(), "Claim.supportingInfo", "timing", tgt, tgt.getExtension());
     if (src.hasValue())
       tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
     if (src.hasReason())
@@ -324,13 +323,11 @@ public class Claim50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Claim.DiagnosisComponent tgt = new org.hl7.fhir.model.core.Claim.DiagnosisComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, "http://hl7.org/fhir/6.0/StructureDefinition/extension-Claim.diagnosis.diagnosis");
     if (src.hasSequence())
       tgt.setSequenceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getSequenceElement()));
-    if (src.hasDiagnosisReference())
-      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getDiagnosisReference()));
-    else if (src.hasDiagnosisCodeableConcept())
-      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getDiagnosisCodeableConcept()));
+    if (src.hasDiagnosis() || src.hasExtension("http://hl7.org/fhir/6.0/StructureDefinition/extension-Claim.diagnosis.diagnosis"))
+      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertChoiceToCodeableReference(src.getDiagnosis(), src, "http://hl7.org/fhir/6.0/StructureDefinition/extension-Claim.diagnosis.diagnosis"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getType())
       tgt.getTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasOnAdmission())
@@ -346,7 +343,7 @@ public class Claim50_N {
     if (src.hasSequence())
       tgt.setSequenceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getSequenceElement()));
     if (src.hasDiagnosis())
-      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getDiagnosis()));
+      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToChoice(src.getDiagnosis(), tgt, "http://hl7.org/fhir/6.0/StructureDefinition/extension-Claim.diagnosis.diagnosis"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getTypeList())
       tgt.getType().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasOnAdmission())
@@ -358,17 +355,15 @@ public class Claim50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Claim.ProcedureComponent tgt = new org.hl7.fhir.model.core.Claim.ProcedureComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, "http://hl7.org/fhir/6.0/StructureDefinition/extension-Claim.procedure.procedure");
     if (src.hasSequence())
       tgt.setSequenceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getSequenceElement()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getType())
       tgt.getTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
-    if (src.hasProcedureReference())
-      tgt.setProcedure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getProcedureReference()));
-    else if (src.hasProcedureCodeableConcept())
-      tgt.setProcedure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getProcedureCodeableConcept()));
+    if (src.hasProcedure() || src.hasExtension("http://hl7.org/fhir/6.0/StructureDefinition/extension-Claim.procedure.procedure"))
+      tgt.setProcedure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertChoiceToCodeableReference(src.getProcedure(), src, "http://hl7.org/fhir/6.0/StructureDefinition/extension-Claim.procedure.procedure"));
     for (org.hl7.fhir.r5.model.Reference t : src.getUdi())
       tgt.getUdiList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     return tgt;
@@ -386,7 +381,7 @@ public class Claim50_N {
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
     if (src.hasProcedure())
-      tgt.setProcedure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getProcedure()));
+      tgt.setProcedure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToChoice(src.getProcedure(), tgt, "http://hl7.org/fhir/6.0/StructureDefinition/extension-Claim.procedure.procedure"));
     for (org.hl7.fhir.model.core.Reference t : src.getUdiList())
       tgt.getUdi().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     return tgt;

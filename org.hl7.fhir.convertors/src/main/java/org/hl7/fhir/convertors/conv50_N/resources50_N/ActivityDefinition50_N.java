@@ -10,11 +10,13 @@ import org.hl7.fhir.model.core.DosageDetails;
 
 public class ActivityDefinition50_N {
 
+  public static final String RENDERED_INSTRUCTION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ActivityDefinition.dosageInstruction.renderedInstruction";
+
   public static org.hl7.fhir.model.core.ActivityDefinition convertActivityDefinition(org.hl7.fhir.r5.model.ActivityDefinition src) throws FHIRException {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.ActivityDefinition tgt = new org.hl7.fhir.model.core.ActivityDefinition();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, RENDERED_INSTRUCTION_EXTENSION_URL);
     if (src.hasUrl())
       tgt.setUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getUrlElement()));
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
@@ -76,7 +78,7 @@ public class ActivityDefinition50_N {
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getLibrary())
       tgt.getLibraryList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
     if (src.hasKind())
-      tgt.setKindElement(convertRequestResourceTypes(src.getKindElement()));
+      tgt.setKindElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getKindElement(), convertRequestResourceTypes(src.getKindElement()), "ActivityDefinition", "kind"));
     if (src.hasProfile())
       tgt.setProfileElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getProfileElement()));
     if (src.hasCode())
@@ -101,6 +103,8 @@ public class ActivityDefinition50_N {
       tgt.setQuantity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getQuantity()));
     for (org.hl7.fhir.r5.model.Dosage t : src.getDosage())
       tgt.getDosageInstruction().getStepFirstRep().addComponent(Dosage50_N.convertDosage(t));
+    if (src.hasExtension(RENDERED_INSTRUCTION_EXTENSION_URL))
+      tgt.getDosageInstruction().setRenderedInstructionElement((org.hl7.fhir.model.core.MarkdownType) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getExtensionByUrl(RENDERED_INSTRUCTION_EXTENSION_URL).getValue()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getBodySite())
       tgt.getBodySiteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getSpecimenRequirement())
@@ -182,7 +186,7 @@ public class ActivityDefinition50_N {
     for (org.hl7.fhir.model.core.CanonicalType t : src.getLibraryList())
       tgt.getLibrary().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
     if (src.hasKind())
-      tgt.setKindElement(convertRequestResourceTypes(src.getKindElement()));
+      tgt.setKindElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getKindElement(), convertRequestResourceTypes(src.getKindElement()), "ActivityDefinition", "kind"));
     if (src.hasProfile())
       tgt.setProfileElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getProfileElement()));
     if (src.hasCode())
@@ -205,6 +209,9 @@ public class ActivityDefinition50_N {
       tgt.setProduct(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getProduct()));
     if (src.hasQuantity())
       tgt.setQuantity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getQuantity()));
+    // R5 has no rendered instruction for an activity's dosage: it is carried in a 6.0 extension
+    if (src.hasDosageInstruction() && src.getDosageInstruction().hasRenderedInstruction())
+      tgt.addExtension(RENDERED_INSTRUCTION_EXTENSION_URL, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDosageInstruction().getRenderedInstructionElement()));
     for (org.hl7.fhir.model.core.DosageDetails.DosageDetailsStepComponent t : src.getDosageInstruction().getStepList()) {
       for (org.hl7.fhir.model.core.Dosage tt : t.getComponentList()) {
         tgt.addDosage(Dosage50_N.convertDosage(tt));

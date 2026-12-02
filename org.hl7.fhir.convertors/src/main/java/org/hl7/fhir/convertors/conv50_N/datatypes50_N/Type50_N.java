@@ -104,6 +104,8 @@ public class Type50_N {
       return Coding50_N.convertCoding((org.hl7.fhir.r5.model.Coding) src);
     if (src instanceof org.hl7.fhir.r5.model.ContactDetail)
       return ContactDetail50_N.convertContactDetail((org.hl7.fhir.r5.model.ContactDetail) src);
+    if (src instanceof org.hl7.fhir.r5.model.Availability)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Availability50_N.convertAvailability((org.hl7.fhir.r5.model.Availability) src);
     if (src instanceof org.hl7.fhir.r5.model.ContactPoint)
       return ContactPoint50_N.convertContactPoint((org.hl7.fhir.r5.model.ContactPoint) src);
     if (src instanceof org.hl7.fhir.r5.model.Count) return Count50_N.convertCount((org.hl7.fhir.r5.model.Count) src);
@@ -191,7 +193,7 @@ public class Type50_N {
     if (src instanceof org.hl7.fhir.model.core.IntegerType)
       return Integer50_N.convertInteger((org.hl7.fhir.model.core.IntegerType) src);
     if (src instanceof org.hl7.fhir.model.core.Integer64Type)
-      return Integer50_N.convertInteger64((org.hl7.fhir.model.core.Integer64Type) src);
+      return Integer6450_N.convertInteger64((org.hl7.fhir.model.core.Integer64Type) src);
     if (src instanceof org.hl7.fhir.model.core.UrlType) return Url50_N.convertUrl((org.hl7.fhir.model.core.UrlType) src);
     if (src instanceof org.hl7.fhir.model.core.UuidType)
       return Uuid50_N.convertUuid((org.hl7.fhir.model.core.UuidType) src);
@@ -215,6 +217,8 @@ public class Type50_N {
       return Coding50_N.convertCoding((org.hl7.fhir.model.core.Coding) src);
     if (src instanceof org.hl7.fhir.model.core.ContactDetail)
       return ContactDetail50_N.convertContactDetail((org.hl7.fhir.model.core.ContactDetail) src);
+    if (src instanceof org.hl7.fhir.model.core.Availability)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Availability50_N.convertAvailability((org.hl7.fhir.model.core.Availability) src);
     if (src instanceof org.hl7.fhir.model.core.ContactPoint)
       return ContactPoint50_N.convertContactPoint((org.hl7.fhir.model.core.ContactPoint) src);
     if (src instanceof org.hl7.fhir.model.core.Count) return Count50_N.convertCount((org.hl7.fhir.model.core.Count) src);

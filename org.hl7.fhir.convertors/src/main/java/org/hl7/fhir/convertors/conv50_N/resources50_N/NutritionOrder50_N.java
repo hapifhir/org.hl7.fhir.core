@@ -237,7 +237,7 @@ public class NutritionOrder50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasModifier())
       tgt.setModifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getModifier()));
-    if (src.hasType())
+    if (src.hasFoodType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getFoodType()));
     return tgt;
   }
@@ -327,16 +327,21 @@ public class NutritionOrder50_N {
       return null;
     org.hl7.fhir.model.core.NutritionOrder.NutritionOrderEnteralFormulaComponent tgt = new org.hl7.fhir.model.core.NutritionOrder.NutritionOrderEnteralFormulaComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, ENTERAL_FORMULA_CALORIC_DENSITY_EXTENSION_URL);
-    if (src.hasType())
+    if (src.hasBaseFormulaType())
       tgt.addType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getBaseFormulaType()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "type", tgt.getExtensionList());
     if (src.hasBaseFormulaProductName())
       tgt.setProductNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getBaseFormulaProductNameElement()));
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getDeliveryDevice())
       tgt.setDeliveryDevice(CodeableReference50_N.convertCodeableReferenceEither(t));
-    if (src.hasExtension(ENTERAL_FORMULA_CALORIC_DENSITY_EXTENSION_URL))
+    // R5 has enteralFormula.caloricDensity too; the extension is read for content an earlier version wrote
+    if (src.hasCaloricDensity())
+      tgt.setCaloricDensity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getCaloricDensity()));
+    else if (src.hasExtension(ENTERAL_FORMULA_CALORIC_DENSITY_EXTENSION_URL))
       tgt.setCaloricDensity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity((org.hl7.fhir.r5.model.Quantity) src.getExtensionByUrl(ENTERAL_FORMULA_CALORIC_DENSITY_EXTENSION_URL).getValue()));
     if (src.hasRouteOfAdministration())
       tgt.getRouteOfAdministrationList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRouteOfAdministration()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "routeOfAdministration", tgt.getExtensionList());
     for (org.hl7.fhir.r5.model.NutritionOrder.NutritionOrderEnteralFormulaAdministrationComponent t : src.getAdministration())
       tgt.getAdministrationList().add(convertNutritionOrderEnteralFormulaAdministrationComponent(t));
     if (src.hasMaxVolumeToDeliver())
@@ -354,17 +359,19 @@ public class NutritionOrder50_N {
       return null;
     org.hl7.fhir.r5.model.NutritionOrder.NutritionOrderEnteralFormulaComponent tgt = new org.hl7.fhir.r5.model.NutritionOrder.NutritionOrderEnteralFormulaComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    for (org.hl7.fhir.model.core.CodeableReference t : src.getTypeList()) {
-      tgt.setBaseFormulaType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
-    }
+    // R6 allows more than one type and route; the first is R5's, the rest go in 6.0 extensions
+    if (src.hasType())
+      tgt.setBaseFormulaType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getTypeList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "type", tgt.getExtension());
     if (src.hasProductName())
       tgt.setBaseFormulaProductNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getProductNameElement()));
     if (src.hasDeliveryDevice())
       tgt.getDeliveryDevice().add(CodeableReference50_N.convertCodeableReferenceEither(src.getDeliveryDevice()));
     if (src.hasCaloricDensity())
-      tgt.addExtension(ENTERAL_FORMULA_CALORIC_DENSITY_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getCaloricDensity()));
-    for (org.hl7.fhir.model.core.CodeableConcept t : src.getRouteOfAdministrationList())
-      tgt.setRouteOfAdministration(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
+      tgt.setCaloricDensity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getCaloricDensity()));
+    if (src.hasRouteOfAdministration())
+      tgt.setRouteOfAdministration(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRouteOfAdministrationList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "routeOfAdministration", tgt.getExtension());
     for (org.hl7.fhir.model.core.NutritionOrder.NutritionOrderEnteralFormulaAdministrationComponent t : src.getAdministrationList())
       tgt.getAdministration().add(convertNutritionOrderEnteralFormulaAdministrationComponent(t));
     if (src.hasMaxVolumeToAdminister())
