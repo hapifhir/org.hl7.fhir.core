@@ -34,24 +34,20 @@ jobs:
           script: mkdir -p $(MAVEN_CACHE_FOLDER); pwd; ls -al $(MAVEN_CACHE_FOLDER)
       - ${{ if eq(parameters.useMatchingTestCasesBranch, true) }}:
         # Installs the matching fhir-test-cases branch into $(MAVEN_CACHE_FOLDER) before the core build, so this
-        # job and all later jobs restoring the same cache resolve it locally. The version used is still the one
-        # set by validator_test_case_version in pom.xml; aligning it with the branch is up to the PR submitter.
-        - bash: |
-            set -euo pipefail
-            # Azure gives the bare branch name for GitHub PRs; strip refs/heads/ in case it is ever a full ref.
-            BRANCH="${SOURCE_BRANCH#refs/heads/}"
-            if [ "${BRANCH}" = "master" ] || [ "${BRANCH}" = "release" ]; then
-              echo "Source branch '${BRANCH}' is a shared branch name; using released fhir-test-cases."
-            elif git ls-remote --exit-code --heads https://github.com/FHIR/fhir-test-cases.git "refs/heads/${BRANCH}" > /dev/null; then
-              echo "Found matching fhir-test-cases branch '${BRANCH}'."
-              git clone --depth 1 --branch "${BRANCH}" https://github.com/FHIR/fhir-test-cases.git "$(Agent.TempDirectory)/fhir-test-cases"
-              echo "##vso[task.setvariable variable=TEST_CASES_BRANCH]${BRANCH}"
-            else
-              echo "No fhir-test-cases branch named '${BRANCH}'; using released fhir-test-cases."
-            fi
+        # job and all later jobs restoring the same cache resolve it locally. Only non-fork builds on dated
+        # committer branches are matched, and the job fails if the branch's version is not the one set by
+        # validator_test_case_version in pom.xml.
+        - task: Bash@3
           displayName: Clone matching fhir-test-cases branch, if any
+          inputs:
+            targetType: 'filePath'
+            filePath: '.azure/fhir-test-cases-branch/clone-matching-test-cases-branch.sh'
           env:
-            SOURCE_BRANCH: $(System.PullRequest.SourceBranch)
+            PR_SOURCE_BRANCH: $(System.PullRequest.SourceBranch)
+            PR_IS_FORK: $(System.PullRequest.IsFork)
+            BUILD_SOURCE_BRANCH: $(Build.SourceBranch)
+            TEMP_DIR: $(Agent.TempDirectory)
+            MAVEN_REPO: $(MAVEN_CACHE_FOLDER)
         - task: Maven@4
           displayName: Build and install matching fhir-test-cases branch
           # Unset (no matching branch) is falsy, so this step is skipped.
