@@ -118,29 +118,7 @@ public class DocumentReference50_N {
     return tgt;
   }
 
-  public static org.hl7.fhir.model.core.DocumentReference.DocumentReferenceRelatedComponent convertDocumentReferenceRelatedComponent(org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceRelatesToComponent src) throws FHIRException {
-    if (src == null)
-      return null;
-    org.hl7.fhir.model.core.DocumentReference.DocumentReferenceRelatedComponent tgt = new org.hl7.fhir.model.core.DocumentReference.DocumentReferenceRelatedComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasCode())
-      tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasTarget())
-      tgt.setTarget(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getTarget()));
-    return tgt;
-  }
 
-  public static org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceRelatesToComponent convertDocumentReferenceRelatedComponent(org.hl7.fhir.model.core.DocumentReference.DocumentReferenceRelatedComponent src) throws FHIRException {
-    if (src == null)
-      return null;
-    org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceRelatesToComponent tgt = new org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceRelatesToComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasCode())
-      tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasTarget())
-      tgt.setTarget(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getTarget()));
-    return tgt;
-  }
 
   public static org.hl7.fhir.model.core.DocumentReference.DocumentReferenceAttesterComponent convertDocumentReferenceAttesterComponent(org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceAttesterComponent src) throws FHIRException {
     if (src == null)

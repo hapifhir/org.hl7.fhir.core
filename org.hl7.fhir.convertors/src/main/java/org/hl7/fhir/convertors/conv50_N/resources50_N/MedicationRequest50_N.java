@@ -13,6 +13,9 @@ import org.hl7.fhir.model.core.MarkdownType;
 
 public class MedicationRequest50_N {
 
+  // R6 effectiveTiming[x] can be a Duration or Range too, R5 effectiveDosePeriod only a Period: those are kept here
+  public static final String EFFECTIVE_TIMING_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MedicationRequest.effectiveTiming";
+
   // R5 dispenseRequest.dispenserInstruction are Annotations, R6's CodeableConcepts: plain text maps to text both ways,
   // and when any is more than that, all of them are kept in the other version's extensions
   public static final String DISPENSER_INSTRUCTION_R5_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-MedicationRequest.dispenseRequest.dispenserInstruction";
@@ -49,7 +52,7 @@ public class MedicationRequest50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.MedicationRequest tgt = new org.hl7.fhir.model.core.MedicationRequest();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, IS_RECORD_OF_REQUEST_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, IS_RECORD_OF_REQUEST_EXTENSION_URL, EFFECTIVE_TIMING_EXTENSION_URL);
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     for (org.hl7.fhir.r5.model.Reference t : src.getBasedOn())
@@ -106,6 +109,8 @@ public class MedicationRequest50_N {
       tgt.getNoteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     if (src.hasEffectiveDosePeriod())
       tgt.setEffectiveTiming(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEffectiveDosePeriod()));
+    else if (src.hasExtension(EFFECTIVE_TIMING_EXTENSION_URL))
+      tgt.setEffectiveTiming(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getExtensionByUrl(EFFECTIVE_TIMING_EXTENSION_URL).getValue()));
 
     for (org.hl7.fhir.r5.model.Dosage t : src.getDosageInstruction()) {
       DosageDetails.DosageDetailsStepComponent dd = tgt.getDosageInstruction().getStepFirstRep();
@@ -185,6 +190,8 @@ public class MedicationRequest50_N {
       tgt.getNote().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     if (src.hasEffectiveTimingPeriod())
       tgt.setEffectiveDosePeriod(Period50_N.convertPeriod(src.getEffectiveTimingPeriod()));
+    else if (src.hasEffectiveTiming())
+      tgt.addExtension(EFFECTIVE_TIMING_EXTENSION_URL, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEffectiveTiming()));
     if (src.hasDosageInstruction()) {
       if (src.getDosageInstruction().hasRenderedInstruction())
         tgt.setRenderedDosageInstructionElement(MarkDown50_N.convertMarkDown(src.getDosageInstruction().getRenderedInstructionElement()));

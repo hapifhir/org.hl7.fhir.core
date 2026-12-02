@@ -107,9 +107,10 @@ public class CompartmentDefinition50_N {
       return null;
     org.hl7.fhir.r5.model.CompartmentDefinition.CompartmentDefinitionResourceComponent tgt = new org.hl7.fhir.r5.model.CompartmentDefinition.CompartmentDefinitionResourceComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasCode())
+    if (src.hasCode()) {
       tgt.setCodeElement(convertExtendedResourceTypes(src.getCodeElement()));
       org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR5Code(tgt.getCodeElement(), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url("CompartmentDefinition.resource", "5.0", "code"));
+    }
     for (org.hl7.fhir.model.core.StringType t : src.getParamList())
       tgt.getParam().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(t));
     if (src.hasStartParam())

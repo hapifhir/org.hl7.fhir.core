@@ -20,6 +20,11 @@ import java.util.stream.Stream;
  * carrying in {@code CrossVersionElements50_N} must leave it alone, or it would be there twice on the way back.
  * Not a test - run it by hand, with the convertors' source folder as the parameter, and paste the output into
  * {@code CrossVersionElements50_N.HANDLED}.
+ * <p>
+ * It only sees reads in the convertor method of the element's own type, so it misses a mapping done in a parent's
+ * method or a helper, and it lists an element a convertor merely tests. Its output is a starting point: the synthetic
+ * cases in {@link RoundTrip50_NTest} are what check the list (an element missing from it comes back twice, and one
+ * listed but not mapped is lost).
  */
 public class HandledElements50_NScanner {
 

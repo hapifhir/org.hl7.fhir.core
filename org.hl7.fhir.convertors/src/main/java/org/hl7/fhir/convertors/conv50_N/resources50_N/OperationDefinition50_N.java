@@ -13,6 +13,10 @@ import org.hl7.fhir.r5.model.Enumerations;
 
 public class OperationDefinition50_N {
 
+  // R6 resource and parameter.type are uris, R5's codes: a uri that isn't an R5 code is kept in these extensions
+  public static final String RESOURCE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-OperationDefinition.resource";
+  public static final String PARAMETER_TYPE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-OperationDefinition.parameter.type";
+
   // OperationDefinition.synchronicity is new in R6 - it is carried in R5 as a cross-version extension
   public static final String SYNCHRONICITY_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-OperationDefinition.synchronicity";
 
@@ -397,8 +401,10 @@ public class OperationDefinition50_N {
     if (src == null || src.isEmpty())
       return null;
     UriType tgt = new UriType();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.getValue() != null) {
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, RESOURCE_EXTENSION_URL);
+    if (src.hasExtension(RESOURCE_EXTENSION_URL)) {
+      tgt.setValue(src.getExtensionByUrl(RESOURCE_EXTENSION_URL).getValue().primitiveValue());
+    } else if (src.getValue() != null) {
       tgt.setValue(src.getCode());
     }
     return tgt;
@@ -413,6 +419,8 @@ public class OperationDefinition50_N {
     if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.isValidCode(Enumerations.VersionIndependentResourceTypesAll::isValidCode, src.getValue())) {
       Enumerations.VersionIndependentResourceTypesAll e = Enumerations.VersionIndependentResourceTypesAll.fromCode(src.getValue());
       tgt.setValue(e);
+    } else if (src.getValue() != null) {
+      tgt.addExtension(RESOURCE_EXTENSION_URL, new org.hl7.fhir.r5.model.UriType(src.getValue()));
     }
     return tgt;
   }
@@ -421,8 +429,10 @@ public class OperationDefinition50_N {
     if (src == null || src.isEmpty())
       return null;
     UriType tgt = new UriType();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.getValue() != null) {
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, PARAMETER_TYPE_EXTENSION_URL);
+    if (src.hasExtension(PARAMETER_TYPE_EXTENSION_URL)) {
+      tgt.setValue(src.getExtensionByUrl(PARAMETER_TYPE_EXTENSION_URL).getValue().primitiveValue());
+    } else if (src.getValue() != null) {
       tgt.setValue(src.getCode());
     }
     return tgt;
@@ -436,6 +446,8 @@ public class OperationDefinition50_N {
     if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.isValidCode(Enumerations.FHIRTypes::isValidCode, src.getValue())) {
       Enumerations.FHIRTypes e = Enumerations.FHIRTypes.fromCode(src.getValue());
       tgt.setValue(e);
+    } else if (src.getValue() != null) {
+      tgt.addExtension(PARAMETER_TYPE_EXTENSION_URL, new org.hl7.fhir.r5.model.UriType(src.getValue()));
     }
     return tgt;
   }
