@@ -175,6 +175,8 @@ public class BundleValidator extends BaseValidator {
 
       if (!Utilities.noString(fullUrl)) {
         if (Utilities.isAbsoluteUrl(fullUrl)) {
+          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
+          //Regex sourced from URI_REGEX_XVER template; constructed at initialization from known resource names
           boolean fullUrlMatchesRegex = urlPattern.matcher(fullUrl).matches();
           if (rtype != null && fullUrlMatchesRegex) {
             if (rule(errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), id != null, I18nConstants.BUNDLE_ENTRY_URL_MATCHES_NO_ID, fullUrl)) {
@@ -189,6 +191,8 @@ public class BundleValidator extends BaseValidator {
         }
       }
       if (url != null) {
+        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
+        //Regex sourced from URI_REGEX_XVER template; constructed at initialization from known resource names
         boolean urlMatchesRegex = urlPattern.matcher(url).matches();
         if (!(!url.equals(fullUrl) || (urlMatchesRegex && url.endsWith("/" + id))) && !isV3orV2Url(url))
           ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), false, I18nConstants.BUNDLE_BUNDLE_ENTRY_MISMATCHIDURL, url, fullUrl, id) && ok;
