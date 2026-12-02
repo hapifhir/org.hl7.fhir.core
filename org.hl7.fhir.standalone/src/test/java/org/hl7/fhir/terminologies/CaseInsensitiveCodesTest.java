@@ -123,7 +123,7 @@ class CaseInsensitiveCodesTest {
     ValueSetExpansionOutcome outcome = new ValueSetExpander(ctxt, new TerminologyOperationContext(ctxt, new ValidationOptions(), "expansion"))
       .expand(valueSet(kind), new Parameters().addParameter("excludeNested", true));
     assertNotNull(outcome.getValueset(), () -> "expansion failed: " + outcome.getError());
-    List<String> found = outcome.getValueset().getExpansion().getContains().stream().map(c -> c.getCode()).collect(Collectors.toList());
+    List<String> found = outcome.getValueset().getExpansion().getContainsList().stream().map(c -> c.getCode()).collect(Collectors.toList());
     assertEquals(List.of(codes.split("\\|")), found);
   }
 }
