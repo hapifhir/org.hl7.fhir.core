@@ -111,7 +111,7 @@ public class ManagedFileAccess {
    *
    * @param paths the folders, absolute or relative to the current folder
    */
-  public static void setAllowedPaths(List<String> paths) {
+  public static synchronized void setAllowedPaths(List<String> paths) {
     final List<String> realPaths = new ArrayList<>();
     if (paths != null) {
       for (String path : paths) {
@@ -144,6 +144,39 @@ public class ManagedFileAccess {
 
   public static List<String> getAllowedPaths() {
     return new ArrayList<>(allowedPaths);
+  }
+
+  /**
+   * Whether file access is limited to some folders (see {@link #setAllowedPaths(List)}). If it isn't, any path can be accessed
+   */
+  public static boolean isLimitedToAllowedPaths() {
+    return !allowedPaths.isEmpty();
+  }
+
+  /**
+   * Adds folders to the ones file access is limited to. Only when it is limited (see {@link #isLimitedToAllowedPaths()}):
+   * otherwise there's nothing to add to - an empty list means no limit, so adding a folder to it would turn "anywhere"
+   * into "only here"
+   *
+   * @param paths the folders, absolute or relative to the current folder
+   * @throws IllegalStateException if file access isn't limited
+   */
+  public static synchronized void addAllowedPaths(List<String> paths) {
+    if (allowedPaths.isEmpty()) {
+      throw new IllegalStateException("File access isn't limited to any folders, so folders can't be added to the allowed ones");
+    }
+    List<String> allowed = new ArrayList<>(allowedPaths);
+    if (paths != null) {
+      allowed.addAll(paths);
+    }
+    setAllowedPaths(allowed);
+  }
+
+  /**
+   * see {@link #addAllowedPaths(List)}
+   */
+  public static void addAllowedPath(String path) {
+    addAllowedPaths(java.util.Collections.singletonList(path));
   }
 
   /**

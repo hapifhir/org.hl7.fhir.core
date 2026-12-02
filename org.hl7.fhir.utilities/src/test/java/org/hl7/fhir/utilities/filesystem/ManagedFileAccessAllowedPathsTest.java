@@ -214,6 +214,22 @@ class ManagedFileAccessAllowedPathsTest {
     assertEquals(List.of(ig.toRealPath().toString(), fhir.toRealPath().toString(), igOther.toRealPath().toString()), ManagedFileAccess.getAllowedPaths());
   }
 
+  /** adding a folder widens a limit that's there; where there's no limit, there's nothing to add to */
+  @Test
+  void addingAllowedPaths() throws IOException {
+    assertFalse(ManagedFileAccess.isLimitedToAllowedPaths());
+    assertThrows(IllegalStateException.class, () -> ManagedFileAccess.addAllowedPath(dir.resolve("ig").toString()));
+    assertTrue(ManagedFileAccess.getAllowedPaths().isEmpty());
+
+    Path ig = setUp();
+    assertTrue(ManagedFileAccess.isLimitedToAllowedPaths());
+    assertThrows(IOException.class, () -> ManagedFileAccess.inStream(dir.resolve("ig-other/secret.txt").toString()));
+    ManagedFileAccess.addAllowedPath(dir.resolve("ig-other").toString());
+    ManagedFileAccess.inStream(dir.resolve("ig-other/secret.txt").toString()).close();
+    ManagedFileAccess.addAllowedPaths(List.of(ig.resolve("sub").toString(), ig.toString()));
+    assertEquals(List.of(ig.toRealPath().toString(), dir.resolve("ig-other").toRealPath().toString()), ManagedFileAccess.getAllowedPaths());
+  }
+
   /** a temporary file is made in a folder that may be accessed, and not in one that can't */
   @Test
   void tempFilesGoWherePolicyAllows() throws IOException {
