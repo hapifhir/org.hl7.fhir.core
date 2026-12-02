@@ -73,7 +73,7 @@ public class Device40_N {
     for (org.hl7.fhir.r4.model.Identifier t : src.getIdentifier())
       tgt.addIdentifier(Identifier40_N.convertIdentifier(t));
     if (src.hasDefinition())
-      tgt.setDefinitionElement(Reference40_N.convertReferenceToCanonical(src.getDefinition()));
+      tgt.setDefinitionElement(Reference40_N.convertReferenceToCanonical(src.getDefinition(), CrossVersionElements40_N.url("Device", "4.0", "definition")));
     for (org.hl7.fhir.r4.model.Device.DeviceUdiCarrierComponent t : src.getUdiCarrier())
       tgt.addUdiCarrier(convertDeviceUdiCarrierComponent(t));
     if (src.hasStatus())
@@ -148,7 +148,7 @@ public class Device40_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.addIdentifier(Identifier40_N.convertIdentifier(t));
     if (src.hasDefinition())
-      tgt.setDefinition(Reference40_N.convertCanonicalToReference(src.getDefinitionElement()));
+      tgt.setDefinition(Reference40_N.convertCanonicalToReference(src.getDefinitionElement(), CrossVersionElements40_N.url("Device", "4.0", "definition")));
     for (org.hl7.fhir.model.core.Device.DeviceUdiCarrierComponent t : src.getUdiCarrierList())
       tgt.addUdiCarrier(convertDeviceUdiCarrierComponent(t));
     if (src.hasStatus())

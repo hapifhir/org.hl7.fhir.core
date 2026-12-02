@@ -1,5 +1,6 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.Utilities40_N;
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Period40_N;
@@ -53,6 +54,8 @@ public class ResearchSubject40_N {
     if (src.hasStatus() && !tgt.hasSubjectState()) {
       ResearchSubject.ResearchSubjectSubjectStateComponent state = tgt.addSubjectState();
       state.getCode().addCoding().setSystem(STATUS_SYSTEM).setCode(src.getStatusElement().getValueAsString());
+      // the status's id and extensions are the code's
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getStatusElement(), state.getCode().getCodingFirstRep().getCodeElement());
     }
     CrossVersionElements40_N.extensionsToElements(src.getExtension(), tgt, "6.0", V6);
     if (src.hasConsent())
@@ -82,9 +85,11 @@ public class ResearchSubject40_N {
       if (t.getCode().hasCoding(STATUS_SYSTEM))
         status = t;
     if (status != null) {
-      try {
+      if (Utilities40_N.canHoldR4(tgt.getStatusElement(), codeInSystem(status))) {
         tgt.getStatusElement().setValueAsString(codeInSystem(status));
-      } catch (Exception e) {
+        // the code's id and extensions are the R4 status's
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(codingInSystem(status).getCodeElement(), tgt.getStatusElement());
+      } else {
         // R6 has codes R4 doesn't: then there's no R4 status, and the subjectState is kept
         tgt.setStatusElement(null);
         status = null;
@@ -109,6 +114,13 @@ public class ResearchSubject40_N {
     return tgt;
   }
 
+  private static org.hl7.fhir.model.core.Coding codingInSystem(ResearchSubject.ResearchSubjectSubjectStateComponent state) {
+    for (org.hl7.fhir.model.core.Coding c : state.getCode().getCodingList())
+      if (STATUS_SYSTEM.equals(c.getSystem()))
+        return c;
+    return null;
+  }
+
   private static String codeInSystem(ResearchSubject.ResearchSubjectSubjectStateComponent state) {
     for (org.hl7.fhir.model.core.Coding c : state.getCode().getCodingList())
       if (STATUS_SYSTEM.equals(c.getSystem()))
@@ -119,7 +131,8 @@ public class ResearchSubject40_N {
   // a subjectState that the R4 status code makes again exactly
   private static boolean isJustTheCode(ResearchSubject.ResearchSubjectSubjectStateComponent state) {
     ResearchSubject.ResearchSubjectSubjectStateComponent regenerated = new ResearchSubject.ResearchSubjectSubjectStateComponent();
-    regenerated.getCode().addCoding().setSystem(STATUS_SYSTEM).setCode(codeInSystem(state));
+    // (with the code's id and extensions, which are the R4 status's)
+    regenerated.getCode().addCoding().setSystem(STATUS_SYSTEM).setCodeElement(codingInSystem(state).getCodeElement().copy(org.hl7.fhir.model.Base.COPY_NOTHING));
     return state.equalsDeep(regenerated);
   }
 

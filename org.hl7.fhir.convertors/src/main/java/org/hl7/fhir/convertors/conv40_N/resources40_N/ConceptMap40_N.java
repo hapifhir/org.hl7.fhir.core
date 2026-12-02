@@ -197,9 +197,9 @@ public class ConceptMap40_N {
     org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent tgt = new org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
     if (src.hasSource() || src.hasSourceVersion())
-      tgt.setSourceElement(convertUriAndVersionToCanonical(src.getSourceElement(), src.getSourceVersionElement()));
+      tgt.setSourceElement(convertUriAndVersionToCanonical(src.getSourceElement(), src.getSourceVersionElement(), "sourceVersion"));
     if (src.hasTarget() || src.hasTargetVersion())
-      tgt.setTargetElement(convertUriAndVersionToCanonical(src.getTargetElement(), src.getTargetVersionElement()));
+      tgt.setTargetElement(convertUriAndVersionToCanonical(src.getTargetElement(), src.getTargetVersionElement(), "targetVersion"));
     for (org.hl7.fhir.r4.model.ConceptMap.SourceElementComponent t : src.getElement())
       tgt.addElement(convertSourceElementComponent(t, tgtMap));
     if (src.hasUnmapped())
@@ -207,19 +207,57 @@ public class ConceptMap40_N {
     return tgt;
   }
 
-  private static CanonicalType convertUriAndVersionToCanonical(org.hl7.fhir.r4.model.UriType srcUri, org.hl7.fhir.r4.model.StringType srcVersion) {
+  /**
+   * R4 group.source + sourceVersion (or target + targetVersion) to the R6 canonical (url|version). The canonical takes
+   * the url's id and extensions; the version's have nowhere to go on it, so if it has any (or if there's a version but
+   * no url, which a canonical can't say), the version goes on the canonical whole in a cross-version extension
+   * (versionName: sourceVersion or targetVersion), for {@link #convertCanonicalToVersion} on the way back
+   */
+  private static CanonicalType convertUriAndVersionToCanonical(org.hl7.fhir.r4.model.UriType srcUri, org.hl7.fhir.r4.model.StringType srcVersion, String versionName) {
     if (srcUri == null && srcVersion == null)
       return null;
     org.hl7.fhir.model.core.CanonicalType tgt = new org.hl7.fhir.model.core.CanonicalType();
-    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(srcUri == null ? srcVersion : srcUri, tgt);
-    if (srcUri.hasValue()) {
-      if (srcVersion.hasValue()) {
+    if (srcUri != null)
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(srcUri, tgt);
+    if (srcUri != null && srcUri.hasValue()) {
+      if (srcVersion != null && srcVersion.hasValue()) {
         tgt.setValue(srcUri.getValue() + "|" + srcVersion.getValue());
       } else {
         tgt.setValue(srcUri.getValue());
       }
     }
+    if (srcVersion != null && (srcVersion.hasId() || srcVersion.hasExtension() || (srcVersion.hasValue() && (srcUri == null || !srcUri.hasValue()))))
+      tgt.addExtension(versionExtensionUrl(versionName), String40_N.convertString(srcVersion));
     return tgt;
+  }
+
+  private static String versionExtensionUrl(String versionName) {
+    return CrossVersionElements40_N.url("ConceptMap.group", "4.0", versionName);
+  }
+
+  /**
+   * R6 group.source (or target) to the R4 url: the url part, with the canonical's id and extensions (but not the
+   * version's extension, from {@link #convertUriAndVersionToCanonical})
+   */
+  private static org.hl7.fhir.r4.model.UriType convertCanonicalToUri(org.hl7.fhir.model.core.CanonicalType src, String url, String versionName) {
+    org.hl7.fhir.r4.model.UriType tgt = new org.hl7.fhir.r4.model.UriType(url);
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt, versionExtensionUrl(versionName));
+    return tgt;
+  }
+
+  /**
+   * R6 group.source (or target) to the R4 version: the version part, or the version kept whole in the cross-version
+   * extension by {@link #convertUriAndVersionToCanonical}
+   */
+  private static org.hl7.fhir.r4.model.StringType convertCanonicalToVersion(org.hl7.fhir.model.core.CanonicalType src, String version, String versionName) {
+    org.hl7.fhir.model.core.Extension ext = src.getExtensionByUrl(versionExtensionUrl(versionName));
+    if (ext != null && ext.getValue() instanceof org.hl7.fhir.model.core.StringType) {
+      org.hl7.fhir.r4.model.StringType tgt = String40_N.convertString((org.hl7.fhir.model.core.StringType) ext.getValue());
+      if (!tgt.hasValue() && version != null)
+        tgt.setValue(version);
+      return tgt;
+    }
+    return version == null ? null : new org.hl7.fhir.r4.model.StringType(version);
   }
 
   public static org.hl7.fhir.r4.model.ConceptMap.ConceptMapGroupComponent convertConceptMapGroupComponent(org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent src, org.hl7.fhir.model.core.ConceptMap srcMap) throws FHIRException {
@@ -229,13 +267,13 @@ public class ConceptMap40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
     if (src.hasSource()) {
       CanonicalPair cp = new CanonicalPair(src.getSource());
-      tgt.setSource(cp.getUrl());
-      tgt.setSourceVersion(cp.getVersion());
+      tgt.setSourceElement(convertCanonicalToUri(src.getSourceElement(), cp.getUrl(), "sourceVersion"));
+      tgt.setSourceVersionElement(convertCanonicalToVersion(src.getSourceElement(), cp.getVersion(), "sourceVersion"));
     }
     if (src.hasTarget()) {
       CanonicalPair cp = new CanonicalPair(src.getTarget());
-      tgt.setTarget(cp.getUrl());
-      tgt.setTargetVersion(cp.getVersion());
+      tgt.setTargetElement(convertCanonicalToUri(src.getTargetElement(), cp.getUrl(), "targetVersion"));
+      tgt.setTargetVersionElement(convertCanonicalToVersion(src.getTargetElement(), cp.getVersion(), "targetVersion"));
     }
     for (org.hl7.fhir.model.core.ConceptMap.SourceElementComponent t : src.getElementList())
       tgt.addElement(convertSourceElementComponent(t, srcMap));
@@ -261,6 +299,8 @@ public class ConceptMap40_N {
     for (org.hl7.fhir.r4.model.ConceptMap.TargetElementComponent t : src.getTarget()) {
       if (t.getEquivalence() == org.hl7.fhir.r4.model.Enumerations.ConceptMapEquivalence.UNMATCHED) {
         tgt.setNoMap(true);
+        // the unmatched equivalence's id and extensions are noMap's
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(t.getEquivalenceElement(), tgt.getNoMapElement());
         if (t.hasComment()) {
           if (tgt.hasExtension(ExtensionDefinitions.EXT_CM_NOMAP_COMMENT)) {
             throw new FHIRException("A source can only have one 'unmatched' relationship. Consider using 'disjoint' ");
@@ -292,6 +332,8 @@ public class ConceptMap40_N {
     if (src.hasNoMap() && src.getNoMap() == true) {
       org.hl7.fhir.r4.model.ConceptMap.TargetElementComponent t = new org.hl7.fhir.r4.model.ConceptMap.TargetElementComponent();
       t.setEquivalence(org.hl7.fhir.r4.model.Enumerations.ConceptMapEquivalence.UNMATCHED);
+      // noMap's id and extensions are the unmatched equivalence's
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getNoMapElement(), t.getEquivalenceElement());
       if (src.hasExtension(ExtensionDefinitions.EXT_CM_NOMAP_COMMENT)) {
         t.setCommentElement((org.hl7.fhir.r4.model.StringType) ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(src.getExtensionByUrl(ExtensionDefinitions.EXT_CM_NOMAP_COMMENT).getValue()));
       }
@@ -444,15 +486,39 @@ public class ConceptMap40_N {
       return null;
     org.hl7.fhir.model.core.ConceptMap.OtherElementComponent tgt = new org.hl7.fhir.model.core.ConceptMap.OtherElementComponent();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt, CrossVersionElements40_N.urls(path, "5.0", new String[] {"value", "valueSet"}));
-    if (src.hasProperty())
+    if (src.hasProperty()) {
       tgt.setAttribute(attributeCode(tgtMap, src.getProperty()));
+      // the property's id and extensions are the attribute's
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getPropertyElement(), tgt.getAttributeElement());
+    }
     if (src.hasSystem()) {
-      tgt.setValue(new Coding().setSystem(src.getSystem()).setCode(src.getValue()).setDisplay(src.getDisplay()));
+      // system, value and display are the coding's, each with its id and extensions
+      Coding c = new Coding();
+      c.setSystemElement(Canonical40_N.convertCanonicalToUri(src.getSystemElement()));
+      if (src.hasValueElement())
+        c.setCodeElement(convertStringToCode(src.getValueElement()));
+      if (src.hasDisplay())
+        c.setDisplayElement(String40_N.convertString(src.getDisplayElement()));
+      tgt.setValue(c);
     } else if (src.hasValueElement()) {
       tgt.setValue(String40_N.convertString(src.getValueElement()));
     }
     // a value that isn't a string or Coding (code, boolean, Quantity) is carried in the cross-version extension
     CrossVersionElements40_N.extensionsToElementsForPath(src.getExtension(), tgt, path, "5.0", "value", "valueSet");
+    return tgt;
+  }
+
+  // an R4 string that's an R6 code (OtherElement.value -> Coding.code), with its id and extensions
+  private static CodeType convertStringToCode(org.hl7.fhir.r4.model.StringType src) {
+    CodeType tgt = new CodeType(src.getValue());
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
+    return tgt;
+  }
+
+  // and the reverse
+  private static org.hl7.fhir.r4.model.StringType convertCodeToString(CodeType src) {
+    org.hl7.fhir.r4.model.StringType tgt = new org.hl7.fhir.r4.model.StringType(src.getValue());
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     return tgt;
   }
 
@@ -462,7 +528,8 @@ public class ConceptMap40_N {
    * go in an extension if it has more than that
    */
   private static boolean attributeNeedsExtension(org.hl7.fhir.model.core.ConceptMap.AdditionalAttributeComponent aa) {
-    if (!aa.hasUri() || aa.hasDescription() || aa.hasType() || aa.hasExtension() || aa.hasId()) {
+    if (!aa.hasUri() || aa.hasDescription() || aa.hasType() || aa.hasExtension() || aa.hasId()
+        || aa.getUriElement().hasId() || aa.getUriElement().hasExtension() || aa.getCodeElement().hasId() || aa.getCodeElement().hasExtension()) {
       return true;
     }
     String uri = aa.getUri();
@@ -488,16 +555,29 @@ public class ConceptMap40_N {
       return null;
     org.hl7.fhir.r4.model.ConceptMap.OtherElementComponent tgt = new org.hl7.fhir.r4.model.ConceptMap.OtherElementComponent();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
-    if (src.hasAttribute())
-      tgt.setProperty(srcMap.getAttributeUri(src.getAttribute()));    
+    if (src.hasAttribute()) {
+      tgt.setProperty(srcMap.getAttributeUri(src.getAttribute()));
+      // the attribute's id and extensions are the property's
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getAttributeElement(), tgt.getPropertyElement());
+    }
 
     if (src.hasValueCoding()) {
-      tgt.setSystem(src.getValueCoding().getSystem());
-      tgt.setValue(src.getValueCoding().getCode());
-      tgt.setDisplay(src.getValueCoding().getDisplay());
+      // the coding's system, code and display are system, value and display, each with its id and extensions
+      Coding c = src.getValueCoding();
+      if (c.hasSystem())
+        tgt.setSystemElement(Canonical40_N.convertUriToCanonical(c.getSystemElement()));
+      if (c.hasCode())
+        tgt.setValueElement(convertCodeToString(c.getCodeElement()));
+      if (c.hasDisplay())
+        tgt.setDisplayElement(String40_N.convertString(c.getDisplayElement()));
+      // what R4 has no place for (the coding's own id and extensions, version, userSelected): the whole value is kept
+      if (c.hasId() || c.hasExtension() || c.hasVersion() || c.hasUserSelected())
+        CrossVersionElements40_N.elementsToExtensionsForPath(src, path, tgt.getExtension(), "5.0", "value");
     } else if (src.hasValue()) {
-      tgt.setValue(src.getValue().primitiveValue());
-      if (!"string".equals(src.getValue().fhirType())) { // (not instanceof: CodeType is a StringType)
+      if ("string".equals(src.getValue().fhirType())) { // (not instanceof: CodeType is a StringType)
+        tgt.setValueElement(String40_N.convertString((StringType) src.getValue()));
+      } else {
+        tgt.setValue(src.getValue().primitiveValue());
         CrossVersionElements40_N.elementsToExtensionsForPath(src, path, tgt.getExtension(), "5.0", "value");
       }
     }
@@ -531,7 +611,6 @@ public class ConceptMap40_N {
         default: break;
       }
     }
-    CrossVersionElements40_N.newElementsToR4(src, tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -550,8 +629,10 @@ public class ConceptMap40_N {
       tgt.setOtherMapElement(Canonical40_N.convertCanonical(src.getUrlElement()));
     if (src.hasExtension(UNMAPPED_VALUESET_EXTENSION_URL))
       tgt.setValueSetElement(Canonical40_N.convertCanonical((org.hl7.fhir.r4.model.CanonicalType) src.getExtensionByUrl(UNMAPPED_VALUESET_EXTENSION_URL).getValue()));
-    if (src.hasExtension(UNMAPPED_RELATIONSHIP_EXTENSION_URL))
+    if (src.hasExtension(UNMAPPED_RELATIONSHIP_EXTENSION_URL)) {
       tgt.setRelationship(ConceptMapRelationship.fromCode(src.getExtensionByUrl(UNMAPPED_RELATIONSHIP_EXTENSION_URL).getValue().primitiveValue()));
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement((org.hl7.fhir.r4.model.Element) src.getExtensionByUrl(UNMAPPED_RELATIONSHIP_EXTENSION_URL).getValue(), tgt.getRelationshipElement());
+    }
     CrossVersionElements40_N.extensionsToElements(src.getExtension(), tgt, "6.0", "comment");
     CrossVersionElements40_N.newElementsToR6(src.getExtension(), tgt, tgt.getExtension());
     return tgt;
@@ -572,8 +653,11 @@ public class ConceptMap40_N {
       tgt.setUrlElement(Canonical40_N.convertCanonical(src.getOtherMapElement()));
     if (src.hasValueSet())
       tgt.addExtension(UNMAPPED_VALUESET_EXTENSION_URL, Canonical40_N.convertCanonical(src.getValueSetElement()));
-    if (src.hasRelationship())
-      tgt.addExtension(UNMAPPED_RELATIONSHIP_EXTENSION_URL, new org.hl7.fhir.r4.model.CodeType(src.getRelationship().toCode()));
+    if (src.hasRelationship()) {
+      org.hl7.fhir.r4.model.CodeType relationship = new org.hl7.fhir.r4.model.CodeType(src.getRelationship().toCode());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getRelationshipElement(), relationship);
+      tgt.addExtension(UNMAPPED_RELATIONSHIP_EXTENSION_URL, relationship);
+    }
     CrossVersionElements40_N.elementsToExtensions(src, tgt.getExtension(), "6.0", "comment");
     CrossVersionElements40_N.newElementsToR4(src, tgt, tgt.getExtension());
     return tgt;

@@ -286,9 +286,16 @@ public class ImplementationGuide40_N {
       // the whole Coding, if the code alone wouldn't make it (see below)
       org.hl7.fhir.r4.model.Extension ce = e.getExtensionByUrl("code");
       String codeUrl = CrossVersionElements40_N.url("ImplementationGuide.definition.parameter", "5.0", "code");
+      // the code's own id and extensions go on Coding.code
+      if (ce != null && ce.hasValue())
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(ce.getValue(), p.getCode().getCodeElement(), codeUrl);
       if (ce != null && ce.hasValue() && ce.getValue().hasExtension(codeUrl) && ce.getValue().getExtensionByUrl(codeUrl).getValue() instanceof org.hl7.fhir.r4.model.Coding)
         p.setCode(Coding40_N.convertCoding((org.hl7.fhir.r4.model.Coding) ce.getValue().getExtensionByUrl(codeUrl).getValue()));
-      p.setValue(org.hl7.fhir.r4.utils.ToolingExtensions.readStringExtension(e, "value"));
+      org.hl7.fhir.r4.model.Extension ve = e.getExtensionByUrl("value");
+      if (ve != null && ve.getValue() instanceof org.hl7.fhir.r4.model.StringType)
+        p.setValueElement(String40_N.convertString((org.hl7.fhir.r4.model.StringType) ve.getValue()));
+      else
+        p.setValue(org.hl7.fhir.r4.utils.ToolingExtensions.readStringExtension(e, "value"));
       tgt.addParameter(p);
     }
     for (org.hl7.fhir.r4.model.ImplementationGuide.ImplementationGuideDefinitionTemplateComponent t : src.getTemplate())
@@ -313,12 +320,16 @@ public class ImplementationGuide40_N {
           tgt.addParameter(convertImplementationGuideDefinitionParameterComponent(t));
         } else {
           org.hl7.fhir.r4.model.Extension e = new org.hl7.fhir.r4.model.Extension(VersionConvertorConstants.EXT_IG_DEFINITION_PARAMETER);
-          org.hl7.fhir.r4.model.Extension eCode = new org.hl7.fhir.r4.model.Extension("code", new org.hl7.fhir.r4.model.CodeType(t.getCode().getCode()));
+          org.hl7.fhir.r4.model.CodeType code = new org.hl7.fhir.r4.model.CodeType(t.getCode().getCode());
+          // the code's own id and extensions come with it
+          if (t.getCode().hasCodeElement())
+            ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(t.getCode().getCodeElement(), code);
+          org.hl7.fhir.r4.model.Extension eCode = new org.hl7.fhir.r4.model.Extension("code", code);
           // the code is all there is room for: if that isn't enough to make the Coding again, the Coding is a 5.0 extension on it
           org.hl7.fhir.model.core.Coding c = t.getCode();
-          if (!VersionConvertorConstants.EXT_IG_DEFINITION_PARAM_URL_EXT.equals(c.getSystem()) || c.hasDisplay() || c.hasVersion() || c.hasUserSelected() || c.hasId() || c.hasExtension())
+          if (Coding40_N.hasMoreThanCode(c, VersionConvertorConstants.EXT_IG_DEFINITION_PARAM_URL_EXT))
             eCode.getValue().addExtension(CrossVersionElements40_N.url("ImplementationGuide.definition.parameter", "5.0", "code"), Coding40_N.convertCoding(c));
-          org.hl7.fhir.r4.model.Extension eValue = new org.hl7.fhir.r4.model.Extension("value", new org.hl7.fhir.r4.model.StringType(t.getValue()));
+          org.hl7.fhir.r4.model.Extension eValue = new org.hl7.fhir.r4.model.Extension("value", t.hasValueElement() ? String40_N.convertString(t.getValueElement()) : new org.hl7.fhir.r4.model.StringType(t.getValue()));
           e.addExtension(eCode);
           e.addExtension(eValue);
           tgt.addExtension(e);
@@ -401,7 +412,8 @@ public class ImplementationGuide40_N {
     if (src.hasIsExample())
       tgt.setExample(ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(src.getIsExampleElement()));
     // R4 example[x] as a canonical says the resource is an example of that profile, so only when R6 says it's an example
-    boolean profileAsExample = src.hasProfile() && src.hasIsExample() && src.getIsExample();
+    // (and only when isExample has no id or extensions of its own, which example[x] couldn't carry)
+    boolean profileAsExample = src.hasProfile() && src.hasIsExample() && src.getIsExample() && !src.getIsExampleElement().hasId() && !src.getIsExampleElement().hasExtension();
     if (profileAsExample) {
       tgt.setExample(ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(src.getProfileList().get(0)));
     }
@@ -556,6 +568,8 @@ public class ImplementationGuide40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
     if (src.hasCode()) {
       tgt.getCode().setCode(src.getCode());
+      // the code's own id and extensions go on Coding.code
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getCodeElement(), tgt.getCode().getCodeElement());
       if (Utilities.existsInList(tgt.getCode().getCode(), "apply", "path-resource", "path-pages", "path-tx-cache", "expansion-parameter", "rule-broken-links", "generate-xml", "generate-json", "generate-turtle", "html-template")) {
         tgt.getCode().setSystem(VersionConvertorConstants.EXT_IG_DEFINITION_PARAM_URL_BASE);
       } else {
@@ -580,11 +594,13 @@ public class ImplementationGuide40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
     if (src.hasCode()) {
       tgt.setCode(src.getCode().getCode());
+      if (src.getCode().hasCodeElement())
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getCode().getCodeElement(), tgt.getCodeElement());
       // R4 has just the code, and the system comes from that: if that wouldn't make the same Coding, the Coding is a 5.0 extension
       org.hl7.fhir.model.core.Coding c = src.getCode();
       String system = Utilities.existsInList(c.getCode(), "apply", "path-resource", "path-pages", "path-tx-cache", "expansion-parameter", "rule-broken-links", "generate-xml", "generate-json", "generate-turtle", "html-template") ?
         VersionConvertorConstants.EXT_IG_DEFINITION_PARAM_URL_BASE : VersionConvertorConstants.EXT_IG_DEFINITION_PARAM_URL_EXT;
-      if (!system.equals(c.getSystem()) || c.hasDisplay() || c.hasVersion() || c.hasUserSelected() || c.hasId() || c.hasExtension())
+      if (Coding40_N.hasMoreThanCode(c, system))
         tgt.addExtension(CrossVersionElements40_N.url("ImplementationGuide.definition.parameter", "5.0", "code"), Coding40_N.convertCoding(c));
     }
     if (src.hasValue())
@@ -747,7 +763,8 @@ public class ImplementationGuide40_N {
     if (src.hasIsExample())
       tgt.setExample(Boolean40_N.convertBoolean(src.getIsExampleElement()));
     // R4 example[x] as a canonical says the resource is an example of that profile, so only when R6 says it's an example
-    boolean profileAsExample = src.hasProfile() && src.hasIsExample() && src.getIsExample();
+    // (and only when isExample has no id or extensions of its own, which example[x] couldn't carry)
+    boolean profileAsExample = src.hasProfile() && src.hasIsExample() && src.getIsExample() && !src.getIsExampleElement().hasId() && !src.getIsExampleElement().hasExtension();
     if (profileAsExample) {
       tgt.setExample(Canonical40_N.convertCanonical(src.getProfileList().get(0)));
     }

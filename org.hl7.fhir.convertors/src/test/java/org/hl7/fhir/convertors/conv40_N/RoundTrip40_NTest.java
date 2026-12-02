@@ -66,6 +66,8 @@ import org.junit.jupiter.params.provider.MethodSource;
  *   <li>synthetic-[type]-[n].json: resources that populate nearly every element of each type</li>
  *   <li>choice-[type]-[n].json: resources that between them use every type of every choice element of each type</li>
  *   <li>case-[name].json: hand written cases for particular problems</li>
+ *   <li>elements-[case].json: synthetic and choice cases with an id and an extension on every primitive element, made by
+ *   {@link RoundTrip40_NSeeder} (elements): they show a convertor that moves a primitive's value but not its element</li>
  * </ul> All of them must be resources the convertors support: the types they don't
  * support are listed in {@link #R4_UNSUPPORTED} and {@link #R6_UNSUPPORTED}, which {@link #testUnsupportedTypes}
  * checks.

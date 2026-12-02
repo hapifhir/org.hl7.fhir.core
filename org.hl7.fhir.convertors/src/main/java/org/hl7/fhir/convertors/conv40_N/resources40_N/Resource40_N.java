@@ -513,7 +513,7 @@ public class Resource40_N {
     src.getContained().stream()
       .map(this::convertResource)
       .forEach(tgt::addContained);
-    src.getExtension().forEach(extension -> {
+    src.getExtension().forEach((org.hl7.fhir.r4.model.Extension extension) -> {
       if (advisor.useAdvisorForExtension(extension)) {
         org.hl7.fhir.model.core.Extension convertExtension = new org.hl7.fhir.model.core.Extension();
         advisor.handleExtension(extension, convertExtension);
@@ -534,7 +534,7 @@ public class Resource40_N {
     src.getContained().stream()
       .map(this::convertResource)
       .forEach(tgt::addContained);
-    src.getExtension().forEach(extension -> {
+    src.getExtension().forEach((org.hl7.fhir.model.core.Extension extension) -> {
       if (advisor.useAdvisorForExtension(extension)) {
         org.hl7.fhir.r4.model.Extension convertExtension = new org.hl7.fhir.r4.model.Extension();
         advisor.handleExtension(extension, convertExtension);

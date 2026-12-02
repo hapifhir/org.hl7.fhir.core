@@ -1,5 +1,6 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.Utilities40_N;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +10,7 @@ import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.ContactPoint40
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Instant40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionDatatype40_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Subscription;
 import org.hl7.fhir.model.core.Subscription.SubscriptionFilterByComponent;
@@ -83,6 +85,8 @@ public class Subscription40_N {
   private static final String STATUS_URL = CrossVersionElements40_N.url(SUB, "5.0", "status");
   private static final String TOPIC_URL = CrossVersionElements40_N.url(SUB, "5.0", "topic");
   private static final String[] V5 = {"identifier", "name", "managingEntity"};
+  // on an R4 header: the R6 parameter it came from, when the header string can't carry all of it (ids and extensions)
+  private static final String PARAMETER_URL = CrossVersionElements40_N.url(SUB, "5.0", "parameter");
 
   public static Subscription convertSubscription(org.hl7.fhir.r4.model.Subscription src) throws FHIRException {
     if (src == null)
@@ -141,27 +145,49 @@ public class Subscription40_N {
       org.hl7.fhir.r4.model.Subscription.SubscriptionChannelComponent ch = src.getChannel();
       if (ch.getTypeElement().hasExtension(EXT_CHANNEL_TYPE))
         tgt.setChannelType(Coding40_N.convertCoding((org.hl7.fhir.r4.model.Coding) ch.getTypeElement().getExtensionByUrl(EXT_CHANNEL_TYPE).getValue()));
-      else if (ch.hasType())
+      else if (ch.hasType()) {
         tgt.setChannelType(new org.hl7.fhir.model.core.Coding(CHANNEL_TYPE_SYSTEM, ch.getTypeElement().getValueAsString(), null));
-      if (ch.hasEndpoint())
+        // the type's own id and extensions go on Coding.code
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(ch.getTypeElement(), tgt.getChannelType().getCodeElement());
+      }
+      if (ch.hasEndpoint()) {
         tgt.getEndpointElement().setValue(ch.getEndpoint());
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(ch.getEndpointElement(), tgt.getEndpointElement());
+      }
       for (org.hl7.fhir.r4.model.StringType h : ch.getHeader()) {
+        if (h.hasExtension(PARAMETER_URL)) {
+          SubscriptionParameterComponent p = new SubscriptionParameterComponent();
+          CrossVersionDatatype40_N.populateDatatype(h.getExtensionByUrl(PARAMETER_URL), p);
+          tgt.getParameterList().add(p);
+          continue;
+        }
         SubscriptionParameterComponent p = headerToParameter(h.getValue());
         if (p != null && h.getValue().equals(parameterToHeader(p)) && !h.hasExtension() && !h.hasId())
           tgt.getParameterList().add(p);
         else
           tgt.addExtension(HEADER_URL, String40_N.convertString(h));
       }
-      if (ch.hasPayload())
+      // (each with its own id and extensions)
+      if (ch.hasPayload()) {
         tgt.setContentType(ch.getPayload());
-      if (ch.getPayloadElement().hasExtension(EXT_PAYLOAD_CONTENT))
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(ch.getPayloadElement(), tgt.getContentTypeElement(), EXT_PAYLOAD_CONTENT);
+      }
+      if (ch.getPayloadElement().hasExtension(EXT_PAYLOAD_CONTENT)) {
         tgt.getContentElement().setValueAsString(ch.getPayloadElement().getExtensionString(EXT_PAYLOAD_CONTENT));
-      if (ch.hasExtension(EXT_HEARTBEAT_PERIOD))
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(ch.getPayloadElement().getExtensionByUrl(EXT_PAYLOAD_CONTENT).getValue(), tgt.getContentElement());
+      }
+      if (ch.hasExtension(EXT_HEARTBEAT_PERIOD)) {
         tgt.getHeartbeatPeriodElement().setValueAsString(ch.getExtensionString(EXT_HEARTBEAT_PERIOD));
-      if (ch.hasExtension(EXT_TIMEOUT))
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(ch.getExtensionByUrl(EXT_HEARTBEAT_PERIOD).getValue(), tgt.getHeartbeatPeriodElement());
+      }
+      if (ch.hasExtension(EXT_TIMEOUT)) {
         tgt.getTimeoutElement().setValueAsString(ch.getExtensionString(EXT_TIMEOUT));
-      if (ch.hasExtension(EXT_MAX_COUNT))
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(ch.getExtensionByUrl(EXT_TIMEOUT).getValue(), tgt.getTimeoutElement());
+      }
+      if (ch.hasExtension(EXT_MAX_COUNT)) {
         tgt.getMaxCountElement().setValueAsString(ch.getExtensionString(EXT_MAX_COUNT));
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(ch.getExtensionByUrl(EXT_MAX_COUNT).getValue(), tgt.getMaxCountElement());
+      }
     }
     return tgt;
   }
@@ -222,27 +248,51 @@ public class Subscription40_N {
       org.hl7.fhir.model.core.Coding ct = src.getChannelType();
       boolean r4Code = (!ct.hasSystem() || CHANNEL_TYPE_SYSTEM.equals(ct.getSystem()))
         && org.hl7.fhir.utilities.Utilities.existsInList(ct.getCode(), "rest-hook", "websocket", "email", "sms", "message");
-      if (r4Code)
+      if (r4Code) {
         ch.getTypeElement().setValueAsString(ct.getCode());
-      if (!r4Code || !ct.equalsDeep(new org.hl7.fhir.model.core.Coding(CHANNEL_TYPE_SYSTEM, ct.getCode(), null)))
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(ct.getCodeElement(), ch.getTypeElement());
+      }
+      // (the code's own id and extensions are carried on the R4 type)
+      if (!r4Code || Coding40_N.hasMoreThanCode(ct, CHANNEL_TYPE_SYSTEM))
         ch.getTypeElement().addExtension(EXT_CHANNEL_TYPE, Coding40_N.convertCoding(ct));
     }
-    if (src.hasEndpoint())
+    if (src.hasEndpoint()) {
       ch.setEndpoint(src.getEndpoint());
-    for (SubscriptionParameterComponent p : src.getParameterList())
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getEndpointElement(), ch.getEndpointElement());
+    }
+    for (SubscriptionParameterComponent p : src.getParameterList()) {
       ch.addHeader(parameterToHeader(p));
+      // the header string is just the name and value: if the parameter has more, it's kept on the header
+      if (parameterHasMore(p))
+        ch.getHeader().get(ch.getHeader().size() - 1).addExtension(CrossVersionDatatype40_N.convertToExtension(PARAMETER_URL, p));
+    }
     for (org.hl7.fhir.model.core.Extension e : src.getExtensionsByUrl(HEADER_URL))
       ch.getHeader().add(String40_N.convertString((org.hl7.fhir.model.core.StringType) e.getValue()));
-    if (src.hasContentType())
+    // (each with its own id and extensions)
+    if (src.hasContentType()) {
       ch.setPayload(src.getContentType());
-    if (src.hasContent())
-      ch.getPayloadElement().addExtension(EXT_PAYLOAD_CONTENT, new org.hl7.fhir.r4.model.CodeType(src.getContentElement().getValueAsString()));
-    if (src.hasHeartbeatPeriod())
-      ch.addExtension(EXT_HEARTBEAT_PERIOD, new org.hl7.fhir.r4.model.UnsignedIntType(src.getHeartbeatPeriod()));
-    if (src.hasTimeout())
-      ch.addExtension(EXT_TIMEOUT, new org.hl7.fhir.r4.model.UnsignedIntType(src.getTimeout()));
-    if (src.hasMaxCount())
-      ch.addExtension(EXT_MAX_COUNT, new org.hl7.fhir.r4.model.PositiveIntType(src.getMaxCount()));
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getContentTypeElement(), ch.getPayloadElement());
+    }
+    if (src.hasContent()) {
+      org.hl7.fhir.r4.model.CodeType content = new org.hl7.fhir.r4.model.CodeType(src.getContentElement().getValueAsString());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getContentElement(), content);
+      ch.getPayloadElement().addExtension(EXT_PAYLOAD_CONTENT, content);
+    }
+    if (src.hasHeartbeatPeriod()) {
+      org.hl7.fhir.r4.model.UnsignedIntType v = new org.hl7.fhir.r4.model.UnsignedIntType(src.getHeartbeatPeriod());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getHeartbeatPeriodElement(), v);
+      ch.addExtension(EXT_HEARTBEAT_PERIOD, v);
+    }
+    if (src.hasTimeout()) {
+      org.hl7.fhir.r4.model.UnsignedIntType v = new org.hl7.fhir.r4.model.UnsignedIntType(src.getTimeout());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getTimeoutElement(), v);
+      ch.addExtension(EXT_TIMEOUT, v);
+    }
+    if (src.hasMaxCount()) {
+      org.hl7.fhir.r4.model.PositiveIntType v = new org.hl7.fhir.r4.model.PositiveIntType(src.getMaxCount());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getMaxCountElement(), v);
+      ch.addExtension(EXT_MAX_COUNT, v);
+    }
     return tgt;
   }
 
@@ -272,14 +322,10 @@ public class Subscription40_N {
       String name = eq < 0 ? part : part.substring(0, eq);
       String value = eq < 0 ? null : part.substring(eq + 1);
       int colon = name.indexOf(":");
-      if (colon >= 0) {
-        try {
-          f.getModifierElement().setValueAsString(name.substring(colon + 1));
-          name = name.substring(0, colon);
-        } catch (Exception e) {
-          // not a modifier R6 knows: it stays in the name
-          f.setModifierElement(null);
-        }
+      // (a modifier R6 doesn't know stays in the name)
+      if (colon >= 0 && Utilities40_N.canHoldR6(f.getModifierElement(), name.substring(colon + 1))) {
+        f.getModifierElement().setValueAsString(name.substring(colon + 1));
+        name = name.substring(0, colon);
       }
       f.setFilterParameter(name);
       if (value != null) {
@@ -359,6 +405,14 @@ public class Subscription40_N {
     p.setName(header.substring(0, i).trim());
     p.setValue(header.substring(i + 1).trim());
     return p;
+  }
+
+  // whether there's more to the parameter than the header string carries
+  private static boolean parameterHasMore(SubscriptionParameterComponent p) {
+    return p.hasId() || p.hasExtension() || p.hasModifierExtension()
+      || (p.hasNameElement() && (p.getNameElement().hasId() || p.getNameElement().hasExtension()))
+      || (p.hasValueElement() && (p.getValueElement().hasId() || p.getValueElement().hasExtension()))
+      || headerToParameter(parameterToHeader(p)) == null || !headerToParameter(parameterToHeader(p)).equalsDeep(p);
   }
 
   private static String parameterToHeader(SubscriptionParameterComponent p) {
