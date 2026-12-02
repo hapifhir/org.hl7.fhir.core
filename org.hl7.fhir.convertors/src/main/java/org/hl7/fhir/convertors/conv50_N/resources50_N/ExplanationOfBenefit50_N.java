@@ -43,7 +43,7 @@ public class ExplanationOfBenefit50_N {
     if (src.hasSubType())
       tgt.setSubType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSubType()));
     if (src.hasUse())
-      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertUse(src.getUseElement()));
+      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getUseElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertUse(src.getUseElement()), src.fhirType(), "use"));
     if (src.hasPatient())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     if (src.hasBillablePeriod())
@@ -81,7 +81,7 @@ public class ExplanationOfBenefit50_N {
     if (src.hasClaimResponse())
       tgt.setClaimResponse(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getClaimResponse()));
     if (src.hasOutcome())
-      tgt.setOutcomeElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertClaimProcessingCodes(src.getOutcomeElement()));
+      tgt.setOutcomeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getOutcomeElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertClaimProcessingCodes(src.getOutcomeElement()), src.fhirType(), "outcome"));
     if (src.hasDecision())
       tgt.setDecision(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getDecision()));
     if (src.hasDisposition())
@@ -151,7 +151,7 @@ public class ExplanationOfBenefit50_N {
     if (src.hasSubType())
       tgt.setSubType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSubType()));
     if (src.hasUse())
-      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertUse(src.getUseElement()));
+      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getUseElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertUse(src.getUseElement()), src.fhirType(), "use"));
     if (src.hasSubject())
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasBillablePeriod())
@@ -189,7 +189,7 @@ public class ExplanationOfBenefit50_N {
     if (src.hasClaimResponse())
       tgt.setClaimResponse(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getClaimResponse()));
     if (src.hasOutcome())
-      tgt.setOutcomeElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertClaimProcessingCodes(src.getOutcomeElement()));
+      tgt.setOutcomeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getOutcomeElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertClaimProcessingCodes(src.getOutcomeElement()), src.fhirType(), "outcome"));
     if (src.hasDecision())
       tgt.setDecision(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getDecision()));
     if (src.hasDisposition())

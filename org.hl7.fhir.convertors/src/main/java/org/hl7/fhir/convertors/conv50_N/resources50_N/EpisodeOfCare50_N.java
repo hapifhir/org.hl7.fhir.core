@@ -107,6 +107,7 @@ public class EpisodeOfCare50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasUse())
       tgt.getUseList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getUse()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "use", tgt.getExtension());
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getValue())
       tgt.getValueList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     return tgt;
@@ -117,8 +118,9 @@ public class EpisodeOfCare50_N {
       return null;
     org.hl7.fhir.r5.model.EpisodeOfCare.ReasonComponent tgt = new org.hl7.fhir.r5.model.EpisodeOfCare.ReasonComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    for (org.hl7.fhir.model.core.CodeableConcept t : src.getUseList())
-      tgt.setUse(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
+    if (src.hasUse())
+      tgt.setUse(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getUseList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "use", tgt.getExtension()); // R6 allows more than one
     for (org.hl7.fhir.model.core.CodeableReference t : src.getValueList())
       tgt.getValue().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     return tgt;
@@ -133,6 +135,7 @@ public class EpisodeOfCare50_N {
       tgt.getConditionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     if (src.hasUse())
       tgt.getUseList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getUse()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "use", tgt.getExtension());
     return tgt;
   }
 
@@ -143,8 +146,9 @@ public class EpisodeOfCare50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     for (org.hl7.fhir.model.core.CodeableReference t : src.getConditionList())
       tgt.getCondition().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
-    for (org.hl7.fhir.model.core.CodeableConcept t : src.getUseList())
-      tgt.setUse(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
+    if (src.hasUse())
+      tgt.setUse(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getUseList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "use", tgt.getExtension()); // R6 allows more than one
     return tgt;
   }
 

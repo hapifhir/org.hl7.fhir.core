@@ -566,6 +566,10 @@ public class CrossVersionElements50_N {
     handled("ClinicalUseDefinition.indication", "undesirableEffect", "intendedEffect");
     handled("ImagingStudy.series.instance", "sopClass");
     handled("MedicationRequest.dispenseRequest", "dispenserInstruction");
+    handled("DiagnosticReport", "conclusionCode");
+    handled("Procedure", "followUp");
+    handled("ClinicalUseDefinition", "subject");
+    handled("AdverseEvent", "resultingEffect");
   }
 
   private static void handled(String path, String... names) {
@@ -827,6 +831,8 @@ public class CrossVersionElements50_N {
     boolean kept = false;
     for (org.hl7.fhir.model.core.Extension e : holderExtensions)
       if (url.equals(e.getUrl()) && e.hasValue()) {
+        if (!kept)
+          tgt.clear(); // the copy methods' generic carrying may have taken them already
         tgt.add((A) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue()));
         kept = true;
       }
@@ -861,6 +867,77 @@ public class CrossVersionElements50_N {
     elementsToExtensionsForPath(src, path, tgtExtensions, "6.0", name);
     if (!srcExtensions.isEmpty())
       extensionsToR5Elements(srcExtensions, tgt, path, name);
+  }
+
+  /**
+   * R6 to R5, the mirror of {@link #narrowToR6}: for an element whose type R5 has narrower than R6 (e.g. an R6
+   * CodeableReference that is a CodeableConcept in R5). When back(to(src)) isn't src, src is kept whole in the 6.0
+   * extension url on the R5 element that has the element
+   */
+  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> A narrowToR5(B src,
+      java.util.function.Function<B, A> to, java.util.function.Function<A, B> back, List<org.hl7.fhir.r5.model.Extension> holderExtensions, String url) throws FHIRException {
+    if (src == null || src.isEmpty())
+      return null;
+    A v = to.apply(src);
+    B again = v == null ? null : back.apply(v);
+    if (again == null || !again.equalsDeep(src))
+      holderExtensions.add(new org.hl7.fhir.r5.model.Extension(url, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src)));
+    return v;
+  }
+
+  /**
+   * R5 to R6: the reverse of {@link #narrowToR5}
+   */
+  @SuppressWarnings("unchecked")
+  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> B widenToR6(A src,
+      java.util.function.Function<A, B> back, List<org.hl7.fhir.r5.model.Extension> holderExtensions, List<org.hl7.fhir.model.core.Extension> tgtExtensions, String url) throws FHIRException {
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
+    for (org.hl7.fhir.r5.model.Extension e : holderExtensions)
+      if (url.equals(e.getUrl()) && e.hasValue())
+        return (B) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue());
+    return src == null || src.isEmpty() ? null : back.apply(src);
+  }
+
+  /**
+   * As for {@link #narrowToR5}, for a list: when any value doesn't come back as it was, all of them are kept in the
+   * extension (in order) and R5's list is left empty
+   */
+  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> void narrowListToR5(List<B> src, List<A> tgt,
+      java.util.function.Function<B, A> to, java.util.function.Function<A, B> back, List<org.hl7.fhir.r5.model.Extension> holderExtensions, String url) throws FHIRException {
+    List<A> res = new ArrayList<>();
+    boolean exact = true;
+    for (B b : src) {
+      A v = to.apply(b);
+      B again = v == null ? null : back.apply(v);
+      if (again == null || !again.equalsDeep(b))
+        exact = false;
+      res.add(v);
+    }
+    if (exact)
+      tgt.addAll(res);
+    else
+      for (B b : src)
+        holderExtensions.add(new org.hl7.fhir.r5.model.Extension(url, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(b)));
+  }
+
+  /**
+   * R5 to R6: the reverse of {@link #narrowListToR5}
+   */
+  @SuppressWarnings("unchecked")
+  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> void widenListToR6(List<A> src, List<B> tgt,
+      java.util.function.Function<A, B> back, List<org.hl7.fhir.r5.model.Extension> holderExtensions, List<org.hl7.fhir.model.core.Extension> tgtExtensions, String url) throws FHIRException {
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
+    boolean kept = false;
+    for (org.hl7.fhir.r5.model.Extension e : holderExtensions)
+      if (url.equals(e.getUrl()) && e.hasValue()) {
+        if (!kept)
+          tgt.clear(); // the copy methods' generic carrying may have taken them already
+        tgt.add((B) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue()));
+        kept = true;
+      }
+    if (!kept)
+      for (A a : src)
+        tgt.add(back.apply(a));
   }
 
   // an R5 value in a 5.0 extension (see r5ElementsToExtensions)

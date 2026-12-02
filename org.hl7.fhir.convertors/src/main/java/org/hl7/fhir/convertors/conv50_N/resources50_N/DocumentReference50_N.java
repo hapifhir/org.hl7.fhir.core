@@ -22,7 +22,7 @@ public class DocumentReference50_N {
     if (src.hasStatus())
       tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertDocumentReferenceStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasDocStatus())
-      tgt.setDocStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getDocStatusElement()));
+      tgt.setDocStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getDocStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getDocStatusElement()), src.fhirType(), "docStatus"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getModality())
       tgt.getModalityList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasType())
@@ -76,7 +76,7 @@ public class DocumentReference50_N {
     if (src.hasStatus())
       tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertDocumentReferenceStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasDocStatus())
-      tgt.setDocStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getDocStatusElement()));
+      tgt.setDocStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getDocStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getDocStatusElement()), src.fhirType(), "docStatus"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getModalityList())
       tgt.getModality().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasType())

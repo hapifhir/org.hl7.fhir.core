@@ -45,6 +45,7 @@ public class GuidanceResponse50_N {
       tgt.getNoteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     if (src.hasEvaluationMessage())
       tgt.getEvaluationMessageList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEvaluationMessage()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "evaluationMessage", tgt.getExtension());
     if (src.hasExtension(INPUT_PARAMETERS_EXTENSION_URL))
       tgt.setInputParameters(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(((org.hl7.fhir.r5.model.Reference) src.getExtensionByUrl(INPUT_PARAMETERS_EXTENSION_URL).getValue())));
     if (src.hasOutputParameters())
@@ -86,8 +87,9 @@ public class GuidanceResponse50_N {
       tgt.getReason().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())
       tgt.getNote().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
-    for (org.hl7.fhir.model.core.Reference t : src.getEvaluationMessageList())
-      tgt.setEvaluationMessage(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    if (src.hasEvaluationMessage())
+      tgt.setEvaluationMessage(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEvaluationMessageList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "evaluationMessage", tgt.getExtension()); // R6 allows more than one
     if (src.hasInputParameters())
       tgt.addExtension(INPUT_PARAMETERS_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getInputParameters()));
     if (src.hasOutputParameters())

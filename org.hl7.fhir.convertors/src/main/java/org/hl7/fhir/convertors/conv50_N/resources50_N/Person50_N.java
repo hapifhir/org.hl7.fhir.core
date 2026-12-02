@@ -22,7 +22,7 @@ public class Person50_N {
     for (org.hl7.fhir.r5.model.ContactPoint t : src.getTelecom())
       tgt.getTelecomList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.ContactPoint50_N.convertContactPoint(t));
     if (src.hasGender())
-      tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()));
+      tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getGenderElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()), src.fhirType(), "gender"));
     if (src.hasBirthDate())
       tgt.setBirthDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(src.getBirthDateElement()));
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "deceased", tgt, tgt.getExtension());
@@ -55,7 +55,7 @@ public class Person50_N {
     for (org.hl7.fhir.model.core.ContactPoint t : src.getTelecomList())
       tgt.getTelecom().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.ContactPoint50_N.convertContactPoint(t));
     if (src.hasGender())
-      tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()));
+      tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getGenderElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()), src.fhirType(), "gender"));
     if (src.hasBirthDate())
       tgt.setBirthDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(src.getBirthDateElement()));
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "deceased", tgt, tgt.getExtension());

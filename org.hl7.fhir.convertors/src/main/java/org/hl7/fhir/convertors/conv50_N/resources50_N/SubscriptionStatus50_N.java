@@ -20,7 +20,7 @@ public class SubscriptionStatus50_N {
     org.hl7.fhir.model.core.SubscriptionStatus tgt = new org.hl7.fhir.model.core.SubscriptionStatus();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSubscriptionStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSubscriptionStatusCodes(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasType())
       tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertSubscriptionNotificationType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasEventsSinceSubscriptionStart())
@@ -42,7 +42,7 @@ public class SubscriptionStatus50_N {
     org.hl7.fhir.r5.model.SubscriptionStatus tgt = new org.hl7.fhir.r5.model.SubscriptionStatus();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSubscriptionStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSubscriptionStatusCodes(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasType())
       tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertSubscriptionNotificationType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasEventsSinceSubscriptionStart())

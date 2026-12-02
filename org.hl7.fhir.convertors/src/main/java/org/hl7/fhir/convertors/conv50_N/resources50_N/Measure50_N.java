@@ -59,7 +59,7 @@ public class Measure50_N {
     if (src.hasSubtitle())
       tgt.setSubtitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getSubtitleElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "subject", tgt, tgt.getExtension());
@@ -153,7 +153,7 @@ public class Measure50_N {
     if (src.hasSubtitle())
       tgt.setSubtitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getSubtitleElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "subject", tgt, tgt.getExtension());
@@ -259,7 +259,7 @@ public class Measure50_N {
       tgt.getTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "subject", tgt, tgt.getExtension());
     if (src.hasBasis())
-      tgt.setBasisElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(src.getBasisElement()));
+      tgt.setBasisElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getBasisElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(src.getBasisElement()), src.fhirType(), "basis"));
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(GROUP_BASIS_REQUIREMENT_EXTENSION_URL))
       tgt.getBasisRequirementList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.DataRequirement50_N.convertDataRequirement((org.hl7.fhir.r5.model.DataRequirement) t.getValue()));
     if (src.hasScoring())
@@ -311,7 +311,7 @@ public class Measure50_N {
       tgt.getType().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "subject", tgt, tgt.getExtension());
     if (src.hasBasis())
-      tgt.setBasisElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(src.getBasisElement()));
+      tgt.setBasisElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getBasisElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(src.getBasisElement()), src.fhirType(), "basis"));
     for (org.hl7.fhir.model.core.DataRequirement t : src.getBasisRequirementList())
       tgt.addExtension(GROUP_BASIS_REQUIREMENT_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.DataRequirement50_N.convertDataRequirement(t));
     if (src.hasScoring())

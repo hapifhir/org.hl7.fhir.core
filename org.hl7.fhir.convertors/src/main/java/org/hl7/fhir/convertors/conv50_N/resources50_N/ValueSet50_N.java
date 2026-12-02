@@ -40,7 +40,7 @@ public class ValueSet50_N {
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -116,7 +116,7 @@ public class ValueSet50_N {
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -308,7 +308,7 @@ public class ValueSet50_N {
     if (src.hasProperty())
       tgt.setPropertyElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getPropertyElement()));
     if (src.hasOp())
-      tgt.setOpElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFilterOperator(src.getOpElement()));
+      tgt.setOpElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getOpElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFilterOperator(src.getOpElement()), src.fhirType(), "op"));
     if (src.hasValue())
       tgt.setValueElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getValueElement()));
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(NESTED_FILTER_EXTENSION_URL))
@@ -324,7 +324,7 @@ public class ValueSet50_N {
     if (src.hasProperty())
       tgt.setPropertyElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getPropertyElement()));
     if (src.hasOp())
-      tgt.setOpElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFilterOperator(src.getOpElement()));
+      tgt.setOpElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getOpElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFilterOperator(src.getOpElement()), src.fhirType(), "op"));
     if (src.hasValue())
       tgt.setValueElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getValueElement()));
     for (org.hl7.fhir.model.core.ValueSet.ConceptSetFilterComponent t : src.getFilterList())
