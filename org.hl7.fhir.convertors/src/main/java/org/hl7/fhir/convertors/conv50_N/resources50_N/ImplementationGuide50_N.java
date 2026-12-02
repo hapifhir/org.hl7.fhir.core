@@ -50,7 +50,7 @@ public class ImplementationGuide50_N {
     if (src.hasPackageId())
       tgt.setPackageIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getPackageIdElement()));
     if (src.hasLicense())
-      tgt.setLicenseElement(convertSPDXLicense(src.getLicenseElement()));
+      tgt.setLicenseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getLicenseElement(), convertSPDXLicense(src.getLicenseElement()), "ImplementationGuide", "license"));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.FHIRVersion> t : src.getFhirVersion())
       tgt.getFhirVersionList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(t));
     for (org.hl7.fhir.r5.model.ImplementationGuide.ImplementationGuideDependsOnComponent t : src.getDependsOn())
@@ -106,7 +106,7 @@ public class ImplementationGuide50_N {
     if (src.hasPackageId())
       tgt.setPackageIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getPackageIdElement()));
     if (src.hasLicense())
-      tgt.setLicenseElement(convertSPDXLicense(src.getLicenseElement()));
+      tgt.setLicenseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getLicenseElement(), convertSPDXLicense(src.getLicenseElement()), "ImplementationGuide", "license"));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.FHIRVersion> t : src.getFhirVersionList())
       tgt.getFhirVersion().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(t));
     for (org.hl7.fhir.model.core.ImplementationGuide.ImplementationGuideDependsOnComponent t : src.getDependsOnList())

@@ -399,11 +399,11 @@ public class ExplanationOfBenefit50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.ExplanationOfBenefit.DiagnosisComponent tgt = new org.hl7.fhir.model.core.ExplanationOfBenefit.DiagnosisComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, "http://hl7.org/fhir/6.0/StructureDefinition/extension-ExplanationOfBenefit.diagnosis.diagnosis");
     if (src.hasSequence())
       tgt.setSequenceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getSequenceElement()));
-    if (src.hasDiagnosis())
-      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(src.getDiagnosis()));
+    if (src.hasDiagnosis() || src.hasExtension("http://hl7.org/fhir/6.0/StructureDefinition/extension-ExplanationOfBenefit.diagnosis.diagnosis"))
+      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertChoiceToCodeableReference(src.getDiagnosis(), src, "http://hl7.org/fhir/6.0/StructureDefinition/extension-ExplanationOfBenefit.diagnosis.diagnosis"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getType())
       tgt.getTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasOnAdmission())
@@ -419,7 +419,7 @@ public class ExplanationOfBenefit50_N {
     if (src.hasSequence())
       tgt.setSequenceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getSequenceElement()));
     if (src.hasDiagnosis())
-      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getDiagnosis()));
+      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToChoice(src.getDiagnosis(), tgt, "http://hl7.org/fhir/6.0/StructureDefinition/extension-ExplanationOfBenefit.diagnosis.diagnosis"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getTypeList())
       tgt.getType().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasOnAdmission())
@@ -431,15 +431,15 @@ public class ExplanationOfBenefit50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.ExplanationOfBenefit.ProcedureComponent tgt = new org.hl7.fhir.model.core.ExplanationOfBenefit.ProcedureComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, "http://hl7.org/fhir/6.0/StructureDefinition/extension-ExplanationOfBenefit.procedure.procedure");
     if (src.hasSequence())
       tgt.setSequenceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getSequenceElement()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getType())
       tgt.getTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
-    if (src.hasProcedure())
-      tgt.setProcedure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(src.getProcedure()));
+    if (src.hasProcedure() || src.hasExtension("http://hl7.org/fhir/6.0/StructureDefinition/extension-ExplanationOfBenefit.procedure.procedure"))
+      tgt.setProcedure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertChoiceToCodeableReference(src.getProcedure(), src, "http://hl7.org/fhir/6.0/StructureDefinition/extension-ExplanationOfBenefit.procedure.procedure"));
     for (org.hl7.fhir.r5.model.Reference t : src.getUdi())
       tgt.getUdiList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     return tgt;
@@ -457,7 +457,7 @@ public class ExplanationOfBenefit50_N {
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
     if (src.hasProcedure())
-      tgt.setProcedure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getProcedure()));
+      tgt.setProcedure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToChoice(src.getProcedure(), tgt, "http://hl7.org/fhir/6.0/StructureDefinition/extension-ExplanationOfBenefit.procedure.procedure"));
     for (org.hl7.fhir.model.core.Reference t : src.getUdiList())
       tgt.getUdi().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     return tgt;

@@ -78,7 +78,7 @@ class RoundTrip50_NTest {
    * the round trip tests don't cover; {@link #testUnsupportedTypes} fails if it's not right
    */
   static final java.util.Set<String> R5_UNSUPPORTED = new java.util.TreeSet<>(java.util.Arrays.asList(
-    "AdministrableProductDefinition", "AdverseEvent", "ArtifactAssessment", "Basic",
+    "AdministrableProductDefinition", "AdverseEvent", "ArtifactAssessment",
     "BiologicallyDerivedProductDispense", "ChargeItem", "ChargeItemDefinition", "Citation", "ClinicalImpression",
     "ClinicalUseDefinition", "ConditionDefinition", "Contract", "CoverageEligibilityResponse", "DeviceAssociation",
     "DeviceDispense", "DeviceUsage", "EncounterHistory", "EnrollmentRequest", "EnrollmentResponse", "Evidence",

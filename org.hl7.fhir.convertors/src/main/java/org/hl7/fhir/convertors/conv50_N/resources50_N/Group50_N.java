@@ -112,7 +112,7 @@ public class Group50_N {
     if (src.hasType())
       tgt.setTypeElement(convertGroupType(src.getTypeElement()));
     if (src.hasMembership())
-      tgt.setMembershipElement(convertGroupMembershipBasis(src.getMembershipElement()));
+      tgt.setMembershipElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getMembershipElement(), convertGroupMembershipBasis(src.getMembershipElement()), "Group", "membership"));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasQuantity())
@@ -172,7 +172,7 @@ public class Group50_N {
     if (src.hasType())
       tgt.setTypeElement(convertGroupType(src.getTypeElement()));
     if (src.hasMembership())
-      tgt.setMembershipElement(convertGroupMembershipBasis(src.getMembershipElement()));
+      tgt.setMembershipElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getMembershipElement(), convertGroupMembershipBasis(src.getMembershipElement()), "Group", "membership"));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasQuantity())

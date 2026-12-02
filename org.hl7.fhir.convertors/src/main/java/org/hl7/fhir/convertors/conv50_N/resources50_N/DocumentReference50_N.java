@@ -35,8 +35,6 @@ public class DocumentReference50_N {
       tgt.getContextList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getEvent())
       tgt.getEventList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
-    for (org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceRelatesToComponent t : src.getRelatesTo())
-      tgt.getRelatedList().add(convertDocumentReferenceRelatedComponent(t));
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getBodySite())
       tgt.getBodyStructureList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     if (src.hasFacilityType())
@@ -91,8 +89,8 @@ public class DocumentReference50_N {
       tgt.getContext().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.model.core.CodeableReference t : src.getEventList())
       tgt.getEvent().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
-    for (org.hl7.fhir.model.core.DocumentReference.DocumentReferenceRelatedComponent t : src.getRelatedList())
-      tgt.getRelatesTo().add(convertDocumentReferenceRelatedComponent(t));
+    // R6 related (any resource the record is tightly associated with, outside the document lifecycle) is new in R6,
+    // not R5's relatesTo (that is R6 relatesTo): it is carried in a 6.0 extension by the generic carrying
     for (org.hl7.fhir.model.core.CodeableReference t : src.getBodyStructureList())
       tgt.getBodySite().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     if (src.hasFacilityType())

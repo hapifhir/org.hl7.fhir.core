@@ -8,11 +8,14 @@ import org.hl7.fhir.exceptions.FHIRException;
 
 public class Procedure50_N {
 
+  public static final String BODY_STRUCTURE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Procedure.bodyStructure";
+  public static final String OUTCOME_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Procedure.outcome";
+
   public static org.hl7.fhir.model.core.Procedure convertProcedure(org.hl7.fhir.r5.model.Procedure src) throws FHIRException {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Procedure tgt = new org.hl7.fhir.model.core.Procedure();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, OUTCOME_EXTENSION_URL, BODY_STRUCTURE_EXTENSION_URL);
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     for (org.hl7.fhir.r5.model.Reference t : src.getBasedOn())
@@ -49,8 +52,10 @@ public class Procedure50_N {
       tgt.getReasonList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getBodySite())
       tgt.getBodyStructureList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.restToR6(src.getExtension(), BODY_STRUCTURE_EXTENSION_URL, tgt.getBodyStructureList());
     if (src.hasOutcome())
       tgt.getOutcomeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getOutcome()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.restToR6(src.getExtension(), OUTCOME_EXTENSION_URL, tgt.getOutcomeList());
     for (org.hl7.fhir.r5.model.Reference t : src.getReport())
       tgt.getReportList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getComplication())
@@ -107,10 +112,10 @@ public class Procedure50_N {
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getLocation()));
     for (org.hl7.fhir.model.core.CodeableReference t : src.getReasonList())
       tgt.getReason().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
-    for (org.hl7.fhir.model.core.CodeableReference t : src.getBodyStructureList())
-      tgt.getBodySite().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToCC(t));
-    for (org.hl7.fhir.model.core.CodeableReference t : src.getOutcomeList())
-      tgt.setOutcome(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToCC(t));
+    // R6 bodyStructure is CodeableReference, R5 bodySite CodeableConcept
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.conceptsToR5(src.getBodyStructureList(), tgt.getBodySite(), tgt.getExtension(), BODY_STRUCTURE_EXTENSION_URL);
+    // R6 allows several outcomes (CodeableReference), R5 one CodeableConcept
+    tgt.setOutcome((org.hl7.fhir.r5.model.CodeableConcept) org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.firstToR5(src.getOutcomeList(), true, tgt.getExtension(), OUTCOME_EXTENSION_URL));
     for (org.hl7.fhir.model.core.Reference t : src.getReportList())
       tgt.getReport().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.model.core.CodeableReference t : src.getComplicationList())
