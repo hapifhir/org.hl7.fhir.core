@@ -16,13 +16,14 @@ public class DeviceAssociation50_N {
   // carried in R6 as a complex cross-version extension
   public static final String FOCUS_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceAssociation.focus";
   public static final String RELATIONSHIP_STATUS_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceAssociation.relationshipStatus";
+  public static final String STATUS_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceAssociation.status";
   public static final String OPERATION_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-DeviceAssociation.operation";
 
   public static org.hl7.fhir.model.core.DeviceAssociation convertDeviceAssociation(org.hl7.fhir.r5.model.DeviceAssociation src) throws FHIRException {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.DeviceAssociation tgt = new org.hl7.fhir.model.core.DeviceAssociation();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, FOCUS_EXTENSION_URL, RELATIONSHIP_STATUS_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, FOCUS_EXTENSION_URL, RELATIONSHIP_STATUS_EXTENSION_URL, STATUS_EXTENSION_URL);
     for (org.hl7.fhir.r5.model.DeviceAssociation.DeviceAssociationOperationComponent t : src.getOperation()) {
       org.hl7.fhir.model.core.Extension ext = new org.hl7.fhir.model.core.Extension(OPERATION_EXTENSION_URL);
       if (t.hasStatus())
@@ -41,6 +42,8 @@ public class DeviceAssociation50_N {
       tgt.setStatusElement(convertDeviceAssociationStatusCodes(src.getStatus()));
       tgt.setRelationship(convertDeviceAssociationRelationshipCodes(src.getStatus()));
     }
+    if (src.hasExtension(STATUS_EXTENSION_URL))
+      tgt.getStatusElement().setValueAsString(src.getExtensionByUrl(STATUS_EXTENSION_URL).getValue().primitiveValue());
     for (org.hl7.fhir.r5.model.CodeableConcept t: src.getStatusReason())
       tgt.setStatusReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasExtension(RELATIONSHIP_STATUS_EXTENSION_URL))
@@ -78,6 +81,11 @@ public class DeviceAssociation50_N {
       tgt.setStatus(CodeableConcept50_N.convertCodeableConcept(src.getRelationship()));
     if (src.hasStatus() && !tgt.hasStatus()) {
       tgt.setStatus(convertDeviceAssociationStatusCodes(src.getStatusElement()));
+    } else if (src.hasStatus()) {
+      // R5 status holds the relationship: R6's status goes in a 6.0 extension when the R5 status wouldn't give it back
+      org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.DeviceAssociation.DeviceAssociationStatusCodes> regenerated = convertDeviceAssociationStatusCodes(tgt.getStatus());
+      if (regenerated == null || regenerated.getValue() != src.getStatus())
+        tgt.addExtension(STATUS_EXTENSION_URL, new org.hl7.fhir.r5.model.CodeType(src.getStatusElement().getValueAsString()));
     }
     if (src.hasStatusReason())
       tgt.addStatusReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatusReason()));

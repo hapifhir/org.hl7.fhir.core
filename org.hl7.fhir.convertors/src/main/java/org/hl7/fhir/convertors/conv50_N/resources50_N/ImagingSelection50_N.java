@@ -17,6 +17,7 @@ public class ImagingSelection50_N {
   public static final String SEGMENT_NUMBER_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ImagingSelection.instance.segmentNumber";
   public static final String REGION_OF_INTEREST_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ImagingSelection.instance.regionOfInterest";
   public static final String WAVE_FORM_CHANNEL_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ImagingSelection.instance.waveFormChannel";
+  public static final String SOP_CLASS_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ImagingSelection.instance.sopClass";
   public static final String SUBSET_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ImagingSelection.instance.subset";
 
   public static org.hl7.fhir.model.core.ImagingSelection convertImagingSelection(org.hl7.fhir.r5.model.ImagingSelection src) throws FHIRException {
@@ -148,6 +149,12 @@ public class ImagingSelection50_N {
       tgt.setNumberElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getNumberElement()));
     if (src.hasSopClass())
       tgt.setSopClassElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Oid50_N.convertOidFromCode(src.getSopClass().getCodeElement()));
+    // R5 sopClass is a Coding (system urn:ietf:rfc:3986), R6's an oid: any other Coding is kept whole in a 5.0 extension
+    if (src.hasSopClass()) {
+      org.hl7.fhir.r5.model.Coding c = src.getSopClass();
+      if (c.hasId() || c.hasExtension() || c.hasVersion() || c.hasDisplay() || c.hasUserSelected() || !"urn:ietf:rfc:3986".equals(c.getSystem()))
+        tgt.getSopClassElement().addExtension(SOP_CLASS_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(c));
+    }
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(FRAME_NUMBER_EXTENSION_URL))
       tgt.getFrameNumberList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt((org.hl7.fhir.r5.model.PositiveIntType) t.getValue()));
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(REFERENCED_CONTENT_ITEM_IDENTIFIER_EXTENSION_URL))
@@ -175,7 +182,9 @@ public class ImagingSelection50_N {
     if (src.hasNumber())
       tgt.setNumberElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getNumberElement()));
     if (src.hasSopClass())
-      tgt.getSopClass().setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Oid50_N.convertOidToCode(src.getSopClassElement()));
+      tgt.getSopClass().setSystem("urn:ietf:rfc:3986").setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Oid50_N.convertOidToCode(src.getSopClassElement()));
+    if (src.hasSopClass() && src.getSopClassElement().hasExtension(SOP_CLASS_EXTENSION_URL) && src.getSopClassElement().getExtensionByUrl(SOP_CLASS_EXTENSION_URL).getValue() instanceof org.hl7.fhir.model.core.Coding)
+      tgt.setSopClass(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding((org.hl7.fhir.model.core.Coding) src.getSopClassElement().getExtensionByUrl(SOP_CLASS_EXTENSION_URL).getValue()));
     for (org.hl7.fhir.model.core.PositiveIntType t : src.getFrameNumberList())
       tgt.addExtension(FRAME_NUMBER_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(t));
     for (org.hl7.fhir.model.core.PositiveIntType t : src.getReferencedContentItemIdentifierList())

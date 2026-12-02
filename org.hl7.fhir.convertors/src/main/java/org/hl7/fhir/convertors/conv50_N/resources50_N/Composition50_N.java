@@ -208,12 +208,16 @@ public class Composition50_N {
       tgt.setTarget(Canonical50_N.convertCanonical(src.getResourceElement()));
     else if (src.hasCitation())
       tgt.setTarget(MarkDown50_N.convertMarkDown(src.getCitationElement()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.keepR5(src, tgt, "http://hl7.org/fhir/5.0/StructureDefinition/extension-Composition.relatesTo");
     return tgt;
   }
 
   public static org.hl7.fhir.r5.model.RelatedArtifact convertCompositionRelatesToComponent(org.hl7.fhir.model.core.Composition.CompositionRelatesToComponent src) throws FHIRException {
     if (src == null)
       return null;
+    org.hl7.fhir.r5.model.RelatedArtifact kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.restoreR5(src, "http://hl7.org/fhir/5.0/StructureDefinition/extension-Composition.relatesTo");
+    if (kept != null)
+      return kept;
     org.hl7.fhir.r5.model.RelatedArtifact tgt = new org.hl7.fhir.r5.model.RelatedArtifact();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasType()) {

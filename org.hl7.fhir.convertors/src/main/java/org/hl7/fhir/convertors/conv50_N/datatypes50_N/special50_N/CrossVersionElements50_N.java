@@ -552,11 +552,11 @@ public class CrossVersionElements50_N {
     handled("Endpoint.payload", "profileCanonical", "profileUri");
     handled("EpisodeOfCare", "patient", "subject");
     handled("EventDefinition", "library");
-    handled("Evidence", "classification", "recorder", "relatedArtifact", "relatesTo");
+    handled("Evidence", "classification", "relatedArtifact", "relatesTo");
     handled("Evidence.statistic.modelCharacteristic", "applied", "attribute", "attributeEstimate", "intended");
     handled("Evidence.statistic.sampleSize", "numberAnalyzed");
     handled("Evidence.variableDefinition", "comparatorCategory", "roleSubtype");
-    handled("EvidenceVariable", "citeAs", "definition", "recorder", "relatedArtifact", "relatesTo");
+    handled("EvidenceVariable", "citeAs", "definition", "relatedArtifact", "relatesTo");
     handled("ExampleScenario.actor", "definition");
     handled("ExampleScenario.process.step.operation", "definition");
     handled("ExplanationOfBenefit",
@@ -688,6 +688,10 @@ public class CrossVersionElements50_N {
     // doesn't make elements of those extensions a second time)
     handled("ServiceRequest", "bodyStructure");
     handled("Specimen.container", "device");
+    // R5 NutritionIntake.consumedItem is R6 nutritionItem with its consumedItem / notConsumedItem lists (a renamed
+    // backbone element, which the scanner can't follow)
+    handled("NutritionIntake.consumedItem", "schedule", "amount", "rate", "notConsumed", "notConsumedReason");
+    handled("NutritionIntake.nutritionItem", "consumedItem", "notConsumedItem");
     handled("Procedure", "outcome");
     handled("ImagingStudy", "procedure");
     handled("Claim.diagnosis", "diagnosis");
@@ -1023,6 +1027,37 @@ public class CrossVersionElements50_N {
       org.hl7.fhir.model.core.CodeableConcept converted, String url) throws FHIRException {
     if (src != null && src.hasExtension(url) && src.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.r5.model.CodeableConcept)
       return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(url).getValue());
+    return converted;
+  }
+
+  /**
+   * R5 to R6, the mirror of {@link #conceptToR5Code}: an R5 CodeableConcept that is a code in R6. When back would not
+   * make the concept again as it was, the whole concept goes in the 5.0 extension url on tgt
+   */
+  @SuppressWarnings("unchecked")
+  public static <T extends org.hl7.fhir.model.core.PrimitiveType<?>> T conceptToR6Code(org.hl7.fhir.r5.model.CodeableConcept src, T tgt,
+      java.util.function.Function<T, org.hl7.fhir.r5.model.CodeableConcept> back, String url) throws FHIRException {
+    if (tgt == null || src == null)
+      return tgt;
+    T bare = (T) tgt.copy(java.util.EnumSet.noneOf(org.hl7.fhir.model.Base.CopyObjectOptions.class));
+    bare.getExtensionList().clear();
+    bare.setId(null);
+    org.hl7.fhir.r5.model.CodeableConcept regenerated = bare.hasValue() && !"?".equals(bare.getValueAsString()) ? back.apply(bare) : null;
+    if (regenerated == null || !regenerated.equalsDeep(src)) {
+      tgt.getExtensionList().clear();
+      tgt.setId(null);
+      tgt.addExtension(url, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src));
+    }
+    return tgt;
+  }
+
+  /**
+   * R6 to R5: the reverse of {@link #conceptToR6Code}
+   */
+  public static org.hl7.fhir.r5.model.CodeableConcept r6CodeToConcept(org.hl7.fhir.model.core.PrimitiveType<?> src,
+      org.hl7.fhir.r5.model.CodeableConcept converted, String url) throws FHIRException {
+    if (src != null && src.hasExtension(url) && src.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.model.core.CodeableConcept)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) src.getExtensionByUrl(url).getValue());
     return converted;
   }
 

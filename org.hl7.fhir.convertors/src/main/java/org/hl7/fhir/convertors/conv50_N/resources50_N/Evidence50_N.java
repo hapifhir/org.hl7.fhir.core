@@ -65,8 +65,7 @@ public class Evidence50_N {
       tgt.setPublisherElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getPublisherElement()));
     for (org.hl7.fhir.r5.model.ContactDetail t : src.getContact())
       tgt.getContactList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.ContactDetail50_N.convertContactDetail(t));
-    for (org.hl7.fhir.r5.model.ContactDetail t : src.getAuthor())
-      tgt.getRecorderList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.ContactDetail50_N.convertContactDetail(t));
+    // recorder is new in R6 (not R5's author): the generic carrying keeps it in a 6.0 extension
     for (org.hl7.fhir.r5.model.ContactDetail t : src.getEditor())
       tgt.getEditorList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.ContactDetail50_N.convertContactDetail(t));
     for (org.hl7.fhir.r5.model.ContactDetail t : src.getReviewer())
@@ -144,8 +143,6 @@ public class Evidence50_N {
       tgt.setPublisherElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getPublisherElement()));
     for (org.hl7.fhir.model.core.ContactDetail t : src.getContactList())
       tgt.getContact().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.ContactDetail50_N.convertContactDetail(t));
-    for (org.hl7.fhir.model.core.ContactDetail t : src.getRecorderList())
-      tgt.getAuthor().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.ContactDetail50_N.convertContactDetail(t));
     for (org.hl7.fhir.model.core.ContactDetail t : src.getEditorList())
       tgt.getEditor().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.ContactDetail50_N.convertContactDetail(t));
     for (org.hl7.fhir.model.core.ContactDetail t : src.getReviewerList())
@@ -208,12 +205,16 @@ public class Evidence50_N {
       tgt.setTarget(Canonical50_N.convertCanonical(src.getResourceElement()));
     else if (src.hasCitation())
       tgt.setTarget(MarkDown50_N.convertMarkDown(src.getCitationElement()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.keepR5(src, tgt, "http://hl7.org/fhir/5.0/StructureDefinition/extension-Evidence.relatedArtifact");
     return tgt;
   }
 
   public static org.hl7.fhir.r5.model.RelatedArtifact convertEvidenceRelatesToComponent(org.hl7.fhir.model.core.Evidence.EvidenceRelatesToComponent src) throws FHIRException {
     if (src == null)
       return null;
+    org.hl7.fhir.r5.model.RelatedArtifact kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.restoreR5(src, "http://hl7.org/fhir/5.0/StructureDefinition/extension-Evidence.relatedArtifact");
+    if (kept != null)
+      return kept;
     org.hl7.fhir.r5.model.RelatedArtifact tgt = new org.hl7.fhir.r5.model.RelatedArtifact();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasType()) {
@@ -243,7 +244,7 @@ public class Evidence50_N {
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
       tgt.getNoteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     if (src.hasVariableRole())
-      tgt.setVariableRoleElement(convertEvidenceVariableRole(src.getVariableRole()));
+      tgt.setVariableRoleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.conceptToR6Code(src.getVariableRole(), convertEvidenceVariableRole(src.getVariableRole()), e -> convertEvidenceVariableRole(e), "http://hl7.org/fhir/5.0/StructureDefinition/extension-Evidence.variableDefinition.variableRole"));
     if (src.hasExtension(ROLE_SUBTYPE_EXTENSION_URL))
       tgt.setRoleSubtype(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(ROLE_SUBTYPE_EXTENSION_URL).getValue()));
     if (src.hasExtension(COMPARATOR_CATEGORY_EXTENSION_URL))
@@ -267,7 +268,7 @@ public class Evidence50_N {
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())
       tgt.getNote().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     if (src.hasVariableRole())
-      tgt.setVariableRole(convertEvidenceVariableRole(src.getVariableRoleElement()));
+      tgt.setVariableRole(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.r6CodeToConcept(src.getVariableRoleElement(), convertEvidenceVariableRole(src.getVariableRoleElement()), "http://hl7.org/fhir/5.0/StructureDefinition/extension-Evidence.variableDefinition.variableRole"));
     if (src.hasRoleSubtype())
       tgt.addExtension(ROLE_SUBTYPE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRoleSubtype()));
     if (src.hasComparatorCategory())

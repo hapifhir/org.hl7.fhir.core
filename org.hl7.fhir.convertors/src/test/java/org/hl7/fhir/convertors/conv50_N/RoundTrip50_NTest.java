@@ -78,29 +78,19 @@ class RoundTrip50_NTest {
    * the round trip tests don't cover; {@link #testUnsupportedTypes} fails if it's not right
    */
   static final java.util.Set<String> R5_UNSUPPORTED = new java.util.TreeSet<>(java.util.Arrays.asList(
-    "AdministrableProductDefinition", "AdverseEvent", "ArtifactAssessment",
     "BiologicallyDerivedProductDispense", "ChargeItem", "ChargeItemDefinition", "Citation", "ClinicalImpression",
-    "ClinicalUseDefinition", "ConditionDefinition", "Contract", "CoverageEligibilityResponse", "DeviceAssociation",
-    "DeviceDispense", "DeviceUsage", "EncounterHistory", "EnrollmentRequest", "EnrollmentResponse", "Evidence",
-    "EvidenceReport", "EvidenceVariable", "FormularyItem", "GenomicStudy", "ImagingSelection",
-    "ImmunizationEvaluation", "ImmunizationRecommendation", "Ingredient", "InsurancePlan", "InventoryItem",
-    "InventoryReport", "Invoice", "Linkage", "ManufacturedItemDefinition", "MedicationKnowledge",
-    "MedicinalProductDefinition", "MolecularSequence", "NutritionIntake", "NutritionProduct",
-    "PackagedProductDefinition", "PaymentReconciliation", "Permission", "RegulatedAuthorization",
-    "RequestOrchestration", "ResearchStudy", "ResearchSubject", "SubscriptionStatus", "SubstanceDefinition",
-    "SubstanceNucleicAcid", "SubstancePolymer", "SubstanceProtein", "SubstanceReferenceInformation",
-    "SubstanceSourceMaterial", "SupplyDelivery", "SupplyRequest", "TestPlan", "Transport", "VerificationResult"));
+    "ConditionDefinition", "Contract", "DeviceDispense", "DeviceUsage", "EncounterHistory", "EnrollmentRequest",
+    "EnrollmentResponse", "EvidenceReport", "FormularyItem", "GenomicStudy", "ImmunizationEvaluation",
+    "ImmunizationRecommendation", "InsurancePlan", "InventoryItem", "InventoryReport", "Invoice", "Linkage",
+    "MedicationKnowledge", "MolecularSequence", "Permission", "SubstanceNucleicAcid", "SubstancePolymer",
+    "SubstanceProtein", "SubstanceReferenceInformation", "SubstanceSourceMaterial", "SupplyDelivery",
+    "SupplyRequest", "TestPlan", "Transport", "VerificationResult"));
 
   /**
    * The R6 resource types the convertors don't handle (as for {@link #R5_UNSUPPORTED})
    */
   static final java.util.Set<String> R6_UNSUPPORTED = new java.util.TreeSet<>(java.util.Arrays.asList(
-    "AdministrableProductDefinition", "AdverseEvent", "ArtifactAssessment", "ClinicalUseDefinition",
-    "CoverageEligibilityResponse", "DeviceAlert", "DeviceAssociation", "Evidence", "EvidenceVariable",
-    "ImagingSelection", "Ingredient", "ManufacturedItemDefinition", "MedicinalProductDefinition",
-    "NutritionIntake", "NutritionProduct", "PackagedProductDefinition", "PaymentReconciliation",
-    "RegulatedAuthorization", "RequestOrchestration", "ResearchStudy", "ResearchSubject", "SubscriptionStatus",
-    "SubstanceDefinition"));
+    "DeviceAlert"));
 
   /**
    * The local fhir-test-cases checkout if there is one (and then missing outputs can be written),
