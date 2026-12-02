@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ManagedFileAccessAllowedPathsTest {
 
   @TempDir
-  Path dir;
+  Path tempDir;
 
   @AfterEach
   void reset() {
@@ -29,11 +29,27 @@ class ManagedFileAccessAllowedPathsTest {
     ManagedFileAccess.setAccessPolicy(ManagedFileAccess.defaultFileAccessPolicy());
   }
 
+  /**
+   /**
+   * <p>Creates two folders, each with one file, in this test's {@code @TempDir}, and limits file access to the
+   * {@code ig} folder. ManagedFileAccess has no limit by default, and {@link #reset()} restores that after each
+   * test. Individual tests can change the limit after calling this.</p>
+   *
+   * <pre>
+   * &lt;tempDir&gt;/ig/                  allowed: the only allowed path
+   * &lt;tempDir&gt;/ig/in.txt            allowed
+   * &lt;tempDir&gt;/ig-other/            not allowed (a sibling with a shared name prefix, not a subfolder)
+   * &lt;tempDir&gt;/ig-other/secret.txt  not allowed
+   * </pre>
+   *
+   * @return the {@code ig} folder, which is the only allowed path
+   * @throws IOException if the folders or files can't be created
+   */
   private Path setUp() throws IOException {
-    Path ig = Files.createDirectories(dir.resolve("ig"));
-    Files.write(ig.resolve("in.txt"), "in".getBytes(StandardCharsets.UTF_8));
-    Path other = Files.createDirectories(dir.resolve("ig-other"));
-    Files.write(other.resolve("secret.txt"), "secret".getBytes(StandardCharsets.UTF_8));
+    Path ig = Files.createDirectories(tempDir.resolve("ig"));
+    Files.writeString(ig.resolve("in.txt"), "in");
+    Path other = Files.createDirectories(tempDir.resolve("ig-other"));
+    Files.writeString(other.resolve("secret.txt"), "secret");
     ManagedFileAccess.setAllowedPaths(List.of(ig.toString()));
     return ig;
   }
@@ -53,20 +69,20 @@ class ManagedFileAccessAllowedPathsTest {
   @Test
   void filesOutsideAreRefused() throws IOException {
     Path ig = setUp();
-    assertThrows(IOException.class, () -> ManagedFileAccess.inStream(dir.resolve("ig-other/secret.txt").toString()));
+    assertThrows(IOException.class, () -> ManagedFileAccess.inStream(tempDir.resolve("ig-other/secret.txt").toString()));
     assertThrows(IOException.class, () -> ManagedFileAccess.inStream(ig.resolve("../ig-other/secret.txt").toString()));
-    assertThrows(IOException.class, () -> ManagedFileAccess.outStream(dir.resolve("ig-other/new.txt").toString()));
-    assertThrows(IOException.class, () -> ManagedFileAccess.file(dir.resolve("ig-other").toString()));
-    assertThrows(FileNotFoundException.class, () -> ManagedFileAccess.inStream(dir.resolve("ig-other/secret.txt").toFile()));
-    assertThrows(FileNotFoundException.class, () -> ManagedFileAccess.outStream(dir.resolve("ig-other/new.txt").toFile()));
+    assertThrows(IOException.class, () -> ManagedFileAccess.outStream(tempDir.resolve("ig-other/new.txt").toString()));
+    assertThrows(IOException.class, () -> ManagedFileAccess.file(tempDir.resolve("ig-other").toString()));
+    assertThrows(FileNotFoundException.class, () -> ManagedFileAccess.inStream(tempDir.resolve("ig-other/secret.txt").toFile()));
+    assertThrows(FileNotFoundException.class, () -> ManagedFileAccess.outStream(tempDir.resolve("ig-other/new.txt").toFile()));
   }
 
   @Test
   void linksAreFollowed() throws IOException {
     Path ig = setUp();
-    Files.createSymbolicLink(ig.resolve("link.txt"), dir.resolve("ig-other/secret.txt"));
-    Files.createSymbolicLink(ig.resolve("linked-folder"), dir.resolve("ig-other"));
-    Files.createSymbolicLink(ig.resolve("broken.txt"), dir.resolve("nowhere.txt"));
+    Files.createSymbolicLink(ig.resolve("link.txt"), tempDir.resolve("ig-other/secret.txt"));
+    Files.createSymbolicLink(ig.resolve("linked-folder"), tempDir.resolve("ig-other"));
+    Files.createSymbolicLink(ig.resolve("broken.txt"), tempDir.resolve("nowhere.txt"));
     assertThrows(IOException.class, () -> ManagedFileAccess.inStream(ig.resolve("link.txt").toString()));
     assertThrows(IOException.class, () -> ManagedFileAccess.outStream(ig.resolve("linked-folder/new.txt").toString()));
     assertThrows(IOException.class, () -> ManagedFileAccess.file(ig.resolve("broken.txt").toString()));
@@ -96,7 +112,7 @@ class ManagedFileAccessAllowedPathsTest {
   @Test
   void aFileInAFolderIsWhereItReallyIs() throws IOException {
     Path ig = setUp();
-    Files.createSymbolicLink(ig.resolve("linked-folder"), dir.resolve("ig-other"));
+    Files.createSymbolicLink(ig.resolve("linked-folder"), tempDir.resolve("ig-other"));
     assertThrows(IOException.class, () -> ManagedFileAccess.file(ig.toString(), "linked-folder/secret.txt"));
     assertThrows(IOException.class, () -> ManagedFileAccess.csfile(ig.toString(), "linked-folder/secret.txt"));
   }
@@ -166,11 +182,11 @@ class ManagedFileAccessAllowedPathsTest {
   @org.junit.jupiter.params.provider.MethodSource("accesses")
   void everyWayInIsLimited(String name, Access access) throws IOException {
     Path ig = setUp();
-    Files.createSymbolicLink(ig.resolve("linked-folder"), dir.resolve("ig-other"));
-    for (Path other : new Path[] {ig.resolve("..").resolve("ig-other"), ig.resolve("linked-folder"), dir.resolve("ig-other")}) {
+    Files.createSymbolicLink(ig.resolve("linked-folder"), tempDir.resolve("ig-other"));
+    for (Path other : new Path[] {ig.resolve("..").resolve("ig-other"), ig.resolve("linked-folder"), tempDir.resolve("ig-other")}) {
       assertThrows(IOException.class, () -> access.use(ig, other), name+": "+other);
     }
-    assertFalse(Files.exists(dir.resolve("ig-other").resolve("new.txt")));
+    assertFalse(Files.exists(tempDir.resolve("ig-other").resolve("new.txt")));
     // and the IG's own folder is fine
     Files.write(ig.resolve("secret.txt"), "not secret".getBytes(StandardCharsets.UTF_8));
     access.use(ig, ig);
@@ -191,7 +207,7 @@ class ManagedFileAccessAllowedPathsTest {
   void noLimitByDefault() throws IOException {
     setUp();
     ManagedFileAccess.setAllowedPaths(null);
-    ManagedFileAccess.inStream(dir.resolve("ig-other/secret.txt").toString()).close();
+    ManagedFileAccess.inStream(tempDir.resolve("ig-other/secret.txt").toString()).close();
   }
 
   /** working out a folder or a file name from a path opens nothing, so the policy doesn't apply (even to a relative path) */
@@ -205,13 +221,55 @@ class ManagedFileAccessAllowedPathsTest {
   /** a folder inside another, or the same one twice, isn't listed again */
   @Test
   void pathsInsideOthersAreNotRepeated() throws IOException {
-    Path fhir = Files.createDirectories(dir.resolve(".fhir"));
+    Path fhir = Files.createDirectories(tempDir.resolve(".fhir"));
     Path packages = Files.createDirectories(fhir.resolve("packages"));
     Path settings = fhir.resolve("fhir-settings.json");
-    Path ig = Files.createDirectories(dir.resolve("ig"));
-    Path igOther = Files.createDirectories(dir.resolve("ig-other"));
+    Path ig = Files.createDirectories(tempDir.resolve("ig"));
+    Path igOther = Files.createDirectories(tempDir.resolve("ig-other"));
     ManagedFileAccess.setAllowedPaths(java.util.Arrays.asList(ig.toString(), fhir.toString(), packages.toString(), settings.toString(), ig.toString(), igOther.toString()));
     assertEquals(List.of(ig.toRealPath().toString(), fhir.toRealPath().toString(), igOther.toRealPath().toString()), ManagedFileAccess.getAllowedPaths());
+  }
+
+  /** adding a folder widens a limit that's there; where there's no limit, there's nothing to add to */
+  @Test
+  void addingAllowedPathsToEmpty() {
+    assertFalse(ManagedFileAccess.isLimitedToAllowedPaths());
+    assertThrows(IllegalStateException.class, () -> ManagedFileAccess.addAllowedPath(tempDir.resolve("ig").toString()));
+    assertTrue(ManagedFileAccess.getAllowedPaths().isEmpty());
+  }
+
+  @Test
+  void addingAllowedPathsToExisting() throws IOException {
+    Path ig = setUp();
+    assertTrue(ManagedFileAccess.isLimitedToAllowedPaths());
+    assertThrows(IOException.class, () -> ManagedFileAccess.inStream(tempDir.resolve("ig-other/secret.txt").toString()));
+    ManagedFileAccess.addAllowedPath(tempDir.resolve("ig-other").toString());
+    ManagedFileAccess.inStream(tempDir.resolve("ig-other/secret.txt").toString()).close();
+    ManagedFileAccess.addAllowedPaths(List.of(ig.resolve("sub").toString(), ig.toString()));
+    assertEquals(List.of(ig.toRealPath().toString(), tempDir.resolve("ig-other").toRealPath().toString()), ManagedFileAccess.getAllowedPaths());
+  }
+
+  /**
+   * Adding paths doesn't resolve the existing ones again. An allowed path that didn't exist when it was set, and has
+   * since been created as a link to somewhere else, must not widen the limit to where the link leads
+   */
+  @Test
+  void addingAllowedPathsDoesNotFollowLinksMadeSince() throws IOException {
+    Path ig = setUp();
+    Path later = tempDir.resolve("later");
+    ManagedFileAccess.setAllowedPaths(List.of(ig.toString(), later.toString()));
+    List<String> allowedBefore = ManagedFileAccess.getAllowedPaths();
+    Files.createSymbolicLink(later, tempDir.resolve("ig-other"));
+    assertThrows(IOException.class, () -> ManagedFileAccess.inStream(later.resolve("secret.txt").toString()));
+
+    Path extra = Files.createDirectories(tempDir.resolve("extra"));
+    ManagedFileAccess.addAllowedPath(extra.toString());
+
+    assertThrows(IOException.class, () -> ManagedFileAccess.inStream(later.resolve("secret.txt").toString()));
+    assertThrows(IOException.class, () -> ManagedFileAccess.inStream(tempDir.resolve("ig-other/secret.txt").toString()));
+    List<String> expected = new java.util.ArrayList<>(allowedBefore);
+    expected.add(extra.toRealPath().toString());
+    assertEquals(expected, ManagedFileAccess.getAllowedPaths());
   }
 
   /** a temporary file is made in a folder that may be accessed, and not in one that can't */
@@ -221,7 +279,7 @@ class ManagedFileAccessAllowedPathsTest {
     File f = ManagedFileAccess.createTempFile(ig.toFile(), "tmp-", ".txt");
     assertTrue(f.isFile());
     assertEquals(ig.toRealPath(), f.getParentFile().toPath().toRealPath());
-    assertThrows(IOException.class, () -> ManagedFileAccess.createTempFile(dir.resolve("ig-other").toFile(), "tmp-", ".txt"));
+    assertThrows(IOException.class, () -> ManagedFileAccess.createTempFile(tempDir.resolve("ig-other").toFile(), "tmp-", ".txt"));
   }
 
   /** without a folder, temporary files and folders go in the system temp folder, which has to be one that may be accessed */

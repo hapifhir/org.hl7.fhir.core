@@ -147,7 +147,7 @@ public class Composition40_N {
     // the last confidentiality security label (that isn't marked as just a label) is R4 confidentiality, and not a
     // security label as well
     int conf = -1;
-    for (int i = 0; i < src.getMeta().getSecurityList().size(); i++) {
+    for (int i = 0; src.hasMeta() && i < src.getMeta().getSecurityList().size(); i++) {
       org.hl7.fhir.model.core.Coding c = src.getMeta().getSecurityList().get(i);
       if (isConfidentiality(c) && !c.hasExtension(VersionConvertorConstants.EXT_SECURITY_LABEL_ONLY))
         conf = i;

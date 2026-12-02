@@ -25,10 +25,12 @@ public class Decimal40_N {
     if (src.hasExtension(url) && src.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.r4.model.Quantity)
       return Quantity40_N.convertQuantity((org.hl7.fhir.r4.model.Quantity) src.getExtensionByUrl(url).getValue());
     org.hl7.fhir.model.core.Quantity tgt = new org.hl7.fhir.model.core.Quantity();
-    if (src.hasValue()) {
-      tgt.setValue(src.getValue());
-    }
-    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt, url);
+    // the decimal is the quantity's value, with its id and extensions (convertQuantityToDecimal takes them back from
+    // there, so they don't need the quantity kept)
+    org.hl7.fhir.model.core.DecimalType value = src.hasValue() ? new org.hl7.fhir.model.core.DecimalType(src.getValueAsString()) : new org.hl7.fhir.model.core.DecimalType();
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, value, url);
+    if (!value.isEmpty())
+      tgt.setValueElement(value);
     return tgt;
   }
 

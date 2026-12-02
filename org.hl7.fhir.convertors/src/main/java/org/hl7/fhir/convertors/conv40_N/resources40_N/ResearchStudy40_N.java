@@ -1,5 +1,6 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.Utilities40_N;
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.MarkDown40_N;
@@ -65,7 +66,7 @@ public class ResearchStudy40_N {
     if (!tgt.hasStatus())
       tgt.setStatus(PublicationStatus.UNKNOWN);
     if (src.hasStatus() && !hasProgress(tgt, src.getStatusElement().getValueAsString()))
-      tgt.addProgressStatus(progressFor(src.getStatusElement().getValueAsString()));
+      tgt.addProgressStatus(progressFor(src.getStatusElement()));
     // purpose, classifier, region, why stopped, focus
     if (src.hasPrimaryPurposeType())
       tgt.addPurposeType(CodeableConcept40_N.convertCodeableConcept(src.getPrimaryPurposeType()));
@@ -126,16 +127,24 @@ public class ResearchStudy40_N {
       if (t.getActual() && t.getState().hasCoding(STATUS_SYSTEM))
         status = t;
     if (status != null) {
-      try {
+      if (Utilities40_N.canHoldR4(tgt.getStatusElement(), codeInSystem(status.getState()))) {
         tgt.getStatusElement().setValueAsString(codeInSystem(status.getState()));
-      } catch (Exception e) {
+        // the code's id and extensions are the R4 status's (progressFor puts them back)
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(codingInSystem(status.getState()).getCodeElement(), tgt.getStatusElement());
+      } else {
         // R6 has codes R4 doesn't: then there's no R4 status, and the progressStatus is kept
         tgt.setStatusElement(null);
         status = null;
       }
     }
+    // the progress statuses the R4 status doesn't make again go in the extension - and if any do, they all do (so
+    // that their order is kept: going back, the extension comes before the status)
+    boolean allProgress = false;
     for (ResearchStudy.ResearchStudyProgressStatusComponent t : src.getProgressStatusList())
-      if (t != status || !t.equalsDeep(progressFor(codeInSystem(t.getState()))))
+      if (t != status || !t.equalsDeep(progressFor(tgt.getStatusElement())))
+        allProgress = true;
+    if (allProgress)
+      for (ResearchStudy.ResearchStudyProgressStatusComponent t : src.getProgressStatusList())
         tgt.addExtension(CrossVersionDatatype40_N.convertToExtension(PROGRESS_URL, t));
     // purpose, classifier, region, why stopped, focus
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getPurposeTypeList())
@@ -193,6 +202,22 @@ public class ResearchStudy40_N {
       tgt.addArm(convertArm(t));
     for (ResearchStudy.ResearchStudyObjectiveComponent t : src.getObjectiveList())
       tgt.addObjective(convertObjective(t));
+    return tgt;
+  }
+
+  private static org.hl7.fhir.model.core.Coding codingInSystem(org.hl7.fhir.model.core.CodeableConcept cc) {
+    for (org.hl7.fhir.model.core.Coding c : cc.getCodingList())
+      if (STATUS_SYSTEM.equals(c.getSystem()))
+        return c;
+    return null;
+  }
+
+  /**
+   * The progressStatus for an R4 status: the status's id and extensions are the code's
+   */
+  private static ResearchStudy.ResearchStudyProgressStatusComponent progressFor(org.hl7.fhir.r4.model.PrimitiveType<?> status) {
+    ResearchStudy.ResearchStudyProgressStatusComponent tgt = progressFor(status.getValueAsString());
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(status, tgt.getState().getCodingFirstRep().getCodeElement());
     return tgt;
   }
 

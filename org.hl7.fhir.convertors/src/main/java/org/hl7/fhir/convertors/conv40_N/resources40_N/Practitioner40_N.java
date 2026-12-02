@@ -102,10 +102,11 @@ public class Practitioner40_N {
     for (org.hl7.fhir.model.core.Practitioner.PractitionerQualificationComponent t : src.getQualificationList())
       tgt.addQualification(convertPractitionerQualificationComponent(t));
     for (PractitionerCommunicationComponent t : src.getCommunicationList()) {
-      org.hl7.fhir.r4.model.CodeableConcept cc = CodeableConcept40_N.convertCodeableConcept(t.getLanguage());
+      org.hl7.fhir.r4.model.CodeableConcept cc = t.hasLanguage() ? CodeableConcept40_N.convertCodeableConcept(t.getLanguage()) : new org.hl7.fhir.r4.model.CodeableConcept();
       if (t.hasPreferred())
         cc.addExtension(COMMUNICATION_PREFERRED_EXTENSION_URL, Boolean40_N.convertBoolean(t.getPreferredElement()));
-      tgt.addCommunication(cc);
+      if (!cc.isEmpty())
+        tgt.addCommunication(cc);
     }
     return tgt;
   }

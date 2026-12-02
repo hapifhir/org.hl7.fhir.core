@@ -143,11 +143,11 @@ public class ActivityDefinition40_N {
     for (org.hl7.fhir.r4.model.CodeableConcept t : src.getBodySite())
       tgt.addBodySite(CodeableConcept40_N.convertCodeableConcept(t));
     for (org.hl7.fhir.r4.model.Reference t : src.getSpecimenRequirement())
-      tgt.getSpecimenRequirementList().add(Reference40_N.convertReferenceToCanonical(t));
+      tgt.getSpecimenRequirementList().add(Reference40_N.convertReferenceToCanonical(t, CrossVersionElements40_N.url("ActivityDefinition", "4.0", "specimenRequirement")));
     for (org.hl7.fhir.r4.model.Reference t : src.getObservationRequirement())
-      tgt.getObservationRequirementList().add(Reference40_N.convertReferenceToCanonical(t));
+      tgt.getObservationRequirementList().add(Reference40_N.convertReferenceToCanonical(t, CrossVersionElements40_N.url("ActivityDefinition", "4.0", "observationRequirement")));
     for (org.hl7.fhir.r4.model.Reference t : src.getObservationResultRequirement())
-      tgt.getObservationResultRequirementList().add(Reference40_N.convertReferenceToCanonical(t));
+      tgt.getObservationResultRequirementList().add(Reference40_N.convertReferenceToCanonical(t, CrossVersionElements40_N.url("ActivityDefinition", "4.0", "observationResultRequirement")));
     if (src.hasTransform())
       tgt.setTransformElement(Canonical40_N.convertCanonical(src.getTransformElement()));
     for (org.hl7.fhir.r4.model.ActivityDefinition.ActivityDefinitionDynamicValueComponent t : src.getDynamicValue())
@@ -242,11 +242,11 @@ public class ActivityDefinition40_N {
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getBodySiteList())
       tgt.addBodySite(CodeableConcept40_N.convertCodeableConcept(t));
     for (org.hl7.fhir.model.core.CanonicalType t : src.getSpecimenRequirementList())
-      tgt.addSpecimenRequirement(Reference40_N.convertReferenceToCanonical(t));
+      tgt.addSpecimenRequirement(Reference40_N.convertCanonicalToReference(t, CrossVersionElements40_N.url("ActivityDefinition", "4.0", "specimenRequirement")));
     for (org.hl7.fhir.model.core.CanonicalType t : src.getObservationRequirementList())
-      tgt.addObservationRequirement(Reference40_N.convertReferenceToCanonical(t));
+      tgt.addObservationRequirement(Reference40_N.convertCanonicalToReference(t, CrossVersionElements40_N.url("ActivityDefinition", "4.0", "observationRequirement")));
     for (org.hl7.fhir.model.core.CanonicalType t : src.getObservationResultRequirementList())
-      tgt.addObservationResultRequirement(Reference40_N.convertReferenceToCanonical(t));
+      tgt.addObservationResultRequirement(Reference40_N.convertCanonicalToReference(t, CrossVersionElements40_N.url("ActivityDefinition", "4.0", "observationResultRequirement")));
     if (src.hasTransform())
       tgt.setTransformElement(Canonical40_N.convertCanonical(src.getTransformElement()));
     for (org.hl7.fhir.model.core.ActivityDefinition.ActivityDefinitionDynamicValueComponent t : src.getDynamicValueList())

@@ -1,5 +1,6 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.Utilities40_N;
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
@@ -183,11 +184,9 @@ public class DeviceMetric40_N {
       return null;
     org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.DeviceMetric.DeviceMetricColor> tgt = new org.hl7.fhir.r4.model.Enumeration<>(new org.hl7.fhir.r4.model.DeviceMetric.DeviceMetricColorEnumFactory());
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
-    try {
+    // (a code R4 doesn't have: no value - the concept is kept in an extension, see keepCodeableConcept)
+    if (src.hasCoding() && Utilities40_N.canHoldR4(tgt, src.getCodingFirstRep().getCode()))
       tgt.setValue(org.hl7.fhir.r4.model.DeviceMetric.DeviceMetricColor.fromCode(src.getCodingFirstRep().getCode()));
-    } catch (Exception e) {
-      tgt.setValue(org.hl7.fhir.r4.model.DeviceMetric.DeviceMetricColor.NULL);
-    }
     return tgt;
   }
 

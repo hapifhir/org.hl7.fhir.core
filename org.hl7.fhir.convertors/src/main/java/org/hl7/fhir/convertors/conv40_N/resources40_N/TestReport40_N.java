@@ -51,7 +51,7 @@ public class TestReport40_N {
     if (src.hasStatus())
       tgt.setStatusElement(CrossVersionElements40_N.toR6Code(src.getStatusElement(), convertTestReportStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasTestScript())
-      tgt.setTestScriptElement(Reference40_N.convertReferenceToCanonical(src.getTestScript()));
+      tgt.setTestScriptElement(Reference40_N.convertReferenceToCanonical(src.getTestScript(), CrossVersionElements40_N.url("TestReport", "4.0", "testScript")));
     if (src.hasResult())
       tgt.setResultElement(CrossVersionElements40_N.toR6Code(src.getResultElement(), convertTestReportResult(src.getResultElement()), src.fhirType(), "result"));
     if (src.hasScore())
@@ -84,7 +84,7 @@ public class TestReport40_N {
     if (src.hasStatus())
       tgt.setStatusElement(CrossVersionElements40_N.toR4Code(src.getStatusElement(), convertTestReportStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasTestScript())
-      tgt.setTestScript(Reference40_N.convertCanonicalToReference(src.getTestScriptElement()));
+      tgt.setTestScript(Reference40_N.convertCanonicalToReference(src.getTestScriptElement(), CrossVersionElements40_N.url("TestReport", "4.0", "testScript")));
     if (src.hasResult())
       tgt.setResultElement(CrossVersionElements40_N.toR4Code(src.getResultElement(), convertTestReportResult(src.getResultElement()), src.fhirType(), "result"));
     if (src.hasScore())

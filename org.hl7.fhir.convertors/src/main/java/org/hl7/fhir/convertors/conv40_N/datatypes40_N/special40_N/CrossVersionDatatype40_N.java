@@ -1,5 +1,6 @@
 package org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N;
 
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.Utilities40_N;
 import java.util.Arrays;
 import java.util.List;
 
@@ -29,16 +30,14 @@ public class CrossVersionDatatype40_N {
    * @return true if R4 has a type by this name, so the value can be converted directly
    */
   public static boolean isR4Type(Base value) {
+    if (!(value instanceof org.hl7.fhir.model.core.DataType)) {
+      return false; // a resource (R4 has the type name, but not as a datatype an extension can hold)
+    }
     String t = value.fhirType();
     if (t == null || t.contains(".")) {
       return false; // backbone element
     }
-    try {
-      org.hl7.fhir.r4.model.Enumerations.FHIRDefinedType.fromCode(t);
-      return true;
-    } catch (FHIRException e) {
-      return false;
-    }
+    return Utilities40_N.canHoldR4(new org.hl7.fhir.r4.model.Enumeration<>(new org.hl7.fhir.r4.model.Enumerations.FHIRDefinedTypeEnumFactory()), t);
   }
 
   // the sub-extension that holds an element's modifier extensions
@@ -99,6 +98,8 @@ public class CrossVersionDatatype40_N {
           org.hl7.fhir.r4.model.CodeType code = new org.hl7.fhir.r4.model.CodeType(v.primitiveValue());
           ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement((org.hl7.fhir.model.core.Element) v, code);
           tgt.addExtension(name, code);
+        } else if (v instanceof org.hl7.fhir.model.core.Resource) {
+          throw new FHIRException("Unable to carry the resource in " + src.fhirType() + "." + name + " in an R4 extension");
         } else if (isR4Type(v)) {
           tgt.addExtension(name, ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType((org.hl7.fhir.model.core.DataType) v));
         } else if (v.isPrimitive()) {
@@ -158,6 +159,10 @@ public class CrossVersionDatatype40_N {
         org.hl7.fhir.model.core.DataType t = (org.hl7.fhir.model.core.DataType) org.hl7.fhir.model.core.ResourceFactory.createType(type);
         if (t instanceof org.hl7.fhir.model.core.PrimitiveType) {
           ((org.hl7.fhir.model.core.PrimitiveType<?>) t).setValueAsString(v.primitiveValue());
+          // and the string's id and extensions
+          if (v.hasId())
+            t.setId(v.getId());
+          t.getExtension().addAll(v.getExtension());
           return t;
         }
       } catch (Exception e) {
