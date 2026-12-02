@@ -143,6 +143,8 @@ public class NutritionIntake50_N {
           ti.setEnergy(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity((org.hl7.fhir.r5.model.Quantity) t.getExtensionByUrl("energy").getValue()));
       }
     }
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "consumedItem", tgt.getExtensionList());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "notConsumedItem", tgt.getExtensionList());
     return tgt;
   }
 
@@ -155,7 +157,10 @@ public class NutritionIntake50_N {
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasNutritionProduct())
       tgt.setNutritionProduct(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getNutritionProduct()));
+    // R6 has lists of consumed and not consumed items, R5 one item: the first is R5's, the others go in 6.0 extensions
     if (src.hasConsumedItem()) {
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "consumedItem", tgt.getExtension());
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesToR5(src, "notConsumedItem", 0, tgt.getExtension());
       if (src.getConsumedItemFirstRep().hasSchedule())
         tgt.setSchedule(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Timing50_N.convertTiming(src.getConsumedItemFirstRep().getSchedule()));
       if (src.getConsumedItemFirstRep().hasAmount())
@@ -173,7 +178,8 @@ public class NutritionIntake50_N {
         tgt.addExtension(ext);
       }
     }
-    if (src.hasNotConsumedItem()) {
+    if (src.hasNotConsumedItem() && !src.hasConsumedItem()) {
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "notConsumedItem", tgt.getExtension());
       tgt.setNotConsumed(true);
       if (src.getNotConsumedItemFirstRep().hasReason())
         tgt.setNotConsumedReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getNotConsumedItemFirstRep().getReason()));

@@ -28,7 +28,7 @@ public class SubstanceDefinition50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.SubstanceDefinition tgt = new org.hl7.fhir.model.core.SubstanceDefinition();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, GLYCOSYLATION_TYPE_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, GLYCOSYLATION_TYPE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url("SubstanceDefinition", "6.0", "protein"), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url("SubstanceDefinition", "6.0", "polymer"), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url("SubstanceDefinition", "6.0", "nucleicAcid"));
     if (src.hasExtension(GLYCOSYLATION_TYPE_EXTENSION_URL))
       tgt.setGlycosylationType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(GLYCOSYLATION_TYPE_EXTENSION_URL).getValue()));
     for (org.hl7.fhir.r5.model.Reference t : src.getInformationSource())
@@ -82,6 +82,7 @@ public class SubstanceDefinition50_N {
       tgt.addExtension(POLYMER_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPolymer()));
     if (src.hasProtein())
       tgt.addExtension(PROTEIN_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getProtein()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extensionsToElementsForPath(src.getExtension(), tgt, "SubstanceDefinition", "6.0", "protein", "polymer", "nucleicAcid");
     return tgt;
   }
 
@@ -142,6 +143,9 @@ public class SubstanceDefinition50_N {
       tgt.setPolymer(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.model.core.Reference) src.getExtensionByUrl(POLYMER_EXTENSION_URL).getValue()));
     if (src.hasExtension(PROTEIN_EXTENSION_URL))
       tgt.setProtein(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.model.core.Reference) src.getExtensionByUrl(PROTEIN_EXTENSION_URL).getValue()));
+    // R6 protein, polymer and nucleicAcid are inline structures (R5's are references to resources of their own): they
+    // are carried in 6.0 extensions
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.elementsToExtensionsForPath(src, "SubstanceDefinition", tgt.getExtension(), "6.0", "protein", "polymer", "nucleicAcid");
     return tgt;
   }
 
