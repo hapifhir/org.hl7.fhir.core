@@ -22,4 +22,4 @@ When you change a class here:
 2. Apply the same change to the copies that share the logic. For a bug fix, that is usually r5 plus its R6 copies. Some `services` changes are deliberately not ported to r5. If you leave a copy unchanged on purpose, say why.
 3. Do the same for tests. A test added to only one copy is a gap.
 
-When reviewing, don't flag that copies exist. Do flag copies that diverge without a reason, but don't flag a `services` change only because r5 lacks it.
+When reviewing, don't flag that copies exist. Do flag copies that diverge without a reason. If r5 lacks a `services` change ask if this is a deliberate omission instead of flagging it as an error.
