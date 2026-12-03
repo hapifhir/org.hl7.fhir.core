@@ -92,7 +92,7 @@ public class OperationDefinitionRenderer extends TerminologyRenderer {
       StructureDefinition sd = context.getContext().fetchResource(StructureDefinition.class, opd.getInputProfile(),
         ExtensionUtilities.getVersionResolutionRules(opd.getInputProfileElement()), null, opd);
       if (sd == null) { 
-        p.pre().tx(opd.getInputProfile());         
+        p.code().tx(opd.getInputProfile());         
       } else { 
         p.ah(context.prefixLocalHref(sd.getWebPath())).tx(sd.present());                  
       }       
@@ -103,7 +103,7 @@ public class OperationDefinitionRenderer extends TerminologyRenderer {
       StructureDefinition sd = context.getContext().fetchResource(StructureDefinition.class, opd.getOutputProfile(),
         ExtensionUtilities.getVersionResolutionRules(opd.getOutputProfileElement()), null, opd);
       if (sd == null) { 
-        p.pre().tx(opd.getOutputProfile());         
+        p.code().tx(opd.getOutputProfile());         
       } else { 
         p.ah(context.prefixLocalHref(sd.getWebPath())).tx(sd.present());                  
       }       
