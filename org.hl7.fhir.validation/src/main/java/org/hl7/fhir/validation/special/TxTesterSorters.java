@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.special;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -48,6 +49,7 @@ import org.hl7.fhir.validation.special.TxTesterSorters.CodeTypeSorter;
 
 public class TxTesterSorters {
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "single literal character split")
   public static void sortParameters(Parameters po) {
     sortParameterList(po.getParameterList());
     for (ParametersParameterComponent p : po.getParameterList()) {
@@ -61,7 +63,6 @@ public class TxTesterSorters {
         String pv = p.getValue().primitiveValue();
         if (pv.contains("; ")) {
           List<String> bits = new ArrayList<>();
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
           //single literal character split
           String[] pvParts = pv.split("\\; ");
           for (String s : pvParts) {

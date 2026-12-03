@@ -1,5 +1,6 @@
 package org.hl7.fhir.r5.profilemodel.gen;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -828,11 +829,11 @@ public class PECodeGenerator {
     return cls.name+".java";
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public void jdoc(StringBuilder b, String doco, int indent, boolean jdoc) {
     if (!Utilities.noString(doco)) {
       String pfx = Utilities.padLeft("", ' ', indent);
       w(b, pfx+"/*"+(jdoc ? "*" : ""));
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //simple character class split; safe
       String[] docoLines = doco.split("\\R");
       for (String line : docoLines) {

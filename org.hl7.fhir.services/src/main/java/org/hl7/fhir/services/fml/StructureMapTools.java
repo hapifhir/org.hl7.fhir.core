@@ -2251,8 +2251,6 @@ public class StructureMapTools {
           throw new FHIRException("Unable to translate - cannot find map " + conceptMapUrl);
       } else {
         if (conceptMapUrl.contains("#")) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] p = conceptMapUrl.split("\\#");
           StructureMap mapU = worker.fetchResource(StructureMap.class, p[0], VersionResolutionRules.defaultRule());
           for (Resource r : mapU.getContainedList()) {

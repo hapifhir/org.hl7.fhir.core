@@ -29,6 +29,7 @@ package org.hl7.fhir.r4b.utils.client;
   
 */
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
@@ -231,10 +232,8 @@ public class ResourceAddress {
    * For now, assume this type of location header structure. Generalize later:
    * http://hl7connect.healthintersections.com.au/svc/fhir/318/_history/1
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //False positive: Matcher.matches() on pattern which has been independently reviewed
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored segments, safe")
   public static ResourceAddress.ResourceVersionedIdentifier parseCreateLocation(String locationResponseHeader) {
-    @SuppressWarnings("checkstyle:patternUsage")
     //anchored segments, safe
     Pattern pattern = Pattern.compile(RegexConstants.ID_WITH_HISTORY_REGEX);
     Matcher matcher = pattern.matcher(locationResponseHeader);

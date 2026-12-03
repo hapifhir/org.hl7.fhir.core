@@ -23,8 +23,6 @@ public class CanonicalResourceClient {
     if (url.contains("|")) {
       url = url.substring(0, url.indexOf("|"));
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     final String[] p = url.split("\\/");
 
     final String root = getRoot(p, url);

@@ -31,6 +31,7 @@ package org.hl7.fhir.utilities;
 
 
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.Collections;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -93,6 +94,7 @@ public class MarkDownProcessor {
    * @return
    */
   // todo: dialect dependency?
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public boolean isProbablyMarkdown(String content, boolean mdIfParagrapghs) {
     if (content == null) {
       return false;
@@ -100,7 +102,6 @@ public class MarkDownProcessor {
     if (mdIfParagrapghs && content.contains("\n")) {
       return true;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = content.split("\\r?\\n");
     for (String s : lines) {
@@ -148,6 +149,7 @@ public class MarkDownProcessor {
   }
 
 
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Pattern <[a-z]+:\\S+> is safe for use")
   private boolean hasLink(String s) {
     int left = -1;
     int mid = -1;
@@ -171,7 +173,6 @@ public class MarkDownProcessor {
     // Detect autolinks, which should start with a scheme, followed by a colon, followed by some content. Whitespace
     // is not allowed and for practical purposes, the scheme is considered to consist of lowercase ASCII characters
     // only.
-    @SuppressWarnings("checkstyle:patternUsage")
     // Pattern <[a-z]+:\S+> is safe for use
     Pattern autolinkPattern = Pattern.compile("<[a-z]+:\\S+>");
     Matcher autolinkMatcher = autolinkPattern.matcher(s);
@@ -219,16 +220,15 @@ public class MarkDownProcessor {
    * @param source
    * @return
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "non-overlapping character classes, safe; non-overlapping alternation, safe")
   public static String preProcess(String source) {
     // Escape all unescaped open and closing tags ('<' or '</', followed by an ASCII letter, followed by ASCII 
     // letters, digits and/or hyphens).
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //non-overlapping character classes, safe
     String processed = source.replaceAll("(?<!\\\\)<(\\/)?([A-Za-z][A-Za-z0-9-]*[\\s>])", "\\\\<$1$2");
 
     // Escape all other HTML tags: HTML comments, processing instructions, declarations and CDATA sections --
     // everything starting with '<?' or '<!'.
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //non-overlapping alternation, safe
     String processed2 = processed.replaceAll("<(!|\\?)", "\\\\<$1");
     processed = processed2;

@@ -75,8 +75,6 @@ public class POSource {
       } else if (line.startsWith("#,")) {
         // retired use of #| because it caused problems with the tools
         String flags = line.substring(2).trim();
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] flagParts = flags.split(",");
         for (String flag : flagParts) {
           poObject.getFlags().add(flag.trim());

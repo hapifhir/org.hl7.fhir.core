@@ -31,6 +31,7 @@ package org.hl7.fhir.validation.instance;
 
 
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -156,20 +157,15 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
   // the validator's own fixed expressions, compiled once: String.matches compiles the expression on every call,
   // and these are checked for every primitive of their type
-  @SuppressWarnings("checkstyle:patternUsage")
-  //simple character class, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "simple character class, safe")
   private static final Pattern NON_WHITESPACE = Pattern.compile(NON_WHITESPACE_REGEX);
-  @SuppressWarnings("checkstyle:patternUsage")
-  //anchored, non-overlapping alternation; FHIR dateTime format, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored, non-overlapping alternation; FHIR dateTime format, safe")
   private static final Pattern DATETIME_FORMAT = Pattern.compile("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?)?)?)?");
-  @SuppressWarnings("checkstyle:patternUsage")
-  //fixed-width, non-overlapping; FHIR time format, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "fixed-width, non-overlapping; FHIR time format, safe")
   private static final Pattern TIME_FORMAT = Pattern.compile("([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)");
-  @SuppressWarnings("checkstyle:patternUsage")
-  //anchored, non-overlapping alternation; FHIR date format, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored, non-overlapping alternation; FHIR date format, safe")
   private static final Pattern DATE_FORMAT = Pattern.compile("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1]))?)?");
-  @SuppressWarnings("checkstyle:patternUsage")
-  //anchored, non-overlapping alternation; FHIR instant format, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored, non-overlapping alternation; FHIR instant format, safe")
   private static final Pattern INSTANT_FORMAT = Pattern.compile("-?[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))");
   private final TranslationValidator translationValidator;
 
@@ -1742,11 +1738,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
   private boolean pathMatches(String actualPath, String pathSpec) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] ap = actualPath.split("\\.");
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] ps = pathSpec.split("\\.");
     if (ap.length != ps.length) {
       return false;
@@ -3016,15 +3008,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
   private boolean hasElementName(List<String> pathList, String elementName) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] elementNameParts = elementName.split("\\.");
     for (String path : pathList) {
       if (path.equals(elementName)) {
         return true;
       }
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] pathParts = path.split("\\.");
       int pathPartsIndex = 0;
       int elementNamePartsIndex = 0;
@@ -3452,8 +3440,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       }
       if (regex != null) {
         try {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: RegexTimeout.matches is the approved timeout wrapper
           boolean matches = RegexTimeout.matches(elementValue, regex);
           ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, matches, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_REGEX, elementValue, regex) && ok;
         } catch (java.util.concurrent.TimeoutException te) {
@@ -3549,8 +3535,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
       }
       if (type.equals("dateTime")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //anchored, non-overlapping alternation; FHIR dateTime format, safe
         boolean dok = ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path,
             DATETIME_FORMAT.matcher(elementValue).matches(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_VALID, elementValue) && ok;
         if (isCoreDefinition(profile) || (context.hasExtension(ExtensionDefinitions.EXT_DATE_RULES) && ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES).contains("tz-for-time"))) {
@@ -3574,8 +3558,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         ok = ok && dok;
       }
       if (type.equals("time")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //fixed-width, non-overlapping; FHIR time format, safe
         boolean timeValid = TIME_FORMAT.matcher(elementValue).matches();
         ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, timeValid, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_TIME_VALID, elementValue) && ok;
         if (ok) {
@@ -3596,8 +3578,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
       }
       if (type.equals("date")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //anchored, non-overlapping alternation; FHIR date format, safe
         boolean dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, DATE_FORMAT.matcher(elementValue).matches(),
           I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATE_VALID, elementValue);
         if (dok) {
@@ -3699,8 +3679,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
       }
       if (type.equals("instant")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //anchored, non-overlapping alternation; FHIR instant format, safe
         boolean dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path,
             INSTANT_FORMAT.matcher(elementValue).matches(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REGEX, elementValue);
         if (dok) {
@@ -3780,8 +3758,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
               ptFmt = convertForDateFormatToExternal(ExtensionUtilities.readStringExtension(e.getProperty().getDefinition(), ExtensionDefinitions.EXT_DATE_FORMAT), elementValue);
             }
             try {
-              @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-              //False positive: RegexTimeout.matches is the approved timeout wrapper
               boolean matches = RegexTimeout.matches(elementValue, regext) || (ptFmt != null && RegexTimeout.matches(ptFmt,regext));
               if (!matches) {
                 if (ptFmt == null) {
@@ -4388,8 +4364,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     if (path == null) {
       return false;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p = path.split("\\.");
     if (p.length != 2) {
       return false;
@@ -5323,8 +5297,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     if (clss == null) {
       return false;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] s = clss.split("\\ ");
     return Utilities.existsInList(clss, s);
   }
@@ -5364,14 +5336,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       // special known URLs that can't be validated but are known to be valid
       return true;
     } else {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //simple character class, safe
       boolean refIsNonWhitespace = NON_WHITESPACE.matcher(ref).matches();
       ok = rule(errors, "2025-05-07", IssueType.INVALID, element.line(), element.col(), path, refIsNonWhitespace, I18nConstants.REFERENCE_REF_INVALID_REF, ref) && ok;
     }
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //simple character class, safe
     boolean refHasNoWhitespace = NON_WHITESPACE.matcher(ref).matches();
     if (refHasNoWhitespace) {
       warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, !isSuspiciousReference(ref), I18nConstants.REFERENCE_REF_SUSPICIOUS, ref);
@@ -5652,8 +5620,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     if (!settings.isAssumeValidRestReferences() || url == null || Utilities.isAbsoluteUrl(url) || url.startsWith("#")) {
       return false;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = url.split("\\/");
     if (parts.length == 2 && context.getResourceNames().contains(parts[0]) && Utilities.isValidId(parts[1])) {
       return false;
@@ -6013,8 +5979,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   private Element getValueForDiscriminator(Object appContext, List<ValidationMessage> errors, Element element, String discriminator, ElementDefinition criteria, NodeStack stack, BooleanHolder bh) throws FHIRException, IOException {
     String p = stack.getLiteralPath() + "." + element.getName();
     Element focus = element;
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] dlist = discriminator.split("\\.");
     for (String d : dlist) {
       if (focus.fhirType().equals("Reference") && d.equals("reference")) {
@@ -6101,22 +6065,16 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
   private boolean isParametersEntry(String path) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = path.split("\\.");
     return parts.length > 2 && parts[parts.length - 1].equals(RESOURCE) && (pathEntryHasName(parts[parts.length - 2], "parameter") || pathEntryHasName(parts[parts.length - 2], "part"));
   }
 
   private boolean isBundleEntry(String path) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = path.split("\\.");
     return parts.length > 2 && parts[parts.length - 1].equals(RESOURCE) && pathEntryHasName(parts[parts.length - 2], ENTRY);
   }
 
   private boolean isBundleOutcome(String path) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = path.split("\\.");
     return parts.length > 2 && parts[parts.length - 1].equals("outcome") && pathEntryHasName(parts[parts.length - 2], "response");
   }
@@ -9278,11 +9236,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return b.toString();
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from StructureDefinition type; FHIR type names are safe identifiers")
   private boolean typeMatchesDefn(String name, StructureDefinition defn) {
     if (defn.getKind() == StructureDefinitionKind.LOGICAL) {
       return name.equals(defn.getType()) || name.equals(defn.getName()) || name.equals(defn.getId());
     } else {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //Regex sourced from StructureDefinition type; FHIR type names are safe identifiers
       boolean nameMatchesType = name.matches(defn.getType());
       return nameMatchesType;
@@ -9396,8 +9354,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return path.substring(path.lastIndexOf(".") + 1);
   }
   private String tryParse(String ref) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = ref.split("\\/");
     switch (parts.length) {
       case 1:

@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.type;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
@@ -596,6 +597,7 @@ public class ValueSetValidator extends BaseValidator {
     return new VSCodingValidationRequest(stack, c);
   }
 
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regex sourced from FHIR ValueSet filter value; compiled to validate syntax only, not used in matching")
   private boolean validateValueSetIncludeFilter(List<ValidationMessage> errors, Element filter, NodeStack stack, String system, String version, CodeSystem cs, CodeSystemChecker csChecker, List<ParameterDeclaration> params) {
     boolean ok = true;
     String property = filter.getChildValue("property");
@@ -670,7 +672,6 @@ public class ValueSetValidator extends BaseValidator {
             } else if ("regex".equals(op)) {
               String err = null;
               try {
-                @SuppressWarnings("checkstyle:patternUsage")
                 //Regex sourced from FHIR ValueSet filter value; compiled to validate syntax only, not used in matching
                 Pattern compiled = Pattern.compile(value);
               } catch (PatternSyntaxException e) {
@@ -679,8 +680,6 @@ public class ValueSetValidator extends BaseValidator {
               ok = rule(errors, "2024-03-09", IssueType.INVALID, stack, err == null, I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_REGEX, property, value, err) && ok;
               ok = rule(errors, "2024-03-09", IssueType.INVALID, stack, !"concept".equals(property), I18nConstants.VALUESET_BAD_PROPERTY_NO_REGEX, property) && ok;
             } else if (Utilities.existsInList(op, "in", "not-in")) {
-              @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-              //single literal character split
               String[] filterValues = value.split("\\,");
               for (String v : filterValues) {
                 ok = checkFilterValue(errors, stack, system, version, ok, property, op, v, rules) && ok;
@@ -733,6 +732,7 @@ public class ValueSetValidator extends BaseValidator {
     return false;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, bounded date/time segments, safe; anchored, non-overlapping segments, safe")
   private boolean checkFilterValue(List<ValidationMessage> errors, NodeStack stack, String system, String version,boolean ok, String property, String op, String value, PropertyValidationRules rules) {
     if (rules.getType() != null) {
       if (!Utilities.existsInList(op, "in", "not-in")) {
@@ -769,7 +769,6 @@ public class ValueSetValidator extends BaseValidator {
         if (value != null && Utilities.startsWithInList(value, "eq", "ne", "gt", "lt", "ge", "le", "sa", "eb", "ap")) {
           value = value.substring(2);
         }  
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, bounded date/time segments, safe
         boolean validDateTime = value.matches("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?)?)?)?");
         ok = rule(errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(),
@@ -794,7 +793,6 @@ public class ValueSetValidator extends BaseValidator {
         break;
       case Coding :
         Coding code;
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, non-overlapping segments, safe
         boolean isCodingLegacyFormat = value.matches("[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s|]+\\|\\S+");
         if (isCodingLegacyFormat) {

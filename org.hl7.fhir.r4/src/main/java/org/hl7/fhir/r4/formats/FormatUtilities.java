@@ -1,5 +1,6 @@
 package org.hl7.fhir.r4.formats;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -106,8 +107,7 @@ public abstract class FormatUtilities {
     return new String(encodeBase64);
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //anchored, bounded, safe
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, bounded, safe")
   public static boolean isValidId(String tail) {
     return tail.matches(RegexConstants.ID_REGEX);
   }

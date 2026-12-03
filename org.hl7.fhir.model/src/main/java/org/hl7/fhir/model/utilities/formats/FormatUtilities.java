@@ -1,5 +1,6 @@
 package org.hl7.fhir.model.utilities.formats;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.codec.binary.Base64;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Resource;
@@ -103,11 +104,11 @@ public abstract class FormatUtilities {
     return new String(encodeBase64);
   }
   
+	@SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, bounded character class, safe")
 	public static boolean isValidId(String tail) {
 	  if (tail == null) {
 	    return false;
 	  }
-	  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
 	  //anchored, bounded character class, safe
 	  boolean valid = tail.matches(RegexConstants.ID_REGEX);
 	  return valid;

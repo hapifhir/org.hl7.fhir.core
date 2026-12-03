@@ -2233,8 +2233,6 @@ public class FHIRPathEngine {
 
     if (focus.size() == 1 && !Utilities.noString(regex)) {
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.replaceAll is safe for user-supplied regular expressions
         String replaced = RegexTimeout.replaceAll(convertToString(focus.get(0)), regex, repl, regexTimeoutMillis);
         result.add(new StringType(replaced));
       } catch (TimeoutException e) {
@@ -2479,8 +2477,6 @@ public class FHIRPathEngine {
 
     if (focus.size() == 1 && !Utilities.noString(regex)) {
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.replaceAll is safe for user-supplied regular expressions
         final boolean matchResult = RegexTimeout.matches(convertToString(focus.get(0)), regex);
         result.add(new BooleanType(matchResult));
       } catch (TimeoutException e) {

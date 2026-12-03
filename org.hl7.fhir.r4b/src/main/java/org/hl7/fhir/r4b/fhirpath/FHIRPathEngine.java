@@ -1,5 +1,6 @@
 package org.hl7.fhir.r4b.fhirpath;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -2061,8 +2062,6 @@ public class FHIRPathEngine {
     } else if (!value.contains("T")) {
       date = value;
     } else {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] p = value.split("T");
       date = p[0];
       if (p.length > 1) {
@@ -2324,8 +2323,6 @@ public class FHIRPathEngine {
         return false;
       }
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] t = tn.split("\\.");
     if (t.length != 2) {
       return false;
@@ -5473,8 +5470,6 @@ public class FHIRPathEngine {
     } else if (focus.size() == 1 && !Utilities.noString(regex)) {
       if (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) {
         try {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: RegexTimeout.matches is safe for user-supplied regular expressions
           String replaced = RegexTimeout.replaceAllWithLimit(convertToString(focus.get(0)), regex, repl, context.getExecutionLimits().getMaxStringLength());
           if (replaced == null) {
             throw makeException(exp, I18nConstants.FHIRPATH_STRING_TOO_LONG, Integer.toString(context.getExecutionLimits().getMaxStringLength()));
@@ -6322,8 +6317,6 @@ public class FHIRPathEngine {
     return result;
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //False positive: Matcher.matches() on p; regex is user-supplied at runtime
   private List<Base> funcMatchesFull(ExecutionContext context, List<Base> focus, ExpressionNode exp)
       throws FHIRException {
     List<Base> result = new ArrayList<Base>();
@@ -6574,6 +6567,7 @@ public class FHIRPathEngine {
     return result;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "non-overlapping alternation with bounded optional groups, safe")
   private List<Base> funcIsDateTime(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() != 1) {
@@ -6581,7 +6575,6 @@ public class FHIRPathEngine {
     } else if (focus.get(0) instanceof DateTimeType || focus.get(0) instanceof DateType) {
       result.add(new BooleanType(true).noExtensions());
     } else if (focus.get(0) instanceof StringType) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //non-overlapping alternation with bounded optional groups, safe
       boolean isMatch = convertToString(focus.get(0)).matches(
           RegexConstants.DATE_TIME_REGEX );
@@ -6592,6 +6585,7 @@ public class FHIRPathEngine {
     return result;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "non-overlapping alternation with bounded optional groups, safe")
   private List<Base> funcIsDate(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() != 1) {
@@ -6599,7 +6593,6 @@ public class FHIRPathEngine {
     } else if (focus.get(0) instanceof DateTimeType || focus.get(0) instanceof DateType) {
       result.add(new BooleanType(true).noExtensions());
     } else if (focus.get(0) instanceof StringType) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //non-overlapping alternation with bounded optional groups, safe
       boolean isMatch = convertToString(focus.get(0)).matches(
           RegexConstants.DATE_TIME_REGEX ); // FIXME Why is this regex not DATE_REGEX? Tests fail if the 'correct' regex is used.
@@ -6625,6 +6618,7 @@ public class FHIRPathEngine {
     return result;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "non-overlapping alternation with bounded optional groups, safe")
   private List<Base> funcIsTime(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() != 1) {
@@ -6632,7 +6626,6 @@ public class FHIRPathEngine {
     } else if (focus.get(0) instanceof TimeType) {
       result.add(new BooleanType(true).noExtensions());
     } else if (focus.get(0) instanceof StringType) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //non-overlapping alternation with bounded optional groups, safe
       boolean isMatch = convertToString(focus.get(0)).matches(
           "(T)?([01][0-9]|2[0-3])(:[0-5][0-9](:([0-5][0-9]|60))?)?(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?");

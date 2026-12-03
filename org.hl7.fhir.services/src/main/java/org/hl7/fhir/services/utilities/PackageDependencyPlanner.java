@@ -176,8 +176,6 @@ final class PackageDependencyPlanner {
     int cut = labelStart(v);
     String numeric = cut < 0 ? v : v.substring(0, cut);
     // Preserve trailing empty segments: "5.0.0." must not pass as a legacy build code.
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    // Fixed literal-dot pattern, no user-supplied regex.
     String[] parts = numeric.split("\\.", -1);
     if (parts.length < 3) {
       return false;

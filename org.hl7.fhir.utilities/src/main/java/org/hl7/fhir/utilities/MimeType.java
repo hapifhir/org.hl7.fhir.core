@@ -45,8 +45,6 @@ public class MimeType {
   public MimeType(String s) {
     source = s;
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] split = s.split("\\;");
     for (String ss : split) {
       String p = ss.trim();
@@ -100,8 +98,6 @@ public class MimeType {
   public static List<MimeType> parseList(String listString) {
     List<MimeType> result = new ArrayList<MimeType>();
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] mimeTypes = listString.split("\\,");
     for (String mimeType : mimeTypes)
         result.add(new MimeType(mimeType));

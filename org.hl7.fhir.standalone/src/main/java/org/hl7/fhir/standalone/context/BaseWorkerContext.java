@@ -1,5 +1,6 @@
 package org.hl7.fhir.standalone.context;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -727,21 +728,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   /*
    * Returns true if both strings include the delimiter and have the same number of occurrences of it
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "single literal character split; all callers pass single literal character delimiters")
   private boolean hasDelimiter(String s1, String s2, String delimiter) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //single literal character split; all callers pass single literal character delimiters
     int len1 = s1.split(delimiter).length;
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //single literal character split; all callers pass single literal character delimiters
     int len2 = s2.split(delimiter).length;
     return s1.contains(delimiter) && s2.contains(delimiter) && len1 == len2;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "single literal character split; all callers pass single literal character delimiters")
   private boolean laterDelimitedVersion(String newVersion, String oldVersion, String delimiter) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //single literal character split; all callers pass single literal character delimiters
     String[] newParts = newVersion.split(delimiter);
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //single literal character split; all callers pass single literal character delimiters
     String[] oldParts = oldVersion.split(delimiter);
     for (int i = 0; i < newParts.length; i++) {
@@ -3054,6 +3053,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return fetchResourceWithExceptionByVersion(class_, uri, rules, version, sourceForReference);
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known Constants.URI_REGEX; anchored segments, safe")
   @SuppressWarnings("unchecked")
   public <T extends Resource> T fetchResourceWithExceptionByVersion(Class<T> class_, String uri, VersionResolutionRules rules, String version, Resource sourceForReference) throws FHIRException {
     if (uri == null) {
@@ -3181,7 +3181,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
             return (T) resource;
           }
         }
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //Regex sourced from known Constants.URI_REGEX; anchored segments, safe
         boolean uriMatchesKnown = uri.matches(Constants.URI_REGEX);
         if (uriMatchesKnown && !uri.contains("ValueSet")) {
@@ -3332,6 +3331,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known Constants.URI_REGEX; anchored segments, safe")
   @SuppressWarnings("unchecked")
   public <T extends Resource> T fetchResourceWithExceptionByVersion(String cls, String uri, VersionResolutionRules rules, String version, CanonicalResource source) throws FHIRException {
     if (uri == null) {
@@ -3451,7 +3451,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return (T) questionnaires.get(uri, version);
       }
       if (cls == null) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //Regex sourced from known Constants.URI_REGEX; anchored segments, safe
         boolean uriMatchesKnown = uri.matches(Constants.URI_REGEX);
         if (uriMatchesKnown && !uri.contains("ValueSet")) {
@@ -3642,8 +3641,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   @Override
   public Resource fetchResourceById(String type, String uri) {
     synchronized (lock) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = uri.split("\\/");
       if (!Utilities.noString(type) && parts.length == 1) {
         if (allResourcesById.containsKey(type)) {

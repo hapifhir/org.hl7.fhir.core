@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.UUID;
 
 public class UUIDUtilities {
@@ -13,8 +14,7 @@ public class UUIDUtilities {
     return "urn:uuid:" + UUID.randomUUID().toString().toLowerCase();
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //fixed-width hex groups, safe
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "fixed-width hex groups, safe")
   public static boolean isValidUUID(String uuid) {
     return uuid.matches(UUID_REGEX);
   }

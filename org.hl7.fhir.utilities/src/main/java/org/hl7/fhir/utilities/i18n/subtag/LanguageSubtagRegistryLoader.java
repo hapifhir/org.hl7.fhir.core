@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.i18n.subtag;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
 import lombok.With;
 
@@ -101,6 +102,7 @@ public class LanguageSubtagRegistryLoader {
     assert resourceUrl != null;
     load(resourceUrl.openStream());
   }
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private void load(InputStream inputStream) throws IOException {
 
     Scanner scanner = new Scanner(inputStream, "UTF-8");
@@ -125,7 +127,6 @@ public class LanguageSubtagRegistryLoader {
           if (currentField != null && currentValue != null) {
             record.addField(currentField, currentValue);
           }
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
           //simple character class split; safe
           String[] split = line.split(":\\s");
           if (split.length == 2) {
