@@ -37,7 +37,7 @@ public class LiquidRendererTest {
   private String render(String prefix) throws Exception {
     Observation obs = new Observation();
     obs.setId("liquid-prefix");
-    obs.setSubject(new Reference("#p1").setDisplay("Patient One"));
+    obs.setSubject(new Reference(null, "#p1").setDisplay("Patient One"));
     RenderingContext rc = new RenderingContext(context, new RendererFactory(), null, null, "http://hl7.org/fhir", "", null, ResourceRendererMode.END_USER, GenerationRules.VALID_RESOURCE);
     rc.setDestDir(Utilities.path("[tmp]", "narrative"));
     rc.setTesting(true);
