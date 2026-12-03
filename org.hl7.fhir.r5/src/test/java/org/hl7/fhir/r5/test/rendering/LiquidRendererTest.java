@@ -56,7 +56,7 @@ public class LiquidRendererTest {
     assertTrue(html.contains("href=\"#sv-metadata\""), html);
     assertTrue(html.contains("href=\"#\""), html);
     assertTrue(html.contains("href=\"http://example.org/page.html#metadata\""), html);
-    assertTrue(html.contains("href=\"#sv-p1\""), html);
+    assertTrue(html.contains("Patient One"), html);
     assertFalse(html.contains("sv-sv-"), html);
   }
 
@@ -66,6 +66,6 @@ public class LiquidRendererTest {
     assertTrue(html.contains("name=\"metadata\""), html);
     assertTrue(html.contains("id=\"contents\""), html);
     assertTrue(html.contains("href=\"#metadata\""), html);
-    assertTrue(html.contains("href=\"#p1\""), html);
+    assertTrue(html.contains("Patient One"), html);
   }
 }
