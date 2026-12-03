@@ -73,12 +73,16 @@ public class LiquidRenderer extends ResourceRenderer implements ILiquidRendering
     String html = null;
     try {
       engine.setIncludeResolver(new LiquidRendererIncludeResolver(context));
-      engine.setRenderingSupport(this);
+      // the template output is prefixed as a whole below, so data types rendered into it must not be prefixed already
+      engine.setRenderingSupport(context.getUniqueLocalPrefix() == null ? this : new LiquidRenderer(context.withUniqueLocalPrefix(null), liquidTemplate));
       LiquidDocument doc = engine.parse(liquidTemplate, "template");
       html = engine.evaluate(doc, r.getBase(), new LiquidRendererContext(status, r));
       xn = new XhtmlParser().parseFragment(html);
       if (!x.getName().equals("div"))
         throw new FHIRException("Error in template: Root element is not 'div'");
+      if (context.getUniqueLocalPrefix() != null) {
+        prefixLocalAnchors(xn);
+      }
     } catch (FHIRException | IOException e) {
       if (html == null) {
         xn = new XhtmlNode(NodeType.Element, "div");
@@ -93,6 +97,26 @@ public class LiquidRenderer extends ResourceRenderer implements ILiquidRendering
     }
     x.addChildNodes(xn.getChildNodes());
     status.setExtensions(true);
+  }
+
+  private void prefixLocalAnchors(XhtmlNode node) {
+    if (node.getNodeType() == NodeType.Element) {
+      if (node.hasAttribute("id")) {
+        node.setAttribute("id", context.prefixAnchor(node.getAttribute("id")));
+      }
+      if ("a".equals(node.getName()) && node.hasAttribute("name")) {
+        node.setAttribute("name", context.prefixAnchor(node.getAttribute("name")));
+      }
+      String href = node.getAttribute("href");
+      if (href != null && href.length() > 1 && href.startsWith("#")) {
+        node.setAttribute("href", context.prefixLocalHref(href));
+      }
+    }
+    if (node.hasChildren()) {
+      for (XhtmlNode child : node.getChildNodes()) {
+        prefixLocalAnchors(child);
+      }
+    }
   }
 
   public RendererType getRendererType() {
