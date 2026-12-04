@@ -47,6 +47,7 @@ import org.hl7.fhir.r4b.model.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.MergedList.MergeNode;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
+import org.hl7.fhir.utilities.fhirpath.FHIRPathDates;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.regex.RegexConstants;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
@@ -758,8 +759,8 @@ public class FHIRPathEngine {
       return ((IIdType) item).getIdPart();
     } else if (item.isPrimitive()) {
       return item.primitiveValue();
-    } else if (item instanceof Quantity) {
-      Quantity q = (Quantity) item;
+    } else if (makeQuantity(item) != null) {
+      Quantity q = makeQuantity(item);
       if (q.hasUnit()
           && Utilities.existsInList(q.getUnit(), "year", "years", "month", "months", "week", "weeks", "day", "days",
               "hour", "hours", "minute", "minutes", "second", "seconds", "millisecond", "milliseconds")
@@ -795,8 +796,17 @@ public class FHIRPathEngine {
     }
   }
 
-  private void log(String name, List<Base> contents) {
+  /**
+   * Adds what trace() was given to the log (unless the host takes it). The log is limited to the run's string limit:
+   * past that, it ends with an ellipsis and nothing more is added. Each item is no longer than the limit, but there
+   * can be very many of them, and trace() can be called for each item of a big collection
+   */
+  private void log(ExecutionContext context, String name, List<Base> contents) {
     if (hostServices == null || !hostServices.log(name, contents)) {
+      int max = context.getExecutionLimits().getMaxStringLength();
+      if (logIsFull(log, max)) {
+        return;
+      }
       if (log.length() > 0) {
         log.append("; ");
       }
@@ -804,6 +814,9 @@ public class FHIRPathEngine {
       log.append(": ");
       boolean first = true;
       for (Base b : contents) {
+        if (logIsFull(log, max)) {
+          return;
+        }
         if (first) {
           first = false;
         } else {
@@ -811,7 +824,20 @@ public class FHIRPathEngine {
         }
         log.append(convertToString(b));
       }
+      logIsFull(log, max);
     }
+  }
+
+  /** Whether the log has reached the string limit (max; 0 or less: none). When it first does, it's cut there and ends with an ellipsis */
+  private static boolean logIsFull(StringBuilder log, int max) {
+    if (max <= 0 || log.length() < max) {
+      return false;
+    }
+    if (log.length() > max || log.charAt(max - 1) != '\u2026') {
+      log.setLength(max - 1);
+      log.append('\u2026');
+    }
+    return true;
   }
 
   public String forLog() {
@@ -1106,6 +1132,8 @@ public class FHIRPathEngine {
     }
     result.setProximal(proximal);
     if (proximal) {
+      // the operators apply to the whole expression so far, not to an indexer on it (name[0].family = 'x')
+      focus = result;
       while (lexer.isOp()) {
         focus.setOperation(ExpressionNode.Operation.fromCode(lexer.getCurrent()));
         focus.setOpStart(lexer.getCurrentStartLocation());
@@ -1120,6 +1148,14 @@ public class FHIRPathEngine {
       wrapper.setOpNext(result);
       result.setProximal(false);
       result = wrapper;
+      if (!proximal) {
+        // the operand of another operator (5 * -2): the unary (0 - 2) has to stay one value, or the operator
+        // precedence would make it 5 * 0 - 2
+        ExpressionNode group = newGroup(lexer, wrapper);
+        group.setStart(wrapper.getStart());
+        group.setEnd(wrapper.getOpNext().getEnd());
+        result = group;
+      }
     }
     return result;
   }
@@ -1426,6 +1462,8 @@ public class FHIRPathEngine {
     case ToQuantity:
       return checkParamCount(lexer, location, exp, 0);
     case ToBoolean:
+      return checkParamCount(lexer, location, exp, 0);
+    case ToDate:
       return checkParamCount(lexer, location, exp, 0);
     case ToDateTime:
       return checkParamCount(lexer, location, exp, 0);
@@ -2352,7 +2390,19 @@ public class FHIRPathEngine {
     else {
       String tn = convertToString(right);
       if (left.get(0) instanceof org.hl7.fhir.r4b.elementmodel.Element) {
-        result.add(new BooleanType(left.get(0).hasType(tn)).noExtensions());
+        // the type of the element, or a type it is derived from (an Age is a Quantity)
+        if (left.get(0).fhirType().equals(tn)) {
+          result.add(new BooleanType(true).noExtensions());
+        } else {
+          StructureDefinition sd = worker.fetchTypeDefinition(left.get(0).fhirType());
+          while (sd != null) {
+            if (tn.equals(sd.getType())) {
+              return makeBoolean(true);
+            }
+            sd = worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition());
+          }
+          return makeBoolean(false);
+        }
       } else if ((left.get(0) instanceof Element) && ((Element) left.get(0)).isDisallowExtensions()) {
         result.add(new BooleanType(Utilities.capitalize(left.get(0).fhirType()).equals(tn)
             || ("System." + Utilities.capitalize(left.get(0).fhirType())).equals(tn)).noExtensions());
@@ -2555,9 +2605,26 @@ public class FHIRPathEngine {
   }
 
   private boolean decEqual(String left, String right) {
+    // compared as numbers: 1.0 = 1, -0.0 = 0. A huge exponent is compared as text, as it was before
+    if (left != null && right != null && isNormalSizeDecimal(left) && isNormalSizeDecimal(right)) {
+      try {
+        return new BigDecimal(left).compareTo(new BigDecimal(right)) == 0;
+      } catch (NumberFormatException e) {
+        // not both numbers: compare as text
+      }
+    }
     left = removeTrailingZeros(left);
     right = removeTrailingZeros(right);
     return left.equals(right);
+  }
+
+  /** a date, dateTime or instant with a value, from the generated classes or the element model */
+  private boolean isDateValue(Base b) {
+    return b.isDateTime() || (b.hasType("date", "dateTime", "instant") && b.primitiveValue() != null);
+  }
+
+  private BaseDateTimeType asDateTimeValue(Base b) {
+    return b.isDateTime() ? b.dateTimeValue() : new DateTimeType(b.primitiveValue());
   }
 
   private Boolean datesEqual(BaseDateTimeType left, BaseDateTimeType right) {
@@ -2565,15 +2632,15 @@ public class FHIRPathEngine {
   }
 
   private Boolean doEquals(Base left, Base right) {
-    if (left instanceof Quantity && right instanceof Quantity) {
-      return qtyEqual((Quantity) left, (Quantity) right);
+    if (makeQuantity(left) != null && makeQuantity(right) != null) {
+      return qtyEqual(makeQuantity(left), makeQuantity(right));
     } else if ((left.isPrimitive() || left.hasPrimitiveValue()) != (right.isPrimitive() || right.hasPrimitiveValue())) {
       // a primitive and a complex value are different types, so they are not equal: = is false and
       // != is true. A logical model type with a value (e.g. CDA ST) counts as primitive here
       return false;
-    } else if (left.isDateTime() && right.isDateTime()) {
-      return datesEqual(left.dateTimeValue(), right.dateTimeValue());
-    } else if (left instanceof DecimalType || right instanceof DecimalType) {
+    } else if (isDateValue(left) && isDateValue(right)) {
+      return datesEqual(asDateTimeValue(left), asDateTimeValue(right));
+    } else if (left.hasType("decimal") || right.hasType("decimal")) {
       return decEqual(left.primitiveValue(), right.primitiveValue());
     } else if (left.isPrimitive() && right.isPrimitive()) {
       return Base.equals(left.primitiveValue(), right.primitiveValue());
@@ -2583,8 +2650,8 @@ public class FHIRPathEngine {
   }
 
   private boolean doEquivalent(Base left, Base right) throws PathEngineException {
-    if (left instanceof Quantity && right instanceof Quantity) {
-      return qtyEquivalent((Quantity) left, (Quantity) right);
+    if (makeQuantity(left) != null && makeQuantity(right) != null) {
+      return qtyEquivalent(makeQuantity(left), makeQuantity(right));
     }
     if (left.hasType("integer") && right.hasType("integer")) {
       return doEquals(left, right);
@@ -2868,6 +2935,22 @@ public class FHIRPathEngine {
   }
 
   // the operands can also be element model nodes, so read the children rather than cast
+  /**
+   * The value as a Quantity: a Quantity of the generated classes as it is, or one read from an element model node
+   * of a quantity type (Quantity, Age, Duration...). Null for anything else
+   */
+  private Quantity makeQuantity(Base base) {
+    if (base == null) {
+      return null;
+    } else if (base instanceof Quantity) {
+      return (Quantity) base;
+    } else if (!base.isPrimitive() && base.hasType("Quantity", "Age", "Duration", "Distance", "Count", "SimpleQuantity", "MoneyQuantity")) {
+      return asQuantity(base);
+    } else {
+      return null;
+    }
+  }
+
   private Quantity asQuantity(Base base) {
     if (base instanceof Quantity) {
       return (Quantity) base;
@@ -3149,8 +3232,8 @@ public class FHIRPathEngine {
         result.add(new DecimalType(new BigDecimal(l.primitiveValue()).add(new BigDecimal(r.primitiveValue()))));
       }
     } else if (l.isDateTime() && r.hasType("Quantity")) {
-      if (isNormalSizeDecimal(((Quantity) r).getValue())) {
-        result.add(dateAdd((BaseDateTimeType) l, (Quantity) r, false, expr));
+      if (makeQuantity(r) != null && isNormalSizeDecimal(makeQuantity(r).getValue())) {
+        result.add(dateAdd((BaseDateTimeType) l, makeQuantity(r), false, expr));
       }
     } else {
       throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "+", left.get(0).fhirType(),
@@ -3222,13 +3305,13 @@ public class FHIRPathEngine {
     if (left.size() > 1) {
       throw makeExceptionPlural(left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "*");
     }
-    if (!left.get(0).isPrimitive() && !(left.get(0) instanceof Quantity)) {
+    if (!left.get(0).isPrimitive() && makeQuantity(left.get(0)) == null) {
       throw makeException(expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "*", left.get(0).fhirType());
     }
     if (right.size() > 1) {
       throw makeExceptionPlural(right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "*");
     }
-    if (!right.get(0).isPrimitive() && !(right.get(0) instanceof Quantity)) {
+    if (!right.get(0).isPrimitive() && makeQuantity(right.get(0)) == null) {
       throw makeException(expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "*", right.get(0).fhirType());
     }
 
@@ -3242,12 +3325,12 @@ public class FHIRPathEngine {
       if (isNormalSizeDecimal(l) && isNormalSizeDecimal(r)) {
         result.add(new DecimalType(new BigDecimal(l.primitiveValue()).multiply(new BigDecimal(r.primitiveValue()))));
       }
-    } else if (l instanceof Quantity && r instanceof Quantity && worker.getUcumService() != null) {
-      if (!isNormalSizeDecimal(((Quantity) l).getValue()) || !isNormalSizeDecimal(((Quantity) r).getValue())) {
+    } else if (makeQuantity(l) != null && makeQuantity(r) != null && worker.getUcumService() != null) {
+      if (!isNormalSizeDecimal(makeQuantity(l).getValue()) || !isNormalSizeDecimal(makeQuantity(r).getValue())) {
         return result;
       }
-      Pair pl = qtyToPair((Quantity) l);
-      Pair pr = qtyToPair((Quantity) r);
+      Pair pl = qtyToPair(makeQuantity(l));
+      Pair pr = qtyToPair(makeQuantity(r));
       Pair p;
       try {
         p = worker.getUcumService().multiply(pl, pr);
@@ -3443,12 +3526,12 @@ public class FHIRPathEngine {
     } else if (l.hasType("decimal", "integer", "Quantity") && r.hasType("Quantity")) {
       String s = l.primitiveValue();
       if ("0".equals(s)) {
-        Quantity qty = (Quantity) r;
+        Quantity qty = makeQuantity(r);
         result.add(qty.copy().setValue(qty.getValue().abs()));
       }
     } else if (l.isDateTime() && r.hasType("Quantity")) {
-      if (isNormalSizeDecimal(((Quantity) r).getValue())) {
-        result.add(dateAdd((BaseDateTimeType) l, (Quantity) r, true, expr));
+      if (makeQuantity(r) != null && isNormalSizeDecimal(makeQuantity(r).getValue())) {
+        result.add(dateAdd((BaseDateTimeType) l, makeQuantity(r), true, expr));
       }
     } else {
       throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "-", left.get(0).fhirType(),
@@ -3464,13 +3547,13 @@ public class FHIRPathEngine {
     if (left.size() > 1) {
       throw makeExceptionPlural(left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "/");
     }
-    if (!left.get(0).isPrimitive() && !(left.get(0) instanceof Quantity)) {
+    if (!left.get(0).isPrimitive() && makeQuantity(left.get(0)) == null) {
       throw makeException(expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "/", left.get(0).fhirType());
     }
     if (right.size() > 1) {
       throw makeExceptionPlural(right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "/");
     }
-    if (!right.get(0).isPrimitive() && !(right.get(0) instanceof Quantity)) {
+    if (!right.get(0).isPrimitive() && makeQuantity(right.get(0)) == null) {
       throw makeException(expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "/", right.get(0).fhirType());
     }
 
@@ -3493,12 +3576,12 @@ public class FHIRPathEngine {
       } catch (UcumException e) {
         // just return nothing
       }
-    } else if (l instanceof Quantity && r instanceof Quantity && worker.getUcumService() != null) {
-      if (!isNormalSizeDecimal(((Quantity) l).getValue()) || !isNormalSizeDecimal(((Quantity) r).getValue())) {
+    } else if (makeQuantity(l) != null && makeQuantity(r) != null && worker.getUcumService() != null) {
+      if (!isNormalSizeDecimal(makeQuantity(l).getValue()) || !isNormalSizeDecimal(makeQuantity(r).getValue())) {
         return result;
       }
-      Pair pl = qtyToPair((Quantity) l);
-      Pair pr = qtyToPair((Quantity) r);
+      Pair pl = qtyToPair(makeQuantity(l));
+      Pair pr = qtyToPair(makeQuantity(r));
       Pair p;
       try {
         p = worker.getUcumService().divideBy(pl, pr);
@@ -3520,13 +3603,13 @@ public class FHIRPathEngine {
     if (left.size() > 1) {
       throw makeExceptionPlural(left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "div");
     }
-    if (!left.get(0).isPrimitive() && !(left.get(0) instanceof Quantity)) {
+    if (!left.get(0).isPrimitive() && makeQuantity(left.get(0)) == null) {
       throw makeException(expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "div", left.get(0).fhirType());
     }
     if (right.size() > 1) {
       throw makeExceptionPlural(right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "div");
     }
-    if (!right.get(0).isPrimitive() && !(right.get(0) instanceof Quantity)) {
+    if (!right.get(0).isPrimitive() && makeQuantity(right.get(0)) == null) {
       throw makeException(expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "div", right.get(0).fhirType());
     }
 
@@ -3543,15 +3626,15 @@ public class FHIRPathEngine {
       if (!isNormalSizeDecimal(l) || !isNormalSizeDecimal(r)) {
         return result;
       }
-      Decimal d1;
       try {
-        d1 = new Decimal(l.primitiveValue());
-        Decimal d2 = new Decimal(r.primitiveValue());
-        if (!d2.isZero()) {
-          result.add(new IntegerType(d1.divInt(d2).asDecimal()));
+        BigDecimal d1 = new BigDecimal(l.primitiveValue());
+        BigDecimal d2 = new BigDecimal(r.primitiveValue());
+        if (d2.signum() != 0) {
+          // truncated division: the quotient is truncated toward zero (5.5 div 0.7 is 7), not rounded
+          result.add(new IntegerType(d1.divideToIntegralValue(d2).intValueExact()));
         }
-      } catch (UcumException e) {
-        // just return nothing
+      } catch (NumberFormatException | ArithmeticException e) {
+        // not a number, or a quotient too big for an Integer: just return nothing
       }
     } else {
       throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "div", left.get(0).fhirType(),
@@ -3590,14 +3673,15 @@ public class FHIRPathEngine {
       if (!isNormalSizeDecimal(l) || !isNormalSizeDecimal(r)) {
         return result;
       }
-      Decimal d1;
       try {
-        d1 = new Decimal(l.primitiveValue());
-        Decimal d2 = new Decimal(r.primitiveValue());
-        if (!d2.isZero()) {
-          result.add(new DecimalType(d1.modulo(d2).asDecimal()));
+        BigDecimal d1 = new BigDecimal(l.primitiveValue());
+        BigDecimal d2 = new BigDecimal(r.primitiveValue());
+        if (d2.signum() != 0) {
+          // the remainder of truncated division, so it has the sign of the dividend (5.5 mod 0.7 is 0.6, -5.5 mod 0.7
+          // is -0.6). BigDecimal has no negative zero, so 1.0 mod 1 is 0.0
+          result.add(new DecimalType(d1.remainder(d2)));
         }
-      } catch (UcumException e) {
+      } catch (NumberFormatException e) {
         throw new PathEngineException(e);
       }
     } else {
@@ -4132,6 +4216,10 @@ public class FHIRPathEngine {
       checkContextPrimitive(focus, "toBoolean", false, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     }
+    case ToDate: {
+      checkContextPrimitive(focus, "toDate", false, exp);
+      return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_DateTime);
+    }
     case ToDateTime: {
       checkContextPrimitive(focus, "ToDateTime", false, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_DateTime);
@@ -4507,6 +4595,8 @@ public class FHIRPathEngine {
       return funcToBoolean(context, focus, exp);
     case ToQuantity:
       return funcToQuantity(context, focus, exp);
+    case ToDate:
+      return funcToDate(context, focus, exp);
     case ToDateTime:
       return funcToDateTime(context, focus, exp);
     case ToTime:
@@ -4603,7 +4693,7 @@ public class FHIRPathEngine {
         // just return nothing
       }
     } else if (base.hasType("Quantity")) {
-      Quantity qty = (Quantity) base;
+      Quantity qty = makeQuantity(base);
       result.add(qty.copy().setValue(qty.getValue().abs()));
     } else {
       makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "abs", "(focus)", base.fhirType(),
@@ -4703,7 +4793,7 @@ public class FHIRPathEngine {
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
     if (base.hasType("integer", "decimal", "unsignedInt", "positiveInt")) {
-      List<Base> n1 = execute(context, focus, expr.getParameters().get(0), true);
+      List<Base> n1 = execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true);
       if (n1.size() != 1) {
         throw makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "log", "0", "Multiple Values",
             "integer or decimal");
@@ -4733,7 +4823,7 @@ public class FHIRPathEngine {
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
     if (base.hasType("integer", "decimal", "unsignedInt", "positiveInt")) {
-      List<Base> n1 = execute(context, focus, expr.getParameters().get(0), true);
+      List<Base> n1 = execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true);
       if (n1.size() != 1) {
         throw makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "power", "0", "Multiple Values",
             "integer or decimal");
@@ -4788,7 +4878,7 @@ public class FHIRPathEngine {
     }
     Integer precision = null;
     if (expr.getParameters().size() > 0) {
-      List<Base> n1 = execute(context, focus, expr.getParameters().get(0), true);
+      List<Base> n1 = execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true);
       if (n1.size() != 1) {
         throw makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "lowBoundary", "0", "Multiple Values", "integer");
       }
@@ -4834,7 +4924,7 @@ public class FHIRPathEngine {
     }
     Integer precision = null;
     if (expr.getParameters().size() > 0) {
-      List<Base> n1 = execute(context, focus, expr.getParameters().get(0), true);
+      List<Base> n1 = execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true);
       if (n1.size() != 1) {
         throw makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "lowBoundary", "0", "Multiple Values", "integer");
       }
@@ -4899,7 +4989,7 @@ public class FHIRPathEngine {
     if (base.hasType("integer", "decimal", "unsignedInt", "positiveInt")) {
       int i = 0;
       if (expr.getParameters().size() == 1) {
-        List<Base> n1 = execute(context, focus, expr.getParameters().get(0), true);
+        List<Base> n1 = execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true);
         if (n1.size() != 1) {
           throw makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "round", "0", "Multiple Values",
               "integer");
@@ -4940,7 +5030,7 @@ public class FHIRPathEngine {
   }
 
   private List<Base> funcEncode(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
-    List<Base> nl = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> nl = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String param = nl.get(0).primitiveValue();
 
     List<Base> result = new ArrayList<Base>();
@@ -4961,7 +5051,7 @@ public class FHIRPathEngine {
   }
 
   private List<Base> funcDecode(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
-    List<Base> nl = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> nl = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String param = nl.get(0).primitiveValue();
 
     List<Base> result = new ArrayList<Base>();
@@ -4982,7 +5072,7 @@ public class FHIRPathEngine {
   }
 
   private List<Base> funcEscape(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
-    List<Base> nl = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> nl = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String param = nl.get(0).primitiveValue();
 
     List<Base> result = new ArrayList<Base>();
@@ -4999,7 +5089,7 @@ public class FHIRPathEngine {
   }
 
   private List<Base> funcUnescape(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
-    List<Base> nl = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> nl = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String param = nl.get(0).primitiveValue();
 
     List<Base> result = new ArrayList<Base>();
@@ -5025,7 +5115,7 @@ public class FHIRPathEngine {
   }
 
   private List<Base> funcSplit(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
-    List<Base> nl = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> nl = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String param = nl.get(0).primitiveValue();
 
     List<Base> result = new ArrayList<Base>();
@@ -5044,11 +5134,11 @@ public class FHIRPathEngine {
     if (focus.isEmpty()) {
       return new ArrayList<Base>();
     }
-    List<Base> nl = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> nl = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String param = nl.get(0).primitiveValue();
     String param2 = param;
     if (exp.getParameters().size() == 2) {
-      nl = execute(context, focus, exp.getParameters().get(1), true);
+      nl = execute(context, baseToList(context.thisItem), exp.getParameters().get(1), true);
       param2 = nl.get(0).primitiveValue();
     }
 
@@ -5108,6 +5198,19 @@ public class FHIRPathEngine {
 
   // --- document functions: see DocumentFunctions --------------------------------------------
 
+  /** the document functions, checking the run's limits as they go */
+  private DocumentFunctions documentFunctions(ExecutionContext context, ExpressionNode expr) {
+    return new DocumentFunctions(this, () -> checkLimits(context, expr, null), () -> checkLimitsNow(context, expr));
+  }
+
+  /** As checkLimits(), but reads the clock now: before a call to the host or the terminology server, which may take a while */
+  private void checkLimitsNow(ExecutionContext context, ExpressionNode exp) {
+    org.hl7.fhir.utilities.ExecutionLimits limits = context.getExecutionLimits();
+    if (limits.isOutOfTimeNow()) {
+      throw makeException(exp, I18nConstants.FHIRPATH_TIMEOUT, limits.maxSeconds());
+    }
+  }
+
   /** the value of a parameter, or null if there aren't that many */
   private List<Base> docParam(ExecutionContext context, ExpressionNode expr, int index) {
     return expr.getParameters().size() > index ? execute(context, baseToList(context.thisItem), expr.getParameters().get(index), true) : null;
@@ -5144,7 +5247,7 @@ public class FHIRPathEngine {
     if (DocumentFunctions.anyCollection(p)) {
       return new ArrayList<Base>();
     }
-    DocumentFunctions df = new DocumentFunctions(this);
+    DocumentFunctions df = documentFunctions(context, expr);
     return df.section(focus, df.string(docParam(p, 0)), df.string(docParam(p, 1)),
       df.bounds("section", docParam(p, 2), docParam(p, 3), DocumentFunctions.Bounds.ONE));
   }
@@ -5154,7 +5257,7 @@ public class FHIRPathEngine {
     if (DocumentFunctions.anyCollection(p)) {
       return new ArrayList<Base>();
     }
-    DocumentFunctions df = new DocumentFunctions(this);
+    DocumentFunctions df = documentFunctions(context, expr);
     return df.entry(context.appInfo, context.rootResource, context.focusResource, focus, df.string(docParam(p, 0)), df.string(docParam(p, 1)),
       df.bounds("entry", docParam(p, 2), docParam(p, 3), DocumentFunctions.Bounds.ANY));
   }
@@ -5164,7 +5267,7 @@ public class FHIRPathEngine {
     if (DocumentFunctions.anyCollection(p)) {
       return new ArrayList<Base>();
     }
-    DocumentFunctions df = new DocumentFunctions(this);
+    DocumentFunctions df = documentFunctions(context, expr);
     String vs = df.valueSet("entryIn", docParam(p, 0));
     return df.entryIn(context.appInfo, terminologyServiceOptions, context.rootResource, context.focusResource, focus, "entryIn", vs,
       df.bounds("entryIn", docParam(p, 1), docParam(p, 2), DocumentFunctions.Bounds.ANY));
@@ -5175,7 +5278,7 @@ public class FHIRPathEngine {
     if (DocumentFunctions.anyCollection(p)) {
       return new ArrayList<Base>();
     }
-    DocumentFunctions df = new DocumentFunctions(this);
+    DocumentFunctions df = documentFunctions(context, expr);
     return df.resources(context.rootResource, context.focusResource, focus, df.string(docParam(p, 0)), df.string(docParam(p, 1)),
       df.resourceType("resources", docParam(p, 2)));
   }
@@ -5185,24 +5288,24 @@ public class FHIRPathEngine {
     if (DocumentFunctions.anyCollection(p)) {
       return new ArrayList<Base>();
     }
-    DocumentFunctions df = new DocumentFunctions(this);
+    DocumentFunctions df = documentFunctions(context, expr);
     String vs = df.valueSet("resourcesIn", docParam(p, 0));
     return df.resourcesIn(context.appInfo, terminologyServiceOptions, context.rootResource, context.focusResource, focus, "resourcesIn", vs,
       df.resourceType("resourcesIn", docParam(p, 1)));
   }
 
   private List<Base> funcSameSubject(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
-    Boolean same = new DocumentFunctions(this).sameSubject(context.rootResource, context.focusResource, focus, docParam(context, expr, 0));
+    Boolean same = documentFunctions(context, expr).sameSubject(context.rootResource, context.focusResource, focus, docParam(context, expr, 0));
     return same == null ? new ArrayList<Base>() : makeBoolean(same);
   }
 
   private List<Base> funcIsKnown(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
-    Boolean known = new DocumentFunctions(this).isKnown(context.rootResource, context.focusResource, focus);
+    Boolean known = documentFunctions(context, expr).isKnown(context.rootResource, context.focusResource, focus);
     return known == null ? new ArrayList<Base>() : makeBoolean(known);
   }
 
   private List<Base> funcHasData(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
-    Boolean has = new DocumentFunctions(this).hasData(context.rootResource, context.focusResource, focus);
+    Boolean has = documentFunctions(context, expr).hasData(context.rootResource, context.focusResource, focus);
     return has == null ? new ArrayList<Base>() : makeBoolean(has);
   }
 
@@ -5211,7 +5314,7 @@ public class FHIRPathEngine {
     if (DocumentFunctions.anyCollection(p)) {
       return new ArrayList<Base>();
     }
-    DocumentFunctions df = new DocumentFunctions(this);
+    DocumentFunctions df = documentFunctions(context, expr);
     Boolean has = df.hasCoding(focus, df.string(docParam(p, 0)), df.string(docParam(p, 1)), df.string(docParam(p, 2)));
     return has == null ? new ArrayList<Base>() : makeBoolean(has);
   }
@@ -5221,7 +5324,7 @@ public class FHIRPathEngine {
     if (focus.size() != 1 || !(focus.get(0).fhirType().equals("Quantity"))) {
       return makeBoolean(false);
     }
-    List<Base> nl = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> nl = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     if (nl.size() != 1 || !(nl.get(0).fhirType().equals("Quantity"))) {
       return makeBoolean(false);
     }
@@ -5378,7 +5481,7 @@ public class FHIRPathEngine {
   }
 
   private List<Base> funcMemberOf(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
-    List<Base> nl = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> nl = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     if (nl.size() != 1 || focus.size() != 1) {
       return new ArrayList<Base>();
     }
@@ -5436,9 +5539,9 @@ public class FHIRPathEngine {
   private List<Base> funcReplace(ExecutionContext context, List<Base> focus, ExpressionNode expr)
       throws FHIRException, PathEngineException {
     List<Base> result = new ArrayList<Base>();
-    List<Base> tB = execute(context, focus, expr.getParameters().get(0), true);
+    List<Base> tB = execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true);
     String t = convertToString(tB);
-    List<Base> rB = execute(context, focus, expr.getParameters().get(1), true);
+    List<Base> rB = execute(context, baseToList(context.thisItem), expr.getParameters().get(1), true);
     String r = convertToString(rB);
 
     if (focus.size() == 0 || tB.size() == 0 || rB.size() == 0) {
@@ -5463,9 +5566,9 @@ public class FHIRPathEngine {
   private List<Base> funcReplaceMatches(ExecutionContext context, List<Base> focus, ExpressionNode exp)
       throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    List<Base> regexB = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> regexB = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String regex = convertToString(regexB);
-    List<Base> replB = execute(context, focus, exp.getParameters().get(1), true);
+    List<Base> replB = execute(context, baseToList(context.thisItem), exp.getParameters().get(1), true);
     String repl = convertToString(replB);
 
     if (focus.size() == 0 || regexB.size() == 0 || replB.size() == 0) {
@@ -5492,7 +5595,7 @@ public class FHIRPathEngine {
 
   private List<Base> funcEndsWith(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    List<Base> swb = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> swb = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String sw = convertToString(swb);
 
     if (focus.size() == 0) {
@@ -5560,8 +5663,8 @@ public class FHIRPathEngine {
   private List<Base> funcToQuantity(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() == 1) {
-      if (focus.get(0) instanceof Quantity) {
-        result.add(focus.get(0));
+      if (makeQuantity(focus.get(0)) != null) {
+        result.add(makeQuantity(focus.get(0)));
       } else if (focus.get(0) instanceof StringType) {
         Quantity q = parseQuantityString(focus.get(0).primitiveValue());
         if (q != null) {
@@ -5624,7 +5727,7 @@ public class FHIRPathEngine {
   }
 
   private List<Base> funcTake(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
-    List<Base> n1 = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> n1 = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     if (n1.isEmpty()) {
       return new ArrayList<Base>();
     }
@@ -5668,7 +5771,7 @@ public class FHIRPathEngine {
   private List<Base> funcIntersect(ExecutionContext context, List<Base> focus, ExpressionNode exp)
       throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    List<Base> other = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> other = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
 
     for (Base item : focus) {
       checkLimits(context, exp, result, result.size() + other.size());
@@ -5681,7 +5784,7 @@ public class FHIRPathEngine {
 
   private List<Base> funcExclude(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    List<Base> other = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> other = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
 
     for (Base item : focus) {
       checkLimits(context, exp, result, other.size());
@@ -5730,7 +5833,7 @@ public class FHIRPathEngine {
       if (focus.get(0) instanceof Resource) {
         return makeBoolean(false);
       }
-      if (!(focus.get(0) instanceof Element) || ((Element) focus.get(0)).isDisallowExtensions()) {
+      if (ClassTypeInfo.isSystemValue(focus.get(0))) {
         String t = Utilities.capitalize(focus.get(0).fhirType());
         if (n.equals(t)) {
           return makeBoolean(true);
@@ -5936,7 +6039,7 @@ public class FHIRPathEngine {
 
   private List<Base> funcSupersetOf(ExecutionContext context, List<Base> focus, ExpressionNode exp)
       throws FHIRException {
-    List<Base> target = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> target = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
 
     boolean valid = true;
     for (Base item : target) {
@@ -5959,7 +6062,7 @@ public class FHIRPathEngine {
   }
 
   private List<Base> funcSubsetOf(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
-    List<Base> target = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> target = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
 
     boolean valid = true;
     for (Base item : focus) {
@@ -6076,7 +6179,7 @@ public class FHIRPathEngine {
   private List<Base> funcExtension(ExecutionContext context, List<Base> focus, ExpressionNode exp)
       throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    List<Base> nl = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> nl = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String url = nl.get(0).primitiveValue();
 
     for (Base item : focus) {
@@ -6234,13 +6337,13 @@ public class FHIRPathEngine {
   }
 
   private List<Base> funcTrace(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
-    List<Base> nl = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> nl = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String name = nl.get(0).primitiveValue();
     if (exp.getParameters().size() == 2) {
-      List<Base> n2 = execute(context, focus, exp.getParameters().get(1), true);
-      log(name, n2);
+      List<Base> n2 = execute(context, baseToList(context.thisItem), exp.getParameters().get(1), true);
+      log(context, name, n2);
     } else {
-      log(name, focus);
+      log(context, name, focus);
     }
     return focus;
   }
@@ -6296,7 +6399,7 @@ public class FHIRPathEngine {
 
   private List<Base> funcMatches(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    List<Base> swb = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> swb = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String sw = convertToString(swb);
 
     if (focus.size() == 0 || swb.size() == 0) {
@@ -6327,7 +6430,7 @@ public class FHIRPathEngine {
   private List<Base> funcMatchesFull(ExecutionContext context, List<Base> focus, ExpressionNode exp)
       throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    String sw = convertToString(execute(context, focus, exp.getParameters().get(0), true));
+    String sw = convertToString(execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true));
 
     if (focus.size() == 1 && !Utilities.noString(sw)) {
       if (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) {
@@ -6405,7 +6508,7 @@ public class FHIRPathEngine {
   private List<Base> funcStartsWith(ExecutionContext context, List<Base> focus, ExpressionNode exp)
       throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    List<Base> swb = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> swb = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String sw = convertToString(swb);
 
     if (focus.size() == 0) {
@@ -6461,7 +6564,7 @@ public class FHIRPathEngine {
   private List<Base> funcIndexOf(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
 
-    List<Base> swb = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> swb = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     String sw = convertToString(swb);
     if (focus.size() == 0) {
       // no result
@@ -6488,7 +6591,7 @@ public class FHIRPathEngine {
       return result;
     }
 
-    List<Base> n1 = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> n1 = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     if (n1.size() == 0) {
       // the start parameter is not present, so return an empty list)
       return result;
@@ -6496,7 +6599,7 @@ public class FHIRPathEngine {
     int i1 = Integer.parseInt(n1.get(0).primitiveValue());
     int i2 = -1;
     if (exp.parameterCount() == 2) {
-      List<Base> n2 = execute(context, focus, exp.getParameters().get(1), true);
+      List<Base> n2 = execute(context, baseToList(context.thisItem), exp.getParameters().get(1), true);
       if (n2.isEmpty()) {
         // an empty length is the same as no length
         i2 = Integer.MAX_VALUE;
@@ -6527,7 +6630,12 @@ public class FHIRPathEngine {
     String s = convertToString(focus);
     List<Base> result = new ArrayList<Base>();
     if (Utilities.isInteger(s)) {
-      result.add(new IntegerType(s).noExtensions());
+      try {
+        // through int, so that the value is normalised: '-0' is 0, '007' is 7
+        result.add(new IntegerType(Integer.parseInt(s)).noExtensions());
+      } catch (NumberFormatException e) {
+        // too big for an Integer: no result
+      }
     } else if ("true".equals(s)) {
       result.add(new IntegerType(1).noExtensions());
     } else if ("false".equals(s)) {
@@ -6596,18 +6704,42 @@ public class FHIRPathEngine {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() != 1) {
       result.add(new BooleanType(false).noExtensions());
-    } else if (focus.get(0) instanceof DateTimeType || focus.get(0) instanceof DateType) {
-      result.add(new BooleanType(true).noExtensions());
-    } else if (focus.get(0) instanceof StringType) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //non-overlapping alternation with bounded optional groups, safe
-      boolean isMatch = convertToString(focus.get(0)).matches(
-          RegexConstants.DATE_TIME_REGEX ); // FIXME Why is this regex not DATE_REGEX? Tests fail if the 'correct' regex is used.
-      result.add(new BooleanType(isMatch).noExtensions());
     } else {
-      result.add(new BooleanType(false).noExtensions());
+      result.add(new BooleanType(asFHIRPathDate(focus.get(0)) != null).noExtensions());
     }
     return result;
+  }
+
+  private List<Base> funcToDate(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
+    List<Base> result = new ArrayList<Base>();
+    if (focus.size() > 1) {
+      throw makeException(expr, I18nConstants.FHIRPATH_NO_COLLECTION, "toDate", focus.size());
+    }
+    if (focus.size() == 1) {
+      String s = asFHIRPathDate(focus.get(0));
+      if (s != null) {
+        result.add(new DateType(s).noExtensions());
+      }
+    }
+    return result;
+  }
+
+  /**
+   * The item as a FHIRPath date string, or null if it isn't one and can't be converted to one: a date
+   * as it is, the date part of a dateTime or instant (the timezone is not applied), or a string in the
+   * form YYYY[-MM[-DD]] that is a real date. Works on the type name and the primitive value, so the
+   * element model and the generated classes are treated the same way
+   */
+  private String asFHIRPathDate(Base item) {
+    if (item.hasType("date")) {
+      return FHIRPathDates.isDate(item.primitiveValue()) ? item.primitiveValue() : null;
+    } else if (item.hasType("dateTime", "instant")) {
+      return FHIRPathDates.datePart(item.primitiveValue());
+    } else if (item.hasType(FHIR_TYPES_STRING)) {
+      return FHIRPathDates.isDate(item.primitiveValue()) ? item.primitiveValue() : null;
+    } else {
+      return null;
+    }
   }
 
   private List<Base> funcConformsTo(ExecutionContext context, List<Base> focus, ExpressionNode expr)
@@ -6619,7 +6751,7 @@ public class FHIRPathEngine {
     if (focus.size() != 1) {
       result.add(new BooleanType(false).noExtensions());
     } else {
-      String url = convertToString(execute(context, focus, expr.getParameters().get(0), true));
+      String url = convertToString(execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true));
       result.add(new BooleanType(hostServices.conformsToProfile(this, context.appInfo, focus.get(0), url)).noExtensions());
     }
     return result;
@@ -6663,7 +6795,7 @@ public class FHIRPathEngine {
       result.add(new BooleanType(true).noExtensions());
     } else if (focus.get(0) instanceof DecimalType) {
       result.add(new BooleanType(true).noExtensions());
-    } else if (focus.get(0) instanceof Quantity) {
+    } else if (makeQuantity(focus.get(0)) != null) {
       result.add(new BooleanType(true).noExtensions());
     } else if (focus.get(0) instanceof BooleanType) {
       result.add(new BooleanType(true).noExtensions());
@@ -6743,7 +6875,7 @@ public class FHIRPathEngine {
   }
 
   private List<Base> funcSkip(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
-    List<Base> n1 = execute(context, focus, exp.getParameters().get(0), true);
+    List<Base> n1 = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
     if (n1.isEmpty()) {
       return new ArrayList<Base>();
     }
@@ -6777,6 +6909,9 @@ public class FHIRPathEngine {
 
     @Override
     public int compare(Base o1, Base o2) {
+      // each comparison is charged to the run's clock: sort() without criteria compares n log n times, and nothing
+      // else would check the limits while it does
+      checkLimits(context, expr, null);
       if (expr.getParameters().size() == 0) {
         // natural sort order
         return compareNatural(o1, o2, null);
@@ -6921,7 +7056,7 @@ public class FHIRPathEngine {
 
   private List<Base> funcItem(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    String s = convertToString(execute(context, focus, exp.getParameters().get(0), true));
+    String s = convertToString(execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true));
     if (Utilities.isInteger(s) && Integer.parseInt(s) >= 0 && Integer.parseInt(s) < focus.size()) {
       result.add(focus.get(Integer.parseInt(s)));
     }

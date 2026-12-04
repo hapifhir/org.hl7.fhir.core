@@ -25,6 +25,7 @@ import org.hl7.fhir.r5.formats.XmlParser;
 import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.terminologies.TerminologyFunctions;
 import org.hl7.fhir.r5.test.utils.TestingUtilities;
+import org.hl7.fhir.utilities.tests.FHIRPathTypeWarnings;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
@@ -103,11 +104,14 @@ public class FHIRPathTests {
   }
 
   private static FHIRPathEngine fp;
+  // the static type warnings each test should produce (#2644): tests-fhir-r5-warnings.xml
+  private static FHIRPathTypeWarnings typeWarnings;
   private final Map<String, Base> resources = new HashMap<String, Base>();
   private static SimpleWorkerContext context;
 
   @BeforeAll
-  static void setUp() throws FHIRException, IOException {
+  static void setUp() throws Exception {
+    typeWarnings = FHIRPathTypeWarnings.load("r5");
     context = new SimpleWorkerContext(TestingUtilities.getSharedWorkerContext());
     if (!context.hasPackage("hl7.cda.us.ccda", null)) {
       FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().build();
@@ -127,6 +131,14 @@ public class FHIRPathTests {
     fp = null;
   }
 
+  private static List<String> messages(List<FHIRPathEngine.IssueMessage> list) {
+    List<String> res = new ArrayList<>();
+    for (FHIRPathEngine.IssueMessage m : list) {
+      res.add(m.getMessage());
+    }
+    return res;
+  }
+
   public static Stream<Arguments> data() throws ParserConfigurationException, SAXException, IOException {
     Document dom = XMLUtil.parseToDom(TestingUtilities.loadTestResource("r5", "fhirpath", "tests-fhir-r5.xml"));
 
@@ -140,7 +152,9 @@ public class FHIRPathTests {
 
     List<Arguments> objects = new ArrayList<>();
     for (Element e : list) {
-      objects.add(Arguments.of(getName(e), e));
+      for (String model : modelsFor(e)) {
+        objects.add(Arguments.of(getName(e) + " [" + model + "]", e, model));
+      }
     }
 
     return objects.stream();
@@ -178,10 +192,44 @@ public class FHIRPathTests {
     return p instanceof Element && ((Element) p).hasAttribute("mode") ? ((Element) p).getAttribute("mode") : null;
   }
 
+  /**
+   * Every test with an input runs against both models: the generated classes ("object") and the element model
+   * ("element", what the validator uses). mode="element" runs against the element model only, and a CDA test, or a
+   * test with no input, runs once
+   */
+  private static List<String> modelsFor(Element test) {
+    String mode = testMode(test);
+    if (Utilities.noString(test.getAttribute("inputfile")) || "cda".equals(mode)) {
+      return Arrays.asList("-");
+    } else if ("element".equals(mode)) {
+      return Arrays.asList("element");
+    } else {
+      return Arrays.asList("object", "element");
+    }
+  }
+
+  /** an outcome value as the tests write it: fp gives the FHIRPath form (with the @ on dates and times) */
+  private static String fpv(Base b, boolean fp) {
+    if (b instanceof PrimitiveType) {
+      return fp ? ((PrimitiveType) b).fpValue() : ((PrimitiveType) b).asStringValue();
+    }
+    String v = b.primitiveValue();
+    if (fp && b.hasType("date", "dateTime", "instant")) {
+      return "@" + v;
+    } else if (fp && b.hasType("time")) {
+      return "@T" + v;
+    }
+    return v;
+  }
+
+  private static boolean isQuantity(Base b) {
+    return b instanceof Quantity || b.hasType("Quantity", "Age", "Duration", "Distance", "Count", "SimpleQuantity", "MoneyQuantity");
+  }
+
   @SuppressWarnings("deprecation")
   @ParameterizedTest(name = "{index}: file {0}")
   @MethodSource("data")
-  public void test(String name, Element test) throws FileNotFoundException, IOException, FHIRException, org.hl7.fhir.exceptions.FHIRException, UcumException {
+  public void test(String name, Element test, String model) throws FileNotFoundException, IOException, FHIRException, org.hl7.fhir.exceptions.FHIRException, UcumException {
     // Setting timezone for this test. Grahame is in UTC+11, Travis is in GMT, and I'm here in Toronto, Canada with
     // all my time based tests failing locally...
     TimeZone.setDefault(TimeZone.getTimeZone("UTC+1100"));
@@ -237,6 +285,7 @@ public class FHIRPathTests {
       }
       
       if (!skipStaticCheck) {
+        fp.takeTypeWarnings(); // (check() doesn't clear them)
         try {
           String rt = res == null ? null : res.fhirType();
           if (!Utilities.noString(testContextType)) {
@@ -248,6 +297,7 @@ public class FHIRPathTests {
           } else {
             fp.check(res, rt, rt, rt, node);
           }
+          Assertions.assertEquals(typeWarnings.expected(test.getAttribute("name")), messages(fp.takeTypeWarnings()), "The type warnings checking '"+expression+"' (tests-fhir-r5-warnings.xml)");
           Assertions.assertTrue(fail != TestResultType.SEMANTICS, String.format("Expected exception didn't occur checking %s", expression));
         } catch (Exception e) {
           System.out.println("Checking Error: "+e.getMessage());
@@ -259,7 +309,7 @@ public class FHIRPathTests {
     
     if (node != null) {
       try {
-        if ("element".equals(mode)) {
+        if ("element".equals(model)) {
           List<ValidatedFragment> e = Manager.parse(fp.getWorker(), TestingUtilities.loadTestResourceStream("r5", input), input.endsWith(".json") ? FhirFormat.JSON : FhirFormat.XML);                        
           outcome = evaluateInContext(e.get(0).getElement(), testContext, node);
         } else {
@@ -292,10 +342,10 @@ public class FHIRPathTests {
         for (int i = 0; i < Math.min(outcome.size(), expected.size()); i++) {
           String tn = outcome.get(i).fhirType();
           String s;
-          if (outcome.get(i) instanceof Quantity) {
+          if (isQuantity(outcome.get(i))) {
             s = fp.convertToString(outcome.get(i));
           } else {
-            s = ((PrimitiveType) outcome.get(i)).asStringValue();
+            s = fpv(outcome.get(i), false);
           }
           boolean found = false;
           for (Element e : expected) {
@@ -314,16 +364,16 @@ public class FHIRPathTests {
           }
           String v = expected.get(i).getTextContent();
           if (!Utilities.noString(v)) {
-            if (outcome.get(i) instanceof Quantity) {
+            if (isQuantity(outcome.get(i))) {
               Quantity q = fp.parseQuantityString(v);
               Assertions.assertTrue(outcome.get(i).equalsDeep(q), String.format("Outcome %d: Value should be %s but was %s", i, v, outcome.get(i).toString()));
             } else {
-              Assertions.assertTrue(outcome.get(i) instanceof PrimitiveType, String.format("Outcome %d: Value should be a primitive type but was %s", i, outcome.get(i).fhirType()));
-              if (!(v.equals(((PrimitiveType) outcome.get(i)).fpValue()))) {
+              Assertions.assertTrue((outcome.get(i) instanceof PrimitiveType || outcome.get(i).isPrimitive()), String.format("Outcome %d: Value should be a primitive type but was %s", i, outcome.get(i).fhirType()));
+              if (!(v.equals(fpv(outcome.get(i), true)))) {
                 System.out.println(name);
-                System.out.println(String.format("Outcome %d: Value should be %s but was %s for expression %s", i, v, ((PrimitiveType) outcome.get(i)).fpValue(), expression));
+                System.out.println(String.format("Outcome %d: Value should be %s but was %s for expression %s", i, v, fpv(outcome.get(i), true), expression));
               }
-              assertEquals(v, ((PrimitiveType) outcome.get(i)).fpValue(), String.format("Outcome %d: Value should be %s but was %s for expression %s", i, v, ((PrimitiveType) outcome.get(i)).fpValue(), expression));
+              assertEquals(v, fpv(outcome.get(i), true), String.format("Outcome %d: Value should be %s but was %s for expression %s", i, v, fpv(outcome.get(i), true), expression));
             }
           }
         }
