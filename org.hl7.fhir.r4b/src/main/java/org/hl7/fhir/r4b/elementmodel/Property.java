@@ -234,7 +234,7 @@ public class Property {
       return definition.getType().size() == 1 && ("Resource".equals(definition.getType().get(0).getCode())
           || "DomainResource".equals(definition.getType().get(0).getCode()));
     else
-      return !definition.getPath().contains(".") && (structure.getKind() == StructureDefinitionKind.RESOURCE);
+      return !definition.getPath().contains(".") && structure != null && structure.getKind() == StructureDefinitionKind.RESOURCE;
   }
 
   public boolean isList() {
