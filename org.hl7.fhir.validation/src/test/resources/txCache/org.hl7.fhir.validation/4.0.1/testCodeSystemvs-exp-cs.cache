@@ -1,0 +1,170 @@
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "extension" : [{
+      "extension" : [{
+        "url" : "name",
+        "valueCode" : "activeOnly"
+      },
+      {
+        "url" : "value",
+        "valueString" : "true"
+      }],
+      "url" : "http://hl7.org/fhir/StructureDefinition/valueset-expansion-parameter"
+    },
+    {
+      "extension" : [{
+        "url" : "name",
+        "valueCode" : "displayLanguage"
+      },
+      {
+        "url" : "value",
+        "valueString" : "en"
+      }],
+      "url" : "http://hl7.org/fhir/StructureDefinition/valueset-expansion-parameter"
+    }],
+    "include" : [{
+      "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
+      "version" : "1.0.0"
+    }]
+  }
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "urn:uuid:70b0b93c-c043-4d6b-bcb7-f693b5526e97",
+  "name" : "VsExpComposeParams",
+  "title" : "Value Set Expansion Test - vs-exp-compose-params",
+  "status" : "active",
+  "experimental" : true,
+  "expansion" : {
+    "identifier" : "urn:uuid:36347800-545a-4a4b-acaa-5cc4175ebe12",
+    "timestamp" : "2026-12-04T01:22:54.275Z",
+    "total" : 2,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "displayLanguage",
+      "valueCode" : "en"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "activeOnly",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "warning-experimental",
+      "valueUri" : "urn:uuid:70b0b93c-c043-4d6b-bcb7-f693b5526e97"
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "warning-experimental",
+      "valueUri" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0"
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0"
+    }],
+    "contains" : [{
+      "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
+      "code" : "a",
+      "display" : "Alpha"
+    },
+    {
+      "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
+      "code" : "b",
+      "display" : "Beta"
+    }]
+  }
+},
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "extension" : [{
+      "extension" : [{
+        "url" : "name",
+        "valueCode" : "activeOnly"
+      },
+      {
+        "url" : "value",
+        "valueString" : "true"
+      }],
+      "url" : "http://hl7.org/fhir/StructureDefinition/valueset-expansion-parameter"
+    }],
+    "include" : [{
+      "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
+      "version" : "1.0.0"
+    }]
+  }
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "urn:uuid:cfdf952d-ab78-4abe-9da9-9887401dcb02",
+  "name" : "VsExpComposeParamsNotInExpansion",
+  "title" : "Value Set Expansion Test - vs-exp-compose-params-not-in-expansion",
+  "status" : "active",
+  "experimental" : true,
+  "expansion" : {
+    "identifier" : "urn:uuid:c13d2797-c2bc-47fc-9753-706b23abdf0a",
+    "timestamp" : "2026-12-04T01:22:54.752Z",
+    "total" : 2,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "activeOnly",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "warning-experimental",
+      "valueUri" : "urn:uuid:cfdf952d-ab78-4abe-9da9-9887401dcb02"
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "warning-experimental",
+      "valueUri" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0"
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0"
+    }],
+    "contains" : [{
+      "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
+      "code" : "a",
+      "display" : "Alpha"
+    },
+    {
+      "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
+      "code" : "b",
+      "display" : "Beta"
+    }]
+  }
+},
+  "error" : ""
+}
+-------------------------------------------------------------------------------------

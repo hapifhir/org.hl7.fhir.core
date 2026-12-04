@@ -9,6 +9,7 @@
   "http://fhir.abda.de/eRezeptAbgabedaten/ValueSet/DAV-VS-ERP-DEUEV-Anlage-8" : null,
   "#VSPHQ9" : null,
   "#c1" : null,
+  "http://hl7.org/fhir/test/CodeSystem/vs-exp-unknown|1.0.0" : null,
   "http://something/something" : null,
   "http://hl7.org/fhir/CodeSystem/c1" : null,
   "http://snomed.info/sct|http://snomed.info/sct/731000124108" : null,
