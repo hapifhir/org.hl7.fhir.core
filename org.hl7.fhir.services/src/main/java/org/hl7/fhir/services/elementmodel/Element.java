@@ -1039,17 +1039,16 @@ public class Element extends Base implements NamedItem {
     Set<String> processed  = new HashSet<String>();
     for (org.hl7.fhir.model.Property p : getChildren()) {
       String name = p.getName();
-      processed.add(name);
       org.hl7.fhir.model.Property o = other.getChildByName(name);
       if (!equalsDeep(p, o))
         return false;
+      processed.add(o.getName());
     }
-    for (org.hl7.fhir.model.Property p : getChildren()) {
-      String name = p.getName();
-      if (!processed.contains(name)) {
-        org.hl7.fhir.model.Property o = other.getChildByName(name);
-        if (!equalsDeep(p, o))
-          return false;
+    for (org.hl7.fhir.model.Property p : other.getChildren()) {
+      // Generated models also list properties that have no value.
+      if (!processed.contains(p.getName()) &&
+          (other instanceof Element || !Base.compareDeep(p.getValues(), Collections.emptyList(), true))) {
+        return false;
       }
     }
     return true;

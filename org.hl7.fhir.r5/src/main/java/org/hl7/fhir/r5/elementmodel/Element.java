@@ -32,6 +32,7 @@ import java.io.PrintStream;
  */
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -1001,17 +1002,16 @@ public class Element extends Base implements NamedItem {
     Set<String> processed  = new HashSet<String>();
     for (org.hl7.fhir.r5.model.Property p : children()) {
       String name = p.getName();
-      processed.add(name);
       org.hl7.fhir.r5.model.Property o = other.getChildByName(name);
       if (!equalsDeep(p, o))
         return false;
+      processed.add(o.getName());
     }
-    for (org.hl7.fhir.r5.model.Property p : children()) {
-      String name = p.getName();
-      if (!processed.contains(name)) {
-        org.hl7.fhir.r5.model.Property o = other.getChildByName(name);
-        if (!equalsDeep(p, o))
-          return false;
+    for (org.hl7.fhir.r5.model.Property p : other.children()) {
+      // Generated models also list properties that have no value.
+      if (!processed.contains(p.getName()) &&
+          (other instanceof Element || !Base.compareDeep(p.getValues(), Collections.emptyList(), true))) {
+        return false;
       }
     }
     return true;

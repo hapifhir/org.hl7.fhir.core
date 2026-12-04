@@ -5720,7 +5720,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         }        
       } else {
         if (!Utilities.existsInList(node.getName(),
-            "a", "span", "b", "em", "i", "strong", "small", "big", "small", "q", "var", "abbr", "acronym", "cite", "kbd", "q", "sub", "sup", "code", "samp", "img", "map", "area")) {
+            "a", "span", "b", "em", "i", "strong", "small", "big", "small", "q", "var", "abbr", "acronym", "cite", "kbd", "q", "sub", "sup", "code", "samp", "img", "map", "area", "br", "tt", "dfn", "bdo")) {
           return false;
         }
       }
@@ -5741,7 +5741,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         }
       }
       for (XhtmlNode c : node.getChildNodes()) {
-        if (!checkHtmlNames(c, block && !"p".equals(node.getName()))) {
+        if (!checkHtmlNames(c, block && !"p".equals(node.getName()))) { // a p can only contain inline content
           return false;
         }
       }
