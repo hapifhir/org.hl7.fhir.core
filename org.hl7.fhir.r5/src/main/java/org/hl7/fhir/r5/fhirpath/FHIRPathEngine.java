@@ -1,6 +1,7 @@
 package org.hl7.fhir.r5.fhirpath;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -3747,12 +3748,13 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       if (!isNormalSizeDecimal(l) || !isNormalSizeDecimal(r)) {
         return result;
       }
-      Decimal d1;
       try {
-        d1 = new Decimal(l.primitiveValue());
         Decimal d2 = new Decimal(r.primitiveValue());
         if (!d2.isZero()) {
-          result.add(new DecimalType(d1.divide(d2).asDecimal()));
+          // FHIRPath Decimal has a step size of 10^-8: do not round the quotient to the precision of the least
+          // precise operand (that rule is for ~), as org.fhir.ucum.Decimal.divide() does (12.0 / 11.9644 gave 1.00)
+          BigDecimal quotient = new BigDecimal(l.primitiveValue()).divide(new BigDecimal(r.primitiveValue()), MathContext.DECIMAL128);
+          result.add(new DecimalType(quotient.stripTrailingZeros().toPlainString()));
         }
       } catch (UcumException e) {
         // just return nothing
