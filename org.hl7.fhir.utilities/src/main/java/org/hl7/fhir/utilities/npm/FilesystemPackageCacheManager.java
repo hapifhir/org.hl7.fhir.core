@@ -99,6 +99,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
   private final List<NpmPackage> temporaryPackages = new ArrayList<>();
 
   private boolean suppressErrors;
+  private boolean allowDuplicateNames;
 
   @Setter
   @Getter
@@ -647,7 +648,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
       String tempDir = Utilities.generateUniqueRandomUUIDPath(cacheFolder.getAbsolutePath());
 
-      NpmPackage extractedNpm = NpmPackage.extractFromTgz(packageTgzInputStream, sourceDesc, tempDir, minimalMemory);
+      NpmPackage extractedNpm = NpmPackage.extractFromTgz(packageTgzInputStream, sourceDesc, tempDir, minimalMemory, allowDuplicateNames);
 
       log.info("");
       log.info("Installing " + stripAlias(actualId) + "#" + version);
@@ -1064,6 +1065,19 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
   public void setSuppressErrors(boolean suppressErrors) {
     this.suppressErrors = suppressErrors;
+  }
+
+  public boolean isAllowDuplicateNames() {
+    return allowDuplicateNames;
+  }
+
+  /**
+   * If true, a package with more than one file of the same name is installed anyway, keeping the first (see
+   * {@link NpmPackage#readTgz(InputStream, String, long, boolean, NpmPackage.TgzEntryHandler)}). For the XIG only:
+   * once installed, the package is in the cache for everything else that uses it
+   */
+  public void setAllowDuplicateNames(boolean allowDuplicateNames) {
+    this.allowDuplicateNames = allowDuplicateNames;
   }
 
   public static IPackageProvider getPackageProvider() {

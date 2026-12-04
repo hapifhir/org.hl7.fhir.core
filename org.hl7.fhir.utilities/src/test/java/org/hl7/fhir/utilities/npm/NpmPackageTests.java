@@ -188,6 +188,22 @@ class NpmPackageTests implements ResourceLoaderTests {
     assertTrue(thrown.getMessage().contains("which are the same file to some systems"), thrown.getMessage());
   }
 
+  /** The XIG takes packages with duplicate names anyway, keeping the first file of the name */
+  @Test
+  void testDuplicateNamesAllowed(@TempDir Path tempDir) throws IOException {
+    byte[] exact = buildTgz("UTF-8", "package/package.json", "{\"name\":\"other\",\"version\":\"9.9.9\"}".getBytes(StandardCharsets.UTF_8));
+    NpmPackage npm = NpmPackage.fromPackageAllowingDuplicateNames(new ByteArrayInputStream(exact), "test");
+    assertEquals("test", npm.name());
+
+    byte[] variant = buildTgz("UTF-8", "./package/Package.JSON", PACKAGE_JSON);
+    npm = NpmPackage.fromPackageAllowingDuplicateNames(new ByteArrayInputStream(variant), "test");
+    assertEquals("test", npm.name());
+
+    // extracting to disk, as the package cache does
+    npm = NpmPackage.extractFromTgz(new ByteArrayInputStream(exact), "test", tempDir.resolve("x").toString(), true, true);
+    assertEquals("test", npm.name());
+  }
+
   /**
    * Two examples of the same name are fine (published packages have them): only the example folders are let off, and
    * only for exactly the same name - not one that differs in case, which is the same file to some file systems

@@ -418,6 +418,7 @@ public class NpmPackage {
   public static final long DEFAULT_MAX_LOAD_SIZE = 1536L * 1024 * 1024;
   private static long defaultMaxLoadSize = DEFAULT_MAX_LOAD_SIZE; // 0 = no limit
   private long maxLoadSize = defaultMaxLoadSize;
+  private boolean allowDuplicateNames;
 
   /**
    * Constructor
@@ -595,11 +596,27 @@ public class NpmPackage {
     return res;
   }
 
+  /**
+   * Load a package, taking it even if it has more than one file of the same name (keeping the first) - see
+   * {@link #readTgz(InputStream, String, long, boolean, TgzEntryHandler)}. For the XIG only
+   */
+  public static NpmPackage fromPackageAllowingDuplicateNames(InputStream tgz, String desc) throws IOException {
+    NpmPackage res = new NpmPackage();
+    res.allowDuplicateNames = true;
+    res.readStream(tgz, desc, false);
+    return res;
+  }
+
   public static NpmPackage extractFromTgz(InputStream tgz, String desc, String tempDir, boolean minimal) throws IOException {
+    return extractFromTgz(tgz, desc, tempDir, minimal, false);
+  }
+
+  /** see {@link #readTgz(InputStream, String, long, boolean, TgzEntryHandler)} for allowDuplicateNames */
+  public static NpmPackage extractFromTgz(InputStream tgz, String desc, String tempDir, boolean minimal, boolean allowDuplicateNames) throws IOException {
     FileUtilities.createDirectory(tempDir);
 
     // no instance yet, so only the default limit applies here
-    long size = readTgz(tgz, desc, defaultMaxLoadSize, new TgzEntryHandler() {
+    long size = readTgz(tgz, desc, defaultMaxLoadSize, allowDuplicateNames, new TgzEntryHandler() {
       @Override
       public void folder(String name) throws IOException {
         if (!Utilities.noString(name)) {
@@ -669,7 +686,7 @@ public class NpmPackage {
 
   public void readStream(InputStream tgz, String desc, boolean progress) throws IOException {
     NpmPackageReadLogger readLogger = new NpmPackageReadLogger(progress);
-    readTgz(tgz, desc, maxLoadSize, new TgzEntryHandler() {
+    readTgz(tgz, desc, maxLoadSize, allowDuplicateNames, new TgzEntryHandler() {
       private boolean haveLoggedDotSlashPrefixWarning = false;
 
       @Override
@@ -787,6 +804,16 @@ public class NpmPackage {
    * @return how many bytes the files decompressed to
    */
   public static long readTgz(InputStream tgz, String desc, long maxLoadSize, TgzEntryHandler handler) throws IOException {
+    return readTgz(tgz, desc, maxLoadSize, false, handler);
+  }
+
+  /**
+   * As {@link #readTgz(InputStream, String, long, TgzEntryHandler)}, but if allowDuplicateNames is true, a file whose
+   * name {@link #checkDuplicateName} would refuse is skipped (with a warning) instead: the first file of that name is
+   * the one the handler gets. This is for tools that survey everything published (the XIG), where taking a broken
+   * package as best we can matters more than refusing it. Other readers should refuse
+   */
+  public static long readTgz(InputStream tgz, String desc, long maxLoadSize, boolean allowDuplicateNames, TgzEntryHandler handler) throws IOException {
     GzipCompressorInputStream gzipIn;
     try {
       gzipIn = new GzipCompressorInputStream(tgz);
@@ -803,6 +830,10 @@ public class NpmPackage {
         if (entry.isDirectory()) {
           handler.folder(name);
         } else {
+          if (allowDuplicateNames && isRefusedDuplicateName(names, name)) {
+            log.warn("Package "+(desc == null ? "" : desc+" ")+"has more than one file named "+name+" (or names that are the same file to some systems); ignoring all but the first");
+            continue;
+          }
           checkDuplicateName(names, name, desc);
           handler.file(name, new FilterInputStream(tarIn) {
             @Override
@@ -849,7 +880,7 @@ public class NpmPackage {
   public static void checkDuplicateName(Map<String, String> names, String name, String desc) throws IOException {
     String key = entryNameKey(name);
     String earlier = names.putIfAbsent(key, name);
-    if (earlier != null && isInExampleFolder(key) && normalisedEntryName(earlier).equals(normalisedEntryName(name))) {
+    if (earlier != null && isAllowedDuplicate(key, earlier, name)) {
       return;
     }
     if (earlier != null) {
@@ -857,6 +888,17 @@ public class NpmPackage {
         ? "it has more than one file named "+name
         : "it has files named "+earlier+" and "+name+", which are the same file to some systems"));
     }
+  }
+
+  /** whether {@link #checkDuplicateName} would refuse name, given the names already seen. Doesn't add name to names */
+  private static boolean isRefusedDuplicateName(Map<String, String> names, String name) {
+    String key = entryNameKey(name);
+    String earlier = names.get(key);
+    return earlier != null && !isAllowedDuplicate(key, earlier, name);
+  }
+
+  private static boolean isAllowedDuplicate(String key, String earlier, String name) {
+    return isInExampleFolder(key) && normalisedEntryName(earlier).equals(normalisedEntryName(name));
   }
 
   /** whether a file (its entryNameKey) is in one of the example folders, or a folder in one */
