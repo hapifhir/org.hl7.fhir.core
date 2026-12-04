@@ -660,11 +660,12 @@ public class ValueSetValidator extends ValueSetProcessBase {
   }
 
   private boolean checkRequiredSupplements(ValidationProcessInfo info) {
-    if (throwToServer) {
-      // these count as used even if no code from their code system has been checked yet, as local ones do
-      for (String s : serverAppliedSupplements) {
-        seeUsedSupplement(s);
-      }
+    // this asks whether each required supplement is available, not whether it's relevant to the code being checked. A
+    // loaded supplement to an included code system is available whether or not that code system is loaded or a server
+    // may be asked, so the ones for code systems that aren't loaded (or are only stubs) count here. A missing code
+    // system is reported when a code from it is checked
+    for (String s : serverAppliedSupplements) {
+      seeUsedSupplement(s);
     }
     List<String> missingSupplements = checkForMissingSupplements();
     if (!missingSupplements.isEmpty()) {
