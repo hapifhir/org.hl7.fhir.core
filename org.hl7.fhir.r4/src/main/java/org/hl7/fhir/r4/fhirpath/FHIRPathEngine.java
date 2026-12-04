@@ -392,6 +392,16 @@ public class FHIRPathEngine {
   }
 
   /**
+   * The type warnings found by the last check() or checkOnTypes() (checkOnTypes also hands them back), which are
+   * then forgotten. check() doesn't clear them first, so take them before a check to start clean
+   */
+  public List<IssueMessage> takeTypeWarnings() {
+    List<IssueMessage> res = new ArrayList<>(typeWarnings);
+    typeWarnings.clear();
+    return res;
+  }
+
+  /**
    * check that paths referred to in the ExpressionNode are valid
    * 
    * xPathStartsWithValueRef is a hack work around for the fact that FHIR Path sometimes needs a different starting point than the xpath
@@ -403,16 +413,6 @@ public class FHIRPathEngine {
    * @throws PathEngineException 
    * @if the path is not valid
    */
-  /**
-   * The type warnings found by the last check() or checkOnTypes() (checkOnTypes also hands them back), which are
-   * then forgotten. check() doesn't clear them first, so take them before a check to start clean
-   */
-  public List<IssueMessage> takeTypeWarnings() {
-    List<IssueMessage> res = new ArrayList<>(typeWarnings);
-    typeWarnings.clear();
-    return res;
-  }
-
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, String context, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
     return check(appContext, rootResourceType, resourceType, context, expr, null);
   }

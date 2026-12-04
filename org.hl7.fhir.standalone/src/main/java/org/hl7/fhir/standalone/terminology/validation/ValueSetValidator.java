@@ -1,6 +1,5 @@
 package org.hl7.fhir.standalone.terminology.validation;
 
-import org.hl7.fhir.standalone.terminology.utilities.StoredExpansionChecker;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -34,6 +33,7 @@ import org.hl7.fhir.standalone.terminology.client.TerminologyClientManager;
 import org.hl7.fhir.standalone.terminology.providers.CodeSystemProvider;
 import org.hl7.fhir.standalone.terminology.providers.SpecialCodeSystem;
 import org.hl7.fhir.standalone.terminology.providers.URICodeSystem;
+import org.hl7.fhir.standalone.terminology.utilities.StoredExpansionChecker;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyOperationContext;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyOperationContext.TerminologyServiceProtectionException;
 import org.hl7.fhir.standalone.terminology.utilities.ValueSetProcessBase;

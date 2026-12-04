@@ -14,6 +14,7 @@ import org.hl7.fhir.r5.model.Parameters;
 import org.hl7.fhir.r5.model.Parameters.ParametersParameterComponent;
 import org.hl7.fhir.r5.model.Property;
 import org.hl7.fhir.r5.model.Resource;
+import org.hl7.fhir.utilities.UserDataNames;
 
 /**
  * Finds modifier extensions in a terminology resource (or in the parameters of a request). The terminology
@@ -53,7 +54,6 @@ public class ModifierExtensionFinder {
     }
   }
 
-  private static final String USER_DATA = "tx.modifier-extensions";
   private static final Found NONE = new Found(null, null, null);
 
   /**
@@ -61,12 +61,12 @@ public class ModifierExtensionFinder {
    * document order), or null if there is none
    */
   public static Found find(Resource resource) {
-    Object cached = resource.getUserData(USER_DATA);
+    Object cached = resource.getUserData(UserDataNames.tx_modifier_extensions);
     if (cached instanceof Found) {
       return cached == NONE ? null : (Found) cached;
     }
     Found found = find(resource, resource.fhirType());
-    resource.setUserData(USER_DATA, found == null ? NONE : found);
+    resource.setUserData(UserDataNames.tx_modifier_extensions, found == null ? NONE : found);
     return found;
   }
 

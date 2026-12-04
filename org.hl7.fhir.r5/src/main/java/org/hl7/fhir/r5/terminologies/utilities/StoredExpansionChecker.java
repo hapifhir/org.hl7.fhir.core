@@ -187,6 +187,28 @@ public class StoredExpansionChecker {
     }
   }
 
+  /** Whether the stored expansion has codes from the code system, or records using it */
+  private static boolean usesSystem(ValueSetExpansionComponent exp, String system) {
+    for (String name : new String[] { "used-codesystem", "version" }) {
+      for (String v : stored(exp, name)) {
+        int i = v.indexOf('|');
+        if ((i < 0 ? v : v.substring(0, i)).equals(system)) {
+          return true;
+        }
+      }
+    }
+    return containsSystem(exp.getContains(), system);
+  }
+
+  private static boolean containsSystem(List<ValueSetExpansionContainsComponent> list, String system) {
+    for (ValueSetExpansionContainsComponent c : list) {
+      if (system.equals(c.getSystem()) || containsSystem(c.getContains(), system)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static boolean versionMatches(String wanted, String used) {
     if (wanted.equals(used)) {
       return true;
@@ -242,6 +264,11 @@ public class StoredExpansionChecker {
 
     // the code system versions it was made from
     for (String[] rule : req.versionRules) {
+      if (!usesSystem(exp, rule[1])) {
+        // a rule about a code system the stored expansion has nothing from (the context's system-version for
+        // SNOMED CT, on a value set of LOINC codes): it doesn't apply
+        continue;
+      }
       Set<String> used = versionsUsed(exp, rule[1]);
       boolean ok = !used.isEmpty();
       for (String u : used) {

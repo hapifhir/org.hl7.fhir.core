@@ -933,6 +933,10 @@ public class ValueSetValidator extends BaseValidator {
   private static final Set<String> SINGLE_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
     "activeOnly", "excludeNotForUI", "excludePostCoordinated", "versionsMatch", "filter", "date", "default-to-latest-version"));
 
+  // parameters that say which version of a code system to use: system|version
+  private static final Set<String> VERSION_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
+    "system-version", "check-system-version", "force-system-version"));
+
   private static final List<String> USED_PARAMETERS = Arrays.asList("used-codesystem", "used-valueset", "used-supplement");
 
   private boolean expansionParameterAffectsMembership(String name) {
@@ -1011,12 +1015,19 @@ public class ValueSetValidator extends BaseValidator {
       }
     }
 
-    // 2. the parameters that control membership: the ones in the value set + the context, vs the ones stated in the expansion
+    // 2. the parameters that control membership: the ones in the value set + the context, vs the ones stated in the expansion.
+    // A version parameter (system-version etc) for a code system that neither expansion has codes from doesn't apply
+    // (the context's system-version for SNOMED CT, on a value set of LOINC codes)
+    Set<String> systems = new HashSet<>(unversionedSystems);
+    for (String s : versionedSystems) {
+      systems.add(s.substring(0, s.indexOf("|")));
+    }
+    collectSystems(exp.getContainsList(), systems);
     Map<String, Set<String>> ourParams = new TreeMap<>();
     for (Element compose : vsSrc.getChildrenByName("compose")) {
       for (Element ext : compose.getChildrenByName("extension")) {
         if (isExpansionParameterExtension(ext)) {
-          addComparableParameter(ourParams, getSubExtensionValue(ext, "name"), getSubExtensionValue(ext, "value"));
+          addComparableParameter(ourParams, systems, getSubExtensionValue(ext, "name"), getSubExtensionValue(ext, "value"));
         }
       }
     }
@@ -1028,13 +1039,13 @@ public class ValueSetValidator extends BaseValidator {
         }
       }
       for (Parameters.ParametersParameterComponent p : cp.getParameterList()) {
-        addComparableParameter(ourParams, p.getName(), p.hasValue() ? p.getValue().primitiveValue() : null);
+        addComparableParameter(ourParams, systems, p.getName(), p.hasValue() ? p.getValue().primitiveValue() : null);
       }
     }
     Map<String, Set<String>> statedParams = new TreeMap<>();
     for (Element parameter : parameters) {
       Element v = parameter.getNamedChild("value", false);
-      addComparableParameter(statedParams, parameter.getNamedChildValue("name"), v == null ? null : v.primitiveValue());
+      addComparableParameter(statedParams, systems, parameter.getNamedChildValue("name"), v == null ? null : v.primitiveValue());
     }
     if (!statedParams.equals(ourParams)) {
       warning(errors, "2026-12-04", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_PARAMS_DIFFERENT, describeParameters(statedParams), describeParameters(ourParams));
@@ -1155,6 +1166,15 @@ public class ValueSetValidator extends BaseValidator {
     }
   }
 
+  private void collectSystems(List<ValueSet.ValueSetExpansionContainsComponent> list, Set<String> systems) {
+    for (ValueSet.ValueSetExpansionContainsComponent ccs : list) {
+      if (ccs.hasSystem()) {
+        systems.add(ccs.getSystem());
+      }
+      collectSystems(ccs.getContainsList(), systems);
+    }
+  }
+
   private void collectKeys(List<ValueSet.ValueSetExpansionContainsComponent> list, Set<String> keys, AtomicInteger count) {
     for (ValueSet.ValueSetExpansionContainsComponent ccs : list) {
       if (ccs.hasCode()) {
@@ -1226,8 +1246,11 @@ public class ValueSetValidator extends BaseValidator {
     }
   }
 
-  private void addComparableParameter(Map<String, Set<String>> params, String name, String value) {
+  private void addComparableParameter(Map<String, Set<String>> params, Set<String> systems, String name, String value) {
     if (name == null || value == null) {
+      return;
+    }
+    if (VERSION_EXPANSION_PARAMETERS.contains(name) && value.contains("|") && !systems.contains(value.substring(0, value.indexOf("|")))) {
       return;
     }
     if (!expansionParameterAffectsMembership(name) || PAGING_EXPANSION_PARAMETERS.contains(name) || isExpansionResultParameter(name)) {

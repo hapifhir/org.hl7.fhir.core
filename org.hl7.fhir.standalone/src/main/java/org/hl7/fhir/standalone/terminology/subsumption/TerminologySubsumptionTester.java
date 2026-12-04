@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
-import org.hl7.fhir.standalone.terminology.utilities.ModifierExtensionFinder;
 import org.hl7.fhir.standalone.context.BaseWorkerContext;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.CodeSystem;
@@ -17,6 +16,7 @@ import org.hl7.fhir.model.core.OperationOutcome.IssueType;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities;
 import org.hl7.fhir.model.utilities.CodeSystemHierarchy;
+import org.hl7.fhir.standalone.terminology.utilities.ModifierExtensionFinder;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyOperationContext;
 import org.hl7.fhir.services.terminology.OpIssueCode;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;

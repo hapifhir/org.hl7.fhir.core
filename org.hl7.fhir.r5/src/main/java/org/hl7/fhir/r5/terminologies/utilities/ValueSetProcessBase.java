@@ -414,6 +414,7 @@ public class ValueSetProcessBase {
       if (f != null && composeNotUsed && vs.hasCompose()) {
         // (rare: a copy without the compose, to look at the rest)
         ValueSet rest = vs.copy();
+        rest.clearUserData(UserDataNames.tx_modifier_extensions); // copy() may copy user data (Base.isCopyUserData): look at the copy, not the original
         rest.setCompose(null);
         f = ModifierExtensionFinder.find(rest);
       }

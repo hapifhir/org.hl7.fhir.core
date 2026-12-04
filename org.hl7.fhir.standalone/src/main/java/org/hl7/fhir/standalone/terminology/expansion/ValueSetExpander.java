@@ -29,7 +29,6 @@ package org.hl7.fhir.standalone.terminology.expansion;
   
  */
 
-import org.hl7.fhir.standalone.terminology.utilities.StoredExpansionChecker;
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -60,6 +59,7 @@ import org.hl7.fhir.model.utilities.CodeSystemUtilities;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.standalone.terminology.providers.CodeSystemProvider;
 import org.hl7.fhir.standalone.terminology.providers.CodeSystemProviderExtension;
+import org.hl7.fhir.standalone.terminology.utilities.StoredExpansionChecker;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyOperationContext;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyOperationContext.TerminologyServiceProtectionException;
 import org.hl7.fhir.standalone.terminology.utilities.ValueSetProcessBase;

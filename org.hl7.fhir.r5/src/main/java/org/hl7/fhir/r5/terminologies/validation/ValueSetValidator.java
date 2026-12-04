@@ -1,6 +1,5 @@
 package org.hl7.fhir.r5.terminologies.validation;
 
-import org.hl7.fhir.r5.terminologies.utilities.StoredExpansionChecker;
 import java.io.IOException;
 
 /*

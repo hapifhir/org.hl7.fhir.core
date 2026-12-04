@@ -276,14 +276,6 @@ public class TxServiceTestHelper {
   }
 
   /**
-   * The operation parameters have to add up to something to validate before any of this is worth
-   * doing: a request with no code, coding or codeableConcept asks nothing, and a code with no
-   * system (and no inferSystem) names nothing. A server reports these from its operation layer,
-   * as a 4xx with an OperationOutcome, before its terminology engine ever sees them. There is no
-   * HTTP layer here and no API to report it through, so the tester answers them itself rather
-   * than making the terminology engine invent a way to say "your request was malformed"
-   */
-  /**
    * A parameter (or a part of one) with a modifier extension makes a request that can't be processed: a
    * modifier extension changes the meaning of what it's on, and no parameter of these operations has one that
    * is understood. As for checkRequest, a server refuses it from its operation layer (a 4xx, with an
@@ -304,6 +296,14 @@ public class TxServiceTestHelper {
     return operationOutcome;
   }
 
+  /**
+   * The operation parameters have to add up to something to validate before any of this is worth
+   * doing: a request with no code, coding or codeableConcept asks nothing, and a code with no
+   * system (and no inferSystem) names nothing. A server reports these from its operation layer,
+   * as a 4xx with an OperationOutcome, before its terminology engine ever sees them. There is no
+   * HTTP layer here and no API to report it through, so the tester answers them itself rather
+   * than making the terminology engine invent a way to say "your request was malformed"
+   */
   private static OperationOutcome checkRequest(org.hl7.fhir.model.core.Parameters p, boolean isCodeSystem) {
     String msg;
     if (p.hasParameter("coding") || p.hasParameter("codeableConcept")) {
