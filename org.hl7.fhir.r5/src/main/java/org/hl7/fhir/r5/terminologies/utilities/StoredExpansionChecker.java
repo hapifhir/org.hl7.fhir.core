@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 import org.hl7.fhir.r5.model.Extension;
 import org.hl7.fhir.r5.model.Parameters;
@@ -43,9 +42,6 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
  * answer to this request
  */
 public class StoredExpansionChecker {
-
-  // anything that isn't a letter or a digit: separates the words of a filter and a display
-  private static final Pattern NON_WORD_CHARS = Pattern.compile("[^\\p{L}\\p{N}]+");
 
   public static final String SUPPLEMENT_EXT = "http://hl7.org/fhir/StructureDefinition/valueset-supplement";
 
@@ -351,9 +347,9 @@ public class StoredExpansionChecker {
     if (code != null && code.toLowerCase().startsWith(filter.trim().toLowerCase())) {
       return true;
     }
-    String[] wanted = NON_WORD_CHARS.split(filter.toLowerCase());
+    String[] wanted = words(filter.toLowerCase());
     for (String name : names) {
-      String[] words = NON_WORD_CHARS.split(name.toLowerCase());
+      String[] words = words(name.toLowerCase());
       boolean all = true;
       for (String w : wanted) {
         if (w.isEmpty()) {
@@ -370,6 +366,39 @@ public class StoredExpansionChecker {
       }
     }
     return false;
+  }
+
+  /**
+   * The words of a filter or a display: runs of letters and numbers - anything else separates words.
+   * (done by hand, not with a regex)
+   */
+  private static String[] words(String s) {
+    List<String> res = new ArrayList<>();
+    StringBuilder b = new StringBuilder();
+    int i = 0;
+    while (i < s.length()) {
+      int cp = s.codePointAt(i);
+      if (isWordChar(cp)) {
+        b.appendCodePoint(cp);
+      } else if (b.length() > 0) {
+        res.add(b.toString());
+        b.setLength(0);
+      }
+      i += Character.charCount(cp);
+    }
+    if (b.length() > 0) {
+      res.add(b.toString());
+    }
+    return res.toArray(new String[0]);
+  }
+
+  // \p{L} or \p{N}
+  private static boolean isWordChar(int cp) {
+    if (Character.isLetter(cp)) {
+      return true;
+    }
+    int t = Character.getType(cp);
+    return t == Character.DECIMAL_DIGIT_NUMBER || t == Character.LETTER_NUMBER || t == Character.OTHER_NUMBER;
   }
 
 }
