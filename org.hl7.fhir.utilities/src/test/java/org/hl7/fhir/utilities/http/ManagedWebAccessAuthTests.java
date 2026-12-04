@@ -1,5 +1,9 @@
 package org.hl7.fhir.utilities.http;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import okhttp3.HttpUrl;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
@@ -10,6 +14,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.net.URL;
@@ -285,6 +290,30 @@ public void testTokenAuthFromSettings() throws IOException, InterruptedException
       null,
       null,
      null, DUMMY_API_KEY, true, true, null);
+  }
+
+  @Test
+  void testWarnsOnlyForUnrecognizedAuthenticationType() {
+    Logger logger = (Logger) LoggerFactory.getLogger(ServerDetailsPOJOHTTPAuthProvider.class);
+    ListAppender<ILoggingEvent> appender = new ListAppender<>();
+    appender.start();
+    logger.addAppender(appender);
+    try {
+      ServerDetailsPOJOHTTPAuthProvider.getHTTPAuthenticationMode(ServerDetailsPOJO.builder().build());
+      ServerDetailsPOJOHTTPAuthProvider.getHTTPAuthenticationMode(ServerDetailsPOJO.builder().authenticationType("NoNe").build());
+      assertThat(appender.list).isEmpty();
+
+      ServerDetailsPOJO serverDetails = ServerDetailsPOJO.builder().authenticationType("basci").build();
+      assertThat(ServerDetailsPOJOHTTPAuthProvider.getHTTPAuthenticationMode(serverDetails))
+        .isEqualTo(HTTPAuthenticationMode.NONE);
+      assertThat(appender.list).singleElement().satisfies(event -> {
+        assertThat(event.getLevel()).isEqualTo(Level.WARN);
+        assertThat(event.getFormattedMessage()).contains("authenticationType", "basci");
+      });
+    } finally {
+      logger.detachAppender(appender);
+      appender.stop();
+    }
   }
 
   @Test
