@@ -2660,7 +2660,7 @@ public class FHIRPathEngine {
         return null;
       }
     } else if (left.hasUnit() || right.hasUnit()) {
-      if (!(left.hasUnit() && right.hasUnit()) || !left.getUnit().equals(right.getUnit())) {
+      if (!(left.hasUnit() && right.hasUnit()) || !calendarUnit(left.getUnit()).equals(calendarUnit(right.getUnit()))) {
         return null;
       }
     }
