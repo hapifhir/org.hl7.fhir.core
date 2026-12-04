@@ -11,6 +11,8 @@ import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetFilterComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetComposeComponent;
+
+import javax.annotation.Nullable;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -839,6 +841,7 @@ public class VCLParser {
    * The VCL expression of an implicit VCL value set URL (http://fhir.org/VCL?v1=...), percent-decoded,
    * or null if the url isn't one
    */
+  @Nullable
   public static String vclFromImplicitUrl(String url) throws VCLParseException {
     if (url == null || !url.startsWith(VCL_URI)) {
       return null;
