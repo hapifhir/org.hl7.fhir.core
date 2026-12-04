@@ -1824,7 +1824,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
         // todo: split this into 10k batches 
         int i = 0;
         while (serverList.size() > i) { 
-          int len = Integer.min(serverList.size(), MAX_BATCH_VALIDATION_SIZE);
+          int len = Integer.min(serverList.size() - i, MAX_BATCH_VALIDATION_SIZE);
           List<CodingValidationRequest> list = serverList.subList(i, i+len);
           i += len;
           getContext().getWorker().validateCodeBatch(getContext().getTerminologyServiceOptions(), list, null);

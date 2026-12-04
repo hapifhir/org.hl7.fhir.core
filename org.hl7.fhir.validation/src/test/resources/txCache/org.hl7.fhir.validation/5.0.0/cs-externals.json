@@ -1,5 +1,6 @@
 {
   "http://hl7.org/fhir/test/CodeSystem/supplement-loinc" : null,
+  "http://fhir.test.invalid/CodeSystem/batch-unknown" : null,
   "http://something" : null,
   "http://hl7.org/fhir/ValueSet/FHIR-version|5.0.0" : null
 }
