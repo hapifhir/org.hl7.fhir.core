@@ -20,8 +20,7 @@ public class MessageHeader50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
     if (src.hasAuthor())
       tgt.addExtension(AUTHOR_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getAuthor()));
-    if (src.hasEvent())
-      tgt.setEvent(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEvent()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "event", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.MessageHeader.MessageDestinationComponent t : src.getDestination())
       tgt.getDestinationList().add(convertMessageDestinationComponent(t));
     if (src.hasSource())
@@ -46,8 +45,7 @@ public class MessageHeader50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, AUTHOR_EXTENSION_URL);
     if (src.hasExtension(AUTHOR_EXTENSION_URL))
       tgt.setAuthor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.model.core.Reference) src.getExtensionByUrl(AUTHOR_EXTENSION_URL).getValue()));
-    if (src.hasEvent())
-      tgt.setEvent(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEvent()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "event", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.MessageHeader.MessageDestinationComponent t : src.getDestinationList())
       tgt.getDestination().add(convertMessageDestinationComponent(t));
     if (src.hasSource())
@@ -72,8 +70,7 @@ public class MessageHeader50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasTarget())
       tgt.addExtension(DESTINATION_TARGET_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getTarget()));
-    if (src.hasEndpoint())
-      tgt.setEndpoint(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEndpoint()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "endpoint", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasReceiver())
@@ -88,8 +85,7 @@ public class MessageHeader50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, DESTINATION_TARGET_EXTENSION_URL);
     if (src.hasExtension(DESTINATION_TARGET_EXTENSION_URL))
       tgt.setTarget(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.model.core.Reference) src.getExtensionByUrl(DESTINATION_TARGET_EXTENSION_URL).getValue()));
-    if (src.hasEndpoint())
-      tgt.setEndpoint(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEndpoint()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "endpoint", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasReceiver())
@@ -102,8 +98,7 @@ public class MessageHeader50_N {
       return null;
     org.hl7.fhir.model.core.MessageHeader.MessageSourceComponent tgt = new org.hl7.fhir.model.core.MessageHeader.MessageSourceComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasEndpoint())
-      tgt.setEndpoint(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEndpoint()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "endpoint", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasSoftware())
@@ -120,8 +115,7 @@ public class MessageHeader50_N {
       return null;
     org.hl7.fhir.r5.model.MessageHeader.MessageSourceComponent tgt = new org.hl7.fhir.r5.model.MessageHeader.MessageSourceComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasEndpoint())
-      tgt.setEndpoint(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEndpoint()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "endpoint", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasSoftware())
@@ -141,7 +135,7 @@ public class MessageHeader50_N {
     if (src.hasIdentifier())
       tgt.setIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getIdentifier()));
     if (src.hasCode())
-      tgt.setCodeElement(convertResponseType(src.getCodeElement()));
+      tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getCodeElement(), convertResponseType(src.getCodeElement()), src.fhirType(), "code"));
     if (src.hasDetails())
       tgt.setDetails(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getDetails()));
     return tgt;
@@ -155,7 +149,7 @@ public class MessageHeader50_N {
     if (src.hasIdentifier())
       tgt.setIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getIdentifier()));
     if (src.hasCode())
-      tgt.setCodeElement(convertResponseType(src.getCodeElement()));
+      tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getCodeElement(), convertResponseType(src.getCodeElement()), src.fhirType(), "code"));
     if (src.hasDetails())
       tgt.setDetails(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getDetails()));
     return tgt;

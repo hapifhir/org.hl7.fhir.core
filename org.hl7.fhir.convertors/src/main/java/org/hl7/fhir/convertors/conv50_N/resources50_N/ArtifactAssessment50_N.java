@@ -8,6 +8,9 @@ import org.hl7.fhir.exceptions.FHIRException;
 
 public class ArtifactAssessment50_N {
 
+  // R5 citeAs[x] is a Reference or markdown, R6's a markdown: a Reference is kept in this extension
+  public static final String CITE_AS_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ArtifactAssessment.citeAs";
+
   // ArtifactAssessment.relatesTo is new in R6, and has no R5 equivalent - it is carried in 
   // R5 as a complex cross-version extension (type + target[x])
   public static final String RELATES_TO_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ArtifactAssessment.relatesTo";
@@ -21,10 +24,10 @@ public class ArtifactAssessment50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
-    if (src.hasCiteAsMarkdownType())
-      tgt.setCiteAsElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getCiteAsMarkdownType()));
-    if (src.hasArtifact())
-      tgt.setArtifact(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getArtifact()));
+    if (src.hasCiteAs())
+      tgt.setCiteAsElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowToR6(src.getCiteAs(), v -> v instanceof org.hl7.fhir.r5.model.MarkdownType ? org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown((org.hl7.fhir.r5.model.MarkdownType) v) : null,
+        (org.hl7.fhir.model.core.MarkdownType v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(v), tgt.getExtension(), CITE_AS_EXTENSION_URL));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "artifact", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(RELATES_TO_EXTENSION_URL)) {
       org.hl7.fhir.model.core.ArtifactAssessment.ArtifactAssessmentRelatesToComponent r = tgt.addRelatesTo();
       if (t.hasExtension("type"))
@@ -42,10 +45,17 @@ public class ArtifactAssessment50_N {
       tgt.setLastReviewDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(src.getLastReviewDateElement()));
     for (org.hl7.fhir.r5.model.ArtifactAssessment.ArtifactAssessmentContentComponent t : src.getContent())
       tgt.getContentList().add(convertArtifactAssessmentContentComponent(t));
+    // R6 restructured content (relatesTo for relatedArtifact, a list of authors, no informationType): when one side's
+    // content doesn't come back from the other's exactly, it is also kept whole, and the way back uses that
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, "content", tgt.getExtension());
+    org.hl7.fhir.r5.model.ArtifactAssessment againR5 = new org.hl7.fhir.r5.model.ArtifactAssessment();
+    for (org.hl7.fhir.model.core.ArtifactAssessment.ArtifactAssessmentContentComponent t : tgt.getContentList())
+      againR5.getContent().add(convertArtifactAssessmentContentComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR5IfNotRegenerated(src, againR5, "content", tgt.getExtension());
     if (src.hasWorkflowStatus())
-      tgt.setWorkflowStatusElement(convertArtifactAssessmentWorkflowStatus(src.getWorkflowStatusElement()));
+      tgt.setWorkflowStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getWorkflowStatusElement(), convertArtifactAssessmentWorkflowStatus(src.getWorkflowStatusElement()), src.fhirType(), "workflowStatus"));
     if (src.hasDisposition())
-      tgt.setDispositionElement(convertArtifactAssessmentDisposition(src.getDispositionElement()));
+      tgt.setDispositionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getDispositionElement(), convertArtifactAssessmentDisposition(src.getDispositionElement()), src.fhirType(), "disposition"));
     return tgt;
   }
 
@@ -58,10 +68,9 @@ public class ArtifactAssessment50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
-    if (src.hasCiteAs())
-      tgt.setCiteAs(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getCiteAsElement()));
-    if (src.hasArtifact())
-      tgt.setArtifact(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getArtifact()));
+    if (src.hasCiteAsElement() || src.hasExtension(CITE_AS_EXTENSION_URL))
+      tgt.setCiteAs(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getCiteAsElement(), (org.hl7.fhir.model.core.MarkdownType v) -> (org.hl7.fhir.r5.model.DataType) org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(v), src.getExtension(), tgt.getExtension(), CITE_AS_EXTENSION_URL));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "artifact", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.ArtifactAssessment.ArtifactAssessmentRelatesToComponent t : src.getRelatesToList()) {
       org.hl7.fhir.r5.model.Extension ext = new org.hl7.fhir.r5.model.Extension(RELATES_TO_EXTENSION_URL);
       if (t.hasType())
@@ -80,10 +89,15 @@ public class ArtifactAssessment50_N {
       tgt.setLastReviewDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(src.getLastReviewDateElement()));
     for (org.hl7.fhir.model.core.ArtifactAssessment.ArtifactAssessmentContentComponent t : src.getContentList())
       tgt.getContent().add(convertArtifactAssessmentContentComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR5(src.getExtension(), tgt, "content", tgt.getExtension());
+    org.hl7.fhir.model.core.ArtifactAssessment againR6 = new org.hl7.fhir.model.core.ArtifactAssessment();
+    for (org.hl7.fhir.r5.model.ArtifactAssessment.ArtifactAssessmentContentComponent t : tgt.getContent())
+      againR6.getContentList().add(convertArtifactAssessmentContentComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, againR6, "content", tgt.getExtension());
     if (src.hasWorkflowStatus())
-      tgt.setWorkflowStatusElement(convertArtifactAssessmentWorkflowStatus(src.getWorkflowStatusElement()));
+      tgt.setWorkflowStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getWorkflowStatusElement(), convertArtifactAssessmentWorkflowStatus(src.getWorkflowStatusElement()), src.fhirType(), "workflowStatus"));
     if (src.hasDisposition())
-      tgt.setDispositionElement(convertArtifactAssessmentDisposition(src.getDispositionElement()));
+      tgt.setDispositionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getDispositionElement(), convertArtifactAssessmentDisposition(src.getDispositionElement()), src.fhirType(), "disposition"));
     return tgt;
   }
 
@@ -102,6 +116,7 @@ public class ArtifactAssessment50_N {
       tgt.setQuantity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getQuantity()));
     if (src.hasAuthor())
       tgt.getAuthorList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getAuthor()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "author", tgt.getExtension());
     for (org.hl7.fhir.r5.model.UriType t : src.getPath())
       tgt.getPathList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(t));
     // todo: R5 content.relatedArtifact <-> R6 content.relatesTo is not handled yet
@@ -127,8 +142,9 @@ public class ArtifactAssessment50_N {
       tgt.getClassifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasQuantity())
       tgt.setQuantity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getQuantity()));
-    for (org.hl7.fhir.model.core.Reference t : src.getAuthorList())
-      tgt.setAuthor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    if (src.hasAuthor())
+      tgt.setAuthor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getAuthorList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "author", tgt.getExtension()); // R6 allows more than one
     for (org.hl7.fhir.model.core.UriType t : src.getPathList())
       tgt.getPath().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(t));
     // todo: R5 content.relatedArtifact <-> R6 content.relatesTo is not handled yet

@@ -17,6 +17,13 @@ public class MeasureReport50_N {
   public static final String GROUP_TYPE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MeasureReport.group.type";
   public static final String GROUP_COMPOSITE_SCORING_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MeasureReport.group.compositeScoring";
   public static final String GROUP_IMPROVEMENT_NOTATION_GUIDANCE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MeasureReport.group.improvementNotationGuidance";
+  // scoring and improvementNotation are the report's in R5 and each group's in R6: R5's is every group's in R6, and the
+  // groups' are R5's when they are all the same; otherwise each group keeps its own in these extensions (and an R5 report
+  // without groups keeps its own in the 5.0 ones)
+  public static final String GROUP_SCORING_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MeasureReport.group.scoring";
+  public static final String GROUP_IMPROVEMENT_NOTATION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MeasureReport.group.improvementNotation";
+  public static final String SCORING_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-MeasureReport.scoring";
+  public static final String IMPROVEMENT_NOTATION_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-MeasureReport.improvementNotation";
   public static final String POPULATION_TITLE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MeasureReport.group.population.title";
   public static final String POPULATION_DESCRIPTION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MeasureReport.group.population.description";
   public static final String POPULATION_COUNT_QUANTITY_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MeasureReport.group.population.countQuantity";
@@ -37,11 +44,11 @@ public class MeasureReport50_N {
     if (src.hasExtension(MESSAGES_EXTENSION_URL))
       tgt.setMessages(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(((org.hl7.fhir.r5.model.Reference) src.getExtensionByUrl(MESSAGES_EXTENSION_URL).getValue())));
     if (src.hasStatus())
-      tgt.setStatusElement(convertMeasureReportStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertMeasureReportStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasType())
-      tgt.setTypeElement(convertMeasureReportType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertMeasureReportType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasDataUpdateType())
-      tgt.setDataUpdateTypeElement(convertSubmitDataUpdateType(src.getDataUpdateTypeElement()));
+      tgt.setDataUpdateTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getDataUpdateTypeElement(), convertSubmitDataUpdateType(src.getDataUpdateTypeElement()), src.fhirType(), "dataUpdateType"));
     if (src.hasMeasure())
       tgt.setMeasureElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getMeasureElement()));
     if (src.hasSubject())
@@ -54,12 +61,17 @@ public class MeasureReport50_N {
       tgt.setReportingVendor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getReportingVendor()));
     if (src.hasLocation())
       tgt.getLocationList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getLocation()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "location", tgt.getExtension());
     if (src.hasPeriod())
       tgt.setPeriod(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Period50_N.convertPeriod(src.getPeriod()));
     if (src.hasInputParameters())
       tgt.setInputParameters(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getInputParameters()));
     for (org.hl7.fhir.r5.model.MeasureReport.MeasureReportGroupComponent t : src.getGroup())
       tgt.getGroupList().add(convertMeasureReportGroupComponent(t, src));
+    if (!src.hasGroup() && src.hasScoring())
+      tgt.addExtension(SCORING_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getScoring()));
+    if (!src.hasGroup() && src.hasImprovementNotation())
+      tgt.addExtension(IMPROVEMENT_NOTATION_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getImprovementNotation()));
     for (org.hl7.fhir.r5.model.Reference t : src.getSupplementalData())
       tgt.getSupplementalDataList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.r5.model.Reference t : src.getEvaluatedResource())
@@ -71,19 +83,27 @@ public class MeasureReport50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.MeasureReport tgt = new org.hl7.fhir.r5.model.MeasureReport();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, SCORING_EXTENSION_URL, IMPROVEMENT_NOTATION_EXTENSION_URL);
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
+    if (src.hasExtension(SCORING_EXTENSION_URL))
+      tgt.setScoring(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) src.getExtensionByUrl(SCORING_EXTENSION_URL).getValue()));
+    else if (sameInAllGroups(src, "scoring"))
+      tgt.setScoring(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getGroupFirstRep().getScoring()));
+    if (src.hasExtension(IMPROVEMENT_NOTATION_EXTENSION_URL))
+      tgt.setImprovementNotation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) src.getExtensionByUrl(IMPROVEMENT_NOTATION_EXTENSION_URL).getValue()));
+    else if (sameInAllGroups(src, "improvementNotation"))
+      tgt.setImprovementNotation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getGroupFirstRep().getImprovementNotation()));
     if (src.hasCategory())
       tgt.addExtension(CATEGORY_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCategory()));
     if (src.hasMessages())
       tgt.addExtension(MESSAGES_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getMessages()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertMeasureReportStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertMeasureReportStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasType())
-      tgt.setTypeElement(convertMeasureReportType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertMeasureReportType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasDataUpdateType())
-      tgt.setDataUpdateTypeElement(convertSubmitDataUpdateType(src.getDataUpdateTypeElement()));
+      tgt.setDataUpdateTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getDataUpdateTypeElement(), convertSubmitDataUpdateType(src.getDataUpdateTypeElement()), src.fhirType(), "dataUpdateType"));
     if (src.hasMeasure())
       tgt.setMeasureElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getMeasureElement()));
     if (src.hasSubject())
@@ -94,8 +114,9 @@ public class MeasureReport50_N {
       tgt.setReporter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getReporter()));
     if (src.hasReportingVendor())
       tgt.setReportingVendor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getReportingVendor()));
-    for (org.hl7.fhir.model.core.Reference t : src.getLocationList())
-      tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    if (src.hasLocation())
+      tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getLocationList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "location", tgt.getExtension()); // R6 allows more than one
     if (src.hasPeriod())
       tgt.setPeriod(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Period50_N.convertPeriod(src.getPeriod()));
     if (src.hasInputParameters())
@@ -109,11 +130,26 @@ public class MeasureReport50_N {
     return tgt;
   }
 
+  // whether every group has the same value for name (and there is one): then it is the R5 report's
+  private static boolean sameInAllGroups(org.hl7.fhir.model.core.MeasureReport src, String name) {
+    org.hl7.fhir.model.Base first = null;
+    for (org.hl7.fhir.model.core.MeasureReport.MeasureReportGroupComponent g : src.getGroupList()) {
+      org.hl7.fhir.model.Base[] v = g.getNamedValue(name, false);
+      if (v == null || v.length == 0 || v[0] == null || v[0].isEmpty())
+        return false;
+      if (first == null)
+        first = v[0];
+      else if (!first.equalsDeep(v[0]))
+        return false;
+    }
+    return first != null;
+  }
+
   public static org.hl7.fhir.model.core.MeasureReport.MeasureReportGroupComponent convertMeasureReportGroupComponent(org.hl7.fhir.r5.model.MeasureReport.MeasureReportGroupComponent src, org.hl7.fhir.r5.model.MeasureReport srcM) throws FHIRException {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.MeasureReport.MeasureReportGroupComponent tgt = new org.hl7.fhir.model.core.MeasureReport.MeasureReportGroupComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, GROUP_TITLE_EXTENSION_URL, GROUP_CALCULATED_DATE_EXTENSION_URL, GROUP_DESCRIPTION_EXTENSION_URL, GROUP_TYPE_EXTENSION_URL, GROUP_COMPOSITE_SCORING_EXTENSION_URL, GROUP_IMPROVEMENT_NOTATION_GUIDANCE_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, GROUP_TITLE_EXTENSION_URL, GROUP_CALCULATED_DATE_EXTENSION_URL, GROUP_DESCRIPTION_EXTENSION_URL, GROUP_TYPE_EXTENSION_URL, GROUP_COMPOSITE_SCORING_EXTENSION_URL, GROUP_IMPROVEMENT_NOTATION_GUIDANCE_EXTENSION_URL, GROUP_SCORING_EXTENSION_URL, GROUP_IMPROVEMENT_NOTATION_EXTENSION_URL);
     if (src.hasLinkId())
       tgt.setLinkIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getLinkIdElement()));
     if (src.hasExtension(GROUP_TITLE_EXTENSION_URL))
@@ -128,9 +164,13 @@ public class MeasureReport50_N {
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(GROUP_TYPE_EXTENSION_URL).getValue())));
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
-    if (srcM.hasScoring()) // scoring moved from the root (R5) to the group (R6)
+    if (src.hasExtension(GROUP_SCORING_EXTENSION_URL))
+      tgt.setScoring(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(GROUP_SCORING_EXTENSION_URL).getValue()));
+    else if (srcM.hasScoring()) // scoring moved from the root (R5) to the group (R6)
       tgt.setScoring(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(srcM.getScoring()));
-    if (srcM.hasImprovementNotation()) // improvementNotation moved from the root (R5) to the group (R6)
+    if (src.hasExtension(GROUP_IMPROVEMENT_NOTATION_EXTENSION_URL))
+      tgt.setImprovementNotation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(GROUP_IMPROVEMENT_NOTATION_EXTENSION_URL).getValue()));
+    else if (srcM.hasImprovementNotation()) // improvementNotation moved from the root (R5) to the group (R6)
       tgt.setImprovementNotation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(srcM.getImprovementNotation()));
     if (src.hasExtension(GROUP_COMPOSITE_SCORING_EXTENSION_URL))
       tgt.setCompositeScoring(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(GROUP_COMPOSITE_SCORING_EXTENSION_URL).getValue())));
@@ -138,8 +178,7 @@ public class MeasureReport50_N {
       tgt.setImprovementNotationGuidance(src.getExtensionByUrl(GROUP_IMPROVEMENT_NOTATION_GUIDANCE_EXTENSION_URL).getValue().primitiveValue());
     for (org.hl7.fhir.r5.model.MeasureReport.MeasureReportGroupPopulationComponent t : src.getPopulation())
       tgt.getPopulationList().add(convertMeasureReportGroupPopulationComponent(t));
-    if (src.hasMeasureScore())
-      tgt.setMeasureScore(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getMeasureScore()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "measureScore", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.MeasureReport.MeasureReportGroupStratifierComponent t : src.getStratifier())
       tgt.getStratifierList().add(convertMeasureReportGroupStratifierComponent(t));
     return tgt;
@@ -164,18 +203,17 @@ public class MeasureReport50_N {
       tgt.addExtension(GROUP_TYPE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
-    if (src.hasScoring()) // scoring moved from the root (R5) to the group (R6)
-      tgtM.setScoring(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getScoring()));
-    if (src.hasImprovementNotation()) // improvementNotation moved from the root (R5) to the group (R6)
-      tgtM.setImprovementNotation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getImprovementNotation()));
+    if (src.hasScoring() && !tgtM.hasScoring()) // the report's in R5, unless the groups' differ
+      tgt.addExtension(GROUP_SCORING_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getScoring()));
+    if (src.hasImprovementNotation() && !tgtM.hasImprovementNotation())
+      tgt.addExtension(GROUP_IMPROVEMENT_NOTATION_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getImprovementNotation()));
     if (src.hasCompositeScoring())
       tgt.addExtension(GROUP_COMPOSITE_SCORING_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCompositeScoring()));
     if (src.hasImprovementNotationGuidance())
       tgt.addExtension(GROUP_IMPROVEMENT_NOTATION_GUIDANCE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getImprovementNotationGuidanceElement()));
     for (org.hl7.fhir.model.core.MeasureReport.MeasureReportGroupPopulationComponent t : src.getPopulationList())
       tgt.getPopulation().add(convertMeasureReportGroupPopulationComponent(t));
-    if (src.hasMeasureScore())
-      tgt.setMeasureScore(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getMeasureScore()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "measureScore", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.MeasureReport.MeasureReportGroupStratifierComponent t : src.getStratifierList())
       tgt.getStratifier().add(convertMeasureReportGroupStratifierComponent(t));
     return tgt;
@@ -274,14 +312,12 @@ public class MeasureReport50_N {
       return null;
     org.hl7.fhir.model.core.MeasureReport.StratifierGroupComponent tgt = new org.hl7.fhir.model.core.MeasureReport.StratifierGroupComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.MeasureReport.StratifierGroupComponentComponent t : src.getComponent())
       tgt.getComponentList().add(convertStratifierGroupComponentComponent(t));
     for (org.hl7.fhir.r5.model.MeasureReport.StratifierGroupPopulationComponent t : src.getPopulation())
       tgt.getPopulationList().add(convertStratifierGroupPopulationComponent(t));
-    if (src.hasMeasureScore())
-      tgt.setMeasureScore(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getMeasureScore()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "measureScore", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -290,14 +326,12 @@ public class MeasureReport50_N {
       return null;
     org.hl7.fhir.r5.model.MeasureReport.StratifierGroupComponent tgt = new org.hl7.fhir.r5.model.MeasureReport.StratifierGroupComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.MeasureReport.StratifierGroupComponentComponent t : src.getComponentList())
       tgt.getComponent().add(convertStratifierGroupComponentComponent(t));
     for (org.hl7.fhir.model.core.MeasureReport.StratifierGroupPopulationComponent t : src.getPopulationList())
       tgt.getPopulation().add(convertStratifierGroupPopulationComponent(t));
-    if (src.hasMeasureScore())
-      tgt.setMeasureScore(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getMeasureScore()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "measureScore", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -312,8 +346,7 @@ public class MeasureReport50_N {
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasExtension(STRATUM_COMPONENT_DESCRIPTION_EXTENSION_URL))
       tgt.setDescription(src.getExtensionByUrl(STRATUM_COMPONENT_DESCRIPTION_EXTENSION_URL).getValue().primitiveValue());
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -328,8 +361,7 @@ public class MeasureReport50_N {
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasDescription())
       tgt.addExtension(STRATUM_COMPONENT_DESCRIPTION_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDescriptionElement()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 

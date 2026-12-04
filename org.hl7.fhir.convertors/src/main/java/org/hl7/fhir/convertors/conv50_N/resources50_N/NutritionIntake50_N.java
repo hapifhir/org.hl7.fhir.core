@@ -32,7 +32,7 @@ public class NutritionIntake50_N {
     for (org.hl7.fhir.r5.model.Reference t : src.getPartOf())
       tgt.getPartOfList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertEventStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertEventStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getStatusReason())
       tgt.getStatusReasonList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasCode())
@@ -41,14 +41,19 @@ public class NutritionIntake50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasRecorded())
       tgt.setRecordedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedElement()));
-    if (src.hasReported())
-      tgt.setReported(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getReported()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "reported", tgt, tgt.getExtension());
     for (NutritionIntake.NutritionIntakeConsumedItemComponent t : src.getConsumedItem())
       tgt.getNutritionItemList().add(convertNutritionIntakeNutritionItemComponent(t));
+    // R5 consumedItem is R6 nutritionItem (consumed and not consumed items): when one side's don't come back from the
+    // other's exactly, they are also kept whole in cross-version extensions, which the way back uses
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, "nutritionItem", tgt.getExtension());
+    org.hl7.fhir.r5.model.NutritionIntake againR5 = new org.hl7.fhir.r5.model.NutritionIntake();
+    for (org.hl7.fhir.model.core.NutritionIntake.NutritionIntakeNutritionItemComponent t : tgt.getNutritionItemList())
+      againR5.getConsumedItem().add(convertNutritionIntakeNutritionItemComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR5IfNotRegenerated(src, againR5, "consumedItem", tgt.getExtension());
     for (org.hl7.fhir.r5.model.NutritionIntake.NutritionIntakePerformerComponent t : src.getPerformer())
       tgt.getPerformerList().add(convertNutritionIntakePerformerComponent(t));
     if (src.hasLocation())
@@ -78,7 +83,7 @@ public class NutritionIntake50_N {
     for (org.hl7.fhir.model.core.Reference t : src.getPartOfList())
       tgt.getPartOf().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertEventStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertEventStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getStatusReasonList())
       tgt.getStatusReason().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasCode())
@@ -87,14 +92,17 @@ public class NutritionIntake50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasRecorded())
       tgt.setRecordedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedElement()));
-    if (src.hasReported())
-      tgt.setReported(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getReported()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "reported", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.NutritionIntake.NutritionIntakeNutritionItemComponent t : src.getNutritionItemList())
       tgt.getConsumedItem().add(convertNutritionIntakeNutritionItemComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR5(src.getExtension(), tgt, "consumedItem", tgt.getExtension());
+    org.hl7.fhir.model.core.NutritionIntake againR6 = new org.hl7.fhir.model.core.NutritionIntake();
+    for (NutritionIntake.NutritionIntakeConsumedItemComponent t : tgt.getConsumedItem())
+      againR6.getNutritionItemList().add(convertNutritionIntakeNutritionItemComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, againR6, "nutritionItem", tgt.getExtension());
     for (org.hl7.fhir.model.core.NutritionIntake.NutritionIntakePerformerComponent t : src.getPerformerList())
       tgt.getPerformer().add(convertNutritionIntakePerformerComponent(t));
     if (src.hasLocation())
@@ -143,6 +151,8 @@ public class NutritionIntake50_N {
           ti.setEnergy(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity((org.hl7.fhir.r5.model.Quantity) t.getExtensionByUrl("energy").getValue()));
       }
     }
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "consumedItem", tgt.getExtensionList());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "notConsumedItem", tgt.getExtensionList());
     return tgt;
   }
 
@@ -155,7 +165,10 @@ public class NutritionIntake50_N {
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasNutritionProduct())
       tgt.setNutritionProduct(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getNutritionProduct()));
+    // R6 has lists of consumed and not consumed items, R5 one item: the first is R5's, the others go in 6.0 extensions
     if (src.hasConsumedItem()) {
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "consumedItem", tgt.getExtension());
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesToR5(src, "notConsumedItem", 0, tgt.getExtension());
       if (src.getConsumedItemFirstRep().hasSchedule())
         tgt.setSchedule(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Timing50_N.convertTiming(src.getConsumedItemFirstRep().getSchedule()));
       if (src.getConsumedItemFirstRep().hasAmount())
@@ -173,7 +186,8 @@ public class NutritionIntake50_N {
         tgt.addExtension(ext);
       }
     }
-    if (src.hasNotConsumedItem()) {
+    if (src.hasNotConsumedItem() && !src.hasConsumedItem()) {
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "notConsumedItem", tgt.getExtension());
       tgt.setNotConsumed(true);
       if (src.getNotConsumedItemFirstRep().hasReason())
         tgt.setNotConsumedReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getNotConsumedItemFirstRep().getReason()));

@@ -13,6 +13,36 @@ import org.hl7.fhir.model.core.MarkdownType;
 
 public class MedicationRequest50_N {
 
+  // R6 effectiveTiming[x] can be a Duration or Range too, R5 effectiveDosePeriod only a Period: those are kept here
+  public static final String EFFECTIVE_TIMING_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MedicationRequest.effectiveTiming";
+
+  // R5 dispenseRequest.dispenserInstruction are Annotations, R6's CodeableConcepts: plain text maps to text both ways,
+  // and when any is more than that, all of them are kept in the other version's extensions
+  public static final String DISPENSER_INSTRUCTION_R5_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-MedicationRequest.dispenseRequest.dispenserInstruction";
+  public static final String DISPENSER_INSTRUCTION_R6_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MedicationRequest.dispenseRequest.dispenserInstruction";
+
+  private static void dispenserInstructionToR6(org.hl7.fhir.r5.model.MedicationRequest.MedicationRequestDispenseRequestComponent src, org.hl7.fhir.model.core.MedicationRequest.MedicationRequestDispenseRequestComponent tgt) throws FHIRException {
+    boolean plain = src.getDispenserInstruction().stream().allMatch(a -> a.hasText() && !a.hasId() && !a.hasExtension() && !a.hasAuthor() && !a.hasTime() && !a.getTextElement().hasExtension() && !a.getTextElement().hasId());
+    for (org.hl7.fhir.r5.model.Annotation a : src.getDispenserInstruction())
+      if (plain)
+        tgt.getDispenserInstructionList().add(new org.hl7.fhir.model.core.CodeableConcept().setText(a.getText()));
+      else
+        tgt.addExtension(DISPENSER_INSTRUCTION_R5_EXTENSION_URL, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(a));
+    for (org.hl7.fhir.r5.model.Extension e : src.getExtensionsByUrl(DISPENSER_INSTRUCTION_R6_EXTENSION_URL))
+      tgt.getDispenserInstructionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) e.getValue()));
+  }
+
+  private static void dispenserInstructionToR5(org.hl7.fhir.model.core.MedicationRequest.MedicationRequestDispenseRequestComponent src, org.hl7.fhir.r5.model.MedicationRequest.MedicationRequestDispenseRequestComponent tgt) throws FHIRException {
+    for (org.hl7.fhir.model.core.Extension e : src.getExtensionsByUrl(DISPENSER_INSTRUCTION_R5_EXTENSION_URL))
+      tgt.getDispenserInstruction().add((org.hl7.fhir.r5.model.Annotation) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue()));
+    boolean plain = src.getDispenserInstructionList().stream().allMatch(c -> c.hasText() && !c.hasCoding() && !c.hasId() && !c.hasExtension() && !c.getTextElement().hasExtension() && !c.getTextElement().hasId());
+    for (org.hl7.fhir.model.core.CodeableConcept c : src.getDispenserInstructionList())
+      if (plain)
+        tgt.getDispenserInstruction().add(new org.hl7.fhir.r5.model.Annotation().setText(c.getText()));
+      else
+        tgt.addExtension(DISPENSER_INSTRUCTION_R6_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(c));
+  }
+
   // isRecordOfRequest and dispenseRequest.destination are new in R6 - carried in R5 as
   // cross-version extensions
   public static final String IS_RECORD_OF_REQUEST_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-MedicationRequest.isRecordOfRequest";
@@ -22,7 +52,7 @@ public class MedicationRequest50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.MedicationRequest tgt = new org.hl7.fhir.model.core.MedicationRequest();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, IS_RECORD_OF_REQUEST_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, IS_RECORD_OF_REQUEST_EXTENSION_URL, EFFECTIVE_TIMING_EXTENSION_URL);
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     for (org.hl7.fhir.r5.model.Reference t : src.getBasedOn())
@@ -32,17 +62,17 @@ public class MedicationRequest50_N {
     if (src.hasGroupIdentifier())
       tgt.setGroupIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getGroupIdentifier()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertMedicationrequestStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertMedicationrequestStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasStatusReason())
       tgt.setStatusReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatusReason()));
     if (src.hasStatusChanged())
       tgt.setStatusChangedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getStatusChangedElement()));
     if (src.hasIntent())
-      tgt.setIntentElement(convertMedicationRequestIntent(src.getIntentElement()));
+      tgt.setIntentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getIntentElement(), convertMedicationRequestIntent(src.getIntentElement()), src.fhirType(), "intent"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCategory())
       tgt.getCategoryList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasPriority())
-      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()));
+      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getPriorityElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()), src.fhirType(), "priority"));
     if (src.hasDoNotPerform())
       tgt.setDoNotPerformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getDoNotPerformElement()));
     if (src.hasMedication())
@@ -79,21 +109,25 @@ public class MedicationRequest50_N {
       tgt.getNoteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     if (src.hasEffectiveDosePeriod())
       tgt.setEffectiveTiming(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEffectiveDosePeriod()));
+    else if (src.hasExtension(EFFECTIVE_TIMING_EXTENSION_URL))
+      tgt.setEffectiveTiming(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getExtensionByUrl(EFFECTIVE_TIMING_EXTENSION_URL).getValue()));
 
     for (org.hl7.fhir.r5.model.Dosage t : src.getDosageInstruction()) {
       DosageDetails.DosageDetailsStepComponent dd = tgt.getDosageInstruction().getStepFirstRep();
       dd.addComponent(Dosage50_N.convertDosage(t));
-      MarkdownType instructions = MarkDown50_N.convertStringToMarkDown(t.getPatientInstructionElement());
-      if (instructions != null) {
-        tgt.getDosageInstruction().setRenderedInstructionElement(instructions);
-      }
     }
+    // R5 renders the whole instruction on the resource, R6 in the DosageDetails (a dosage's patientInstruction is
+    // the dosage's own, and stays there)
+    if (src.hasRenderedDosageInstruction())
+      tgt.getDosageInstruction().setRenderedInstructionElement(MarkDown50_N.convertMarkDown(src.getRenderedDosageInstructionElement()));
     if (src.hasDispenseRequest())
       tgt.setDispenseRequest(convertMedicationRequestDispenseRequestComponent(src.getDispenseRequest()));
     if (src.hasSubstitution())
       tgt.setSubstitution(convertMedicationRequestSubstitutionComponent(src.getSubstitution()));
     for (org.hl7.fhir.r5.model.Reference t : src.getEventHistory())
       tgt.getEventHistoryList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    // an R6 dosageInstruction the R5 dosages don't give back (steps, safety...) was kept whole on the way to R5
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, "dosageInstruction", tgt.getExtension());
     return tgt;
   }
 
@@ -111,17 +145,17 @@ public class MedicationRequest50_N {
     if (src.hasGroupIdentifier())
       tgt.setGroupIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getGroupIdentifier()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertMedicationrequestStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertMedicationrequestStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasStatusReason())
       tgt.setStatusReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatusReason()));
     if (src.hasStatusChanged())
       tgt.setStatusChangedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getStatusChangedElement()));
     if (src.hasIntent())
-      tgt.setIntentElement(convertMedicationRequestIntent(src.getIntentElement()));
+      tgt.setIntentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getIntentElement(), convertMedicationRequestIntent(src.getIntentElement()), src.fhirType(), "intent"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCategoryList())
       tgt.getCategory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasPriority())
-      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()));
+      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getPriorityElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()), src.fhirType(), "priority"));
     if (src.hasDoNotPerform())
       tgt.setDoNotPerformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getDoNotPerformElement()));
     if (src.hasMedication())
@@ -158,16 +192,14 @@ public class MedicationRequest50_N {
       tgt.getNote().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     if (src.hasEffectiveTimingPeriod())
       tgt.setEffectiveDosePeriod(Period50_N.convertPeriod(src.getEffectiveTimingPeriod()));
+    else if (src.hasEffectiveTiming())
+      tgt.addExtension(EFFECTIVE_TIMING_EXTENSION_URL, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEffectiveTiming()));
     if (src.hasDosageInstruction()) {
-      org.hl7.fhir.r5.model.StringType instructions = MarkDown50_N.convertMarkDownToString(src.getDosageInstruction().getRenderedInstructionElement());
+      if (src.getDosageInstruction().hasRenderedInstruction())
+        tgt.setRenderedDosageInstructionElement(MarkDown50_N.convertMarkDown(src.getDosageInstruction().getRenderedInstructionElement()));
       for (DosageDetails.DosageDetailsStepComponent t : src.getDosageInstruction().getStepList()) {
         for (org.hl7.fhir.model.core.Dosage tt : t.getComponentList()) {
-          org.hl7.fhir.r5.model.Dosage d = Dosage50_N.convertDosage((org.hl7.fhir.model.core.Dosage) tt);
-          if (instructions != null) {
-            d.setPatientInstructionElement(instructions);
-            instructions = null;
-          }
-          tgt.addDosageInstruction(d);
+          tgt.addDosageInstruction(Dosage50_N.convertDosage((org.hl7.fhir.model.core.Dosage) tt));
         }
       }
     }
@@ -177,6 +209,10 @@ public class MedicationRequest50_N {
       tgt.setSubstitution(convertMedicationRequestSubstitutionComponent(src.getSubstitution()));
     for (org.hl7.fhir.model.core.Reference t : src.getEventHistoryList())
       tgt.getEventHistory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    // R6 dosageInstruction is one DosageDetails (steps of dosages, safety), R5 has a list of dosages: when those don't give it back, it
+    // is also kept whole
+    if (src.hasDosageInstruction())
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, convertMedicationRequest(tgt), "dosageInstruction", tgt.getExtension());
     return tgt;
   }
 
@@ -184,7 +220,8 @@ public class MedicationRequest50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.MedicationRequest.MedicationRequestDispenseRequestComponent tgt = new org.hl7.fhir.model.core.MedicationRequest.MedicationRequestDispenseRequestComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, DISPENSE_DESTINATION_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, DISPENSE_DESTINATION_EXTENSION_URL, DISPENSER_INSTRUCTION_R6_EXTENSION_URL);
+    dispenserInstructionToR6(src, tgt);
     if (src.hasInitialFill())
       tgt.setInitialFill(convertMedicationRequestDispenseRequestInitialFillComponent(src.getInitialFill()));
     if (src.hasDispenseInterval())
@@ -210,7 +247,8 @@ public class MedicationRequest50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.MedicationRequest.MedicationRequestDispenseRequestComponent tgt = new org.hl7.fhir.r5.model.MedicationRequest.MedicationRequestDispenseRequestComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, DISPENSER_INSTRUCTION_R5_EXTENSION_URL);
+    dispenserInstructionToR5(src, tgt);
     if (src.hasInitialFill())
       tgt.setInitialFill(convertMedicationRequestDispenseRequestInitialFillComponent(src.getInitialFill()));
     if (src.hasDispenseInterval())
@@ -261,8 +299,7 @@ public class MedicationRequest50_N {
       return null;
     org.hl7.fhir.model.core.MedicationRequest.MedicationRequestSubstitutionComponent tgt = new org.hl7.fhir.model.core.MedicationRequest.MedicationRequestSubstitutionComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasAllowed())
-      tgt.setAllowed(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAllowed()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "allowed", tgt, tgt.getExtension());
     if (src.hasReason())
       tgt.setReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getReason()));
     return tgt;
@@ -273,8 +310,7 @@ public class MedicationRequest50_N {
       return null;
     org.hl7.fhir.r5.model.MedicationRequest.MedicationRequestSubstitutionComponent tgt = new org.hl7.fhir.r5.model.MedicationRequest.MedicationRequestSubstitutionComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasAllowed())
-      tgt.setAllowed(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAllowed()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "allowed", tgt, tgt.getExtension());
     if (src.hasReason())
       tgt.setReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getReason()));
     return tgt;

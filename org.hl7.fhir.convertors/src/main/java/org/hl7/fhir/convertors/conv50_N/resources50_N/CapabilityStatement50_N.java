@@ -15,7 +15,6 @@ public class CapabilityStatement50_N {
   public static final String ACTOR_DEFINITION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-CapabilityStatement.actorDefinition";
   public static final String RESOURCE_DEFINITION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-CapabilityStatement.rest.resource.definition";
 
-  private static final String RESTFUL_INTERACTION_TYPE = "";
 
   public static org.hl7.fhir.model.core.CapabilityStatement convertCapabilityStatement(org.hl7.fhir.r5.model.CapabilityStatement src) throws FHIRException {
     if (src == null)
@@ -28,14 +27,13 @@ public class CapabilityStatement50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -59,7 +57,7 @@ public class CapabilityStatement50_N {
     if (src.hasCopyrightLabel())
       tgt.setCopyrightLabelElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getCopyrightLabelElement()));
     if (src.hasKind())
-      tgt.setKindElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCapabilityStatementKind(src.getKindElement()));
+      tgt.setKindElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getKindElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCapabilityStatementKind(src.getKindElement()), src.fhirType(), "kind"));
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getInstantiates())
       tgt.getInstantiatesList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getImports())
@@ -69,11 +67,11 @@ public class CapabilityStatement50_N {
     if (src.hasImplementation())
       tgt.setImplementation(convertCapabilityStatementImplementationComponent(src.getImplementation()));
     if (src.hasFhirVersion())
-      tgt.setFhirVersionElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(src.getFhirVersionElement()));
+      tgt.setFhirVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getFhirVersionElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(src.getFhirVersionElement()), src.fhirType(), "fhirVersion"));
     for (org.hl7.fhir.r5.model.CodeType t : src.getFormat())
       tgt.getFormatList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(t));
     for (org.hl7.fhir.r5.model.CodeType t : src.getPatchFormat())
-      tgt.getPatchFormatList().add(convertPatchMimeTypes(t));
+      tgt.getPatchFormatList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepUnknownR5Code(t, convertPatchMimeTypes(t), src.fhirType(), "patchFormat"));
     for (org.hl7.fhir.r5.model.CodeType t : src.getAcceptLanguage())
       tgt.getAcceptLanguageList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(t));
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getImplementationGuide())
@@ -84,6 +82,9 @@ public class CapabilityStatement50_N {
       tgt.getMessagingList().add(convertCapabilityStatementMessagingComponent(t));
     for (org.hl7.fhir.r5.model.CapabilityStatement.CapabilityStatementDocumentComponent t : src.getDocument())
       tgt.getDocumentList().add(convertCapabilityStatementDocumentComponent(t));
+    // R6 elements that R5 couldn't give back were kept whole on the way to R5
+    for (String name : new String[] {"rest"})
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, name, tgt.getExtension());
     return tgt;
   }
 
@@ -98,14 +99,13 @@ public class CapabilityStatement50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -129,7 +129,7 @@ public class CapabilityStatement50_N {
     if (src.hasCopyrightLabel())
       tgt.setCopyrightLabelElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getCopyrightLabelElement()));
     if (src.hasKind())
-      tgt.setKindElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCapabilityStatementKind(src.getKindElement()));
+      tgt.setKindElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getKindElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCapabilityStatementKind(src.getKindElement()), src.fhirType(), "kind"));
     for (org.hl7.fhir.model.core.CanonicalType t : src.getInstantiatesList())
       tgt.getInstantiates().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
     for (org.hl7.fhir.model.core.CanonicalType t : src.getImportsList())
@@ -139,11 +139,11 @@ public class CapabilityStatement50_N {
     if (src.hasImplementation())
       tgt.setImplementation(convertCapabilityStatementImplementationComponent(src.getImplementation()));
     if (src.hasFhirVersion())
-      tgt.setFhirVersionElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(src.getFhirVersionElement()));
+      tgt.setFhirVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getFhirVersionElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(src.getFhirVersionElement()), src.fhirType(), "fhirVersion"));
     for (org.hl7.fhir.model.core.CodeType t : src.getFormatList())
       tgt.getFormat().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(t));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.CapabilityStatement.PatchMimeTypes> t : src.getPatchFormatList())
-      tgt.getPatchFormat().add(convertPatchMimeTypes(t));
+      tgt.getPatchFormat().add(restorePatchFormat(convertPatchMimeTypes(t), src.fhirType()));
     for (org.hl7.fhir.model.core.CodeType t : src.getAcceptLanguageList())
       tgt.getAcceptLanguage().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(t));
     for (org.hl7.fhir.model.core.CanonicalType t : src.getImplementationGuideList())
@@ -154,6 +154,14 @@ public class CapabilityStatement50_N {
       tgt.getMessaging().add(convertCapabilityStatementMessagingComponent(t));
     for (org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementDocumentComponent t : src.getDocumentList())
       tgt.getDocument().add(convertCapabilityStatementDocumentComponent(t));
+    // elements R6 holds more of than R5 (other types, codes, structure): those the R5 resource doesn't give back are
+    // also kept whole
+    String[] kept = new String[] {"rest"};
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasAnyValue(src, kept)) {
+      org.hl7.fhir.model.core.CapabilityStatement again = convertCapabilityStatement(tgt);
+      for (String name : kept)
+        org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, again, name, tgt.getExtension());
+    }
     return tgt;
   }
 
@@ -219,7 +227,7 @@ public class CapabilityStatement50_N {
     org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestComponent tgt = new org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMode())
-      tgt.setModeElement(convertRestfulCapabilityMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getModeElement(), convertRestfulCapabilityMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDocumentationElement()));
     if (src.hasSecurity())
@@ -243,7 +251,7 @@ public class CapabilityStatement50_N {
     org.hl7.fhir.r5.model.CapabilityStatement.CapabilityStatementRestComponent tgt = new org.hl7.fhir.r5.model.CapabilityStatement.CapabilityStatementRestComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMode())
-      tgt.setModeElement(convertRestfulCapabilityMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getModeElement(), convertRestfulCapabilityMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDocumentationElement()));
     if (src.hasSecurity())
@@ -307,7 +315,7 @@ public class CapabilityStatement50_N {
     for (org.hl7.fhir.r5.model.CapabilityStatement.ResourceInteractionComponent t : src.getInteraction())
       tgt.getInteractionList().add(convertResourceInteractionComponent(t));
     if (src.hasVersioning())
-      tgt.setVersioningElement(convertResourceVersionPolicy(src.getVersioningElement()));
+      tgt.setVersioningElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getVersioningElement(), convertResourceVersionPolicy(src.getVersioningElement()), src.fhirType(), "versioning"));
     if (src.hasReadHistory())
       tgt.setReadHistoryElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getReadHistoryElement()));
     if (src.hasUpdateCreate())
@@ -315,15 +323,15 @@ public class CapabilityStatement50_N {
     if (src.hasConditionalCreate())
       tgt.setConditionalCreateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getConditionalCreateElement()));
     if (src.hasConditionalRead())
-      tgt.setConditionalReadElement(convertConditionalReadStatus(src.getConditionalReadElement()));
+      tgt.setConditionalReadElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getConditionalReadElement(), convertConditionalReadStatus(src.getConditionalReadElement()), src.fhirType(), "conditionalRead"));
     if (src.hasConditionalUpdate())
       tgt.setConditionalUpdateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getConditionalUpdateElement()));
     if (src.hasConditionalPatch())
       tgt.setConditionalPatchElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getConditionalPatchElement()));
     if (src.hasConditionalDelete())
-      tgt.setConditionalDeleteElement(convertConditionalDeleteStatus(src.getConditionalDeleteElement()));
+      tgt.setConditionalDeleteElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getConditionalDeleteElement(), convertConditionalDeleteStatus(src.getConditionalDeleteElement()), src.fhirType(), "conditionalDelete"));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.CapabilityStatement.ReferenceHandlingPolicy> t : src.getReferencePolicy())
-      tgt.getReferencePolicyList().add(convertReferenceHandlingPolicy(t));
+      tgt.getReferencePolicyList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertReferenceHandlingPolicy(t), src.fhirType(), "referencePolicy"));
     for (org.hl7.fhir.r5.model.StringType t : src.getSearchInclude())
       tgt.getSearchIncludeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(t));
     for (org.hl7.fhir.r5.model.StringType t : src.getSearchRevInclude())
@@ -353,7 +361,7 @@ public class CapabilityStatement50_N {
     for (org.hl7.fhir.model.core.CapabilityStatement.ResourceInteractionComponent t : src.getInteractionList())
       tgt.getInteraction().add(convertResourceInteractionComponent(t));
     if (src.hasVersioning())
-      tgt.setVersioningElement(convertResourceVersionPolicy(src.getVersioningElement()));
+      tgt.setVersioningElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getVersioningElement(), convertResourceVersionPolicy(src.getVersioningElement()), src.fhirType(), "versioning"));
     if (src.hasReadHistory())
       tgt.setReadHistoryElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getReadHistoryElement()));
     if (src.hasUpdateCreate())
@@ -361,15 +369,15 @@ public class CapabilityStatement50_N {
     if (src.hasConditionalCreate())
       tgt.setConditionalCreateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getConditionalCreateElement()));
     if (src.hasConditionalRead())
-      tgt.setConditionalReadElement(convertConditionalReadStatus(src.getConditionalReadElement()));
+      tgt.setConditionalReadElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getConditionalReadElement(), convertConditionalReadStatus(src.getConditionalReadElement()), src.fhirType(), "conditionalRead"));
     if (src.hasConditionalUpdate())
       tgt.setConditionalUpdateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getConditionalUpdateElement()));
     if (src.hasConditionalPatch())
       tgt.setConditionalPatchElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getConditionalPatchElement()));
     if (src.hasConditionalDelete())
-      tgt.setConditionalDeleteElement(convertConditionalDeleteStatus(src.getConditionalDeleteElement()));
+      tgt.setConditionalDeleteElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getConditionalDeleteElement(), convertConditionalDeleteStatus(src.getConditionalDeleteElement()), src.fhirType(), "conditionalDelete"));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.CapabilityStatement.ReferenceHandlingPolicy> t : src.getReferencePolicyList())
-      tgt.getReferencePolicy().add(convertReferenceHandlingPolicy(t));
+      tgt.getReferencePolicy().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertReferenceHandlingPolicy(t), src.fhirType(), "referencePolicy"));
     for (org.hl7.fhir.model.core.StringType t : src.getSearchIncludeList())
       tgt.getSearchInclude().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(t));
     for (org.hl7.fhir.model.core.StringType t : src.getSearchRevIncludeList())
@@ -387,7 +395,7 @@ public class CapabilityStatement50_N {
     org.hl7.fhir.model.core.CapabilityStatement.ResourceInteractionComponent tgt = new org.hl7.fhir.model.core.CapabilityStatement.ResourceInteractionComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
-      tgt.setCodeElement(convertTypeRestfulInteraction(src.getCodeElement()));
+      tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getCodeElement(), convertTypeRestfulInteraction(src.getCodeElement()), src.fhirType(), "code"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDocumentationElement()));
     return tgt;
@@ -399,7 +407,7 @@ public class CapabilityStatement50_N {
     org.hl7.fhir.r5.model.CapabilityStatement.ResourceInteractionComponent tgt = new org.hl7.fhir.r5.model.CapabilityStatement.ResourceInteractionComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
-      tgt.setCodeElement(convertTypeRestfulInteraction(src.getCodeElement()));
+      tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getCodeElement(), convertTypeRestfulInteraction(src.getCodeElement()), src.fhirType(), "code"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDocumentationElement()));
     return tgt;
@@ -415,7 +423,7 @@ public class CapabilityStatement50_N {
     if (src.hasDefinition())
       tgt.setDefinitionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getDefinitionElement()));
     if (src.hasType())
-      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDocumentationElement()));
     return tgt;
@@ -431,7 +439,7 @@ public class CapabilityStatement50_N {
     if (src.hasDefinition())
       tgt.setDefinitionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getDefinitionElement()));
     if (src.hasType())
-      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDocumentationElement()));
     return tgt;
@@ -471,7 +479,7 @@ public class CapabilityStatement50_N {
     org.hl7.fhir.model.core.CapabilityStatement.SystemInteractionComponent tgt = new org.hl7.fhir.model.core.CapabilityStatement.SystemInteractionComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
-      tgt.setCodeElement(convertSystemRestfulInteraction(src.getCodeElement()));
+      tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getCodeElement(), convertSystemRestfulInteraction(src.getCodeElement()), src.fhirType(), "code"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDocumentationElement()));
     return tgt;
@@ -483,7 +491,7 @@ public class CapabilityStatement50_N {
     org.hl7.fhir.r5.model.CapabilityStatement.SystemInteractionComponent tgt = new org.hl7.fhir.r5.model.CapabilityStatement.SystemInteractionComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
-      tgt.setCodeElement(convertSystemRestfulInteraction(src.getCodeElement()));
+      tgt.setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getCodeElement(), convertSystemRestfulInteraction(src.getCodeElement()), src.fhirType(), "code"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDocumentationElement()));
     return tgt;
@@ -551,7 +559,7 @@ public class CapabilityStatement50_N {
     org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementMessagingSupportedMessageComponent tgt = new org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementMessagingSupportedMessageComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMode())
-      tgt.setModeElement(convertEventCapabilityMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getModeElement(), convertEventCapabilityMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasDefinition())
       tgt.setDefinitionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getDefinitionElement()));
     return tgt;
@@ -563,7 +571,7 @@ public class CapabilityStatement50_N {
     org.hl7.fhir.r5.model.CapabilityStatement.CapabilityStatementMessagingSupportedMessageComponent tgt = new org.hl7.fhir.r5.model.CapabilityStatement.CapabilityStatementMessagingSupportedMessageComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMode())
-      tgt.setModeElement(convertEventCapabilityMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getModeElement(), convertEventCapabilityMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasDefinition())
       tgt.setDefinitionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getDefinitionElement()));
     return tgt;
@@ -575,7 +583,7 @@ public class CapabilityStatement50_N {
     org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementDocumentComponent tgt = new org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementDocumentComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMode())
-      tgt.setModeElement(convertDocumentMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getModeElement(), convertDocumentMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDocumentationElement()));
     if (src.hasProfile())
@@ -589,7 +597,7 @@ public class CapabilityStatement50_N {
     org.hl7.fhir.r5.model.CapabilityStatement.CapabilityStatementDocumentComponent tgt = new org.hl7.fhir.r5.model.CapabilityStatement.CapabilityStatementDocumentComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMode())
-      tgt.setModeElement(convertDocumentMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getModeElement(), convertDocumentMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDocumentationElement()));
     if (src.hasProfile())
@@ -796,6 +804,12 @@ public class CapabilityStatement50_N {
           break;
       }
     }
+    return tgt;
+  }
+
+  // a patch format R6 doesn't have was kept in a 5.0 extension (keepUnknownR5Code)
+  private static org.hl7.fhir.r5.model.CodeType restorePatchFormat(org.hl7.fhir.r5.model.CodeType tgt, String path) {
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR5Code(tgt, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(path, "5.0", "patchFormat"));
     return tgt;
   }
 
@@ -1087,9 +1101,7 @@ public class CapabilityStatement50_N {
       return null;
     org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.CapabilityStatement.TypeRestfulInteraction> tgt = new org.hl7.fhir.model.core.Enumeration<>(new org.hl7.fhir.model.core.CapabilityStatement.TypeRestfulInteractionEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.hasExtension(RESTFUL_INTERACTION_TYPE)) {
-      tgt.setValue(org.hl7.fhir.model.core.CapabilityStatement.TypeRestfulInteraction.fromCode(src.getExtensionString(RESTFUL_INTERACTION_TYPE)));
-    } else {
+    if (src.getValue() != null) {
       switch (src.getValue()) {
         case READ:
           tgt.setValue(org.hl7.fhir.model.core.CapabilityStatement.TypeRestfulInteraction.READ);
@@ -1162,7 +1174,8 @@ public class CapabilityStatement50_N {
           tgt.setValue(org.hl7.fhir.r5.model.CapabilityStatement.TypeRestfulInteraction.SEARCHTYPE);
           break;
         default:
-          tgt.addExtension(RESTFUL_INTERACTION_TYPE, new org.hl7.fhir.r5.model.CodeType(src.getCode()));
+          // an R6 interaction R5 doesn't have: toR5Code keeps it in a 6.0 extension
+          tgt.setValue(org.hl7.fhir.r5.model.CapabilityStatement.TypeRestfulInteraction.NULL);
           break;
       }
     }

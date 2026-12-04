@@ -63,8 +63,8 @@ public class HealthcareService50_N {
       tgt.setReferralRequiredElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean((org.hl7.fhir.r5.model.BooleanType) src.getExtensionByUrl(REFERRAL_REQUIRED_EXTENSION_URL).getValue()));
     if (src.hasAppointmentRequired())
       tgt.setAppointmentRequiredElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getAppointmentRequiredElement()));
-    for (org.hl7.fhir.r5.model.Availability t : src.getAvailability())
-      tgt.setAvailability(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Availability50_N.convertAvailability(t));
+    // a list in R5, one in R6: the first is R6's, the rest are kept in 5.0 extensions
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.listToChoiceR6(src, src.getExtension(), "availability", tgt, tgt.getExtension(), v -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Availability50_N.convertAvailability((org.hl7.fhir.r5.model.Availability) v));
     for (org.hl7.fhir.r5.model.Reference t : src.getEndpoint())
       tgt.getEndpointList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     return tgt;
@@ -119,8 +119,7 @@ public class HealthcareService50_N {
       tgt.addExtension(REFERRAL_REQUIRED_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getReferralRequiredElement()));
     if (src.hasAppointmentRequired())
       tgt.setAppointmentRequiredElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getAppointmentRequiredElement()));
-    if (src.hasAvailability())
-      tgt.getAvailability().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Availability50_N.convertAvailability(src.getAvailability()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToListR5(src, src.getExtension(), "availability", tgt, tgt.getExtension(), v -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Availability50_N.convertAvailability((org.hl7.fhir.model.core.Availability) v));
     for (org.hl7.fhir.model.core.Reference t : src.getEndpointList())
       tgt.getEndpoint().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     return tgt;

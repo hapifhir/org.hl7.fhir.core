@@ -98,10 +98,22 @@ public class Type50_N {
       return Attachment50_N.convertAttachment((org.hl7.fhir.r5.model.Attachment) src);
     if (src instanceof org.hl7.fhir.r5.model.CodeableConcept)
       return CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src);
+    if (src instanceof org.hl7.fhir.r5.model.CodeableReference)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference((org.hl7.fhir.r5.model.CodeableReference) src);
     if (src instanceof org.hl7.fhir.r5.model.Coding)
       return Coding50_N.convertCoding((org.hl7.fhir.r5.model.Coding) src);
     if (src instanceof org.hl7.fhir.r5.model.ContactDetail)
       return ContactDetail50_N.convertContactDetail((org.hl7.fhir.r5.model.ContactDetail) src);
+    if (src instanceof org.hl7.fhir.r5.model.Availability)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Availability50_N.convertAvailability((org.hl7.fhir.r5.model.Availability) src);
+    if (src instanceof org.hl7.fhir.r5.model.RatioRange)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.RatioRange50_N.convertRatioRange((org.hl7.fhir.r5.model.RatioRange) src);
+    if (src instanceof org.hl7.fhir.r5.model.ExtendedContactDetail)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.ExtendedContactDetail50_N.convertExtendedContactDetail((org.hl7.fhir.r5.model.ExtendedContactDetail) src);
+    if (src instanceof org.hl7.fhir.r5.model.MonetaryComponent)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.MonetaryComponent50_N.convertMonetaryComponent((org.hl7.fhir.r5.model.MonetaryComponent) src);
+    if (src instanceof org.hl7.fhir.r5.model.VirtualServiceDetail)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.VirtualServiceDetail50_N.convertVirtualServiceDetail((org.hl7.fhir.r5.model.VirtualServiceDetail) src);
     if (src instanceof org.hl7.fhir.r5.model.ContactPoint)
       return ContactPoint50_N.convertContactPoint((org.hl7.fhir.r5.model.ContactPoint) src);
     if (src instanceof org.hl7.fhir.r5.model.Count) return Count50_N.convertCount((org.hl7.fhir.r5.model.Count) src);
@@ -189,7 +201,7 @@ public class Type50_N {
     if (src instanceof org.hl7.fhir.model.core.IntegerType)
       return Integer50_N.convertInteger((org.hl7.fhir.model.core.IntegerType) src);
     if (src instanceof org.hl7.fhir.model.core.Integer64Type)
-      return Integer50_N.convertInteger64((org.hl7.fhir.model.core.Integer64Type) src);
+      return Integer6450_N.convertInteger64((org.hl7.fhir.model.core.Integer64Type) src);
     if (src instanceof org.hl7.fhir.model.core.UrlType) return Url50_N.convertUrl((org.hl7.fhir.model.core.UrlType) src);
     if (src instanceof org.hl7.fhir.model.core.UuidType)
       return Uuid50_N.convertUuid((org.hl7.fhir.model.core.UuidType) src);
@@ -207,10 +219,22 @@ public class Type50_N {
       return Attachment50_N.convertAttachment((org.hl7.fhir.model.core.Attachment) src);
     if (src instanceof org.hl7.fhir.model.core.CodeableConcept)
       return CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) src);
+    if (src instanceof org.hl7.fhir.model.core.CodeableReference)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference((org.hl7.fhir.model.core.CodeableReference) src);
     if (src instanceof org.hl7.fhir.model.core.Coding)
       return Coding50_N.convertCoding((org.hl7.fhir.model.core.Coding) src);
     if (src instanceof org.hl7.fhir.model.core.ContactDetail)
       return ContactDetail50_N.convertContactDetail((org.hl7.fhir.model.core.ContactDetail) src);
+    if (src instanceof org.hl7.fhir.model.core.Availability)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Availability50_N.convertAvailability((org.hl7.fhir.model.core.Availability) src);
+    if (src instanceof org.hl7.fhir.model.core.RatioRange)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.RatioRange50_N.convertRatioRange((org.hl7.fhir.model.core.RatioRange) src);
+    if (src instanceof org.hl7.fhir.model.core.ExtendedContactDetail)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.ExtendedContactDetail50_N.convertExtendedContactDetail((org.hl7.fhir.model.core.ExtendedContactDetail) src);
+    if (src instanceof org.hl7.fhir.model.core.MonetaryComponent)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.MonetaryComponent50_N.convertMonetaryComponent((org.hl7.fhir.model.core.MonetaryComponent) src);
+    if (src instanceof org.hl7.fhir.model.core.VirtualServiceDetail)
+      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.VirtualServiceDetail50_N.convertVirtualServiceDetail((org.hl7.fhir.model.core.VirtualServiceDetail) src);
     if (src instanceof org.hl7.fhir.model.core.ContactPoint)
       return ContactPoint50_N.convertContactPoint((org.hl7.fhir.model.core.ContactPoint) src);
     if (src instanceof org.hl7.fhir.model.core.Count) return Count50_N.convertCount((org.hl7.fhir.model.core.Count) src);

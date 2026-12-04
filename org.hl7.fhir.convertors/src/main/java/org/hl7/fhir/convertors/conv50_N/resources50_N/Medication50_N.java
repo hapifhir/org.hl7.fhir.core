@@ -25,7 +25,7 @@ public class Medication50_N {
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertMedicationStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertMedicationStatusCodes(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasMarketingAuthorizationHolder())
       tgt.setMarketingAuthorizationHolder(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getMarketingAuthorizationHolder()));
     if (src.hasDoseForm())
@@ -56,7 +56,7 @@ public class Medication50_N {
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertMedicationStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertMedicationStatusCodes(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasMarketingAuthorizationHolder())
       tgt.setMarketingAuthorizationHolder(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getMarketingAuthorizationHolder()));
     if (src.hasDoseForm())
@@ -89,8 +89,7 @@ public class Medication50_N {
       tgt.setIsActiveElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getIsActiveElement()));
     if (src.hasExtension(INGREDIENT_ROLE_EXTENSION_URL))
       tgt.setRole(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(INGREDIENT_ROLE_EXTENSION_URL).getValue()));
-    if (src.hasStrength())
-      tgt.setStrength(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getStrength()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "strength", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -105,8 +104,7 @@ public class Medication50_N {
       tgt.setIsActiveElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getIsActiveElement()));
     if (src.hasRole())
       tgt.addExtension(INGREDIENT_ROLE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRole()));
-    if (src.hasStrength())
-      tgt.setStrength(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getStrength()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "strength", tgt, tgt.getExtension());
     return tgt;
   }
 

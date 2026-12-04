@@ -13,6 +13,10 @@ import org.hl7.fhir.r5.model.Enumerations;
 
 public class OperationDefinition50_N {
 
+  // R6 resource and parameter.type are uris, R5's codes: a uri that isn't an R5 code is kept in these extensions
+  public static final String RESOURCE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-OperationDefinition.resource";
+  public static final String PARAMETER_TYPE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-OperationDefinition.parameter.type";
+
   // OperationDefinition.synchronicity is new in R6 - it is carried in R5 as a cross-version extension
   public static final String SYNCHRONICITY_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-OperationDefinition.synchronicity";
 
@@ -27,16 +31,15 @@ public class OperationDefinition50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasKind())
-      tgt.setKindElement(convertOperationKind(src.getKindElement()));
+      tgt.setKindElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getKindElement(), convertOperationKind(src.getKindElement()), src.fhirType(), "kind"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -97,16 +100,15 @@ public class OperationDefinition50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasKind())
-      tgt.setKindElement(convertOperationKind(src.getKindElement()));
+      tgt.setKindElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getKindElement(), convertOperationKind(src.getKindElement()), src.fhirType(), "kind"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -164,9 +166,9 @@ public class OperationDefinition50_N {
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getNameElement()));
     if (src.hasUse())
-      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertOperationParameterUse(src.getUseElement()));
+      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getUseElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertOperationParameterUse(src.getUseElement()), src.fhirType(), "use"));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.OperationDefinition.OperationParameterScope> t : src.getScope())
-      tgt.getScopeList().add(convertOperationParameterScope(t));
+      tgt.getScopeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertOperationParameterScope(t), src.fhirType(), "scope"));
     if (src.hasMin())
       tgt.setMinElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertInteger(src.getMinElement()));
     if (src.hasMax())
@@ -180,7 +182,7 @@ public class OperationDefinition50_N {
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getTargetProfile())
       tgt.getTargetProfileList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
     if (src.hasSearchType())
-      tgt.setSearchTypeElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getSearchTypeElement()));
+      tgt.setSearchTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getSearchTypeElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getSearchTypeElement()), src.fhirType(), "searchType"));
     if (src.hasBinding())
       tgt.setBinding(convertOperationDefinitionParameterBindingComponent(src.getBinding()));
     for (org.hl7.fhir.r5.model.OperationDefinition.OperationDefinitionParameterReferencedFromComponent t : src.getReferencedFrom())
@@ -198,9 +200,9 @@ public class OperationDefinition50_N {
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getNameElement()));
     if (src.hasUse())
-      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertOperationParameterUse(src.getUseElement()));
+      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getUseElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertOperationParameterUse(src.getUseElement()), src.fhirType(), "use"));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.OperationDefinition.OperationParameterScope> t : src.getScopeList())
-      tgt.getScope().add(convertOperationParameterScope(t));
+      tgt.getScope().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertOperationParameterScope(t), src.fhirType(), "scope"));
     if (src.hasMin())
       tgt.setMinElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getMinElement()));
     if (src.hasMax())
@@ -214,7 +216,7 @@ public class OperationDefinition50_N {
     for (org.hl7.fhir.model.core.CanonicalType t : src.getTargetProfileList())
       tgt.getTargetProfile().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
     if (src.hasSearchType())
-      tgt.setSearchTypeElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getSearchTypeElement()));
+      tgt.setSearchTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getSearchTypeElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getSearchTypeElement()), src.fhirType(), "searchType"));
     if (src.hasBinding())
       tgt.setBinding(convertOperationDefinitionParameterBindingComponent(src.getBinding()));
     for (org.hl7.fhir.model.core.OperationDefinition.OperationDefinitionParameterReferencedFromComponent t : src.getReferencedFromList())
@@ -230,7 +232,7 @@ public class OperationDefinition50_N {
     org.hl7.fhir.model.core.OperationDefinition.OperationDefinitionParameterBindingComponent tgt = new org.hl7.fhir.model.core.OperationDefinition.OperationDefinitionParameterBindingComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasStrength())
-      tgt.setStrengthElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertBindingStrength(src.getStrengthElement()));
+      tgt.setStrengthElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStrengthElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertBindingStrength(src.getStrengthElement()), src.fhirType(), "strength"));
     if (src.hasValueSet())
       tgt.setValueSetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getValueSetElement()));
     return tgt;
@@ -242,7 +244,7 @@ public class OperationDefinition50_N {
     org.hl7.fhir.r5.model.OperationDefinition.OperationDefinitionParameterBindingComponent tgt = new org.hl7.fhir.r5.model.OperationDefinition.OperationDefinitionParameterBindingComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasStrength())
-      tgt.setStrengthElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertBindingStrength(src.getStrengthElement()));
+      tgt.setStrengthElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStrengthElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertBindingStrength(src.getStrengthElement()), src.fhirType(), "strength"));
     if (src.hasValueSet())
       tgt.setValueSetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getValueSetElement()));
     return tgt;
@@ -399,8 +401,10 @@ public class OperationDefinition50_N {
     if (src == null || src.isEmpty())
       return null;
     UriType tgt = new UriType();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.getValue() != null) {
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, RESOURCE_EXTENSION_URL);
+    if (src.hasExtension(RESOURCE_EXTENSION_URL)) {
+      tgt.setValue(src.getExtensionByUrl(RESOURCE_EXTENSION_URL).getValue().primitiveValue());
+    } else if (src.getValue() != null) {
       tgt.setValue(src.getCode());
     }
     return tgt;
@@ -412,9 +416,11 @@ public class OperationDefinition50_N {
       return null;
     Enumeration<Enumerations.VersionIndependentResourceTypesAll> tgt = new Enumeration<Enumerations.VersionIndependentResourceTypesAll>(new Enumerations.VersionIndependentResourceTypesAllEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (Enumerations.VersionIndependentResourceTypesAll.isValidCode(src.getValue())) {
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.isValidCode(Enumerations.VersionIndependentResourceTypesAll::isValidCode, src.getValue())) {
       Enumerations.VersionIndependentResourceTypesAll e = Enumerations.VersionIndependentResourceTypesAll.fromCode(src.getValue());
       tgt.setValue(e);
+    } else if (src.getValue() != null) {
+      tgt.addExtension(RESOURCE_EXTENSION_URL, new org.hl7.fhir.r5.model.UriType(src.getValue()));
     }
     return tgt;
   }
@@ -423,8 +429,10 @@ public class OperationDefinition50_N {
     if (src == null || src.isEmpty())
       return null;
     UriType tgt = new UriType();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.getValue() != null) {
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, PARAMETER_TYPE_EXTENSION_URL);
+    if (src.hasExtension(PARAMETER_TYPE_EXTENSION_URL)) {
+      tgt.setValue(src.getExtensionByUrl(PARAMETER_TYPE_EXTENSION_URL).getValue().primitiveValue());
+    } else if (src.getValue() != null) {
       tgt.setValue(src.getCode());
     }
     return tgt;
@@ -435,9 +443,11 @@ public class OperationDefinition50_N {
       return null;
     Enumeration<Enumerations.FHIRTypes> tgt = new Enumeration<Enumerations.FHIRTypes>(new Enumerations.FHIRTypesEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (Enumerations.FHIRTypes.isValidCode(src.getValue())) {
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.isValidCode(Enumerations.FHIRTypes::isValidCode, src.getValue())) {
       Enumerations.FHIRTypes e = Enumerations.FHIRTypes.fromCode(src.getValue());
       tgt.setValue(e);
+    } else if (src.getValue() != null) {
+      tgt.addExtension(PARAMETER_TYPE_EXTENSION_URL, new org.hl7.fhir.r5.model.UriType(src.getValue()));
     }
     return tgt;
   }

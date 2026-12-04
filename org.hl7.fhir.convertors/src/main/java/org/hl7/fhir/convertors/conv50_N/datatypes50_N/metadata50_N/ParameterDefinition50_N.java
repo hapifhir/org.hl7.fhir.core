@@ -16,7 +16,7 @@ public class ParameterDefinition50_N {
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getNameElement()));
     if (src.hasUse())
-      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertOperationParameterUse(src.getUseElement()));
+      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getUseElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertOperationParameterUse(src.getUseElement()), src.fhirType(), "use"));
     if (src.hasMin())
       tgt.setMinElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getMinElement()));
     if (src.hasMax())
@@ -24,7 +24,7 @@ public class ParameterDefinition50_N {
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDocumentationElement()));
     if (src.hasType())
-      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasProfile())
       tgt.setProfileElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getProfileElement()));
     return tgt;
@@ -38,7 +38,7 @@ public class ParameterDefinition50_N {
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getNameElement()));
     if (src.hasUse())
-      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertOperationParameterUse(src.getUseElement()));
+      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getUseElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertOperationParameterUse(src.getUseElement()), src.fhirType(), "use"));
     if (src.hasMin())
       tgt.setMinElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getMinElement()));
     if (src.hasMax())
@@ -46,7 +46,7 @@ public class ParameterDefinition50_N {
     if (src.hasDocumentation())
       tgt.setDocumentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDocumentationElement()));
     if (src.hasType())
-      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasProfile())
       tgt.setProfileElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getProfileElement()));
     return tgt;

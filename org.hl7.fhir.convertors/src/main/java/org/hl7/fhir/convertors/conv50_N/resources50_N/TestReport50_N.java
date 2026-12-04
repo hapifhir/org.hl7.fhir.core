@@ -19,11 +19,11 @@ public class TestReport50_N {
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertTestReportStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertTestReportStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasTestScript())
       tgt.setTestScriptElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getTestScriptElement()));
     if (src.hasResult())
-      tgt.setResultElement(convertTestReportResult(src.getResultElement()));
+      tgt.setResultElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getResultElement(), convertTestReportResult(src.getResultElement()), src.fhirType(), "result"));
     if (src.hasScore())
       tgt.setScoreElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getScoreElement()));
     if (src.hasTester())
@@ -51,11 +51,11 @@ public class TestReport50_N {
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertTestReportStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertTestReportStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasTestScript())
       tgt.setTestScriptElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getTestScriptElement()));
     if (src.hasResult())
-      tgt.setResultElement(convertTestReportResult(src.getResultElement()));
+      tgt.setResultElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getResultElement(), convertTestReportResult(src.getResultElement()), src.fhirType(), "result"));
     if (src.hasScore())
       tgt.setScoreElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getScoreElement()));
     if (src.hasTester())
@@ -79,7 +79,7 @@ public class TestReport50_N {
     org.hl7.fhir.model.testing.TestReport.TestReportParticipantComponent tgt = new org.hl7.fhir.model.testing.TestReport.TestReportParticipantComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
-      tgt.setTypeElement(convertTestReportParticipantType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertTestReportParticipantType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasUri())
       tgt.setUriElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getUriElement()));
     if (src.hasDisplay())
@@ -93,7 +93,7 @@ public class TestReport50_N {
     org.hl7.fhir.r5.model.TestReport.TestReportParticipantComponent tgt = new org.hl7.fhir.r5.model.TestReport.TestReportParticipantComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
-      tgt.setTypeElement(convertTestReportParticipantType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertTestReportParticipantType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasUri())
       tgt.setUriElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getUriElement()));
     if (src.hasDisplay())
@@ -151,7 +151,7 @@ public class TestReport50_N {
     org.hl7.fhir.model.testing.TestReport.SetupActionOperationComponent tgt = new org.hl7.fhir.model.testing.TestReport.SetupActionOperationComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasResult())
-      tgt.setResultElement(convertTestReportActionResult(src.getResultElement()));
+      tgt.setResultElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getResultElement(), convertTestReportActionResult(src.getResultElement()), src.fhirType(), "result"));
     if (src.hasMessage())
       tgt.setMessageElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getMessageElement()));
     if (src.hasDetail())
@@ -165,7 +165,7 @@ public class TestReport50_N {
     org.hl7.fhir.r5.model.TestReport.SetupActionOperationComponent tgt = new org.hl7.fhir.r5.model.TestReport.SetupActionOperationComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasResult())
-      tgt.setResultElement(convertTestReportActionResult(src.getResultElement()));
+      tgt.setResultElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getResultElement(), convertTestReportActionResult(src.getResultElement()), src.fhirType(), "result"));
     if (src.hasMessage())
       tgt.setMessageElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getMessageElement()));
     if (src.hasDetail())
@@ -179,7 +179,7 @@ public class TestReport50_N {
     org.hl7.fhir.model.testing.TestReport.SetupActionAssertComponent tgt = new org.hl7.fhir.model.testing.TestReport.SetupActionAssertComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasResult())
-      tgt.setResultElement(convertTestReportActionResult(src.getResultElement()));
+      tgt.setResultElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getResultElement(), convertTestReportActionResult(src.getResultElement()), src.fhirType(), "result"));
     if (src.hasMessage())
       tgt.setMessageElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getMessageElement()));
     if (src.hasDetail())
@@ -195,7 +195,7 @@ public class TestReport50_N {
     org.hl7.fhir.r5.model.TestReport.SetupActionAssertComponent tgt = new org.hl7.fhir.r5.model.TestReport.SetupActionAssertComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasResult())
-      tgt.setResultElement(convertTestReportActionResult(src.getResultElement()));
+      tgt.setResultElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getResultElement(), convertTestReportActionResult(src.getResultElement()), src.fhirType(), "result"));
     if (src.hasMessage())
       tgt.setMessageElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getMessageElement()));
     if (src.hasDetail())
@@ -210,8 +210,7 @@ public class TestReport50_N {
       return null;
     org.hl7.fhir.model.testing.TestReport.SetupActionAssertRequirementComponent tgt = new org.hl7.fhir.model.testing.TestReport.SetupActionAssertRequirementComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasLink())
-      tgt.setLink(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getLink()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "link", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -220,8 +219,7 @@ public class TestReport50_N {
       return null;
     org.hl7.fhir.r5.model.TestReport.SetupActionAssertRequirementComponent tgt = new org.hl7.fhir.r5.model.TestReport.SetupActionAssertRequirementComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasLink())
-      tgt.setLink(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getLink()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "link", tgt, tgt.getExtension());
     return tgt;
   }
 

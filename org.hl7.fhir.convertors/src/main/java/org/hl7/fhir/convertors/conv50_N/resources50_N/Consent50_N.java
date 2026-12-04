@@ -16,7 +16,7 @@ public class Consent50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertConsentState(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertConsentState(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCategory())
       tgt.getCategoryList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasSubject())
@@ -46,7 +46,7 @@ public class Consent50_N {
     for (org.hl7.fhir.r5.model.Consent.ConsentVerificationComponent t : src.getVerification())
       tgt.getVerificationList().add(convertConsentVerificationComponent(t));
     if (src.hasDecision())
-      tgt.setDecisionElement(convertConsentProvisionType(src.getDecisionElement()));
+      tgt.setDecisionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getDecisionElement(), convertConsentProvisionType(src.getDecisionElement()), src.fhirType(), "decision"));
     for (org.hl7.fhir.r5.model.Consent.ProvisionComponent t : src.getProvision())
       tgt.getProvisionList().add(convertProvisionComponent(t));
     return tgt;
@@ -60,7 +60,7 @@ public class Consent50_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertConsentState(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertConsentState(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCategoryList())
       tgt.getCategory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasSubject())
@@ -90,7 +90,7 @@ public class Consent50_N {
     for (org.hl7.fhir.model.core.Consent.ConsentVerificationComponent t : src.getVerificationList())
       tgt.getVerification().add(convertConsentVerificationComponent(t));
     if (src.hasDecision())
-      tgt.setDecisionElement(convertConsentProvisionType(src.getDecisionElement()));
+      tgt.setDecisionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getDecisionElement(), convertConsentProvisionType(src.getDecisionElement()), src.fhirType(), "decision"));
     for (org.hl7.fhir.model.core.Consent.ProvisionComponent t : src.getProvisionList())
       tgt.getProvision().add(convertProvisionComponent(t));
     return tgt;
@@ -246,7 +246,7 @@ public class Consent50_N {
     org.hl7.fhir.model.core.Consent.ProvisionDataComponent tgt = new org.hl7.fhir.model.core.Consent.ProvisionDataComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMeaning())
-      tgt.setMeaningElement(convertConsentDataMeaning(src.getMeaningElement()));
+      tgt.setMeaningElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getMeaningElement(), convertConsentDataMeaning(src.getMeaningElement()), src.fhirType(), "meaning"));
     if (src.hasReference())
       tgt.setReference(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getReference()));
     return tgt;
@@ -258,7 +258,7 @@ public class Consent50_N {
     org.hl7.fhir.r5.model.Consent.ProvisionDataComponent tgt = new org.hl7.fhir.r5.model.Consent.ProvisionDataComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMeaning())
-      tgt.setMeaningElement(convertConsentDataMeaning(src.getMeaningElement()));
+      tgt.setMeaningElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getMeaningElement(), convertConsentDataMeaning(src.getMeaningElement()), src.fhirType(), "meaning"));
     if (src.hasReference())
       tgt.setReference(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getReference()));
     return tgt;

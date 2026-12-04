@@ -20,9 +20,9 @@ public class DocumentReference50_N {
     for (org.hl7.fhir.r5.model.Reference t : src.getBasedOn())
       tgt.getBasedOnList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertDocumentReferenceStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertDocumentReferenceStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasDocStatus())
-      tgt.setDocStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getDocStatusElement()));
+      tgt.setDocStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getDocStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getDocStatusElement()), src.fhirType(), "docStatus"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getModality())
       tgt.getModalityList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasType())
@@ -35,8 +35,6 @@ public class DocumentReference50_N {
       tgt.getContextList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getEvent())
       tgt.getEventList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
-    for (org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceRelatesToComponent t : src.getRelatesTo())
-      tgt.getRelatedList().add(convertDocumentReferenceRelatedComponent(t));
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getBodySite())
       tgt.getBodyStructureList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     if (src.hasFacilityType())
@@ -76,9 +74,9 @@ public class DocumentReference50_N {
     for (org.hl7.fhir.model.core.Reference t : src.getBasedOnList())
       tgt.getBasedOn().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertDocumentReferenceStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertDocumentReferenceStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasDocStatus())
-      tgt.setDocStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getDocStatusElement()));
+      tgt.setDocStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getDocStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getDocStatusElement()), src.fhirType(), "docStatus"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getModalityList())
       tgt.getModality().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasType())
@@ -91,8 +89,8 @@ public class DocumentReference50_N {
       tgt.getContext().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.model.core.CodeableReference t : src.getEventList())
       tgt.getEvent().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
-    for (org.hl7.fhir.model.core.DocumentReference.DocumentReferenceRelatedComponent t : src.getRelatedList())
-      tgt.getRelatesTo().add(convertDocumentReferenceRelatedComponent(t));
+    // R6 related (any resource the record is tightly associated with, outside the document lifecycle) is new in R6,
+    // not R5's relatesTo (that is R6 relatesTo): it is carried in a 6.0 extension by the generic carrying
     for (org.hl7.fhir.model.core.CodeableReference t : src.getBodyStructureList())
       tgt.getBodySite().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     if (src.hasFacilityType())
@@ -120,29 +118,7 @@ public class DocumentReference50_N {
     return tgt;
   }
 
-  public static org.hl7.fhir.model.core.DocumentReference.DocumentReferenceRelatedComponent convertDocumentReferenceRelatedComponent(org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceRelatesToComponent src) throws FHIRException {
-    if (src == null)
-      return null;
-    org.hl7.fhir.model.core.DocumentReference.DocumentReferenceRelatedComponent tgt = new org.hl7.fhir.model.core.DocumentReference.DocumentReferenceRelatedComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasCode())
-      tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasTarget())
-      tgt.setTarget(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getTarget()));
-    return tgt;
-  }
 
-  public static org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceRelatesToComponent convertDocumentReferenceRelatedComponent(org.hl7.fhir.model.core.DocumentReference.DocumentReferenceRelatedComponent src) throws FHIRException {
-    if (src == null)
-      return null;
-    org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceRelatesToComponent tgt = new org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceRelatesToComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasCode())
-      tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasTarget())
-      tgt.setTarget(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getTarget()));
-    return tgt;
-  }
 
   public static org.hl7.fhir.model.core.DocumentReference.DocumentReferenceAttesterComponent convertDocumentReferenceAttesterComponent(org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceAttesterComponent src) throws FHIRException {
     if (src == null)
@@ -225,8 +201,7 @@ public class DocumentReference50_N {
       return null;
     org.hl7.fhir.model.core.DocumentReference.DocumentReferenceContentProfileComponent tgt = new org.hl7.fhir.model.core.DocumentReference.DocumentReferenceContentProfileComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -235,8 +210,7 @@ public class DocumentReference50_N {
       return null;
     org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceContentProfileComponent tgt = new org.hl7.fhir.r5.model.DocumentReference.DocumentReferenceContentProfileComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 

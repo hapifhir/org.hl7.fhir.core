@@ -1,5 +1,7 @@
 package org.hl7.fhir.convertors.conv50_N.resources50_N;
 
+import org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N;
+
 import java.util.Arrays;
 
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_50_N;
@@ -58,6 +60,53 @@ public class Resource50_N {
       return SubscriptionTopic50_N.convertSubscriptionTopic((org.hl7.fhir.r5.model.SubscriptionTopic) src);
 //    if (src instanceof org.hl7.fhir.r5.model.TestPlan)
 //      return TestPlan50_N.convertTestPlan((org.hl7.fhir.r5.model.TestPlan) src);
+    // the convertors of these types existed but were not dispatched
+    if (src instanceof org.hl7.fhir.r5.model.AdministrableProductDefinition)
+      return AdministrableProductDefinition50_N.convertAdministrableProductDefinition((org.hl7.fhir.r5.model.AdministrableProductDefinition) src);
+    if (src instanceof org.hl7.fhir.r5.model.AdverseEvent)
+      return AdverseEvent50_N.convertAdverseEvent((org.hl7.fhir.r5.model.AdverseEvent) src);
+    if (src instanceof org.hl7.fhir.r5.model.ArtifactAssessment)
+      return ArtifactAssessment50_N.convertArtifactAssessment((org.hl7.fhir.r5.model.ArtifactAssessment) src);
+    if (src instanceof org.hl7.fhir.r5.model.ClinicalUseDefinition)
+      return ClinicalUseDefinition50_N.convertClinicalUseDefinition((org.hl7.fhir.r5.model.ClinicalUseDefinition) src);
+    if (src instanceof org.hl7.fhir.r5.model.CoverageEligibilityResponse)
+      return CoverageEligibilityResponse50_N.convertCoverageEligibilityResponse((org.hl7.fhir.r5.model.CoverageEligibilityResponse) src);
+    if (src instanceof org.hl7.fhir.r5.model.DeviceAssociation)
+      return DeviceAssociation50_N.convertDeviceAssociation((org.hl7.fhir.r5.model.DeviceAssociation) src);
+    if (src instanceof org.hl7.fhir.r5.model.Evidence)
+      return Evidence50_N.convertEvidence((org.hl7.fhir.r5.model.Evidence) src);
+    if (src instanceof org.hl7.fhir.r5.model.EvidenceVariable)
+      return EvidenceVariable50_N.convertEvidenceVariable((org.hl7.fhir.r5.model.EvidenceVariable) src);
+    if (src instanceof org.hl7.fhir.r5.model.ImagingSelection)
+      return ImagingSelection50_N.convertImagingSelection((org.hl7.fhir.r5.model.ImagingSelection) src);
+    if (src instanceof org.hl7.fhir.r5.model.Ingredient)
+      return Ingredient50_N.convertIngredient((org.hl7.fhir.r5.model.Ingredient) src);
+    if (src instanceof org.hl7.fhir.r5.model.ManufacturedItemDefinition)
+      return ManufacturedItemDefinition50_N.convertManufacturedItemDefinition((org.hl7.fhir.r5.model.ManufacturedItemDefinition) src);
+    if (src instanceof org.hl7.fhir.r5.model.MedicinalProductDefinition)
+      return MedicinalProductDefinition50_N.convertMedicinalProductDefinition((org.hl7.fhir.r5.model.MedicinalProductDefinition) src);
+    if (src instanceof org.hl7.fhir.r5.model.NutritionIntake)
+      return NutritionIntake50_N.convertNutritionIntake((org.hl7.fhir.r5.model.NutritionIntake) src);
+    if (src instanceof org.hl7.fhir.r5.model.NutritionProduct)
+      return NutritionProduct50_N.convertNutritionProduct((org.hl7.fhir.r5.model.NutritionProduct) src);
+    if (src instanceof org.hl7.fhir.r5.model.PackagedProductDefinition)
+      return PackagedProductDefinition50_N.convertPackagedProductDefinition((org.hl7.fhir.r5.model.PackagedProductDefinition) src);
+    if (src instanceof org.hl7.fhir.r5.model.PaymentReconciliation)
+      return PaymentReconciliation50_N.convertPaymentReconciliation((org.hl7.fhir.r5.model.PaymentReconciliation) src);
+    if (src instanceof org.hl7.fhir.r5.model.RegulatedAuthorization)
+      return RegulatedAuthorization50_N.convertRegulatedAuthorization((org.hl7.fhir.r5.model.RegulatedAuthorization) src);
+    if (src instanceof org.hl7.fhir.r5.model.RequestOrchestration)
+      return RequestOrchestration50_N.convertRequestOrchestration((org.hl7.fhir.r5.model.RequestOrchestration) src);
+    if (src instanceof org.hl7.fhir.r5.model.ResearchStudy)
+      return ResearchStudy50_N.convertResearchStudy((org.hl7.fhir.r5.model.ResearchStudy) src);
+    if (src instanceof org.hl7.fhir.r5.model.ResearchSubject)
+      return ResearchSubject50_N.convertResearchSubject((org.hl7.fhir.r5.model.ResearchSubject) src);
+    if (src instanceof org.hl7.fhir.r5.model.SubscriptionStatus)
+      return SubscriptionStatus50_N.convertSubscriptionStatus((org.hl7.fhir.r5.model.SubscriptionStatus) src);
+    if (src instanceof org.hl7.fhir.r5.model.SubstanceDefinition)
+      return SubstanceDefinition50_N.convertSubstanceDefinition((org.hl7.fhir.r5.model.SubstanceDefinition) src);
+    if (src instanceof org.hl7.fhir.r5.model.Basic)
+      return Basic50_N.convertBasic((org.hl7.fhir.r5.model.Basic) src);
     if (src instanceof org.hl7.fhir.r5.model.Binary)
       return Binary50_N.convertBinary((org.hl7.fhir.r5.model.Binary) src);
     if (src instanceof org.hl7.fhir.r5.model.BiologicallyDerivedProduct)
@@ -261,6 +310,51 @@ public class Resource50_N {
       return AppointmentResponse50_N.convertAppointmentResponse((org.hl7.fhir.model.core.AppointmentResponse) src);
     if (src instanceof org.hl7.fhir.model.core.AuditEvent)
       return AuditEvent50_N.convertAuditEvent((org.hl7.fhir.model.core.AuditEvent) src);
+    // the convertors of these types existed but were not dispatched
+    if (src instanceof org.hl7.fhir.model.core.AdministrableProductDefinition)
+      return AdministrableProductDefinition50_N.convertAdministrableProductDefinition((org.hl7.fhir.model.core.AdministrableProductDefinition) src);
+    if (src instanceof org.hl7.fhir.model.core.AdverseEvent)
+      return AdverseEvent50_N.convertAdverseEvent((org.hl7.fhir.model.core.AdverseEvent) src);
+    if (src instanceof org.hl7.fhir.model.core.ArtifactAssessment)
+      return ArtifactAssessment50_N.convertArtifactAssessment((org.hl7.fhir.model.core.ArtifactAssessment) src);
+    if (src instanceof org.hl7.fhir.model.core.ClinicalUseDefinition)
+      return ClinicalUseDefinition50_N.convertClinicalUseDefinition((org.hl7.fhir.model.core.ClinicalUseDefinition) src);
+    if (src instanceof org.hl7.fhir.model.core.CoverageEligibilityResponse)
+      return CoverageEligibilityResponse50_N.convertCoverageEligibilityResponse((org.hl7.fhir.model.core.CoverageEligibilityResponse) src);
+    if (src instanceof org.hl7.fhir.model.core.DeviceAssociation)
+      return DeviceAssociation50_N.convertDeviceAssociation((org.hl7.fhir.model.core.DeviceAssociation) src);
+    if (src instanceof org.hl7.fhir.model.core.Evidence)
+      return Evidence50_N.convertEvidence((org.hl7.fhir.model.core.Evidence) src);
+    if (src instanceof org.hl7.fhir.model.core.EvidenceVariable)
+      return EvidenceVariable50_N.convertEvidenceVariable((org.hl7.fhir.model.core.EvidenceVariable) src);
+    if (src instanceof org.hl7.fhir.model.core.ImagingSelection)
+      return ImagingSelection50_N.convertImagingSelection((org.hl7.fhir.model.core.ImagingSelection) src);
+    if (src instanceof org.hl7.fhir.model.core.Ingredient)
+      return Ingredient50_N.convertIngredient((org.hl7.fhir.model.core.Ingredient) src);
+    if (src instanceof org.hl7.fhir.model.core.ManufacturedItemDefinition)
+      return ManufacturedItemDefinition50_N.convertManufacturedItemDefinition((org.hl7.fhir.model.core.ManufacturedItemDefinition) src);
+    if (src instanceof org.hl7.fhir.model.core.MedicinalProductDefinition)
+      return MedicinalProductDefinition50_N.convertMedicinalProductDefinition((org.hl7.fhir.model.core.MedicinalProductDefinition) src);
+    if (src instanceof org.hl7.fhir.model.core.NutritionIntake)
+      return NutritionIntake50_N.convertNutritionIntake((org.hl7.fhir.model.core.NutritionIntake) src);
+    if (src instanceof org.hl7.fhir.model.core.NutritionProduct)
+      return NutritionProduct50_N.convertNutritionProduct((org.hl7.fhir.model.core.NutritionProduct) src);
+    if (src instanceof org.hl7.fhir.model.core.PackagedProductDefinition)
+      return PackagedProductDefinition50_N.convertPackagedProductDefinition((org.hl7.fhir.model.core.PackagedProductDefinition) src);
+    if (src instanceof org.hl7.fhir.model.core.PaymentReconciliation)
+      return PaymentReconciliation50_N.convertPaymentReconciliation((org.hl7.fhir.model.core.PaymentReconciliation) src);
+    if (src instanceof org.hl7.fhir.model.core.RegulatedAuthorization)
+      return RegulatedAuthorization50_N.convertRegulatedAuthorization((org.hl7.fhir.model.core.RegulatedAuthorization) src);
+    if (src instanceof org.hl7.fhir.model.core.RequestOrchestration)
+      return RequestOrchestration50_N.convertRequestOrchestration((org.hl7.fhir.model.core.RequestOrchestration) src);
+    if (src instanceof org.hl7.fhir.model.core.ResearchStudy)
+      return ResearchStudy50_N.convertResearchStudy((org.hl7.fhir.model.core.ResearchStudy) src);
+    if (src instanceof org.hl7.fhir.model.core.ResearchSubject)
+      return ResearchSubject50_N.convertResearchSubject((org.hl7.fhir.model.core.ResearchSubject) src);
+    if (src instanceof org.hl7.fhir.model.core.SubscriptionStatus)
+      return SubscriptionStatus50_N.convertSubscriptionStatus((org.hl7.fhir.model.core.SubscriptionStatus) src);
+    if (src instanceof org.hl7.fhir.model.core.SubstanceDefinition)
+      return SubstanceDefinition50_N.convertSubstanceDefinition((org.hl7.fhir.model.core.SubstanceDefinition) src);
     if (src instanceof org.hl7.fhir.model.core.Basic) return Basic50_N.convertBasic((org.hl7.fhir.model.core.Basic) src);
     if (src instanceof org.hl7.fhir.model.core.Binary)
       return Binary50_N.convertBinary((org.hl7.fhir.model.core.Binary) src);
@@ -474,6 +568,7 @@ public class Resource50_N {
       .filter(extension -> !advisor.ignoreExtension(extension))
       .map(Extension50_N::convertExtension)
       .forEach(tgt::addModifierExtension);
+    CrossVersionElements50_N.carryToR6(src, tgt, src.getExtension(), tgt.getExtension());
   }
 
   public void copyDomainResource(org.hl7.fhir.model.core.DomainResource src, org.hl7.fhir.r5.model.DomainResource tgt,  String... extensionUrlsToIgnore) throws FHIRException {
@@ -495,5 +590,6 @@ public class Resource50_N {
       .filter(extension -> !advisor.ignoreExtension(extension))
       .map(Extension50_N::convertExtension)
       .forEach(tgt::addModifierExtension);
+    CrossVersionElements50_N.carryToR5(src, tgt, src.getExtension(), tgt.getExtension());
   }
 }

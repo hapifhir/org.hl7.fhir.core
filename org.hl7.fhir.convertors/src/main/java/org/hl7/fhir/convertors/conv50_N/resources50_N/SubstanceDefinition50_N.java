@@ -28,7 +28,7 @@ public class SubstanceDefinition50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.SubstanceDefinition tgt = new org.hl7.fhir.model.core.SubstanceDefinition();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, GLYCOSYLATION_TYPE_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, GLYCOSYLATION_TYPE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url("SubstanceDefinition", "6.0", "protein"), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url("SubstanceDefinition", "6.0", "polymer"), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url("SubstanceDefinition", "6.0", "nucleicAcid"));
     if (src.hasExtension(GLYCOSYLATION_TYPE_EXTENSION_URL))
       tgt.setGlycosylationType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(GLYCOSYLATION_TYPE_EXTENSION_URL).getValue()));
     for (org.hl7.fhir.r5.model.Reference t : src.getInformationSource())
@@ -82,6 +82,7 @@ public class SubstanceDefinition50_N {
       tgt.addExtension(POLYMER_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPolymer()));
     if (src.hasProtein())
       tgt.addExtension(PROTEIN_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getProtein()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extensionsToElementsForPath(src.getExtension(), tgt, "SubstanceDefinition", "6.0", "protein", "polymer", "nucleicAcid");
     return tgt;
   }
 
@@ -142,6 +143,9 @@ public class SubstanceDefinition50_N {
       tgt.setPolymer(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.model.core.Reference) src.getExtensionByUrl(POLYMER_EXTENSION_URL).getValue()));
     if (src.hasExtension(PROTEIN_EXTENSION_URL))
       tgt.setProtein(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.model.core.Reference) src.getExtensionByUrl(PROTEIN_EXTENSION_URL).getValue()));
+    // R6 protein, polymer and nucleicAcid are inline structures (R5's are references to resources of their own): they
+    // are carried in 6.0 extensions
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.elementsToExtensionsForPath(src, "SubstanceDefinition", tgt.getExtension(), "6.0", "protein", "polymer", "nucleicAcid");
     return tgt;
   }
 
@@ -154,6 +158,7 @@ public class SubstanceDefinition50_N {
       tgt.setRole(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRole()));
     if (src.hasIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getIdentifier()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "identifier", tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasStereochemistry())
@@ -162,8 +167,7 @@ public class SubstanceDefinition50_N {
       tgt.setOpticalActivity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getOpticalActivity()));
     if (src.hasMolecularFormula())
       tgt.setMolecularFormulaElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getMolecularFormulaElement()));
-    if (src.hasAmount())
-      tgt.setAmount(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAmount()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "amount", tgt, tgt.getExtension());
     if (src.hasMeasurementType())
       tgt.setMeasurementType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getMeasurementType()));
     return tgt;
@@ -176,8 +180,9 @@ public class SubstanceDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasRole())
       tgt.setRole(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRole()));
-    for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
-      tgt.setIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
+    if (src.hasIdentifier())
+      tgt.setIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getIdentifierList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "identifier", tgt.getExtension()); // R6 allows more than one
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasStereochemistry())
@@ -186,8 +191,7 @@ public class SubstanceDefinition50_N {
       tgt.setOpticalActivity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getOpticalActivity()));
     if (src.hasMolecularFormula())
       tgt.setMolecularFormulaElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getMolecularFormulaElement()));
-    if (src.hasAmount())
-      tgt.setAmount(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAmount()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "amount", tgt, tgt.getExtension());
     if (src.hasMeasurementType())
       tgt.setMeasurementType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getMeasurementType()));
     return tgt;
@@ -232,8 +236,7 @@ public class SubstanceDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -244,8 +247,7 @@ public class SubstanceDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -488,14 +490,12 @@ public class SubstanceDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, MEASUREMENT_TYPE_EXTENSION_URL, INTERACTION_EXTENSION_URL, ORGANISM_EXTENSION_URL, ORGANISM_TYPE_EXTENSION_URL);
     if (src.hasRatioHighLimitAmount())
       tgt.addExtension(RATIO_HIGH_LIMIT_AMOUNT_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Ratio50_N.convertRatio(src.getRatioHighLimitAmount()));
-    if (src.hasSubstanceDefinition())
-      tgt.setSubstanceDefinition(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getSubstanceDefinition()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "substanceDefinition", tgt, tgt.getExtension());
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasIsDefining())
       tgt.setIsDefiningElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getIsDefiningElement()));
-    if (src.hasAmount())
-      tgt.setAmount(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAmount()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "amount", tgt, tgt.getExtension());
     if (src.hasComparator())
       tgt.setComparator(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getComparator()));
     if (src.hasExtension(MEASUREMENT_TYPE_EXTENSION_URL))
@@ -518,14 +518,12 @@ public class SubstanceDefinition50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, RATIO_HIGH_LIMIT_AMOUNT_EXTENSION_URL);
     if (src.hasExtension(RATIO_HIGH_LIMIT_AMOUNT_EXTENSION_URL))
       tgt.setRatioHighLimitAmount(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Ratio50_N.convertRatio((org.hl7.fhir.model.core.Ratio) src.getExtensionByUrl(RATIO_HIGH_LIMIT_AMOUNT_EXTENSION_URL).getValue()));
-    if (src.hasSubstanceDefinition())
-      tgt.setSubstanceDefinition(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getSubstanceDefinition()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "substanceDefinition", tgt, tgt.getExtension());
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasIsDefining())
       tgt.setIsDefiningElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getIsDefiningElement()));
-    if (src.hasAmount())
-      tgt.setAmount(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAmount()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "amount", tgt, tgt.getExtension());
     if (src.hasComparator())
       tgt.setComparator(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getComparator()));
     if (src.hasMeasurementType())

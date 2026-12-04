@@ -10,19 +10,24 @@ import org.hl7.fhir.r5.model.AdverseEvent;
 public class AdverseEvent50_N {
 
   // suspectEntity.occurrence[x] is new in R6 - carried in R5 as a cross-version extension
+  // R5 occurrence[x] is R6 effect[x]: a value of a type the other doesn't allow is kept in these extensions
+  public static final String OCCURRENCE_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-AdverseEvent.occurrence";
+  public static final String EFFECT_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-AdverseEvent.effect";
+  // an R6 instance with both a concept and a reference is kept whole in R5 (R5's instance[x] is one or the other)
+  public static final String SUSPECT_ENTITY_INSTANCE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-AdverseEvent.suspectEntity.instance";
   public static final String SUSPECT_ENTITY_OCCURRENCE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-AdverseEvent.suspectEntity.occurrence";
 
   public static org.hl7.fhir.model.core.AdverseEvent convertAdverseEvent(org.hl7.fhir.r5.model.AdverseEvent src) throws FHIRException {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.AdverseEvent tgt = new org.hl7.fhir.model.core.AdverseEvent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, EFFECT_EXTENSION_URL);
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertAdverseEventStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertAdverseEventStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasActuality())
-      tgt.setActualityElement(convertAdverseEventActuality(src.getActualityElement()));
+      tgt.setActualityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getActualityElement(), convertAdverseEventActuality(src.getActualityElement()), src.fhirType(), "actuality"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCategory())
       tgt.getCategoryList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasCode())
@@ -31,14 +36,22 @@ public class AdverseEvent50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setEffect(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    if (src.hasOccurrence()) {
+      org.hl7.fhir.model.core.DataType v = ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence());
+      if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.allowsR6(tgt, "effect", v))
+        tgt.setEffect(v);
+      else
+        tgt.addExtension(OCCURRENCE_EXTENSION_URL, v);
+    }
+    if (src.hasExtension(EFFECT_EXTENSION_URL))
+      tgt.setEffect(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getExtensionByUrl(EFFECT_EXTENSION_URL).getValue()));
     if (src.hasDetected())
       tgt.setDetectedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDetectedElement()));
     if (src.hasRecordedDate())
       tgt.setRecordedDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedDateElement()));
-    for (org.hl7.fhir.r5.model.Reference t : src.getResultingEffect())
-      tgt.getResultingEffectList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
+    // R6 has CodeableReferences where R5 has References: when one is more than that, all are kept whole in R5
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenListToR6(src.getResultingEffect(), tgt.getResultingEffectList(), (org.hl7.fhir.r5.model.Reference t) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t), src.getExtension(), tgt.getExtension(),
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "resultingEffect"));
     if (src.hasLocation())
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getLocation()));
     if (src.hasSeriousness())
@@ -65,6 +78,9 @@ public class AdverseEvent50_N {
       tgt.getSupportingInfoList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(t.getItem()));
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
       tgt.getNoteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
+    // R6 elements that R5 couldn't give back were kept whole on the way to R5
+    for (String name : new String[] {"contributingFactor", "mitigatingAction", "preventiveAction", "supportingInfo"})
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, name, tgt.getExtension());
     return tgt;
   }
 
@@ -72,13 +88,13 @@ public class AdverseEvent50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.AdverseEvent tgt = new org.hl7.fhir.r5.model.AdverseEvent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, OCCURRENCE_EXTENSION_URL);
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertAdverseEventStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertAdverseEventStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasActuality())
-      tgt.setActualityElement(convertAdverseEventActuality(src.getActualityElement()));
+      tgt.setActualityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getActualityElement(), convertAdverseEventActuality(src.getActualityElement()), src.fhirType(), "actuality"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCategoryList())
       tgt.getCategory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasCode())
@@ -87,14 +103,21 @@ public class AdverseEvent50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasEffect())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEffect()));
+    if (src.hasEffect()) {
+      org.hl7.fhir.r5.model.DataType v = ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEffect());
+      if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.allowsR5(tgt, "occurrence", v))
+        tgt.setOccurrence(v);
+      else
+        tgt.addExtension(EFFECT_EXTENSION_URL, v);
+    }
+    if (src.hasExtension(OCCURRENCE_EXTENSION_URL))
+      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getExtensionByUrl(OCCURRENCE_EXTENSION_URL).getValue()));
     if (src.hasDetected())
       tgt.setDetectedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDetectedElement()));
     if (src.hasRecordedDate())
       tgt.setRecordedDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedDateElement()));
-    for (org.hl7.fhir.model.core.CodeableReference t : src.getResultingEffectList())
-      tgt.getResultingEffect().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToRef(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowListToR5(src.getResultingEffectList(), tgt.getResultingEffect(), (org.hl7.fhir.model.core.CodeableReference t) -> t.hasReference() && !t.hasConcept() ? org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToRef(t) : null,
+      (org.hl7.fhir.r5.model.Reference t) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t), tgt.getExtension(), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "resultingEffect"));
     if (src.hasLocation())
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getLocation()));
     if (src.hasSeriousness())
@@ -121,6 +144,14 @@ public class AdverseEvent50_N {
       tgt.addSupportingInfo().setItem(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(t));
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())
       tgt.getNote().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
+    // elements R6 holds more of than R5 (other types, codes, structure): those the R5 resource doesn't give back are
+    // also kept whole
+    String[] kept = new String[] {"contributingFactor", "mitigatingAction", "preventiveAction", "supportingInfo"};
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasAnyValue(src, kept)) {
+      org.hl7.fhir.model.core.AdverseEvent again = convertAdverseEvent(tgt);
+      for (String name : kept)
+        org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, again, name, tgt.getExtension());
+    }
     return tgt;
   }
 
@@ -152,9 +183,9 @@ public class AdverseEvent50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.AdverseEvent.AdverseEventSuspectEntityComponent tgt = new org.hl7.fhir.model.core.AdverseEvent.AdverseEventSuspectEntityComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, SUSPECT_ENTITY_OCCURRENCE_EXTENSION_URL);
-    if (src.hasInstance())
-      tgt.setInstance(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(src.getInstance()));
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, SUSPECT_ENTITY_OCCURRENCE_EXTENSION_URL, SUSPECT_ENTITY_INSTANCE_EXTENSION_URL);
+    if (src.hasInstance() || src.hasExtension(SUSPECT_ENTITY_INSTANCE_EXTENSION_URL))
+      tgt.setInstance(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertChoiceToCodeableReference(src.getInstance(), src, SUSPECT_ENTITY_INSTANCE_EXTENSION_URL));
     if (src.hasCausality())
       tgt.setCausality(convertAdverseEventSuspectEntityCausalityComponent(src.getCausality()));
     if (src.hasExtension(SUSPECT_ENTITY_OCCURRENCE_EXTENSION_URL))
@@ -168,7 +199,7 @@ public class AdverseEvent50_N {
     org.hl7.fhir.r5.model.AdverseEvent.AdverseEventSuspectEntityComponent tgt = new org.hl7.fhir.r5.model.AdverseEvent.AdverseEventSuspectEntityComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasInstance())
-      tgt.setInstance(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getInstance()));
+      tgt.setInstance(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToChoice(src.getInstance(), tgt, SUSPECT_ENTITY_INSTANCE_EXTENSION_URL));
     if (src.hasCausality())
       tgt.setCausality(convertAdverseEventSuspectEntityCausalityComponent(src.getCausality()));
     if (src.hasOccurrence())

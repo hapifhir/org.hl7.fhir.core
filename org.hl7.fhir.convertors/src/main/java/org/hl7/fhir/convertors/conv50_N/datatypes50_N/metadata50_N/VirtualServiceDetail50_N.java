@@ -15,8 +15,7 @@ public class VirtualServiceDetail50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasChannelType())
       tgt.setChannelType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(src.getChannelType()));
-    if (src.hasAddress())
-      tgt.setAddress(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAddress()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "address", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.UrlType t : src.getAdditionalInfo())
       tgt.getAdditionalInfoList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Url50_N.convertUrl(t));
     if (src.hasMaxParticipants())
@@ -33,8 +32,7 @@ public class VirtualServiceDetail50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasChannelType())
       tgt.setChannelType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(src.getChannelType()));
-    if (src.hasAddress())
-      tgt.setAddress(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAddress()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "address", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.UrlType t : src.getAdditionalInfoList())
       tgt.getAdditionalInfo().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Url50_N.convertUrl(t));
     if (src.hasMaxParticipants())
