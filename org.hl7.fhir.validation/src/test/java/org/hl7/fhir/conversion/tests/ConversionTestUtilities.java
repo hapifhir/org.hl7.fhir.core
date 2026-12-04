@@ -30,6 +30,34 @@ package org.hl7.fhir.conversion.tests;
  */
 
 
+import com.google.gson.*;
+import org.apache.commons.codec.binary.Base64;
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.fhir.ucum.UcumEssenceService;
+import org.hl7.fhir.convertors.loaders.loaderRN.*;
+import org.hl7.fhir.model.ModelContext;
+import org.hl7.fhir.model.core.Parameters;
+import org.hl7.fhir.services.context.IContextResourceLoaderN;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.standalone.testing.TestingUtilities;
+import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.VersionUtilities;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
+import org.hl7.fhir.utilities.settings.FhirSettings;
+import org.hl7.fhir.utilities.tests.TestConfig;
+import org.hl7.fhir.utilities.xml.XMLUtil;
+import org.hl7.fhir.validation.IgLoader;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
+
+import javax.annotation.Nonnull;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -39,39 +67,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import javax.annotation.Nonnull;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-
-import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.fhir.ucum.UcumEssenceService;
-import org.hl7.fhir.convertors.loaders.loaderRN.*;
-import org.hl7.fhir.model.ModelContext;
-import org.hl7.fhir.services.context.IContextResourceLoaderN;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.model.core.Parameters;
-import org.hl7.fhir.standalone.testing.TestingUtilities;
-import org.hl7.fhir.utilities.FileUtilities;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.VersionUtilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
-import org.hl7.fhir.utilities.xml.XMLUtil;
-import org.hl7.fhir.validation.IgLoader;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.NamedNodeMap;
-import org.w3c.dom.Node;
-
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonSyntaxException;
 
 public class ConversionTestUtilities {
   private static final boolean SHOW_DIFF = true;
@@ -510,8 +505,9 @@ public class ConversionTestUtilities {
   }
 
   public static boolean findTestResource(String... paths) throws IOException { 
-    if (ManagedFileAccess.file("../../fhir-test-cases").exists() && isTryToLoadFromFileSystem()) {
-      String n = Utilities.path(getUserDirFhirTestCases(), Utilities.path(paths));
+    String dir = getLocalTestCasesDir();
+    if (dir != null) {
+      String n = Utilities.path(dir, Utilities.path(paths));
       return ManagedFileAccess.file(n).exists();
     } else {
       String classpath = ("/org/hl7/fhir/testcases/"+ Utilities.pathURL(paths));
@@ -530,8 +526,9 @@ public class ConversionTestUtilities {
   }
 
   public static String loadTestResource(String... paths) throws IOException {
-    if (ManagedFileAccess.file("../../fhir-test-cases").exists() && isTryToLoadFromFileSystem()) {
-      String n = Utilities.path(getUserDirFhirTestCases(), Utilities.path(paths));
+    String dir = getLocalTestCasesDir();
+    if (dir != null) {
+      String n = Utilities.path(dir, Utilities.path(paths));
       // ok, we'll resolve this locally
       return FileUtilities.fileToString(ManagedFileAccess.file(n));
     } else {
@@ -548,14 +545,35 @@ public class ConversionTestUtilities {
     }
   }
 
+  /**
+   * The local fhir-test-cases folder to read test resources from, or null to read them from the
+   * fhir-test-cases jar on the classpath. As BaseTestingUtilities: the FHIR-TEST-CASES environment
+   * variable, then the fhir-settings fhirTestCasesPath; and then, as before, a sibling folder
+   * named fhir-test-cases (unless dont_load_from_filesystem is set)
+   */
+  private static String getLocalTestCasesDir() throws IOException {
+    String dir = TestConfig.getInstance().getFhirTestCasesDirectory();
+    if (dir == null && FhirSettings.hasFhirTestCasesPath()) {
+      dir = FhirSettings.getFhirTestCasesPath();
+    }
+    if (dir != null && ManagedFileAccess.file(dir).exists()) {
+      return dir;
+    }
+    if (isTryToLoadFromFileSystem() && ManagedFileAccess.file(getUserDirFhirTestCases()).exists()) {
+      return getUserDirFhirTestCases();
+    }
+    return null;
+  }
+
   @Nonnull
   private static String getUserDirFhirTestCases() {
     return Path.of(System.getProperty("user.dir"), "..", "..", "fhir-test-cases").normalize().toString();
   }
 
   public static InputStream loadTestResourceStream(String... paths) throws IOException {
-    if (ManagedFileAccess.file("../../fhir-test-cases").exists() && isTryToLoadFromFileSystem()) {
-      String n = Utilities.path(getUserDirFhirTestCases(), Utilities.path(paths));
+    String dir = getLocalTestCasesDir();
+    if (dir != null) {
+      String n = Utilities.path(dir, Utilities.path(paths));
       return ManagedFileAccess.inStream(n);
     } else {
       String classpath = ("/org/hl7/fhir/testcases/"+ Utilities.pathURL(paths));
@@ -568,8 +586,9 @@ public class ConversionTestUtilities {
   }
 
   public static byte[] loadTestResourceBytes(String... paths) throws IOException {
-    if (ManagedFileAccess.file("../../fhir-test-cases").exists() && isTryToLoadFromFileSystem()) {
-      String n = Utilities.path(System.getProperty("user.dir"), "..", "..", "fhir-test-cases", Utilities.path(paths));
+    String dir = getLocalTestCasesDir();
+    if (dir != null) {
+      String n = Utilities.path(dir, Utilities.path(paths));
       return FileUtilities.fileToBytes(n);
     } else {
       String classpath = ("/org/hl7/fhir/testcases/"+ Utilities.pathURL(paths));

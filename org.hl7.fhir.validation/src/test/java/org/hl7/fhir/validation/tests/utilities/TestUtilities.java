@@ -1,8 +1,5 @@
 package org.hl7.fhir.validation.tests.utilities;
 
-import java.nio.file.Paths;
-import java.util.Locale;
-
 import org.hl7.fhir.r5.Constants;
 import org.hl7.fhir.services.validation.constants.ReferenceValidationPolicy;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
@@ -10,11 +7,15 @@ import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
+import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.tests.TestConfig;
 import org.hl7.fhir.utilities.tests.TestConstants;
 import org.hl7.fhir.validation.ValidationEngine;
 import org.hl7.fhir.validation.instance.advisor.BasePolicyAdvisorForFullValidation;
 import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
+
+import java.nio.file.Paths;
+import java.util.Locale;
 
 public class TestUtilities {
 
@@ -29,7 +30,7 @@ public class TestUtilities {
       .withVersion(vString)
       .withUserAgent(TestConstants.USER_AGENT)
       .withTerminologyCachePath(getTerminologyCacheDirectory(vString))
-      .withTxServer(txServer, txLog, version, usesEcosystem)
+      .withTxServer(txServer, txLog, version, usesEcosystem ? FhirSettings.getTxEcosystem() : null)
       .withThoVersion(thoVersion)
       .withExtensionsVersion(extensionsVersion)
       .fromSource(src);
@@ -85,7 +86,7 @@ public class TestUtilities {
         .withVersion(vString)
         .withUserAgent(TestConstants.USER_AGENT)
         .withTerminologyCachePath(getTerminologyCacheDirectory(vString))
-        .withTxServer(txServer, TestConstants.TX_CACHE_LOG, version, false)
+        .withTxServer(txServer, TestConstants.TX_CACHE_LOG, version, null)
         .withThoVersion(Constants.THO_WORKING_VERSION)
         .withExtensionsVersion(Constants.EXTENSIONS_WORKING_VERSION)
         .fromSource(src);

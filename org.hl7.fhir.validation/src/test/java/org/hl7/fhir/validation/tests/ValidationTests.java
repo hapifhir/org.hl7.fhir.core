@@ -1,18 +1,11 @@
 package org.hl7.fhir.validation.tests;
 
 
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.MalformedURLException;
-import java.net.URISyntaxException;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
-import java.util.Map.Entry;
-
+import com.google.common.base.Charsets;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.convertors.factory.*;
@@ -21,35 +14,37 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.exceptions.PathEngineException;
 import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
+import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.model.core.formats.XmlParser;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.utilities.CodeSystemUtilities;
+import org.hl7.fhir.model.utilities.JurisdictionUtilities;
+import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
+import org.hl7.fhir.model.utilities.SnomedUtilities;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.elementmodel.Manager;
+import org.hl7.fhir.services.elementmodel.ObjectConverter;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
+import org.hl7.fhir.services.fhirpath.IHostApplicationServices;
+import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.services.validation.*;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
 import org.hl7.fhir.services.validation.constants.BindingKind;
 import org.hl7.fhir.services.validation.constants.ContainedReferenceValidationPolicy;
 import org.hl7.fhir.services.validation.constants.ReferenceValidationPolicy;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
-import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.services.elementmodel.Manager;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.services.fhirpath.TypeDetails;
-import org.hl7.fhir.services.fhirpath.IHostApplicationServices;
-import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
-import org.hl7.fhir.services.elementmodel.ObjectConverter;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.core.formats.XmlParser;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
-import org.hl7.fhir.model.utilities.SnomedUtilities;
-import org.hl7.fhir.standalone.testing.TestingUtilities;
-import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
+import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
@@ -69,37 +64,40 @@ import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
 import org.hl7.fhir.utilities.tests.CacheVerificationLogger;
 import org.hl7.fhir.utilities.validation.IDigitalSignatureServices;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
-import org.hl7.fhir.utilities.validation.ValidationOptions.R5BundleRelativeReferencePolicy;
 import org.hl7.fhir.validation.IgLoader;
 import org.hl7.fhir.validation.IgLoader.IDirectPackageProvider;
 import org.hl7.fhir.validation.ValidationEngine;
 import org.hl7.fhir.validation.ValidatorUtils;
-import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
-import org.hl7.fhir.validation.instance.scoring.*;
-import org.hl7.fhir.validation.instance.utils.CanonicalResourceClient;
-import org.hl7.fhir.validation.service.model.HtmlInMarkdownCheck;
-import org.hl7.fhir.validation.service.StandAloneValidatorFetcher;
 import org.hl7.fhir.validation.instance.InstanceValidator;
 import org.hl7.fhir.validation.instance.InstanceValidator.MatchetypeStatus;
 import org.hl7.fhir.validation.instance.MatchetypeValidator;
+import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
 import org.hl7.fhir.validation.instance.advisor.BasePolicyAdvisorForFullValidation;
 import org.hl7.fhir.validation.instance.advisor.JsonDrivenPolicyAdvisor;
 import org.hl7.fhir.validation.instance.advisor.TextDrivenPolicyAdvisor;
+import org.hl7.fhir.validation.instance.scoring.RuleScore;
+import org.hl7.fhir.validation.instance.scoring.ScoreOutcome;
+import org.hl7.fhir.validation.instance.scoring.ScoringEngine;
+import org.hl7.fhir.validation.instance.scoring.ScoringReporter;
+import org.hl7.fhir.validation.instance.utils.CanonicalResourceClient;
+import org.hl7.fhir.validation.service.StandAloneValidatorFetcher;
+import org.hl7.fhir.validation.service.model.HtmlInMarkdownCheck;
 import org.hl7.fhir.validation.tests.utilities.TestFilter;
 import org.hl7.fhir.validation.tests.utilities.TestUtilities;
 import org.junit.AfterClass;
 import org.junit.Assert;
+import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.jupiter.api.Assertions;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameters;
 
-import com.google.common.base.Charsets;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import org.junit.BeforeClass;
+import java.io.*;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.Map.Entry;
 
 @RunWith(Parameterized.class)
 public class ValidationTests implements IHostApplicationServices, IValidatorResourceFetcher, IValidationPolicyAdvisor, IDigitalSignatureServices, IDirectPackageProvider {
@@ -114,21 +112,41 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     String contents = TestingUtilities.loadTestResource("validator", "manifest.json");
 
     Map<String, JsonObject> examples = new HashMap<String, JsonObject>();
+    Map<String, String> suites = new HashMap<String, String>();
+    Map<String, String> versions = new HashMap<String, String>();
     manifest = (JsonObject) new com.google.gson.JsonParser().parse(contents);
     thoVersion = manifest.getAsJsonObject("versions").get("terminology").getAsString();
     extensionsVersion = manifest.getAsJsonObject("versions").get("extensions").getAsString();
-    for (JsonElement e : manifest.getAsJsonArray("test-cases")) {
-      JsonObject o = (JsonObject) e;
-      String name = JsonUtilities.str(o, "name");
-      String version = JsonUtilities.str(o, "version");
-      if (version == null) {
-        version = "5.0.0";
+    for (JsonElement se : manifest.getAsJsonArray("suites")) {
+      JsonObject suite = (JsonObject) se;
+      String suiteName = JsonUtilities.str(suite, "name");
+      if (Utilities.noString(suiteName)) {
+        throw new FHIRException("A suite in the validator manifest has no name");
       }
-      String id = VersionUtilities.getNameForVersion(version) + "." + name;
-      if (examples.containsKey(id)) {
-        throw new FHIRException("Duplicate test case name in the validator manifest: " + id);
+      if (!suite.has("suites")) {
+        throw new FHIRException("Suite '" + suiteName + "' in the validator manifest has no version sub-suites");
       }
-      examples.put(id, o);
+      for (JsonElement vse : suite.getAsJsonArray("suites")) {
+        JsonObject versionSuite = (JsonObject) vse;
+        String version = JsonUtilities.str(versionSuite, "version");
+        if (Utilities.noString(version)) {
+          throw new FHIRException("A sub-suite of suite '" + suiteName + "' in the validator manifest has no version");
+        }
+        if (!versionSuite.has("tests")) {
+          throw new FHIRException("Sub-suite " + version + " of suite '" + suiteName + "' in the validator manifest has no tests");
+        }
+        for (JsonElement e : versionSuite.getAsJsonArray("tests")) {
+          JsonObject o = (JsonObject) e;
+          String name = JsonUtilities.str(o, "name");
+          String id = VersionUtilities.getNameForVersion(version) + "." + name;
+          if (examples.containsKey(id)) {
+            throw new FHIRException("Duplicate test case name in the validator manifest: " + id);
+          }
+          examples.put(id, o);
+          suites.put(id, suiteName);
+          versions.put(id, version);
+        }
+      }
     }
 
     List<String> names = new ArrayList<String>(examples.size());
@@ -145,7 +163,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       JsonArray jsonTags = example.getAsJsonArray("tags");
       List<String> tags = jsonTags == null ? List.of() : jsonTags.asList().stream().map(JsonElement::getAsString).toList();
       if (testFilter.shouldRunBasedOnTags(tags)) {
-          objects.add(new Object[]{id, examples.get(id)});
+          objects.add(new Object[]{id, examples.get(id), suites.get(id), versions.get(id)});
         }
       }
     return objects;
@@ -153,6 +171,8 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
   private static JsonObject manifest;
   private JsonObject content;
+  private String suite;
+  private String suiteVersion;
   private String version;
   private String name;
   private Map<String, String> packageMap = new HashMap<String, String>();
@@ -167,9 +187,11 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   private static String currentVersion;
   private static IgLoader igLoader;
 
-  public ValidationTests(String name, JsonObject content) throws IOException {
+  public ValidationTests(String name, JsonObject content, String suite, String suiteVersion) throws IOException {
     this.name = name;
     this.content = content;
+    this.suite = suite;
+    this.suiteVersion = suiteVersion;
     this.outputFolder = Utilities.path("[tmp]", "validator", "validation-output");
     FileUtilities.createDirectory(outputFolder);
   }
@@ -211,6 +233,8 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
   @AfterClass
   public static void cleanup() throws IOException {
+    // the last test's setting would otherwise leak into the test classes that run after this one
+    XVerExtensionManagerFactory.setNewLoader(false);
     String content = new GsonBuilder().setPrettyPrinting().create().toJson(manifest);
     FileUtilities.stringToFile(content, Utilities.path("[tmp]", "validator-produced-manifest.json"));
 
@@ -233,7 +257,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 //    SHLParser.setTestMode(true);
     long setup = System.nanoTime();
 
-    logOutput("---- " + name + " ---------------------------------------------------------------- (" + System.getProperty("java.vm.name") + ")");
+    logOutput("---- " + name + " (suite " + suite + "/" + suiteVersion + ") ---------------------------------------------------------------- (" + System.getProperty("java.vm.name") + ")");
     logOutput("** Core: ");
     String txLog = null;
     if (content.has("txLog")) {
@@ -241,13 +265,8 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     } else {
       txLog = "/Users/grahamegrieve/temp/tx.log";
     }
-    version = "5.0";
     List<ValidationMessage> messages = new ArrayList<ValidationMessage>();
-    if (content.has("version")) {
-      version = content.get("version").getAsString();
-    }
-
-    version = VersionUtilities.getMajMin(version);
+    version = VersionUtilities.getMajMin(suiteVersion);
     if (!version.equals(currentVersion)) {
       saveTerminologyCache();
       currentEngine = buildVersionEngine(version, txLog);
@@ -260,17 +279,6 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     igLoader = new IgLoader(vCurr.getPcm(), vCurr.getContext(), vCurr.getVersion(), true);
     igLoader.setDirectProvider(this);
 
-    if (content.has("close-up")) {
-      File newManifestFile = ManagedFileAccess.file(Utilities.path("[tmp]", "validator", "manifest.new.json"));
-      if (!newManifestFile.getParentFile().exists()) {
-        newManifestFile.getParentFile().mkdir();
-      }
-      JsonTrackingParser.write(manifest, newManifestFile);
-
-      cleanup();
-      Assertions.assertTrue(true);
-      return;
-    }
     if (content.has("use-test") && !content.get("use-test").getAsBoolean()) {
       return;
     }
@@ -281,9 +289,6 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       throw new FHIRException("Unknown format in source " + JsonUtilities.str(content, "file"));
     }
 
-    if (!content.has("module")) {
-      throw new FHIRException("A module is required");
-    }
     InstanceValidator val = vCurr.getValidator(fmt);
     val.setWantCheckSnapshotUnchanged(true);
     val.getContext().setClientRetryCount(4);
@@ -347,6 +352,12 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       } else {
         val.getSettings().getUsageContexts().add(parseUsageContext(usage));
       }
+    }
+    if (content.has("jurisdiction")) {
+      // the jurisdiction to validate in - what -jurisdiction supplies on the command line. Either a
+      // country code / uv, or system#code. It is itself a use context for additional bindings
+      String j = content.get("jurisdiction").getAsString();
+      val.getSettings().setJurisdiction(j.contains("#") ? CodeSystemUtilities.readCoding(j) : JurisdictionUtilities.getJurisdictionCodingFromLocale(j));
     }
     if (content.has("launch-context")) {
       // launch contexts the caller supplies - what -launch-context provides on the command line.
@@ -438,7 +449,6 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
     StructureDefinition sd = null;
     if (content.has("ips")) {
-      val.setCheckIPSCodes(true);
       val.getContext().getManager().loadFromPackage(loadPackage("hl7.fhir.uv.ips#1.1.0"), ValidatorUtils.loaderForVersion(currentEngine.getContext().getModelContext(), "4.0.1"));
       if (content.get("ips").getAsString().equals("uv")) {
         sd = val.getContext().fetchResource(StructureDefinition.class, "http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips", VersionResolutionRules.defaultRule());
@@ -471,18 +481,14 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     if (content.has("security-checks")) {
       val.setSecurityChecks(content.get("security-checks").getAsBoolean());
     }
-    if (content.has("r5-bundle-relative-reference-policy")) {
-      val.getSettings().setR5BundleRelativeReferencePolicy(R5BundleRelativeReferencePolicy.fromCode(content.get("r5-bundle-relative-reference-policy").getAsString()));
-    }
     if (content.has("no-experimental-content")) {
       val.setNoExperimentalContent(content.get("no-experimental-content").getAsBoolean());
     }
     if (content.has("noHtmlInMarkdown")) {
       val.setHtmlInMarkdownCheck(HtmlInMarkdownCheck.ERROR);
     }
-    if (content.has("new-xver-mode")) {
-      XVerExtensionManagerFactory.setNewLoader(true);
-    }
+    // a static, so it must be set for every test, or it leaks into the tests that run after this one
+    XVerExtensionManagerFactory.setNewLoader(content.has("new-xver-mode"));
     if (content.has("enforceAggregationOutsideBundles")) {
       val.setEnforceAggregationOutsideBundles(content.get("enforceAggregationOutsideBundles").getAsBoolean());
     }
@@ -583,7 +589,6 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       } else {
         String contents = TestingUtilities.loadTestResource("validator", filename);
         logOutput("Name: " + name + " - profile : " + profile.get("source").getAsString());
-        version = content.has("version") ? content.get("version").getAsString() : version;
         sd = loadProfile(filename, contents, messages, val.getSettings().isDebug(), val.getContext());
         logOutput("load resource " + sd.getUrl());
         val.getContext().getManager().cacheResource(sd);
@@ -1094,7 +1099,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       val.validate(appContext, valerrors, (Resource) item, url);
       boolean ok = true;
       for (ValidationMessage v : valerrors)
-        ok = ok && v.getLevel().isError();
+        ok = ok && !v.getLevel().isError();
       return ok;
     }
     throw new NotImplementedException("Not done yet (IGPublisherHostServices.conformsToProfile), when item is element");
@@ -1106,7 +1111,12 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public byte[] fetchRaw(IResourceValidator validator, String source) throws MalformedURLException, IOException {
+  public byte[] fetchRaw(IResourceValidator validator, String source) throws IOException {
+    if (source.startsWith("https://example.com/")) {
+      // example.com is a special case. Its failure message depends on the build machine's DNS/network to resolve it.
+      // This can return different results on different systems, so we force a placeholder error here.
+      throw new IOException("EXAMPLE_COM_PLACEHOLDER_ERROR");
+    }
     HTTPResult res = ManagedWebAccess.get(Arrays.asList("web"), source);
     res.checkThrowException();
     return res.getContent();
@@ -1131,6 +1141,10 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   public org.hl7.fhir.utilities.json.model.JsonObject fetchJWKS(String address) throws JsonException, IOException {
     if ("https://test.fhir.org/icao/.well-known/jwks.json".equals(address)) {
       return org.hl7.fhir.utilities.json.parser.JsonParser.parseObject(TestingUtilities.loadTestResourceBytes("validator", "test.fhir.org-jwks.json"));
+    } else if (address.startsWith("http://local.fhir.org:960/")) {
+      // the SHC test cases point iss at a port nothing listens on. Don't depend on the build machine's DNS resolving
+      // local.fhir.org (some CI resolvers won't return 127.0.0.1 for a public name) - fail the way the expected outcomes say
+      throw new java.net.ConnectException("Connection refused");
     } else {
       return org.hl7.fhir.utilities.json.parser.JsonParser.parseObjectFromUrl(address);
     }

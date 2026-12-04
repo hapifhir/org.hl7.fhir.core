@@ -2,6 +2,7 @@ package org.hl7.fhir.services.renderers.utils;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.With;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.*;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -66,6 +67,7 @@ import java.util.*;
  */
 
 public class RenderingContext extends RenderingI18nContext {
+
 
   public enum DesignationMode {
     ALL,
@@ -326,6 +328,7 @@ public class RenderingContext extends RenderingI18nContext {
   
   private Map<KnownLinkType, String> links = new HashMap<>();
   private Map<String, StringPair> namedLinks = new HashMap<>();
+  private Map<String, MappingSpace> mappingSpaces = new HashMap<>(); // by url - see MappingSpace.loadMappingSpaces
   private boolean addName = false;
   private Map<String, String> typeMap = new HashMap<>(); // type aliases that can be resolved in Markdown type links (mainly for cross-version usage)
   private int base64Limit = 1024;
@@ -345,6 +348,7 @@ public class RenderingContext extends RenderingI18nContext {
   private PackageInformation pi;
   @Getter @Setter boolean showStandardsStatus;
   private boolean inferResourceConformance;
+  @Getter @Setter private boolean csProperties;
 
   /**
    * if this is true, then the rendering will be more WCAG conformant, though this is a step back for most users.
@@ -387,6 +391,7 @@ public class RenderingContext extends RenderingI18nContext {
       this.terminologyServiceOptions = terminologyServiceOptions;
     }
     crossLinkKeyGen = new KeyIssuer("xn");
+    csProperties = true;
   }
 
   public RenderingContext(IWorkerContext workerContext, RendererFactory factory, MarkDownProcessor markdown, ValidationOptions terminologyServiceOptions, String specLink, String localPrefix, Locale locale, ResourceRendererMode mode, GenerationRules rules) {
@@ -433,6 +438,7 @@ public class RenderingContext extends RenderingI18nContext {
 
     res.terminologyServiceOptions = terminologyServiceOptions.copy();
     res.typeMap.putAll(typeMap);
+    res.mappingSpaces = mappingSpaces;
     res.multiLanguagePolicy = multiLanguagePolicy;
     res.allowedLanguages.addAll(allowedLanguages);
     if (copyAnchors) {
@@ -458,6 +464,7 @@ public class RenderingContext extends RenderingI18nContext {
     res.wcagConformant = wcagConformant;
     
     res.getActorWhiteList().addAll(actorWhiteList);
+    res.setCsProperties(csProperties);
 
 // not sure about these    
 //    private List<String> files = new ArrayList<String>(); // files created as by-products in destDir
@@ -875,6 +882,14 @@ public class RenderingContext extends RenderingI18nContext {
     return this;
   }
 
+  /**
+   * Metadata about the targets of StructureDefinition.mapping.uri (e.g. http://hl7.org/v2), keyed by url.
+   * Populate from the core package with MappingSpace.loadMappingSpaces(worker.getBinaryForKey("mappingSpaces.details"))
+   */
+  public Map<String, MappingSpace> getMappingSpaces() {
+    return mappingSpaces;
+  }
+
   public Map<String, StringPair> getNamedLinks() {
     return namedLinks;
   }
@@ -1161,6 +1176,16 @@ public class RenderingContext extends RenderingI18nContext {
     return anchors;
   }
 
+  /**
+   * Replaces the set of anchors already used in the output (see hasAnchor and addAnchor). Copies made with
+   * copy(true) afterwards share the new set; copies made before keep the old one. A host application can use this
+   * to give the context a set of its own, to track which anchors rendering uses
+   */
+  public RenderingContext setAnchors(Set<String> anchors) {
+    this.anchors = Objects.requireNonNull(anchors);
+    return this;
+  }
+
   public void clearAnchors() {
     anchors.clear();
   }
@@ -1285,4 +1310,9 @@ public class RenderingContext extends RenderingI18nContext {
     this.inferResourceConformance = inferResourceConformance;
   }
 
+  public RenderingContext withCSProperties(boolean properties) {
+    RenderingContext res = copy(true);
+    res.csProperties = properties;
+    return res;
+  }
 }

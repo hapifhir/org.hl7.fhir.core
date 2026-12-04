@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.service;
 
+import java.io.OutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -125,7 +126,7 @@ public class ValidationService {
 
   public ValidationService(RendererFactory rendererFactory) {
     sessionCache = new PassiveExpiringSessionCache();
-    runDate = new SimpleDateFormat("hh:mm:ss", new Locale("en", "US")).format(new Date());
+    runDate = new SimpleDateFormat("HH:mm:ss", new Locale("en", "US")).format(new Date());
     this.rendererFactory = rendererFactory;
   }
 
@@ -687,7 +688,7 @@ public class ValidationService {
       }
     }
     final String lineStart = "  Terminology server " + validationEngineParameters.getTxServer();
-    final String txver = validationEngine.setTerminologyServer(validationEngineParameters.getTxServer(), validationEngineParameters.getTxLog(), ver, !validationEngineParameters.getNoEcosystem());
+    final String txver = validationEngine.setTerminologyServer(validationEngineParameters.getTxServer(), validationEngineParameters.getTxLog(), ver, validationEngineParameters.getEffectiveEcosystem());
     log.info(lineStart + " - Version " + txver + " (" + timeTracker.milestone() + ")");
     validationEngine.setDebug(validationEngineParameters.isDoDebug());
     validationEngine.getContext().setLogger(new Slf4JLoggingService(log));
@@ -880,8 +881,9 @@ public class ValidationService {
       org.hl7.fhir.validation.Content cnt = validator.getIgLoader().loadContent(ref.getRef(), "translate", false, true);
       Element e = Manager.parseSingle(validator.getContext(), new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType());      
       t = t + new LanguageUtils(validator.getContext()).importFromTranslations(e, translations);
-      Manager.compose(validator.getContext(), e, ManagedFileAccess.outStream(Utilities.path(output, ManagedFileAccess.file(ref.getRef()).getName())), cnt.getCntType(),
-          OutputStyle.PRETTY, null);
+      try (OutputStream stream = ManagedFileAccess.outStream(Utilities.path(output, ManagedFileAccess.file(ref.getRef()).getName()))) {
+        Manager.compose(validator.getContext(), e, stream, cnt.getCntType(), OutputStyle.PRETTY, null);
+      }
     }
     log.info("Done - imported "+t+" translations into "+refs.size()+ " in "+ output);
   }

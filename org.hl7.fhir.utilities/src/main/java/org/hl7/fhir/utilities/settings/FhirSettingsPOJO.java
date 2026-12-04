@@ -23,6 +23,7 @@ public class FhirSettingsPOJO {
   protected static final String TX_SERVER_PROD = "https://tx.fhir.org";
   protected static final String TX_SERVER_DEV = "https://tx-dev.fhir.org";
   protected static final String TX_SERVER_LOCAL = "http://local.fhir.org:3001";
+  protected static final String TX_ECOSYSTEM = "https://ecosystem.hl7.org/tx-reg";
   
   private String fhirDirectory;
   private Map<String, String> apiKeys;
@@ -41,11 +42,18 @@ public class FhirSettingsPOJO {
 
   private String testIgsPath;
 
+  /**
+   * The path of the EC P-256 private key (PEM) that NPM packages are signed with - see
+   * {@code org.hl7.fhir.utilities.npm.NpmPackageSigner}. No key, no signing.
+   */
+  private String packageSigningKey;
+
   private Boolean prohibitNetworkAccess;
 
   private String txFhirProduction;
   private String txFhirDevelopment;
   private String txFhirLocal;
+  private String txEcosystem;
 
   private Boolean ignoreDefaultPackageServers;
 
@@ -80,10 +88,12 @@ public class FhirSettingsPOJO {
       .diffToolPath(overlay(a.getDiffToolPath(), b.getDiffToolPath()))
       .tempPath(overlay(a.getTempPath(), b.getTempPath()))
       .testIgsPath(overlay(a.getTestIgsPath(), b.getTestIgsPath()))
+      .packageSigningKey(overlay(a.getPackageSigningKey(), b.getPackageSigningKey()))
       .prohibitNetworkAccess(overlay(a.getProhibitNetworkAccess(), b.getProhibitNetworkAccess()))
       .txFhirProduction(overlay(a.getTxFhirProduction(), b.getTxFhirProduction()))
       .txFhirDevelopment(overlay(a.getTxFhirDevelopment(), b.getTxFhirDevelopment()))
       .txFhirLocal(overlay(a.getTxFhirLocal(), b.getTxFhirLocal()))
+      .txEcosystem(overlay(a.getTxEcosystem(), b.getTxEcosystem()))
       .ignoreDefaultPackageServers(overlay(a.getIgnoreDefaultPackageServers(), b.getIgnoreDefaultPackageServers()))
       .ssrfProtectionEnabled(overlay(a.getSsrfProtectionEnabled(), b.getSsrfProtectionEnabled()))
       .servers(concat(a.getServers(), b.getServers()))
@@ -139,9 +149,11 @@ public class FhirSettingsPOJO {
     diffToolPath = null;
     tempPath = null;
     testIgsPath = null;
+    packageSigningKey = null;
     txFhirProduction = TX_SERVER_PROD;
     txFhirDevelopment = TX_SERVER_DEV;
     txFhirLocal = TX_SERVER_LOCAL;
+    txEcosystem = TX_ECOSYSTEM;
     ssrfProtectionEnabled = true;
     servers = new ArrayList<>();
     certificateSources = new ArrayList<>();

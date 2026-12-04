@@ -30,7 +30,9 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 
 public class ValueSetProcessBase {
@@ -75,6 +77,9 @@ public class ValueSetProcessBase {
   protected List<String> requiredSupplements = new ArrayList<>();
   protected List<String> usedSupplements = new ArrayList<>();
   protected List<String> allErrors = new ArrayList<>();
+  // the supplements found with the url of a code system the operation looked up (see noteSupplementsWithCodeSystemUrl)
+  protected Set<String> sameUrlSupplements = new LinkedHashSet<>();
+  private Set<String> sameUrlSupplementsChecked = new LinkedHashSet<>();
   @Getter @Setter private CanonicalResource externalSource;
 
   protected ValueSetProcessBase(BaseWorkerContext context, TerminologyOperationContext opContext) {
@@ -307,11 +312,59 @@ public class ValueSetProcessBase {
     }
   }
 
+  /**
+   * The concept a code names in a code system that isn't case sensitive, whatever the case the code
+   * is written in (or null: the code system is case sensitive, or has no such code). A value set may
+   * list a code, or name it in a filter, in another case than the code system has it, and a code
+   * may be validated in another case: they are the same code (see the case suite in the tx ecosystem
+   * tests, and FHIRsmith #434)
+   */
+  protected CodeSystem.ConceptDefinitionComponent findCodeAnyCase(CodeSystem cs, String code) {
+    if (cs == null || code == null || cs.getCaseSensitive()) {
+      return null;
+    }
+    return findCodeAnyCase(cs.getConceptList(), code);
+  }
+
+  private CodeSystem.ConceptDefinitionComponent findCodeAnyCase(List<CodeSystem.ConceptDefinitionComponent> list, String code) {
+    for (CodeSystem.ConceptDefinitionComponent cd : list) {
+      if (code.equalsIgnoreCase(cd.getCode())) {
+        return cd;
+      }
+      CodeSystem.ConceptDefinitionComponent res = findCodeAnyCase(cd.getConceptList(), code);
+      if (res != null) {
+        return res;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The code as the code system has it, if the code system isn't case sensitive and has it in
+   * another case; otherwise the code as given
+   */
+  protected String codeSystemForm(CodeSystem cs, String code) {
+    CodeSystem.ConceptDefinitionComponent cd = findCodeAnyCase(cs, code);
+    return cd == null ? code : cd.getCode();
+  }
+
   protected FHIRException failWithIssue(IssueType type, OpIssueCode code, String path, String msgId, Object... params) {
     String msg = context.formatMessage(msgId, params);
     List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
     issues.addAll(makeIssue(IssueSeverity.ERROR, type, path, msg,  code, null, msgId));
     throw new VSCheckerException(msg, issues, TerminologyServiceErrorClass.PROCESSING);
+  }
+
+  /**
+   * As failWithIssue, but for an error in the request itself (e.g. two different versions given
+   * for the same code system): the operation fails as a whole - a server returns a 4xx with an
+   * OperationOutcome - rather than reporting the code as not valid
+   */
+  protected FHIRException failWithRequestIssue(IssueType type, OpIssueCode code, String path, String msgId, Object... params) {
+    String msg = context.formatMessage(msgId, params);
+    List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
+    issues.addAll(makeIssue(IssueSeverity.ERROR, type, path, msg,  code, null, msgId));
+    throw new VSCheckerException(msg, issues, TerminologyServiceErrorClass.INTERNAL_ERROR);
   }
 
   protected FHIRException fail(String msgId, Object... params) {
@@ -371,6 +424,76 @@ public class ValueSetProcessBase {
     }
   }
 
+
+  /**
+   * A supplement needs a canonical url of its own. One with the url of the code system it
+   * supplements claims, with url|version, to be a version of that code system - which it isn't.
+   * Such supplements are found in published packages, so they aren't rejected, but whenever an
+   * operation looks up the code system they have the url of, it says so (see sameUrlSupplementIssues),
+   * and their version is not treated as a version of the code system
+   */
+  public static boolean isSupplementWithCodeSystemUrl(CodeSystem cs) {
+    if (cs == null || !cs.hasUrl() || !cs.hasSupplements()) {
+      return false;
+    }
+    String supplements = cs.getSupplements();
+    int i = supplements.indexOf('|');
+    if (i > -1) {
+      supplements = supplements.substring(0, i);
+    }
+    return supplements.equals(cs.getUrl());
+  }
+
+  /**
+   * Note any supplements that have the url of the code system the operation is looking up
+   * (see isSupplementWithCodeSystemUrl)
+   */
+  protected void noteSupplementsWithCodeSystemUrl(String url) {
+    if (url == null) {
+      return;
+    }
+    int i = url.indexOf('|'); // a system may come with a version (url|version)
+    if (i > -1) {
+      url = url.substring(0, i);
+    }
+    if (!sameUrlSupplementsChecked.add(url)) {
+      return;
+    }
+    for (CodeSystem cs : context.fetchResourceVersions(CodeSystem.class, url)) {
+      if (isSupplementWithCodeSystemUrl(cs)) {
+        sameUrlSupplements.add(cs.getVersionedUrl());
+      }
+    }
+  }
+
+  /**
+   * The warnings for the supplements noted by noteSupplementsWithCodeSystemUrl
+   */
+  protected List<OperationOutcomeIssueComponent> sameUrlSupplementIssues() {
+    List<OperationOutcomeIssueComponent> res = new ArrayList<>();
+    for (String vurl : sameUrlSupplements) {
+      res.addAll(makeIssue(IssueSeverity.WARNING, IssueType.INVALID, null, context.formatMessage(I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL, vurl), OpIssueCode.VersionError, null, I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL));
+    }
+    return res;
+  }
+
+  /**
+   * Add the warnings for the supplements noted by noteSupplementsWithCodeSystemUrl to the issues
+   * (once - they may already be there)
+   */
+  protected void addSameUrlSupplementIssues(List<OperationOutcomeIssueComponent> issues) {
+    for (OperationOutcomeIssueComponent iss : sameUrlSupplementIssues()) {
+      boolean found = false;
+      for (OperationOutcomeIssueComponent t : issues) {
+        if (iss.getDetails().getText().equals(t.getDetails().getText())) {
+          found = true;
+        }
+      }
+      if (!found) {
+        issues.add(iss);
+      }
+    }
+  }
 
   protected void seeUsedSupplement(String s) {
     usedSupplements.add(s);

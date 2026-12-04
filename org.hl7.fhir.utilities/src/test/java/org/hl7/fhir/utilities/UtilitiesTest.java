@@ -1,33 +1,33 @@
 package org.hl7.fhir.utilities;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.io.File;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Paths;
-import java.text.MessageFormat;
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
-import java.util.stream.Stream;
-
 import org.apache.commons.lang3.SystemUtils;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.utils.URLEncodedUtils;
+import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.junit.jupiter.api.Assertions;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Paths;
+import java.text.MessageFormat;
+import java.util.List;
+import java.util.Random;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UtilitiesTest {
 
@@ -64,7 +64,7 @@ class UtilitiesTest {
 
   @Test
   @DisplayName("Test Utilities.path maps temp directory correctly")
-  public void testTempDirPath() throws IOException {
+  void testTempDirPath() throws IOException {
     if (FhirSettings.hasTempPath()) {
       assertEquals(Utilities.path("[tmp]", TEST_TXT), FhirSettings.getTempPath() +File.separator+ TEST_TXT);
     } else {
@@ -74,7 +74,7 @@ class UtilitiesTest {
 
   @Test
   @DisplayName("Test Utilities.path maps user directory correctly")
-  public void testUserDirPath() throws IOException {
+  void testUserDirPath() throws IOException {
     assertEquals(Utilities.path("[user]", TEST_TXT), getUserDirectory() + TEST_TXT);
   }
 
@@ -211,6 +211,91 @@ class UtilitiesTest {
     assertEquals(1, Utilities.getDecimalPrecision("-1.0"));
     assertEquals(4, Utilities.getDecimalPrecision("-1.0200"));
   }
+
+  @ParameterizedTest(name = "unescapeJson({0}) = {1}")
+  @CsvSource(delimiter = '|', quoteCharacter = '\'', value = {
+    "\\\"a\\\" | \"a\"",
+    "\\u0041B | AB",
+    "x\\u00e9y | xéy",
+    "a\\\\b | a\\b",
+    "tab\\there | 'tab\there'",
+    "\\uD83D\\uDE00 | \uD83D\uDE00",
+  })
+  void testUnescapeJson(String json, String expected) {
+    assertEquals(expected, Utilities.unescapeJson(json));
+  }
+
+  @Test
+  void testUnescapeJsonReversesEscapeJson() {
+    String value = "say \"hi\"\\now";
+    assertEquals(value, Utilities.unescapeJson(Utilities.escapeJson(value)));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"a\\", "\\u00", "\\uZZZZ", "\\u+041", "\\u-041"})
+  void testUnescapeJsonInvalidEscape(String json) {
+    Assertions.assertThrows(FHIRException.class, () -> Utilities.unescapeJson(json));
+  }
+
+  @ParameterizedTest(name = "highBoundary({0}, {1}) = {2}")
+  @CsvSource({
+    "9.95, 1, 10.0",
+    "0.994, 1, 1.0",
+    "0.996, 1, 1.0",
+    "99.96, 1, 100.0",
+    "9, 0, 10",
+    "-9.96, 1, -9.9",
+    "0.55, 1, 0.6",
+    "1.587, 2, 1.59",
+    "0.0034, 1, 0.0"
+  })
+  void testHighBoundaryForDecimalCarry(String value, int precision, String expected) {
+    assertEquals(expected, Utilities.highBoundaryForDecimal(value, precision));
+  }
+
+  @ParameterizedTest(name = "lowBoundary({0}, {1}) = {2}")
+  @CsvSource({
+    // a negative low boundary is the negated high boundary of the magnitude, so it carries too
+    "-9.96, 1, -10.0",
+    "-9.95, 1, -10.0",
+    "-99.96, 1, -100.0",
+    "-9, 0, -10",
+    // borrowing from the first digit must not leave a leading zero
+    "10, 0, 9",
+    "10, 1, 9.5",
+    "100, 2, 99.50",
+    "1000, 0, 999",
+    "9.95, 1, 9.9"
+  })
+  void testLowBoundaryForDecimalCarry(String value, int precision, String expected) {
+    assertEquals(expected, Utilities.lowBoundaryForDecimal(value, precision));
+  }
+
+  @ParameterizedTest(name = "{0}Boundary({1}, {2}) = {3}")
+  @CsvSource({
+    // the precision is in the mantissa; the result has no exponent
+    "high, 9.5e2, 0, 955",
+    "low, 9.5e2, 0, 945",
+    "high, 9.5e2, 8, 955.00000000",
+    "low, 9.5e2, 8, 945.00000000",
+    "high, -9.5e2, 0, -945",
+    "low, -9.5e2, 0, -955",
+    "high, 1e2, 0, 150",
+    "low, 1e2, 0, 50",
+    "high, 1.5e-3, 8, 0.00155000",
+    "low, 1.5e-3, 8, 0.00145000",
+    "high, -1.5e-3, 8, -0.00145000",
+    "high, 1.5E2, 1, 155.0",
+    "low, 1.5E2, 1, 145.0",
+    "high, 1.5e+2, 0, 155",
+    "high, 9.95e1, 1, 99.6",
+    "high, 9.95e-1, 1, 1.0",
+    "low, 1.0e0, 1, 0.9",
+    "high, 1.0e0, 1, 1.1"
+  })
+  void testBoundaryForDecimalWithExponent(String boundary, String value, int precision, String expected) {
+    assertEquals(expected, "high".equals(boundary) ? Utilities.highBoundaryForDecimal(value, precision) : Utilities.lowBoundaryForDecimal(value, precision));
+  }
   
   public static Stream<Arguments> windowsRootPaths() {
     return Stream.of(
@@ -239,7 +324,7 @@ class UtilitiesTest {
   @ParameterizedTest
   @MethodSource("windowsRootPaths")
   @EnabledOnOs({OS.WINDOWS})
-  public void testPathCantStartWithRootWindows(String[] pathStrings) {
+  void testPathCantStartWithRootWindows(String[] pathStrings) {
     testCantStartWithRoot(pathStrings);
   }
 
@@ -260,7 +345,7 @@ class UtilitiesTest {
   @ParameterizedTest
   @MethodSource("macAndLinuxRootPaths")
   @EnabledOnOs({OS.MAC, OS.LINUX})
-  public void testPathCantStartWithRootMacAndLinux(String[] pathStrings) {
+  void testPathCantStartWithRootMacAndLinux(String[] pathStrings) {
     testCantStartWithRoot(pathStrings);
   }
 
@@ -287,7 +372,7 @@ class UtilitiesTest {
   @ParameterizedTest
   @MethodSource("macAndLinuxNonFirstElementStartPaths")
   @EnabledOnOs({OS.MAC, OS.LINUX})
-  public void testPathMustStartWithFirstElementMacAndLinux(String[] pathStrings) {
+  void testPathMustStartWithFirstElementMacAndLinux(String[] pathStrings) {
     testPathMustStartWithFirstElement(pathStrings);
   }
 
@@ -310,7 +395,7 @@ class UtilitiesTest {
   @ParameterizedTest
   @MethodSource("macAndLinuxValidPaths")
   @EnabledOnOs({OS.MAC, OS.LINUX})
-  public void testValidPathsMacAndLinux(String[] pathStrings, String expectedPath) throws IOException {
+  void testValidPathsMacAndLinux(String[] pathStrings, String expectedPath) throws IOException {
     testValidPath(pathStrings,expectedPath);
   }
 
@@ -330,7 +415,7 @@ class UtilitiesTest {
   @ParameterizedTest
   @MethodSource("windowsValidPaths")
   @EnabledOnOs({OS.WINDOWS})
-  public void testValidPathsWindows(String[] pathStrings, String expectedPath) throws IOException {
+  void testValidPathsWindows(String[] pathStrings, String expectedPath) throws IOException {
     testValidPath(pathStrings,expectedPath);
   }
 
@@ -355,7 +440,7 @@ class UtilitiesTest {
 
   @ParameterizedTest
   @MethodSource("nullOrEmptyFirstEntryPaths")
-  public void testNullOrEmptyFirstPathEntryFails(String[] pathsStrings) {
+  void testNullOrEmptyFirstPathEntryFails(String[] pathsStrings) {
     RuntimeException thrown = Assertions.assertThrows(RuntimeException.class, () -> {
       Utilities.path(pathsStrings);
     });
@@ -407,6 +492,9 @@ class UtilitiesTest {
     checkEquals(new String[] {"A", "B"}, Utilities.simpleSplit("A,B", ","));
     checkEquals(new String[] {"", "A", "", "B", ""}, Utilities.simpleSplit(",A,,B,", ","));
     checkEquals(new String[] {"", "ONE", "", "TWO", "", "", "THREE", "", ""}, Utilities.simpleSplit("[stop]ONE[stop][stop]TWO[stop][stop][stop]THREE[stop][stop]", "[stop]"));
+    // an empty divider: each character (this went round for ever)
+    checkEquals(new String[] {"A", "B", "C"}, Utilities.simpleSplit("ABC", ""));
+    checkEquals(new String[] {""}, Utilities.simpleSplit("", ""));
   }
 
   private void checkEquals(String[] left, String[] right) {

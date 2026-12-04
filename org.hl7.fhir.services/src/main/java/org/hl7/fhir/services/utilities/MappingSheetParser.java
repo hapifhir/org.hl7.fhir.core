@@ -267,24 +267,24 @@ public class MappingSheetParser {
       if (row.getDtMapping() != null) {
         src.setVariable("s");
         tgt.setVariable("t");
-        tgt.setTransform(StructureMapTransform.CREATE);
+        tgt.setTransform(StructureMapTransformVS.CREATE);
         StructureMapGroupRuleDependentComponent dep = rule.addDependent();
         dep.setName(row.getDtMapping());
         dep.addParameter().setValue(new IdType("s"));
         dep.addParameter().setValue(new IdType("t"));
       } else if (row.getVocabMapping() != null) {
-        tgt.setTransform(StructureMapTransform.TRANSLATE);
+        tgt.setTransform(StructureMapTransformVS.TRANSLATE);
         tgt.addParameter().setValue(new StringType(row.getVocabMapping()));
         tgt.addParameter().setValue(new IdType("src"));
       } else {
-        tgt.setTransform(StructureMapTransform.COPY);
+        tgt.setTransform(StructureMapTransformVS.COPY);
       }
       rule.setDocumentation(row.getComments());
       if (row.getDerived() != null) { 
         tgt = rule.addTarget();
         tgt.setContext("tgt");
         tgt.addElement(row.getDerived());
-        tgt.setTransform(StructureMapTransform.COPY);
+        tgt.setTransform(StructureMapTransformVS.COPY);
         tgt.addParameter().setValue(new StringType(row.getDerivedMapping()));
       }
     }
@@ -412,15 +412,17 @@ public class MappingSheetParser {
 
   private static final String PFX = "<html lang=\"en\"><link rel=\"stylesheet\" href=\"file:c:\\work\\org.hl7.fhir\\build\\publish\\fhir.css\"/></head><body>\r\n";
   private static final String SFX = "<body></html>";
-  public static void main(String[] args) throws FileNotFoundException, IOException, FHIRException {
-    MappingSheetParser parser = new MappingSheetParser();
-    parser.parse(ManagedFileAccess.inStream(Utilities.path("[tmp]", "v2-pid.csv")), "v2-pid.csv");
-    ConceptMap cm = parser.getConceptMap();
-    StructureMap sm = parser.getStructureMap();
-    new JsonParser(cm.getModelContext()).setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path("[tmp]", "sm.json")), sm);
-    new JsonParser(cm.getModelContext()).setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path("[tmp]", "cm.json")), cm);
-    FileUtilities.stringToFile(StructureMapTools.render(sm), Utilities.path("[tmp]", "sm.txt"));
-    FileUtilities.stringToFile(PFX+parser.genSheet(cm)+SFX, Utilities.path("[tmp]", "map.html"));
-  }
+  // public static void main(String[] args) throws FileNotFoundException, IOException, FHIRException {
+    // MappingSheetParser parser = new MappingSheetParser();
+    // try (InputStream stream = ManagedFileAccess.inStream(Utilities.path("[tmp]", "v2-pid.csv"))) {
+      // parser.parse(stream, "v2-pid.csv");
+    // }
+    // ConceptMap cm = parser.getConceptMap();
+    // StructureMap sm = parser.getStructureMap();
+    // new JsonParser(cm.getModelContext()).setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path("[tmp]", "sm.json"), sm);
+    // new JsonParser(cm.getModelContext()).setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path("[tmp]", "cm.json"), cm);
+    // FileUtilities.stringToFile(StructureMapTools.render(sm), Utilities.path("[tmp]", "sm.txt"));
+    // FileUtilities.stringToFile(PFX+parser.genSheet(cm)+SFX, Utilities.path("[tmp]", "map.html"));
+  // }
 
 }

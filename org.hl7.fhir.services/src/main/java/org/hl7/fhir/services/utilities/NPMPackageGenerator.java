@@ -33,6 +33,7 @@ package org.hl7.fhir.services.utilities;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
+import org.apache.commons.compress.archivers.tar.TarConstants;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream;
 import org.eclipse.jgit.ignore.IgnoreNode;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -48,14 +49,18 @@ import org.hl7.fhir.utilities.json.model.JsonArray;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.model.JsonString;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
+import org.hl7.fhir.utilities.npm.PackageEntryNames;
 import org.hl7.fhir.utilities.npm.NpmPackageIndexBuilder;
 import org.hl7.fhir.utilities.npm.PackageGenerator.PackageType;
 import org.hl7.fhir.utilities.npm.ToolsVersion;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Stream;
@@ -87,9 +92,26 @@ public class NPMPackageGenerator {
   }
 
   private String destFile;
-  private Set<String> created = new HashSet<String>();
+  // what the duplicate check goes by: the same file to some systems is an error (see PackageEntryNames)
+  private PackageEntryNames entryNames = new PackageEntryNames();
+  /** the names of the files in the package */
   public Set<String> getCreated() {
-    return created;
+    return entryNames.getNames();
+  }
+
+  // files whose path was too long for a tar entry, and so are in the package under another name:
+  // original path -> the path they have in the package
+  private Map<String, String> renamed = new LinkedHashMap<>();
+
+  /**
+   * The files that are in the package under a different name than the one they were added with,
+   * because their path was too long for a tar entry (see shortenForTar): the original path (with
+   * the package/ prefix), and the path in the package. Anything that finds such a file by its
+   * name won't find it - that matters for the files outside the package's resource folders (tests,
+   * other...), which nothing indexes.
+   */
+  public Map<String, String> getRenamedFiles() {
+    return renamed;
   }
 
   private TarArchiveOutputStream tar;
@@ -345,27 +367,70 @@ public class NPMPackageGenerator {
     indexer.start(indexdb);
   }
 
+  /**
+   * TarArchiveOutputStream rejects names of TarConstants.NAMELEN (100) bytes or more unless a
+   * long file mode is set.
+   */
+  static boolean tooLongForTar(String path) {
+    return path.getBytes(StandardCharsets.UTF_8).length >= TarConstants.NAMELEN;
+  }
+
+  /**
+   * Replacement for a file name that makes its path too long for a tar entry. The name is
+   * derived from a hash of the original name, not a random value, so the same file always
+   * gets the same name: hasFile() finds it, a second add is reported as a duplicate, and
+   * the package content is the same from one build to the next.
+   *
+   * Keeps the resource type prefix (the part before the first '-') and the extension when
+   * they fit.
+   */
+  static String shortenForTar(String folder, String name) {
+    String hash;
+    try {
+      byte[] digest = MessageDigest.getInstance("SHA-256").digest(name.getBytes(StandardCharsets.UTF_8));
+      hash = HexFormat.of().formatHex(digest).substring(0, 32);
+    } catch (NoSuchAlgorithmException e) {
+      throw new FHIRException(e);
+    }
+    int dot = name.lastIndexOf('.');
+    String ext = dot > 0 && name.length() - dot <= 10 ? name.substring(dot) : "";
+    int dash = name.indexOf('-');
+    String shortName = (dash > 0 ? name.substring(0, dash) + "-" : "") + hash + ext;
+    if (tooLongForTar(folder + shortName)) {
+      shortName = hash + ext;
+    }
+    if (tooLongForTar(folder + shortName)) {
+      throw new FHIRException("The folder name '" + folder + "' is too long for a package entry");
+    }
+    return shortName;
+  }
+
+  /**
+   * Whether the package already has the file, or one that is the same file to some systems (a name that differs only
+   * in case): adding it would then be skipped, or fail (see PackageEntryNames)
+   */
   public boolean hasFile(Category cat, String name) throws IOException {
     String path = cat.getDirectory()+name;
-    if (path.length() > 100) {
-      name = name.substring(0, name.indexOf("-"))+"-"+UUID.randomUUID().toString()+".json";
-      path = cat.getDirectory()+name;      
+    if (tooLongForTar(path)) {
+      name = shortenForTar(cat.getDirectory(), name);
+      path = cat.getDirectory()+name;
     }
       
-    return created.contains(path);    
+    return entryNames.contains(path);
   }
   
   public void addFile(Category cat, String name, byte[] content) throws IOException {
     String path = cat.getDirectory()+name;
-    if (path.length() > 100) {
-      name = name.substring(0, name.indexOf("-"))+"-"+UUID.randomUUID().toString()+".json";
-      path = cat.getDirectory()+name;      
+    if (tooLongForTar(path)) {
+      String original = path;
+      name = shortenForTar(cat.getDirectory(), name);
+      path = cat.getDirectory()+name;
+      renamed.put(original, path);
     }
       
-    if (created.contains(path)) {
+    if (!entryNames.add(path)) {
       log.warn("Duplicate package file "+path);
     } else {
-      created.add(path);
       TarArchiveEntry entry = new TarArchiveEntry(path);
       entry.setSize(content.length);
       tar.putArchiveEntry(entry);
@@ -382,21 +447,22 @@ public class NPMPackageGenerator {
       folder = "package/"+folder;
     }
     String path = folder+"/"+name;
-    if (path.length() > 100) {
-      name = name.substring(0, name.indexOf("-"))+"-"+UUID.randomUUID().toString()+".json";
-      path = folder+"/"+name;      
+    if (tooLongForTar(path)) {
+      String original = path;
+      name = shortenForTar(folder+"/", name);
+      path = folder+"/"+name;
+      renamed.put(original, path);
     }
       
-    if (created.contains(path)) {
+    if (!entryNames.add(path)) {
       log.warn("Duplicate package file "+path);
     } else {
-      created.add(path);
       TarArchiveEntry entry = new TarArchiveEntry(path);
       entry.setSize(content.length);
       tar.putArchiveEntry(entry);
       tar.write(content);
       tar.closeArchiveEntry();
-      if(folder == "package") {
+      if (folder.equals("package")) {
         indexer.seeFile(name, content);
       }
     }
@@ -436,8 +502,8 @@ public class NPMPackageGenerator {
   }
 
     public void loadFiles(String root, String ignoreFile, File dir, String... noload) throws IOException {
-        Path rootPath = Paths.get(root);
-        Path dirPath = dir == null ? rootPath : dir.toPath();
+        Path rootPath = ManagedFileAccess.file(root).toPath();
+        Path dirPath = dir == null ? rootPath : ManagedFileAccess.fromPath(dir.toPath()).toPath();
         // Ensure the directory to scan is inside the root
         Path normalizedRoot = rootPath.toAbsolutePath().normalize();
         Path normalizedDir = dirPath.toAbsolutePath().normalize();
@@ -477,7 +543,8 @@ public class NPMPackageGenerator {
         }
 
         try (Stream<Path> paths = Files.list(directory)) {
-            paths.filter(Files::isDirectory)
+            // a linked folder isn't followed (it could lead out of the folder, or round in a circle), as Files.walk doesn't below
+            paths.filter(p -> Files.isDirectory(p, java.nio.file.LinkOption.NOFOLLOW_LINKS))
                 .filter(p -> !p.getFileName().toString().startsWith("."))
                 .forEach(subDir -> {
                     try {
@@ -489,6 +556,14 @@ public class NPMPackageGenerator {
         }
     }
 
+    /**
+     * The name of a package entry for a file, from its path relative to the folder being packaged. A tar entry's
+     * separator is /, on every platform, so the platform's separator (\ on Windows) is replaced
+     */
+    static String entryName(String relativePath, char separator) {
+      return relativePath.replace(separator, '/');
+    }
+
     private void scanAndFilterFiles(Path root, Path startDir, String ignoreFileName, IgnoreNode rootIgnoreNode) throws IOException {
         Map<String, Boolean> directoryIgnoreCache = new java.util.HashMap<>();
         try (Stream<Path> paths = Files.walk(startDir)) {
@@ -496,12 +571,17 @@ public class NPMPackageGenerator {
                 try {
                     if (isNotIgnored(f, root, rootIgnoreNode, directoryIgnoreCache)) {
                         Path rel = root.relativize(f);
-                        String path = rel.toString();
-                        if (created.contains(path))
+                        String path = entryName(rel.toString(), File.separatorChar);
+                        if (Files.isSymbolicLink(f) && !isReallyInside(root, f)) {
+                            // what the link leads to isn't part of the folder being packaged, and could be anything
+                            log.warn("Package file "+path+" is a link to somewhere outside "+root+", so it isn't in the package");
+                        } else if (!entryNames.add(path))
                             log.warn("Duplicate package file "+path);
                         else {
-                            byte[] content = FileUtilities.fileToBytes(f.toFile());
-                            created.add(path);
+                            byte[] content;
+                            try (java.io.InputStream in = ManagedFileAccess.inStream(f.toFile())) {
+                                content = in.readAllBytes();
+                            }
                             TarArchiveEntry entry = new TarArchiveEntry(path);
                             entry.setSize(content.length);
                             tar.putArchiveEntry(entry);
@@ -516,9 +596,18 @@ public class NPMPackageGenerator {
         }
     }
 
+    /** whether the file, where it really is (following links), is in the folder (where that really is) */
+    private static boolean isReallyInside(Path root, Path file) {
+        try {
+            return file.toRealPath().startsWith(root.toRealPath());
+        } catch (IOException e) {
+            return false; // a link that leads nowhere
+        }
+    }
+
     private boolean isNotIgnored(Path file, Path root, IgnoreNode rootIgnoreNode, Map<String, Boolean> directoryIgnoreCache) throws IOException {
         Path relativePath = root.relativize(file);
-        String pathString = relativePath.toString().replace(File.separator, "/");
+        String pathString = entryName(relativePath.toString(), File.separatorChar);
 
         if (rootIgnoreNode.isIgnored(pathString, false) == IgnoreNode.MatchResult.IGNORED) {
             return false;
@@ -526,7 +615,7 @@ public class NPMPackageGenerator {
 
         Path parent = relativePath.getParent();
         while (parent != null) {
-            String parentPath = parent.toString().replace(File.separator, "/");
+            String parentPath = entryName(parent.toString(), File.separatorChar);
             Boolean cached = directoryIgnoreCache.get(parentPath);
             if (cached != null) {
                 if (cached) return false;

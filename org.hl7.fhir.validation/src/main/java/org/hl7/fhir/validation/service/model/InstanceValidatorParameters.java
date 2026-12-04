@@ -6,9 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.services.validation.BundleValidationRule;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
-import org.hl7.fhir.services.validation.constants.CheckDisplayOption;
 import org.hl7.fhir.services.validation.constants.IdStatus;
-import org.hl7.fhir.utilities.validation.ValidationOptions.R5BundleRelativeReferencePolicy;
 import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
 import org.hl7.fhir.validation.instance.ValidationTimeout;
 import org.hl7.fhir.validation.ValidatorSettings;
@@ -29,7 +27,6 @@ public class InstanceValidatorParameters {
     this.hintAboutNonMustSupport = instanceValidatorParameters.hintAboutNonMustSupport;
     this.htmlOutput = instanceValidatorParameters.htmlOutput;
     this.outputStyle = instanceValidatorParameters.outputStyle;
-    this.r5BundleRelativeReferencePolicy = instanceValidatorParameters.r5BundleRelativeReferencePolicy;
     this.extensions = new ArrayList<>(instanceValidatorParameters.extensions);
     this.usages = new ArrayList<>(instanceValidatorParameters.usages);
     this.launchContexts = new ArrayList<>(instanceValidatorParameters.launchContexts);
@@ -53,16 +50,25 @@ public class InstanceValidatorParameters {
     this.profiles = new ArrayList<>(instanceValidatorParameters.profiles);
     this.doImplicitFHIRPathStringConversion = instanceValidatorParameters.doImplicitFHIRPathStringConversion;
     this.allowDoubleQuotesInFHIRPath = instanceValidatorParameters.allowDoubleQuotesInFHIRPath;
-    this.checkIPSCodes = instanceValidatorParameters.checkIPSCodes;
     this.bundleValidationRules = new ArrayList<>(instanceValidatorParameters.bundleValidationRules);
     this.jurisdiction = instanceValidatorParameters.jurisdiction;
     this.timeout = instanceValidatorParameters.timeout;
-    this.checkDisplay = instanceValidatorParameters.checkDisplay;
     this.resourceIdRule = instanceValidatorParameters.resourceIdRule;
     this.maxValidationMessages = instanceValidatorParameters.getMaxValidationMessages();
     this.codeSystemValidationSizeLimit = instanceValidatorParameters.codeSystemValidationSizeLimit;
   }
 
+  /**
+   * When a reference that hasn't been resolved looks like a RESTful reference (e.g. Patient/123), take the resource
+   * type from the URL as given, and check it against the allowed target types and profiles.
+   * <p>
+   * This does NOT stop the validator trying to resolve references, or reporting the ones it can't resolve
+   * (REFERENCE_REF_CANTRESOLVE). Whether a reference has to exist is decided by the reference policy - the
+   * IValidationPolicyAdvisor. The CLI (ValidationService) ignores external references unless -check-references is
+   * used, but a ValidationEngine or InstanceValidator set up directly checks them all unless it is given a policy
+   * advisor that says otherwise, e.g. new BasePolicyAdvisorForFullValidation(ReferenceValidationPolicy.IGNORE, null)
+   * (see core#2666)
+   */
   @JsonProperty("assumeValidRestReferences")
   @SerializedName("assumeValidRestReferences")
   private boolean assumeValidRestReferences = false;
@@ -130,19 +136,6 @@ public class InstanceValidatorParameters {
   @JsonProperty("outputStyle")
   public InstanceValidatorParameters setOutputStyle(String outputStyle) {
     this.outputStyle = outputStyle;
-    return this;
-  }
-
-  @JsonProperty("r5BundleRelativeReferencePolicy")
-  @SerializedName("r5BundleRelativeReferencePolicy")
-  private R5BundleRelativeReferencePolicy r5BundleRelativeReferencePolicy;
-
-  public R5BundleRelativeReferencePolicy getR5BundleRelativeReferencePolicy() {
-    return r5BundleRelativeReferencePolicy;
-  }
-
-  public InstanceValidatorParameters setR5BundleRelativeReferencePolicy(R5BundleRelativeReferencePolicy r5BundleRelativeReferencePolicy) {
-    this.r5BundleRelativeReferencePolicy = r5BundleRelativeReferencePolicy;
     return this;
   }
 
@@ -557,24 +550,26 @@ public class InstanceValidatorParameters {
     return this;
   }
 
+  @Deprecated
   @JsonProperty("checkIPSCodes")
   @SerializedName("checkIPSCodes")
   private
   boolean checkIPSCodes;
 
+  @Deprecated
   @SerializedName("checkIPSCodes")
   @JsonProperty("checkIPSCodes")
   public boolean isCheckIPSCodes() {
     return checkIPSCodes;
   }
 
+  @Deprecated
   @SerializedName("checkIPSCodes")
   @JsonProperty("checkIPSCodes")
   public InstanceValidatorParameters setCheckIPSCodes(boolean checkIPSCodes) {
     this.checkIPSCodes = checkIPSCodes;
     return this;
   }
-
   @JsonProperty("bundleValidationRules")
   @SerializedName("bundleValidationRules")
   private
@@ -663,20 +658,13 @@ public class InstanceValidatorParameters {
     return this;
   }
 
-  @JsonProperty("checkDisplay")
-  @SerializedName("checkDisplay")
-  private CheckDisplayOption checkDisplay = null;
-
-  @SerializedName("checkDisplay")
-  @JsonProperty("checkDisplay")
-  public CheckDisplayOption getCheckDisplay() {
-    return checkDisplay;
-  }
-
-  @SerializedName("checkDisplay")
-  @JsonProperty("checkDisplay")
-  public InstanceValidatorParameters setCheckDisplay(CheckDisplayOption checkDisplay) {
-    this.checkDisplay = checkDisplay;
+  /**
+   * @deprecated checkDisplay never had any effect. It's accepted (and ignored) when parameters are read, so
+   * existing clients don't break, but it is never written, and will be removed
+   */
+  @Deprecated
+  @JsonProperty(value = "checkDisplay", access = JsonProperty.Access.WRITE_ONLY)
+  public InstanceValidatorParameters setCheckDisplay(org.hl7.fhir.services.validation.constants.CheckDisplayOption checkDisplay) {
     return this;
   }
 
@@ -718,10 +706,8 @@ public class InstanceValidatorParameters {
       && showTerminologyRouting == that.showTerminologyRouting
       && doImplicitFHIRPathStringConversion == that.doImplicitFHIRPathStringConversion
       && allowDoubleQuotesInFHIRPath == that.allowDoubleQuotesInFHIRPath
-      && checkIPSCodes == that.checkIPSCodes
       && Objects.equals(htmlOutput, that.htmlOutput)
       && Objects.equals(outputStyle, that.outputStyle)
-      && Objects.equals(r5BundleRelativeReferencePolicy, that.r5BundleRelativeReferencePolicy)
       && Objects.equals(extensions, that.extensions)
       && Objects.equals(usages, that.usages)
       && Objects.equals(launchContexts, that.launchContexts)
@@ -734,7 +720,6 @@ public class InstanceValidatorParameters {
       && Objects.equals(bundleValidationRules, that.bundleValidationRules)
       && Objects.equals(jurisdiction, that.jurisdiction)
       && timeout == that.timeout
-      && Objects.equals(checkDisplay, that.checkDisplay)
       && Objects.equals(resourceIdRule, that.resourceIdRule)
       && Objects.equals(maxValidationMessages, that.maxValidationMessages)
       && codeSystemValidationSizeLimit == that.codeSystemValidationSizeLimit;
@@ -742,7 +727,7 @@ public class InstanceValidatorParameters {
 
   @Override
   public int hashCode() {
-    return Objects.hash(assumeValidRestReferences, hintAboutNonMustSupport, htmlOutput, outputStyle, r5BundleRelativeReferencePolicy, extensions, wantInvariantsInMessages, noInvariants, questionnaireMode, unknownCodeSystemsCauseErrors, level, bestPracticeLevel, forPublication, htmlInMarkdownCheck, noUnicodeBiDiControlChars, crumbTrails, showMessageIds, allowExampleUrls, showMessagesFromReferences, securityChecks, noExperimentalContent, showTerminologyRouting, expansionParameters, profiles, doImplicitFHIRPathStringConversion, allowDoubleQuotesInFHIRPath, checkIPSCodes, bundleValidationRules, jurisdiction, usages, launchContexts, timeout, checkDisplay, resourceIdRule,maxValidationMessages, codeSystemValidationSizeLimit);
+    return Objects.hash(assumeValidRestReferences, hintAboutNonMustSupport, htmlOutput, outputStyle, extensions, wantInvariantsInMessages, noInvariants, questionnaireMode, unknownCodeSystemsCauseErrors, level, bestPracticeLevel, forPublication, htmlInMarkdownCheck, noUnicodeBiDiControlChars, crumbTrails, showMessageIds, allowExampleUrls, showMessagesFromReferences, securityChecks, noExperimentalContent, showTerminologyRouting, expansionParameters, profiles, doImplicitFHIRPathStringConversion, allowDoubleQuotesInFHIRPath, bundleValidationRules, jurisdiction, usages, launchContexts, timeout, resourceIdRule,maxValidationMessages, codeSystemValidationSizeLimit);
   }
 
   @Override
@@ -752,7 +737,6 @@ public class InstanceValidatorParameters {
       ", hintAboutNonMustSupport=" + hintAboutNonMustSupport +
       ", htmlOutput='" + htmlOutput + '\'' +
       ", outputStyle='" + outputStyle + '\'' +
-      ", r5BundleRelativeReferencePolicy=" + r5BundleRelativeReferencePolicy +
       ", extensions=" + extensions +
       ", usages=" + usages +
       ", launchContexts=" + launchContexts +
@@ -776,11 +760,9 @@ public class InstanceValidatorParameters {
       ", profiles=" + profiles +
       ", doImplicitFHIRPathStringConversion=" + doImplicitFHIRPathStringConversion +
       ", allowDoubleQuotesInFHIRPath=" + allowDoubleQuotesInFHIRPath +
-      ", checkIPSCodes=" + checkIPSCodes +
       ", bundleValidationRules=" + bundleValidationRules +
       ", jurisdiction='" + jurisdiction + '\'' +
       ", timeout=" + timeout +
-      ", checkDisplay=" + checkDisplay +
       ", resourceIdRule=" + resourceIdRule +
       ", maxValidationMessages=" + maxValidationMessages +
       ", codeSystemValidationSizeLimit=" + codeSystemValidationSizeLimit +

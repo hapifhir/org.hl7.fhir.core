@@ -2,6 +2,7 @@ package org.hl7.fhir.validation.http;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.utils.URLEncodedUtils;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -9,13 +10,14 @@ import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.model.core.OperationOutcome;
+import org.hl7.fhir.model.core.OperationOutcome.IssueSeverity;
+import org.hl7.fhir.model.core.OperationOutcome.IssueType;
+import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
 import org.hl7.fhir.services.validation.BundleValidationRule;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
-import org.hl7.fhir.services.validation.constants.CheckDisplayOption;
 import org.hl7.fhir.services.validation.constants.IdStatus;
 import org.hl7.fhir.utilities.ByteProvider;
-import org.hl7.fhir.utilities.validation.ValidationOptions.R5BundleRelativeReferencePolicy;
 import org.hl7.fhir.validation.ValidationRecord;
 import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
 import org.hl7.fhir.validation.instance.ValidationTimeout;
@@ -28,10 +30,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Handler for validating resources
  */
+@Slf4j
 class ValidateResourceHTTPHandler extends BaseHTTPHandler implements HttpHandler {
   public static final String VALIDATE_LOCATION = "http-request";
 
@@ -59,13 +63,21 @@ class ValidateResourceHTTPHandler extends BaseHTTPHandler implements HttpHandler
       String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
       format = determineFormat(contentType);
 
-      // Get InstanceValidatorParameters objects from query string exchange.getRequestURI().getQuery();
-      instanceValidatorParameters = getInstanceValidatorParameters(exchange.getRequestURI().getQuery());
+      // Get InstanceValidatorParameters objects from the raw query string (parse() decodes it, so it must not be decoded already)
+      instanceValidatorParameters = getInstanceValidatorParameters(exchange.getRequestURI().getRawQuery());
 
     } catch (IllegalArgumentException e) {
       OperationOutcome outcome = OperationOutcomeUtilities.createError("Operation failed: " + e.getMessage());
       sendOperationOutcome(exchange, 400, outcome, getAcceptHeader(exchange));
       return;
+    }
+    // a profile the server doesn't have is the client's mistake (load the IG that defines it first), not a failure
+    for (String profile : instanceValidatorParameters.getProfiles()) {
+      if (fhirValidatorHttpService.getValidationEngine().getContext().fetchResource(StructureDefinition.class, profile) == null) {
+        sendOperationOutcome(exchange, 400, OperationOutcomeUtilities.createOutcome("Unable to resolve profile " + profile,
+          IssueSeverity.ERROR, IssueType.NOTFOUND), getAcceptHeader(exchange));
+        return;
+      }
     }
     try {
       ByteProvider byteProvider = ByteProvider.forBytes(resourceBytes);
@@ -104,9 +116,6 @@ class ValidateResourceHTTPHandler extends BaseHTTPHandler implements HttpHandler
           break;
         case ParamNames.OUTPUT_STYLE:
           params.setOutputStyle(pair.getValue());
-          break;
-        case ParamNames.R5_BUNDLE_RELATIVE_REFERENCE_POLICY:
-          params.setR5BundleRelativeReferencePolicy(R5BundleRelativeReferencePolicy.fromCode(pair.getValue()));
           break;
         case ParamNames.QUESTIONNAIRE_MODE:
           params.setQuestionnaireMode(QuestionnaireMode.fromCode(pair.getValue()));
@@ -171,12 +180,8 @@ class ValidateResourceHTTPHandler extends BaseHTTPHandler implements HttpHandler
         case ParamNames.ALLOW_DOUBLE_QUOTES_IN_FHIR_PATH:
           params.setAllowDoubleQuotesInFHIRPath(Boolean.parseBoolean(pair.getValue()));
           break;
-        case ParamNames.CHECK_IPS_CODES:
-          params.setCheckIPSCodes(Boolean.parseBoolean(pair.getValue()));
-          break;
         case ParamNames.CHECK_DISPLAY:
-          CheckDisplayOption checkDisplayOption = CheckDisplayOption.valueOf(pair.getValue());
-          params.setCheckDisplay(checkDisplayOption);
+          warnCheckDisplayIgnored();
           break;
         case ParamNames.RESOURCE_ID_RULE:
           try {
@@ -221,6 +226,17 @@ class ValidateResourceHTTPHandler extends BaseHTTPHandler implements HttpHandler
         .setProfile(bundleProfiles.get(i)));
     }
     return params;
+  }
+
+  private static final AtomicBoolean checkDisplayWarned = new AtomicBoolean(false);
+
+  /**
+   * checkDisplay never had any effect, so it is ignored. The warning goes to the server log once, not once per request
+   */
+  private static void warnCheckDisplayIgnored() {
+    if (checkDisplayWarned.compareAndSet(false, true)) {
+      log.warn("The parameter '" + ParamNames.CHECK_DISPLAY + "' has never had any effect, and is deprecated - it is ignored, and will be removed in a future release");
+    }
   }
 
   private static void throwIllegalArgumentException(NameValuePair pair, Exception e) {
