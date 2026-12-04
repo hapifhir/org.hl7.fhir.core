@@ -63,6 +63,8 @@ import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import ca.uhn.fhir.util.ElementUtil;
 
+import javax.annotation.Nullable;
+
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -505,7 +507,7 @@ public class FHIRPathEngine {
         throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, context);
       }
       List<ElementDefinitionMatch> edl = getElementDefinition(sd, context, true, expr);
-      if (edl.size() == 0) {
+      if (edl.isEmpty()) {
         throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT_ELEMENT, context);
       }
       if (edl.size() > 1) {
@@ -665,7 +667,7 @@ public class FHIRPathEngine {
       types = new TypeDetails(CollectionStatus.SINGLETON, sd.getUrl());
     } else {
       List<ElementDefinitionMatch> edl = getElementDefinition(sd, context, true, expr);
-      if (edl.size() == 0) {
+      if (edl.isEmpty()) {
         throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT_ELEMENT, context);
       }
       if (edl.size() > 1) {
@@ -697,7 +699,7 @@ public class FHIRPathEngine {
     return check(appContext, rootResourceType, resourceType, context, parse(expr));
   }
 
-  private Integer compareDateTimeElements(Base theL, Base theR, boolean theEquivalenceTest) {
+  private @Nullable Integer compareDateTimeElements(Base theL, Base theR, boolean theEquivalenceTest) {
     DateTimeType left = theL instanceof DateTimeType ? (DateTimeType) theL : new DateTimeType(theL.primitiveValue()); 
     DateTimeType right = theR instanceof DateTimeType ? (DateTimeType) theR : new DateTimeType(theR.primitiveValue()); 
 

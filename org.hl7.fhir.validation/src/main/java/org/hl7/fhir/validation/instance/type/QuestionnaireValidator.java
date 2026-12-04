@@ -369,7 +369,7 @@ public class QuestionnaireValidator extends BaseValidator {
                   aok = findAOCoding(qi.getAnswerOptionList(), new Coding().setSystem(v.getNamedChildValue("system", false)).setVersion(v.getNamedChildValue("version", false)).setCode(v.getNamedChildValue("code", false)));
                   break;
                 case "Reference": 
-                  aok = findAOReference(qi.getAnswerOptionList(), new Reference().setReference(v.getNamedChildValue("reference", false)));
+                  aok = findAOReference(qi.getAnswerOptionList(), makeReference(v));
                   break;
                 }
                 ok= rule(errors, "2023-06-15", IssueType.BUSINESSRULE, nao, aok, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_ANSWER_OPTIONS_NEW, derivation.questionnaire.getUrl(), linkId) && ok;
@@ -398,11 +398,20 @@ public class QuestionnaireValidator extends BaseValidator {
     return ok;
   }
       
+  /** the reference and identifier of a Reference answer, which is what valueMatches compares */
+  private Reference makeReference(Element v) {
+    Reference ref = new Reference().setReference(v.getNamedChildValue("reference", false));
+    Element id = v.getNamedChild("identifier", false);
+    if (id != null) {
+      ref.setIdentifier(new Identifier().setSystem(id.getNamedChildValue("system", false)).setValue(id.getNamedChildValue("value", false)));
+    }
+    return ref;
+  }
+
   private boolean findAOReference(List<QuestionnaireItemAnswerOptionComponent> answerOptions, Reference value) {
     for (QuestionnaireItemAnswerOptionComponent ao : answerOptions) {
       if (ao.hasValue() && ao.getValue() instanceof Reference) {
         Reference r = ao.getValueReference();
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         boolean refMatches = r.valueMatches(value);
         if (refMatches) {
           return true;

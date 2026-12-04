@@ -1020,6 +1020,34 @@
             </build>
         </profile>
         <profile>
+            <!-- Fails the build if SpotBugs finds issues that match spotbugs.threshold and
+                 spotbugs.maxRank. Run with: mvn package -P SPOTBUGS
+                 The check is bound to the compile phase. The build still has to run to package,
+                 because org.hl7.fhir.validation.cli depends on other modules' test-jars, which are
+                 only built at package. The profile skips tests. -->
+            <id>SPOTBUGS</id>
+            <properties>
+                <skipTests>true</skipTests>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.github.spotbugs</groupId>
+                        <artifactId>spotbugs-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>spotbugs-check</id>
+                                <phase>compile</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
             <id>LICENSE_CHECK</id>
             <build>
                 <plugins>

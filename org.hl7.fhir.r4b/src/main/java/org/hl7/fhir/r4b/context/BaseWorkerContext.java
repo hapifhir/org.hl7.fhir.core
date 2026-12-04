@@ -32,6 +32,7 @@ package org.hl7.fhir.r4b.context;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -523,7 +524,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
     // This should never happen
     throw new Error(formatMessage(I18nConstants.DELIMITED_VERSIONS_HAVE_EXACT_MATCH_FOR_DELIMITER____VS_, delimiter,
-        newParts, oldParts));
+        Arrays.toString(newParts), Arrays.toString(oldParts)));
   }
 
   protected <T extends CanonicalResource> void seeMetadataResource(T r, Map<String, T> map, List<T> list, boolean addId)
