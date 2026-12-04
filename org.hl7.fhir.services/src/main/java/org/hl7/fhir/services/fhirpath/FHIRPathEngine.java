@@ -47,6 +47,7 @@ import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 
+import javax.annotation.Nullable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -698,7 +699,7 @@ public class FHIRPathEngine {
     return check(appContext, rootResourceType, resourceType, context, parse(expr));
   }
 
-  private Integer compareDateTimeElements(Base theL, Base theR, boolean theEquivalenceTest) {
+  private @Nullable Integer compareDateTimeElements(Base theL, Base theR, boolean theEquivalenceTest) {
     DateTimeType left = theL instanceof DateTimeType ? (DateTimeType) theL : new DateTimeType(theL.primitiveValue()); 
     DateTimeType right = theR instanceof DateTimeType ? (DateTimeType) theR : new DateTimeType(theR.primitiveValue()); 
 

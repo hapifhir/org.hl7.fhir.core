@@ -4674,7 +4674,7 @@ public boolean hasTarget() {
 
   @Override
   public String toString() {
-    return key + ":" + expression + (severity == null ? "("+severity.asStringValue()+")" : "");
+    return key + ":" + expression + (severity != null ? "("+severity.asStringValue()+")" : "");
   }
 
   }

@@ -71,6 +71,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
+import javax.annotation.Nullable;
+
 /**
  * This implements a two level cache. 
  *  - a temporary cache for remembering previous local operations
@@ -851,8 +853,8 @@ public class TerminologyCache {
       } else if (vs != null && vs.hasUrl()) {
           ct.request = "{\"code\" : "+json.composeString(code, "codeableConcept")+", \"url\": \""+Utilities.escapeJson(vs.getUrl())
             +"\""+(options == null ? "" : ", "+options.toJson())+pathJS+", \"profile\": "+expJS+"}\r\n";
-      } else if (options.getVsAsUrl()) {
-        ct.request = "{\"code\" : "+json.composeString(code, "code")+", \"valueSet\" :"+extracted(json, vs)+(options == null ? "" : ", "+options.toJson())+pathJS+", \"profile\": "+expJS+"}";
+      } else if (options != null && options.getVsAsUrl()) {
+        ct.request = "{\"code\" : "+json.composeString(code, "code")+", \"valueSet\" :"+extracted(json, vs)+", "+options.toJson()+pathJS+", \"profile\": "+expJS+"}";
       } else {
         ValueSet vsc = getVSEssense(vs);
         ct.request = "{\"code\" : "+json.composeString(code, "code")+", \"valueSet\" :"+(vsc == null ? "null" : extracted(json, vsc))+(options == null ? "" : ", "+options.toJson())+pathJS+", \"profile\": "+expJS+"}";
@@ -942,7 +944,7 @@ public class TerminologyCache {
     }
   }
 
-  public ValueSet getVSEssense(ValueSet vs) {
+  public @Nullable ValueSet getVSEssense(ValueSet vs) {
     if (vs == null)
       return null;
     ValueSet vsc = new ValueSet();
