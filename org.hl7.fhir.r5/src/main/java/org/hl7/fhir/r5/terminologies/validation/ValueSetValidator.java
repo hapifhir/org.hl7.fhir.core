@@ -1,5 +1,6 @@
 package org.hl7.fhir.r5.terminologies.validation;
 
+import org.hl7.fhir.r5.terminologies.utilities.StoredExpansionChecker;
 import java.io.IOException;
 
 /*
@@ -126,6 +127,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
   @Getter
   @Setter
   private Set<String> unknownSystems;
+  private Boolean expansionAnswers; // see expansionAnswers()
   private Set<String> unknownValueSets = new HashSet<>();
   @Setter
   @Getter
@@ -168,6 +170,19 @@ public class ValueSetValidator extends ValueSetProcessBase {
     opContext.note("analyse");
     if (valueset != null) {
       opContext.note("vs = "+valueset.getVersionedUrl());
+      // when the compose can't be used (there isn't one, it has a modifier extension, or a code system it includes
+      // isn't available - see storedExpansionIsTheAnswer), membership is the stored expansion's: only if it was
+      // made the way this request needs (StoredExpansionChecker). If it wasn't, there's no answer: the request is
+      // refused. A modifier extension in a compose that isn't used doesn't matter
+      boolean stored = storedExpansionIsTheAnswer(valueset, context.isNoTerminologyServer());
+      checkValueSetModifiers(valueset, stored);
+      if (stored) {
+        StoredExpansionChecker.Problem problem = StoredExpansionChecker.problem(valueset,
+          StoredExpansionChecker.Request.fromParameters(expansionParameters).setActiveOnly(options.isActiveOnly()), false);
+        if (problem != null) {
+          throw failWithRequestIssue(IssueType.NOTSUPPORTED, OpIssueCode.VSProcessing, null, problem.getMsgId(), problem.params(StoredExpansionChecker.label(valueset)));
+        }
+      }
       opContext.seeContext(contextName(valueset));
       for (Extension s : valueset.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
         if (s.hasValue() && s.getValue().primitiveValue() != null) {
@@ -219,7 +234,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       // well, it doesn't really matter at this point. Mainly we're triggering the supplement analysis to happen 
       opContext.note("Unable to resolve "+c.getSystem()+"#"+version);
     } else {
-      checkVersion(null, c.getSystem(), cs.getVersion(), va, null);
+      checkVersion(null, false, c.getSystem(), cs.getVersion(), va, null);
     }
   }
 
@@ -304,7 +319,9 @@ public class ValueSetValidator extends ValueSetProcessBase {
 
           ValidationResult res = null;
           if (cs != null) {
-            checkVersion(null, c.getSystem(), cs.getVersion(), va, null);
+            // a coding whose code system version fails the check is a problem with that coding: the
+            // other codings are still validated
+            checkVersion(path+".coding["+i+"]", versionStated(va, cs.getVersion(), valueset == null ? null : workingVersion, c.getVersion()), c.getSystem(), cs.getVersion(), va, info.getIssues());
           }
           if (!isLocallyValidatable(cs)) {
             if (!c.hasCode() && (cs != null || !isSystemAnotherResource(c.getSystem()))) {
@@ -316,6 +333,16 @@ public class ValueSetValidator extends ValueSetProcessBase {
                 checkVersionNeeded(info.getIssues(), path+".coding["+i+"]", c, cs);
               }
               res = noCodeProvided(path+".coding["+i+"]", cs == null ? c.getSystem() : cs.getUrl(), cs == null ? c.getVersion() : cs.getVersion());
+            } else if (cs == null && expansionAnswers() && !isSystemAnotherResource(c.getSystem())) {
+              // the code system isn't available, but the value set's expansion says what's in it, as for a
+              // Coding (#2664): a code in the expansion is taken at face value; one that isn't, isn't in the
+              // value set (codeInValueSet, below)
+              if (checkExpansion(c)) {
+                res = new ValidationResult(c.getSystem(), version != null ? version : workingVersion, new ConceptDefinitionComponent().setCode(c.getCode()).setDisplay(c.getDisplay()), c.getDisplay());
+                vcc.addCoding(new Coding().setCode(c.getCode()).setVersion(res.getVersion()).setSystem(c.getSystem()).setDisplay(c.getDisplay()));
+              } else {
+                res = new ValidationResult(c.getSystem(), version != null ? version : workingVersion, null, null);
+              }
             } else if (context.isNoTerminologyServer()) {
               if (c.hasVersion()) {
                 String msg = getUnknownCodeSystemMessage(c.getSystem(), c.getVersion());
@@ -724,6 +751,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
     noteSupplementsWithCodeSystemUrl(system);
     for (CodeSystem t : localSystems) {
       if (t.getUrl().equals(system) && versionsMatch(version, t.getVersion())) {
+        checkCodeSystemModifiers(t);
         return t;
       }
     }
@@ -766,6 +794,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
         cs = CodeSystemUtilities.mergeSupplements(cs, additionalSupplements);
       }
     }
+    checkCodeSystemModifiers(cs);
     return cs;
   }
 
@@ -930,38 +959,35 @@ public class ValueSetValidator extends ValueSetProcessBase {
               } else if (wv == null) {
                 msgid = I18nConstants.UNKNOWN_CODESYSTEM;
                 warningMessage = context.formatMessage(I18nConstants.UNKNOWN_CODESYSTEM, system);
-                unknownSystems.add(system);
-                if (code.hasVersion()) {
-                  // the coding asks for a version of it too (that the value set doesn't fix): there's no such version either
-                  unknownVersionMessage = context.formatMessage(I18nConstants.UNKNOWN_CODESYSTEM_VERSION_NONE, system, code.getVersion());
+                if (!expansionAnswers()) {
+                  unknownSystems.add(system);
+                  if (code.hasVersion()) {
+                    // the coding asks for a version of it too (that the value set doesn't fix): there's no such version either
+                    unknownVersionMessage = context.formatMessage(I18nConstants.UNKNOWN_CODESYSTEM_VERSION_NONE, system, code.getVersion());
+                  }
                 }
               } else {
                 msgid = getUnknownCodeSystemMessageId(system, wv);
                 warningMessage = getUnknownCodeSystemMessage(system, wv);
               }
             }
-            if (!inExpansion) {
-              if (valueset != null && valueset.hasExpansion()) {
-                String msg = context.formatMessage(I18nConstants.CODESYSTEM_CS_UNK_EXPANSION,
-                    valueset.getUrl(), 
-                    code.getSystem(), 
-                    code.getCode().toString());
-                issues.addAll(makeIssue(IssueSeverity.ERROR, itype, path, msg, OpIssueCode.VSProcessing, null, I18nConstants.CODESYSTEM_CS_UNK_EXPANSION));
-                throw new VSCheckerException(msg, issues, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED);
+            if (oic == OpIssueCode.NotFound && expansionAnswers()) {
+              // the code system isn't available, but the value set's expansion says what's in it: the code is in the
+              // value set if it's in the expansion (taken at face value, below), and not if it isn't (#2664)
+            } else if (!inExpansion) {
+              // (an expansion that doesn't answer - see expansionAnswers() - plays no part)
+              issues.addAll(makeIssue(IssueSeverity.ERROR, itype, path+".system", warningMessage, oic, null, msgid));
+              res = new ValidationResult(IssueSeverity.WARNING, warningMessage, issues);              
+              if (code.hasVersion()) {
+                res.setVersion(code.getVersion()); // the version asked for, though it can't be found
+              }
+              if (valueset == null) {
+                throw new VSCheckerException(warningMessage, issues, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED);
               } else {
-                issues.addAll(makeIssue(IssueSeverity.ERROR, itype, path+".system", warningMessage, oic, null, msgid));
-                res = new ValidationResult(IssueSeverity.WARNING, warningMessage, issues);              
-                if (code.hasVersion()) {
-                  res.setVersion(code.getVersion()); // the version asked for, though it can't be found
-                }
-                if (valueset == null) {
-                  throw new VSCheckerException(warningMessage, issues, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED);
-                } else {
-                  //              String msg = context.formatMessagePlural(1, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_, valueset.getUrl(), code.toString());
-                  //              issues.addAll(makeIssue(IssueSeverity.ERROR, IssueType.INVALID, path, msg));
-                  // we don't do this yet
-                  // throw new VSCheckerException(warningMessage, issues); 
-                }
+                //              String msg = context.formatMessagePlural(1, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_, valueset.getUrl(), code.toString());
+                //              issues.addAll(makeIssue(IssueSeverity.ERROR, IssueType.INVALID, path, msg));
+                // we don't do this yet
+                // throw new VSCheckerException(warningMessage, issues); 
               }
             }
           }
@@ -1033,7 +1059,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
           }
           res = validateCode(path, code, cs, null, info);
           res.setIssues(issues);
-        } else if (cs == null && valueset.hasExpansion() && inExpansion) {
+        } else if (cs == null && inExpansion && expansionAnswers()) {
           for (ValueSetExpansionParameterComponent p : valueset.getExpansion().getParameter()) {
             if ("used-supplement".equals(p.getName()) && p.hasValue() && p.getValue().primitiveValue() != null) {
               seeUsedSupplement(p.getValue().primitiveValue());
@@ -1044,6 +1070,8 @@ public class ValueSetValidator extends ValueSetProcessBase {
           if (!preferServerSide(system)) {
             res.addMessage("Code System unknown, so assuming value set expansion is correct ("+warningMessage+")");
           }
+        } else if (cs == null && expansionAnswers()) {
+          // not in the expansion, so not in the value set: codeInValueSet() says so, below
         } else {
           // well, we didn't find a code system - try the expansion? 
           // disabled waiting for discussion
@@ -1102,10 +1130,10 @@ public class ValueSetValidator extends ValueSetProcessBase {
               res.setSeverity(IssueSeverity.ERROR); // back patching for display logic issue
               res.setErrorClass(TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED);
             }
-          } else if (!inExpansion && (!inInclude || excludedAsInactive(info))) {
-            // an inactive code that the value set lists is not in it when inactive codes are
-            // excluded (activeOnly, or compose.inactive = false): not in the value set, as for
-            // any other way of including it
+          } else if (excludedAsInactive(info) || (!inExpansion && !inInclude)) {
+            // an inactive code that the value set lists (or that its expansion has) is not in it when
+            // inactive codes are excluded (activeOnly, or compose.inactive = false): not in the value
+            // set, as for any other way of including it
             if (!info.isFragment()) {
               String msg = context.formatMessagePlural(1, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_, valueset.hasUrl() ?
                 valueset.getVersionedUrl() : "(unidentified)", "'" + code.toString() + "'");
@@ -1298,7 +1326,8 @@ public class ValueSetValidator extends ValueSetProcessBase {
   }
 
   private boolean checkInclude(Coding code) {
-    if (valueset == null || code.getSystem() == null || code.getCode() == null) {
+    if (valueset == null || code.getSystem() == null || code.getCode() == null || expansionAnswers()) {
+      // (when the stored expansion is the answer, the compose plays no part)
       return false;
     }
     for (ConceptSetComponent inc : valueset.getCompose().getExclude()) {
@@ -1381,8 +1410,36 @@ public class ValueSetValidator extends ValueSetProcessBase {
     return null;
   }
 
+  private ValueSetExpansionContainsComponent findInExpansion(String system, String code, List<ValueSetExpansionContainsComponent> contains) {
+    for (ValueSetExpansionContainsComponent c : contains) {
+      if (c.hasSystem() && c.hasCode() && c.getSystem().equals(system) && c.getCode().equals(code)) {
+        return c;
+      }
+      ValueSetExpansionContainsComponent t = findInExpansion(system, code, c.getContains());
+      if (t != null) {
+        return t;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Whether membership comes from the value set's stored expansion (#2664): only when the compose can't be used
+   * (storedExpansionIsTheAnswer), and the expansion was made the way this request needs (StoredExpansionChecker)
+   */
+  private boolean expansionAnswers() {
+    if (valueset == null || !valueset.hasExpansion()) {
+      return false;
+    }
+    if (expansionAnswers == null) {
+      expansionAnswers = storedExpansionIsTheAnswer(valueset, context.isNoTerminologyServer()) && StoredExpansionChecker.problem(valueset,
+        StoredExpansionChecker.Request.fromParameters(expansionParameters).setActiveOnly(options.isActiveOnly()), false) == null;
+    }
+    return expansionAnswers;
+  }
+
   private boolean checkExpansion(Coding code) {
-    if (valueset==null || !valueset.hasExpansion()) {
+    if (!expansionAnswers()) {
       return false;
     }
     return checkExpansion(code, valueset.getExpansion().getContains());
@@ -1434,8 +1491,10 @@ public class ValueSetValidator extends ValueSetProcessBase {
     }
     if (cc == null) {
       if (cs.getContent() == CodeSystemContentMode.FRAGMENT) {
-        String msg = context.formatMessage(I18nConstants.UNKNOWN_CODE_IN_FRAGMENT, code.getCode(), cs.getUrl(), cs.getVersion());
-        List<OperationOutcomeIssueComponent> issues = makeIssue(IssueSeverity.WARNING, IssueType.CODEINVALID, path + ".code", msg, OpIssueCode.InvalidCode, null, I18nConstants.UNKNOWN_CODE_IN_FRAGMENT);
+        // a code system with no version: no version in the message
+        String fragId = cs.hasVersion() ? I18nConstants.UNKNOWN_CODE_IN_FRAGMENT : I18nConstants.UNKNOWN_CODE_IN_FRAGMENT_NO_VERSION;
+        String msg = cs.hasVersion() ? context.formatMessage(fragId, code.getCode(), cs.getUrl(), cs.getVersion()) : context.formatMessage(fragId, code.getCode(), cs.getUrl());
+        List<OperationOutcomeIssueComponent> issues = makeIssue(IssueSeverity.WARNING, IssueType.CODEINVALID, path + ".code", msg, OpIssueCode.InvalidCode, null, fragId);
         issues.get(0).setUserData(UserDataNames.IGNORE_ISSUE_MESSAGE, true);
         return new ValidationResult(IssueSeverity.WARNING, null, issues).setVersion(cs.getVersion());
       } else {
@@ -1575,7 +1634,9 @@ public class ValueSetValidator extends ValueSetProcessBase {
       return new ValidationResult(IssueSeverity.WARNING, msg, code.getSystem(), cs.getVersion(), cc, getPreferredDisplay(cc, cs), makeIssue(IssueSeverity.WARNING, IssueType.INVALID, path+".display", msg, OpIssueCode.Display, null, msgId)).setStatus(inactive, status);
     }
     if (b.count() > 0) {
-      String msgId = ws ? I18nConstants.DISPLAY_NAME_WS_FOR__SHOULD_BE_ONE_OF__INSTEAD_OF : I18nConstants.DISPLAY_NAME_FOR__SHOULD_BE_ONE_OF__INSTEAD_OF;
+      // a code with no display, only other designations (a synonym, say): say that there's no known display,
+      // and what it does have
+      String msgId = !hasAnyDisplay(cc) ? I18nConstants.NO_KNOWN_DISPLAY : ws ? I18nConstants.DISPLAY_NAME_WS_FOR__SHOULD_BE_ONE_OF__INSTEAD_OF : I18nConstants.DISPLAY_NAME_FOR__SHOULD_BE_ONE_OF__INSTEAD_OF;
       String msg = context.formatMessagePlural(b.count(), msgId, code.getSystem(), code.getCode(), b.toString(), code.getDisplay(), options.langSummary());
       return new ValidationResult(dispWarningStatus(), msg, code.getSystem(), cs.getVersion(), cc, getPreferredDisplay(cc, cs), makeIssue(dispWarning(), IssueType.INVALID, path+".display", msg, OpIssueCode.Display, null, msgId)).setStatus(inactive, status);
     } else if (isDefaultLang) {
@@ -1654,6 +1715,26 @@ public class ValueSetValidator extends ValueSetProcessBase {
   private ConceptDefinitionComponent findCountryCode(String code) {
     ValidationResult vr = context.validateCode(new ValidationOptions(FhirPublication.R5), "urn:iso:std:iso:3166", null, code, null);
     return vr == null || !vr.isOk() ? null : new ConceptDefinitionComponent(code).setDisplay(vr.getDisplay()).setDefinition(vr.getDefinition());
+  }
+
+  /**
+   * Whether the concept has a display: its own, or a designation that is a display - one with no use, or
+   * whose use is designation-usage#display, hl7TermMaintInfra#preferredForLanguage or SNOMED CT's
+   * preferred term. A synonym is not
+   */
+  private boolean hasAnyDisplay(ConceptDefinitionComponent cc) {
+    if (cc.hasDisplay()) {
+      return true;
+    }
+    for (ConceptDefinitionDesignationComponent d : cc.getDesignation()) {
+      if (!d.hasUse()
+          || ("http://terminology.hl7.org/CodeSystem/designation-usage".equals(d.getUse().getSystem()) && "display".equals(d.getUse().getCode()))
+          || ("http://terminology.hl7.org/CodeSystem/hl7TermMaintInfra".equals(d.getUse().getSystem()) && "preferredForLanguage".equals(d.getUse().getCode()))
+          || ("http://snomed.info/sct".equals(d.getUse().getSystem()) && "900000000000548007".equals(d.getUse().getCode()))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private IssueSeverity dispWarning() {
@@ -1805,7 +1886,11 @@ public class ValueSetValidator extends ValueSetProcessBase {
   }
   
   private boolean scanForCodeInValueSet(String code, Set<SystemWithVersion> sys, List<StringWithCodes> problems) {
-    if (valueset.hasCompose()) {
+    if (valueset.hasCompose() && expansionAnswers()) {
+      // the compose can't be used, but the stored expansion says what's in the value set (#2664): the system is the
+      // one the expansion has for the code
+      return checkSystems(valueset.getExpansion().getContains(), code, sys, problems);
+    } else if (valueset.hasCompose()) {
       //  ignore excludes - they can't make any difference
       if (!valueset.getCompose().hasInclude() && !valueset.getExpansion().hasContains()) {
         problems.add(new StringWithCodes(OpIssueCode.InferFailed, context.formatMessage(I18nConstants.UNABLE_TO_RESOLVE_SYSTEM__VALUE_SET_HAS_NO_INCLUDES_OR_EXPANSION, code, valueset.getVersionedUrl()), I18nConstants.UNABLE_TO_RESOLVE_SYSTEM__VALUE_SET_HAS_NO_INCLUDES_OR_EXPANSION));
@@ -1999,8 +2084,14 @@ public class ValueSetValidator extends ValueSetProcessBase {
     Boolean result = false;
     String vspath = "ValueSet.compose";
       
-    if (valueset.hasExpansion()) {
-      return checkExpansion(new Coding(system, code, null));
+    if (expansionAnswers()) {
+      ValueSetExpansionContainsComponent found = findInExpansion(system, code, valueset.getExpansion().getContains());
+      // activeOnly: an inactive code isn't in the value set as expanded with activeOnly
+      if (found != null && found.getInactive() && (options.isActiveOnly() || (valueset.getCompose().hasInactive() && !valueset.getCompose().getInactive()))) {
+        info.addIssue(makeIssue(IssueSeverity.ERROR, IssueType.BUSINESSRULE, path+".code", context.formatMessage(I18nConstants.STATUS_CODE_WARNING_CODE, "not active", code), OpIssueCode.CodeRule, null, I18nConstants.STATUS_CODE_WARNING_CODE));
+        return false;
+      }
+      return found != null;
     } else if (valueset.hasCompose()) {
       String determinedVersion = null;
       if (instanceVersion == null) {
@@ -2096,7 +2187,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
         // phase 4: is the determined version compatible?
         CodeSystem cs = context.fetchResource(CodeSystem.class, system, ExtensionUtilities.getVersionResolutionRules(sysContext), result, source);
         if (cs != null) {
-          checkVersion(path, system, cs.getVersion(), va, issues);
+          checkVersion(path, versionStated(va, cs.getVersion(), versionVS, versionCoding), system, cs.getVersion(), va, issues);
         }
         if (cs != null && !(versionCoding.equals(cs.getVersion()) || versionIsMoreDetailed(va, versionCoding, cs.getVersion()))) {
           if (result == null) {
@@ -2175,9 +2266,6 @@ public class ValueSetValidator extends ValueSetProcessBase {
       if ("system-version".equalsIgnoreCase(p.getName()) && p.hasValue() && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(system+"|")) {
         rules.add(p);
       }
-      if ("check-system-version".equalsIgnoreCase(p.getName()) && p.hasValue() && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(system+"|")) {
-        rules.add(p);
-      }
     }
     boolean b = false;
     for (Parameters.ParametersParameterComponent t : rules) {
@@ -2207,15 +2295,9 @@ public class ValueSetValidator extends ValueSetProcessBase {
         }
       }
     }
-    for (Parameters.ParametersParameterComponent t : rules) {
-      if ("check-system-version".equals(t.getName())) {
-        String tv = t.getValue().primitiveValue().substring(system.length() + 1);
-        if (Utilities.noString(result)) {
-          result = tv;
-          vssrc.setElement(t.getValue());
-        }
-      }
-    }
+    // check-system-version never influences which version of the code system is used: the version
+    // is chosen as if it weren't there, and checkVersion then fails if it doesn't match (community
+    // decision, Dec 2026: Zulip, Terminology Service Test Cases, 'check-system-version semantics')
     if (result == null && valueset != null && system != null) {
       Set<String> impliedVersions = new HashSet<>();
       Set<Element> impliedElements = new HashSet<>();
@@ -2252,7 +2334,21 @@ public class ValueSetValidator extends ValueSetProcessBase {
     }
   }
 
-  private void checkVersion(String path, @Nonnull String system, @Nonnull String version, VersionAlgorithm va, List<OperationOutcomeIssueComponent> issues) {
+  /**
+   * Whether the code system version used is one the request states - the value set pins the version,
+   * or it's the version the coding has. When it is, a check-system-version failure is located at that
+   * version; when the version is the default (nothing stated one), there's nothing to point at
+   */
+  private boolean versionStated(VersionAlgorithm va, String csVersion, String versionVS, String versionCoding) {
+    if (!Utilities.noString(versionVS)) {
+      return true;
+    }
+    // compared as the rest of this class compares versions: a code system version needn't be semver
+    // (v3-MaritalStatus|2018-08-12), and VersionUtilities.versionMatches throws on one that isn't
+    return !Utilities.noString(versionCoding) && csVersion != null && (versionCoding.equals(csVersion) || versionIsMoreDetailed(va, versionCoding, csVersion));
+  }
+
+  private void checkVersion(String path, boolean located, @Nonnull String system, @Nonnull String version, VersionAlgorithm va, List<OperationOutcomeIssueComponent> issues) {
     List<Parameters.ParametersParameterComponent> rules = new ArrayList<>();
     for (Parameters.ParametersParameterComponent p : expansionParameters.getParameter()) {
       if ("check-system-version".equalsIgnoreCase(p.getName()) && p.hasValue() && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(system+"|")) {
@@ -2267,7 +2363,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
         } else {
           String msg = context.formatMessage(I18nConstants.VALUESET_VERSION_CHECK, system, version, tv);
           if (!hasIssue(issues, msg)) {
-             issues.addAll(makeIssue(IssueSeverity.ERROR, IssueType.EXCEPTION, Utilities.noString(path) ? "version" : path + "." + "version", msg, OpIssueCode.VersionError, null, I18nConstants.VALUESET_VERSION_CHECK));
+             issues.addAll(makeIssue(IssueSeverity.ERROR, IssueType.EXCEPTION, !located ? null : Utilities.noString(path) ? "version" : path + "." + "version", msg, OpIssueCode.VersionError, null, I18nConstants.VALUESET_VERSION_CHECK));
           }
         }
       }
@@ -2390,7 +2486,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
     } else {
       info.setFoundVersion(cs.getVersion());
-      checkVersion(path, vsi.getSystem(), cs.getVersion(), va, issues);
+      checkVersion(path, versionStated(va, cs.getVersion(), vsi.getVersion(), instanceVersion), vsi.getSystem(), cs.getVersion(), va, issues);
       checkCanonical(info.getIssues(), path, cs, valueset);
       // filters, the listed concepts and the inactive check use the code as the code system has it: in a
       // code system that isn't case sensitive the code may be written in another case

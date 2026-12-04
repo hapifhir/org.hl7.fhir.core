@@ -19,6 +19,7 @@ import org.hl7.fhir.r5.model.BooleanType;
 import org.hl7.fhir.r5.model.CanonicalResource;
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.DataType;
+import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.r5.model.Enumerations.PublicationStatus;
 import org.hl7.fhir.r5.model.OperationOutcome.IssueType;
 import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
@@ -29,6 +30,7 @@ import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.UriType;
 import org.hl7.fhir.r5.model.UrlType;
 import org.hl7.fhir.r5.model.ValueSet;
+import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionComponent;
 
 import org.hl7.fhir.r5.terminologies.expansion.OperationIsTooCostly;
@@ -391,6 +393,97 @@ public class ValueSetProcessBase {
     List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
     issues.addAll(makeIssue(IssueSeverity.ERROR, type, path, msg,  code, null, msgId));
     throw new VSCheckerException(msg, issues, TerminologyServiceErrorClass.INTERNAL_ERROR);
+  }
+
+  /**
+   * A value set with a modifier extension anywhere in it can't be used: the request is refused (a 4xx), with
+   * an issue that says where the extension is (see ModifierExtensionFinder)
+   */
+  protected void checkValueSetModifiers(ValueSet vs) {
+    checkValueSetModifiers(vs, false);
+  }
+
+  /**
+   * As checkValueSetModifiers(ValueSet), but when the compose isn't used (the stored expansion is the answer - see
+   * storedExpansionIsTheAnswer - or the value set is an expansion already made), a modifier extension in the
+   * compose doesn't matter: only one elsewhere does
+   */
+  protected void checkValueSetModifiers(ValueSet vs, boolean composeNotUsed) {
+    if (vs != null) {
+      ModifierExtensionFinder.Found f = ModifierExtensionFinder.find(vs);
+      if (f != null && composeNotUsed && vs.hasCompose()) {
+        // (rare: a copy without the compose, to look at the rest)
+        ValueSet rest = vs.copy();
+        rest.setCompose(null);
+        f = ModifierExtensionFinder.find(rest);
+      }
+      if (f != null) {
+        throw failWithRequestIssue(IssueType.BUSINESSRULE, OpIssueCode.VSProcessing, f.getPath(), I18nConstants.VALUESET_MODIFIER_EXTENSION_UNKNOWN, vs.getVersionedUrl(), f.getPath(), f.getUrls());
+      }
+    }
+  }
+
+  /** Whether the value set's compose has a modifier extension in it (none are understood, so the compose can't be used) */
+  protected boolean composeHasModifier(ValueSet vs) {
+    if (!vs.hasCompose() || ModifierExtensionFinder.find(vs) == null) {
+      return false;
+    }
+    ValueSet compose = new ValueSet();
+    compose.setCompose(vs.getCompose());
+    return ModifierExtensionFinder.find(compose) != null;
+  }
+
+  /**
+   * Whether a value set's stored expansion (ValueSet.expansion) is what the value set has in it - for expanding it,
+   * and for checking a code is in it. The compose overrides the stored expansion: a stored expansion may have been
+   * made from other code system versions, or just be wrong, and there's no telling without expanding the compose.
+   * So it's used only when the compose can't be: there isn't one, it has a modifier extension (none are
+   * understood), or a code system it includes isn't available (not here, and there's no terminology server to ask)
+   * (#2664). Whether it can answer a particular request is then StoredExpansionChecker's question
+   */
+  protected boolean storedExpansionIsTheAnswer(ValueSet vs, boolean noServer) {
+    if (!vs.hasExpansion()) {
+      return false;
+    }
+    if (!vs.hasCompose() || composeHasModifier(vs)) {
+      return true;
+    }
+    List<ConceptSetComponent> all = new ArrayList<>(vs.getCompose().getInclude());
+    all.addAll(vs.getCompose().getExclude());
+    for (ConceptSetComponent inc : all) {
+      if (inc.hasSystem()) {
+        CodeSystem cs = context.fetchCodeSystem(inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), inc.getVersion());
+        boolean local = cs != null && (cs.getContent() == CodeSystemContentMode.COMPLETE || cs.getContent() == CodeSystemContentMode.FRAGMENT);
+        if (!local && noServer) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
+   * As checkValueSetModifiers, for a code system: each supplement merged into it is checked as itself (the
+   * issue names the supplement, and the path is in the supplement), and then the code system
+   */
+  @SuppressWarnings("unchecked")
+  protected void checkCodeSystemModifiers(CodeSystem cs) {
+    if (cs == null) {
+      return;
+    }
+    if (cs.hasUserData(UserDataNames.CS_SUPPLEMENT_LIST)) {
+      for (CodeSystem supplement : (List<CodeSystem>) cs.getUserData(UserDataNames.CS_SUPPLEMENT_LIST)) {
+        checkOneCodeSystemModifiers(supplement);
+      }
+    }
+    checkOneCodeSystemModifiers(cs);
+  }
+
+  private void checkOneCodeSystemModifiers(CodeSystem cs) {
+    ModifierExtensionFinder.Found f = ModifierExtensionFinder.find(cs);
+    if (f != null) {
+      throw failWithRequestIssue(IssueType.BUSINESSRULE, null, f.getPath(), I18nConstants.CODESYSTEM_MODIFIER_EXTENSION_UNKNOWN, cs.getVersionedUrl(), f.getPath(), f.getUrls());
+    }
   }
 
   protected FHIRException fail(String msgId, Object... params) {
