@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import org.hl7.fhir.r5.model.Extension;
 import org.hl7.fhir.r5.model.Parameters;
@@ -42,6 +43,9 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
  * answer to this request
  */
 public class StoredExpansionChecker {
+
+  // anything that isn't a letter or a digit: separates the words of a filter and a display
+  private static final Pattern NON_WORD_CHARS = Pattern.compile("[^\\p{L}\\p{N}]+");
 
   public static final String SUPPLEMENT_EXT = "http://hl7.org/fhir/StructureDefinition/valueset-supplement";
 
@@ -124,6 +128,7 @@ public class StoredExpansionChecker {
 
   /** the first language in an Accept-Language style list, or null for none (or *) */
   private static String preferredLanguage(String v) {
+    @SuppressWarnings("checkstyle:stringImplicitPatternUsage") // single literal character splits don't compile a regex
     String first = v.split(",")[0].split(";")[0].trim();
     return Utilities.noString(first) || "*".equals(first) ? null : first;
   }
@@ -261,6 +266,7 @@ public class StoredExpansionChecker {
     if (req.displayLanguage != null) {
       List<String> storedLang = stored(exp, "displayLanguage");
       String lang = !storedLang.isEmpty() ? storedLang.get(0) : vs.hasLanguage() ? vs.getLanguage() : "";
+      @SuppressWarnings("checkstyle:stringImplicitPatternUsage") // single literal character splits don't compile a regex
       String first = lang.split(",")[0].split(";")[0].trim();
       String effective = Utilities.noString(first) ? "en" : first;
       if (!primary(effective).equals(primary(req.displayLanguage))) {
@@ -345,9 +351,9 @@ public class StoredExpansionChecker {
     if (code != null && code.toLowerCase().startsWith(filter.trim().toLowerCase())) {
       return true;
     }
-    String[] wanted = filter.toLowerCase().split("[^\\p{L}\\p{N}]+");
+    String[] wanted = NON_WORD_CHARS.split(filter.toLowerCase());
     for (String name : names) {
-      String[] words = name.toLowerCase().split("[^\\p{L}\\p{N}]+");
+      String[] words = NON_WORD_CHARS.split(name.toLowerCase());
       boolean all = true;
       for (String w : wanted) {
         if (w.isEmpty()) {
