@@ -1130,6 +1130,17 @@ public class FHIRPathEngine {
       lexer.next();
       focus.setInner(parseExpression(lexer, false, depth + 1));
     }
+    if (wrapper != null && proximal && lexer.isOp()) {
+      // a sign applies to its operand, not to the operators after it: -1 + 2 is (-1) + 2, not -(1 + 2). So the unary
+      // (0 - 1) is made one value before the operators are read, and their precedence can't take it apart
+      wrapper.setOpNext(result);
+      result.setProximal(false);
+      ExpressionNode group = newGroup(lexer, wrapper);
+      group.setStart(wrapper.getStart());
+      group.setEnd(result.getEnd());
+      result = group;
+      wrapper = null;
+    }
     result.setProximal(proximal);
     if (proximal) {
       // the operators apply to the whole expression so far, not to an indexer on it (name[0].family = 'x')
@@ -2399,11 +2410,11 @@ public class FHIRPathEngine {
             if (tn.equals(sd.getType())) {
               return makeBoolean(true);
             }
-            sd = worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition());
+            sd = sd.hasBaseDefinition() ? worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition()) : null;
           }
           return makeBoolean(false);
         }
-      } else if ((left.get(0) instanceof Element) && ((Element) left.get(0)).isDisallowExtensions()) {
+      } else if (ClassTypeInfo.isSystemValue(left.get(0))) {
         result.add(new BooleanType(Utilities.capitalize(left.get(0).fhirType()).equals(tn)
             || ("System." + Utilities.capitalize(left.get(0).fhirType())).equals(tn)).noExtensions());
       } else {
@@ -2415,7 +2426,7 @@ public class FHIRPathEngine {
             if (tn.equals(sd.getType())) {
               return makeBoolean(true);
             }
-            sd = worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition());
+            sd = sd.hasBaseDefinition() ? worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition()) : null;
           }
           return makeBoolean(false);
         }
@@ -3122,34 +3133,55 @@ public class FHIRPathEngine {
 
   private List<Base> opMemberOf(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr)
       throws FHIRException {
-    boolean ans = false;
     String url = right.get(0).primitiveValue();
     ValueSet vs = hostServices != null ? hostServices.resolveValueSet(this, context.appInfo, url)
         : worker.fetchResource(ValueSet.class, url);
-    if (vs != null) {
-      for (Base l : left) {
-        checkLimits(context, expr, null);
-        if (Utilities.existsInList(l.fhirType(), "code", "string", "uri")) {
-          if (worker.validateCode(terminologyServiceOptions.withGuessSystem(), TypeConvertor.castToCoding(l), vs)
-              .isOk()) {
-            ans = true;
-          }
-        } else if (l.fhirType().equals("Coding")) {
-          if (worker.validateCode(terminologyServiceOptions, TypeConvertor.castToCoding(l), vs).isOk()) {
-            ans = true;
-          }
-        } else if (l.fhirType().equals("CodeableConcept")) {
-          CodeableConcept cc = TypeConvertor.castToCodeableConcept(l);
-          ValidationResult vr = worker.validateCode(terminologyServiceOptions, cc, vs);
-          if (vr.isOk()) {
-            ans = true;
-          }
-        } else {
-          // DO NOTHING
-        }
+    if (vs == null) {
+      // no value set, no answer
+      return new ArrayList<Base>();
+    }
+    // true if any of them is a member; otherwise, if it couldn't be determined for any of them, there's no answer
+    boolean unknown = false;
+    for (Base l : left) {
+      checkLimits(context, expr, null);
+      Boolean member = membership(l, vs);
+      if (member == null) {
+        unknown = true;
+      } else if (member) {
+        return makeBoolean(true);
       }
     }
-    return makeBoolean(ans);
+    return unknown ? new ArrayList<Base>() : makeBoolean(false);
+  }
+
+  /**
+   * Whether the value is in the value set: true or false, or null if that couldn't be determined - the code
+   * system isn't available, no terminology server could be asked, and so on (#2664). memberOf() is empty then,
+   * not false. A value that isn't a code, Coding or CodeableConcept is never a member
+   */
+  private Boolean membership(Base l, ValueSet vs) {
+    ValidationResult vr;
+    if (Utilities.existsInList(l.fhirType(), "code", "string", "uri")) {
+      vr = worker.validateCode(terminologyServiceOptions.withGuessSystem(), TypeConvertor.castToCoding(l), vs);
+    } else if (l.fhirType().equals("Coding")) {
+      vr = worker.validateCode(terminologyServiceOptions, TypeConvertor.castToCoding(l), vs);
+    } else if (l.fhirType().equals("CodeableConcept")) {
+      vr = worker.validateCode(terminologyServiceOptions, TypeConvertor.castToCodeableConcept(l), vs);
+    } else {
+      return false;
+    }
+    if (vr == null) {
+      return null;
+    }
+    if (vr.isOk()) {
+      return true;
+    }
+    org.hl7.fhir.r4b.terminologies.ValueSetExpander.TerminologyServiceErrorClass ec = vr.getErrorClass();
+    if (ec != null && (ec.isInfrastructure() || ec == org.hl7.fhir.r4b.terminologies.ValueSetExpander.TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS
+        || ec == org.hl7.fhir.r4b.terminologies.ValueSetExpander.TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED)) {
+      return null;
+    }
+    return false;
   }
 
   private List<Base> opIn(List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
@@ -3619,8 +3651,10 @@ public class FHIRPathEngine {
 
     if (l.hasType("integer") && r.hasType("integer")) {
       int divisor = Integer.parseInt(r.primitiveValue());
-      if (divisor != 0) {
-        result.add(new IntegerType(Integer.parseInt(l.primitiveValue()) / divisor));
+      int dividend = Integer.parseInt(l.primitiveValue());
+      // -2147483648 div -1 is the one quotient that doesn't fit: no result, as for a decimal quotient too big for an Integer
+      if (divisor != 0 && !(dividend == Integer.MIN_VALUE && divisor == -1)) {
+        result.add(new IntegerType(dividend / divisor));
       }
     } else if (l.hasType("decimal", "integer") && r.hasType("decimal", "integer")) {
       if (!isNormalSizeDecimal(l) || !isNormalSizeDecimal(r)) {
@@ -3681,8 +3715,8 @@ public class FHIRPathEngine {
           // is -0.6). BigDecimal has no negative zero, so 1.0 mod 1 is 0.0
           result.add(new DecimalType(d1.remainder(d2)));
         }
-      } catch (NumberFormatException e) {
-        throw new PathEngineException(e);
+      } catch (NumberFormatException | ArithmeticException e) {
+        // not a number: just return nothing (as div does)
       }
     } else {
       throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "mod", left.get(0).fhirType(),
@@ -3784,7 +3818,7 @@ public class FHIRPathEngine {
             result.add(item);
             break;
           }
-          sd = worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition());
+          sd = sd.hasBaseDefinition() ? worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition()) : null;
         }
       }
     } else {
@@ -5493,17 +5527,12 @@ public class FHIRPathEngine {
       return new ArrayList<Base>();
     }
     Base l = focus.get(0);
-    if (Utilities.existsInList(l.fhirType(), "code", "string", "uri")) {
-      return makeBoolean(
-          worker.validateCode(terminologyServiceOptions.withGuessSystem(), TypeConvertor.castToCoding(l), vs).isOk());
-    } else if (l.fhirType().equals("Coding")) {
-      return makeBoolean(worker.validateCode(terminologyServiceOptions, TypeConvertor.castToCoding(l), vs).isOk());
-    } else if (l.fhirType().equals("CodeableConcept")) {
-      return makeBoolean(
-          worker.validateCode(terminologyServiceOptions, TypeConvertor.castToCodeableConcept(l), vs).isOk());
-    } else {
+    if (!Utilities.existsInList(l.fhirType(), "code", "string", "uri", "Coding", "CodeableConcept")) {
       return new ArrayList<Base>();
     }
+    Boolean member = membership(l, vs);
+    // no result: membership couldn't be determined (#2664)
+    return member == null ? new ArrayList<Base>() : makeBoolean(member);
   }
 
   private List<Base> funcDescendants(ExecutionContext context, List<Base> focus, ExpressionNode exp)
@@ -5855,7 +5884,7 @@ public class FHIRPathEngine {
           if (n.equals(sd.getType())) {
             return makeBoolean(true);
           }
-          sd = worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition());
+          sd = sd.hasBaseDefinition() ? worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition()) : null;
         }
         return makeBoolean(false);
       }
@@ -5881,7 +5910,7 @@ public class FHIRPathEngine {
 
     for (Base b : focus) {
       if (tn.startsWith("System.")) {
-        if (b instanceof Element && ((Element) b).isDisallowExtensions()) {
+        if (ClassTypeInfo.isSystemValue(b)) {
           if (b.hasType(tn.substring(7))) {
             result.add(b);
           }
@@ -5921,7 +5950,7 @@ public class FHIRPathEngine {
 
     for (Base b : focus) {
       if (tn.startsWith("System.")) {
-        if (b instanceof Element && ((Element) b).isDisallowExtensions()) {
+        if (ClassTypeInfo.isSystemValue(b)) {
           if (b.hasType(tn.substring(7))) {
             result.add(b);
           }

@@ -285,7 +285,6 @@ public class FHIRPathTests {
       }
       
       if (!skipStaticCheck) {
-        fp.takeTypeWarnings(); // (check() doesn't clear them)
         try {
           String rt = res == null ? null : res.fhirType();
           if (!Utilities.noString(testContextType)) {

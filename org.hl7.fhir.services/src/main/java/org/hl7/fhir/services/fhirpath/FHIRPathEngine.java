@@ -449,7 +449,7 @@ public class FHIRPathEngine {
 
   /**
    * The type warnings found by the last check() or checkOnTypes() (checkOnTypes also hands them back), which are
-   * then forgotten. check() doesn't clear them first, so take them before a check to start clean
+   * then forgotten. Each check() starts with none
    */
   public List<IssueMessage> takeTypeWarnings() {
     List<IssueMessage> res = new ArrayList<>(typeWarnings);
@@ -470,6 +470,7 @@ public class FHIRPathEngine {
    * @if the path is not valid
    */
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, String context, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
+    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
     return check(appContext, rootResourceType, resourceType, context, expr, null);
   }
 
@@ -486,6 +487,7 @@ public class FHIRPathEngine {
    * @if the path is not valid
    */
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, String context, ExpressionNode expr, Set<ElementDefinition> elementDependencies) throws FHIRLexerException, PathEngineException, DefinitionException {
+    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
 
     // if context is a path that refers to a type, do that conversion now 
     TypeDetails types; 
@@ -622,6 +624,7 @@ public class FHIRPathEngine {
    * @if the path is not valid
    */
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, List<String> resourceTypes, ExpressionNode expr, Set<ElementDefinition> elementDependencies) throws FHIRLexerException, PathEngineException, DefinitionException {
+    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
 
     // if context is a path that refers to a type, do that conversion now 
     TypeDetails types = null;
@@ -661,6 +664,7 @@ public class FHIRPathEngine {
   }
 
   public TypeDetails check(Object appContext, String rootResourceType, StructureDefinition sd, String context, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
+    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
     // if context is a path that refers to a type, do that conversion now 
     TypeDetails types; 
     if (!context.contains(".")) {
@@ -690,12 +694,14 @@ public class FHIRPathEngine {
   }
 
   public TypeDetails check(Object appContext, String rootResourceType, StructureDefinition sd, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
+    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
     // if context is a path that refers to a type, do that conversion now 
     TypeDetails types = null; // this is a special case; the first path reference will have to resolve to something in the context
     return executeType(new ExecutionTypeContext(appContext, rootResourceType, sd == null ? null : sd.getUrl(), null, types), types, expr, null, true, false, expr);
   }
 
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, String context, String expr) throws FHIRLexerException, PathEngineException, DefinitionException {
+    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
     return check(appContext, rootResourceType, resourceType, context, parse(expr));
   }
 
@@ -1380,6 +1386,17 @@ public class FHIRPathEngine {
     if (".".equals(lexer.getCurrent())) {
       lexer.next();
       focus.setInner(parseExpression(lexer, false, depth + 1));
+    }
+    if (wrapper != null && proximal && lexer.isOp()) {
+      // a sign applies to its operand, not to the operators after it: -1 + 2 is (-1) + 2, not -(1 + 2). So the unary
+      // (0 - 1) is made one value before the operators are read, and their precedence can't take it apart
+      wrapper.setOpNext(result);
+      result.setProximal(false);
+      ExpressionNode group = newGroup(lexer, wrapper);
+      group.setStart(wrapper.getStart());
+      group.setEnd(result.getEnd());
+      result = group;
+      wrapper = null;
     }
     result.setProximal(proximal);
     if (proximal) {
@@ -2587,7 +2604,7 @@ public class FHIRPathEngine {
           }
           return makeBoolean(false);
         }      
-      } else if ((leftValue instanceof Element) && ((Element) leftValue).isDisallowExtensions()) {
+      } else if (ClassTypeInfo.isSystemValue(leftValue)) {
         result.add(new BooleanType(Utilities.capitalize(leftFhirType).equals(tn) || ("System."+Utilities.capitalize(leftFhirType)).equals(tn)).noExtensions());
       } else {
         if (leftFhirType.equals(tn)) {
@@ -3873,8 +3890,10 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
     if (l.hasType("integer") && r.hasType("integer")) {
       int divisor = Integer.parseInt(r.primitiveValue());
-      if (divisor != 0) { 
-        result.add(new IntegerType(Integer.parseInt(l.primitiveValue()) / divisor));
+      int dividend = Integer.parseInt(l.primitiveValue());
+      // -2147483648 div -1 is the one quotient that doesn't fit: no result, as for a decimal quotient too big for an Integer
+      if (divisor != 0 && !(dividend == Integer.MIN_VALUE && divisor == -1)) {
+        result.add(new IntegerType(dividend / divisor));
       }
     } else if (l.hasType("decimal", "integer") && r.hasType("decimal", "integer")) {
       if (!isNormalSizeDecimal(l) || !isNormalSizeDecimal(r)) {
@@ -3933,8 +3952,8 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
           // is -0.6). BigDecimal has no negative zero, so 1.0 mod 1 is 0.0
           result.add(new DecimalType(d1.remainder(d2)));
         }
-      } catch (NumberFormatException e) {
-        throw new PathEngineException(e);
+      } catch (NumberFormatException | ArithmeticException e) {
+        // not a number: just return nothing (as div does)
       }
     } else {
       throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "mod", left.get(0).fhirType(), right.get(0).fhirType());
@@ -6382,7 +6401,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     
     for (Base b : focus) {
       if (tn.startsWith("System.")) {
-        if (b instanceof Element &&((Element) b).isDisallowExtensions()) { 
+        if (ClassTypeInfo.isSystemValue(b)) { 
           if (b.hasType(tn.substring(7))) {
             result.add(b);
           }
@@ -6423,7 +6442,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     
     for (Base b : focus) {
       if (tn.startsWith("System.")) {
-        if (b instanceof Element &&((Element) b).isDisallowExtensions()) { 
+        if (ClassTypeInfo.isSystemValue(b)) { 
           if (b.hasType(tn.substring(7))) {
             result.add(b);
           }

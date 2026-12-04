@@ -993,14 +993,16 @@ public class Element extends Base implements NamedItem {
 
   /**
    * Deep equality with another Element, or with an object of the generated classes (Base.compareDeep sends
-   * a comparison with an object here, whichever side it is on), on the same rules the generated classes use:
+   * a comparison with an object here, whichever side it is on), on the rules the generated classes use (but see dates):
    * <ul>
    * <li>children are matched by the name in their definition, so a choice matches whatever it is called
    *   (valueString here, value[x] in an object); children with no content don't count</li>
    * <li>the repeats of a child are compared in order</li>
    * <li>a primitive is compared by its type and its value, and also by its other children (extensions). Dates
    *   (date, dateTime, instant) are compared as dates, by the FHIRPath rules: the same moment written in two
-   *   timezones is equal, and values with different precisions are not</li>
+   *   timezones is equal, and values with different precisions are not. The generated classes, compared with each
+   *   other, differ here: they compare java.util.Date values, so 2020 equals 2020-01, and a value with no timezone
+   *   is read in the JVM's default timezone</li>
    * <li>a resource is only equal to a resource of the same type</li>
    * </ul>
    */
@@ -1099,7 +1101,8 @@ public class Element extends Base implements NamedItem {
   /** a date, dateTime or instant as the generated class (null if there's no valid value) */
   private static org.hl7.fhir.r5.model.BaseDateTimeType dateValue(Base b) {
     if (b instanceof org.hl7.fhir.r5.model.BaseDateTimeType) {
-      return (org.hl7.fhir.r5.model.BaseDateTimeType) b;
+      // (one with only an extension has no value to compare)
+      return ((org.hl7.fhir.r5.model.BaseDateTimeType) b).getValue() == null ? null : (org.hl7.fhir.r5.model.BaseDateTimeType) b;
     }
     String s = b.primitiveValue();
     if (s == null) {

@@ -284,7 +284,6 @@ public class FHIRPathTests {
         }
       }
 
-      fp.takeTypeWarnings(); // (check() doesn't clear them)
       try {
         String rt = res == null ? null : res.getResourceType().toString();
         if (!Utilities.noString(testContextType)) {

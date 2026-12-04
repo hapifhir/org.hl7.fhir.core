@@ -611,9 +611,20 @@ public class NpmPackage {
     return extractFromTgz(tgz, desc, tempDir, minimal, false);
   }
 
-  /** see {@link #readTgz(InputStream, String, long, boolean, TgzEntryHandler)} for allowDuplicateNames */
+  /**
+   * The file, beside the package folder in an extracted package, that says that the package was extracted leniently
+   * (allowDuplicateNames) and that files were skipped: a reader that isn't lenient must not use it (see
+   * {@link FilesystemPackageCacheManager}). It lists the names that were skipped
+   */
+  public static final String DUPLICATE_NAMES_MARKER = "duplicate-names-skipped.txt";
+
+  /**
+   * see {@link #readTgz(InputStream, String, long, boolean, TgzEntryHandler)} for allowDuplicateNames. If files were
+   * skipped, the names are written to {@link #DUPLICATE_NAMES_MARKER} in tempDir
+   */
   public static NpmPackage extractFromTgz(InputStream tgz, String desc, String tempDir, boolean minimal, boolean allowDuplicateNames) throws IOException {
     FileUtilities.createDirectory(tempDir);
+    List<String> skipped = new ArrayList<>();
 
     // no instance yet, so only the default limit applies here
     long size = readTgz(tgz, desc, defaultMaxLoadSize, allowDuplicateNames, new TgzEntryHandler() {
@@ -632,7 +643,15 @@ public class NpmPackage {
           content.transferTo(dst);
         }
       }
+
+      @Override
+      public void skipped(String name) {
+        skipped.add(name);
+      }
     });
+    if (!skipped.isEmpty()) {
+      FileUtilities.stringToFile(String.join("\n", skipped) + "\n", Utilities.path(tempDir, DUPLICATE_NAMES_MARKER));
+    }
     try {
       NpmPackage npm = NpmPackage.fromFolderMinimal(tempDir);
       npm.setSize((int) Math.min(size, Integer.MAX_VALUE));
@@ -794,6 +813,14 @@ public class NpmPackage {
      * what has been decompressed past the limit. Content doesn't need to be closed, and can't be read once this returns
      */
     void file(String name, InputStream content) throws IOException;
+
+    /**
+     * a file that was skipped: a second file of a name that a reader that isn't lenient would refuse (see
+     * readTgz's allowDuplicateNames)
+     */
+    default void skipped(String name) throws IOException {
+      // nothing
+    }
   }
 
   /**
@@ -808,10 +835,12 @@ public class NpmPackage {
   }
 
   /**
-   * As {@link #readTgz(InputStream, String, long, TgzEntryHandler)}, but if allowDuplicateNames is true, a file whose
-   * name {@link #checkDuplicateName} would refuse is skipped (with a warning) instead: the first file of that name is
-   * the one the handler gets. This is for tools that survey everything published (the XIG), where taking a broken
-   * package as best we can matters more than refusing it. Other readers should refuse
+   * As {@link #readTgz(InputStream, String, long, TgzEntryHandler)}, but if allowDuplicateNames is true, every repeat
+   * of a name is skipped instead, so the first file of the name is the one the handler gets. A repeat that
+   * {@link #checkDuplicateName} would refuse is logged, and the handler is told about it ({@link TgzEntryHandler#skipped}).
+   * This is for tools that survey everything published (the XIG), where taking a broken package as best we can
+   * matters more than refusing it. Other readers should refuse. A skipped file still counts towards maxLoadSize: it's
+   * decompressed to get past it
    */
   public static long readTgz(InputStream tgz, String desc, long maxLoadSize, boolean allowDuplicateNames, TgzEntryHandler handler) throws IOException {
     GzipCompressorInputStream gzipIn;
@@ -830,11 +859,16 @@ public class NpmPackage {
         if (entry.isDirectory()) {
           handler.folder(name);
         } else {
-          if (allowDuplicateNames && isRefusedDuplicateName(names, name)) {
-            log.warn("Package "+(desc == null ? "" : desc+" ")+"has more than one file named "+name+" (or names that are the same file to some systems); ignoring all but the first");
+          NameCheck check = checkName(names, name, desc, allowDuplicateNames);
+          if (check != NameCheck.ACCEPT) {
+            loadedSize[0] = loadedSize[0] + Math.max(0, entry.getSize());
+            checkLoadedSize(loadedSize[0], maxLoadSize, desc);
+            if (check == NameCheck.SKIP_REFUSED) {
+              log.warn("Package "+(desc == null ? "" : desc+" ")+"has more than one file named "+name+" (or names that are the same file to some systems); ignoring all but the first");
+              handler.skipped(name);
+            }
             continue;
           }
-          checkDuplicateName(names, name, desc);
           handler.file(name, new FilterInputStream(tarIn) {
             @Override
             public int read() throws IOException {
@@ -878,23 +912,33 @@ public class NpmPackage {
    * file system that ignores case, they're one file, and the package cache refuses a name whose case doesn't match
    */
   public static void checkDuplicateName(Map<String, String> names, String name, String desc) throws IOException {
-    String key = entryNameKey(name);
-    String earlier = names.putIfAbsent(key, name);
-    if (earlier != null && isAllowedDuplicate(key, earlier, name)) {
-      return;
-    }
-    if (earlier != null) {
-      throw new IOException("Refusing to load the package "+(desc == null ? "" : desc+" ")+"- "+(earlier.equals(name)
-        ? "it has more than one file named "+name
-        : "it has files named "+earlier+" and "+name+", which are the same file to some systems"));
-    }
+    checkName(names, name, desc, false);
   }
 
-  /** whether {@link #checkDuplicateName} would refuse name, given the names already seen. Doesn't add name to names */
-  private static boolean isRefusedDuplicateName(Map<String, String> names, String name) {
+  /** what readTgz does with a file: hand it on, or skip it (a repeat of a name, when lenient - one that would be refused, or not) */
+  private enum NameCheck { ACCEPT, SKIP_ALLOWED, SKIP_REFUSED }
+
+  /**
+   * Adds name to names (keyed by {@link #entryNameKey}), and says what to do with the file. Not lenient: ACCEPT, or an
+   * IOException for a name that {@link #checkDuplicateName} refuses. Lenient: ACCEPT for the first file of a name, and
+   * a skip for every repeat, so the first is the one that is used (SKIP_REFUSED if it would have been refused)
+   */
+  private static NameCheck checkName(Map<String, String> names, String name, String desc, boolean lenient) throws IOException {
     String key = entryNameKey(name);
-    String earlier = names.get(key);
-    return earlier != null && !isAllowedDuplicate(key, earlier, name);
+    String earlier = names.putIfAbsent(key, name);
+    if (earlier == null) {
+      return NameCheck.ACCEPT;
+    }
+    boolean allowed = isAllowedDuplicate(key, earlier, name);
+    if (lenient) {
+      return allowed ? NameCheck.SKIP_ALLOWED : NameCheck.SKIP_REFUSED;
+    }
+    if (allowed) {
+      return NameCheck.ACCEPT;
+    }
+    throw new IOException("Refusing to load the package "+(desc == null ? "" : desc+" ")+"- "+(earlier.equals(name)
+      ? "it has more than one file named "+name
+      : "it has files named "+earlier+" and "+name+", which are the same file to some systems"));
   }
 
   private static boolean isAllowedDuplicate(String key, String earlier, String name) {

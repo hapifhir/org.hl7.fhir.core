@@ -184,6 +184,10 @@ class ElementModelEqualsDeepTests {
           PAT + ", \"_birthDate\": {\"extension\": [{\"url\": \"http://hl7.org/fhir/StructureDefinition/data-absent-reason\", \"valueCode\": \"unknown\"}]}}", true),
       Arguments.of("primitives with only an extension, different", PAT + ", \"_birthDate\": {\"extension\": [{\"url\": \"http://hl7.org/fhir/StructureDefinition/data-absent-reason\", \"valueCode\": \"unknown\"}]}}",
           PAT + ", \"_birthDate\": {\"extension\": [{\"url\": \"http://hl7.org/fhir/StructureDefinition/data-absent-reason\", \"valueCode\": \"masked\"}]}}", false),
+      Arguments.of("a date with a value, and one with only an extension", PAT + ", \"birthDate\": \"2020-01-01\"}",
+          PAT + ", \"_birthDate\": {\"extension\": [{\"url\": \"http://hl7.org/fhir/StructureDefinition/data-absent-reason\", \"valueCode\": \"unknown\"}]}}", false),
+      Arguments.of("a date with a value and an extension, and one with only the extension", PAT + ", \"birthDate\": \"2020-01-01\", \"_birthDate\": {\"extension\": [{\"url\": \"http://hl7.org/fhir/StructureDefinition/data-absent-reason\", \"valueCode\": \"unknown\"}]}}",
+          PAT + ", \"_birthDate\": {\"extension\": [{\"url\": \"http://hl7.org/fhir/StructureDefinition/data-absent-reason\", \"valueCode\": \"unknown\"}]}}", false),
       Arguments.of("a primitive with a value and an extension, and one with just the value", PAT + ", \"birthDate\": \"1980\", \"_birthDate\": {\"extension\": [{\"url\": \"http://example.org/e\", \"valueString\": \"x\"}]}}",
           PAT + ", \"birthDate\": \"1980\"}", false),
       Arguments.of("repeating primitives with an extension on one repeat", PAT + ", \"name\": [{\"given\": [\"A\", \"B\"], \"_given\": [null, {\"extension\": [{\"url\": \"http://example.org/e\", \"valueString\": \"x\"}]}]}]}",
@@ -207,7 +211,8 @@ class ElementModelEqualsDeepTests {
           PAT + ", \"text\": {\"status\": \"generated\", \"div\": \"<div xmlns=\\\"http://www.w3.org/1999/xhtml\\\"><p>Goodbye</p></div>\"}}", false),
       Arguments.of("decimals with different precision", OBS + ", \"valueQuantity\": {\"value\": 1.0}}", OBS + ", \"valueQuantity\": {\"value\": 1.00}}", false),
       Arguments.of("the same instant in different timezones (dates compare as dates)", OBS + ", \"effectiveDateTime\": \"2020-01-01T10:00:00+10:00\"}", OBS + ", \"effectiveDateTime\": \"2020-01-01T00:00:00Z\"}", true),
-      Arguments.of(DIFFERENT_PRECISION, OBS + ", \"effectiveDateTime\": \"2020-01-01\"}", OBS + ", \"effectiveDateTime\": \"2020-01-01T00:00:00Z\"}", false)
+      Arguments.of(DIFFERENT_PRECISION + "dateTimes", OBS + ", \"effectiveDateTime\": \"2020-01-01\"}", OBS + ", \"effectiveDateTime\": \"2020-01-01T00:00:00Z\"}", false),
+      Arguments.of(DIFFERENT_PRECISION + "dates 2020 and 2020-01", PAT + ", \"birthDate\": \"2020\"}", PAT + ", \"birthDate\": \"2020-01\"}", false)
     );
   }
 
@@ -219,11 +224,12 @@ class ElementModelEqualsDeepTests {
   }
 
   /**
-   * The generated classes compare dates as java.util.Date values, and read a date with no timezone in the JVM's default
-   * timezone, so whether 2020-01-01 equals 2020-01-01T00:00:00Z depends on the machine (it does in UTC). The element model
-   * uses the FHIRPath rules, which don't. So for this pair, object - object isn't checked
+   * The generated classes, compared with each other, compare dates as java.util.Date values: 2020 equals 2020-01 (both
+   * are the start of 2020), and a date with no timezone is read in the JVM's default timezone, so whether 2020-01-01
+   * equals 2020-01-01T00:00:00Z depends on the machine (it does in UTC). The element model uses the FHIRPath rules, where
+   * different precisions are never equal. So for these pairs, object - object isn't checked
    */
-  private static final String DIFFERENT_PRECISION = "dateTimes with different precision";
+  private static final String DIFFERENT_PRECISION = "different precision: ";
 
   private static Element parseElement(String json) throws IOException {
     return Manager.parse(context, new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)), FhirFormat.JSON).get(0).getElement();
