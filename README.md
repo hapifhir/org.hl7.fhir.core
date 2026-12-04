@@ -148,18 +148,26 @@ _This will produce `./validator_cli.jar` in the project root directory._
 
 ### SpotBugs
 
-This project uses the [SpotBugs Maven plugin](https://spotbugs.github.io/spotbugs-maven-plugin/) for static analysis. The analysis settings (`threshold` and `maxRank`) are set in the root `pom.xml`. SpotBugs analyzes compiled classes, so each command below includes `compile`.
+This project uses the [SpotBugs Maven plugin](https://spotbugs.github.io/spotbugs-maven-plugin/) for static analysis. The analysis settings (`threshold` and `maxRank`) are set in the root `pom.xml`. SpotBugs analyzes compiled classes. The `SPOTBUGS` profile binds the analysis to the `compile` phase.
 
-To run SpotBugs on the whole project and fail the build if any issues match the `pom.xml` configuration:
+Every whole-project command below uses the `SPOTBUGS` profile (`-P SPOTBUGS`) and runs to `package`. `org.hl7.fhir.validation.cli` depends on other modules' test-jars, which are only built at `package` and aren't published to the snapshot repository. A `compile`-only build works only if an earlier `mvn install` already put them in your local Maven repository. `org.hl7.fhir.validation.cli` also unpacks all of its dependencies into `target/classes` to build its fat jar, during `package`, `verify` and `install`. If those classes are there, SpotBugs loads them all and times out. The profile makes SpotBugs analyze a copy of the module's own classes instead.
+
+To fail the build at the first module that has issues matching the `pom.xml` configuration, as a build gate:
 ```
-mvn compile spotbugs:check -Dspotbugs.failOnError=false
+mvn package -P SPOTBUGS
+```
+_The profile binds `spotbugs:check` to the `compile` phase and sets `skipTests`, so tests are compiled but don't run. A failing module causes every module that depends on it to be skipped, so this shows whether there are any issues, not a full list._
+
+To run SpotBugs on the whole project, list every issue, and then fail the build if any module has issues:
+```
+mvn package -P SPOTBUGS -Dspotbugs.failOnError=false
 mvn spotbugs:verify
 ```
 _The first command analyzes every module and lists the issues found without failing. The second reads those results and fails the build if any module has issues. Running `spotbugs:check` on its own would stop at the first failing module, and every module depends on `org.hl7.fhir.utilities`, so `--fail-at-end` doesn't help._
 
 To produce a human-readable HTML report of all issues, regardless of the `pom.xml` threshold, without failing the build:
 ```
-mvn compile spotbugs:spotbugs -Dspotbugs.htmlOutput=true -Dspotbugs.threshold=Low -Dspotbugs.maxRank=20
+mvn package -P SPOTBUGS -Dspotbugs.failOnError=false -Dspotbugs.htmlOutput=true -Dspotbugs.threshold=Low -Dspotbugs.maxRank=20
 ```
 _This produces a report for each module in `<module>/target/reports/spotbugs.html`, and a combined report for the whole project in `org.hl7.fhir.report/target/reports/spotbugs.html`._
 

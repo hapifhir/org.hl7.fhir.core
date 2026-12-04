@@ -1371,9 +1371,9 @@ public class ValueSetRenderer extends TerminologyRenderer {
       String rule = inc.getExtensionString(ExtensionDefinitions.EXT_EXPAND_RULES);
       if (rule != null) {
         switch (rule) {
-        case "all-codes": s = context.formatPhrase(RenderingI18nContext.VALUE_SET_ALL_CODE); 
-        case "ungrouped": s = context.formatPhrase(RenderingI18nContext.VALUE_SET_NOT_FOUND);
-        case "groups-only": s = context.formatPhrase(RenderingI18nContext.VALUE_SET_CONT_STRUC);
+        case "all-codes": s = context.formatPhrase(RenderingI18nContext.VALUE_SET_ALL_CODE); break;
+        case "ungrouped": s = context.formatPhrase(RenderingI18nContext.VALUE_SET_NOT_FOUND); break;
+        case "groups-only": s = context.formatPhrase(RenderingI18nContext.VALUE_SET_CONT_STRUC); break;
         }
       }
     }

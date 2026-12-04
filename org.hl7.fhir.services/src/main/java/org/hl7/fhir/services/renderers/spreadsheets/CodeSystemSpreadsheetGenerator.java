@@ -1,6 +1,5 @@
 package org.hl7.fhir.services.renderers.spreadsheets;
 
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.core.CanonicalType;
@@ -21,7 +20,6 @@ import java.io.IOException;
 import java.util.List;
 
 
-@Slf4j
 public class CodeSystemSpreadsheetGenerator extends CanonicalSpreadsheetGenerator {
 
   public CodeSystemSpreadsheetGenerator(IWorkerContext context, RendererFactory renderer) {
@@ -34,7 +32,7 @@ public class CodeSystemSpreadsheetGenerator extends CanonicalSpreadsheetGenerato
 
   public CodeSystemSpreadsheetGenerator renderCodeSystem(CodeSystem cs) throws IOException {
     if (cs == null) {
-      log.warn("no code system!");
+      throw new IllegalArgumentException("no code system!");
     }
     addCodeSystemMetadata(renderCanonicalResource(cs, false), cs);
     

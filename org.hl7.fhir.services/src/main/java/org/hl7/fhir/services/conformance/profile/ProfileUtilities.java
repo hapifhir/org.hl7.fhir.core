@@ -79,6 +79,7 @@ import org.hl7.fhir.utilities.xml.SchematronWriter.SchematronType;
 import org.hl7.fhir.utilities.xml.SchematronWriter.Section;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 
+import javax.annotation.Nullable;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.*;
@@ -418,6 +419,7 @@ public class ProfileUtilities {
   private boolean newSlicingProcessing;
   private String defWebRoot;
   private boolean autoFixSliceNames;
+  @Nullable
   private XVerExtensionManager xver;
   private boolean wantFixDifferentialFirstElementType;
   private Set<String> masterSourceFileNames;
@@ -5338,7 +5340,7 @@ public class ProfileUtilities {
     return base;
   }
 
-  public ProfileUtilities setXver(XVerExtensionManager xver) {
+  public ProfileUtilities setXver(@Nullable XVerExtensionManager xver) {
     this.xver = xver;
     return this;
   }

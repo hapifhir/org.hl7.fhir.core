@@ -88,6 +88,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 
 @Slf4j
@@ -2162,7 +2163,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
     }
   }
 
-  private String determineVersion(@Nonnull String system, @Nonnull Element version, VersionAlgorithm va, ElementHolder vssrc) {
+  private String determineVersion(@Nonnull String system, @Nullable Element version, VersionAlgorithm va, ElementHolder vssrc) {
     String result = version == null ? null : version.primitiveValue();
     if (result != null) {
       vssrc.setElement(version);
