@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 /**
  * ValueSet Compose Language (VCL) parser: https://build.fhir.org/ig/FHIR/ig-guidance/en/vcl.html
@@ -157,14 +158,14 @@ public class VCLParser {
       return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
     }
 
-    // the grammar's URI characters, but ';', ',' and '^'
+    // the grammar's URI characters, but ';', ',', '^', '{' and '}'
     private static boolean isUriChar(char c) {
-      return isScodeStart(c) || "?=:&_%+-.@#$!{}/".indexOf(c) >= 0;
+      return isScodeStart(c) || "?=:&_%+-.@#$!/".indexOf(c) >= 0;
     }
 
-    // a version runs to '|', '(', ')', ';', ',' or white space
+    // a version runs to '|', '(', ')', '{', '}', ';', ',' or white space
     private static boolean isVersionChar(char c) {
-      return "|();,".indexOf(c) < 0 && !Character.isWhitespace(c);
+      return "|(){};,".indexOf(c) < 0 && !Character.isWhitespace(c);
     }
 
     private boolean atUri() {
@@ -291,6 +292,9 @@ public class VCLParser {
     // the canonical VCL of the node, and its percent-encoded form, once rendered (see render)
     String vcl;
     String vclEncoded;
+    // whether the node, as an implicit value set with no system, would have a code or filter with no system (see
+    // checkHasSystem), once worked out
+    Boolean systemless;
   }
 
   /** ; (and = false) or , (and = true) */
@@ -615,6 +619,11 @@ public class VCLParser {
 
     private String parseCode() throws VCLParseException {
       Token tok = current();
+      if (tok.type == TokenType.QUOTED_VALUE && tok.value.isEmpty()) {
+        // a code, a property or a value can't be empty: the compose would have a concept with no code, or a filter
+        // with no property or value
+        throw new VCLParseException("A quoted code or value can't be empty", tok.position);
+      }
       if (tok.type == TokenType.SCODE || tok.type == TokenType.QUOTED_VALUE) {
         pos++;
         return tok.value;
@@ -812,6 +821,10 @@ public class VCLParser {
    * the URLs for nested sub-expressions doesn't take time in proportion to their depth times their size.
    */
   private static String implicitUrl(Node e, String[] scope) {
+    if (scope[0].isEmpty()) {
+      // the implicit value set has no system of its own, so it has to have one inside it
+      checkHasSystem(e);
+    }
     if (!scope[0].isEmpty() && !(e instanceof Scope)) {
       return VCL_URI + percentEncode("(" + scope[0] + (scope[1].isEmpty() ? "" : "|" + scope[1]) + ")(") + render(e, true) + percentEncode(")");
     }
@@ -839,6 +852,7 @@ public class VCLParser {
    * The VCL expression of an implicit VCL value set URL (http://fhir.org/VCL?v1=...), percent-decoded,
    * or null if the url isn't one
    */
+  @Nullable
   public static String vclFromImplicitUrl(String url) throws VCLParseException {
     if (url == null || !url.startsWith(VCL_URI)) {
       return null;
@@ -851,18 +865,31 @@ public class VCLParser {
         if (i + 2 >= s.length()) {
           throw new VCLParseException("The VCL in the URL is not validly percent-encoded");
         }
-        try {
-          out.write(Integer.parseInt(s.substring(i + 1, i + 3), 16));
-        } catch (NumberFormatException ex) {
+        // two hex digits (Integer.parseInt would take a sign: %-1)
+        int hi = Character.digit(s.charAt(i + 1), 16);
+        int lo = Character.digit(s.charAt(i + 2), 16);
+        if (hi < 0 || lo < 0) {
           throw new VCLParseException("The VCL in the URL is not validly percent-encoded");
         }
+        out.write(hi * 16 + lo);
         i += 2;
       } else {
-        byte[] bs = String.valueOf(c).getBytes(StandardCharsets.UTF_8);
+        // the whole code point (a character outside the BMP is two chars)
+        int cp = s.codePointAt(i);
+        byte[] bs = new String(Character.toChars(cp)).getBytes(StandardCharsets.UTF_8);
         out.write(bs, 0, bs.length);
+        i += Character.charCount(cp) - 1;
       }
     }
-    return new String(out.toByteArray(), StandardCharsets.UTF_8);
+    try {
+      // malformed UTF-8 (%C3 on its own) is an error, not a replacement character
+      return StandardCharsets.UTF_8.newDecoder()
+        .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+        .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+        .decode(java.nio.ByteBuffer.wrap(out.toByteArray())).toString();
+    } catch (java.nio.charset.CharacterCodingException ex) {
+      throw new VCLParseException("The VCL in the URL is not validly percent-encoded (it isn't UTF-8)");
+    }
   }
 
   private static boolean isSimpleCode(String code) {
@@ -928,7 +955,7 @@ public class VCLParser {
   }
 
   /**
-   * canonical VCL for e: no white space; a union, intersection or exclusion inside another in brackets;
+   * canonical VCL for e: no white space (but a space between a URI and the '.' of an "of"); a union, intersection or exclusion inside another in brackets;
    * each side of an exclusion in brackets. enc: percent-encoded. Memoised on the node.
    */
   private static String render(Node e, boolean enc) {
@@ -965,7 +992,9 @@ public class VCLParser {
       r = lit(renderCode(f.property) + symbol(f.op), enc) + renderValue(f.value, enc);
     } else if (e instanceof Of) {
       Of o = (Of) e;
-      r = renderValue(o.source, enc) + lit("." + renderCode(o.property), enc);
+      // a URI source is followed by a space: without it, the '.' and the property would be read as part of the URI
+      // (or of its version)
+      r = renderValue(o.source, enc) + lit((o.source.uri != null ? " ." : ".") + renderCode(o.property), enc);
     } else if (e instanceof Vs) {
       r = lit("^" + ((Vs) e).uri, enc);
     } else {
@@ -984,7 +1013,47 @@ public class VCLParser {
     return i >= 0 ? new String[] { uri.substring(0, i), uri.substring(i + 1) } : new String[] { uri, "" };
   }
 
+  /** thrown when a code or a filter has no code system: VCLParseException, to the caller (see parse) */
+  private static class NoSystemException extends RuntimeException {
+    NoSystemException() {
+      super("A code or a filter in the expression has no code system: give it one with (system), or parse it with a default system");
+    }
+  }
+
+  /**
+   * an include (or exclude) with codes or filters needs a system, and one with no value set does too: a compose
+   * can't say what the codes are without one
+   */
+  private static boolean isSystemless(Set cs) {
+    return cs.system.isEmpty() && (!cs.concept.isEmpty() || !cs.filter.isEmpty() || cs.valueSet.isEmpty());
+  }
+
+  /**
+   * e, as an implicit value set with no system of its own: an error if it would have a code or filter with no system.
+   * Worked out once for each node (an implicit value set inside another is checked when its URL is made)
+   */
+  private static void checkHasSystem(Node e) {
+    if (e.systemless == null) {
+      boolean systemless = false;
+      for (Set cs : includes(e instanceof Minus ? ((Minus) e).a : e, NO_SCOPE)) {
+        systemless = systemless || isSystemless(cs);
+      }
+      if (e instanceof Minus) {
+        for (Set cs : includes(((Minus) e).b, NO_SCOPE)) {
+          systemless = systemless || isSystemless(cs);
+        }
+      }
+      e.systemless = systemless;
+    }
+    if (e.systemless) {
+      throw new NoSystemException();
+    }
+  }
+
   private static ConceptSetComponent toComponent(Set cs) {
+    if (isSystemless(cs)) {
+      throw new NoSystemException();
+    }
     ConceptSetComponent c = new ConceptSetComponent();
     if (!cs.system.isEmpty()) {
       c.setSystem(cs.system);
@@ -1009,7 +1078,20 @@ public class VCLParser {
 
   // ---- the API ---------------------------------------------------------------------------------------------
 
+  /**
+   * The value set an expression is. Every code and filter in it has to have a code system: an error if one
+   * doesn't (see parse(String, String))
+   */
   public static ValueSet parse(String vclExpression) throws VCLParseException {
+    return parse(vclExpression, null);
+  }
+
+  /**
+   * The value set an expression is, with defaultSystem (a url, or url|version) as the code system of whatever
+   * in it has none of its own - as if the expression were (defaultSystem)(expression). Without one (null), a
+   * code or a filter with no code system is an error: a compose can't say what such codes are
+   */
+  public static ValueSet parse(String vclExpression, String defaultSystem) throws VCLParseException {
     if (vclExpression == null || vclExpression.trim().isEmpty()) {
       throw new VCLParseException("VCL expression cannot be empty");
     }
@@ -1019,22 +1101,26 @@ public class VCLParser {
     vs.setStatus(Enumerations.PublicationStatus.DRAFT);
     ValueSetComposeComponent compose = vs.getCompose();
     Node e = tree;
-    String[] scope = NO_SCOPE;
-    while (e instanceof Scope) {
-      scope = scopeOf((Scope) e);
-      e = ((Scope) e).e;
-    }
-    if (e instanceof Minus) {
-      for (Set cs : includes(((Minus) e).a, scope)) {
-        compose.addInclude(toComponent(cs));
+    try {
+      String[] scope = defaultSystem == null || defaultSystem.isEmpty() ? NO_SCOPE : splitSystemUri(defaultSystem);
+      while (e instanceof Scope) {
+        scope = scopeOf((Scope) e);
+        e = ((Scope) e).e;
       }
-      for (Set cs : includes(((Minus) e).b, scope)) {
-        compose.addExclude(toComponent(cs));
+      if (e instanceof Minus) {
+        for (Set cs : includes(((Minus) e).a, scope)) {
+          compose.addInclude(toComponent(cs));
+        }
+        for (Set cs : includes(((Minus) e).b, scope)) {
+          compose.addExclude(toComponent(cs));
+        }
+      } else {
+        for (Set cs : includes(e, scope)) {
+          compose.addInclude(toComponent(cs));
+        }
       }
-    } else {
-      for (Set cs : includes(e, scope)) {
-        compose.addInclude(toComponent(cs));
-      }
+    } catch (NoSystemException ex) {
+      throw new VCLParseException(ex.getMessage());
     }
     return vs;
   }
