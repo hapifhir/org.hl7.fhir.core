@@ -2496,7 +2496,7 @@ public class FHIRPathEngine {
       if (tnp.equals(sd.getType())) {
         return true;
       }
-      sd = !throughPrimitives && sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE ? null : worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), sd);
+      sd = !sd.hasBaseDefinition() || (!throughPrimitives && sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE) ? null : worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), sd);
     }
     return false;
   }
