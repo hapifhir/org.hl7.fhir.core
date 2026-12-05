@@ -45,6 +45,8 @@ public class VersionConvertorConstants {
   public static final String EXT_EXP_VS_CONT_PROP = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ValueSet.expansion.contains.property";
   public static final String EXT_TESTSCRIPT_SCOPE = "http://hl7.org/fhir/5.0/StructureDefinition/extension-TestScript.scope";
   public static final String EXT_ACTUAL_RESOURCE_NAME = "http://hl7.org/fhir/tools/StructureDefinition/original-resource-name";
+  public static final String EXT_GROUP_INDEX = "http://hl7.org/fhir/tools/StructureDefinition/conversion-group-index"; // which source element a split-up target element came from, when several target elements came from one source element
+  public static final String EXT_SECURITY_LABEL_ONLY = "http://hl7.org/fhir/tools/StructureDefinition/conversion-security-label-only"; // on an R6 security label that looks like (R4) Composition.confidentiality, but was just a security label
   public static final String EXT_ADDITIONAL_BINDING = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ElementDefinition.binding.additional";
   public static final String EXT_CONSTRAINT_SUPPRESS = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ElementDefinition.constraint.suppress"; // introduced in R5
   public static final String EXT_DISCRIMINATOR_TYPE = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ElementDefinition.slicing.discriminator.type"; // for discriminator types introduced in R5 (position)
@@ -68,6 +70,11 @@ public class VersionConvertorConstants {
   public static final String EXT_NAMINGSYSTEM_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-NamingSystem.url";
   public static final String EXT_NAMINGSYSTEM_VERSION = "http://hl7.org/fhir/5.0/StructureDefinition/extension-NamingSystem.version";
   public static final String EXT_OLD_CONCEPTMAP_EQUIVALENCE = "http://hl7.org/fhir/1.0/StructureDefinition/extension-ConceptMap.element.target.equivalence";
+  // The R3-R4B equivalences that come back unchanged from the R5 relationship they convert to. Only the
+  // others (equal, subsumes, specializes, inexact) need EXT_OLD_CONCEPTMAP_EQUIVALENCE to round-trip;
+  // adding the modifier extension for these five only makes the R5 resource harder to use. (unmatched
+  // never gets here: it becomes element.noMap before any relationship is converted.)
+  public static final java.util.Set<String> CONCEPTMAP_EQUIVALENCES_KEPT_BY_RELATIONSHIP = java.util.Set.of("relatedto", "equivalent", "wider", "narrower", "disjoint");
   public static final String EXT_OPDEF_ORIGINAL_TYPE = "http://hl7.org/fhir/4.0/StructureDefinition/extension-OperationDefinition.parameter.type";
   public static final String EXT_PAT_ANIMAL = "http://hl7.org/fhir/StructureDefinition/patient-animal";
   public static final String EXT_QUESTIONNAIRE_ITEM_TYPE_ORIGINAL = ExtensionDefinitions.EXT_QUESTIONNAIRE_ITEM_TYPE_ORIGINAL;
@@ -84,6 +91,14 @@ public class VersionConvertorConstants {
   public static final String EXT_COM_REQ_ONBEHALF = "http://hl7.org/fhir/3.0/StructureDefinition/extension-CommunicationRequest.requester.onBehalfOf";
   public static final String EXT_DOC_REF_CREATED = "http://hl7.org/fhir/3.0/StructureDefinition/extension-DocumentReference.created";
   public static final String EXT_DIA_REP_PERFORMER = "http://hl7.org/fhir/3.0/StructureDefinition/extension-DiagnosticReport.performer.role";
+  public static final String EXT_CODEABLE_REFERENCE_REFERENCE = "http://hl7.org/fhir/5.0/StructureDefinition/extension-CodeableReference.reference"; // the reference, when a CodeableReference with both concept and reference goes into an R4 CodeableConcept
+  public static final String EXT_CODEABLE_REFERENCE_CONCEPT = "http://hl7.org/fhir/5.0/StructureDefinition/extension-CodeableReference.concept"; // the concept, when a CodeableReference with a concept goes into an R4 Reference
+  public static final String EXT_TASK_FOCUS = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Task.focus"; // focus became 0..* Reference|canonical in R6; the R4 focus holds the first Reference
+  public static final String EXT_CLAIM_SUPPORTINGINFO_TIMING = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Claim.supportingInfo.timing"; // R6 timing can be a dateTime with a time, or a Timing, which R4 date|Period can't hold
+  public static final String EXT_EOB_SUPPORTINGINFO_TIMING = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ExplanationOfBenefit.supportingInfo.timing"; // ditto for ExplanationOfBenefit
+  public static final String EXT_RISK_PREDICTION_PROBABILITY = "http://hl7.org/fhir/6.0/StructureDefinition/extension-RiskAssessment.prediction.probability"; // a Quantity probability, which R4 decimal|Range can't hold
+  public static final String EXT_SERVICEREQUEST_AS_NEEDED_FOR = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ServiceRequest.asNeededFor"; // the 2nd+ asNeededFor (the first goes in asNeededCodeableConcept)
+  public static final String EXT_PROCEDURE_OUTCOME = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Procedure.outcome"; // outcome became 0..* CodeableReference in R6; the 2nd+ outcomes in R4
   public static final String EXT_VERSION_ALGORITHM = "http://hl7.org/fhir/5.0/StructureDefinition/extension-CanonicalResource.versionAlgorithm";
   // ValueSet.scope (trial use in R5, removed in R6) is represented by this extension in other versions
   public static final String EXT_VS_SCOPE = "http://hl7.org/fhir/StructureDefinition/valueset-scope";

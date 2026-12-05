@@ -184,17 +184,37 @@ msgstr "لا يمكن العثور على \"{0}\" في الحزمة ({1})"
 msgid "Entry {0} isn''t reachable by traversing forwards from the MessageHeader. Check that this is meant to be included (needed to process the message)"
 msgstr "المدخل {0} لا يمكن الوصول إليه عن طريق العبور إلى الأمام من MessageHeader. تحقق من أن هذا من المفترض أن يتم تضمينه (مطلوب لمعالجة الرسالة)"
 
+# BUNDLE_BUNDLE_ENTRY_REVERSE_MSG_NO_FU
+#: BUNDLE_BUNDLE_ENTRY_REVERSE_MSG_NO_FU
+msgid "Entry {0} ({1}) has no fullUrl, and isn''t reachable by traversing forwards from the MessageHeader. Check that this is meant to be included (needed to process the message)"
+msgstr ""
+
 # BUNDLE_BUNDLE_ENTRY_REVERSE_R4
 #: BUNDLE_BUNDLE_ENTRY_REVERSE_R4
 #, fuzzy
 msgid "Entry {0} isn''t reachable by traversing forwards from the Composition. Only Provenance is approved to be used this way (R4 section 3.3.1)"
 msgstr "لا يمكن الوصول إلى المدخل {0} بالعبور إلى الأمام من التركيب. تمت الموافقة على استخدام البروفنس فقط بهذه الطريقة (R4 القسم 3.3.1)"
 
+# BUNDLE_BUNDLE_ENTRY_REVERSE_R4_NO_FU
+#: BUNDLE_BUNDLE_ENTRY_REVERSE_R4_NO_FU
+msgid "Entry {0} ({1}) has no fullUrl, and isn''t reachable by traversing forwards from the Composition. Only Provenance is approved to be used this way (R4 section 3.3.1)"
+msgstr ""
+
 # BUNDLE_BUNDLE_ENTRY_REVERSE_R5
 #: BUNDLE_BUNDLE_ENTRY_REVERSE_R5
 #, fuzzy
 msgid "Entry {0} isn''t reachable by traversing forwards from the Composition. Check whether this should be linked directly from the composition if it''s a source of narrative content"
 msgstr "لا يمكن الوصول إلى المدخل {0} بالعبور إلى الأمام من التركيبة. تحقق مما إذا كان ينبغي ربط ذلك مباشرةً من التركيبة إذا كان مصدرًا للمحتوى السردي"
+
+# BUNDLE_BUNDLE_ENTRY_REVERSE_R5_NO_FU
+#: BUNDLE_BUNDLE_ENTRY_REVERSE_R5_NO_FU
+msgid "Entry {0} ({1}) has no fullUrl, and isn''t reachable by traversing forwards from the Composition. Check whether this should be linked directly from the composition if it''s a source of narrative content"
+msgstr ""
+
+# BUNDLE_BUNDLE_POSSIBLE_MATCH_NOT_RESTFUL
+#: BUNDLE_BUNDLE_POSSIBLE_MATCH_NOT_RESTFUL
+msgid "Entry {0} matches the reference {1} by type and id, but the Bundle resolution rules can''t resolve the reference, because the fullUrl of the entry that contains it (''{2}'') is not a RESTful URL"
+msgstr ""
 
 # BUNDLE_BUNDLE_POSSIBLE_MATCH_NO_FU
 #: BUNDLE_BUNDLE_POSSIBLE_MATCH_NO_FU
@@ -828,11 +848,21 @@ msgstr "لا يمكن العثور على \"{0}\" في الحزمة ({1})"
 msgid "Entry {0} isn''t reachable by traversing links (forward or backward) from the Composition"
 msgstr "المدخل {0} لا يمكن الوصول إليه عن طريق اجتياز الروابط (إلى الأمام أو الخلف) من التركيب"
 
+# Bundle_BUNDLE_Entry_Orphan_DOCUMENT_NO_FU
+#: Bundle_BUNDLE_Entry_Orphan_DOCUMENT_NO_FU
+msgid "Entry {0} ({1}) has no fullUrl, and isn''t reachable by traversing links (forward or backward) from the Composition"
+msgstr ""
+
 # Bundle_BUNDLE_Entry_Orphan_MESSAGE
 #: Bundle_BUNDLE_Entry_Orphan_MESSAGE
 #, fuzzy
 msgid "Entry {0} isn''t reachable by traversing links (forward or backward) from the MessageHeader, so its presence should be reviewed (is it needed to process the message?)"
 msgstr "المدخل {0} لا يمكن الوصول إليه عن طريق اجتياز الروابط (إلى الأمام أو الخلف) من MessageHeader، لذلك يجب مراجعة وجوده (هل هو ضروري لمعالجة الرسالة؟)"
+
+# Bundle_BUNDLE_Entry_Orphan_MESSAGE_NO_FU
+#: Bundle_BUNDLE_Entry_Orphan_MESSAGE_NO_FU
+msgid "Entry {0} ({1}) has no fullUrl, and isn''t reachable by traversing links (forward or backward) from the MessageHeader, so its presence should be reviewed (is it needed to process the message?)"
+msgstr ""
 
 # Bundle_BUNDLE_Entry_Type
 #: Bundle_BUNDLE_Entry_Type
@@ -900,6 +930,11 @@ msgstr "[(النوع = ''المستند'') يعني (meta.lastUpdated.hasValue()
 msgid "Expected {0} but found {1} event elements"
 msgstr "متوقعة {0} لكنها وجدت {1} عناصر الحدث"
 
+# CACHE_ID_CHANGED_DURING_REQUEST
+#: CACHE_ID_CHANGED_DURING_REQUEST
+msgid "The cache ''{0}'' changed while this request was using it: another request replaced {1} after this one had read the list of what the cache holds. This operation has not been performed. Send the request again, to read the new contents together"
+msgstr ""
+
 # CACHE_ID_CLEARED
 #: CACHE_ID_CLEARED
 msgid "The cache ''{0}'' was dropped {1} ago, when this server cleared all of its caches"
@@ -910,14 +945,74 @@ msgstr ""
 msgid "The cache ''{0}'' was closed {1} ago by the client, using $cache-control?mode=end (it had been open for {2}). It did not expire and it was not idle: something in the client released this cache while this request was still using it"
 msgstr ""
 
+# CACHE_ID_DISCARDED
+#: CACHE_ID_DISCARDED
+msgid "The cache ''{0}'' was dropped {1} ago because it grew too large: a request would have taken it over {2} concepts, the most this server allows in one cache (cacheMaxConcepts). This operation has not been performed. Start a new cache, and send the request again"
+msgstr ""
+
+# CACHE_ID_DISCARDED_TOO_BIG
+#: CACHE_ID_DISCARDED_TOO_BIG
+msgid "The cache ''{0}'' grew too large: this request would have taken it over {1} concepts, the most this server allows in one cache (cacheMaxConcepts), so the server has dropped the cache. This operation has not been performed. Start a new cache, and send the request again"
+msgstr ""
+
+# CACHE_ID_EVICTED
+#: CACHE_ID_EVICTED
+msgid "The cache ''{0}'' was dropped {1} ago to make room: the caches held more concepts than this server allows, and this was the one used least recently"
+msgstr ""
+
+# CACHE_ID_EVICTED_SIZE
+#: CACHE_ID_EVICTED_SIZE
+msgid "The cache ''{0}'' was dropped {1} ago to make room: this server holds at most {2} of client resources across all caches, and when it is full it drops the caches that have gone longest without being used (this one had been idle for {3}). Start a new cache and send the resources again"
+msgstr ""
+
 # CACHE_ID_EXPIRED
 #: CACHE_ID_EXPIRED
 msgid "The cache ''{0}'' expired: it went {1} without being used, and this server closes caches that have been idle for more than {2} (this one was dropped {3} ago). Every request that uses a cache resets its idle clock, so a client that keeps using a cache will not see this"
 msgstr ""
 
+# CACHE_ID_GONE_DURING_REQUEST
+#: CACHE_ID_GONE_DURING_REQUEST
+msgid "The cache ''{0}'' ended ({1}) while this request was using it, so {2} is no longer available. This operation has not been performed. Start a new cache with $cache-control?mode=start, and send the request again"
+msgstr ""
+
+# CACHE_ID_LOST_TO_RESTART
+#: CACHE_ID_LOST_TO_RESTART
+msgid "The cache ''{0}'' was lost to a server restart {1} ago. Caches are not carried over a restart, because neither the client nor the server can be sure a cache is intact across operations that were tried while the server was down. Start a new cache with $cache-control?mode=start and send the resources again"
+msgstr ""
+
+# CACHE_ID_NEVER_ISSUED
+#: CACHE_ID_NEVER_ISSUED
+msgid "The cache ''{0}'' was never issued by this server: it carries this server''s instance code and the start of this run, which began {1} ago, but this server has no record of it (it remembers the fate of the last {2} caches that ended). Caches are created with $cache-control?mode=start"
+msgstr ""
+
+# CACHE_ID_OTHER_INSTANCE
+#: CACHE_ID_OTHER_INSTANCE
+msgid "The cache ''{0}'' was issued by the server instance ''{1}'', but this is instance ''{2}''. A cache only exists on the instance that issued it, so this request reached the wrong server: either the proxy in front of these servers is not routing on the cache-id, or instance ''{1}'' is unavailable"
+msgstr ""
+
+# CACHE_ID_OTHER_INSTANCE_UNNAMED
+#: CACHE_ID_OTHER_INSTANCE_UNNAMED
+msgid "The cache ''{0}'' was issued by the server instance ''{1}'', but this server has no instance code, so it cannot have issued it. A cache only exists on the instance that issued it, so this request reached the wrong server: either the proxy in front of these servers is not routing on the cache-id, or instance ''{1}'' is unavailable"
+msgstr ""
+
 # CACHE_ID_UNKNOWN
 #: CACHE_ID_UNKNOWN
 msgid "The cache ''{0}'' was never issued by this server, and this server has no record of it ever existing. Caches are created with $cache-control?mode=start, and a cache-id is only valid on the server instance and endpoint that issued it - either it was issued somewhere else, or this server has restarted since it was issued"
+msgstr ""
+
+# CACHE_ID_UNKNOWN_SHARED
+#: CACHE_ID_UNKNOWN_SHARED
+msgid "The cache ''{0}'' was never issued by this server for this endpoint: this server has no record of it. Caches are created with $cache-control?mode=start, and a cache-id is only valid on the server and endpoint that issued it"
+msgstr ""
+
+# CACHE_REQUEST_TOO_BIG
+#: CACHE_REQUEST_TOO_BIG
+msgid "This request''s resources hold {0} concepts, more than this server allows in one cache ({1}, cacheMaxConcepts), so no cache can hold them"
+msgstr ""
+
+# CACHE_START_TOO_BIG
+#: CACHE_START_TOO_BIG
+msgid "The cache ''{0}'' would hold {1} concepts, more than this server allows in one cache ({2}, cacheMaxConcepts)"
 msgstr ""
 
 # CANONICAL_MULTIPLE_VERSIONS_KNOWN
@@ -944,6 +1039,101 @@ msgstr "قالب CDA {0} غير معروف"
 msgid "The CDA Template {0} / {1} is not known"
 msgstr "قالب CDA {0} / {1} غير معروف"
 
+# CLOSURE_CONCEPT_AND_VERSION
+#: CLOSURE_CONCEPT_AND_VERSION
+msgid "A $closure request can add concepts or resynchronise from a version, but not both at once"
+msgstr ""
+
+# CLOSURE_CONCEPT_INVALID
+#: CLOSURE_CONCEPT_INVALID
+msgid "Each concept added to a closure table must be a Coding with a system and a code"
+msgstr ""
+
+# CLOSURE_CONFIG_NOT_ALLOWED
+#: CLOSURE_CONFIG_NOT_ALLOWED
+msgid "The parameter ''{0}'' configures a closure table, so it can only be supplied when the table is initialised (or reset)"
+msgstr ""
+
+# CLOSURE_CONFIG_TOO_LARGE
+#: CLOSURE_CONFIG_TOO_LARGE
+msgid "The configuration supplied for this closure table (mostly the tx-resource parameters) is larger than this server will keep, which is {0} bytes"
+msgstr ""
+
+# CLOSURE_NAME_INVALID
+#: CLOSURE_NAME_INVALID
+msgid "The closure table name ''{0}'' is not valid: it must not contain white space, and must be no more than 64 characters long"
+msgstr ""
+
+# CLOSURE_NAME_NOT_UUID
+#: CLOSURE_NAME_NOT_UUID
+msgid "The closure table name ''{0}'' is not valid: this server requires closure table names to be UUIDs"
+msgstr ""
+
+# CLOSURE_NAME_REQUIRED
+#: CLOSURE_NAME_REQUIRED
+msgid "$closure requires a ''name'' parameter naming the closure table"
+msgstr ""
+
+# CLOSURE_NOT_SUPPORTED
+#: CLOSURE_NOT_SUPPORTED
+msgid "This server does not support $closure (it has to be turned on by the administrator)"
+msgstr ""
+
+# CLOSURE_POST_ONLY
+#: CLOSURE_POST_ONLY
+msgid "$closure changes the closure table held on the server, so it must be invoked with POST"
+msgstr ""
+
+# CLOSURE_RESET_AND_VERSION
+#: CLOSURE_RESET_AND_VERSION
+msgid "A $closure request can reset the closure table or resynchronise from a version, but not both at once"
+msgstr ""
+
+# CLOSURE_TABLE_BUSY
+#: CLOSURE_TABLE_BUSY
+msgid "The closure table ''{0}'' is busy with other requests. Try again shortly"
+msgstr ""
+
+# CLOSURE_TABLE_CHANGED
+#: CLOSURE_TABLE_CHANGED
+msgid "The closure table ''{0}'' was reset while this request was reading it. Retry the request against the new table"
+msgstr ""
+
+# CLOSURE_TABLE_EXISTS
+#: CLOSURE_TABLE_EXISTS
+msgid "The closure table ''{0}'' already exists. To discard its content and start again, include the parameter reset = true"
+msgstr ""
+
+# CLOSURE_TABLE_UNKNOWN
+#: CLOSURE_TABLE_UNKNOWN
+msgid "The closure table ''{0}'' does not exist on this server. Initialise it first, with a $closure request that names it and has no concepts"
+msgstr ""
+
+# CLOSURE_TOO_MANY_CONCEPTS
+#: CLOSURE_TOO_MANY_CONCEPTS
+msgid "The closure table ''{0}'' can hold at most {1} concepts on this server"
+msgstr ""
+
+# CLOSURE_TOO_MANY_ENTRIES
+#: CLOSURE_TOO_MANY_ENTRIES
+msgid "Adding these concepts would put more entries into the closure table ''{0}'' than this server allows, in one request or in total"
+msgstr ""
+
+# CLOSURE_TOO_MANY_REQUEST_CONCEPTS
+#: CLOSURE_TOO_MANY_REQUEST_CONCEPTS
+msgid "A single $closure request can add at most {0} concepts on this server"
+msgstr ""
+
+# CLOSURE_TOO_MANY_TABLES
+#: CLOSURE_TOO_MANY_TABLES
+msgid "This server holds at most {0} closure tables, and has no room for another"
+msgstr ""
+
+# CLOSURE_VERSION_INVALID
+#: CLOSURE_VERSION_INVALID
+msgid "The version ''{0}'' is not valid for the closure table ''{1}'': it must be a whole number between 0 and the table''s current version, {2}"
+msgstr ""
+
 # CODESYSTEM_CONCEPT_NO_DEFINITION
 #: CODESYSTEM_CONCEPT_NO_DEFINITION
 #, fuzzy
@@ -955,6 +1145,11 @@ msgstr "يجب أن تضمن أنظمة HL7 المحددة بالرموز HL7 أ
 #, fuzzy
 msgid "HL7 Defined CodeSystems should ensure that every concept has a display"
 msgstr "يجب أن تضمن أنظمة HL7 المحددة بالرموز HL7 أن يكون لكل مفهوم عرض"
+
+# CODESYSTEM_CS_CLASSIFIED_WITH_VERSION_NEEDED
+#: CODESYSTEM_CS_CLASSIFIED_WITH_VERSION_NEEDED
+msgid "When the hierarchyMeaning is ''classified-with'', the classification is usually specific to a particular version of the code system, so versionNeeded should be true"
+msgstr ""
 
 # CODESYSTEM_CS_COMPLETE_AND_EMPTY
 #: CODESYSTEM_CS_COMPLETE_AND_EMPTY
@@ -1058,6 +1253,11 @@ msgstr "لا ينبغي أن تحتوي مكملات CodeSystems على مجمو
 msgid "CodeSystem {0} cannot be found, so can''t check if concepts are valid"
 msgstr "لا يمكن العثور على نظام الرموز {0}، لذلك لا يمكن التحقق مما إذا كانت المفاهيم صالحة"
 
+# CODESYSTEM_CS_SUPP_EXT_CODE_NOT_RESERVED
+#: CODESYSTEM_CS_SUPP_EXT_CODE_NOT_RESERVED
+msgid "The code ''{1}'' is not in a code space that the CodeSystem {0} reserves for users to define their own codes (codesystem-reservedCodeSpace), so it is outside the scope of an extension-codes supplement: it is treated as a code the CodeSystem defines, as a language pack would"
+msgstr ""
+
 # CODESYSTEM_CS_SUPP_HIERARCHY_MEANING
 #: CODESYSTEM_CS_SUPP_HIERARCHY_MEANING
 #, fuzzy
@@ -1070,11 +1270,26 @@ msgstr "يُعلن الملحق عن تدرج هرمي \"{0}\" لا يتطابق
 msgid "The code ''{1}'' is not declared in the base CodeSystem {0} so is not valid in the supplement"
 msgstr "لم يتم التصريح عن الرمز ''{1}'' في نظام الترميز الأساسي {0} لذا فهو غير صالح في الملحق"
 
+# CODESYSTEM_CS_SUPP_NO_LANGUAGE
+#: CODESYSTEM_CS_SUPP_NO_LANGUAGE
+msgid "The supplement does not say what language it is in (CodeSystem.language), so the displays and designations in it that have no language ({0}) are considered correct displays in all languages"
+msgstr ""
+
 # CODESYSTEM_CS_SUPP_NO_SUPP
 #: CODESYSTEM_CS_SUPP_NO_SUPP
 #, fuzzy
 msgid "The code system is marked as a supplement, but it does not define what code system it supplements"
 msgstr "يتم وضع علامة على نظام الكود كملحق، لكنه لا يحدد نظام الكود الذي يكمله"
+
+# CODESYSTEM_CS_SUPP_RESERVED_CODE_HIERARCHY
+#: CODESYSTEM_CS_SUPP_RESERVED_CODE_HIERARCHY
+msgid "The code ''{0}'' is in a code space that the CodeSystem {1} reserves for users to define their own codes. No hierarchy (subsumption) is defined in reserved code spaces, so it should not be nested in another concept, or have concepts nested in it"
+msgstr ""
+
+# CODESYSTEM_CS_SUPP_SAME_URL
+#: CODESYSTEM_CS_SUPP_SAME_URL
+msgid "The supplement ''{0}'' has the url of the code system it supplements, so it claims to be a version of that code system. A supplement needs a canonical url of its own"
+msgstr ""
 
 # CODESYSTEM_CS_SUPP_TOO_MANY_CODES
 #: CODESYSTEM_CS_SUPP_TOO_MANY_CODES
@@ -1116,6 +1331,11 @@ msgstr "لقد تم تعريف الرمز ''{0}'' بالفعل"
 #, fuzzy
 msgid "CodeSystems are referred to directly from Coding.system, so it''s generally best for them not to be contained resources"
 msgstr "تتم الإشارة إلى أنظمة CodeSystems مباشرةً من Coding.system، لذلك من الأفضل عمومًا ألا تكون موارد مضمنة"
+
+# CODESYSTEM_NOT_ENUMERABLE
+#: CODESYSTEM_NOT_ENUMERABLE
+msgid "The code system ''{0}'' cannot be expanded because its codes cannot be iterated or enumerated in any meaningful sense"
+msgstr ""
 
 # CODESYSTEM_PROPERTY_ABSOLUTE_URI
 #: CODESYSTEM_PROPERTY_ABSOLUTE_URI
@@ -1291,11 +1511,21 @@ msgstr "ستحتاج معظم أنظمة التعليمات البرمجية ا�
 msgid "The operation ''{1}'' took too long to process (>{0}sec) (at {2})"
 msgstr "استغرقت العملية ''{1}'' وقتًا طويلاً جدًا في المعالجة (>{0}ثانية) (عند {2})"
 
+# CODESYSTEM_VERSION_NEEDED
+#: CODESYSTEM_VERSION_NEEDED
+msgid "The code system ''{0}'' says that a version must be specified when it is referenced (versionNeeded = true), but this coding has no version"
+msgstr ""
+
 # CODE_CASE_DIFFERENCE
 #: CODE_CASE_DIFFERENCE
 #, fuzzy
 msgid "The code ''{0}'' differs from the correct code ''{1}'' by case. Although the code system ''{2}'' is case insensitive, implementers are strongly encouraged to use the correct case anyway"
 msgstr "يختلف الرمز \" {0}\" عن الرمز الصحيح \" {1}\" حسب حالة الأحرف. على الرغم من أن نظام الرمز \" {2}\" غير حساس لحالة الأحرف، إلا أنه يتم تشجيع المنفذين بشدة على استخدام الحالة الصحيحة على أي حال"
+
+# CODE_NOT_IN_NORMAL_FORM
+#: CODE_NOT_IN_NORMAL_FORM
+msgid "The code ''{0}'' is valid, but it is not the normal form for the code system ''{2}''; the normal form is ''{1}''"
+msgstr ""
 
 # CONCEPTMAP_GROUP_SOURCE_CODE_CANT_CHECK
 #: CONCEPTMAP_GROUP_SOURCE_CODE_CANT_CHECK
@@ -1433,6 +1663,61 @@ msgstr "نظام كود الهدف {0} مدعوم فقط على خادم الم�
 msgid "The Target Code System {0} is not fully defined and populated, and no targetScope is specified, so the target code checking will not be performed"
 msgstr "نظام الرمز الهدف {0} لم يتم تعريفه وتعبئته بالكامل، ولم يتم تحديد targetScope، لذلك لن يتم إجراء فحص الرمز الهدف"
 
+# CONCEPTMAP_QUALITY_EQUIVALENT_SOURCES
+#: CONCEPTMAP_QUALITY_EQUIVALENT_SOURCES
+msgid "The codes {0} and {1} are both mapped to {2} as ''equivalent'', which means that they have the same meaning"
+msgstr ""
+
+# CONCEPTMAP_QUALITY_EQUIVALENT_TARGETS
+#: CONCEPTMAP_QUALITY_EQUIVALENT_TARGETS
+msgid "The code {0} is mapped as ''equivalent'' to both {1} and {2}, which means that they have the same meaning"
+msgstr ""
+
+# CONCEPTMAP_QUALITY_NOMAP_REVERSE
+#: CONCEPTMAP_QUALITY_NOMAP_REVERSE
+msgid "The code {0} is marked as noMap, but the reverse map {1} maps {2} to {0} as ''{3}'', which means that {0} could be mapped to {2} as ''{4}''"
+msgstr ""
+
+# CONCEPTMAP_QUALITY_REVERSE_INCONSISTENT
+#: CONCEPTMAP_QUALITY_REVERSE_INCONSISTENT
+msgid "The mapping from {0} to {1} is ''{2}'', so the reverse mapping from {1} to {0} should be ''{3}'', but the reverse map {4} says ''{5}''"
+msgstr ""
+
+# CONCEPTMAP_QUALITY_REVERSE_MISSING
+#: CONCEPTMAP_QUALITY_REVERSE_MISSING
+msgid "The mapping from {0} to {1} is ''{2}'', but the reverse map {3} has no mapping from {1} to {0}"
+msgstr ""
+
+# CONCEPTMAP_QUALITY_REVERSE_MULTIPLE
+#: CONCEPTMAP_QUALITY_REVERSE_MULTIPLE
+msgid "More than one possible reverse map was found ({0}), so the reverse mapping checks were not performed"
+msgstr ""
+
+# CONCEPTMAP_QUALITY_SAME_SYSTEM_UNDIRECTED
+#: CONCEPTMAP_QUALITY_SAME_SYSTEM_UNDIRECTED
+msgid "This group maps the code system {0} to itself, but neither the versions nor the scopes differentiate the source from the target, so it is not a usable map"
+msgstr ""
+
+# CONCEPTMAP_QUALITY_SCOPE_UNMAPPED
+#: CONCEPTMAP_QUALITY_SCOPE_UNMAPPED
+msgid "The code {0} is in the source scope {1} but has no mapping, is not marked as noMap, and is not covered by group.unmapped"
+msgstr ""
+
+# CONCEPTMAP_QUALITY_SOURCE_SUBSUMPTION
+#: CONCEPTMAP_QUALITY_SOURCE_SUBSUMPTION
+msgid "The code {0} is mapped to {1} as ''equivalent'', and {2} is mapped to {1} as ''{3}'', which means that {4} should subsume {5}, but it does not"
+msgstr ""
+
+# CONCEPTMAP_QUALITY_TARGET_SUBSUMPTION
+#: CONCEPTMAP_QUALITY_TARGET_SUBSUMPTION
+msgid "The code {0} is mapped to {1} as ''equivalent'', and to {2} as ''{3}'', which means that {4} should subsume {5}, but it does not"
+msgstr ""
+
+# CONCEPTMAP_QUALITY_TOO_MANY_CHECKS
+#: CONCEPTMAP_QUALITY_TOO_MANY_CHECKS
+msgid "There are too many subsumption checks to perform ({0}, more than the limit of {1}), so the subsumption based mapping checks were not performed"
+msgstr ""
+
 # CONCEPTMAP_SHAREABLE_EXTRA_MISSING
 #: CONCEPTMAP_SHAREABLE_EXTRA_MISSING
 #, fuzzy
@@ -1529,11 +1814,20 @@ msgstr ""
 msgid "The contained resource ''{0}'' is not referenced to from elsewhere in the containing resource nor does it refer to the containing resource (dom-3)"
 msgstr "لا تتم الإشارة إلى المورد المتضمن ''{0}'' من أي مكان آخر في المورد المتضمن ولا يشير إلى المورد المتضمن (dom-3)"
 
-# CS_SCT_IPS_NOT_IPS
-#: CS_SCT_IPS_NOT_IPS
-#, fuzzy
-msgid "The Snomed CT code {0} ({1}) is not a member of the IPS free set"
-msgstr "رمز Snomed CT {0} ({1}) ليس عضوًا في مجموعة IPS الحرة"
+# CONTENT_REFERENCE_PROFILE_INVALID
+#: CONTENT_REFERENCE_PROFILE_INVALID
+msgid "The contentReferenceProfile ''{0}'' on {1} in profile {2} is not a valid element reference: the value must be a canonical URL for the profile, followed by ''#'' and the element id"
+msgstr ""
+
+# CONTENT_REFERENCE_PROFILE_UNKNOWN_ELEMENT
+#: CONTENT_REFERENCE_PROFILE_UNKNOWN_ELEMENT
+msgid "The contentReferenceProfile ''{0}'' on {1} in profile {2} refers to the element {3}, which does not exist in {4}"
+msgstr ""
+
+# CONTENT_REFERENCE_PROFILE_UNKNOWN_PROFILE
+#: CONTENT_REFERENCE_PROFILE_UNKNOWN_PROFILE
+msgid "The contentReferenceProfile ''{0}'' on {1} in profile {2} refers to the profile {3}, which could not be found"
+msgstr ""
 
 # Can_only_specify_profile_in_the_context
 #: Can_only_specify_profile_in_the_context
@@ -1588,6 +1882,11 @@ msgstr "الرمز الموجود في التوسع، ومع ذلك: {0}"
 #, fuzzy
 msgid "Coding has no system. A code with no system has no defined meaning, and it cannot be validated. A system should be provided"
 msgstr "الترميز ليس له نظام. الترميز الذي ليس له نظام ليس له معنى محدد، ولا يمكن التحقق من صحته. يجب توفير نظام"
+
+# Coding_has_no_system_or_code__cannot_validate
+#: Coding_has_no_system_or_code__cannot_validate
+msgid "Coding has neither a system nor a code, so it cannot be validated. A system and a code should be provided"
+msgstr ""
 
 # Contained_resource_does_not_appear_to_be_a_FHIR_resource_unknown_name_
 #: Contained_resource_does_not_appear_to_be_a_FHIR_resource_unknown_name_
@@ -1743,6 +2042,11 @@ msgstr "لا يطابق الشريحة ''{0}'' (المميز: {1})"
 msgid "Duplicate Resource {0} of type {3} (existing version {2}, new version {1})"
 msgstr "مورد مكرر {0} من النوع {3} (الإصدار الحالي {2}، الإصدار الجديد {1})"
 
+# ECOSYSTEM_SERVER_UNAVAILABLE
+#: ECOSYSTEM_SERVER_UNAVAILABLE
+msgid "''{0}'' could not be looked for on the server in the terminology ecosystem that provides it: {1}"
+msgstr ""
+
 # ED_CONTEXT_INVARIANT_EXPRESSION_ERROR
 #: ED_CONTEXT_INVARIANT_EXPRESSION_ERROR
 #, fuzzy
@@ -1766,6 +2070,11 @@ msgstr "يحتوي القيد ''{0}'' على تعبير ''{1}''، والذي ي�
 #, fuzzy
 msgid "Error in constraint ''{0}'' with expression ''{1}'': {2}"
 msgstr "خطأ في القيد \"{0}\" مع التعبير \"{1}\": {2}"
+
+# ED_INVARIANT_EXPRESSION_ERROR_WITH_ID
+#: ED_INVARIANT_EXPRESSION_ERROR_WITH_ID
+msgid "Error in constraint ''{0}'' on element {3} with expression ''{1}'': {2}"
+msgstr ""
 
 # ED_INVARIANT_IMPOSE_DIFFERENT
 #: ED_INVARIANT_IMPOSE_DIFFERENT
@@ -2309,7 +2618,7 @@ msgstr "تعذّر حلّ المميز ''{0}'' على ''{2}'' الموجود ف�
 #: FHIRPATH_DISCRIMINATOR_MULTIPLE_PROFILES
 #, fuzzy
 msgctxt "FHIRPATH_DISCRIMINATOR_MULTIPLE_PROFILES"
-msgid "-- no content: do not translate #121 --"
+msgid "-- no content: do not translate #111 --"
 msgid_plural "Error in discriminator at {1}: no children, {0} type profiles"
 msgstr[0] ""
 msgstr[1] ""
@@ -2322,7 +2631,7 @@ msgstr[5] ""
 #: FHIRPATH_DISCRIMINATOR_MULTIPLE_TYPES
 #, fuzzy
 msgctxt "FHIRPATH_DISCRIMINATOR_MULTIPLE_TYPES"
-msgid "-- no content: do not translate #122 --"
+msgid "-- no content: do not translate #112 --"
 msgid_plural "Error in discriminator at {1}: no children, {0} types"
 msgstr[0] ""
 msgstr[1] ""
@@ -2353,7 +2662,7 @@ msgstr "استخدام غير صحيح لـ ofType() في المميّز - ال�
 #: FHIRPATH_DISCRIMINATOR_RESOLVE_MULTIPLE_TYPES
 #, fuzzy
 msgctxt "FHIRPATH_DISCRIMINATOR_RESOLVE_MULTIPLE_TYPES"
-msgid "-- no content: do not translate #123 --"
+msgid "-- no content: do not translate #113 --"
 msgid_plural "Invalid use of resolve() in discriminator - {0} possible types on {1} (can only be one)"
 msgstr[0] ""
 msgstr[1] ""
@@ -2380,11 +2689,41 @@ msgstr "استخدام غير صحيح لـ حل () في المميز - لا ي�
 msgid "Invalid use of ofType() in discriminator - no type on element {0}"
 msgstr "استخدام غير صحيح لـ ofType() في المميّز - لا يوجد نوع على العنصر {0}"
 
+# FHIRPATH_DOC_BOUNDS
+#: FHIRPATH_DOC_BOUNDS
+msgid "Error evaluating FHIRPath expression: {0}() needs a min that is a non-negative integer, and a max that is an integer no less than min, or ''*'' (found ''{1}'' and ''{2}'')"
+msgstr ""
+
+# FHIRPATH_DOC_CODING_ONLY
+#: FHIRPATH_DOC_CODING_ONLY
+msgid "Error evaluating FHIRPath expression: The function {0} can only be used on Coding or CodeableConcept but found {1}"
+msgstr ""
+
+# FHIRPATH_DOC_TYPE
+#: FHIRPATH_DOC_TYPE
+msgid "Error evaluating FHIRPath expression: the type given to {0}() must be a resource type name, not ''{1}''"
+msgstr ""
+
+# FHIRPATH_DOC_VALUESET
+#: FHIRPATH_DOC_VALUESET
+msgid "Error evaluating FHIRPath expression: the value set given to {0}() must be a canonical URL (optionally with |version), not ''{1}''"
+msgstr ""
+
+# FHIRPATH_DOC_VALUESET_NO_ANSWER
+#: FHIRPATH_DOC_VALUESET_NO_ANSWER
+msgid "Error evaluating FHIRPath expression: {0}() could not determine whether a code is in the value set ''{1}'': {2}"
+msgstr ""
+
+# FHIRPATH_DOC_VALUESET_UNKNOWN
+#: FHIRPATH_DOC_VALUESET_UNKNOWN
+msgid "Error evaluating FHIRPath expression: the value set ''{1}'' given to {0}() could not be found"
+msgstr ""
+
 # FHIRPATH_FOCUS
 #: FHIRPATH_FOCUS
 #, fuzzy
 msgctxt "FHIRPATH_FOCUS"
-msgid "-- no content: do not translate #124 --"
+msgid "-- no content: do not translate #114 --"
 msgid_plural "Error evaluating FHIRPath expression: focus for {1} can only have one value, but has {0} values"
 msgstr[0] ""
 msgstr[1] ""
@@ -2409,7 +2748,7 @@ msgstr "النوع {0} غير صالح"
 #: FHIRPATH_LEFT_VALUE
 #, fuzzy
 msgctxt "FHIRPATH_LEFT_VALUE"
-msgid "-- no content: do not translate #125 --"
+msgid "-- no content: do not translate #115 --"
 msgid_plural "Error evaluating FHIRPath expression: left operand to {1} can only have 1 value, but has {0} values ({2})"
 msgstr[0] ""
 msgstr[1] ""
@@ -2499,7 +2838,7 @@ msgstr "خطأ في تقييم تعبير FHIRPath: يمكن استخدام ال
 # FHIRPATH_PARAMETER_CARD
 #: FHIRPATH_PARAMETER_CARD
 msgctxt "FHIRPATH_PARAMETER_CARD"
-msgid "-- no content: do not translate #126 --"
+msgid "-- no content: do not translate #116 --"
 msgid_plural "Error evaluating FHIRPath expression: parameter {1} can only have one value, but has {0} values"
 msgstr[0] ""
 msgstr[1] ""
@@ -2517,8 +2856,14 @@ msgstr "خطأ في تقييم تعبير FHIRPath: نوع التعبير {0} غ
 # FHIRPATH_PRIMITIVE_ONLY
 #: FHIRPATH_PRIMITIVE_ONLY
 #, fuzzy
-msgid "Error evaluating FHIRPath expression: The function {0} can only be used on primitives"
-msgstr "خطأ في تقييم تعبير FHIRPath: لا يمكن استخدام الدالة {0} إلا على الأساسيات"
+msgid "Error evaluating FHIRPath expression: The function {1} can only be used on primitives, but this type is {2}"
+msgid_plural "Error evaluating FHIRPath expression: The function {1} can only be used on primitives, but this type is one of {2}"
+msgstr[0] "خطأ في تقييم تعبير FHIRPath: لا يمكن استخدام الدالة {0} إلا على الأساسيات"
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
 
 # FHIRPATH_REDEFINE_VARIABLE
 #: FHIRPATH_REDEFINE_VARIABLE
@@ -2532,6 +2877,11 @@ msgstr "لا يمكن إعادة تعريف المتغير ''{0}''"
 msgid "Error evaluating FHIRPath expression: The function {0} can only be used on ordered string, uri, canonical or Reference but found {1}"
 msgstr "خطأ في تقييم تعبير FHIRPath: لا يمكن استخدام الدالة {0} إلا على سلسلة مرتبة أو uri أو أساسية أو مرجعية ولكن تم العثور على {1}"
 
+# FHIRPATH_REPEAT_TOO_MANY_ROUNDS
+#: FHIRPATH_REPEAT_TOO_MANY_ROUNDS
+msgid "Error evaluating FHIRPath expression: repeat() was still finding new items after {0} rounds"
+msgstr ""
+
 # FHIRPATH_RESOLVE_DISCRIMINATOR_CANT_FIND
 #: FHIRPATH_RESOLVE_DISCRIMINATOR_CANT_FIND
 #, fuzzy
@@ -2542,7 +2892,7 @@ msgstr "مشكلة في استخدام حل () - تعذر حل ملف التعر
 #: FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGET
 #, fuzzy
 msgctxt "FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGET"
-msgid "-- no content: do not translate #127 --"
+msgid "-- no content: do not translate #117 --"
 msgid_plural "Invalid use of resolve() in discriminator - {0} possible target type profiles on {1} (can only be one)"
 msgstr[0] ""
 msgstr[1] ""
@@ -2555,7 +2905,7 @@ msgstr[5] ""
 #: FHIRPATH_RIGHT_VALUE
 #, fuzzy
 msgctxt "FHIRPATH_RIGHT_VALUE"
-msgid "-- no content: do not translate #128 --"
+msgid "-- no content: do not translate #118 --"
 msgid_plural "Error evaluating FHIRPath expression: right operand to {1} can only have 1 value, but has {0} values"
 msgstr[0] ""
 msgstr[1] ""
@@ -2581,6 +2931,21 @@ msgstr "خطأ في تقييم تعبير FHIRPath: لا يمكن استخدام
 #, fuzzy
 msgid "Error evaluating FHIRPath expression: The function {0} can only be used on string, uri, url, code, id but found {1}"
 msgstr "خطأ في تقييم تعبير FHIRPath: لا يمكن استخدام الدالة {0} إلا على سلسلة، أو uri، أو url، أو رمز، أو معرّف، ولكن تم العثور على {1}"
+
+# FHIRPATH_STRING_TOO_LONG
+#: FHIRPATH_STRING_TOO_LONG
+msgid "Error evaluating FHIRPath expression: it made a string of more than {0} characters"
+msgstr ""
+
+# FHIRPATH_TIMEOUT
+#: FHIRPATH_TIMEOUT
+msgid "Error evaluating FHIRPath expression: it didn''t finish within {0} seconds"
+msgstr ""
+
+# FHIRPATH_TOO_MANY_ITEMS
+#: FHIRPATH_TOO_MANY_ITEMS
+msgid "Error evaluating FHIRPath expression: it made a collection of more than {0} items"
+msgstr ""
 
 # FHIRPATH_UNABLE_BOOLEAN
 #: FHIRPATH_UNABLE_BOOLEAN
@@ -2641,6 +3006,11 @@ msgstr ""
 msgid "The filter \"{0} {1} {2}\" is not understood or supported"
 msgstr "!!المرشح \"{0} {1} {1} {2}\" من مجموعة القيمة {3} لم يُفهم في سياق {4}"
 
+# FILTER_VALUE_UNKNOWN_CODE
+#: FILTER_VALUE_UNKNOWN_CODE
+msgid "The filter value ''{0}'' is not a code in {1}"
+msgstr ""
+
 # Fixed_Type_Checks_DT_Address_Line
 #: Fixed_Type_Checks_DT_Address_Line
 #, fuzzy
@@ -2700,6 +3070,46 @@ msgstr "مصطلحات SNOMED السريرية&reg؛ (SNOMED CT&reg؛)"
 #, fuzzy
 msgid "This material contains content that is copyright of SNOMED International. Implementers of these specifications must have the appropriate SNOMED CT Affiliate license - for more information contact <a href=\"https://www.snomed.org/get-snomed\">https://www.snomed.org/get-snomed</a> or <a href=\"mailto:info@snomed.org\">info@snomed.org</a>."
 msgstr "!!تحتوي هذه المادة على محتوى محمي بحقوق الطبع والنشر لـ SNOMED International. يجب أن يكون لدى منفذي هذه المواصفات الترخيص المناسب من الشركة التابعة لـ SNOMED CT - لمزيد من المعلومات اتصل بـ <a href=\"https://www.snomed.org/get-snomed\">https://www.snomed.org/get-snomed</a> أو <a href=\"mailto:info@snomed.org\">info@snomed.org</a>."
+
+# ICD11_CLASSIFICATION_CODE_NONE
+#: ICD11_CLASSIFICATION_CODE_NONE
+msgid "The classificationCode extension says ''{0}'', but ''{1}'' has no classification code"
+msgstr ""
+
+# ICD11_CLASSIFICATION_CODE_NOT_ID
+#: ICD11_CLASSIFICATION_CODE_NOT_ID
+msgid "The classificationCode extension is only used when the code is an entity id, and ''{0}'' is not one (the entity id is ''{1}'')"
+msgstr ""
+
+# ICD11_CLASSIFICATION_CODE_SYSTEM
+#: ICD11_CLASSIFICATION_CODE_SYSTEM
+msgid "The classificationCode extension is only defined for ICD-11 MMS and ICF codings, not {0}"
+msgstr ""
+
+# ICD11_CLASSIFICATION_CODE_WRONG
+#: ICD11_CLASSIFICATION_CODE_WRONG
+msgid "The classificationCode extension says ''{0}'', but the classification code of ''{1}'' is ''{2}''"
+msgstr ""
+
+# ICD11_PC_AXIS_NOT_MULTIPLE
+#: ICD11_PC_AXIS_NOT_MULTIPLE
+msgid "''{0}'' takes one value on its {1} axis, but has several: {2}"
+msgstr ""
+
+# ICD11_PC_NO_AXES
+#: ICD11_PC_NO_AXES
+msgid "''{0}'' cannot be postcoordinated onto ''{1}'': that concept declares no postcoordination axes"
+msgstr ""
+
+# ICD11_PC_REQUIRED_AXIS_EMPTY
+#: ICD11_PC_REQUIRED_AXIS_EMPTY
+msgid "''{0}'' has no value on its required {1} axis"
+msgstr ""
+
+# ICD11_PC_VALUE_NOT_ON_AXIS
+#: ICD11_PC_VALUE_NOT_ON_AXIS
+msgid "''{0}'' is not a permitted value on any postcoordination axis of ''{1}''. That stem declares: {2}"
+msgstr ""
 
 # IG_DEPENDENCY_CAN_VERSION_ALONE
 #: IG_DEPENDENCY_CAN_VERSION_ALONE
@@ -2876,6 +3286,16 @@ msgstr ""
 msgid "Constraint failed: {0}: ''{1}''"
 msgstr "!!فشل القيد: {0}"
 
+# INV_FAILED_ID
+#: INV_FAILED_ID
+msgid "Constraint failed: {0}: ''{1}'' at {2}"
+msgstr ""
+
+# INV_FAILED_ID_SOURCE
+#: INV_FAILED_ID_SOURCE
+msgid "Constraint failed: {0}: ''{1}'' at {2} (defined in {3})"
+msgstr ""
+
 # INV_FAILED_SOURCE
 #: INV_FAILED_SOURCE
 #, fuzzy
@@ -2996,6 +3416,11 @@ msgstr ""
 msgid "No source provided to the Liquid parser"
 msgstr ""
 
+# LIQUID_OUTPUT_TOO_LONG
+#: LIQUID_OUTPUT_TOO_LONG
+msgid "Liquid Exception: the template made more than {0} characters"
+msgstr ""
+
 # LIQUID_STATEMENT_ERROR
 #: LIQUID_STATEMENT_ERROR
 msgid "Error processing statement ''{0}'' - {1}"
@@ -3049,6 +3474,21 @@ msgstr "استثناء بتقييم {0}: محتوى غير متوقع في {1}"
 msgid "Script {0}: Found unterminated string parsing cycle"
 msgstr "البرنامج النصي {0}: تم العثور على دورة تحليل سلسلة غير منتهية"
 
+# LIQUID_TIMEOUT
+#: LIQUID_TIMEOUT
+msgid "Liquid Exception: the template didn''t finish within {0} seconds"
+msgstr ""
+
+# LIQUID_TOO_DEEP
+#: LIQUID_TOO_DEEP
+msgid "Liquid Exception: the template is nested too deeply (for, if, capture and include inside each other, more than {0} levels)"
+msgstr ""
+
+# LIQUID_TOO_MANY_ITEMS
+#: LIQUID_TOO_MANY_ITEMS
+msgid "Liquid Exception: the template made a list of more than {0} items"
+msgstr ""
+
 # LIQUID_UNABLE_TO_PARSE_DATETIME
 #: LIQUID_UNABLE_TO_PARSE_DATETIME
 msgid "The input to the 'date' Liquid filter must be a valid date - found ''{0}''"
@@ -3095,6 +3535,11 @@ msgstr "الاسم \"{0}\" لا يتطابق مع الاسم المتوقع \"{1
 #, fuzzy
 msgid "The QName ''{0}'' does not match the expected QName ''{1}''"
 msgstr "لا يتطابق اسم QName ''{0}'' مع اسم QName المتوقع ''{1}''"
+
+# LOOKUP_DISPLAY_LANGUAGE_FALLBACK
+#: LOOKUP_DISPLAY_LANGUAGE_FALLBACK
+msgid "There is no display in the language ''{0}'' for the code ''{1}'' in {2}, so the display is in the default language ''{3}''"
+msgstr ""
 
 # Language_XHTML_Lang_Different1
 #: Language_XHTML_Lang_Different1
@@ -3581,6 +4026,11 @@ msgstr "إشارة إلى مسودة {2} {0}"
 msgid "Reference to draft {2} {0} from {1}"
 msgstr "إشارة إلى مشروع {2} {0} {0} من {1}"
 
+# MSG_DRAFT_SRC_STATUS
+#: MSG_DRAFT_SRC_STATUS
+msgid "Reference to draft {2} {0} from {3} {4} {1}"
+msgstr ""
+
 # MSG_EXPERIMENTAL
 #: MSG_EXPERIMENTAL
 #, fuzzy
@@ -3621,7 +4071,7 @@ msgstr "الإشارة إلى {2} المسحوبة {2} {0} من {1}"
 #: MULTIPLE_LOGICAL_MODELS
 #, fuzzy
 msgctxt "MULTIPLE_LOGICAL_MODELS"
-msgid "-- no content: do not translate #129 --"
+msgid "-- no content: do not translate #119 --"
 msgid_plural "{0} Logical Models found in supplied profiles, so unable to parse logical model (can only be one, found {1})"
 msgstr[0] ""
 msgstr[1] ""
@@ -3659,11 +4109,41 @@ msgstr "لم يتم وضع علامة {0} على العنصر {0} كـ \"يجب 
 msgid "\"The narrative includes custom content for the default language ({0}), but does not include translated content for the {1} language, so the default language has been used"
 msgstr ""
 
+# NARRATIVE_NOT_TRANSLATED_KEPT_AUTHORED
+#: NARRATIVE_NOT_TRANSLATED_KEPT_AUTHORED
+msgid "The narrative has no content for the {0} language, and it wasn''t generated (its status is ''{1}''), so regenerating it would lose what was written - it has been kept as it is, in another language"
+msgstr ""
+
+# NARRATIVE_NOT_TRANSLATED_KEPT_SECTION
+#: NARRATIVE_NOT_TRANSLATED_KEPT_SECTION
+msgid "The narrative has no content for the {0} language, and only a resource''s own narrative can be regenerated, so it has been kept as it is, in another language"
+msgstr ""
+
 # NDJSON_EMPTY_LINE_WARNING
 #: NDJSON_EMPTY_LINE_WARNING
 #, fuzzy
 msgid "The NDJSON source contains an empty line. This may not be accepted by some processors"
 msgstr "يحتوي مصدر NDJSON على سطر فارغ. قد لا يتم قبول ذلك من قبل بعض المعالجات"
+
+# NEGATION_ALLERGY_REACTION
+#: NEGATION_ALLERGY_REACTION
+msgid "The code {0} says the patient doesn''t have an allergy or intolerance, but there is a reaction"
+msgstr ""
+
+# NEGATION_ALLERGY_REACTION_NO_INFO
+#: NEGATION_ALLERGY_REACTION_NO_INFO
+msgid "The code {0} says there is no information about allergies or intolerances, but there is a reaction"
+msgstr ""
+
+# NEGATION_REFUTED
+#: NEGATION_REFUTED
+msgid "The code {0} says the patient doesn''t have something, and it is refuted: this is understood as refuting the negative - that the patient does have it"
+msgstr ""
+
+# NEGATION_REFUTED_NO_INFO
+#: NEGATION_REFUTED_NO_INFO
+msgid "The code {0} says there is no information, so there is nothing to refute"
+msgstr ""
 
 # NO_CODE_PROVIDED
 #: NO_CODE_PROVIDED
@@ -3878,6 +4358,66 @@ msgstr "يتم تعريف هذا الكائن على أنه مصفوفة ذات 
 #, fuzzy
 msgid "This object is defined as a keyed Array in Json but the key property named in the definitions is not a primitive type (children = {0}, type = {1})"
 msgstr "يتم تعريف هذا الكائن على أنه مصفوفة ذات مفاتيح في Json ولكن خاصية المفتاح المسماة في التعريفات ليست نوعًا بدائيًا (الأبناء = {0}، النوع = {1})"
+
+# OBSERVATION_LOINC_ORDER_ONLY
+#: OBSERVATION_LOINC_ORDER_ONLY
+msgid "The LOINC code {0} is only for ordering a test (ORDER_OBS = Order), not for reporting a result: it belongs in ServiceRequest.code"
+msgstr ""
+
+# OBSERVATION_LOINC_PANEL_EMPTY
+#: OBSERVATION_LOINC_PANEL_EMPTY
+msgid "The LOINC code {0} is a panel ({1}), but the observation has no child observations: they go in hasMember or component"
+msgstr ""
+
+# OBSERVATION_LOINC_PANEL_VALUE
+#: OBSERVATION_LOINC_PANEL_VALUE
+msgid "The LOINC code {0} is a panel ({1}): its results go in hasMember or component, not in a value"
+msgstr ""
+
+# OBSERVATION_LOINC_SCALE_CODED
+#: OBSERVATION_LOINC_SCALE_CODED
+msgid "The LOINC code {0} is for a coded result (scale {1}), so the value should be a CodeableConcept, not a {2}"
+msgstr ""
+
+# OBSERVATION_LOINC_SCALE_DOC
+#: OBSERVATION_LOINC_SCALE_DOC
+msgid "The LOINC code {0} is for a document (scale Doc): a document goes in a DocumentReference, not in the value of an Observation"
+msgstr ""
+
+# OBSERVATION_LOINC_SCALE_NAR
+#: OBSERVATION_LOINC_SCALE_NAR
+msgid "The LOINC code {0} is for a narrative result (scale Nar), so the value should be a string, not a {1}"
+msgstr ""
+
+# OBSERVATION_LOINC_SCALE_QN
+#: OBSERVATION_LOINC_SCALE_QN
+msgid "The LOINC code {0} is for a quantitative result (scale Qn), so the value should be a Quantity (or a Range, Ratio or SampledData), not a {1}"
+msgstr ""
+
+# OBSERVATION_LOINC_TIME_PERIOD
+#: OBSERVATION_LOINC_TIME_PERIOD
+msgid "The LOINC code {0} is for a collection over a period of time ({1}), but the observation''s effective[x] is a single time, not a period"
+msgstr ""
+
+# OBSERVATION_LOINC_TIME_POINT
+#: OBSERVATION_LOINC_TIME_POINT
+msgid "The LOINC code {0} is for a point in time (Pt), but the observation''s effective[x] is a period"
+msgstr ""
+
+# OBSERVATION_LOINC_UNITS_EXAMPLE
+#: OBSERVATION_LOINC_UNITS_EXAMPLE
+msgid "The LOINC code {0} has the example unit ''{1}'', but ''{2}'' can''t be converted to it: either the code or the unit is wrong"
+msgstr ""
+
+# OBSERVATION_LOINC_UNITS_PROPERTY
+#: OBSERVATION_LOINC_UNITS_PROPERTY
+msgid "The LOINC code {0} measures {1} ({2}), in units such as ''{3}'', but ''{4}'' is not a unit of {1}: either the code or the unit is wrong"
+msgstr ""
+
+# OBSERVATION_LOINC_UNITS_REQUIRED
+#: OBSERVATION_LOINC_UNITS_REQUIRED
+msgid "The LOINC code {0} requires units, but the value has no UCUM unit (a system of http://unitsofmeasure.org and a code)"
+msgstr ""
 
 # OPDEF_CIRCULAR_DEFINITION
 #: OPDEF_CIRCULAR_DEFINITION
@@ -4499,6 +5039,21 @@ msgstr "تعذّر العثور على مجموعة القيم ''{1}''"
 msgid "The value ''{0}'' is not in the list of allowed values (value set ''{1}'')"
 msgstr "القيمة ''{0}'' ليست في قائمة القيم المسموح بها (مجموعة القيم ''{1}'')"
 
+# QUESTIONNAIRE_QR_TARGET_CONSTRAINT_FAILED
+#: QUESTIONNAIRE_QR_TARGET_CONSTRAINT_FAILED
+msgid "The questionnaire''s constraint {0} is not met: {1}"
+msgstr ""
+
+# QUESTIONNAIRE_QR_TARGET_CONSTRAINT_LANGUAGE
+#: QUESTIONNAIRE_QR_TARGET_CONSTRAINT_LANGUAGE
+msgid "The questionnaire''s constraint {0} is in the language ''{1}'', so it has not been checked"
+msgstr ""
+
+# QUESTIONNAIRE_QR_TARGET_CONSTRAINT_UNCHECKABLE
+#: QUESTIONNAIRE_QR_TARGET_CONSTRAINT_UNCHECKABLE
+msgid "The questionnaire''s constraint {0} could not be evaluated ({1}), so it has not been checked"
+msgstr ""
+
 # QUESTIONNAIRE_Q_DERIVATION_TYPE_IGNORED
 #: QUESTIONNAIRE_Q_DERIVATION_TYPE_IGNORED
 #, fuzzy
@@ -4766,7 +5321,7 @@ msgstr "يُسمح فقط بعنصر إجابة إجابة واحدة فقط م�
 #: Questionnaire_QR_Item_OnlyOneI
 #, fuzzy
 msgctxt "Questionnaire_QR_Item_OnlyOneI"
-msgid "-- no content: do not translate #130 --"
+msgid "-- no content: do not translate #120 --"
 msgid_plural "Only one response item with the linkId {1} allowed - found {0} items"
 msgstr[0] ""
 msgstr[1] ""
@@ -5109,11 +5664,80 @@ msgstr "لم يتم توفير خدمات حل الموارد"
 msgid "Resource type mismatch for {0} / {1}"
 msgstr "عدم تطابق نوع المورد ل {0} / {1}"
 
-# SCT_NO_MRCM
-#: SCT_NO_MRCM
-#, fuzzy
-msgid "Not validated against the Machine Readable Concept Model (MRCM)"
-msgstr "لم يتم التحقق من صحتها مقابل نموذج المفهوم المقروء آلياً (MRCM)"
+# SCT_ALLERGY_CODE_WRONG
+#: SCT_ALLERGY_CODE_WRONG
+msgid "The SNOMED CT code {0} is not a substance, a product, or an allergy finding, disorder or situation (its semantic tag is ''{1}''), so it is not something a patient can be allergic or intolerant to"
+msgstr ""
+
+# SCT_BODYSITE_WRONG
+#: SCT_BODYSITE_WRONG
+msgid "The SNOMED CT code {0} is not a body structure (its semantic tag is ''{1}''), so it is not a body site"
+msgstr ""
+
+# SCT_CONDITION_CODE_PROXY
+#: SCT_CONDITION_CODE_PROXY
+msgid "The SNOMED CT code {0} is not a finding, disorder or situation (its semantic tag is ''{1}''): is it a condition recorded by proxy?"
+msgstr ""
+
+# SCT_CONDITION_CODE_WRONG
+#: SCT_CONDITION_CODE_WRONG
+msgid "The SNOMED CT code {0} is not a finding, disorder or situation (its semantic tag is ''{1}''), so it is not a condition"
+msgstr ""
+
+# SCT_LATERALITY_CONFLICT
+#: SCT_LATERALITY_CONFLICT
+msgid "The sides don''t agree: {0} says {1}, but {2} says {3}"
+msgstr ""
+
+# SCT_LATERALITY_MISSING
+#: SCT_LATERALITY_MISSING
+msgid "{0} can be on either side, but no side is given - in the code, the body site, or a laterality"
+msgstr ""
+
+# SCT_LATERALITY_NOT_LATERALIZABLE
+#: SCT_LATERALITY_NOT_LATERALIZABLE
+msgid "A side ({0}) is given for {1}, which doesn''t have one"
+msgstr ""
+
+# SCT_MEDICATION_STATEMENT_WRONG
+#: SCT_MEDICATION_STATEMENT_WRONG
+msgid "The SNOMED CT code {0} is not a medicinal product (its semantic tag is ''{1}''). A MedicationStatement may say there are no known medications (787481004), but otherwise its medication should be a medicinal product"
+msgstr ""
+
+# SCT_MEDICATION_SUBSTANCE
+#: SCT_MEDICATION_SUBSTANCE
+msgid "The SNOMED CT code {0} is a substance, not a medicinal product"
+msgstr ""
+
+# SCT_MEDICATION_WRONG
+#: SCT_MEDICATION_WRONG
+msgid "The SNOMED CT code {0} is not a medicinal product (its semantic tag is ''{1}''), so it is not a medication"
+msgstr ""
+
+# SCT_OBSERVATION_CODE_FINDING
+#: SCT_OBSERVATION_CODE_FINDING
+msgid "The SNOMED CT code {0} is a {1}, but the observation has a result as its value: the code of an observation with a result says what was observed (an observable entity, or an evaluation procedure), and a finding goes in the value, or in a Condition. A finding can be the code when there is no value, or the value says whether it is present (a boolean, or a yes/no code)"
+msgstr ""
+
+# SCT_PROCEDURE_CODE_PROXY
+#: SCT_PROCEDURE_CODE_PROXY
+msgid "The SNOMED CT code {0} is not a procedure (its semantic tag is ''{1}''): is it a procedure recorded by proxy?"
+msgstr ""
+
+# SCT_PROCEDURE_CODE_WRONG
+#: SCT_PROCEDURE_CODE_WRONG
+msgid "The SNOMED CT code {0} is not a procedure (its semantic tag is ''{1}''), so it is not a procedure"
+msgstr ""
+
+# SCT_PROCEDURE_PLANNED_DONE
+#: SCT_PROCEDURE_PLANNED_DONE
+msgid "The SNOMED CT code {0} is for a planned procedure, but the procedure''s status is completed"
+msgstr ""
+
+# SCT_SPECIMEN_TYPE_WRONG
+#: SCT_SPECIMEN_TYPE_WRONG
+msgid "The SNOMED CT code {0} is not a specimen (its semantic tag is ''{1}''), so it is not a type of specimen"
+msgstr ""
 
 # SD_ADDITIONAL_BASE_INCOMPATIBLE_VALUES
 #: SD_ADDITIONAL_BASE_INCOMPATIBLE_VALUES
@@ -5138,6 +5762,21 @@ msgstr "غير قادر على العثور على ملف تعريف نوع يت
 #, fuzzy
 msgid "The definition builds on ''{0}'' which is experimental, but this definition is not labeled as experimental"
 msgstr "التعريف مبني على \" {0}\" وهو تجريبي، ولكن هذا التعريف لا يوصف بأنه تجريبي"
+
+# SD_CARDINALITY_EMPTY
+#: SD_CARDINALITY_EMPTY
+msgid "No instance can meet the cardinality rules for {0}: the minimum {1} (from {2}) is greater than the maximum {3} (from {4})"
+msgstr ""
+
+# SD_CHILD_NOT_IN_TYPE
+#: SD_CHILD_NOT_IN_TYPE
+msgid "The element {0} is not defined by the type {1} of its parent element {2}. New elements can only be defined inside an element with an abstract type (e.g. BackboneElement); inside an element with a concrete type, the children can only constrain elements that the type already defines"
+msgstr ""
+
+# SD_CHILD_TYPE_UNCHECKABLE
+#: SD_CHILD_TYPE_UNCHECKABLE
+msgid "Unable to check whether the element {0} is defined by the type {1}, because the full definition of the type is not available"
+msgstr ""
 
 # SD_CIRCULAR_DEFINITION
 #: SD_CIRCULAR_DEFINITION
@@ -5389,6 +6028,71 @@ msgstr "لم يتم تثبيت قيمة Extension.url على عنوان URL ال
 msgid "This element has a {0} but the types {1} do not make this kind of constraint relevant"
 msgstr "يحتوي هذا العنصر على {0} ولكن الأنواع {1} لا تجعل هذا النوع من القيد مناسبًا"
 
+# SD_LOINC_ORDER_ONLY
+#: SD_LOINC_ORDER_ONLY
+msgid "The profile fixes the LOINC code {0}, which is only for ordering a test (ORDER_OBS = Order), not for reporting a result: it belongs in ServiceRequest.code"
+msgstr ""
+
+# SD_LOINC_PANEL_EMPTY
+#: SD_LOINC_PANEL_EMPTY
+msgid "The profile fixes the LOINC code {0}, which is a panel ({1}), but allows neither hasMember nor component, so the observation can''t have any child observations"
+msgstr ""
+
+# SD_LOINC_PANEL_VALUE
+#: SD_LOINC_PANEL_VALUE
+msgid "The profile fixes the LOINC code {0}, which is a panel ({1}), but requires a value: a panel''s results go in hasMember or component"
+msgstr ""
+
+# SD_LOINC_SCALE_CODED
+#: SD_LOINC_SCALE_CODED
+msgid "The profile fixes the LOINC code {0}, which is for a coded result (scale {1}), but only allows a value that is a {2}, not a CodeableConcept"
+msgstr ""
+
+# SD_LOINC_SCALE_DOC
+#: SD_LOINC_SCALE_DOC
+msgid "The profile fixes the LOINC code {0}, which is for a document (scale Doc), but allows a value: a document goes in a DocumentReference, not in the value of an Observation"
+msgstr ""
+
+# SD_LOINC_SCALE_NAR
+#: SD_LOINC_SCALE_NAR
+msgid "The profile fixes the LOINC code {0}, which is for a narrative result (scale Nar), but only allows a value that is a {1}, not a string"
+msgstr ""
+
+# SD_LOINC_SCALE_QN
+#: SD_LOINC_SCALE_QN
+msgid "The profile fixes the LOINC code {0}, which is for a quantitative result (scale Qn), but only allows a value that is a {1}, not a Quantity (or a Range, Ratio or SampledData)"
+msgstr ""
+
+# SD_LOINC_TIME_PERIOD
+#: SD_LOINC_TIME_PERIOD
+msgid "The profile fixes the LOINC code {0}, which is for a collection over a period of time ({1}), but doesn''t allow a Period for effective[x]"
+msgstr ""
+
+# SD_LOINC_TIME_POINT
+#: SD_LOINC_TIME_POINT
+msgid "The profile fixes the LOINC code {0}, which is for a point in time (Pt), but only allows a Period for effective[x]"
+msgstr ""
+
+# SD_LOINC_UNITS_EXAMPLE
+#: SD_LOINC_UNITS_EXAMPLE
+msgid "The profile fixes the LOINC code {0}, which has the example unit ''{1}'', but it fixes the unit ''{2}'', which can''t be converted to it"
+msgstr ""
+
+# SD_LOINC_UNITS_PROPERTY
+#: SD_LOINC_UNITS_PROPERTY
+msgid "The profile fixes the LOINC code {0}, which measures {1} ({2}), in units such as ''{3}'', but it fixes the unit ''{4}'', which is not a unit of {1}"
+msgstr ""
+
+# SD_LOINC_UNITS_REQUIRED
+#: SD_LOINC_UNITS_REQUIRED
+msgid "The profile fixes the LOINC code {0}, which requires units, but it fixes the unit system to {1}, not UCUM"
+msgstr ""
+
+# SD_MUST_HAVE_BASE_AND_DERIVATION
+#: SD_MUST_HAVE_BASE_AND_DERIVATION
+msgid "StructureDefinition {0} must have a baseDefinition and a derivation"
+msgstr ""
+
 # SD_MUST_HAVE_DERIVATION
 #: SD_MUST_HAVE_DERIVATION
 #, fuzzy
@@ -5533,18 +6237,6 @@ msgstr "لا يبدو أن مسار التمييز ''{0}'' صالحًا للعن
 msgid "Slicing is not allowed at ''{0}''"
 msgstr "التقطيع غير مسموح به عند ''{0}''"
 
-# SD_PATH_SLICE_INCONSISTENT_MS
-#: SD_PATH_SLICE_INCONSISTENT_MS
-#, fuzzy
-msgid "The slice ''{0}'' on path ''{1}'' is not marked as ''must-support'' which is not consistent with the element that defines the slicing, where ''must-support'' is true"
-msgstr "لم يتم وضع علامة \"{0}\" على الشريحة \"{0}\" على المسار \"{1}\" على أنها \"يجب أن تدعم\" وهو ما لا يتسق مع العنصر الذي يحدد الشريحة، حيث \"يجب أن تدعم\" صحيح"
-
-# SD_PATH_SLICE_INCONSISTENT_TYPE
-#: SD_PATH_SLICE_INCONSISTENT_TYPE
-#, fuzzy
-msgid "The slice ''{0}'' on path ''{1}'' has type ''{2}  which is not consistent with the element that defines the slicing, which has the type(s) ''{3}''"
-msgstr "تحتوي الشريحة ''{0}'' على المسار ''{1}'' على النوع ''{2}'' وهو ما لا يتوافق مع العنصر الذي يحدد الشريحة، والذي يحتوي على النوع (الأنواع) ''{3}''"
-
 # SD_PATH_SLICING_DEPRECATED
 #: SD_PATH_SLICING_DEPRECATED
 #, fuzzy
@@ -5562,6 +6254,36 @@ msgstr "تم إهمال نوع المميز ''{0}''. استخدم النوع=ق�
 #, fuzzy
 msgid "The path {1} must start with the type of the structure {0}"
 msgstr "يجب أن يبدأ المسار {1} بنوع البنية {0}"
+
+# SD_ROOT_CHANGED
+#: SD_ROOT_CHANGED
+msgid "The property {0} on the root element {1} has the value ''{2}'' but the base has ''{3}'': this can only be changed when the derivation is ''specialization''"
+msgstr ""
+
+# SD_ROOT_PROHIBITED
+#: SD_ROOT_PROHIBITED
+msgid "The property {0} is not allowed on the root element {1}"
+msgstr ""
+
+# SD_SCT_FIXED
+#: SD_SCT_FIXED
+msgid "The profile fixes {0}: {1}"
+msgstr ""
+
+# SD_SLICE_MAX_EXCEEDS_SLICER
+#: SD_SLICE_MAX_EXCEEDS_SLICER
+msgid "The slice definition for {0} has a maximum of {1} but the slices add up to a maximum of {2}. Check that this is what is intended"
+msgstr ""
+
+# SD_SLICE_MIN_EXCEEDS_SLICER
+#: SD_SLICE_MIN_EXCEEDS_SLICER
+msgid "The slice definition for {0} has a minimum of {1} but the slices add up to a minimum of {2}"
+msgstr ""
+
+# SD_SLICE_MIN_EXCEEDS_SLICER_MAX
+#: SD_SLICE_MIN_EXCEEDS_SLICER_MAX
+msgid "The slices of {0} need at least {1} repetitions between them (the total of their minimum cardinalities), but {0} allows at most {2}"
+msgstr ""
 
 # SD_SPECIALIZED_TYPE_MATCHES
 #: SD_SPECIALIZED_TYPE_MATCHES
@@ -5652,11 +6374,21 @@ msgstr "يحتوي تعريف النوع \"{0}\" على متغير النوع \"
 msgid "The type ''{0}'' at {3} is a reference to ''{1}'' which needs a type parameter ''{2}'' but a type parameter is not provided for ''{2}''"
 msgstr "النوع ''{0}'' في {3} هو إشارة إلى ''{1}'' الذي يحتاج إلى معلمة نوع ''{2}'' ولكن لم يتم توفير معلمة نوع لـ ''{2}''"
 
+# SD_TYPE_SLICER_PARTIAL_CONSTRAINT
+#: SD_TYPE_SLICER_PARTIAL_CONSTRAINT
+msgid "The {0} on the type slicer {1} applies to all its slices, but it only makes sense for some of its types, so it has no effect on the slices for {2}"
+msgstr ""
+
 # SD_VALUE_COMPLEX_FIXED
 #: SD_VALUE_COMPLEX_FIXED
 #, fuzzy
 msgid "For the complex type {0}, consider using a pattern rather than a fixed value to avoid over-constraining the instance"
 msgstr "بالنسبة للنوع المركب {0}، ضع في اعتبارك استخدام نمط بدلًا من قيمة ثابتة لتجنب الإفراط في تقييد المثيل"
+
+# SD_VALUE_RANGE_EMPTY
+#: SD_VALUE_RANGE_EMPTY
+msgid "No value can meet the rules for {0}: the minimum value {1} (from {2}) is greater than the maximum value {3} (from {4})"
+msgstr ""
 
 # SD_VALUE_TYPE_IILEGAL
 #: SD_VALUE_TYPE_IILEGAL
@@ -5729,6 +6461,26 @@ msgstr "تحتوي قيمة السلسلة على نص يشبه علامات HTM
 #, fuzzy
 msgid "Slicing cannot be evaluated: {0}"
 msgstr "لا يمكن تقييم التقطيع: {0}"
+
+# SLICING_RESTATED_REDUNDANTLY
+#: SLICING_RESTATED_REDUNDANTLY
+msgid "The element at {0} defines the slicing {1}, and the element at {2} restates the same slicing, which has no effect"
+msgstr ""
+
+# SM_CONSTANT_NAME_MISSING
+#: SM_CONSTANT_NAME_MISSING
+msgid "The constant name is missing"
+msgstr ""
+
+# SM_CONSTANT_TYPE_UNDETERMINED
+#: SM_CONSTANT_TYPE_UNDETERMINED
+msgid "The {0} constant''s type could not be determined from the value {1}"
+msgstr ""
+
+# SM_CONSTANT_VALUE_MISSING
+#: SM_CONSTANT_VALUE_MISSING
+msgid "The {0} constant''s value is missing"
+msgstr ""
 
 # SM_DEPENDENT_PARAM_MODE_MISMATCH
 #: SM_DEPENDENT_PARAM_MODE_MISMATCH
@@ -5807,6 +6559,11 @@ msgstr "اسم المجموعة ''{0}'' مستخدم بالفعل"
 #, fuzzy
 msgid "No maps were found to match {0} - validation may be wrong"
 msgstr "لم يتم العثور على خرائط مطابقة لـ {0} - قد يكون التحقق من الصحة خاطئًا"
+
+# SM_IMPORT_NO_VALUE
+#: SM_IMPORT_NO_VALUE
+msgid "StructureMap.import[{0}] has no value, so it does not import any map"
+msgstr ""
 
 # SM_LIST_RULE_ID_ONLY_WHEN_SHARE
 #: SM_LIST_RULE_ID_ONLY_WHEN_SHARE
@@ -5922,6 +6679,11 @@ msgstr "يشير المسار الهدف {0}.{1} إلى المسار {2} وهو 
 msgid "The target path {0}.{1} refers to the path {2} which could be a reference to multiple elements ({3}). No further checking can be performed"
 msgstr "يشير المسار الهدف {0}.{1} إلى المسار {2} الذي يمكن أن يكون مرجعًا لعناصر متعددة ({3}). لا يمكن إجراء المزيد من التدقيق"
 
+# SM_TARGET_PATH_TYPE_INVALID
+#: SM_TARGET_PATH_TYPE_INVALID
+msgid "The intermediate target path {0} must have a single non-primitive type that can be created. The possible types are [{1}]"
+msgstr ""
+
 # SM_TARGET_TRANSFORM_EXPRESSION_ERROR
 #: SM_TARGET_TRANSFORM_EXPRESSION_ERROR
 #, fuzzy
@@ -5957,12 +6719,6 @@ msgstr "المتغير {1} المتغير {2} غير معروف للتحويل {
 #, fuzzy
 msgid "Transform {0} takes {1}-{2} parameter(s) but {3} were found"
 msgstr "التحويل {0} يأخذ {1}-{2} بارامتر (بارامترات) ولكن تم العثور على {3}"
-
-# SM_TARGET_TRANSFORM_PARAM_COUNT_SINGLE
-#: SM_TARGET_TRANSFORM_PARAM_COUNT_SINGLE
-#, fuzzy
-msgid "Transform {0} takes {1} parameter(s) but {2} were found"
-msgstr "التحويل {0} يأخذ {1} معلمة (معلمات) ولكن تم العثور على {2}"
 
 # SM_TARGET_TRANSFORM_PARAM_UNPROCESSIBLE
 #: SM_TARGET_TRANSFORM_PARAM_UNPROCESSIBLE
@@ -6054,6 +6810,11 @@ msgstr "يشير المتغير المصدر إلى مجموعة قيمة غير
 msgid "The target variable refers to an unknown value set ''{0}'', so this concept map can''t be checked"
 msgstr "يشير المتغير الهدف إلى مجموعة قيمة غير معروفة \"{0}\"، لذلك لا يمكن التحقق من خريطة المفاهيم هذه"
 
+# SM_TARGET_TYPE_INVALID
+#: SM_TARGET_TYPE_INVALID
+msgid "The type {0} is not valid for the target path {1}. The possible types are [{2}]"
+msgstr ""
+
 # SM_TARGET_TYPE_MULTIPLE_POSSIBLE
 #: SM_TARGET_TYPE_MULTIPLE_POSSIBLE
 #, fuzzy
@@ -6072,17 +6833,87 @@ msgstr "لم يتم العثور على نوع الهدف، لذلك تعذر ت
 msgid "The type of the target variable is not known: {0}"
 msgstr "نوع المتغيّر الهدف غير معروف: {0}"
 
+# SNAPSHOT_CONSTRAINT_KEY_CONFLICT
+#: SNAPSHOT_CONSTRAINT_KEY_CONFLICT
+msgid "The constraint ''{0}'' at {1} has a different expression to the constraint ''{0}'' it inherits (''{2}'' vs ''{3}''). A constraint with the same key must be the same constraint"
+msgstr ""
+
+# SNAPSHOT_DIFF_DUPLICATE_SLICE_NAME
+#: SNAPSHOT_DIFF_DUPLICATE_SLICE_NAME
+msgid "The slice name ''{0}'' is used more than once for {1} in the differential of {2}"
+msgstr ""
+
+# SNAPSHOT_DIFF_FIXED_CONFLICT
+#: SNAPSHOT_DIFF_FIXED_CONFLICT
+msgid "The {0} value at {1} ({2}) is not consistent with the fixed value inherited from the base profile ({3}), so instances that meet this profile would not meet the base profile"
+msgstr ""
+
+# SNAPSHOT_DIFF_LOOSENS
+#: SNAPSHOT_DIFF_LOOSENS
+msgid "The differential at {0} sets {1} to {2}, which is less restrictive than the inherited value {3}, so the inherited value has been kept"
+msgstr ""
+
+# SNAPSHOT_DIFF_PATTERN_CONFLICT
+#: SNAPSHOT_DIFF_PATTERN_CONFLICT
+msgid "The {0} value at {1} ({2}) does not conform to the pattern inherited from the base profile ({3}), so instances that meet this profile would not meet the base profile"
+msgstr ""
+
+# SNAPSHOT_DUPLICATE_SLICE_NAME
+#: SNAPSHOT_DUPLICATE_SLICE_NAME
+msgid "Duplicate slice name {0} on {1} ([{2}])"
+msgstr ""
+
 # SNAPSHOT_EXISTING_PROBLEM
 #: SNAPSHOT_EXISTING_PROBLEM
 #, fuzzy
 msgid "The generated snapshot has a different number of elements {1} than the originally provided snapshot {0}"
 msgstr "تحتوي اللقطة التي تم إنشاؤها على عدد عناصر {1} مختلف عن اللقطة المقدمة أصلاً {0}"
 
+# SNAPSHOT_EXTENSION_SLICE_NOT_IN_EXTENSION
+#: SNAPSHOT_EXTENSION_SLICE_NOT_IN_EXTENSION
+msgid "The extension slice ''{0}'' is not one of the extensions defined by the extension ''{1}''"
+msgstr ""
+
+# SNAPSHOT_EXTENSION_SLICE_ON_SLICER
+#: SNAPSHOT_EXTENSION_SLICE_ON_SLICER
+msgid "The extension slice ''{0}'' has no profile and no fixed url, so it does not identify an extension. It has the same name as the slice ''{1}'' defined on the slicer, but slices defined on a slicer are not inherited by the slices; the extension must be defined again in each slice that refers to it"
+msgstr ""
+
+# SNAPSHOT_EXTENSION_SLICE_UNIDENTIFIED
+#: SNAPSHOT_EXTENSION_SLICE_UNIDENTIFIED
+msgid "The extension slice ''{0}'' has no profile and no fixed url, so it does not identify an extension"
+msgstr ""
+
 # SNAPSHOT_IS_EMPTY
 #: SNAPSHOT_IS_EMPTY
 #, fuzzy
 msgid "The snapshot for the profile ''{0}'' is empty. This is usually due to a processing error logged elsewhere"
 msgstr "لقطة الملف الشخصي ''{0}'' فارغة. عادةً ما يرجع ذلك إلى خطأ في المعالجة تم تسجيله في مكان آخر"
+
+# SNAPSHOT_TYPE_ROOT_CONSTRAINT_CONFLICT
+#: SNAPSHOT_TYPE_ROOT_CONSTRAINT_CONFLICT
+msgid "The type profile {0} used at {1} has a constraint ''{2}'' on its root element with a different expression to the constraint ''{2}'' already on the element (''{3}'' vs ''{4}'')"
+msgstr ""
+
+# SNAPSHOT_TYPE_ROOT_DEFAULT_CONFLICT
+#: SNAPSHOT_TYPE_ROOT_DEFAULT_CONFLICT
+msgid "The type profile {0} used at {1} has a default value on its root element that does not agree with the default value already on the element"
+msgstr ""
+
+# SNAPSHOT_TYPE_ROOT_FIXED_CONFLICT
+#: SNAPSHOT_TYPE_ROOT_FIXED_CONFLICT
+msgid "The type profile {0} used at {1} has a {2} value on its root element that does not agree with the {3} value already on the element"
+msgstr ""
+
+# SNAPSHOT_TYPE_ROOT_SLICING
+#: SNAPSHOT_TYPE_ROOT_SLICING
+msgid "The type profile {0} used at {1} has slicing on its root element, which is not allowed"
+msgstr ""
+
+# SNAPSHOT_TYPE_ROOT_VALUE_UNCOMPARABLE
+#: SNAPSHOT_TYPE_ROOT_VALUE_UNCOMPARABLE
+msgid "The type profile {0} used at {1} has a {2} on its root element ({3}) that cannot be compared with the {2} already on the element ({4}), so the element''s value has been kept"
+msgstr ""
 
 # STATUS_CODE_WARNING_CODE
 #: STATUS_CODE_WARNING_CODE
@@ -6292,11 +7123,84 @@ msgstr "لم يتم العثور على معرف html ''{0}'' في xhtml"
 msgid "The textLink selector ''{0}'' is invalid: {1}"
 msgstr "محدد الرابط النصي ''{0}'' غير صالح: {1}"
 
+# TEXT_SEARCH_NOT_SUPPORTED
+#: TEXT_SEARCH_NOT_SUPPORTED
+msgid "Text search is not supported for the code system ''{0}''"
+msgstr ""
+
+# TRANSLATE_SCT_EDITION_TOP_LEVEL_MANY
+#: TRANSLATE_SCT_EDITION_TOP_LEVEL_MANY
+msgid "No translation: the only {0} ancestors of {1} are the top-level hierarchy concepts {2}"
+msgstr ""
+
+# TRANSLATE_SCT_EDITION_TOP_LEVEL_ONE
+#: TRANSLATE_SCT_EDITION_TOP_LEVEL_ONE
+msgid "No translation: the only {0} ancestor of {1} is the top-level hierarchy concept {2}"
+msgstr ""
+
+# TRANSLATE_TARGET_CS_UNKNOWN
+#: TRANSLATE_TARGET_CS_UNKNOWN
+msgid "The code system {0} is not known, and the code ''{1}'' has not been validated"
+msgstr ""
+
+# TRANSLATION_WARNING_DENIED
+#: TRANSLATION_WARNING_DENIED
+msgid "This CodeableConcept has the codes {1} and {2}, but the ConceptMap {3} says that {1} is not related to {2}"
+msgid_plural "This CodeableConcept has the codes {1} and {2}, but the ConceptMaps {3} say that {1} is not related to {2}"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+# TRANSLATION_WARNING_NOMAP
+#: TRANSLATION_WARNING_NOMAP
+msgid "This CodeableConcept has the codes {1} and {2}, but the ConceptMap {3} says that {1} has no mapping to {4}"
+msgid_plural "This CodeableConcept has the codes {1} and {2}, but the ConceptMaps {3} say that {1} has no mapping to {4}"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+# TRANSLATION_WARNING_OTHER
+#: TRANSLATION_WARNING_OTHER
+msgid "This CodeableConcept has the codes {1} and {2}, but the ConceptMap {3} maps {1} to {4}. Check that these codes belong together"
+msgid_plural "This CodeableConcept has the codes {1} and {2}, but the ConceptMaps {3} map {1} to {4}. Check that these codes belong together"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
 # TX_GENERAL_CC_ERROR_MESSAGE
 #: TX_GENERAL_CC_ERROR_MESSAGE
 #, fuzzy
 msgid "No valid coding was found for the value set ''{0}''"
 msgstr "لم يتم العثور على ترميز صالح لمجموعة القيم ''{0}''"
+
+# TX_PARAM_NOT_SUPPORTED
+#: TX_PARAM_NOT_SUPPORTED
+msgid "The parameter ''{0}'' is not supported by this system"
+msgstr ""
+
+# TX_PARAM_PROFILE_RESOURCE
+#: TX_PARAM_PROFILE_RESOURCE
+msgid "The parameter ''profile'' is only supported as an inline Parameters resource, not a resource of type {0}"
+msgstr ""
+
+# TX_PARAM_PROFILE_TYPE
+#: TX_PARAM_PROFILE_TYPE
+msgid "The parameter ''profile'' is only supported as an inline Parameters resource, not a value of type {0}"
+msgstr ""
+
+# TX_PARAM_PROFILE_VALUE
+#: TX_PARAM_PROFILE_VALUE
+msgid "The parameter ''profile'' is only supported as an inline Parameters resource, not the value ''{0}''"
+msgstr ""
 
 # TX_SERVER_BATCH_RESPONSE_MISMATCH
 #: TX_SERVER_BATCH_RESPONSE_MISMATCH
@@ -6394,7 +7298,7 @@ msgstr "!!لا يمكن التحقق من حجم المرفق لأن أداة ا
 # TYPE_SPECIFIC_CHECKS_DT_ATT_URL_ERROR
 #: TYPE_SPECIFIC_CHECKS_DT_ATT_URL_ERROR
 #, fuzzy
-msgid "Attachment content cannot be checked because there was an error accesssing {0}: {1}"
+msgid "Attachment content cannot be checked because there was an error accessing {0}: {1}"
 msgstr "!!لا يمكن التحقق من حجم المرفق بسبب وجود خطأ في الوصول إلى {0}: {1}"
 
 # TYPE_SPECIFIC_CHECKS_DT_ATT_URL_NOT_A_LINK
@@ -6852,8 +7756,8 @@ msgstr "تعذّر التأكد من أن الترميزات المقدمة مو
 # Terminology_TX_Confirm_2_CC
 #: Terminology_TX_Confirm_2_CC
 #, fuzzy
-msgid "Could not confirm that the codings provided are in the value set {0} and a coding should come from this value set unless it has no suitable code (the validator cannot judge what is suitable) (class = {1})"
-msgstr "تعذر التأكد من أن الترميزات المقدمة موجودة في مجموعة القيم {0} ويجب أن يأتي الترميز من مجموعة القيم هذه إلا إذا لم يكن له رمز مناسب (لا يمكن للمدقق الحكم على ما هو مناسب) (الفئة = {1})"
+msgid "Could not confirm that the codings provided are in the value set {0} and a coding SHALL come from this value set unless it has no suitable code (the validator cannot judge what is suitable) (class = {1})"
+msgstr "!!تعذر التأكد من أن الترميزات المقدمة موجودة في مجموعة القيم {0} ويجب أن يأتي الترميز من مجموعة القيم هذه إلا إذا لم يكن له رمز مناسب (لا يمكن للمدقق الحكم على ما هو مناسب) (الفئة = {1})"
 
 # Terminology_TX_Confirm_3_CC
 #: Terminology_TX_Confirm_3_CC
@@ -6870,8 +7774,8 @@ msgstr "لم يتم العثور على الرمز المقدم ({2}) في مج�
 # Terminology_TX_Confirm_5
 #: Terminology_TX_Confirm_5
 #, fuzzy
-msgid "The code provided ({1}) is not in the value set {0}, and a code should come from this value set unless it has no suitable code (the validator cannot judge what is suitable)"
-msgstr "الرمز المقدم ({1}) ليس في مجموعة القيم {0}، ويجب أن يأتي الرمز من مجموعة القيم هذه إلا إذا لم يكن له رمز مناسب (لا يمكن للمحقق أن يحكم على ما هو مناسب)"
+msgid "The code provided ({1}) is not in the value set {0}, and a code SHALL come from this value set unless it has no suitable code (the validator cannot judge what is suitable)"
+msgstr "!!الرمز المقدم ({1}) ليس في مجموعة القيم {0}، ويجب أن يأتي الرمز من مجموعة القيم هذه إلا إذا لم يكن له رمز مناسب (لا يمكن للمحقق أن يحكم على ما هو مناسب)"
 
 # Terminology_TX_Confirm_6
 #: Terminology_TX_Confirm_6
@@ -6930,8 +7834,8 @@ msgstr "لم يتم العثور على الرمز المقدم ({2}) في مج�
 # Terminology_TX_NoValid_13
 #: Terminology_TX_NoValid_13
 #, fuzzy
-msgid "The Coding provided ({2}) was not found in the value set {0}, and a code should come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable). {1}"
-msgstr "لم يتم العثور على الرمز المقدم ({2}) في مجموعة القيم {0}، وينبغي أن يأتي الرمز من مجموعة القيم هذه إلا إذا لم يكن له رمز مناسب (لاحظ أن المدقق لا يستطيع الحكم على ما هو مناسب). {1}"
+msgid "The Coding provided ({2}) was not found in the value set {0}, and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable). {1}"
+msgstr "!!لم يتم العثور على الرمز المقدم ({2}) في مجموعة القيم {0}، وينبغي أن يأتي الرمز من مجموعة القيم هذه إلا إذا لم يكن له رمز مناسب (لاحظ أن المدقق لا يستطيع الحكم على ما هو مناسب). {1}"
 
 # Terminology_TX_NoValid_14
 #: Terminology_TX_NoValid_14
@@ -6954,8 +7858,8 @@ msgstr "لم يتم العثور على القيمة المقدمة (''{0}''') �
 # Terminology_TX_NoValid_17
 #: Terminology_TX_NoValid_17
 #, fuzzy
-msgid "The value provided (''{0}'') was not found in the value set {1}, and a code should come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) {2}"
-msgstr "القيمة المقدمة (\"{0}\") لم يتم العثور عليها في مجموعة القيم {1}، ويجب أن يأتي الرمز من مجموعة القيم هذه إلا إذا لم يكن لها رمز مناسب (لاحظ أن المدقق لا يستطيع الحكم على ما هو مناسب) {2}"
+msgid "The value provided (''{0}'') was not found in the value set {1}, and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) {2}"
+msgstr "!!القيمة المقدمة (\"{0}\") لم يتم العثور عليها في مجموعة القيم {1}، ويجب أن يأتي الرمز من مجموعة القيم هذه إلا إذا لم يكن لها رمز مناسب (لاحظ أن المدقق لا يستطيع الحكم على ما هو مناسب) {2}"
 
 # Terminology_TX_NoValid_18
 #: Terminology_TX_NoValid_18
@@ -6972,8 +7876,8 @@ msgstr "لا توجد أي من الترميزات المقدمة في مجمو�
 # Terminology_TX_NoValid_2_CC
 #: Terminology_TX_NoValid_2_CC
 #, fuzzy
-msgid "None of the codings provided are in the value set {0}, and a coding should come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = {1})"
-msgstr "لا يوجد أي من الترميزات المقدمة في مجموعة القيم {0}، ويجب أن يأتي الترميز من مجموعة القيم هذه إلا إذا لم يكن له رمز مناسب (لاحظ أن المدقق لا يستطيع الحكم على ما هو مناسب) (الرموز = {1})"
+msgid "None of the codings provided are in the value set {0}, and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = {1})"
+msgstr "!!لا يوجد أي من الترميزات المقدمة في مجموعة القيم {0}، ويجب أن يأتي الترميز من مجموعة القيم هذه إلا إذا لم يكن له رمز مناسب (لاحظ أن المدقق لا يستطيع الحكم على ما هو مناسب) (الرموز = {1})"
 
 # Terminology_TX_NoValid_3_CC
 #: Terminology_TX_NoValid_3_CC
@@ -6990,8 +7894,8 @@ msgstr "لم يتم العثور على الرمز المقدم ({2}) في مج�
 # Terminology_TX_NoValid_5
 #: Terminology_TX_NoValid_5
 #, fuzzy
-msgid "The Coding provided ({2}) was not found in the value set {0}, and a code should come from this value set unless it has no suitable code (the validator cannot judge what is suitable) {1}"
-msgstr "لم يتم العثور على الرمز المقدم ({2}) في مجموعة القيم {0}، ويجب أن يأتي الرمز من مجموعة القيم هذه إلا إذا لم يكن له رمز مناسب (لا يمكن للمحقق الحكم على ما هو مناسب) {1}"
+msgid "The Coding provided ({2}) was not found in the value set {0}, and a code SHALL come from this value set unless it has no suitable code (the validator cannot judge what is suitable) {1}"
+msgstr "!!لم يتم العثور على الرمز المقدم ({2}) في مجموعة القيم {0}، ويجب أن يأتي الرمز من مجموعة القيم هذه إلا إذا لم يكن له رمز مناسب (لا يمكن للمحقق الحكم على ما هو مناسب) {1}"
 
 # Terminology_TX_NoValid_6
 #: Terminology_TX_NoValid_6
@@ -7311,11 +8215,15 @@ msgstr "قيمة العنصر ''{0}'' لا تتطابق مع {1} رجيكس ''{2
 msgid "Primitive types must have a value or must have child extensions"
 msgstr "يجب أن يكون للأنواع البدائية قيمة أو يجب أن يكون لها امتدادات فرعية"
 
-# Type_Specific_Checks_DT_Primitive_WS
-#: Type_Specific_Checks_DT_Primitive_WS
-#, fuzzy
-msgid "Primitive types should not only be whitespace"
-msgstr "لا يجب أن تكون الأنواع البدائية عبارة عن مسافات بيضاء فقط"
+# Type_Specific_Checks_DT_Primitive_WS_OTHER
+#: Type_Specific_Checks_DT_Primitive_WS_OTHER
+msgid "This value contains only whitespace. Handling whitespace is tricky if this resource is represented in XML/RDF due to schema rules about whitespace, so this is not an error, but it is not recommended if it can be avoided"
+msgstr ""
+
+# Type_Specific_Checks_DT_Primitive_WS_XML
+#: Type_Specific_Checks_DT_Primitive_WS_XML
+msgid "This value contains only whitespace. Handling whitespace is tricky in XML/RDF due to schema rules about whitespace, so this is not an error, but it is not recommended if it can be avoided"
+msgstr ""
 
 # Type_Specific_Checks_DT_String_Length
 #: Type_Specific_Checks_DT_String_Length
@@ -7436,6 +8344,11 @@ msgstr "تعذر التعامل مع مرشح خاصية النظام {0} مع �
 msgid "The System URI could not be determined for the code ''{0}'' in the ValueSet ''{1}''"
 msgstr "تعذّر تحديد URI النظام للرمز ''{0}'' في مجموعة القيم ''{1}''"
 
+# UNABLE_TO_INFER_CODESYSTEM_UNKNOWN_SYSTEM
+#: UNABLE_TO_INFER_CODESYSTEM_UNKNOWN_SYSTEM
+msgid "The System URI could not be determined for the code ''{0}'' in the ValueSet ''{1}'': a definition for the CodeSystem ''{2}'' it includes could not be found"
+msgstr ""
+
 # UNABLE_TO_RESOLVE_CONTENT_REFERENCE_IN_THIS_CONTEXT
 #: UNABLE_TO_RESOLVE_CONTENT_REFERENCE_IN_THIS_CONTEXT
 #, fuzzy
@@ -7520,12 +8433,6 @@ msgstr ""
 msgid "Unknown Code ''{0}'' in the CodeSystem ''{1}'' version ''{2}'' - note that the code system is labeled as a fragment, so the code may be valid in some other fragment"
 msgstr "كود غير معروف ''{0}'' في نظام الكود ''{1}'' نسخة ''{2}'' - لاحظ أن نظام التعليمات البرمجية مصنف كجزء، لذلك قد يكون الرمز صالحًا في جزء آخر"
 
-# UNKNOWN_PROPERTY
-#: UNKNOWN_PROPERTY
-#, fuzzy
-msgid "Unknown property name {0} in path {1}"
-msgstr "!!اسم خاصية غير معروف {0} في المسار {1}2"
-
 # UNRECOGNISED_PROPERTY_TYPE
 #: UNRECOGNISED_PROPERTY_TYPE
 #, fuzzy
@@ -7554,12 +8461,6 @@ msgstr "غير مدعوم: لا توجد خصائص ذات قيم موجودة �
 #, fuzzy
 msgid "Unsupported property {3} on type {2} for pattern for discriminator ({0}) for slice {1}"
 msgstr "خاصية غير مدعومة {3} على النوع {2} للنمط للتمييز ({0}) للشريحة {1}"
-
-# UNSUPPORTED_SLICING_COMPLEXITY
-#: UNSUPPORTED_SLICING_COMPLEXITY
-#, fuzzy
-msgid "Unsupported feature in slicing at {0}: the slicing element at path {1} has slicing {2}, and this nested slicing is not supported"
-msgstr "خاصية غير مدعومة في التقطيع في {0}: عنصر التقطيع في المسار {1} يحتوي على تقطيع {2}، وهذا التقطيع المتداخل غير مدعوم"
 
 # Unable_to_connect_to_terminology_server
 #: Unable_to_connect_to_terminology_server
@@ -8058,6 +8959,11 @@ msgstr "يحدد ملف التعريف {1} ملف التعريف {0} كتابع 
 msgid "{0}: magic LOINC code {1} required, but not found (from {2}). Note that other Observation codes are allowed in addition to this required magic code"
 msgstr "{0}: رمز لوينك السحري {1} مطلوب ولكن غير موجود (من {2}). لاحظ أن رموز الملاحظة الأخرى مسموح بها بالإضافة إلى هذا الرمز السحري المطلوب"
 
+# VALIDATION_VAL_PROFILE_NO_VALUE
+#: VALIDATION_VAL_PROFILE_NO_VALUE
+msgid "meta.profile[{0}] has no value, so it does not claim any profile"
+msgstr ""
+
 # VALIDATION_VAL_PROFILE_OTHER_VERSION
 #: VALIDATION_VAL_PROFILE_OTHER_VERSION
 #, fuzzy
@@ -8196,12 +9102,6 @@ msgstr "العملية \"{0}\" غير مسموح بها للخاصية \"{1}\" �
 msgid "The value for a filter based on property ''{0}'' must be either ''true'' or ''false'', not ''{1}''"
 msgstr "يجب أن تكون قيمة المرشح القائم على الخاصية \"{0}\" إما \"صواب\" أو \"خطأ\"، وليس \"{1}"
 
-# VALUESET_BAD_FILTER_VALUE_CANT_CHECK
-#: VALUESET_BAD_FILTER_VALUE_CANT_CHECK
-#, fuzzy
-msgid "The value ''{1}'' for the filter {0} can''t be checked: {2}"
-msgstr "لا يمكن التحقق من القيمة \"{1}\" للمرشح {0}: {2}"
-
 # VALUESET_BAD_FILTER_VALUE_CODE
 #: VALUESET_BAD_FILTER_VALUE_CODE
 #, fuzzy
@@ -8249,12 +9149,6 @@ msgstr "تحتوي قيمة التصفية على فاصلة، لكن العمل
 #, fuzzy
 msgid "The value for a filter based on property ''{0}'' must be integer value, not ''{1}''"
 msgstr "يجب أن تكون قيمة المرشح المستند إلى الخاصية ''{0}'' قيمة صحيحة، وليس ''{1}''"
-
-# VALUESET_BAD_FILTER_VALUE_INVALID
-#: VALUESET_BAD_FILTER_VALUE_INVALID
-#, fuzzy
-msgid "The value ''{1}'' for the filter {0} is invalid: {2}"
-msgstr "القيمة \"{1}\" للمرشح {0} غير صالحة: {2}"
 
 # VALUESET_BAD_FILTER_VALUE_VALID_CODE
 #: VALUESET_BAD_FILTER_VALUE_VALID_CODE
@@ -8328,6 +9222,11 @@ msgstr "مثال نظام ''{0}'' المحدد، وهو غير قانوني. ل�
 msgid "Example System ''{0}'' specified, so Concepts and Filters can''t be checked"
 msgstr "مثال على النظام ''{0}'' المحدد، لذلك لا يمكن التحقق من المفاهيم والمرشحات"
 
+# VALUESET_EXPANSION_CODESYSTEM_LIMITED
+#: VALUESET_EXPANSION_CODESYSTEM_LIMITED
+msgid "Only {1} codes from the code system ''{0}'' can be listed in an expansion (by agreement with its publisher), so this expansion doesn''t list all the codes asked for"
+msgstr ""
+
 # VALUESET_EXPANSION_EXTRA
 #: VALUESET_EXPANSION_EXTRA
 msgid "The expansion provided has an extra code {1} that is not in the expansion using default expansion parameters"
@@ -8338,6 +9237,26 @@ msgstr[2] ""
 msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
+
+# VALUESET_EXPANSION_FILTER_UNKNOWN_CODE
+#: VALUESET_EXPANSION_FILTER_UNKNOWN_CODE
+msgid "The value set include filter ''{0} {1} {2}'' refers to a code that is not in the code system ''{3}'', so the filter matches no codes"
+msgstr ""
+
+# VALUESET_EXPANSION_FILTER_UNKNOWN_CODE_ERROR
+#: VALUESET_EXPANSION_FILTER_UNKNOWN_CODE_ERROR
+msgid "The value set include filter ''{0} {1} {2}'' refers to a code that is not in the code system ''{3}'', so the value set can''t be expanded"
+msgstr ""
+
+# VALUESET_EXPANSION_INCLUDE_UNKNOWN_CODE
+#: VALUESET_EXPANSION_INCLUDE_UNKNOWN_CODE
+msgid "The value set includes the code ''{0}'', which is not in the code system ''{1}'', so it is not in the expansion"
+msgstr ""
+
+# VALUESET_EXPANSION_INCLUDE_UNKNOWN_CODE_ERROR
+#: VALUESET_EXPANSION_INCLUDE_UNKNOWN_CODE_ERROR
+msgid "The value set includes the code ''{0}'', which is not in the code system ''{1}'', so the value set can''t be expanded"
+msgstr ""
 
 # VALUESET_EXPANSION_MISSING
 #: VALUESET_EXPANSION_MISSING
@@ -8514,6 +9433,21 @@ msgstr ""
 msgid "The value set include has too many concepts to validate ({0}, more than the limit of {1}), so each individual code has not been checked"
 msgstr "!!تحتوي مجموعة القيم المضمنة على رموز كثيرة جداً للتحقق من صحتها ({0})، لذلك لم يتم التحقق من كل رمز على حدة"
 
+# VALUESET_INVALID_FOR_VALIDATION
+#: VALUESET_INVALID_FOR_VALIDATION
+msgid "The value set ''{0}'' is not valid: {1}"
+msgstr ""
+
+# VALUESET_MODIFIER_EXTENSION_UNKNOWN
+#: VALUESET_MODIFIER_EXTENSION_UNKNOWN
+msgid "The value set {0} can''t be processed: {1} has a modifier extension that isn''t understood ({2})"
+msgstr ""
+
+# VALUESET_NO_COMPOSE
+#: VALUESET_NO_COMPOSE
+msgid "The value set {0} has no compose and no expansion, so it cannot be expanded"
+msgstr ""
+
 # VALUESET_NO_SYSTEM_WARNING
 #: VALUESET_NO_SYSTEM_WARNING
 #, fuzzy
@@ -8633,8 +9567,23 @@ msgstr "!!يحتوي توسيع مجموعة القيم ''{0}'' على رموز 
 # VALUESET_TOO_COSTLY_COUNT
 #: VALUESET_TOO_COSTLY_COUNT
 #, fuzzy
-msgid "The value set ''{0}'' expansion has {2} codes, which is too many to produce ({1})"
+msgid "The value set ''{0}'' expansion has {2} codes, which is too many to display ({1})"
 msgstr "!!يحتوي توسيع مجموعة القيم ''{0}'' على {2} رمز، وهو عدد كبير جدًا لعرضه ({1})"
+
+# VALUESET_TOO_COSTLY_PAGE
+#: VALUESET_TOO_COSTLY_PAGE
+msgid "The value set ''{0}'' can''t be paged to offset {1} with count {2}: the server walks at most {3} codes to reach a page"
+msgstr ""
+
+# VALUESET_TOO_COSTLY_PAGE_REQUEST
+#: VALUESET_TOO_COSTLY_PAGE_REQUEST
+msgid "The value set in the request can''t be paged to offset {0} with count {1}: the server walks at most {2} codes to reach a page"
+msgstr ""
+
+# VALUESET_TOO_COSTLY_REQUEST
+#: VALUESET_TOO_COSTLY_REQUEST
+msgid "The expansion of the value set in the request has too many codes to produce ({0})"
+msgstr ""
 
 # VALUESET_TOO_COSTLY_TIME
 #: VALUESET_TOO_COSTLY_TIME

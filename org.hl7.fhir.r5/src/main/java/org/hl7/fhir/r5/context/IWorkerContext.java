@@ -99,6 +99,23 @@ public interface IWorkerContext {
   public Object retrieveAnalysis(Class className);
 
   /**
+   * As storeAnalysis(className, analysis), for an analysis that was worked out from the definitions as they were when
+   * getDefinitionsVersion() was startingDefinitionsVersion (asked before the work started). If they've changed since -
+   * something was loaded while it was being worked out - the analysis may be out of date, and it isn't kept (the
+   * caller can still use it). Without this, an analysis that missed what was just loaded could be kept until the next
+   * time something was loaded
+   *
+   * A context that doesn't track this stores the analysis anyway
+   *
+   * @param className - the class name asking for analysis to be stored
+   * @param analysis the object to store
+   * @param startingDefinitionsVersion the value of getDefinitionsVersion() before the analysis was started
+   */
+  default void storeAnalysis(Class className, Object analysis, long startingDefinitionsVersion) {
+    storeAnalysis(className, analysis);
+  }
+
+  /**
    * @return The URL that points to the specification for the version loaded
    */
   public String getSpecUrl();
@@ -244,6 +261,20 @@ public interface IWorkerContext {
    * @return type (or exception if there is multiple candidates
    */
   public StructureDefinition fetchTypeDefinition(String typeName);
+
+  /**
+   * As fetchTypeDefinition, but without generating the snapshot of the type definition: for when only the type
+   * definition's own properties are needed (its extensions, kind etc), including while its snapshot is being generated
+   * (e.g. a logical model with elements whose type is the model itself)
+   *
+   * The default is for contexts that don't generate snapshots on demand
+   *
+   * @param typeName
+   * @return the type definition, or null
+   */
+  default public StructureDefinition fetchTypeDefinitionRaw(String typeName) {
+    return fetchTypeDefinition(typeName);
+  }
 
   /**
    * This finds all the structure definitions that have the given typeName
@@ -820,9 +851,8 @@ public interface IWorkerContext {
    *          null to ask only "is this code valid in its own code system", which is the batch equivalent
    *          of {@link #validateCode(ValidationOptions, Coding, ValueSet)} with a null value set.
    *          <p>
-   *          Note that where the single code path uses CodeSystem/$validate-code when there is no value
-   *          set, this method always uses ValueSet/$batch-validate-code, and simply omits the url
-   *          parameter when vs is null.
+   *          As with the single code path, the batch goes to ValueSet/$batch-validate-code when there
+   *          is a value set, and to CodeSystem/$batch-validate-code when vs is null.
    * @param notUsed not used - pass null. This was once a flag doing something, but no caller ever set it, and it did not make sense.
    *          The parameter is retained only so that the signature of this interface does not change.
    *
@@ -864,9 +894,8 @@ public interface IWorkerContext {
    *          null to ask only "is this code valid in its own code system", which is the batch equivalent
    *          of {@link #validateCode(ValidationOptions, Coding, ValueSet)} with a null value set.
    *          <p>
-   *          Note that where the single code path uses CodeSystem/$validate-code when there is no value
-   *          set, this method always uses ValueSet/$batch-validate-code, and simply omits the url
-   *          parameter when vs is null.
+   *          As with the single code path, the batch goes to ValueSet/$batch-validate-code when there
+   *          is a value set, and to CodeSystem/$batch-validate-code when vs is null.
    *
    * @throws FHIRException if no terminology server is available, or the server returns no response to
    *           the batch

@@ -59,7 +59,7 @@ public class R2016MayToR4Loader extends BaseLoaderR4 implements IContextResource
   private final BaseAdvisor_14_40 advisor = new BaseAdvisor_14_40();
 
   public R2016MayToR4Loader() {
-    super(new String[0], null);
+    super(new String[0], new NullLoaderKnowledgeProviderR4());
   }
 
   @Override

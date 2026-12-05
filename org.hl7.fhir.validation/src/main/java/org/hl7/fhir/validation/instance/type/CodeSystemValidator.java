@@ -1,25 +1,19 @@
 package org.hl7.fhir.validation.instance.type;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.core.VersionResolutionRules;
-import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.model.core.CodeSystem.ConceptPropertyComponent;
 import org.hl7.fhir.model.core.CodeSystem.PropertyComponent;
 import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.model.core.VersionResolutionRules;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities;
+import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
+import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ElementModelUtilities;
 import org.hl7.fhir.services.terminology.CodingValidationRequest;
-import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
@@ -33,6 +27,8 @@ import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.validation.BaseValidator;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.instance.utils.ValidationContext;
+
+import java.util.*;
 
 public class CodeSystemValidator extends BaseValidator {
 
@@ -201,6 +197,7 @@ public class CodeSystemValidator extends BaseValidator {
 
       CodeSystem csSupp = null;
       if ("supplement".equals(content) || supp != null) {      
+        checkSupplementLanguages(errors, cs, stack);
         if (rule(errors, "2024-03-06", IssueType.BUSINESSRULE, stack.getLiteralPath(), !Utilities.noString(supp), I18nConstants.CODESYSTEM_CS_SUPP_NO_SUPP)) {
           if (context.getTxSupportInfo(supp, null).isSupported()) {
             csSupp = context.fetchCodeSystem(supp, ElementModelUtilities.getVersionResolutionRules(cs.getNamedChild("supplements")));
@@ -212,22 +209,44 @@ public class CodeSystemValidator extends BaseValidator {
 
 
             }
-            List<Element> concepts = cs.getChildrenByName("concept");
+            // all the concepts, the nested ones too: a code nested in another concept in a supplement must be in the
+            // code system just as much as one at the top level
+            List<Element> concepts = new ArrayList<>();
+            List<NodeStack> conceptStacks = new ArrayList<>();
+            listSupplementConcepts(cs, stack, concepts, conceptStacks);
             int codeLimit = settings.getCodeSystemValidationSizeLimit();
             boolean checkSupplementConcepts = codeLimit == 0 || concepts.size() <= codeLimit;
             if (!checkSupplementConcepts) {
               hint(errors, "2026-08-11", IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_TOO_MANY_CODES, concepts.size(), codeLimit);
             }
             CanonicalPair suppCanonical = new CanonicalPair(supp);
+            // an extension-codes supplement defines codes in the code spaces the code system reserves for
+            // users (codesystem-reservedCodeSpace): those codes aren't in the code system, so they aren't checked
+            // against it. A code outside them is treated as one the code system defines (as a language
+            // pack would give it a display), with a warning that it's outside the scope of the supplement.
+            // The reserved code spaces can only be known when the code system is available here
+            boolean extensionCodes = "extension-codes".equals(cs.getExtensionString(ExtensionDefinitions.EXT_SUPPL_TYPE)) && csSupp != null;
+            // no hierarchy (subsumption) is ever defined in a reserved code space, so a supplement can't nest codes
+            // from one, at any level
+            if (csSupp != null && !CodeSystemUtilities.getReservedCodeSpaces(csSupp).isEmpty()) {
+              checkReservedCodeHierarchy(errors, cs, stack, csSupp, supp, false);
+            }
             List<CSCodingValidationRequest> batch = new ArrayList<>();
             boolean systemOk = true;
             boolean first = true;
-            int ce = 0;
             try {
-              for (Element concept : concepts) {
-                NodeStack nstack = stack.push(concept, ce, null, null);
+              for (int ce = 0; ce < concepts.size(); ce++) {
+                Element concept = concepts.get(ce);
+                NodeStack nstack = conceptStacks.get(ce);
                 if (ce == 0) {
                   rule(errors, "2023-08-15", IssueType.INVALID, nstack,  !"not-present".equals(content), I18nConstants.CODESYSTEM_CS_COUNT_NO_CONTENT_ALLOWED);
+                }
+                String ecode = concept.getChildValue("code");
+                if (extensionCodes && !Utilities.noString(ecode)) {
+                  if (CodeSystemUtilities.isInReservedCodeSpace(csSupp, ecode)) {
+                    continue;
+                  }
+                  warning(errors, "2026-10-31", IssueType.BUSINESSRULE, nstack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_EXT_CODE_NOT_RESERVED, supp, ecode);
                 }
                 if (checkSupplementConcepts) {
                   // the first concept is validated on its own, to find out whether the base code system can be
@@ -250,7 +269,6 @@ public class CodeSystemValidator extends BaseValidator {
                     }
                   }
                 }
-                ce++;
               }
               ok = executeSupplementBatch(errors, batch, supp, options) && ok;
             } catch (Exception e) {
@@ -804,6 +822,15 @@ public class CodeSystemValidator extends BaseValidator {
         NodeStack s = stack.push(cs.getNamedChild("content", false), -1, null, null);
         rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_PRESENT_ELEMENT_SUPPL_WRONG);
       }
+      // a supplement with the url of the code system it supplements claims to be a version of that
+      // code system (url|version), which it is not
+      if (!Utilities.noString(url)) {
+        String suppUrl = supp.contains("|") ? supp.substring(0, supp.indexOf("|")) : supp;
+        NodeStack s = stack.push(cs.getNamedChild("url", false), -1, null, null);
+        String version = cs.getNamedChildValue("version", false);
+        // (url|version, as the terminology server names it in its warning)
+        rule(errors, "2026-11-19", IssueType.BUSINESSRULE, s.getLiteralPath(), !url.equals(suppUrl), I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL, Utilities.noString(version) ? url : url + "|" + version);
+      }
       if (!Utilities.noString(caseSensitive)) {
         NodeStack s = stack.push(cs.getNamedChild("caseSensitive", false), -1, null, null);
         rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_PRESENT_ELEMENT_SUPPL, "caseSensitive");
@@ -855,6 +882,12 @@ public class CodeSystemValidator extends BaseValidator {
           hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_NONHL7_MISSING_ELEMENT, "hierarchyMeaning");          
         } 
       }     
+    }
+
+    if ("classified-with".equals(hierarchyMeaning)) {
+      Element vn = cs.getNamedChild("versionNeeded", false);
+      NodeStack s = vn == null ? stack : stack.push(vn, -1, null, null);
+      warning(errors, "2026-10-17", IssueType.BUSINESSRULE, s, vn != null && "true".equals(vn.primitiveValue()), I18nConstants.CODESYSTEM_CS_CLASSIFIED_WITH_VERSION_NEEDED);
     }
 
     warning(errors, "2024-10-03", IssueType.BUSINESSRULE, stack.getLiteralPath(), !(count == 0 && "complete".equals(content)), I18nConstants.CODESYSTEM_CS_COMPLETE_AND_EMPTY);
@@ -938,6 +971,68 @@ public class CodeSystemValidator extends BaseValidator {
       }
     }
     return ok;
+  }
+
+  /**
+   * A supplement that doesn't say what language it is in (CodeSystem.language): its displays, and its
+   * designations with no language, are correct displays in every language - which may not be what the
+   * author meant, so say so.
+   */
+  private void checkSupplementLanguages(List<ValidationMessage> errors, Element cs, NodeStack stack) {
+    if (!Utilities.noString(cs.getNamedChildValue("language", false))) {
+      return;
+    }
+    int noLanguage = countSupplementDisplays(cs);
+    if (noLanguage > 0) {
+      warning(errors, "2026-11-02", IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_NO_LANGUAGE, noLanguage);
+    }
+  }
+
+  // the displays and the designations with no language, in all the concepts
+  private int countSupplementDisplays(Element parent) {
+    int res = 0;
+    for (Element concept : parent.getChildrenByName("concept")) {
+      if (!Utilities.noString(concept.getNamedChildValue("display", false))) {
+        res++;
+      }
+      for (Element d : concept.getChildrenByName("designation")) {
+        if (Utilities.noString(d.getNamedChildValue("language", false))) {
+          res++;
+        }
+      }
+      res = res + countSupplementDisplays(concept);
+    }
+    return res;
+  }
+
+  // the concepts of a supplement, depth first, with the stack for each
+  private void listSupplementConcepts(Element parent, NodeStack stack, List<Element> concepts, List<NodeStack> stacks) {
+    int i = 0;
+    for (Element concept : parent.getChildrenByName("concept")) {
+      NodeStack cstack = stack.push(concept, i, null, null);
+      concepts.add(concept);
+      stacks.add(cstack);
+      listSupplementConcepts(concept, cstack, concepts, stacks);
+      i++;
+    }
+  }
+
+  /**
+   * A code in a code space that the base code system reserves for users (codesystem-reservedCodeSpace) has no
+   * hierarchy: there is no subsumption in a reserved code space. So in a supplement, such a code shouldn't be
+   * nested in another concept, or have concepts nested in it.
+   */
+  private void checkReservedCodeHierarchy(List<ValidationMessage> errors, Element parent, NodeStack stack, CodeSystem csSupp, String supp, boolean nested) {
+    int i = 0;
+    for (Element concept : parent.getChildrenByName("concept")) {
+      NodeStack cstack = stack.push(concept, i, null, null);
+      String code = concept.getNamedChildValue("code", false);
+      if (!Utilities.noString(code) && (nested || concept.hasChildren("concept")) && CodeSystemUtilities.isInReservedCodeSpace(csSupp, code)) {
+        warning(errors, "2026-11-02", IssueType.BUSINESSRULE, cstack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_RESERVED_CODE_HIERARCHY, code, supp);
+      }
+      checkReservedCodeHierarchy(errors, concept, cstack, csSupp, supp, true);
+      i++;
+    }
   }
 
   private int countConcepts(Element cs) {

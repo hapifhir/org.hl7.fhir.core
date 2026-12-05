@@ -1,5 +1,6 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import java.util.stream.Collectors;
 
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
@@ -148,7 +149,7 @@ public class StructureMap40_N {
     if (src.hasUrl())
       tgt.setUrlElement(Canonical40_N.convertCanonical(src.getUrlElement()));
     if (src.hasMode())
-      tgt.setModeElement(convertStructureMapModelMode(src.getModeElement()));
+      tgt.setModeElement(CrossVersionElements40_N.toR6Code(src.getModeElement(), convertStructureMapModelMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasAlias())
       tgt.setAliasElement(String40_N.convertString(src.getAliasElement()));
     if (src.hasDocumentation())
@@ -164,7 +165,7 @@ public class StructureMap40_N {
     if (src.hasUrl())
       tgt.setUrlElement(Canonical40_N.convertCanonical(src.getUrlElement()));
     if (src.hasMode())
-      tgt.setModeElement(convertStructureMapModelMode(src.getModeElement()));
+      tgt.setModeElement(CrossVersionElements40_N.toR4Code(src.getModeElement(), convertStructureMapModelMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasAlias())
       tgt.setAliasElement(String40_N.convertString(src.getAliasElement()));
     if (src.hasDocumentation())
@@ -172,36 +173,36 @@ public class StructureMap40_N {
     return tgt;
   }
 
-  static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapModelMode> convertStructureMapModelMode(org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapModelMode> src) throws FHIRException {
+  static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVS> convertStructureMapModelMode(org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapModelMode> src) throws FHIRException {
     if (src == null || src.isEmpty())
       return null;
-    Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapModelMode> tgt = new Enumeration<>(new org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeEnumFactory());
+    Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVS> tgt = new Enumeration<>(new org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVSEnumFactory());
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     if (src.getValue() == null) {
       tgt.setValue(null);
     } else {
       switch (src.getValue()) {
         case SOURCE:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapModelMode.SOURCE);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVS.SOURCE);
           break;
         case QUERIED:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapModelMode.QUERIED);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVS.QUERIED);
           break;
         case TARGET:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapModelMode.TARGET);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVS.TARGET);
           break;
         case PRODUCED:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapModelMode.PRODUCED);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVS.PRODUCED);
           break;
         default:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapModelMode.NULL);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVS.NULL);
           break;
       }
     }
     return tgt;
   }
 
-  static public org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapModelMode> convertStructureMapModelMode(org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapModelMode> src) throws FHIRException {
+  static public org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapModelMode> convertStructureMapModelMode(org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVS> src) throws FHIRException {
     if (src == null || src.isEmpty())
       return null;
     org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapModelMode> tgt = new org.hl7.fhir.r4.model.Enumeration<>(new org.hl7.fhir.r4.model.StructureMap.StructureMapModelModeEnumFactory());
@@ -240,7 +241,7 @@ public class StructureMap40_N {
     if (src.hasExtends())
       tgt.setExtendsElement(Id40_N.convertId(src.getExtendsElement()));
     if (src.hasTypeMode())
-      tgt.setTypeModeElement(convertStructureMapGroupTypeMode(src.getTypeModeElement()));
+      tgt.setTypeModeElement(CrossVersionElements40_N.toR6Code(src.getTypeModeElement(), convertStructureMapGroupTypeMode(src.getTypeModeElement()), src.fhirType(), "typeMode"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(String40_N.convertString(src.getDocumentationElement()));
     for (org.hl7.fhir.r4.model.StructureMap.StructureMapGroupInputComponent t : src.getInput())
@@ -260,7 +261,7 @@ public class StructureMap40_N {
     if (src.hasExtends())
       tgt.setExtendsElement(Id40_N.convertId(src.getExtendsElement()));
     if (src.hasTypeMode()) {
-      tgt.setTypeModeElement(convertStructureMapGroupTypeMode(src.getTypeModeElement()));
+      tgt.setTypeModeElement(CrossVersionElements40_N.toR4Code(src.getTypeModeElement(), convertStructureMapGroupTypeMode(src.getTypeModeElement()), src.fhirType(), "typeMode"));
     } else {
       tgt.setTypeMode(org.hl7.fhir.r4.model.StructureMap.StructureMapGroupTypeMode.NONE);
     }
@@ -273,32 +274,37 @@ public class StructureMap40_N {
     return tgt;
   }
 
-  static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeMode> convertStructureMapGroupTypeMode(org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapGroupTypeMode> src) throws FHIRException {
+  static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeModeVS> convertStructureMapGroupTypeMode(org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapGroupTypeMode> src) throws FHIRException {
     if (src == null || src.isEmpty())
       return null;
-    Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeMode> tgt = new Enumeration<>(new org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeModeEnumFactory());
+    Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeModeVS> tgt = new Enumeration<>(new org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeModeVSEnumFactory());
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     if (src.getValue() == null) {
       tgt.setValue(null);
     } else {
       switch (src.getValue()) {
         case NONE:
-          return null;
+          // R6 has no 'none' (it's the default). If the R4 code has an id or extensions of its own, the element is
+          // kept with no value, and toR6Code keeps the code in a 4.0 extension
+          if (!src.hasId() && !src.hasExtension())
+            return null;
+          tgt.setValue(null);
+          break;
         case TYPES:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeMode.TYPES);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeModeVS.TYPES);
           break;
         case TYPEANDTYPES:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeMode.TYPEANDTYPES);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeModeVS.TYPEANDTYPES);
           break;
         default:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeMode.NULL);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeModeVS.NULL);
           break;
       }
     }
     return tgt;
   }
 
-  static public org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapGroupTypeMode> convertStructureMapGroupTypeMode(org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeMode> src) throws FHIRException {
+  static public org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapGroupTypeMode> convertStructureMapGroupTypeMode(org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeModeVS> src) throws FHIRException {
     org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapGroupTypeMode> tgt = new org.hl7.fhir.r4.model.Enumeration<>(new org.hl7.fhir.r4.model.StructureMap.StructureMapGroupTypeModeEnumFactory());
     if (src == null || src.isEmpty()) {
       tgt.setValue(org.hl7.fhir.r4.model.StructureMap.StructureMapGroupTypeMode.NONE);
@@ -333,7 +339,7 @@ public class StructureMap40_N {
     if (src.hasType())
       tgt.setTypeElement(String40_N.convertString(src.getTypeElement()));
     if (src.hasMode())
-      tgt.setModeElement(convertStructureMapInputMode(src.getModeElement()));
+      tgt.setModeElement(CrossVersionElements40_N.toR6Code(src.getModeElement(), convertStructureMapInputMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(String40_N.convertString(src.getDocumentationElement()));
     return tgt;
@@ -349,36 +355,36 @@ public class StructureMap40_N {
     if (src.hasType())
       tgt.setTypeElement(String40_N.convertString(src.getTypeElement()));
     if (src.hasMode())
-      tgt.setModeElement(convertStructureMapInputMode(src.getModeElement()));
+      tgt.setModeElement(CrossVersionElements40_N.toR4Code(src.getModeElement(), convertStructureMapInputMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasDocumentation())
       tgt.setDocumentationElement(String40_N.convertString(src.getDocumentationElement()));
     return tgt;
   }
 
-  static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapInputMode> convertStructureMapInputMode(org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapInputMode> src) throws FHIRException {
+  static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeVS> convertStructureMapInputMode(org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapInputMode> src) throws FHIRException {
     if (src == null || src.isEmpty())
       return null;
-    Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapInputMode> tgt = new Enumeration<>(new org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeEnumFactory());
+    Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeVS> tgt = new Enumeration<>(new org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeVSEnumFactory());
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     if (src.getValue() == null) {
       tgt.setValue(null);
     } else {
       switch (src.getValue()) {
         case SOURCE:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapInputMode.SOURCE);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeVS.SOURCE);
           break;
         case TARGET:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapInputMode.TARGET);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeVS.TARGET);
           break;
         default:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapInputMode.NULL);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeVS.NULL);
           break;
       }
     }
     return tgt;
   }
 
-  static public org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapInputMode> convertStructureMapInputMode(org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapInputMode> src) throws FHIRException {
+  static public org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapInputMode> convertStructureMapInputMode(org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeVS> src) throws FHIRException {
     if (src == null || src.isEmpty())
       return null;
     org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapInputMode> tgt = new org.hl7.fhir.r4.model.Enumeration<>(new org.hl7.fhir.r4.model.StructureMap.StructureMapInputModeEnumFactory());
@@ -459,7 +465,7 @@ public class StructureMap40_N {
     if (src.hasElement())
       tgt.getElementList().add(String40_N.convertString(src.getElementElement()));
     if (src.hasListMode())
-      tgt.setListModeElement(convertStructureMapSourceListMode(src.getListModeElement()));
+      tgt.setListModeElement(CrossVersionElements40_N.toR6Code(src.getListModeElement(), convertStructureMapSourceListMode(src.getListModeElement()), src.fhirType(), "listMode"));
     if (src.hasVariable())
       tgt.setVariableElement(Id40_N.convertId(src.getVariableElement()));
     if (src.hasCondition())
@@ -489,7 +495,7 @@ public class StructureMap40_N {
     if (src.hasElement())
       tgt.setElementElement(String40_N.convertString(src.getElementElement()));
     if (src.hasListMode())
-      tgt.setListModeElement(convertStructureMapSourceListMode(src.getListModeElement()));
+      tgt.setListModeElement(CrossVersionElements40_N.toR4Code(src.getListModeElement(), convertStructureMapSourceListMode(src.getListModeElement()), src.fhirType(), "listMode"));
     if (src.hasVariable())
       tgt.setVariableElement(Id40_N.convertId(src.getVariableElement()));
     if (src.hasCondition())
@@ -501,39 +507,39 @@ public class StructureMap40_N {
     return tgt;
   }
 
-  static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListMode> convertStructureMapSourceListMode(org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapSourceListMode> src) throws FHIRException {
+  static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListModeVS> convertStructureMapSourceListMode(org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapSourceListMode> src) throws FHIRException {
     if (src == null || src.isEmpty())
       return null;
-    Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListMode> tgt = new Enumeration<>(new org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListModeEnumFactory());
+    Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListModeVS> tgt = new Enumeration<>(new org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListModeVSEnumFactory());
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     if (src.getValue() == null) {
       tgt.setValue(null);
     } else {
       switch (src.getValue()) {
         case FIRST:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListMode.FIRST);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListModeVS.FIRST);
           break;
         case NOTFIRST:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListMode.NOTFIRST);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListModeVS.NOTFIRST);
           break;
         case LAST:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListMode.LAST);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListModeVS.LAST);
           break;
         case NOTLAST:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListMode.NOTLAST);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListModeVS.NOTLAST);
           break;
         case ONLYONE:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListMode.ONLYONE);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListModeVS.ONLYONE);
           break;
         default:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListMode.NULL);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListModeVS.NULL);
           break;
       }
     }
     return tgt;
   }
 
-  static public org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapSourceListMode> convertStructureMapSourceListMode(org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListMode> src) throws FHIRException {
+  static public org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapSourceListMode> convertStructureMapSourceListMode(org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapSourceListModeVS> src) throws FHIRException {
     if (src == null || src.isEmpty())
       return null;
     org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapSourceListMode> tgt = new org.hl7.fhir.r4.model.Enumeration<>(new org.hl7.fhir.r4.model.StructureMap.StructureMapSourceListModeEnumFactory());
@@ -565,6 +571,8 @@ public class StructureMap40_N {
     return tgt;
   }
 
+  private static final String CONTEXT_TYPE_URL = org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N.url("StructureMap.group.rule.target", "4.0", "contextType");
+
   public static org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleTargetComponent convertStructureMapGroupRuleTargetComponent(org.hl7.fhir.r4.model.StructureMap.StructureMapGroupRuleTargetComponent src) throws FHIRException {
     if (src == null)
       return null;
@@ -572,8 +580,16 @@ public class StructureMap40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
     if (src.hasContext())
       tgt.setContextElement(Id40_N.convertIdToString(src.getContextElement()));
-    if (src.hasContextType() && src.getContextType() != org.hl7.fhir.r4.model.StructureMap.StructureMapContextType.VARIABLE)
-      throw new Error("This conversion is not supported. Consult code maintainers"); // this should never happens - no one knows what the intent was here.
+    // R6 dropped contextType (a context is always a variable): anything else (type, or no contextType with a context)
+    // is kept as a 4.0 extension
+    // (also when contextType has an id or extensions of its own, which the extension carries)
+    if (src.hasContextType() ? src.getContextType() != org.hl7.fhir.r4.model.StructureMap.StructureMapContextType.VARIABLE || !src.hasContext()
+        || src.getContextTypeElement().hasId() || src.getContextTypeElement().hasExtension() : src.hasContext()) {
+      org.hl7.fhir.model.core.CodeType ct = new org.hl7.fhir.model.core.CodeType(src.hasContextType() ? src.getContextTypeElement().getValueAsString() : "");
+      if (src.hasContextType())
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getContextTypeElement(), ct);
+      tgt.addExtension(CONTEXT_TYPE_URL, ct);
+    }
     if (src.hasElement())
       tgt.getElementList().add(String40_N.convertString(src.getElementElement()));
     if (src.hasVariable())
@@ -584,7 +600,7 @@ public class StructureMap40_N {
     if (src.hasListRuleId())
       tgt.setListRuleIdElement(Id40_N.convertId(src.getListRuleIdElement()));
     if (src.hasTransform())
-      tgt.setTransformElement(convertStructureMapTransform(src.getTransformElement()));
+      tgt.setTransformElement(CrossVersionElements40_N.toR6Code(src.getTransformElement(), convertStructureMapTransform(src.getTransformElement()), src.fhirType(), "transform"));
     for (org.hl7.fhir.r4.model.StructureMap.StructureMapGroupRuleTargetParameterComponent t : src.getParameter())
       tgt.addParameter(convertStructureMapGroupRuleTargetParameterComponent(t));
     return tgt;
@@ -597,7 +613,15 @@ public class StructureMap40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
     if (src.hasContext())
       tgt.setContextElement(Id40_N.convertId(src.getContextElement()));
-    tgt.setContextType(org.hl7.fhir.r4.model.StructureMap.StructureMapContextType.VARIABLE);
+    tgt.getExtension().removeIf(e -> CONTEXT_TYPE_URL.equals(e.getUrl()));
+    if (src.hasExtension(CONTEXT_TYPE_URL)) {
+      String ct = src.getExtensionString(CONTEXT_TYPE_URL);
+      if (ct != null && !ct.isEmpty()) {
+        tgt.getContextTypeElement().setValueAsString(ct);
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getExtensionByUrl(CONTEXT_TYPE_URL).getValue(), tgt.getContextTypeElement());
+      }
+    } else if (src.hasContext())
+      tgt.setContextType(org.hl7.fhir.r4.model.StructureMap.StructureMapContextType.VARIABLE);
     if (src.hasElement())
       tgt.setElementElement(String40_N.convertString(src.getElementElement()));
     if (src.hasVariable())
@@ -608,42 +632,42 @@ public class StructureMap40_N {
     if (src.hasListRuleId())
       tgt.setListRuleIdElement(Id40_N.convertId(src.getListRuleIdElement()));
     if (src.hasTransform())
-      tgt.setTransformElement(convertStructureMapTransform(src.getTransformElement()));
+      tgt.setTransformElement(CrossVersionElements40_N.toR4Code(src.getTransformElement(), convertStructureMapTransform(src.getTransformElement()), src.fhirType(), "transform"));
     for (org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleTargetParameterComponent t : src.getParameterList())
       tgt.addParameter(convertStructureMapGroupRuleTargetParameterComponent(t));
     return tgt;
   }
 
-  static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListMode> convertStructureMapTargetListMode(org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapTargetListMode> src) throws FHIRException {
+  static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVS> convertStructureMapTargetListMode(org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapTargetListMode> src) throws FHIRException {
     if (src == null || src.isEmpty())
       return null;
-    Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListMode> tgt = new Enumeration<>(new org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeEnumFactory());
+    Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVS> tgt = new Enumeration<>(new org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVSEnumFactory());
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     if (src.getValue() == null) {
       tgt.setValue(null);
     } else {
       switch (src.getValue()) {
         case FIRST:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListMode.FIRST);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVS.FIRST);
           break;
         case SHARE:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListMode.SHARE);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVS.SHARE);
           break;
         case LAST:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListMode.LAST);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVS.LAST);
           break;
         case COLLATE:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListMode.SINGLE);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVS.SINGLE);
           break;
         default:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListMode.NULL);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVS.NULL);
           break;
       }
     }
     return tgt;
   }
 
-  static public org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapTargetListMode> convertStructureMapTargetListMode(org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListMode> src) throws FHIRException {
+  static public org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapTargetListMode> convertStructureMapTargetListMode(org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVS> src) throws FHIRException {
     if (src == null || src.isEmpty())
       return null;
     org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapTargetListMode> tgt = new org.hl7.fhir.r4.model.Enumeration<>(new org.hl7.fhir.r4.model.StructureMap.StructureMapTargetListModeEnumFactory());
@@ -672,75 +696,75 @@ public class StructureMap40_N {
     return tgt;
   }
 
-  static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTransform> convertStructureMapTransform(org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapTransform> src) throws FHIRException {
+  static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS> convertStructureMapTransform(org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapTransform> src) throws FHIRException {
     if (src == null || src.isEmpty())
       return null;
-    Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTransform> tgt = new Enumeration<>(new org.hl7.fhir.model.fml.StructureMap.StructureMapTransformEnumFactory());
+    Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS> tgt = new Enumeration<>(new org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVSEnumFactory());
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     if (src.getValue() == null) {
       tgt.setValue(null);
     } else {
       switch (src.getValue()) {
         case CREATE:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.CREATE);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.CREATE);
           break;
         case COPY:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.COPY);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.COPY);
           break;
         case TRUNCATE:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.TRUNCATE);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.TRUNCATE);
           break;
         case ESCAPE:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.ESCAPE);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.ESCAPE);
           break;
         case CAST:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.CAST);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.CAST);
           break;
         case APPEND:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.APPEND);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.APPEND);
           break;
         case TRANSLATE:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.TRANSLATE);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.TRANSLATE);
           break;
         case REFERENCE:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.REFERENCE);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.REFERENCE);
           break;
         case DATEOP:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.DATEOP);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.DATEOP);
           break;
         case UUID:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.UUID);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.UUID);
           break;
         case POINTER:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.POINTER);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.POINTER);
           break;
         case EVALUATE:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.EVALUATE);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.EVALUATE);
           break;
         case CC:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.CC);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.CC);
           break;
         case C:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.C);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.C);
           break;
         case QTY:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.QTY);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.QTY);
           break;
         case ID:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.ID);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.ID);
           break;
         case CP:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.CP);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.CP);
           break;
         default:
-          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransform.NULL);
+          tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS.NULL);
           break;
       }
     }
     return tgt;
   }
 
-  static public org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapTransform> convertStructureMapTransform(org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTransform> src) throws FHIRException {
+  static public org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapTransform> convertStructureMapTransform(org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS> src) throws FHIRException {
     if (src == null || src.isEmpty())
       return null;
     org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.StructureMap.StructureMapTransform> tgt = new org.hl7.fhir.r4.model.Enumeration<>(new org.hl7.fhir.r4.model.StructureMap.StructureMapTransformEnumFactory());
@@ -814,8 +838,8 @@ public class StructureMap40_N {
       return null;
     org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleTargetParameterComponent tgt = new org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleTargetParameterComponent();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(src.getValue()));
+    // the types R4 and R6 allow differ: a value of a type the other version doesn't allow is an extension
+    CrossVersionElements40_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -825,8 +849,7 @@ public class StructureMap40_N {
       return null;
     org.hl7.fhir.r4.model.StructureMap.StructureMapGroupRuleTargetParameterComponent tgt = new org.hl7.fhir.r4.model.StructureMap.StructureMapGroupRuleTargetParameterComponent();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(src.getValue()));
+    CrossVersionElements40_N.choiceToR4(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -885,8 +908,8 @@ public class StructureMap40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
     if (src.hasName())
       tgt.setNameElement(Id40_N.convertId(src.getNameElement()));
-    for (org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleTargetParameterComponent t : src.getParameterList()) {
-      tgt.getVariable().add(convertStructureMapGroupRuleTargetParameterComponentToString(t));
+    for (org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleDependentParameterComponent t : src.getParameterList()) {
+      tgt.getVariable().add(convertStructureMapGroupRuleDependentParameterComponentToString(t));
     }
     return tgt;
   }
@@ -896,6 +919,21 @@ public class StructureMap40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     if (src.hasValueIdType()) {
       tgt.setValueAsString(src.getValueIdType().getValueAsString());
+      // the id's own id and extensions (from the R4 string - see convertVariableStringToParameterDataType)
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getValueIdType(), tgt);
+    } else if (src.hasValue()) {
+      tgt.addExtension(ToolingExtensions.EXT_ORIGINAL_VARIABLE_TYPE,ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(src.getValue()));
+    }
+    return tgt;
+  }
+
+  public static org.hl7.fhir.r4.model.StringType convertStructureMapGroupRuleDependentParameterComponentToString(org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleDependentParameterComponent src) {
+    org.hl7.fhir.r4.model.StringType tgt = new org.hl7.fhir.r4.model.StringType();
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
+    if (src.hasValueIdType()) {
+      tgt.setValueAsString(src.getValueIdType().getValueAsString());
+      // the id's own id and extensions (from the R4 string - see convertVariableStringToParameterDataType)
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getValueIdType(), tgt);
     } else if (src.hasValue()) {
       tgt.addExtension(ToolingExtensions.EXT_ORIGINAL_VARIABLE_TYPE,ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(src.getValue()));
     }

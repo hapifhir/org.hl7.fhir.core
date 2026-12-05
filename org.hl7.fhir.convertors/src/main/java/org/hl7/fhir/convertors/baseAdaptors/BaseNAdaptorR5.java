@@ -1,6 +1,7 @@
 package org.hl7.fhir.convertors.baseAdaptors;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import javax.annotation.Nullable;
+
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_40_N;
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_50_N;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
@@ -132,8 +133,7 @@ public class BaseNAdaptorR5 extends Base {
 
   @Override
   public boolean hasUserData(String name) {
-    // R5's hasUserData is true for an entry with a null value; here, as in R6, it isn't
-    return wrapped.getUserData(name) != null;
+    return wrapped.hasUserData(name);
   }
 
   @Override
@@ -143,8 +143,7 @@ public class BaseNAdaptorR5 extends Base {
 
   @Override
   public int getUserInt(String name) {
-    // not delegated: R5's version fails on an entry with a null value, where R6 returns 0
-    return super.getUserInt(name);
+    return wrapped.getUserInt(name);
   }
 
   @Override
@@ -317,7 +316,8 @@ public class BaseNAdaptorR5 extends Base {
 
   }
 
-  private static org.hl7.fhir.r5.model.@Nullable Base getBaseAsR5(Base value) {
+  @Nullable
+  private static org.hl7.fhir.r5.model.Base getBaseAsR5(Base value) {
     org.hl7.fhir.r5.model.Base v = null;
     if (value != null) {
       if (value instanceof BaseNAdaptorR5) {

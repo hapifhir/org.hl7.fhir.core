@@ -1039,17 +1039,16 @@ public class Element extends Base implements NamedItem {
     Set<String> processed  = new HashSet<String>();
     for (org.hl7.fhir.model.Property p : getChildren()) {
       String name = p.getName();
-      processed.add(name);
       org.hl7.fhir.model.Property o = other.getChildByName(name);
       if (!equalsDeep(p, o))
         return false;
+      processed.add(o.getName());
     }
-    for (org.hl7.fhir.model.Property p : getChildren()) {
-      String name = p.getName();
-      if (!processed.contains(name)) {
-        org.hl7.fhir.model.Property o = other.getChildByName(name);
-        if (!equalsDeep(p, o))
-          return false;
+    for (org.hl7.fhir.model.Property p : other.getChildren()) {
+      // Generated models also list properties that have no value.
+      if (!processed.contains(p.getName()) &&
+          (other instanceof Element || !Base.compareDeep(p.getValues(), Collections.emptyList(), true))) {
+        return false;
       }
     }
     return true;
@@ -1700,8 +1699,10 @@ public class Element extends Base implements NamedItem {
   }
 
   public String getBasePath() {
-    if (property.getStructure().hasExtension(ExtensionDefinitions.EXT_RESOURCE_IMPLEMENTS)) {
-      StructureDefinition sd = property.getContext().fetchResource(StructureDefinition.class, ExtensionUtilities.readStringExtension(property.getStructure(), ExtensionDefinitions.EXT_RESOURCE_IMPLEMENTS), VersionResolutionRules.defaultRule());
+    // a resource can implement more than one interface: use the first one that defines this element
+    for (Extension ext : property.getStructure().getExtensionsByUrl(ExtensionDefinitions.EXT_RESOURCE_IMPLEMENTS)) {
+      String implemented = ext.hasValue() ? ext.getValue().primitiveValue() : null;
+      StructureDefinition sd = implemented == null ? null : property.getContext().fetchResource(StructureDefinition.class, implemented, VersionResolutionRules.defaultRule());
       if (sd != null) {
         ElementDefinition ed = sd.getSnapshot().getElementByPath(property.getDefinition().getPath().replace(property.getStructure().getType(), sd.getType()));
         if (ed != null) {

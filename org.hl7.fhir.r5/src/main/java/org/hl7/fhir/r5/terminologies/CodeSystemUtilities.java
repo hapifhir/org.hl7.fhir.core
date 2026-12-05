@@ -37,9 +37,11 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeoutException;
 
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -62,9 +64,11 @@ import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.MarkDownProcessor;
 import org.hl7.fhir.utilities.StandardsStatus;
 import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.regex.RegexTimeout;
 import org.hl7.fhir.utilities.VersionUtilities;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 @Slf4j
 public class CodeSystemUtilities extends TerminologyUtilities {
@@ -140,6 +144,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
   }
 
   public static final String USER_DATA_CROSS_LINK = "cs.utils.cross.link";
+  public static final String USER_DATA_CROSS_LINKED = "cs.utils.cross.linked"; // on a CodeSystem: its concepts have been cross-linked (see crossLinkCodeSystem)
 
   /**
    * Walks the concepts of a code system for rendering, re-arranging the top level concepts under the
@@ -222,16 +227,83 @@ public class CodeSystemUtilities extends TerminologyUtilities {
   }
 
 
+  /** The prefix of the uris of the standard concept properties (http://hl7.org/fhir/concept-properties) */
+  public static final String CONCEPT_PROPERTIES = "http://hl7.org/fhir/concept-properties#";
+
+  /**
+   * Whether the concept is not selectable (aka abstract): it has a boolean property with the value true
+   * that is the code system's notSelectable property.
+   *
+   * This is on the expansion hot path, so it only looks at the code system's property declarations for
+   * the concept's boolean properties (most concepts have none) rather than working out the property codes up front
+   */
   public static boolean isNotSelectable(@Nonnull CodeSystem cs, @Nonnull ConceptDefinitionComponent def) {
-    String pd = getPropertyByUrl(cs, "http://hl7.org/fhir/concept-properties#notSelectable");
-    if (pd == null) {
-      pd = "notSelectable";
-    }
     for (ConceptPropertyComponent p : def.getProperty()) {
-      if (pd.equals(p.getCode()) && p.hasValue() && p.getValue() instanceof BooleanType) 
-        return ((BooleanType) p.getValue()).getValue();
+      if (p.hasValue() && p.getValue() instanceof BooleanType && ((BooleanType) p.getValue()).booleanValue() && isNotSelectableProperty(cs, p.getCode())) {
+        return true;
+      }
     }
     return false;
+  }
+
+  /**
+   * Whether a concept property code is the code system's code for the standard notSelectable property
+   * (or its aliases abstract and not-selectable): see isStandardProperty
+   */
+  private static boolean isNotSelectableProperty(@Nonnull CodeSystem cs, String code) {
+    return isStandardProperty(cs, code, "notSelectable", "abstract", "not-selectable");
+  }
+
+  /**
+   * The concept's notSelectable property, by whatever code the code system gives it, or null if it
+   * doesn't have one
+   */
+  public static ConceptPropertyComponent getNotSelectableProperty(@Nonnull CodeSystem cs, @Nonnull ConceptDefinitionComponent def) {
+    for (ConceptPropertyComponent p : def.getProperty()) {
+      if (isNotSelectableProperty(cs, p.getCode())) {
+        return p;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Whether a concept property code is the code system's code for one of the standard concept
+   * properties (http://hl7.org/fhir/concept-properties#[name]). A property declared with the
+   * standard uri counts whatever code it was given. A property declared with a different uri is a
+   * different property, and doesn't count, whatever its code. Otherwise (not declared, or declared
+   * with no uri) the standard code, and any aliases, are recognised by the code alone
+   */
+  public static boolean isStandardProperty(@Nonnull CodeSystem cs, String code, @Nonnull String name, String... aliases) {
+    if (code == null) {
+      return false;
+    }
+    PropertyComponent pc = cs.getProperty(code);
+    if (pc != null && pc.hasUri()) {
+      return (CONCEPT_PROPERTIES + name).equals(pc.getUri());
+    }
+    if (name.equals(code)) {
+      return true;
+    }
+    for (String a : aliases) {
+      if (a.equals(code)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Whether the code system declares the code of a standard concept property for a property of its
+   * own (with a different uri). A filter on that code is then a filter on the code system's property
+   */
+  public static boolean redefinesStandardProperty(@Nonnull CodeSystem cs, @Nonnull String name) {
+    PropertyComponent pc = cs.getProperty(name);
+    return pc != null && pc.hasUri() && !(CONCEPT_PROPERTIES + name).equals(pc.getUri());
+  }
+
+  private static String primitiveValue(ConceptPropertyComponent p) {
+    return p.hasValue() && p.getValue().isPrimitive() ? p.getValue().primitiveValue() : null;
   }
 
   public static boolean isNotSelectable(@Nonnull CodeSystem cs, @Nonnull String code) {
@@ -356,40 +428,55 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     defineCodeSystemProperty(cs, "child", "The concept identified in this property is a child of the concept on which it is a property. The property type will be 'code'. The meaning of parent/child relationships is defined by the hierarchyMeaning attribute", PropertyType.CODE);
   }
 
+  /**
+   * Whether the concept is deprecated - its use is discouraged, though it is still valid: its status
+   * property is deprecated (unless ignoreStatus), its deprecationDate (or the older deprecated
+   * property, which means the same thing) has passed, the legacy boolean deprecated property is true,
+   * or its standards-status is deprecated. A retired concept is inactive, not deprecated. All of
+   * these are looked at: the order of the concept's properties makes no difference
+   */
   public static boolean isDeprecated(@Nonnull CodeSystem cs, @Nonnull ConceptDefinitionComponent def, boolean ignoreStatus)  {
     try {
       for (ConceptPropertyComponent p : def.getProperty()) {
-        if (!ignoreStatus) {
-          if ("status".equals(p.getCode()) && p.hasValue() && p.hasValueCodeType() && "deprecated".equals(p.getValueCodeType().getCode()))
-            return true;
+        if (!ignoreStatus && isStandardProperty(cs, p.getCode(), "status") && "deprecated".equals(primitiveValue(p))) {
+          return true;
         }
-        // this, though status should also be set
-        if ("deprecationDate".equals(p.getCode()) && p.hasValue() && p.getValue() instanceof DateTimeType) 
-          return ((DateTimeType) p.getValue()).before(new DateTimeType(Calendar.getInstance()));
-        // legacy  
-        if ("deprecated".equals(p.getCode()) && p.hasValue() && p.getValue() instanceof BooleanType) 
-          return ((BooleanType) p.getValue()).getValue();
+        if (isStandardProperty(cs, p.getCode(), "deprecationDate") || isStandardProperty(cs, p.getCode(), "deprecated")) {
+          DataType v = p.getValue();
+          if (v instanceof DateTimeType && ((DateTimeType) v).getValue() != null && ((DateTimeType) v).before(new DateTimeType(Calendar.getInstance()))) {
+            return true;
+          }
+          if (v instanceof BooleanType && Boolean.TRUE.equals(((BooleanType) v).getValue())) { // legacy
+            return true;
+          }
+        }
       }
-      StandardsStatus ss = ExtensionUtilities.getStandardsStatus(def);
-      if (ss == StandardsStatus.DEPRECATED) {
-        return true;
-      }
-      return false;
+      return ExtensionUtilities.getStandardsStatus(def) == StandardsStatus.DEPRECATED;
     } catch (FHIRException e) {
       return false;
     }
   }
 
+  /**
+   * Whether the concept is inactive: its inactive property is true, its status property is inactive
+   * or retired (unless ignoreStatus), or its standards-status is withdrawn. All of these are looked
+   * at: the order of the concept's properties makes no difference
+   */
   public static boolean isInactive(@Nonnull CodeSystem cs, @Nonnull ConceptDefinitionComponent def, boolean ignoreStatus)  {
     try {
+      if (ExtensionUtilities.getStandardsStatus(def) == StandardsStatus.WITHDRAWN) {
+        return true;
+      }
       for (ConceptPropertyComponent p : def.getProperty()) {
-        if (!ignoreStatus) {
-          if ("status".equals(p.getCode()) && p.hasValue() && p.hasValueCodeType() && "inactive".equals(p.getValueCodeType().getCode()))
-            return true;
+        if (isStandardProperty(cs, p.getCode(), "inactive") && (p.getValue() instanceof BooleanType || p.getValue() instanceof CodeType) && "true".equals(primitiveValue(p))) {
+          return true;
         }
-        // legacy  
-        if ("inactive".equals(p.getCode()) && p.hasValue() && p.getValue() instanceof BooleanType) 
-          return ((BooleanType) p.getValue()).getValue();
+        if (!ignoreStatus && isStandardProperty(cs, p.getCode(), "status")) {
+          String status = primitiveValue(p);
+          if ("inactive".equals(status) || "retired".equals(status)) {
+            return true;
+          }
+        }
       }
       return false;
     } catch (FHIRException e) {
@@ -409,23 +496,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
   }
   
   public static boolean isInactive(@Nonnull CodeSystem cs, @Nonnull ConceptDefinitionComponent def) throws FHIRException {
-    StandardsStatus ss = ExtensionUtilities.getStandardsStatus(def);
-    if (ss == StandardsStatus.WITHDRAWN) {
-      return true;
-    }
-    for (ConceptPropertyComponent p : def.getProperty()) {
-      if ("status".equals(p.getCode()) && p.hasValueStringType()) {
-        return Utilities.existsInList(p.getValueStringType().primitiveValue(), "inactive", "retired");
-      }
-      if ("inactive".equals(p.getCode()) && p.hasValueBooleanType()) {
-        return p.getValueBooleanType().getValue();
-      }
-      if ("inactive".equals(p.getCode()) && p.hasValueCodeType()) {
-        String code = p.getValueCodeType().primitiveValue();
-        return "true".equals(code);
-      }
-    }
-    return false;
+    return isInactive(cs, def, false);
   }
   
   public static boolean isInactive(@Nonnull CodeSystem cs, @Nonnull String code) throws FHIRException {
@@ -514,7 +585,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
   }
 
 
-  public static List<ConceptDefinitionComponent> findCodeWithParents(@Nonnull List<ConceptDefinitionComponent> parents, @Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
+  public static @Nullable List<ConceptDefinitionComponent> findCodeWithParents(List<ConceptDefinitionComponent> parents, @Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
     for (ConceptDefinitionComponent c : list) {
       if (c.hasCode() && c.getCode().equals(code)) {
         return addToList(parents, c);
@@ -535,29 +606,20 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     return res;
   }
 
-  public static ConceptDefinitionComponent findCodeOrAltCode(@Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code, @Nonnull String use) {
+  public static ConceptDefinitionComponent findCodeOrAltCode(@Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
     for (ConceptDefinitionComponent c : list) {
       if (c.hasCode() && c.getCode().equals(code))
         return c;
       for (ConceptPropertyComponent p : c.getProperty()) {
-        if ("alternateCode".equals(p.getCode()) && (use == null || hasUse(p, use)) && p.hasValue() && p.getValue().isPrimitive() && code.equals(p.getValue().primitiveValue())) {
+        if ("alternateCode".equals(p.getCode()) && p.hasValue() && p.getValue().isPrimitive() && code.equals(p.getValue().primitiveValue())) {
           return c;
         }
       }
-      ConceptDefinitionComponent s = findCodeOrAltCode(c.getConcept(), code, use);
+      ConceptDefinitionComponent s = findCodeOrAltCode(c.getConcept(), code);
       if (s != null)
         return s;
     }
     return null;
-  }
-
-  private static boolean hasUse(ConceptPropertyComponent p, String use) {
-    for (Extension ext : p.getExtensionsByUrl(ExtensionDefinitions.EXT_CS_ALTERNATE_USE)) {
-      if (ext.hasValueCoding() && use.equals(ext.getValueCoding().getCode())) {
-        return true;
-      }
-    }
-    return false;
   }
 
   public static void markStatus(@Nonnull CodeSystem cs, String wg, StandardsStatus status, String fmm, String normativeVersion, String thisVersion) throws FHIRException {
@@ -712,10 +774,22 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     return null;
   }
 
+  /**
+   * Build the child lists (USER_DATA_CROSS_LINK) from the #parent property. This is done once per code system:
+   * later calls do nothing. Thread safe: done under a lock on the code system, so that two threads can't build
+   * the lists at the same time (but readers of the lists don't lock - a code system must be cross-linked before
+   * it is published to other threads, see CanonicalResourceProxy.getResource())
+   */
   public static void crossLinkCodeSystem(@Nonnull CodeSystem cs) {
-    String parent = getPropertyByUrl(cs, "http://hl7.org/fhir/concept-properties#parent");
-    if ((parent != null)) {
-      crossLinkConcepts(cs.getConcept(), cs.getConcept(), parent);
+    synchronized (cs) {
+      if (cs.hasUserData(USER_DATA_CROSS_LINKED)) {
+        return;
+      }
+      String parent = getPropertyByUrl(cs, "http://hl7.org/fhir/concept-properties#parent");
+      if ((parent != null)) {
+        crossLinkConcepts(cs.getConcept(), cs.getConcept(), parent);
+      }
+      cs.setUserData(USER_DATA_CROSS_LINKED, true);
     }
   }
 
@@ -835,11 +909,90 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     return t;
   }
 
+  /**
+   * @return true if the supplement applies to this code system: CodeSystem.supplements names either
+   * the code system's url (so it applies to every version) or its url|version - the same rule as
+   * CanonicalResourceManager.getSupplements(url, version)
+   */
+  public static boolean supplementApplies(CodeSystem supplement, CodeSystem cs) {
+    return supplement.hasSupplements() && Utilities.existsInList(supplement.getSupplements(), cs.getUrl(), cs.getVersionedUrl());
+  }
+
+  /**
+   * @return true if mergeSupplements has already merged this supplement - or another version of it -
+   * into the code system: only one version of a supplement applies (see oneVersionEach)
+   */
+  public static boolean isSupplementMerged(CodeSystem cs, CodeSystem supplement) {
+    String merged = cs.getUserString(UserDataNames.tx_known_supplements);
+    if (merged == null) {
+      return false;
+    }
+    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
+    //single literal character split
+    String[] mergedList = merged.split(",");
+    for (String m : mergedList) {
+      if (m.equals(supplement.getVersionedUrl()) || m.equals(supplement.getUrl()) || m.startsWith(supplement.getUrl() + "|")) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Only one version of a supplement applies. When more than one version is in scope (a server's own,
+   * and another passed with the request; or one named by a value set without a version, and another
+   * asked for by version), the one asked for by version (url|version in specified) is used, else the
+   * latest
+   *
+   * @param supplements the supplements in scope, possibly several versions of one
+   * @param specified the supplements asked for (url or url|version), or null
+   * @return the supplements, one version of each
+   */
+  public static List<CodeSystem> oneVersionEach(List<CodeSystem> supplements, List<String> specified) {
+    Map<String, CodeSystem> chosen = new LinkedHashMap<>();
+    for (CodeSystem sup : supplements) {
+      CodeSystem existing = chosen.get(sup.getUrl());
+      if (existing == null) {
+        chosen.put(sup.getUrl(), sup);
+      } else {
+        boolean supAsked = specified != null && sup.hasVersion() && specified.contains(sup.getVersionedUrl());
+        boolean existingAsked = specified != null && existing.hasVersion() && specified.contains(existing.getVersionedUrl());
+        if (supAsked && !existingAsked) {
+          chosen.put(sup.getUrl(), sup);
+        } else if (!existingAsked && VersionUtilities.compareVersionsGeneral(sup.getVersion(), existing.getVersion()) > 0) {
+          chosen.put(sup.getUrl(), sup);
+        }
+      }
+    }
+    return new ArrayList<>(chosen.values());
+  }
+
   public static CodeSystem mergeSupplements(@Nonnull CodeSystem cs, @Nonnull List<CodeSystem> supplements) {
     CodeSystem ret = cs.copy();
-    ret.setUserData(UserDataNames.CS_SUPPLEMENT_LIST, supplements);
-    CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
+    // cs may already have supplements merged into it (the global ones, before the ones a request refers
+    // to are added): the record of what is merged is all of them, not just these ones
+    List<CodeSystem> all = new ArrayList<>();
+    if (cs.hasUserData(UserDataNames.CS_SUPPLEMENT_LIST)) {
+      @SuppressWarnings("unchecked")
+      List<CodeSystem> merged = (List<CodeSystem>) cs.getUserData(UserDataNames.CS_SUPPLEMENT_LIST);
+      all.addAll(merged);
+    }
+    // each supplement is merged once, however often it is asked for (e.g. a global supplement that a request
+    // also names), and not at all if cs already has it
+    List<CodeSystem> toMerge = new ArrayList<>();
     for (CodeSystem sup : supplements) {
+      if (!listHasSupplement(all, sup)) {
+        all.add(sup);
+        toMerge.add(sup);
+      }
+    }
+    supplements = toMerge;
+    ret.setUserData(UserDataNames.CS_SUPPLEMENT_LIST, all);
+    // readers (ValueSetValidator.resolveCodeSystem, ValueSetExpander) split this on "," alone, so the
+    // separator must be a bare comma: the default ", " left every supplement after the first with a
+    // leading space, and so never matched the url it was required by (useSupplement)
+    CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(",");
+    for (CodeSystem sup : all) {
       b.append(sup.getVersionedUrl());      
     }
     ret.setUserData(UserDataNames.tx_known_supplements, b.toString());
@@ -867,6 +1020,20 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     }
   }
 
+  // a designation with no language of its own is in its code system's language - for a supplement, the
+  // supplement's language, not the base code system's. If the supplement doesn't have one, the designation's
+  // language is unknown, and it is marked so that it doesn't get the base code system's language either
+  private static ConceptDefinitionDesignationComponent supplementDesignation(CodeSystem supplement, ConceptDefinitionDesignationComponent d) {
+    if (!d.hasLanguage()) {
+      if (supplement.hasLanguage()) {
+        d.setLanguage(supplement.getLanguage());
+      } else {
+        d.setUserData(UserDataNames.tx_designation_no_language, true);
+      }
+    }
+    return d;
+  }
+
   private static void mergeSupplements(CodeSystem ret, ConceptDefinitionComponent fdef, List<CodeSystem> supplements, List<Map<String, ConceptDefinitionComponent>> supplementIndexes) {
     for (int i = 0; i < supplements.size(); i++) {
       CodeSystem cs = supplements.get(i);
@@ -875,8 +1042,13 @@ public class CodeSystemUtilities extends TerminologyUtilities {
         for (Extension ext : def.getExtension()) {
           fdef.addExtension(ext.copy());
         }
+        // a supplement's display for a concept is another display for it, in the supplement's language (as
+        // the server treats it: e.g. an extension-codes supplement's display for a code the code system defines)
+        if (def.hasDisplay() && !def.getDisplay().equals(fdef.getDisplay())) {
+          fdef.addDesignation().setLanguage(cs.getLanguage()).setValue(def.getDisplay());
+        }
         for (ConceptDefinitionDesignationComponent d : def.getDesignation()) {
-          fdef.addDesignation(d.copy());
+          fdef.addDesignation(supplementDesignation(cs, d.copy()));
         }
         for (ConceptPropertyComponent p : def.getProperty()) {
           PropertyComponent pd = CodeSystemUtilities.getPropertyDefinition(cs, p);
@@ -889,10 +1061,21 @@ public class CodeSystemUtilities extends TerminologyUtilities {
           fdef.addProperty().setCode(code).setValue(p.getValue()).copyExtensions(p, "http://hl7.org/fhir/StructureDefinition/alternate-code-use", "http://hl7.org/fhir/StructureDefinition/alternate-code-status");
         }
       }
-      for (ConceptDefinitionComponent t : fdef.getConcept()) {
-        mergeSupplements(ret, t, supplements, supplementIndexes);
-      }      
     }
+    // the children once, with all the supplements (not once for each supplement, which merged each
+    // supplement's content into a child as many times as there are supplements, and more below that)
+    for (ConceptDefinitionComponent t : fdef.getConcept()) {
+      mergeSupplements(ret, t, supplements, supplementIndexes);
+    }
+  }
+
+  private static boolean listHasSupplement(List<CodeSystem> list, CodeSystem sup) {
+    for (CodeSystem c : list) {
+      if (c == sup || (c.hasUrl() && c.getVersionedUrl().equals(sup.getVersionedUrl()))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static PropertyType propertyTypeForType(DataType value) {
@@ -1016,17 +1199,37 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     return false;
   }
 
+  /**
+   * The concept's status. A standards-status of deprecated or withdrawn, or else its status property.
+   * If it has neither, what its other properties say: retired, inactive or deprecated (if more than
+   * one, the later stage). Failing that, any other standards-status it has (trial-use, normative...).
+   * null if nothing says what its status is
+   */
   public static String getStatus(@Nonnull CodeSystem cs, @Nonnull ConceptDefinitionComponent cc) {
     StandardsStatus ss = ExtensionUtilities.getStandardsStatus(cc);
     if (ss == StandardsStatus.DEPRECATED || ss == StandardsStatus.WITHDRAWN) {
       return ss.toCode();
     }
-    DataType v = getProperty(cs, cc, "status");
-    if (v == null || !v.isPrimitive()) {
-      return null;
-    } else {
-      return v.primitiveValue();
+    for (ConceptPropertyComponent p : cc.getProperty()) {
+      if (isStandardProperty(cs, p.getCode(), "status")) {
+        String v = primitiveValue(p);
+        if (!Utilities.noString(v)) {
+          return v;
+        }
+      }
     }
+    for (ConceptPropertyComponent p : cc.getProperty()) {
+      if ("retired".equals(p.getCode()) && "true".equals(primitiveValue(p))) { // legacy: not a standard property
+        return "retired";
+      }
+    }
+    if (isInactive(cs, cc, true)) {
+      return "inactive";
+    }
+    if (isDeprecated(cs, cc, true)) {
+      return "deprecated";
+    }
+    return ss == null ? null : ss.toCode();
   }
 
   /**
@@ -1075,6 +1278,10 @@ public class CodeSystemUtilities extends TerminologyUtilities {
    * @return
    */
   public static PropertyComponent getPropertyDefinition(@Nonnull CodeSystem cs, @Nonnull String property) {
+    if (redefinesStandardProperty(cs, property)) {
+      // the code system's own property with this code, not whatever it calls the standard one
+      return cs.getProperty(property);
+    }
     String uri = getStandardPropertyUri(property);
     if (uri != null) {
       for (PropertyComponent cp : cs.getProperty()) {
@@ -1176,24 +1383,151 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     setProperty(cs, cc, code, new StringType(comments));
   }
 
-  public static boolean isAbstract(CodeSystem cs, ConceptDefinitionComponent def) {
-    for (ConceptPropertyComponent p : def.getProperty()) {
-      if (p.hasValue() && p.getValue() instanceof BooleanType && ((BooleanType) p.getValue()).booleanValue()) {
-        if (Utilities.existsInList(p.getCode(), "abstract", "not-selectable", "notSelectable")) {
+  /**
+   * @return the supplement's type, from the codesystem-supplement-type extension: lang-pack, properties,
+   *   extension-codes... (null if it doesn't say)
+   */
+  public static String getSupplementType(CodeSystem c) {
+    Extension ext = ExtensionUtilities.getExtension(c,  ExtensionDefinitions.EXT_SUPPL_TYPE);
+    return ext != null && ext.getValue() instanceof StringType ? ((StringType) ext.getValue()).getValue() : null;
+  }
+
+  /**
+   * @return true if the supplement is a language pack (codesystem-supplement-type = lang-pack). A language
+   *   pack is only used when it is referenced, unless it is also global - see isGlobalSupplement
+   */
+  public static boolean isLangPack(CodeSystem c) {
+    return "lang-pack".equals(getSupplementType(c));
+  }
+
+  /**
+   * @return true if the supplement is an extension-codes supplement (codesystem-supplement-type): one that
+   *   defines codes in the reserved code space of the code system it supplements
+   */
+  public static boolean isExtensionCodesSupplement(CodeSystem c) {
+    return "extension-codes".equals(getSupplementType(c));
+  }
+
+  /**
+   * @return the regular expressions (codesystem-reservedCodeSpace.reservedCodeSpace) for the code spaces the code
+   *   system's steward has reserved for users to define their own codes in
+   */
+  public static List<String> getReservedCodeSpaces(CodeSystem cs) {
+    List<String> res = new ArrayList<>();
+    for (Extension ext : cs.getExtensionsByUrl(ExtensionDefinitions.EXT_RESERVED_CODE_SPACE)) {
+      Extension rcs = ext.getExtensionByUrl("reservedCodeSpace");
+      if (rcs != null && rcs.hasValue() && !Utilities.noString(rcs.getValue().primitiveValue())) {
+        res.add(rcs.getValue().primitiveValue());
+      }
+    }
+    return res;
+  }
+
+  /**
+   * @return true if the code is in a code space the code system reserves for users to define their own
+   *   codes in (the code must match a reservedCodeSpace expression in full). An expression that doesn't
+   *   compile, or takes too long, matches nothing
+   */
+  public static boolean isInReservedCodeSpace(CodeSystem cs, String code) {
+    if (Utilities.noString(code)) {
+      return false;
+    }
+    for (String regex : getReservedCodeSpaces(cs)) {
+      try {
+        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
+        //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from the code system's codesystem-reservedCodeSpace extension
+        boolean matches = RegexTimeout.matches(code, regex);
+        if (matches) {
           return true;
         }
-        PropertyComponent pc = cs.getProperty(p.getCode());
-        if (pc != null && "http://hl7.org/fhir/concept-properties#notSelectable".equals(pc.getUri())) {
-          return true;
-        }
+      } catch (TimeoutException | java.util.regex.PatternSyntaxException e) {
+        // matches nothing
       }
     }
     return false;
   }
 
-  public static boolean isLangPack(CodeSystem c) {
-    Extension ext = ExtensionUtilities.getExtension(c,  ExtensionDefinitions.EXT_SUPPL_TYPE);
-    return ext != null && ext.getValue() instanceof StringType && "lang-pack".equals(((StringType) ext.getValue()).getValue());
+  /**
+   * The user data a concept made for a code in a reserved code space carries (see findReservedCodeConcept):
+   * where its display came from - DISPLAY_DEFAULT (the code space's default display, a placeholder),
+   * DISPLAY_GLOBAL (a global extension-codes supplement: as if the code system defined it) or
+   * DISPLAY_REFERENCED (an extension-codes supplement that is not global, so not the only correct display)
+   */
+  public static final String UD_RESERVED_CODE_DISPLAY = "tx.reserved-code.display";
+  public static final String DISPLAY_DEFAULT = "default";
+  public static final String DISPLAY_GLOBAL = "global";
+  public static final String DISPLAY_REFERENCED = "referenced";
+
+  /**
+   * @return the default display for a code in the reserved code space it is in: the space's
+   *   default-display, or 'User-assigned' (null if the code isn't in a reserved code space)
+   */
+  public static String getReservedCodeSpaceDefaultDisplay(CodeSystem cs, String code) {
+    if (Utilities.noString(code)) {
+      return null;
+    }
+    for (Extension ext : cs.getExtensionsByUrl(ExtensionDefinitions.EXT_RESERVED_CODE_SPACE)) {
+      Extension rcs = ext.getExtensionByUrl("reservedCodeSpace");
+      if (rcs != null && rcs.hasValue() && !Utilities.noString(rcs.getValue().primitiveValue())) {
+        try {
+          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
+          //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from the code system's codesystem-reservedCodeSpace extension
+          boolean matches = RegexTimeout.matches(code, rcs.getValue().primitiveValue());
+          if (matches) {
+            Extension dd = ext.getExtensionByUrl("default-display");
+            return dd != null && dd.hasValue() && !Utilities.noString(dd.getValue().primitiveValue()) ? dd.getValue().primitiveValue() : "User-assigned";
+          }
+        } catch (TimeoutException | java.util.regex.PatternSyntaxException e) {
+          // matches nothing
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * A code the code system doesn't define, but that is in one of its reserved code spaces
+   * (codesystem-reservedCodeSpace), is a valid code. This makes a concept for it: its display is the one an
+   * extension-codes supplement merged into the code system (mergeSupplements) gives it - a global one first -
+   * or, if none does, the code space's default display. The concept records which (UD_RESERVED_CODE_DISPLAY).
+   * It is not part of the code system, so it is never listed with its concepts.
+   *
+   * @return the concept, or null if the code isn't in a reserved code space
+   */
+  @SuppressWarnings("unchecked")
+  public static ConceptDefinitionComponent findReservedCodeConcept(CodeSystem cs, String code) {
+    String defaultDisplay = getReservedCodeSpaceDefaultDisplay(cs, code);
+    if (defaultDisplay == null) {
+      return null;
+    }
+    ConceptDefinitionComponent res = new ConceptDefinitionComponent().setCode(code);
+    List<CodeSystem> supplements = cs.hasUserData(UserDataNames.CS_SUPPLEMENT_LIST) ? (List<CodeSystem>) cs.getUserData(UserDataNames.CS_SUPPLEMENT_LIST) : new ArrayList<>();
+    for (boolean global : new boolean[] { true, false }) {
+      for (CodeSystem sup : supplements) {
+        if (!res.hasDisplay() && isExtensionCodesSupplement(sup) && isGlobalSupplement(sup) == global) {
+          ConceptDefinitionComponent def = findCode(sup.getConcept(), code);
+          if (def != null && def.hasDisplay()) {
+            res.setDisplay(def.getDisplay());
+            res.setUserData(UD_RESERVED_CODE_DISPLAY, global ? DISPLAY_GLOBAL : DISPLAY_REFERENCED);
+          }
+        }
+      }
+    }
+    if (!res.hasDisplay()) {
+      res.setDisplay(defaultDisplay);
+      res.setUserData(UD_RESERVED_CODE_DISPLAY, DISPLAY_DEFAULT);
+    }
+    return res;
+  }
+
+  /**
+   * A global supplement is used for the code system it supplements whether or not it is referenced. It is a
+   * language pack or an extension-codes supplement (codesystem-supplement-type) that is marked global with
+   * codesystem-supplement-global = true. Any other supplement is only used when it is referenced
+   */
+  public static boolean isGlobalSupplement(CodeSystem c) {
+    return Utilities.existsInList(getSupplementType(c), "lang-pack", "extension-codes")
+      && ExtensionUtilities.readBoolExtension(c, ExtensionDefinitions.EXT_SUPPL_GLOBAL);
   }
 
 }

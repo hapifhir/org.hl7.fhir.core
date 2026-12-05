@@ -326,3 +326,11 @@ org.hl7.fhir.validation/src/test/java/org/hl7/fhir/terminology/tests/LocalTermin
 # the nonce is local-only, and the .tmp files are scratch left behind by a hard kill
 *.cache.nonce
 *.cache*.tmp
+
+release-notes-next.md
+claude/
+Claude outputs/
+# Claude Code: personal settings and local state
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/agent-memory-local/

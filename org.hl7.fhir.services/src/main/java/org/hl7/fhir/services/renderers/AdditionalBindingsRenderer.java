@@ -71,8 +71,8 @@ public class AdditionalBindingsRenderer {
     }
   }
 
-  private static String STYLE_UNCHANGED = "opacity: "+HierarchicalTableGenerator.STANDARD_OPACITY+";";
-  private static String STYLE_REMOVED = STYLE_UNCHANGED + "text-decoration: line-through;";
+  private static String STYLE_UNCHANGED_CLSS = "unchangedStyle";
+  private static String STYLE_REMOVED_CLSS = "removedStyle";
 
   private List<AdditionalBindingDetail> bindings = new ArrayList<>();
   private ProfileKnowledgeProvider pkp;
@@ -218,7 +218,7 @@ public class AdditionalBindingsRenderer {
   public void render(List<XhtmlNode> children, boolean fullDoco) throws FHIRFormatError, DefinitionException, IOException {
     boolean doco = false;
     boolean usage = false;
-    boolean any = false;
+    boolean any = fullDoco; // the full view (detailed descriptions) always shows the any/all column
     for (AdditionalBindingDetail binding : bindings) {
       doco = doco || binding.getDoco(fullDoco)!=null  || (binding.compare!=null && binding.compare.getDoco(fullDoco)!=null);
       usage = usage || !binding.usages.isEmpty() || (binding.compare!=null && !binding.compare.usages.isEmpty());
@@ -227,23 +227,26 @@ public class AdditionalBindingsRenderer {
 
     XhtmlNode tr = new XhtmlNode(NodeType.Element, "tr");
     children.add(tr);
-    tr.td().style("font-size: 11px").b().tx(context.formatPhrase(RenderingI18nContext.ADD_BIND_ADD_BIND));
-    tr.td().style("font-size: 11px").tx(context.formatPhrase(RenderingI18nContext.GENERAL_PURPOSE));
+    // the heading links to the definition of additional bindings (#922), and the headings are bold (#958)
+    boolean r5 = isR5();
+    String abLink = r5 ? Utilities.pathURL(corePath, "elementdefinition-definitions.html#ElementDefinition.binding.additional") : "http://hl7.org/fhir/tools/StructureDefinition-additional-binding.html";
+    tr.td().style("font-size: 11px").b().ah(abLink).tx(context.formatPhrase(RenderingI18nContext.ADD_BIND_ADD_BIND));
+    tr.td().style("font-size: 11px").b().tx(context.formatPhrase(RenderingI18nContext.GENERAL_PURPOSE));
     if (usage) {
-      tr.td().style("font-size: 11px").tx(context.formatPhrase(RenderingI18nContext.GENERAL_USAGE));
+      tr.td().style("font-size: 11px").b().tx(context.formatPhrase(RenderingI18nContext.GENERAL_USAGE));
     }
     if (any) {
-      tr.td().style("font-size: 11px").tx(context.formatPhrase(RenderingI18nContext.ADD_BIND_ANY));
+      tr.td().style("font-size: 11px").b().tx(context.formatPhrase(RenderingI18nContext.ADD_BIND_ANY));
     }
     if (doco) {
-      tr.td().style("font-size: 11px").tx(context.formatPhrase(RenderingI18nContext.GENERAL_DOCUMENTATION));
+      tr.td().style("font-size: 11px").b().tx(context.formatPhrase(RenderingI18nContext.GENERAL_DOCUMENTATION));
     }
     for (AdditionalBindingDetail binding : bindings) {
       tr =  new XhtmlNode(NodeType.Element, "tr");
       if (binding.unchanged()) {
-        tr.style(STYLE_REMOVED);
+        tr.clss(STYLE_REMOVED_CLSS);
       } else if (binding.removed) {
-        tr.style(STYLE_REMOVED);
+        tr.clss(STYLE_REMOVED_CLSS);
       }
       children.add(tr);
       BindingResolution br = pkp == null ? makeNullBr(binding) : pkp.resolveBinding(profile, binding.valueSet, path, binding.ctxt);
@@ -253,7 +256,7 @@ public class AdditionalBindingsRenderer {
 
       XhtmlNode valueset = tr.td().style("font-size: 11px");
       if (binding.compare!=null && binding.valueSet.equals(binding.compare.valueSet))
-        valueset.style(STYLE_UNCHANGED);
+        valueset.clss(STYLE_UNCHANGED_CLSS);
       if (br.url != null) {
         XhtmlNode a = valueset.ah(context.prefixLocalHref(determineUrl(br.url)), br.uri);
         a.tx(br.display);
@@ -266,7 +269,7 @@ public class AdditionalBindingsRenderer {
       }
       if (binding.compare!=null && binding.compare.valueSet!=null && !binding.valueSet.equals(binding.compare.valueSet)) {
         valueset.br();
-        valueset = valueset.span(STYLE_REMOVED, null);
+        valueset = valueset.spanClss(STYLE_REMOVED_CLSS);
         if (compBr.url != null) {
           valueset.ah(context.prefixLocalHref(determineUrl(compBr.url)), binding.compare.valueSet).tx(compBr.display);
         } else {
@@ -280,31 +283,20 @@ public class AdditionalBindingsRenderer {
       renderPurpose(purpose, binding.purpose);
       if (binding.compare!=null && binding.compare.purpose!=null && !binding.purpose.equals(binding.compare.purpose)) {
         purpose.br();
-        purpose = purpose.span(STYLE_UNCHANGED, null);
+        purpose = purpose.spanClss(STYLE_UNCHANGED_CLSS);
         renderPurpose(purpose, binding.compare.purpose);
       }
       if (usage) {
         if (!binding.usages.isEmpty()) {
           XhtmlNode td = tr.td();
-          for (UsageContext uc : binding.usages) {
-            td.sep(", ");
-            Coding c = uc.getCode();
-            renderUsageCode(td, c);
-            td.tx(" = ");
-            if (uc.hasValueCodeableConcept() && !uc.getValueCodeableConcept().hasText() && uc.getValueCodeableConcept().getCodingList().size() == 1) {
-              c = uc.getValueCodeableConcept().getCodingFirstRep();
-              renderUsageCode(td, c);
-            } else if (uc.getValue() != null) {
-              new DataRenderer(context).renderBase(new RenderingStatus(), td, uc.getValue());
-            }
-          }
+          renderUsages(td, binding.usages);
         } else {
           tr.td();          
         }
       }
       if (any) {
         String newRepeat = binding.any ? context.formatPhrase(RenderingI18nContext.ADD_BIND_ANY_REP) : context.formatPhrase(RenderingI18nContext.ADD_BIND_ALL_REP);
-        String oldRepeat = binding.compare!=null && binding.compare.any ? context.formatPhrase(RenderingI18nContext.ADD_BIND_ANY_REP) : context.formatPhrase(RenderingI18nContext.ADD_BIND_ALL_REP);
+        String oldRepeat = binding.compare == null ? null : binding.compare.any ? context.formatPhrase(RenderingI18nContext.ADD_BIND_ANY_REP) : context.formatPhrase(RenderingI18nContext.ADD_BIND_ALL_REP);
         compareString(tr.td().style("font-size: 11px"), newRepeat, oldRepeat);
       }
       if (doco) {
@@ -315,6 +307,24 @@ public class AdditionalBindingsRenderer {
         } else {
           tr.td().style("font-size: 11px");
         }
+      }
+    }
+  }
+
+  /**
+   * the usage contexts of an additional binding, as "code = value, code = value"
+   */
+  public void renderUsages(XhtmlNode td, List<UsageContext> usages) throws IOException {
+    for (UsageContext uc : usages) {
+      td.sep(", ");
+      Coding c = uc.getCode();
+      renderUsageCode(td, c);
+      td.tx(" = ");
+      if (uc.hasValueCodeableConcept() && !uc.getValueCodeableConcept().hasText() && uc.getValueCodeableConcept().getCodingList().size() == 1) {
+        c = uc.getValueCodeableConcept().getCodingFirstRep();
+        renderUsageCode(td, c);
+      } else if (uc.getValue() != null) {
+        new DataRenderer(context).renderBase(new RenderingStatus(), td, uc.getValue());
       }
     }
   }
@@ -349,26 +359,31 @@ public class AdditionalBindingsRenderer {
     if (oldS==null)
       return node.tx(newS);
     if (newS.equals(oldS))
-      return node.style(STYLE_UNCHANGED).tx(newS);
+      return node.clss(STYLE_UNCHANGED_CLSS).tx(newS);
     node.tx(newS);
     node.br();
-    return node.span(STYLE_REMOVED,null).tx(oldS);
+    return node.spanClss(STYLE_REMOVED_CLSS).tx(oldS);
   }
 
   private String compareHtml(String newS, String oldS) {
     if (oldS==null)
       return newS;
     if (newS.equals(oldS))
-      return "<span style=\"" + STYLE_UNCHANGED + "\">" + newS + "</span>";
-    return newS + "<br/><span style=\"" + STYLE_REMOVED + "\">" + oldS + "</span>";
+      return "<span class=\"" + STYLE_UNCHANGED_CLSS + "\">" + newS + "</span>";
+    return newS + "<br/><span class=\"" + STYLE_REMOVED_CLSS + "\">" + oldS + "</span>";
   }
 
   private String determineUrl(String url) {
     return Utilities.isAbsoluteUrl(url) || !pkp.prependLinks() ? url : corePath + url;
   }
 
-  private void renderPurpose(XhtmlNode td, String purpose) {
-    boolean r5 = context == null || context.getWorker() == null ? false : VersionUtilities.isR5Plus(context.getWorker().getFHIRVersion());
+  /** whether the version being rendered is R5 or later, where additional bindings are part of ElementDefinition, rather than an extension */
+  private boolean isR5() {
+    return context != null && context.getWorker() != null && VersionUtilities.isR5Plus(context.getWorker().getFHIRVersion());
+  }
+
+  public void renderPurpose(XhtmlNode td, String purpose) {
+    boolean r5 = isR5();
     switch (purpose) {
     case "maximum": 
       td.ah(r5 ? corePath+"valueset-additional-binding-purpose.html#additional-binding-purpose-maximum" : corePath+"extension-elementdefinition-maxvalueset.html", context.formatPhrase(RenderingI18nContext.ADD_BIND_EXT_PREF)).tx(context.formatPhrase(RenderingI18nContext.ADD_BIND_MAX));

@@ -1,25 +1,18 @@
 package org.hl7.fhir.validation.codesystem;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.Coding;
-import org.hl7.fhir.model.core.ValueSet;
-import org.hl7.fhir.services.terminology.CodingValidationRequest;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
-import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
-import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.validation.BaseValidator;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
@@ -38,27 +31,17 @@ public class CodingsObserver extends BaseValidator {
     }
   }
 
-  public CodingsObserver(@Nonnull IWorkerContext context, @Nonnull ValidatorSettings settings, @Nonnull XVerExtensionManager xverManager, ValidatorSession session) {
+  public CodingsObserver(@Nonnull IWorkerContext context, @Nonnull ValidatorSettings settings, @Nullable XVerExtensionManager xverManager, ValidatorSession session) {
     super(context, settings, xverManager, session);
     this.context = context;
   }
 
   private IWorkerContext context;
   private List<CodingUsage> list = new ArrayList<>();
-  private boolean checkIPSCodes;
 
   public void seeCode(NodeStack stack, String system, String version, String code, String display) {
     seeCode(stack, new Coding().setSystem(system).setCode(code).setVersion(version).setDisplay(display));    
   }
-
-  public boolean isCheckIPSCodes() {
-    return checkIPSCodes;
-  }
-
-  public void setCheckIPSCodes(boolean checkIPSCodes) {
-    this.checkIPSCodes = checkIPSCodes;
-  }
-
 
   public void seeCode(NodeStack stack, CodeableConcept cc) {
     for (Coding c : cc.getCodingList()) {
@@ -72,46 +55,8 @@ public class CodingsObserver extends BaseValidator {
   }
 
   public void finish(List<ValidationMessage> errors, NodeStack rootStack) {
-    if (checkIPSCodes) {
-      log.info("");
-      log.info("Checking SCT codes for IPS");
-
-      Set<String> snomedCTCodes = new HashSet<>();
-      for (CodingUsage c : list) {
-        if ("http://snomed.info/sct".equals(c.c.getSystem()) && c.c.getCode() != null) {
-          snomedCTCodes.add(c.c.getCode());
-        }
-      }
-      if (!snomedCTCodes.isEmpty()) {
-        Map<String, String> nonIPSCodes = checkSCTCodes(snomedCTCodes);
-        if (!nonIPSCodes.isEmpty()) {
-          for (String s : nonIPSCodes.keySet()) {
-            hint(errors, "2023-07-25", IssueType.BUSINESSRULE, rootStack, false, I18nConstants.CS_SCT_IPS_NOT_IPS, s, nonIPSCodes.get(s));
-          }
-        }
-      }
-      log.info("Done Checking SCT codes for IPS");
-    }
+    // nothing
   }
 
-  private Map<String, String> checkSCTCodes(Set<String> codes) {
-    List<CodingValidationRequest> serverList = new ArrayList<>();
-    for (String s : codes) {      
-      serverList.add(new CodingValidationRequest(new Coding("http://snomed.info/sct", s, null)));
-    }
-
-    ValueSet vsTemp = new ValueSet();
-    vsTemp.setUrl("http://terminology.hl7.org/ValueSet/snomed-intl-ips");
-    context.validateCodeBatch(null, serverList, vsTemp);
-    // #FIXME
-    Map<String, String> results = new HashMap<>();
-    
-    for (CodingValidationRequest vr : serverList) {
-      if (!vr.getResult().isOk()) {
-        results.put(vr.getCoding().getCode(), vr.getResult().getDisplay() != null ? vr.getResult().getDisplay() : vr.getCoding().getDisplay());
-      }
-    }
-    return results;
-  }
    
 }

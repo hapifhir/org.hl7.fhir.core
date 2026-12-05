@@ -22,6 +22,12 @@
     "uri" : "http://healthit.gov/nhin/purposeofuse"
   },
   {
+    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icd10-da"
+  },
+  {
+    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icpc2E-DK"
+  },
+  {
     "uri" : "http://hl7.org/fhir/abstract-types"
   },
   {
@@ -1081,6 +1087,9 @@
     "uri" : "http://hl7.org/fhir/sid/icf"
   },
   {
+    "uri" : "http://hl7.org/fhir/sid/icpc-2"
+  },
+  {
     "uri" : "http://hl7.org/fhir/sid/mvx"
   },
   {
@@ -1142,6 +1151,9 @@
   },
   {
     "uri" : "http://hl7.org/fhir/task-status"
+  },
+  {
+    "uri" : "http://hl7.org/fhir/test/CodeSystem/glp-base-da"
   },
   {
     "uri" : "http://hl7.org/fhir/testscript-operation-codes"
@@ -3250,6 +3262,9 @@
     "uri" : "http://terminology.hl7.org/CodeSystem/definition-use"
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/detectedissue-clinical-impact"
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/detectedissue-severity"
   },
   {
@@ -3884,6 +3899,9 @@
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/us-military-service-period"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/us-title-38-veteran-status-codes"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/usage-context-type"

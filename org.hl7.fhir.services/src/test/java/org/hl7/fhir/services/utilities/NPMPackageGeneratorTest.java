@@ -11,6 +11,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -1173,6 +1174,174 @@ class NPMPackageGeneratorTest {
 
       assertTrue(warnings.isEmpty(), warnings.toString());
     });
+  }
+
+  @Test
+  void examplePathOfExactlyOneHundredBytesIsShortened() throws IOException {
+    String name = "QuestionnaireResponse-example-cervical-cancer-screening-questionnaire-response.json";
+    assertEquals(100, ("package/examples/" + name).getBytes(StandardCharsets.UTF_8).length);
+    NPMPackageGenerator generator = new NPMPackageGenerator(destination(), rawPackage());
+    generator.addFile(NPMPackageGenerator.Category.EXAMPLE, name, "{}".getBytes(StandardCharsets.UTF_8));
+    finish(generator);
+
+    assertTrue(generator.getCreated().stream()
+        .anyMatch(p -> p.startsWith("package/examples/QuestionnaireResponse-")));
+    assertTrue(generator.getCreated().stream().allMatch(p -> p.getBytes(StandardCharsets.UTF_8).length < 100),
+        generator.getCreated().toString());
+  }
+
+  @Test
+  void folderPathOfExactlyOneHundredBytesIsShortened() throws IOException {
+    String name = "ImmunizationRecommendation-" + "x".repeat(60) + ".json";
+    assertEquals(100, ("package/" + name).getBytes(StandardCharsets.UTF_8).length);
+    NPMPackageGenerator generator = new NPMPackageGenerator(destination(), rawPackage());
+    generator.addFile("package", name,
+        "{\"resourceType\":\"ImmunizationRecommendation\",\"id\":\"x\"}".getBytes(StandardCharsets.UTF_8));
+    finish(generator);
+
+    assertTrue(generator.getCreated().stream()
+        .anyMatch(p -> p.startsWith("package/ImmunizationRecommendation-")));
+    assertTrue(generator.getCreated().stream().allMatch(p -> p.getBytes(StandardCharsets.UTF_8).length < 100),
+        generator.getCreated().toString());
+  }
+
+  @Test
+  void longNameIsShortenedTheSameWayEveryTime() throws IOException {
+    String name = "QuestionnaireResponse-example-cervical-cancer-screening-questionnaire-response.json";
+    NPMPackageGenerator first = new NPMPackageGenerator(destination(), rawPackage());
+    first.addFile(NPMPackageGenerator.Category.EXAMPLE, name, "{}".getBytes(StandardCharsets.UTF_8));
+    NPMPackageGenerator second = new NPMPackageGenerator(destination(), rawPackage());
+    second.addFile(NPMPackageGenerator.Category.EXAMPLE, name, "{}".getBytes(StandardCharsets.UTF_8));
+    assertEquals(first.getCreated(), second.getCreated());
+
+    // hasFile finds the shortened file, and adding it again doesn't add a second copy
+    assertTrue(first.hasFile(NPMPackageGenerator.Category.EXAMPLE, name));
+    int count = first.getCreated().size();
+    first.addFile(NPMPackageGenerator.Category.EXAMPLE, name, "{}".getBytes(StandardCharsets.UTF_8));
+    assertEquals(count, first.getCreated().size());
+    finish(first);
+    finish(second);
+  }
+
+  /** Two files whose names differ only in case (resource ids that do) can't both be in a package: every reader refuses one with both */
+  @Test
+  void namesThatDifferOnlyInCaseFailTheBuild() throws IOException {
+    NPMPackageGenerator generator = new NPMPackageGenerator(destination(), rawPackage());
+    generator.addFile(NPMPackageGenerator.Category.RESOURCE, "ValueSet-abc.json", "{}".getBytes(StandardCharsets.UTF_8));
+    // exactly the same name again is a duplicate add: reported, and skipped
+    generator.addFile(NPMPackageGenerator.Category.RESOURCE, "ValueSet-abc.json", "{}".getBytes(StandardCharsets.UTF_8));
+    org.hl7.fhir.exceptions.FHIRException e = org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class,
+        () -> generator.addFile(NPMPackageGenerator.Category.RESOURCE, "ValueSet-ABC.json", "{}".getBytes(StandardCharsets.UTF_8)));
+    assertTrue(e.getMessage().contains("package/ValueSet-abc.json and package/ValueSet-ABC.json"), e.getMessage());
+    // the same through the other addFile
+    org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class,
+        () -> generator.addFile("package", "valueset-ABC.json", "{}".getBytes(StandardCharsets.UTF_8)));
+    finish(generator);
+  }
+
+  /**
+   * hasFile says yes to a name that differs only in case from one already added, so a caller that adds only what isn't
+   * there (the IG publisher copying core value sets and code systems) skips it, instead of the add failing the build
+   */
+  @Test
+  void hasFileIgnoresCase() throws IOException {
+    NPMPackageGenerator generator = new NPMPackageGenerator(destination(), rawPackage());
+    generator.addFile(NPMPackageGenerator.Category.RESOURCE, "ValueSet-abc.json", "{}".getBytes(StandardCharsets.UTF_8));
+    assertTrue(generator.hasFile(NPMPackageGenerator.Category.RESOURCE, "ValueSet-abc.json"));
+    assertTrue(generator.hasFile(NPMPackageGenerator.Category.RESOURCE, "ValueSet-ABC.json"));
+    assertFalse(generator.hasFile(NPMPackageGenerator.Category.RESOURCE, "ValueSet-abd.json"));
+    finish(generator);
+  }
+
+  /** the platform's separator is replaced by / - on Windows, \ (which the test above can't show, except on Windows) */
+  @ParameterizedTest
+  @CsvSource(delimiter = ';', value = {
+    "package\\other\\x.json; \\; package/other/x.json",
+    "package/other/x.json;     /;  package/other/x.json",
+    "x.json;                   \\; x.json",
+  })
+  void entryNamesUseSlashes(String relativePath, char separator, String expected) {
+    assertEquals(expected, NPMPackageGenerator.entryName(relativePath, separator));
+  }
+
+  /** Files loaded from a folder are named with /, whatever the platform's separator */
+  @Test
+  void filesLoadedFromAFolderAreNamedWithSlashes(@TempDir Path folder) throws IOException {
+    Files.createDirectories(folder.resolve("package").resolve("other"));
+    Files.writeString(folder.resolve("package").resolve("other").resolve("x.json"), "{}");
+    NPMPackageGenerator generator = new NPMPackageGenerator(destination(), rawPackage());
+    generator.loadFiles(folder.toString(), null, folder.resolve("package").toFile());
+    finish(generator);
+    assertTrue(generator.getCreated().contains("package/other/x.json"), generator.getCreated().toString());
+  }
+
+  /**
+   * Loading a folder doesn't package what a link leads to outside the folder (a link to ~/.ssh/id_rsa, say), nor walk
+   * into a linked folder. A link to a file inside the folder is packaged
+   */
+  @Test
+  void linksOutOfTheFolderAreNotPackaged(@TempDir Path folder) throws IOException {
+    Path secret = Files.writeString(folder.resolve("secret.txt"), "secret");
+    Path outside = Files.createDirectories(folder.resolve("outside"));
+    Files.writeString(outside.resolve("y.json"), "{}");
+    Path root = Files.createDirectories(folder.resolve("ig"));
+    Path pkg = Files.createDirectories(root.resolve("package").resolve("other"));
+    Files.writeString(pkg.resolve("x.json"), "{}");
+    Files.createSymbolicLink(pkg.resolve("leak.json"), secret);
+    Files.createSymbolicLink(pkg.resolve("linked"), outside);
+    Files.createSymbolicLink(pkg.resolve("loop"), root);
+    Files.createSymbolicLink(pkg.resolve("inside.json"), pkg.resolve("x.json"));
+    NPMPackageGenerator generator = new NPMPackageGenerator(destination(), rawPackage());
+    generator.loadFiles(root.toString(), ".npmignore", root.resolve("package").toFile());
+    finish(generator);
+    assertTrue(generator.getCreated().contains("package/other/x.json"), generator.getCreated().toString());
+    assertTrue(generator.getCreated().contains("package/other/inside.json"), generator.getCreated().toString());
+    for (String s : generator.getCreated()) {
+      assertFalse(s.contains("leak") || s.contains("linked") || s.contains("loop"), s);
+    }
+  }
+
+  @Test
+  void renamedFilesAreReported() throws IOException {
+    NPMPackageGenerator generator = new NPMPackageGenerator(destination(), rawPackage());
+    String test = "validate-supplements-hierarchy-grandchild-wrong-display-request-parameters.json";
+    generator.addFile("tests/extensions", test, "{}".getBytes(StandardCharsets.UTF_8));
+    String example = "QuestionnaireResponse-example-cervical-cancer-screening-questionnaire-response.json";
+    generator.addFile(NPMPackageGenerator.Category.EXAMPLE, example, "{}".getBytes(StandardCharsets.UTF_8));
+    generator.addFile("tests/extensions", "short.json", "{}".getBytes(StandardCharsets.UTF_8));
+    finish(generator);
+
+    Map<String, String> renamed = generator.getRenamedFiles();
+    assertEquals(List.of("package/tests/extensions/" + test, "package/examples/" + example), new ArrayList<>(renamed.keySet()));
+    for (Map.Entry<String, String> e : renamed.entrySet()) {
+      assertTrue(generator.getCreated().contains(e.getValue()), e.getValue());
+      assertFalse(NPMPackageGenerator.tooLongForTar(e.getValue()), e.getValue());
+    }
+  }
+
+  @Test
+  void shortenedNameKeepsTypeAndExtension() {
+    String name = "ValueSet-" + "x".repeat(100) + ".xml";
+    String shortName = NPMPackageGenerator.shortenForTar("package/", name);
+    assertTrue(shortName.startsWith("ValueSet-"), shortName);
+    assertTrue(shortName.endsWith(".xml"), shortName);
+    assertFalse(NPMPackageGenerator.tooLongForTar("package/" + shortName), shortName);
+  }
+
+  @Test
+  void shortenedNameWithoutTypePrefix() {
+    String name = "x".repeat(100) + ".json";
+    String shortName = NPMPackageGenerator.shortenForTar("package/", name);
+    assertEquals(32 + ".json".length(), shortName.length(), shortName);
+  }
+
+  @Test
+  void shortenedNameDropsTypePrefixInDeepFolder() {
+    String folder = "package/" + "f".repeat(50) + "/";
+    String name = "QuestionnaireResponse-" + "x".repeat(60) + ".json";
+    String shortName = NPMPackageGenerator.shortenForTar(folder, name);
+    assertFalse(shortName.startsWith("QuestionnaireResponse-"), shortName);
+    assertFalse(NPMPackageGenerator.tooLongForTar(folder + shortName), shortName);
   }
 
   private static GuideProbe guide() {
