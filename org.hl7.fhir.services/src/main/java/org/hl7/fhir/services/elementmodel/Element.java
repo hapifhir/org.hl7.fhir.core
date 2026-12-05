@@ -1028,41 +1028,140 @@ public class Element extends Base implements NamedItem {
   }
 
 
+  /**
+   * Deep equality with another Element, or with an object of the generated classes (Base.compareDeep sends
+   * a comparison with an object here, whichever side it is on), on the rules the generated classes use (but see dates):
+   * <ul>
+   * <li>children are matched by the name in their definition, so a choice matches whatever it is called
+   *   (valueString here, value[x] in an object); children with no content don't count</li>
+   * <li>the repeats of a child are compared in order</li>
+   * <li>a primitive is compared by its type and its value, and also by its other children (extensions). Dates
+   *   (date, dateTime, instant) are compared as dates, by the FHIRPath rules: the same moment written in two
+   *   timezones is equal, and values with different precisions are not. The generated classes, compared with each
+   *   other, differ here: they compare java.util.Date values, so 2020 equals 2020-01, and a value with no timezone
+   *   is read in the JVM's default timezone</li>
+   * <li>a resource is only equal to a resource of the same type</li>
+   * </ul>
+   */
   @Override
   public boolean equalsDeep(Base other) {
-    if (!super.equalsDeep(other))
+    if (!super.equalsDeep(other)) {
       return false;
-    if (isPrimitive() && primitiveValue() != null && other.isPrimitive())
-      return primitiveValue().equals(other.primitiveValue());
-    if (isPrimitive() || other.isPrimitive())
-      return false;
-    Set<String> processed  = new HashSet<String>();
-    for (org.hl7.fhir.model.Property p : getChildren()) {
-      String name = p.getName();
-      org.hl7.fhir.model.Property o = other.getChildByName(name);
-      if (!equalsDeep(p, o))
-        return false;
-      processed.add(o.getName());
     }
-    for (org.hl7.fhir.model.Property p : other.getChildren()) {
-      // Generated models also list properties that have no value.
-      if (!processed.contains(p.getName()) &&
-          (other instanceof Element || !Base.compareDeep(p.getValues(), Collections.emptyList(), true))) {
+    if (isPrimitive() || other.isPrimitive()) {
+      if (!isPrimitive() || !other.isPrimitive() || !samePrimitiveType(other) || !samePrimitiveValue(this, other)) {
         return false;
+      }
+    }
+    if ((isResource() || other.isResource()) && !(isResource() && other.isResource() && fhirType().equals(other.fhirType()))) {
+      return false;
+    }
+    Map<String, List<Base>> mine = childValuesForEquality(this);
+    Map<String, List<Base>> theirs = childValuesForEquality(other);
+    if (!mine.keySet().equals(theirs.keySet())) {
+      return false;
+    }
+    for (String name : mine.keySet()) {
+      List<Base> l = mine.get(name);
+      List<Base> r = theirs.get(name);
+      if (l.size() != r.size()) {
+        return false;
+      }
+      for (int i = 0; i < l.size(); i++) {
+        if (!Base.compareDeep(l.get(i), r.get(i), true)) {
+          return false;
+        }
       }
     }
     return true;
   }
 
-  private boolean equalsDeep(org.hl7.fhir.model.Property p, org.hl7.fhir.model.Property o) {
-    if (o == null || p == null)
-      return false;
-    if (p.getValues().size() != o.getValues().size())
-      return false;
-    for (int i = 0; i < p.getValues().size(); i++)
-      if (!Base.compareDeep(p.getValues().get(i), o.getValues().get(i), true))
-        return false;
-    return true;
+  /**
+   * The children of b that count for equality, by the name in their definition, leaving out children without content
+   */
+  private static Map<String, List<Base>> childValuesForEquality(Base b) {
+    Map<String, List<Base>> res = new HashMap<>();
+    if (b instanceof Element) {
+      Element e = (Element) b;
+      if (e.children != null) {
+        for (Element c : e.children) {
+          // a resource (contained, Bundle.entry.resource) has the property of its type, so it goes by its own name
+          String name = c.isResource() ? c.getName() : c.getProperty().getName();
+          if (hasContentForEquality(c)) {
+            res.computeIfAbsent(name, k -> new ArrayList<>()).add(c);
+          }
+        }
+      }
+    } else {
+      for (org.hl7.fhir.model.Property p : b.getChildren()) {
+        List<Base> values = new ArrayList<>();
+        for (Base v : p.getValues()) {
+          if (v != null && hasContentForEquality(v)) {
+            values.add(v);
+          }
+        }
+        if (!values.isEmpty()) {
+          res.put(p.getName(), values);
+        }
+      }
+    }
+    return res;
+  }
+
+  /**
+   * Primitives must be the same type (so valueString and valueCode differ). The exception is an element id: the
+   * element model has it as an id, and some versions of the generated classes have it as a string
+   */
+  private boolean samePrimitiveType(Base other) {
+    if (fhirType().equals(other.fhirType())) {
+      return true;
+    }
+    return property != null && "id".equals(property.getName()) && !isResource()
+        && ("id".equals(fhirType()) || "string".equals(fhirType())) && ("id".equals(other.fhirType()) || "string".equals(other.fhirType()));
+  }
+
+  /** l and r are primitives of the same type */
+  private static boolean samePrimitiveValue(Base l, Base r) {
+    if ("date".equals(l.fhirType()) || "dateTime".equals(l.fhirType()) || "instant".equals(l.fhirType())) {
+      org.hl7.fhir.model.core.BaseDateTimeType dl = dateValue(l);
+      org.hl7.fhir.model.core.BaseDateTimeType dr = dateValue(r);
+      if (dl != null && dr != null) {
+        // the FHIRPath rules: the same moment at the same precision, whatever the timezone. Not Date.equals, which
+        // reads a value without a timezone in the JVM's default timezone, so the answer would depend on the machine
+        Boolean eq = dl.equalsUsingFhirPathRules(dr);
+        return eq != null && eq;
+      }
+    }
+    return java.util.Objects.equals(l.primitiveValue(), r.primitiveValue());
+  }
+
+  /** a date, dateTime or instant as the generated class (null if there's no valid value) */
+  private static org.hl7.fhir.model.core.BaseDateTimeType dateValue(Base b) {
+    if (b instanceof org.hl7.fhir.model.core.BaseDateTimeType) {
+      // (one with only an extension has no value to compare)
+      return ((org.hl7.fhir.model.core.BaseDateTimeType) b).getValue() == null ? null : (org.hl7.fhir.model.core.BaseDateTimeType) b;
+    }
+    String s = b.primitiveValue();
+    if (s == null) {
+      return null;
+    }
+    try {
+      switch (b.fhirType()) {
+      case "date":
+        return new org.hl7.fhir.model.core.DateType(s);
+      case "instant":
+        return new org.hl7.fhir.model.core.InstantType(s);
+      default:
+        return new org.hl7.fhir.model.core.DateTimeType(s);
+      }
+    } catch (Exception e) {
+      return null;
+    }
+  }
+
+  /** the generated XhtmlType says it is empty when the div has content, so a primitive value counts as content too */
+  private static boolean hasContentForEquality(Base b) {
+    return !b.isEmpty() || b.primitiveValue() != null;
   }
 
   @Override

@@ -48,10 +48,12 @@ import org.hl7.fhir.r5.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r5.model.Property.PropertyMatcher;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r5.model.StructureDefinition.TypeDerivationRule;
+import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
 import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.MergedList.MergeNode;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
+import org.hl7.fhir.utilities.fhirpath.FHIRPathDates;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.utilities.regex.RegexConstants;
@@ -169,7 +171,8 @@ public class FHIRPathEngine {
   private boolean doImplicitStringConversion;
   private boolean liquidMode; // in liquid mode, || terminates the expression and hands the parser back to the host
   private boolean doNotEnforceAsSingletonRule;
-  private boolean doNotEnforceAsCaseSensitive;
+  private boolean fhirPathTypesCaseInsensitive; // see resolveTypeName
+  private Map<String, String> fhirTypeNamesByLowerCase; // see fhirTypeName
   private FHIRPathAnalysis analysis;
   private ProfileUtilities profileUtilities;
   @Getter @Setter private boolean allowUknownFunctions;
@@ -239,7 +242,6 @@ public class FHIRPathEngine {
 
   private void initFlags() {
     if (!VersionUtilities.isR5Plus(worker.getVersion())) {
-      doNotEnforceAsCaseSensitive = true;
       doNotEnforceAsSingletonRule = true;
     }
   }
@@ -346,12 +348,30 @@ public class FHIRPathEngine {
     this.doNotEnforceAsSingletonRule = doNotEnforceAsSingletonRule;
   }
 
-  public boolean isDoNotEnforceAsCaseSensitive() {
-    return doNotEnforceAsCaseSensitive;
+  /**
+   * Whether FHIR type names in is, as and ofType match whatever their case: String is FHIR.string, as is FHIR.sTRING
+   * (see resolveTypeName). Off by default, as FHIRPath says: type names are case sensitive, and an unqualified name
+   * that isn't a FHIR type is a System type. This is for content written for engines that didn't do that - it
+   * won't work with other FHIRPath engines. It has no other effect
+   */
+  public boolean isFhirPathTypesCaseInsensitive() {
+    return fhirPathTypesCaseInsensitive;
   }
 
+  public void setFhirPathTypesCaseInsensitive(boolean fhirPathTypesCaseInsensitive) {
+    this.fhirPathTypesCaseInsensitive = fhirPathTypesCaseInsensitive;
+  }
+
+  /** @deprecated use isFhirPathTypesCaseInsensitive */
+  @Deprecated
+  public boolean isDoNotEnforceAsCaseSensitive() {
+    return fhirPathTypesCaseInsensitive;
+  }
+
+  /** @deprecated use setFhirPathTypesCaseInsensitive */
+  @Deprecated
   public void setDoNotEnforceAsCaseSensitive(boolean doNotEnforceAsCaseSensitive) {
-    this.doNotEnforceAsCaseSensitive = doNotEnforceAsCaseSensitive;
+    this.fhirPathTypesCaseInsensitive = doNotEnforceAsCaseSensitive;
   }
 
   /**
@@ -458,6 +478,16 @@ public class FHIRPathEngine {
   }
 
   /**
+   * The type warnings found by the last check() or checkOnTypes() (checkOnTypes also hands them back), which are
+   * then forgotten. Each check() starts with none
+   */
+  public List<IssueMessage> takeTypeWarnings() {
+    List<IssueMessage> res = new ArrayList<>(typeWarnings);
+    typeWarnings.clear();
+    return res;
+  }
+
+  /**
    * check that paths referred to in the ExpressionNode are valid
    * 
    * xPathStartsWithValueRef is a hack work around for the fact that FHIR Path sometimes needs a different starting point than the xpath
@@ -470,6 +500,7 @@ public class FHIRPathEngine {
    * @if the path is not valid
    */
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, String context, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
+    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
     return check(appContext, rootResourceType, resourceType, context, expr, null);
   }
 
@@ -486,6 +517,7 @@ public class FHIRPathEngine {
    * @if the path is not valid
    */
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, String context, ExpressionNode expr, Set<ElementDefinition> elementDependencies) throws FHIRLexerException, PathEngineException, DefinitionException {
+    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
 
     // if context is a path that refers to a type, do that conversion now 
     TypeDetails types; 
@@ -622,6 +654,7 @@ public class FHIRPathEngine {
    * @if the path is not valid
    */
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, List<String> resourceTypes, ExpressionNode expr, Set<ElementDefinition> elementDependencies) throws FHIRLexerException, PathEngineException, DefinitionException {
+    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
 
     // if context is a path that refers to a type, do that conversion now 
     TypeDetails types = null;
@@ -661,6 +694,7 @@ public class FHIRPathEngine {
   }
 
   public TypeDetails check(Object appContext, String rootResourceType, StructureDefinition sd, String context, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
+    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
     // if context is a path that refers to a type, do that conversion now 
     TypeDetails types; 
     if (!context.contains(".")) {
@@ -690,12 +724,14 @@ public class FHIRPathEngine {
   }
 
   public TypeDetails check(Object appContext, String rootResourceType, StructureDefinition sd, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
+    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
     // if context is a path that refers to a type, do that conversion now 
     TypeDetails types = null; // this is a special case; the first path reference will have to resolve to something in the context
     return executeType(new ExecutionTypeContext(appContext, rootResourceType, sd == null ? null : sd.getUrl(), null, types), types, expr, null, true, false, expr);
   }
 
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, String context, String expr) throws FHIRLexerException, PathEngineException, DefinitionException {
+    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
     return check(appContext, rootResourceType, resourceType, context, parse(expr));
   }
 
@@ -1044,8 +1080,17 @@ public class FHIRPathEngine {
   }
 
 
-  private void addToLog(String name, List<Base> contents) {
+  /**
+   * Adds what trace() was given to the log (unless the host takes it). The log is limited to the run's string limit:
+   * past that, it ends with an ellipsis and nothing more is added. Each item is no longer than the limit, but there
+   * can be very many of them, and trace() can be called for each item of a big collection
+   */
+  private void addToLog(ExecutionContext context, String name, List<Base> contents) {
     if (hostServices == null || !hostServices.log(name, contents)) {
+      int max = context.getExecutionLimits().getMaxStringLength();
+      if (logIsFull(traceLog, max)) {
+        return;
+      }
       if (traceLog.length() > 0) {
         traceLog.append("; ");
       }
@@ -1053,6 +1098,9 @@ public class FHIRPathEngine {
       traceLog.append(": ");
       boolean first = true;
       for (Base b : contents) {
+        if (logIsFull(traceLog, max)) {
+          return;
+        }
         if (first) {
           first = false;
         } else {
@@ -1060,7 +1108,20 @@ public class FHIRPathEngine {
         }
         traceLog.append(convertToString(b));
       }
+      logIsFull(traceLog, max);
     }
+  }
+
+  /** Whether the log has reached the string limit (max; 0 or less: none). When it first does, it's cut there and ends with an ellipsis */
+  private static boolean logIsFull(StringBuilder log, int max) {
+    if (max <= 0 || log.length() < max) {
+      return false;
+    }
+    if (log.length() > max || log.charAt(max - 1) != '\u2026') {
+      log.setLength(max - 1);
+      log.append('\u2026');
+    }
+    return true;
   }
 
   public String forLog() {
@@ -1198,6 +1259,7 @@ public class FHIRPathEngine {
   // bounds the parser's recursion, so that a hostile or broken expression - e.g. "(".repeat(4000) - gets a
   // parse error, not a StackOverflowError. Real expressions don't go much deeper than 15-20
   private static final int MAX_PARSE_DEPTH = 100;
+  private static final int MAX_OPERATOR_CHAIN = 1000;
   /** the most rounds repeat() can go: each round adds what the expression finds for the items the last one added */
   public static final int MAX_REPEAT_ROUNDS = 1000;
   /** the longest an evaluation can take (ms): an expression comes from content (e.g. an invariant), and can be written so it doesn't end */
@@ -1282,7 +1344,8 @@ public class FHIRPathEngine {
           result.setEnd(lexer.getCurrentLocation().copy());
           ucum = lexer.readConstant("units");
         }
-        result.setConstant(new Quantity().setValue(new BigDecimal(result.getConstant().primitiveValue())).setUnit(unit).setSystem(ucum == null ? null : "http://unitsofmeasure.org").setCode(ucum));
+        // a quantity literal is a System.Quantity, as the engine's other quantities are
+        result.setConstant(new Quantity().setValue(new BigDecimal(result.getConstant().primitiveValue())).setUnit(unit).setSystem(ucum == null ? null : "http://unitsofmeasure.org").setCode(ucum).noExtensions());
       }
     } else if ("(".equals(lexer.getCurrent())) {
       lexer.next();
@@ -1356,9 +1419,28 @@ public class FHIRPathEngine {
       lexer.next();
       focus.setInner(parseExpression(lexer, false, depth + 1));
     }
+    if (wrapper != null && proximal && lexer.isOp()) {
+      // a sign applies to its operand, not to the operators after it: -1 + 2 is (-1) + 2, not -(1 + 2). So the unary
+      // (0 - 1) is made one value before the operators are read, and their precedence can't take it apart
+      wrapper.setOpNext(result);
+      result.setProximal(false);
+      ExpressionNode group = newGroup(lexer, wrapper);
+      group.setStart(wrapper.getStart());
+      group.setEnd(result.getEnd());
+      result = group;
+      wrapper = null;
+    }
     result.setProximal(proximal);
     if (proximal) {
+      // the operators apply to the whole expression so far, not to an indexer on it (name[0].family = 'x')
+      focus = result;
+      int operators = 0;
       while (lexer.isOp()) {
+        if (++operators > MAX_OPERATOR_CHAIN) {
+          // a chain of operators is parsed in a loop, not nested, so MAX_PARSE_DEPTH doesn't limit it, but checking and
+          // evaluating it recurse along it: a very long one (1 + 1 + 1 + ...) overflows the stack
+          throw lexer.error("The expression has too many operators in a row (more than "+MAX_OPERATOR_CHAIN+")");
+        }
         focus.setOperation(ExpressionNode.Operation.fromCode(lexer.getCurrent()));
         focus.setOpStart(lexer.getCurrentStartLocation().copy());
         focus.setOpEnd(lexer.getCurrentLocation().copy());
@@ -1372,6 +1454,14 @@ public class FHIRPathEngine {
       wrapper.setOpNext(result);
       result.setProximal(false);
       result = wrapper;
+      if (!proximal) {
+        // the operand of another operator (5 * -2): the unary (0 - 2) has to stay one value, or the operator
+        // precedence would make it 5 * 0 - 2
+        ExpressionNode group = newGroup(lexer, wrapper);
+        group.setStart(wrapper.getStart());
+        group.setEnd(wrapper.getOpNext().getEnd());
+        result = group;
+      }
     }
     return result;
   }
@@ -1597,6 +1687,7 @@ public class FHIRPathEngine {
     case ToString: return checkParamCount(lexer, location, exp, 0);
     case ToQuantity: return checkParamCount(lexer, location, exp, 0); // this has an optional unit parameter
     case ToBoolean: return checkParamCount(lexer, location, exp, 0);
+    case ToDate: return checkParamCount(lexer, location, exp, 0);
     case ToDateTime: return checkParamCount(lexer, location, exp, 0);
     case ToTime: return checkParamCount(lexer, location, exp, 0);
     case ConvertsToInteger: return checkParamCount(lexer, location, exp, 0);
@@ -2469,14 +2560,15 @@ public class FHIRPathEngine {
       return result;
     } else {
       String tn = convertToString(right);
-      if (!isKnownType(tn)) {
+      if (resolveTypeName(tn) == null) {
         throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_INVALID_TYPE, tn), I18nConstants.FHIRPATH_INVALID_TYPE);
       }
       if (!doNotEnforceAsSingletonRule && left.size() > 1) {
         throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_AS_COLLECTION, left.size(), expr.toString()), I18nConstants.FHIRPATH_AS_COLLECTION); 
       }
+      String rtn = resolveTypeName(tn);
       for (Base nextLeft : left) {
-        if (compareTypeNames(tn, nextLeft.fhirType())) {
+        if (isOfResolvedType(nextLeft, rtn, false)) {
           result.add(nextLeft);
         }
       }
@@ -2484,12 +2576,104 @@ public class FHIRPathEngine {
     return result;
   }
 
-  private boolean compareTypeNames(String left, String right) {
-    if (doNotEnforceAsCaseSensitive) {
-      return left.equalsIgnoreCase(right);            
-    } else {
-      return left.equals(right);      
+  // the types the System model has (FHIRPath's own types)
+  private static final List<String> SYSTEM_TYPE_NAMES = Arrays.asList("Boolean", "String", "Integer", "Long", "Decimal", "Date",
+    "DateTime", "Time", "Quantity", "SimpleTypeInfo", "ClassInfo", "ListTypeInfo", "TupleTypeInfo");
+
+  /**
+   * Resolves a type name in is, as or ofType (the operator or the function). A qualified name (System.X, FHIR.x,
+   * CDA.x) names its model. An unqualified name is a type of the context's model (FHIR) if there is one, and
+   * otherwise a System type: Quantity is FHIR.Quantity, String is System.String. Type names are case sensitive,
+   * unless fhirPathTypesCaseInsensitive is set: then a FHIR type name matches whatever its case, so String is
+   * FHIR.string (and doesn't fall through to System), and so is FHIR.sTRING
+   *
+   * @return the qualified name (System.X, FHIR.x, CDA.x), or null if there's no such type
+   */
+  private String resolveTypeName(String tn) {
+    if (tn == null) {
+      return null;
     }
+    int i = tn.indexOf('.');
+    if (i < 0) {
+      String f = fhirTypeName(tn);
+      if (f != null) {
+        return "FHIR." + f;
+      }
+      return SYSTEM_TYPE_NAMES.contains(tn) ? "System." + tn : null;
+    }
+    String ns = tn.substring(0, i);
+    String n = tn.substring(i + 1);
+    if ("System".equals(ns)) {
+      return SYSTEM_TYPE_NAMES.contains(n) ? tn : null;
+    } else if ("FHIR".equals(ns)) {
+      String f = fhirTypeName(n);
+      return f == null ? null : "FHIR." + f;
+    } else if ("CDA".equals(ns)) {
+      return isKnownType(tn) ? tn : null;
+    } else {
+      return null;
+    }
+  }
+
+  /** The FHIR type with the name n (whatever its case, if fhirPathTypesCaseInsensitive is set), or null */
+  private String fhirTypeName(String n) {
+    if (Utilities.noString(n) || n.contains(".")) {
+      return null;
+    }
+    try {
+      StructureDefinition sd = worker.fetchTypeDefinition(n);
+      if (sd != null && n.equals(sd.getType())) {
+        return n;
+      }
+    } catch (Exception e) {
+      // not a type
+    }
+    if (!fhirPathTypesCaseInsensitive) {
+      return null;
+    }
+    if (fhirTypeNamesByLowerCase == null) {
+      Map<String, String> map = new HashMap<>();
+      for (StructureDefinition sd : worker.fetchResourcesByType(StructureDefinition.class)) {
+        if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && sd.getKind() != StructureDefinitionKind.LOGICAL && sd.hasType()) {
+          map.putIfAbsent(sd.getType().toLowerCase(java.util.Locale.ROOT), sd.getType());
+        }
+      }
+      fhirTypeNamesByLowerCase = map;
+    }
+    return fhirTypeNamesByLowerCase.get(n.toLowerCase(java.util.Locale.ROOT));
+  }
+
+  /**
+   * Whether an item is of a type resolved by resolveTypeName, as ofType() and as decide it: a System type is a
+   * System value of that type; a FHIR type is content of that type, or of a type derived from it (not going through
+   * primitive types, unless throughPrimitives, as is does)
+   */
+  private boolean isOfResolvedType(Base b, String rtn, boolean throughPrimitives) {
+    if (rtn.startsWith("System.")) {
+      return ClassTypeInfo.isSystemValue(b) && b.hasType(rtn.substring(7));
+    }
+    String tnp;
+    if (rtn.startsWith("FHIR.")) {
+      tnp = rtn.substring(5);
+    } else if (rtn.startsWith("CDA.")) {
+      tnp = Utilities.pathURL(Constants.NS_CDA_ROOT, "StructureDefinition", rtn.substring(4));
+    } else {
+      return false;
+    }
+    if (ClassTypeInfo.isSystemValue(b)) {
+      return false; // a System value isn't of a FHIR type
+    }
+    if (b.fhirType().equals(tnp)) {
+      return true;
+    }
+    StructureDefinition sd = worker.fetchTypeDefinition(b.fhirType());
+    while (sd != null) {
+      if (tnp.equals(sd.getType())) {
+        return true;
+      }
+      sd = !throughPrimitives && sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE ? null : profileUtilities.findProfile(sd.getBaseDefinitionElement(), sd);
+    }
+    return false;
   }
 
   private boolean isKnownType(String tn) {
@@ -2535,38 +2719,17 @@ public class FHIRPathEngine {
       result.add(new BooleanType(false).noExtensions());
     else {
       String tn = convertToString(right);
-      var leftValue = left.get(0);
-      var leftFhirType = leftValue.fhirType();
-      if (leftValue instanceof org.hl7.fhir.r5.elementmodel.Element) {
-        // Need to handle the fhir type inheritance here
-        if (leftFhirType.equals(tn)) {
-          result.add(new BooleanType(true).noExtensions());
-        } else {
-          StructureDefinition sd = worker.fetchTypeDefinition(leftFhirType);
-          while (sd != null) {
-            if (tn.equals(sd.getType())) {
-              return makeBoolean(true);
-            }
-            sd = profileUtilities.findProfile(sd.getBaseDefinitionElement(), sd);
-          }
-          return makeBoolean(false);
-        }      
-      } else if ((leftValue instanceof Element) && ((Element) leftValue).isDisallowExtensions()) {
-        result.add(new BooleanType(Utilities.capitalize(leftFhirType).equals(tn) || ("System."+Utilities.capitalize(leftFhirType)).equals(tn)).noExtensions());
+      String rtn = resolveTypeName(tn);
+      Base b = left.get(0);
+      boolean is;
+      if (rtn == null) {
+        is = false;
+      } else if (rtn.startsWith("System.")) {
+        is = ClassTypeInfo.isSystemValue(b) && Utilities.capitalize(b.fhirType()).equals(rtn.substring(7));
       } else {
-        if (leftFhirType.equals(tn)) {
-          result.add(new BooleanType(true).noExtensions());
-        } else {
-          StructureDefinition sd = worker.fetchTypeDefinition(leftFhirType);
-          while (sd != null) {
-            if (tn.equals(sd.getType())) {
-              return makeBoolean(true);
-            }
-            sd = profileUtilities.findProfile(sd.getBaseDefinitionElement(), sd);
-          }
-          return makeBoolean(false);
-        }      
+        is = !ClassTypeInfo.isSystemValue(b) && isOfResolvedType(b, rtn, true);
       }
+      result.add(new BooleanType(is).noExtensions());
     }
     return result;
   }
@@ -2779,6 +2942,14 @@ public class FHIRPathEngine {
   }
 
   private boolean decEqual(String left, String right) {
+    // compared as numbers: 1.0 = 1, -0.0 = 0. A huge exponent is compared as text, as it was before
+    if (left != null && right != null && isNormalSizeDecimal(left) && isNormalSizeDecimal(right)) {
+      try {
+        return new BigDecimal(left).compareTo(new BigDecimal(right)) == 0;
+      } catch (NumberFormatException e) {
+        // not both numbers: compare as text
+      }
+    }
     left = removeTrailingZeros(left);
     right = removeTrailingZeros(right);
     return left.equals(right);
@@ -3071,6 +3242,9 @@ public class FHIRPathEngine {
     if (s == null) {
       return true;
     }
+    if (s.length() > MAX_DECIMAL_SIZE + 20) {
+      return false; // too long to be a normal size decimal - and too long to parse quickly (it's quadratic)
+    }
     try {
       return isNormalSizeDecimal(new BigDecimal(s));
     } catch (NumberFormatException e) {
@@ -3250,32 +3424,60 @@ public class FHIRPathEngine {
   }
 
   private List<Base> opMemberOf(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
-    boolean ans = false;
     String url = right.get(0).primitiveValue();
     ValueSet vs = hostServices != null ? hostServices.resolveValueSet(this, context.appInfo, url) : worker.findTxResource(ValueSet.class, url, IWorkerContext.VersionResolutionRules.defaultRule());
-    if (vs != null) {
-      for (Base l : left) {
-        checkLimits(context, expr, null);
-        if (Utilities.existsInList(l.fhirType(), "code", "string", "uri")) {
-          if (worker.validateCode(terminologyServiceOptions.withGuessSystem() , TypeConvertor.castToCoding(l), vs).isOk()) {
-            ans = true;
-          }
-        } else if (l.fhirType().equals("Coding")) {
-          if (worker.validateCode(terminologyServiceOptions, TypeConvertor.castToCoding(l), vs).isOk()) {
-            ans = true;
-          }
-        } else if (l.fhirType().equals("CodeableConcept")) {
-          CodeableConcept cc = TypeConvertor.castToCodeableConcept(l);
-          ValidationResult vr = worker.validateCode(terminologyServiceOptions, cc, vs);
-          if (vr.isOk()) {
-            ans = true;
-          }
-        } else {
-         // DO NOTHING
-        }
+    if (vs == null) {
+      // no value set, no answer
+      return new ArrayList<Base>();
+    }
+    // true if any of them is a member; otherwise, if it couldn't be determined for any of them, there's no answer
+    boolean unknown = false;
+    for (Base l : left) {
+      checkLimits(context, expr, null);
+      Boolean member = membership(l, vs);
+      if (member == null) {
+        unknown = true;
+      } else if (member) {
+        return makeBoolean(true);
       }
     }
-    return makeBoolean(ans);
+    return unknown ? new ArrayList<Base>() : makeBoolean(false);
+  }
+
+  /**
+   * Whether the value is in the value set: true or false, or null if that couldn't be determined - the code
+   * system isn't available (and the value set's expansion can't say), no terminology server could be asked,
+   * and so on (#2664). memberOf() is empty then, not false. A value that isn't a code, Coding or
+   * CodeableConcept is never a member
+   */
+  private Boolean membership(Base l, ValueSet vs) {
+    ValidationResult vr;
+    if (Utilities.existsInList(l.fhirType(), "code", "string", "uri")) {
+      vr = worker.validateCode(terminologyServiceOptions.withGuessSystem(), TypeConvertor.castToCoding(l), vs);
+    } else if (l.fhirType().equals("Coding")) {
+      vr = worker.validateCode(terminologyServiceOptions, TypeConvertor.castToCoding(l), vs);
+    } else if (l.fhirType().equals("CodeableConcept")) {
+      vr = worker.validateCode(terminologyServiceOptions, TypeConvertor.castToCodeableConcept(l), vs);
+    } else {
+      return false;
+    }
+    if (vr == null) {
+      return null;
+    }
+    TerminologyServiceErrorClass ec = vr.getErrorClass();
+    if (ec == TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS) {
+      // the code wasn't checked: it needed a server
+      return null;
+    }
+    if (vr.isOk()) {
+      return true;
+    }
+    if ((ec != null && (ec.isInfrastructure() || EnumSet.of(TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED,
+        TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED_VERSION, TerminologyServiceErrorClass.INTERNAL_ERROR,
+        TerminologyServiceErrorClass.TOO_COSTLY, TerminologyServiceErrorClass.VALUESET_UNKNOWN).contains(ec))) || (vr.getUnknownSystems() != null && !vr.getUnknownSystems().isEmpty())) {
+      return null;
+    }
+    return false;
   }
 
   private List<Base> opIn(List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
@@ -3356,7 +3558,10 @@ public class FHIRPathEngine {
       checkLength(context, expr, (long) l.primitiveValue().length() + r.primitiveValue().length());
       result.add(new StringType(l.primitiveValue() + r.primitiveValue()));
     } else if (l.hasType("integer") && r.hasType("integer")) { 
-      result.add(new IntegerType(Integer.parseInt(l.primitiveValue()) + Integer.parseInt(r.primitiveValue())));
+      long v = (long) Integer.parseInt(l.primitiveValue()) + Integer.parseInt(r.primitiveValue());
+      if (inIntRange(v)) {
+        result.add(new IntegerType((int) v));
+      } // else it overflowed (FHIRPath integers are 32 bit): the result is empty
     } else if (l.hasType("decimal", "integer") && r.hasType("decimal", "integer")) {
       if (isNormalSizeDecimal(l) && isNormalSizeDecimal(r)) {
         result.add(new DecimalType(new BigDecimal(l.primitiveValue()).add(new BigDecimal(r.primitiveValue()))));
@@ -3365,20 +3570,20 @@ public class FHIRPathEngine {
       DateType dl = l instanceof DateType ? (DateType) l : new DateType(l.primitiveValue());
       var rq = makeQuantity(r);
       if (isNormalSizeDecimal(rq.getValue())) {
-        result.add(dateAdd(dl, rq, false, expr));
+        addIfNotNull(result, dateAdd(dl, rq, false, expr));
       }
     } else if ((l.isDateTime() || l.hasType("dateTime") || l.hasType("instant")) && r.hasType("Quantity")) {
       DateTimeType dl = l instanceof DateTimeType ? (DateTimeType) l : new DateTimeType(l.primitiveValue());
       var rq = makeQuantity(r);
       if (isNormalSizeDecimal(rq.getValue())) {
-        result.add(dateAdd(dl, rq, false, expr));
+        addIfNotNull(result, dateAdd(dl, rq, false, expr));
       }
     } else if (l.hasType("time") && r.hasType("Quantity")) {
       TimeType dl = l instanceof TimeType ? (TimeType) l : new TimeType(l.primitiveValue());
       var rq = makeQuantity(r);
       if (isNormalSizeDecimal(rq.getValue())) {
         var rdt = timeAdd(dl, rq, false, expr);
-        result.add(rdt); // we only want the time part
+        addIfNotNull(result, rdt); // we only want the time part
       }
     } else {
       throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "+", left.get(0).fhirType(), right.get(0).fhirType());
@@ -3386,47 +3591,84 @@ public class FHIRPathEngine {
     return result;
   }
 
+  // more than any date or time can be moved by, in any unit (9999 years is about 3.2E14 milliseconds)
+  private static final BigDecimal MAX_DATE_ARITHMETIC = new BigDecimal("1E15");
+
+  private static boolean inIntRange(long value) {
+    return value >= Integer.MIN_VALUE && value <= Integer.MAX_VALUE;
+  }
+
+  private static void addIfNotNull(List<Base> result, Base value) {
+    if (value != null) {
+      result.add(value);
+    }
+  }
+
   private BaseDateTimeType dateAdd(BaseDateTimeType d, Quantity q, boolean negate, ExpressionNode holder) {
     BaseDateTimeType result = (BaseDateTimeType) d.copy();
 
-    int value = negate ? 0 - q.getValue().intValue() : q.getValue().intValue();
+    if (q.getValue().abs().compareTo(MAX_DATE_ARITHMETIC) > 0) {
+      return null; // more than any date or time can be moved by: the result is empty
+    }
+    long value = negate ? 0 - q.getValue().longValue() : q.getValue().longValue();
     switch (q.hasCode() ? q.getCode() : q.getUnit()) {
     case "years": 
     case "year": 
-      result.add(Calendar.YEAR, value);
+      if (!inIntRange(value)) {
+        return null; // the result is empty
+      }
+      result.add(Calendar.YEAR, (int) (value));
       break;
     case "a":
       throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_ARITHMETIC_QTY, q.getCode()), I18nConstants.FHIRPATH_ARITHMETIC_QTY, holder.getOpStart(), holder.toString());
     case "months": 
     case "month": 
-      result.add(Calendar.MONTH, value);
+      if (!inIntRange(value)) {
+        return null; // the result is empty
+      }
+      result.add(Calendar.MONTH, (int) (value));
       break;
     case "mo":
       throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_ARITHMETIC_QTY, q.getCode()), I18nConstants.FHIRPATH_ARITHMETIC_QTY, holder.getOpStart(), holder.toString());
     case "weeks": 
     case "week": 
     case "wk":
-      result.add(Calendar.DAY_OF_MONTH, value * 7);
+      if (!inIntRange(value * 7)) {
+        return null; // the result is empty
+      }
+      result.add(Calendar.DAY_OF_MONTH, (int) (value * 7));
       break;
     case "days": 
     case "day": 
     case "d":
-      result.add(Calendar.DAY_OF_MONTH, value);
+      if (!inIntRange(value)) {
+        return null; // the result is empty
+      }
+      result.add(Calendar.DAY_OF_MONTH, (int) (value));
       break;
     case "hours": 
     case "hour": 
     case "h":
-      result.add(Calendar.HOUR, value);
+      if (!inIntRange(value)) {
+        return null; // the result is empty
+      }
+      result.add(Calendar.HOUR, (int) (value));
       break;
     case "minutes": 
     case "minute": 
     case "min":
-      result.add(Calendar.MINUTE, value);
+      if (!inIntRange(value)) {
+        return null; // the result is empty
+      }
+      result.add(Calendar.MINUTE, (int) (value));
       break;
     case "seconds": 
     case "second": 
     case "s":
-      result.add(Calendar.SECOND, value);
+      if (!inIntRange(value)) {
+        return null; // the result is empty
+      }
+      result.add(Calendar.SECOND, (int) (value));
       double decValue = negate ? 0 - q.getValue().doubleValue() : q.getValue().doubleValue();
       decValue = decValue - value; // remove the integer part, so we can add it in milliseconds
       int ms = (int) (decValue * 1000);
@@ -3437,10 +3679,16 @@ public class FHIRPathEngine {
     case "milliseconds": 
     case "millisecond": 
     case "ms": 
-      result.add(Calendar.MILLISECOND, value);
+      if (!inIntRange(value)) {
+        return null; // the result is empty
+      }
+      result.add(Calendar.MILLISECOND, (int) (value));
       break;
     default:
       throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_ARITHMETIC_UNIT, q.getCode()), I18nConstants.FHIRPATH_ARITHMETIC_UNIT, holder.getOpStart(), holder.toString());
+    }
+    if (result.getYear() == null || result.getYear() < 1 || result.getYear() > 9999) {
+      return null; // a date is in the years 1 to 9999: the result is empty
     }
     return result;
   }
@@ -3448,22 +3696,34 @@ public class FHIRPathEngine {
 private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode holder) {
     TimeType result = (TimeType) d.copy();
 
-    int value = negate ? 0 - q.getValue().intValue() : q.getValue().intValue();
+    if (q.getValue().abs().compareTo(MAX_DATE_ARITHMETIC) > 0) {
+      return null; // more than any date or time can be moved by: the result is empty
+    }
+    long value = negate ? 0 - q.getValue().longValue() : q.getValue().longValue();
     switch (q.hasCode() ? q.getCode() : q.getUnit()) {
     case "hours": 
     case "hour": 
     case "h":
-      result.add(Calendar.HOUR, value);
+      if (!inIntRange(value)) {
+        return null; // the result is empty
+      }
+      result.add(Calendar.HOUR, (int) (value));
       break;
     case "minutes": 
     case "minute": 
     case "min":
-      result.add(Calendar.MINUTE, value);
+      if (!inIntRange(value)) {
+        return null; // the result is empty
+      }
+      result.add(Calendar.MINUTE, (int) (value));
       break;
     case "seconds": 
     case "second": 
     case "s":
-      result.add(Calendar.SECOND, value);
+      if (!inIntRange(value)) {
+        return null; // the result is empty
+      }
+      result.add(Calendar.SECOND, (int) (value));
       double decValue = negate ? 0 - q.getValue().doubleValue() : q.getValue().doubleValue();
       decValue = decValue - value; // remove the integer part, so we can add it in milliseconds
       int ms = (int) (decValue * 1000);
@@ -3474,7 +3734,10 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     case "milliseconds": 
     case "millisecond": 
     case "ms": 
-      result.add(Calendar.MILLISECOND, value);
+      if (!inIntRange(value)) {
+        return null; // the result is empty
+      }
+      result.add(Calendar.MILLISECOND, (int) (value));
       break;
     default:
       throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_ARITHMETIC_UNIT, q.getCode()), I18nConstants.FHIRPATH_ARITHMETIC_UNIT, holder.getOpStart(), holder.toString());
@@ -3506,7 +3769,10 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     Base r = right.get(0);
 
     if (l.hasType("integer") && r.hasType("integer")) { 
-      result.add(new IntegerType(Integer.parseInt(l.primitiveValue()) * Integer.parseInt(r.primitiveValue())));
+      long v = (long) Integer.parseInt(l.primitiveValue()) * Integer.parseInt(r.primitiveValue());
+      if (inIntRange(v)) {
+        result.add(new IntegerType((int) v));
+      } // else it overflowed (FHIRPath integers are 32 bit): the result is empty
     } else if (l.hasType("decimal", "integer") && r.hasType("decimal", "integer")) {
       if (isNormalSizeDecimal(l) && isNormalSizeDecimal(r)) {
         result.add(new DecimalType(new BigDecimal(l.primitiveValue()).multiply(new BigDecimal(r.primitiveValue()))));
@@ -3686,7 +3952,10 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     Base r = right.get(0);
 
     if (l.hasType("integer") && r.hasType("integer")) { 
-      result.add(new IntegerType(Integer.parseInt(l.primitiveValue()) - Integer.parseInt(r.primitiveValue())));
+      long v = (long) Integer.parseInt(l.primitiveValue()) - Integer.parseInt(r.primitiveValue());
+      if (inIntRange(v)) {
+        result.add(new IntegerType((int) v));
+      } // else it overflowed (FHIRPath integers are 32 bit): the result is empty
     } else if (l.hasType("decimal", "integer") && r.hasType("decimal", "integer")) { 
       if (isNormalSizeDecimal(l) && isNormalSizeDecimal(r)) {
         result.add(new DecimalType(new BigDecimal(l.primitiveValue()).subtract(new BigDecimal(r.primitiveValue()))));
@@ -3701,20 +3970,20 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       DateType dl = l instanceof DateType ? (DateType) l : new DateType(l.primitiveValue()); 
       Quantity rq = makeQuantity(r);
       if (isNormalSizeDecimal(rq.getValue())) {
-        result.add(dateAdd(dl, rq, true, expr));
+        addIfNotNull(result, dateAdd(dl, rq, true, expr));
       }
     } else if ((l.isDateTime() || l.hasType("dateTime") || l.hasType("instant")) && r.hasType("Quantity")) {
       DateTimeType dl = l instanceof DateTimeType ? (DateTimeType) l : new DateTimeType(l.primitiveValue()); 
       Quantity rq = makeQuantity(r);
       if (isNormalSizeDecimal(rq.getValue())) {
-        result.add(dateAdd(dl, rq, true, expr));
+        addIfNotNull(result, dateAdd(dl, rq, true, expr));
       }
     } else if (l.hasType("time") && r.hasType("Quantity")) {
       TimeType dl = l instanceof TimeType ? (TimeType) l : new TimeType(l.primitiveValue()); 
       Quantity rq = makeQuantity(r);
       if (isNormalSizeDecimal(rq.getValue())) {
         var rdt = timeAdd(dl, rq, true, expr);
-        result.add(rdt); // we only want the time part
+        addIfNotNull(result, rdt); // we only want the time part
       }
     } else {
       throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "-", left.get(0).fhirType(), right.get(0).fhirType());
@@ -3801,22 +4070,24 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
     if (l.hasType("integer") && r.hasType("integer")) {
       int divisor = Integer.parseInt(r.primitiveValue());
-      if (divisor != 0) { 
-        result.add(new IntegerType(Integer.parseInt(l.primitiveValue()) / divisor));
+      int dividend = Integer.parseInt(l.primitiveValue());
+      // -2147483648 div -1 is the one quotient that doesn't fit: no result, as for a decimal quotient too big for an Integer
+      if (divisor != 0 && !(dividend == Integer.MIN_VALUE && divisor == -1)) {
+        result.add(new IntegerType(dividend / divisor));
       }
     } else if (l.hasType("decimal", "integer") && r.hasType("decimal", "integer")) {
       if (!isNormalSizeDecimal(l) || !isNormalSizeDecimal(r)) {
         return result;
       }
-      Decimal d1;
       try {
-        d1 = new Decimal(l.primitiveValue());
-        Decimal d2 = new Decimal(r.primitiveValue());
-        if (!d2.isZero()) {
-          result.add(new IntegerType(d1.divInt(d2).asDecimal()));
+        BigDecimal d1 = new BigDecimal(l.primitiveValue());
+        BigDecimal d2 = new BigDecimal(r.primitiveValue());
+        if (d2.signum() != 0) {
+          // truncated division: the quotient is truncated toward zero (5.5 div 0.7 is 7), not rounded
+          result.add(new IntegerType(d1.divideToIntegralValue(d2).intValueExact()));
         }
-      } catch (UcumException e) {
-        // just return nothing
+      } catch (NumberFormatException | ArithmeticException e) {
+        // not a number, or a quotient too big for an Integer: just return nothing
       }
     } else {
       throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "div", left.get(0).fhirType(), right.get(0).fhirType());
@@ -3853,15 +4124,16 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       if (!isNormalSizeDecimal(l) || !isNormalSizeDecimal(r)) {
         return result;
       }
-      Decimal d1;
       try {
-        d1 = new Decimal(l.primitiveValue());
-        Decimal d2 = new Decimal(r.primitiveValue());
-        if (!d2.isZero()) {
-          result.add(new DecimalType(d1.modulo(d2).asDecimal()));
+        BigDecimal d1 = new BigDecimal(l.primitiveValue());
+        BigDecimal d2 = new BigDecimal(r.primitiveValue());
+        if (d2.signum() != 0) {
+          // the remainder of truncated division, so it has the sign of the dividend (5.5 mod 0.7 is 0.6, -5.5 mod 0.7
+          // is -0.6). BigDecimal has no negative zero, so 1.0 mod 1 is 0.0
+          result.add(new DecimalType(d1.remainder(d2)));
         }
-      } catch (UcumException e) {
-        throw new PathEngineException(e);
+      } catch (NumberFormatException | ArithmeticException e) {
+        // not a number: just return nothing (as div does)
       }
     } else {
       throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "mod", left.get(0).fhirType(), right.get(0).fhirType());
@@ -4459,6 +4731,10 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       checkContextPrimitive(focus, "toBoolean", false, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     }
+    case ToDate : {
+      checkContextPrimitive(focus, "toDate", false, exp);
+      return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_DateTime);
+    }
     case ToDateTime : {
       checkContextPrimitive(focus, "ToDateTime", false, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_DateTime);
@@ -4632,10 +4908,13 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (exp.getParameters().get(0).getInner() != null) {
       tn = exp.getParameters().get(0).getName()+"."+exp.getParameters().get(0).getInner().getName();
     } else {
-      tn = "FHIR."+exp.getParameters().get(0).getName();
+      tn = exp.getParameters().get(0).getName();
     }
+    // resolved as is, as and ofType resolve it (resolveTypeName): an unknown name is left as a FHIR type name
+    String rtn = resolveTypeName(tn);
+    tn = rtn != null ? rtn : tn.contains(".") ? tn : "FHIR." + tn;
     if (tn.startsWith("System.")) {
-      tn = tn.substring(7);
+      tn = TypeDetails.FP_NS + tn; // as TypeDetails names System types (http://hl7.org/fhirpath/System.String)
     } else if (tn.startsWith("FHIR.")) {
       tn = Utilities.pathURL(Constants.NS_FHIR_ROOT, "StructureDefinition", tn.substring(5));
     } else if (tn.startsWith("CDA.")) {
@@ -4853,6 +5132,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     case ToString : return funcToString(context, focus, exp);
     case ToBoolean : return funcToBoolean(context, focus, exp);
     case ToQuantity : return funcToQuantity(context, focus, exp);
+    case ToDate : return funcToDate(context, focus, exp);
     case ToDateTime : return funcToDateTime(context, focus, exp);
     case ToTime : return funcToTime(context, focus, exp);
     case ConvertsToInteger : return funcIsInteger(context, focus, exp);
@@ -5354,6 +5634,19 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   // --- document functions: see DocumentFunctions --------------------------------------------
 
+  /** the document functions, checking the run's limits as they go */
+  private DocumentFunctions documentFunctions(ExecutionContext context, ExpressionNode expr) {
+    return new DocumentFunctions(this, () -> checkLimits(context, expr, null), () -> checkLimitsNow(context, expr));
+  }
+
+  /** As checkLimits(), but reads the clock now: before a call to the host or the terminology server, which may take a while */
+  private void checkLimitsNow(ExecutionContext context, ExpressionNode exp) {
+    org.hl7.fhir.utilities.ExecutionLimits limits = context.getExecutionLimits();
+    if (limits.isOutOfTimeNow()) {
+      throw makeException(exp, I18nConstants.FHIRPATH_TIMEOUT, limits.maxSeconds());
+    }
+  }
+
   /** the value of a parameter, or null if there aren't that many */
   private List<Base> docParam(ExecutionContext context, ExpressionNode expr, int index) {
     return expr.getParameters().size() > index ? execute(context, baseToList(context.thisItem), expr.getParameters().get(index), true) : null;
@@ -5390,7 +5683,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (DocumentFunctions.anyCollection(p)) {
       return new ArrayList<Base>();
     }
-    DocumentFunctions df = new DocumentFunctions(this);
+    DocumentFunctions df = documentFunctions(context, expr);
     return df.section(focus, df.string(docParam(p, 0)), df.string(docParam(p, 1)),
       df.bounds("section", docParam(p, 2), docParam(p, 3), DocumentFunctions.Bounds.ONE));
   }
@@ -5400,7 +5693,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (DocumentFunctions.anyCollection(p)) {
       return new ArrayList<Base>();
     }
-    DocumentFunctions df = new DocumentFunctions(this);
+    DocumentFunctions df = documentFunctions(context, expr);
     return df.entry(context.appInfo, context.rootResource, context.focusResource, focus, df.string(docParam(p, 0)), df.string(docParam(p, 1)),
       df.bounds("entry", docParam(p, 2), docParam(p, 3), DocumentFunctions.Bounds.ANY));
   }
@@ -5410,7 +5703,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (DocumentFunctions.anyCollection(p)) {
       return new ArrayList<Base>();
     }
-    DocumentFunctions df = new DocumentFunctions(this);
+    DocumentFunctions df = documentFunctions(context, expr);
     String vs = df.valueSet("entryIn", docParam(p, 0));
     return df.entryIn(context.appInfo, terminologyServiceOptions, context.rootResource, context.focusResource, focus, "entryIn", vs,
       df.bounds("entryIn", docParam(p, 1), docParam(p, 2), DocumentFunctions.Bounds.ANY));
@@ -5421,7 +5714,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (DocumentFunctions.anyCollection(p)) {
       return new ArrayList<Base>();
     }
-    DocumentFunctions df = new DocumentFunctions(this);
+    DocumentFunctions df = documentFunctions(context, expr);
     return df.resources(context.rootResource, context.focusResource, focus, df.string(docParam(p, 0)), df.string(docParam(p, 1)),
       df.resourceType("resources", docParam(p, 2)));
   }
@@ -5431,24 +5724,24 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (DocumentFunctions.anyCollection(p)) {
       return new ArrayList<Base>();
     }
-    DocumentFunctions df = new DocumentFunctions(this);
+    DocumentFunctions df = documentFunctions(context, expr);
     String vs = df.valueSet("resourcesIn", docParam(p, 0));
     return df.resourcesIn(context.appInfo, terminologyServiceOptions, context.rootResource, context.focusResource, focus, "resourcesIn", vs,
       df.resourceType("resourcesIn", docParam(p, 1)));
   }
 
   private List<Base> funcSameSubject(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
-    Boolean same = new DocumentFunctions(this).sameSubject(context.rootResource, context.focusResource, focus, docParam(context, expr, 0));
+    Boolean same = documentFunctions(context, expr).sameSubject(context.rootResource, context.focusResource, focus, docParam(context, expr, 0));
     return same == null ? new ArrayList<Base>() : makeBoolean(same);
   }
 
   private List<Base> funcIsKnown(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
-    Boolean known = new DocumentFunctions(this).isKnown(context.rootResource, context.focusResource, focus);
+    Boolean known = documentFunctions(context, expr).isKnown(context.rootResource, context.focusResource, focus);
     return known == null ? new ArrayList<Base>() : makeBoolean(known);
   }
 
   private List<Base> funcHasData(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
-    Boolean has = new DocumentFunctions(this).hasData(context.rootResource, context.focusResource, focus);
+    Boolean has = documentFunctions(context, expr).hasData(context.rootResource, context.focusResource, focus);
     return has == null ? new ArrayList<Base>() : makeBoolean(has);
   }
 
@@ -5457,7 +5750,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (DocumentFunctions.anyCollection(p)) {
       return new ArrayList<Base>();
     }
-    DocumentFunctions df = new DocumentFunctions(this);
+    DocumentFunctions df = documentFunctions(context, expr);
     Boolean has = df.hasCoding(focus, df.string(docParam(p, 0)), df.string(docParam(p, 1)), df.string(docParam(p, 2)));
     return has == null ? new ArrayList<Base>() : makeBoolean(has);
   }
@@ -5864,15 +6157,11 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new ArrayList<Base>();
     }
     Base l = focus.get(0);
-    if (Utilities.existsInList(l.fhirType(), "code", "string", "uri")) {
-      return makeBoolean(worker.validateCode(terminologyServiceOptions.withGuessSystem(), TypeConvertor.castToCoding(l), vs).isOk());
-    } else if (l.fhirType().equals("Coding")) {
-      return makeBoolean(worker.validateCode(terminologyServiceOptions, TypeConvertor.castToCoding(l), vs).isOk());
-    } else if (l.fhirType().equals("CodeableConcept")) {
-      return makeBoolean(worker.validateCode(terminologyServiceOptions, TypeConvertor.castToCodeableConcept(l), vs).isOk());
-    } else {
+    if (!Utilities.existsInList(l.fhirType(), "code", "string", "uri", "Coding", "CodeableConcept")) {
       return new ArrayList<Base>();
     }
+    Boolean member = membership(l, vs);
+    return member == null ? new ArrayList<Base>() : makeBoolean(member);
   }
 
 
@@ -6111,7 +6400,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   private List<Base> funcToDecimal(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
     String s = convertToString(focus);
     List<Base> result = new ArrayList<Base>();
-    if (Utilities.isDecimal(s, true)) {
+    if (Utilities.isDecimal(s, true) && isNormalSizeDecimal(s)) {
       result.add(new DecimalType(s).noExtensions());
     }
     if ("true".equals(s)) {
@@ -6230,24 +6519,20 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (texp.getKind() != Kind.Name) {
       throw makeException(expr, I18nConstants.FHIRPATH_PARAM_WRONG, texp.getKind(), "0", "is");
     }
-    if (texp.getInner() != null) {
-      if (texp.getInner().getKind() != Kind.Name) {
+    if (texp.getInner() != null && texp.getInner().getKind() != Kind.Name) {
         throw makeException(expr, I18nConstants.FHIRPATH_PARAM_WRONG, texp.getKind(), "1", "is");
-      }
-      ns = texp.getName();
-      n = texp.getInner().getName();
-    } else if (Utilities.existsInList(texp.getName(), "Boolean", "Integer", "Decimal", "String", "DateTime", "Date", "Time", "SimpleTypeInfo", "ClassInfo")) {
-      ns = "System";
-      n = texp.getName();
-    } else {
-      ns = "FHIR";
-      n = texp.getName();        
     }
+    String rtn = resolveTypeName(texp.getInner() != null ? texp.getName() + "." + texp.getInner().getName() : texp.getName());
+    if (rtn == null) {
+      return makeBoolean(false);
+    }
+    ns = rtn.substring(0, rtn.indexOf("."));
+    n = rtn.substring(rtn.indexOf(".") + 1);
     if (ns.equals("System")) {
       if (focus.get(0) instanceof Resource) {
         return makeBoolean(false);
       }
-      if (!(focus.get(0) instanceof Element) || ((Element) focus.get(0)).isDisallowExtensions()) {
+      if (ClassTypeInfo.isSystemValue(focus.get(0))) {
         String t = Utilities.capitalize(focus.get(0).fhirType());
         if (n.equals(t)) {
           return makeBoolean(true);
@@ -6261,6 +6546,9 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         return makeBoolean(false);
       }
     } else if (ns.equals("FHIR")) {
+      if (ClassTypeInfo.isSystemValue(focus.get(0))) {
+        return makeBoolean(false); // a System value isn't of a FHIR type (FHIR.string is not System.String)
+      }
       if (n.equals(focus.get(0).fhirType())) {
         return makeBoolean(true);
       } else {
@@ -6285,31 +6573,33 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (expr.getParameters().get(0).getInner() != null) {
       tn = expr.getParameters().get(0).getName()+"."+expr.getParameters().get(0).getInner().getName();
     } else {
-      tn = "FHIR."+expr.getParameters().get(0).getName();
+      tn = expr.getParameters().get(0).getName();
     }
-    if (!isKnownType(tn)) {
+    String rtn = resolveTypeName(tn);
+    if (rtn == null) {
       throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_INVALID_TYPE, tn), I18nConstants.FHIRPATH_INVALID_TYPE);
     }
+    tn = rtn;
     if (!doNotEnforceAsSingletonRule && focus.size() > 1) {
       throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_AS_COLLECTION, focus.size(), expr.toString()), I18nConstants.FHIRPATH_AS_COLLECTION); 
     }
     
     for (Base b : focus) {
       if (tn.startsWith("System.")) {
-        if (b instanceof Element &&((Element) b).isDisallowExtensions()) { 
+        if (ClassTypeInfo.isSystemValue(b)) { 
           if (b.hasType(tn.substring(7))) {
             result.add(b);
           }
         }
 
-      } else if (tn.startsWith("FHIR.")) {
+      } else if (tn.startsWith("FHIR.") && !ClassTypeInfo.isSystemValue(b)) {
         String tnp = tn.substring(5);
         if (b.fhirType().equals(tnp)) {
           result.add(b);          
         } else {
           StructureDefinition sd = worker.fetchTypeDefinition(b.fhirType());
           while (sd != null) {
-            if (compareTypeNames(tnp, sd.getType())) {
+            if (tnp.equals(sd.getType())) {
               result.add(b);
               break;
             }
@@ -6328,22 +6618,24 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (expr.getParameters().get(0).getInner() != null) {
       tn = expr.getParameters().get(0).getName()+"."+expr.getParameters().get(0).getInner().getName();
     } else {
-      tn = "FHIR."+expr.getParameters().get(0).getName();
+      tn = expr.getParameters().get(0).getName();
     }
-    if (!isKnownType(tn)) {
+    String rtn = resolveTypeName(tn);
+    if (rtn == null) {
       throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_INVALID_TYPE, tn), I18nConstants.FHIRPATH_INVALID_TYPE); 
     }
+    tn = rtn;
 
     
     for (Base b : focus) {
       if (tn.startsWith("System.")) {
-        if (b instanceof Element &&((Element) b).isDisallowExtensions()) { 
+        if (ClassTypeInfo.isSystemValue(b)) { 
           if (b.hasType(tn.substring(7))) {
             result.add(b);
           }
         }
 
-      } else if (tn.startsWith("FHIR.")) {
+      } else if (tn.startsWith("FHIR.") && !ClassTypeInfo.isSystemValue(b)) {
         String tnp = tn.substring(5);
         if (b.fhirType().equals(tnp)) {
           result.add(b);          
@@ -6477,8 +6769,10 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   /**
    * isDistinct() and distinct() compare every pair of items with doEquals(), which is slow for big collections. When every
    * item is a primitive with a value that isn't a date or a quantity, doEquals() compares the primitive values as they are,
-   * or, if either is a decimal, after removeTrailingZeros(). Then two items are equal exactly when the keys returned here are
-   * equal, as long as removeTrailingZeros() doesn't change any value that isn't a decimal's in a collection that has decimals.
+   * or, if either is a decimal, as numbers (decEqual()). Then two items are equal exactly when the keys returned here are
+   * equal: a decimal's key is its number written canonically (1e2, 100.0 and 100 are all 100), and the collection has to go
+   * pair by pair if it has a decimal and any other item whose text isn't already its canonical number (e.g. the string
+   * '1.0', which equals the decimal 1 but not the string '1'), or a decimal too big to compare as a number
    *
    * @return a key for each item, or null if the items have to be compared pair by pair
    */
@@ -6495,20 +6789,38 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       }
       if (b.hasType("decimal")) {
         hasDecimal = true;
-        v = removeTrailingZeros(v);
+        v = canonicalNumber(v);
+        if (v == null) {
+          return null;
+        }
       }
       keys.add(v);
     }
     if (hasDecimal) {
       for (int i = 0; i < focus.size(); i++) {
         String v = keys.get(i);
-        if (!focus.get(i).hasType("decimal") && !removeTrailingZeros(v).equals(v)) {
-          // e.g. the string '1.0', which equals the decimal 1 but not the string '1'
-          return null;
+        if (!focus.get(i).hasType("decimal")) {
+          String n = canonicalNumber(v);
+          if ((n != null && !n.equals(v)) || !removeTrailingZeros(v).equals(v)) {
+            return null;
+          }
         }
       }
     }
     return keys;
+  }
+
+  /** the number written canonically (no exponent, no trailing zeros, no negative zero), or null if it isn't a number of a normal size */
+  private String canonicalNumber(String v) {
+    if (!isNormalSizeDecimal(v)) {
+      return null;
+    }
+    try {
+      BigDecimal d = new BigDecimal(v);
+      return d.signum() == 0 ? "0" : d.stripTrailingZeros().toPlainString();
+    } catch (NumberFormatException e) {
+      return null;
+    }
   }
 
   private List<Base> funcSupersetOf(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
@@ -6799,9 +7111,9 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     String name = nl.get(0).primitiveValue();
     if (exp.getParameters().size() == 2) {
       List<Base> n2 = execute(context, baseToList(context.thisItem), exp.getParameters().get(1), true);
-      addToLog(name, n2);
+      addToLog(context, name, n2);
     } else { 
-      addToLog(name, focus);
+      addToLog(context, name, focus);
     }
     return focus;
   }
@@ -7105,7 +7417,12 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     String s = convertToString(focus);
     List<Base> result = new ArrayList<Base>();
     if (Utilities.isInteger(s)) {
-      result.add(new IntegerType(s).noExtensions());
+      try {
+        // through int, so that the value is normalised: '-0' is 0, '007' is 7
+        result.add(new IntegerType(Integer.parseInt(s)).noExtensions());
+      } catch (NumberFormatException e) {
+        // too big for an Integer: no result
+      }
     } else if ("true".equals(s)) {
       result.add(new IntegerType(1).noExtensions());
     } else if ("false".equals(s)) {
@@ -7169,16 +7486,42 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     List<Base> result = new ArrayList<Base>();
     if (focus.size() != 1) {
       result.add(new BooleanType(false).noExtensions());
-    } else if (focus.get(0) instanceof DateTimeType || focus.get(0) instanceof DateType) {
-      result.add(new BooleanType(true).noExtensions());
-    } else if (focus.get(0) instanceof StringType) {
-      String s = convertToString(focus.get(0));
-      result.add(new BooleanType(s != null && s.matches
-          (RegexConstants.DATE_TIME_REGEX)).noExtensions()); // FIXME Why is this regex not DATE_REGEX? Tests fail if the 'correct' regex is used.
     } else {
-      result.add(new BooleanType(false).noExtensions());
+      result.add(new BooleanType(asFHIRPathDate(focus.get(0)) != null).noExtensions());
     }
     return result;
+  }
+
+  private List<Base> funcToDate(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
+    List<Base> result = new ArrayList<Base>();
+    if (focus.size() > 1) {
+      throw makeException(expr, I18nConstants.FHIRPATH_NO_COLLECTION, "toDate", focus.size());
+    }
+    if (focus.size() == 1) {
+      String s = asFHIRPathDate(focus.get(0));
+      if (s != null) {
+        result.add(new DateType(s).noExtensions());
+      }
+    }
+    return result;
+  }
+
+  /**
+   * The item as a FHIRPath date string, or null if it isn't one and can't be converted to one: a date
+   * as it is, the date part of a dateTime or instant (the timezone is not applied), or a string in the
+   * form YYYY[-MM[-DD]] that is a real date. Works on the type name and the primitive value, so the
+   * element model and the generated classes are treated the same way
+   */
+  private String asFHIRPathDate(Base item) {
+    if (item.hasType("date")) {
+      return FHIRPathDates.isDate(item.primitiveValue()) ? item.primitiveValue() : null;
+    } else if (item.hasType("dateTime", "instant")) {
+      return FHIRPathDates.datePart(item.primitiveValue());
+    } else if (item.hasType(FHIR_TYPES_STRING)) {
+      return FHIRPathDates.isDate(item.primitiveValue()) ? item.primitiveValue() : null;
+    } else {
+      return null;
+    }
   }
 
   private List<Base> funcConformsTo(ExecutionContext context, List<Base> focus, ExpressionNode expr) throws FHIRException {
@@ -7253,7 +7596,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (s.contains(" ")) {
       String v = s.substring(0, s.indexOf(" ")).trim();
       s = s.substring(s.indexOf(" ")).trim();
-      if (!Utilities.isDecimal(v, false)) {
+      if (!Utilities.isDecimal(v, false) || !isNormalSizeDecimal(v)) {
         return null;
       }
       if (s.startsWith("'") && s.endsWith("'")) {
@@ -7279,7 +7622,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         return null;
       } 
     } else {
-      if (Utilities.isDecimal(s, true)) {
+      if (Utilities.isDecimal(s, true) && isNormalSizeDecimal(s)) {
         return new Quantity().setValue(new BigDecimal(s)).setSystem("http://unitsofmeasure.org").setCode("1");
       } else {
         return null;
@@ -7299,7 +7642,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     } else if (focus.get(0) instanceof DecimalType) {
       result.add(new BooleanType(true).noExtensions());
     } else if (focus.get(0) instanceof StringType) {
-      result.add(new BooleanType(Utilities.isDecimal(convertToString(focus.get(0)), true)).noExtensions());
+      result.add(new BooleanType(Utilities.isDecimal(convertToString(focus.get(0)), true) && isNormalSizeDecimal(convertToString(focus.get(0)))).noExtensions());
     } else {
       result.add(new BooleanType(false).noExtensions());
     } 
@@ -7347,6 +7690,9 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
     @Override
     public int compare(Base o1, Base o2) {
+      // each comparison is charged to the run's clock: sort() without criteria compares n log n times, and nothing
+      // else would check the limits while it does
+      checkLimits(context, expr, null);
       if (expr.getParameters().size() == 0) {
         // natural sort order
         return compareNatural(o1, o2, null);

@@ -11,6 +11,7 @@ import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.services.testing.CompareUtilities;
+import org.hl7.fhir.standalone.terminology.utilities.ModifierExtensionFinder;
 import org.hl7.fhir.utilities.i18n.AcceptLanguageHeader;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.FileUtilities;
@@ -59,7 +60,10 @@ public class TxServiceTestHelper {
   /** Run $validate-code against the internal terminology server */
   public static ValidationResponse runValidation(IWorkerContext context, Resource requestParameters, String lang, boolean isCodeSystem) throws JsonSyntaxException, FileNotFoundException, IOException {
     org.hl7.fhir.model.core.Parameters p = (org.hl7.fhir.model.core.Parameters) requestParameters;
-    OperationOutcome operationOutcome = checkRequest(p, isCodeSystem);
+    OperationOutcome operationOutcome = checkParameterModifiers(context, p);
+    if (operationOutcome == null) {
+      operationOutcome = checkRequest(p, isCodeSystem);
+    }
     ValueSet valueSet = null;
     String valueSetUrl = null;
     if (operationOutcome == null && !isCodeSystem) {
@@ -269,6 +273,33 @@ public class TxServiceTestHelper {
       }
     }
     return true;
+  }
+
+  /**
+   * A parameter (or a part of one) with a modifier extension makes a request that can't be processed: a
+   * modifier extension changes the meaning of what it's on, and no parameter of these operations has one that
+   * is understood. As for checkRequest, a server refuses it from its operation layer (a 4xx, with an
+   * OperationOutcome saying where the extension is), so the tester answers it itself. Returns null if there is
+   * none. (A resource a parameter carries is checked as what it is - a value set, a code system - when it's used)
+   * <p>
+   * So for this engine, the tx-ecosystem 'modifiers' tests on a modifier extension in a request parameter check
+   * this stand-in for the operation layer, not the terminology engine: the engine is given what the operation
+   * layer makes of the request (for $expand, the expansion parameters), and doesn't look for them. The ones on
+   * a modifier extension in a value set or code system do check the engine (ValueSetProcessBase
+   * checkValueSetModifiers / checkCodeSystemModifiers)
+   */
+  public static OperationOutcome checkParameterModifiers(IWorkerContext context, org.hl7.fhir.model.core.Parameters p) {
+    ModifierExtensionFinder.Found found = ModifierExtensionFinder.findInParameters(p);
+    if (found == null) {
+      return null;
+    }
+    String msg = context.formatMessage(I18nConstants.PARAMETERS_MODIFIER_EXTENSION_UNKNOWN, "'" + found.getName() + "'", found.getPath(), found.getUrls());
+    OperationOutcome operationOutcome = new OperationOutcome();
+    OperationOutcome.OperationOutcomeIssueComponent issue = operationOutcome.addIssue().setSeverity(OperationOutcome.IssueSeverity.ERROR).setCode(OperationOutcome.IssueType.BUSINESSRULE);
+    issue.addExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID, new StringType(I18nConstants.PARAMETERS_MODIFIER_EXTENSION_UNKNOWN));
+    issue.getDetails().setText(msg);
+    issue.addExpression(found.getPath());
+    return operationOutcome;
   }
 
   /**

@@ -89,3 +89,122 @@ v: {
 
 }
 -------------------------------------------------------------------------------------
+{"code" : {
+  "coding" : [{
+    "system" : "http://fhir.de/CodeSystem/dimdi/icd-10-gm",
+    "version" : "2020",
+    "code" : "A54.4† M73.04*",
+    "display" : "Bursitis gonorrhoica"
+  }]
+}, "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "severity" : "error",
+  "error" : "Unknown code 'A54.4† M73.04*' in the CodeSystem 'http://fhir.de/CodeSystem/dimdi/icd-10-gm' version '2020'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n279ms http://fhir.de/ValueSet/dimdi/icd-10-gm|2020: Validate \"[http://fhir.de/CodeSystem/dimdi/icd-10-gm|2020#A54.4† M73.04* (\"Bursitis gonorrhoica\")]\"\n279ms http://fhir.de/ValueSet/dimdi/icd-10-gm|2020: Check \"http://fhir.de/CodeSystem/dimdi/icd-10-gm|2020#A54.4† M73.04*\"\n279ms http://fhir.de/ValueSet/dimdi/icd-10-gm|2020: CodeSystem found: http://fhir.de/CodeSystem/dimdi/icd-10-gm|2020 for http://fhir.de/CodeSystem/dimdi/icd-10-gm|2020\n279ms http://fhir.de/ValueSet/dimdi/icd-10-gm|2020: check code in (http://fhir.de/CodeSystem/dimdi/icd-10-gm) at CodeableConcept.coding[0]\n279ms http://fhir.de/ValueSet/dimdi/icd-10-gm|2020: Code \"A54.4† M73.04*\" not found in http://fhir.de/CodeSystem/dimdi/icd-10-gm|2020: undefined",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "MSG_EXPERIMENTAL"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "information",
+    "code" : "business-rule",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "status-check"
+      }],
+      "text" : "Reference to experimental CodeSystem http://fhir.de/CodeSystem/dimdi/icd-10-gm|2020"
+    }
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code 'A54.4† M73.04*' in the CodeSystem 'http://fhir.de/CodeSystem/dimdi/icd-10-gm' version '2020'"
+    },
+    "expression" : ["CodeableConcept.coding[0].code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "coding" : [{
+    "system" : "http://fhir.de/CodeSystem/dimdi/icd-10-gm",
+    "version" : "2021",
+    "code" : "I10.0",
+    "display" : "Benigne essentielle Hypertonie"
+  }]
+}, "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Benigne essentielle Hypertonie",
+  "code" : "I10.0",
+  "system" : "http://fhir.de/CodeSystem/dimdi/icd-10-gm",
+  "version" : "2021",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1053ms http://fhir.de/ValueSet/dimdi/icd-10-gm|2021: Validate \"[http://fhir.de/CodeSystem/dimdi/icd-10-gm|2021#I10.0 (\"Benigne essentielle Hypertonie\")]\"\n1054ms http://fhir.de/ValueSet/dimdi/icd-10-gm|2021: Check \"http://fhir.de/CodeSystem/dimdi/icd-10-gm|2021#I10.0\"\n1054ms http://fhir.de/ValueSet/dimdi/icd-10-gm|2021: CodeSystem found: http://fhir.de/CodeSystem/dimdi/icd-10-gm|2021 for http://fhir.de/CodeSystem/dimdi/icd-10-gm|2021\n1054ms http://fhir.de/ValueSet/dimdi/icd-10-gm|2021: check code in (http://fhir.de/CodeSystem/dimdi/icd-10-gm) at CodeableConcept.coding[0]\n1054ms http://fhir.de/ValueSet/dimdi/icd-10-gm|2021: Code \"I10.0\" found in http://fhir.de/CodeSystem/dimdi/icd-10-gm|2021",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "MSG_EXPERIMENTAL"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "information",
+    "code" : "business-rule",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "status-check"
+      }],
+      "text" : "Reference to experimental CodeSystem http://fhir.de/CodeSystem/dimdi/icd-10-gm|2021"
+    }
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------

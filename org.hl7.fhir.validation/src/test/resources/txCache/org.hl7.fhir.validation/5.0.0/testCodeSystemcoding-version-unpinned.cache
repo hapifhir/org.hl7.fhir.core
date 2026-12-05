@@ -1,0 +1,59 @@
+-------------------------------------------------------------------------------------
+{"code" : {
+  "coding" : [{
+    "system" : "http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned",
+    "version" : "1.00",
+    "code" : "17"
+  }]
+}, "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Seventeen",
+  "code" : "17",
+  "system" : "http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned",
+  "version" : "1.00",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned/vs|1.00: Validate \"[http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned|1.00#17 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned/vs|1.00: Check \"http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned|1.00#17\"\n1ms http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned/vs|1.00: CodeSystem found: http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned|1.00 for http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned|1.00\n2ms http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned/vs|1.00: check code in (http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned) at CodeableConcept.coding[0]\n2ms http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned/vs|1.00: Code \"17\" found in http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned|1.00",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned",
+  "version" : "1.00",
+  "code" : "17"
+}, "url": "http://hl7.org/fhir/test/ValueSet/coding-version-unpinned", "version": "1.00", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "externalSource":"StructureDefinition[http://hl7.org/fhir/test/StructureDefinition/coding-version-unpinned-profile|1.0.0]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Seventeen",
+  "code" : "17",
+  "system" : "http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned",
+  "version" : "1.00",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/test/ValueSet/coding-version-unpinned|1.00: Analysing http://hl7.org/fhir/test/ValueSet/coding-version-unpinned|1.00 for validation purposes\n1ms http://hl7.org/fhir/test/ValueSet/coding-version-unpinned|1.00: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/test/ValueSet/coding-version-unpinned|1.00: Prepare include[0]: \"(http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned)\"\n1ms http://hl7.org/fhir/test/ValueSet/coding-version-unpinned|1.00: CodeSystem found: \"http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned|1.00\"\n1ms http://hl7.org/fhir/test/ValueSet/coding-version-unpinned|1.00: Validate \"[http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned|1.00#17 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/coding-version-unpinned|1.00: Check \"http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned|1.00#17\"\n2ms http://hl7.org/fhir/test/ValueSet/coding-version-unpinned|1.00: CodeSystem found: http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned|1.00 for http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned|1.00\n2ms http://hl7.org/fhir/test/ValueSet/coding-version-unpinned|1.00: check code in (http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned) at Coding\n2ms http://hl7.org/fhir/test/ValueSet/coding-version-unpinned|1.00: Code \"17\" found in http://hl7.org/fhir/test/CodeSystem/coding-version-unpinned|1.00",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------

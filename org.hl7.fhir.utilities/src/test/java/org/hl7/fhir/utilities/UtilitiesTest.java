@@ -656,4 +656,11 @@ class UtilitiesTest {
       Arguments.of("SGVsb!") // a lone character in the last unit once the '!' is gone
     );
   }
+
+  // the bounds of an Integer, both ways: the sign isn't part of the comparison
+  @ParameterizedTest
+  @CsvSource({"2147483647,true", "2147483648,false", "-2147483648,true", "-2147483649,false", "-9999999999,false", "9999999999,false", "-0,true", "-,false"})
+  void testIsIntegerBounds(String s, boolean expected) {
+    Assertions.assertEquals(expected, Utilities.isInteger(s), s);
+  }
 }

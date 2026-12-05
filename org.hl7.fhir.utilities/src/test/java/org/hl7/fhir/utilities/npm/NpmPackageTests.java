@@ -14,6 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -186,6 +187,81 @@ class NpmPackageTests implements ResourceLoaderTests {
     }
     thrown = Assertions.assertThrows(IOException.class, () -> NpmPackage.fromZip(new ByteArrayInputStream(zipBytes.toByteArray()), false, "test"));
     assertTrue(thrown.getMessage().contains("which are the same file to some systems"), thrown.getMessage());
+  }
+
+  /** The XIG takes packages with duplicate names anyway, keeping the first file of the name */
+  @Test
+  void testDuplicateNamesAllowed(@TempDir Path tempDir) throws IOException {
+    byte[] exact = buildTgz("UTF-8", "package/package.json", "{\"name\":\"other\",\"version\":\"9.9.9\"}".getBytes(StandardCharsets.UTF_8));
+    NpmPackage npm = NpmPackage.fromPackageAllowingDuplicateNames(new ByteArrayInputStream(exact), "test");
+    assertEquals("test", npm.name());
+
+    // a name that differs in case, with other content: skipped, so the package doesn't have it at all
+    byte[] variant = buildTgz("UTF-8", "./package/Package.JSON", "{\"name\":\"other\",\"version\":\"9.9.9\"}".getBytes(StandardCharsets.UTF_8));
+    npm = NpmPackage.fromPackageAllowingDuplicateNames(new ByteArrayInputStream(variant), "test");
+    assertEquals("test", npm.name());
+    assertFalse(npm.hasFile("package", "Package.JSON"));
+
+    // extracting to disk, as the package cache does: the names skipped are in the marker beside the package folder
+    String folder = tempDir.resolve("x").toString();
+    npm = NpmPackage.extractFromTgz(new ByteArrayInputStream(exact), "test", folder, true, true);
+    assertEquals("test", npm.name());
+    assertEquals("package/package.json\n", new String(Files.readAllBytes(tempDir.resolve("x").resolve(NpmPackage.DUPLICATE_NAMES_MARKER)), StandardCharsets.UTF_8));
+  }
+
+  /** In lenient mode, the first of two examples of the same name is the one used (as for any other name), and no marker is written */
+  @Test
+  void testDuplicateExamplesAllowedFirstWins(@TempDir Path tempDir) throws IOException {
+    byte[] tgz = tgzOf("package/examples/x.json", patient("a"), "package/examples/x.json", patient("b"));
+    NpmPackage npm = NpmPackage.fromPackageAllowingDuplicateNames(new ByteArrayInputStream(tgz), "test");
+    assertTrue(new String(npm.load("examples", "x.json").readAllBytes(), StandardCharsets.UTF_8).contains("\"a\""));
+    NpmPackage.extractFromTgz(new ByteArrayInputStream(tgz), "test", tempDir.resolve("x").toString(), true, true);
+    assertTrue(new String(Files.readAllBytes(tempDir.resolve("x").resolve("package").resolve("examples").resolve("x.json")), StandardCharsets.UTF_8).contains("\"a\""));
+    assertFalse(Files.exists(tempDir.resolve("x").resolve(NpmPackage.DUPLICATE_NAMES_MARKER)));
+  }
+
+  /** A skipped file is still decompressed (to get past it), so it counts towards the size limit */
+  @Test
+  void testSkippedDuplicatesCountTowardsTheLimit() throws IOException {
+    byte[] big = new byte[1000];
+    Arrays.fill(big, (byte) 'x');
+    byte[] tgz = tgzOf("package/a.txt", big, "package/a.txt", big);
+    NpmPackage.TgzEntryHandler none = new NpmPackage.TgzEntryHandler() {
+      @Override
+      public void folder(String name) {
+        // nothing
+      }
+
+      @Override
+      public void file(String name, InputStream content) throws IOException {
+        content.transferTo(OutputStream.nullOutputStream());
+      }
+    };
+    long limit = PACKAGE_JSON.length + 1500;
+    IOException thrown = Assertions.assertThrows(IOException.class, () -> NpmPackage.readTgz(new ByteArrayInputStream(tgz), "test", limit, true, none));
+    assertTrue(thrown.getMessage().contains("exceeds the limit"), thrown.getMessage());
+  }
+
+  /** Lenient or not, a name with a .. segment is refused */
+  @Test
+  void testDotDotRefusedWhenLenient(@TempDir Path tempDir) throws IOException {
+    byte[] tgz = buildTgz("UTF-8", "package/../evil.json", PACKAGE_JSON);
+    IOException thrown = Assertions.assertThrows(IOException.class, () -> NpmPackage.fromPackageAllowingDuplicateNames(new ByteArrayInputStream(tgz), "test"));
+    assertEquals("Entry with an illegal name: package/../evil.json", thrown.getMessage());
+    thrown = Assertions.assertThrows(IOException.class, () -> NpmPackage.extractFromTgz(new ByteArrayInputStream(tgz), "test", tempDir.resolve("x").toString(), true, true));
+    assertEquals("Entry with an illegal name: package/../evil.json", thrown.getMessage());
+  }
+
+  /** a package (with package.json) with these files, in this order: name, content, name, content... */
+  private static byte[] tgzOf(Object... files) throws IOException {
+    ByteArrayOutputStream tar = new ByteArrayOutputStream();
+    try (TarArchiveOutputStream tarOut = new TarArchiveOutputStream(new GzipCompressorOutputStream(tar), "UTF-8")) {
+      addTarEntry(tarOut, "package/package.json", PACKAGE_JSON);
+      for (int i = 0; i < files.length; i += 2) {
+        addTarEntry(tarOut, (String) files[i], (byte[]) files[i + 1]);
+      }
+    }
+    return tar.toByteArray();
   }
 
   /**

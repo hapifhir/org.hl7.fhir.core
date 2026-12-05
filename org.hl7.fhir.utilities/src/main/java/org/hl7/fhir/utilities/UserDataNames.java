@@ -80,6 +80,7 @@ public class UserDataNames {
   public static final String tx_known_supplements = "supplements.installed";
   public static final String tx_designation_no_language = "tx.designation.no-language"; // on a designation merged into a code system from a supplement that has no language: its language is unknown - it does not take the code system's language
   public static final String tx_implicit_vs_by_url = "tx.implicit.vs.by-url"; // an implicit value set that goes to a terminology server by its url, not as a resource (see ImplicitValueSets)
+  public static final String tx_modifier_extensions = "tx.modifier-extensions"; // on a terminology resource: the first modifier extension in it, or that there's none (see ModifierExtensionFinder)
 
   public static final String validator_bundle_resolution = "validator.bundle.resolution";
   public static final String validator_bundle_resolved = "validator.bundle.resolved";
@@ -164,6 +165,7 @@ public class UserDataNames {
   public static final String IGNORE_ISSUE_MESSAGE = "IGNORE_ISSUE_MESSAGE";
   public static final String VS_EXPANSION_VERSION_MAP = "VS_EXPANSION_VERSION_MAP";
   public static final String CS_SUPPLEMENT_LIST = "CS_SUPPLEMENT_LIST";
+  public static final String CS_SUPPLEMENT_BASE = "CS_SUPPLEMENT_BASE"; // on a code system with supplements merged into it (CodeSystemUtilities.mergeSupplements): the code system they were merged into, as it is loaded
   public static final String CONTAINED_RESOURCE = "CONTAINED_RESOURCE";
   // on a contained resource returned by a #id lookup: the resource that contains it, so that a #id
   // inside the contained resource can be resolved against its siblings
