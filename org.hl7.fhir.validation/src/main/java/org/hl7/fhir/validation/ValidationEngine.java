@@ -249,8 +249,8 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
 
   private ContextUtilities cu = null;
 
-  /** the default number of resources that fetch() keeps converted to the element model */
-  public static final int DEFAULT_FETCH_CACHE_SIZE = 100;
+  /** the default for the most resources that fetch() keeps converted to the element model */
+  public static final int DEFAULT_FETCH_CACHE_MAX_SIZE = 100;
 
   /**
    * A resource of the context that fetch() converted to the element model, and the resource instance it
@@ -271,7 +271,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    * element takes several times the size of its JSON, and each copy of the engine keeps its own
    */
   @Getter
-  private volatile int fetchCacheMaxSize = DEFAULT_FETCH_CACHE_SIZE;
+  private volatile int fetchCacheMaxSize = DEFAULT_FETCH_CACHE_MAX_SIZE;
 
   /** the resources that fetch() converted, by URL, least recently used first. Guarded by itself */
   private final LinkedHashMap<String, FetchedElement> fetchedElements = new LinkedHashMap<String, FetchedElement>(16, 0.75f, true) {
@@ -1493,14 +1493,15 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   /**
    * Converting a resource of the context to the element model (compose to JSON, parse) is expensive, and
    * invariants such as 'http://.../ConceptMap/x'.resolve() fetch the same resources for every instance that
-   * is validated (the InstanceValidator fetches each URL once per validation). So the last used conversions
+   * is validated (the InstanceValidator fetches each resource it finds once per validation). So the last used conversions
    * are kept (see setFetchCacheMaxSize()), and each call gets a copy, which the validator can decorate
    * (parents, slices, messages).
    *
    * The kept element is never handed out, it is only copied, under its lock: the element model isn't
    * thread-safe (e.g. NamedItemList builds its name map lazily), so concurrent validations must not
-   * navigate a shared element. The copies share no mutable state with it (Element.copyValues copies the
-   * narrative too).
+   * navigate a shared element. The copies share no mutable state with it: Element.copyValues copies the
+   * narrative too, and shares only the parser's source object (nativeObject), which the validator doesn't
+   * change (the ViewDefinition check works on its own copy).
    *
    * This assumes that the content of a resource of the context doesn't change after fetchResource()
    * returned it. A resource that is replaced in the context is a new instance, and is converted again
@@ -1542,8 +1543,8 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   /**
-   * Set the number of resources that fetch() keeps converted to the element model (the least recently
-   * used are dropped first), 0 to keep none. The default is DEFAULT_FETCH_CACHE_SIZE
+   * Set the most resources that fetch() keeps converted to the element model (the least recently
+   * used are dropped first), 0 to keep none. The default is DEFAULT_FETCH_CACHE_MAX_SIZE
    */
   public void setFetchCacheMaxSize(int fetchCacheMaxSize) {
     synchronized (fetchedElements) {

@@ -193,7 +193,7 @@ class ValidationEngineFetchTests {
   @Test
   void testTheCacheIsLimited() throws Exception {
     ValidationEngine limited = new ValidationEngine(engine);
-    assertEquals(ValidationEngine.DEFAULT_FETCH_CACHE_SIZE, limited.getFetchCacheMaxSize());
+    assertEquals(ValidationEngine.DEFAULT_FETCH_CACHE_MAX_SIZE, limited.getFetchCacheMaxSize());
     assertTrue(limited.getFetchCacheUrls().isEmpty(), "a copy of an engine doesn't share the converted resources");
 
     String third = "http://example.org/fhir/CodeSystem/fetch-test-third";
@@ -236,16 +236,21 @@ class ValidationEngineFetchTests {
 
   /**
    * A FHIRPath expression that resolves the same URL several times fetches it once per validation 
-   * (ValidatorHostServices.resolveReference uses the fetch cache of the validation)
+   * (ValidatorHostServices.resolveReference uses the fetch cache of the validation). Like in the reference
+   * validation, only resources that were found are kept: a URL that isn't found is fetched again
    */
   @Test
   void testAValidationFetchesAUrlOnce() throws Exception {
     AtomicInteger fetches = new AtomicInteger();
+    AtomicInteger unknownFetches = new AtomicInteger();
+    String unknownUrl = "http://example.org/fhir/CodeSystem/fetch-test-unknown";
     ValidationEngine counting = new ValidationEngine(engine) {
       @Override
       public Element fetch(IResourceValidator validator, Object appContext, String url) throws IOException {
         if (TEST_URL.equals(url)) {
           fetches.incrementAndGet();
+        } else if (unknownUrl.equals(url)) {
+          unknownFetches.incrementAndGet();
         }
         return super.fetch(validator, appContext, url);
       }
@@ -258,7 +263,8 @@ class ValidationEngineFetchTests {
       + "\"differential\":{\"element\":[{\"id\":\"Patient\",\"path\":\"Patient\",\"constraint\":["
       + "{\"key\":\"fct-1\",\"severity\":\"error\",\"human\":\"resolves\",\"expression\":\"" + resolve + ".concept.count() = " + TEST_CONCEPTS
       + " and " + resolve + ".concept.where(code = 'c3').exists()\"},"
-      + "{\"key\":\"fct-2\",\"severity\":\"error\",\"human\":\"fails\",\"expression\":\"" + resolve + ".concept.count() = 99\"}]}]}}";
+      + "{\"key\":\"fct-2\",\"severity\":\"error\",\"human\":\"fails\",\"expression\":\"" + resolve + ".concept.count() = 99\"},"
+      + "{\"key\":\"fct-3\",\"severity\":\"error\",\"human\":\"unknown\",\"expression\":\"'" + unknownUrl + "'.resolve().empty() and '" + unknownUrl + "'.resolve().empty()\"}]}]}}";
     byte[] snapshot = counting.generateSnapshot(profile.getBytes(StandardCharsets.UTF_8), FhirFormat.JSON);
     counting.getContext().cacheResource(new JsonParser(counting.getContext().getModelContext()).parse(new ByteArrayInputStream(snapshot)));
 
@@ -272,6 +278,7 @@ class ValidationEngineFetchTests {
       assertEquals(1, errors.size(), () -> "errors: " + errors);
       assertTrue(errors.get(0).contains("fct-2"), errors.get(0));
       assertEquals(validation, fetches.get(), "three resolve() of the same URL, one fetch per validation");
+      assertEquals(2 * validation, unknownFetches.get(), "a URL that isn't found isn't kept");
     }
   }
 

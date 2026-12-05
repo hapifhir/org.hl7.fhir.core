@@ -7384,7 +7384,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         return new ImplementationGuideValidator(this).validateImplementationGuide(valContext, errors, element, stack) && ok;
       } else if ("http://hl7.org/fhir/uv/sql-on-fhir/StructureDefinition/ViewDefinition".equals(element.getProperty().getStructure().getUrl())) {
         if (element.getNativeObject() != null && element.getNativeObject() instanceof JsonObject) {
-          JsonObject json = (JsonObject) element.getNativeObject();
+          // the check writes user data into the JSON, and copies of an element share it (e.g. the copies
+          // that ValidationEngine.fetch() returns), so it works on its own copy
+          JsonObject json = ((JsonObject) element.getNativeObject()).deepCopy();
           Validator sqlv = new Validator(context, fpe, new ArrayList<>(), TrueFalseOrUnknown.UNKNOWN, TrueFalseOrUnknown.UNKNOWN, TrueFalseOrUnknown.UNKNOWN);
           sqlv.checkViewDefinition(stack.getLiteralPath(), json);
           errors.addAll(sqlv.getIssues());

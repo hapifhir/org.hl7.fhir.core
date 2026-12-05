@@ -1646,7 +1646,7 @@ public class Element extends Base implements NamedItem {
     dest.source = source;
     dest.format = format;
     dest.ignorePropertyOrder = ignorePropertyOrder;
-    dest.nativeObject = nativeObject; // shared: the parser's source object, only read
+    dest.nativeObject = nativeObject; // shared: the parser's source object (the validator reads it, and works on a copy where it would change it)
     dest.resourceDefinition = resourceDefinition;
     dest.webPath = webPath;
   }
