@@ -97,11 +97,12 @@ public class Utilities {
     // check bounds -2,147,483,648..2,147,483,647
     if (value.length() > 10)
       return false;
+    // (value, not string: the sign isn't part of the comparison)
     if (string.startsWith("-")) {
-      if (value.length() == 10 && string.compareTo("2147483648") > 0)
+      if (value.length() == 10 && value.compareTo("2147483648") > 0)
         return false;
     } else {
-      if (value.length() == 10 && string.compareTo("2147483647") > 0)
+      if (value.length() == 10 && value.compareTo("2147483647") > 0)
         return false;
     }
     return true;
