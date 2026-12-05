@@ -1,5 +1,6 @@
 package org.hl7.fhir.terminologies;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -9,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.hl7.fhir.model.core.ValueSet;
@@ -21,6 +24,7 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -134,6 +138,51 @@ class VCLParserTest {
     assertEquals("a+b", VCLParser.vclFromImplicitUrl(VCLParser.VCL_URI + "a+b"));
     assertNull(VCLParser.vclFromImplicitUrl("http://example.org/ValueSet/x"));
     assertThrows(VCLParser.VCLParseException.class, () -> VCLParser.vclFromImplicitUrl(VCLParser.VCL_URI + "a%2"));
+  }
+
+  private static String json(ValueSet vs) throws IOException {
+    return new JsonParser(ModelContext.minimalContext()).composeString(vs);
+  }
+
+  // Integer.parseInt accepts a sign, so these got past the check that a % is followed by two hex digits
+  @ParameterizedTest
+  @ValueSource(strings = {"%-1", "%+1", "%-F", "a%+Fb"})
+  void testImplicitUrlRejectsSignedPercentEscape(String encoded) {
+    assertThrows(VCLParser.VCLParseException.class, () -> VCLParser.vclFromImplicitUrl(VCLParser.VCL_URI + encoded));
+  }
+
+  // a URI or version that is the last item in a filter list must stop at the closing brace. With a space before the
+  // brace it already does, so the two must give the same value set
+  @ParameterizedTest
+  @ValueSource(strings = {"{q=1, p^http://x/vs}.c", "{q=1, p^http://x/vs|1.0}.c"})
+  void testUriOrVersionBeforeClosingBrace(String vcl) throws Exception {
+    assertEquals(json(VCLParser.parse(vcl.replace("}", " }"))), json(VCLParser.parse(vcl)));
+  }
+
+  @Test
+  void testStrayClosingBraceAfterUri() {
+    assertThrows(VCLParser.VCLParseException.class, () -> VCLParser.parse("p^http://x/vs}"));
+  }
+
+  // an empty quoted code, property or value gives an invalid compose (a concept with no code, a filter with no
+  // property or value), so it has to be an error
+  @ParameterizedTest
+  @ValueSource(strings = {"\"\"", "p=\"\"", "\"\"=x"})
+  void testEmptyQuotedValueIsAnError(String vcl) {
+    assertThrows(VCLParser.VCLParseException.class, () -> VCLParser.parse(vcl));
+  }
+
+  // the implicit VCL urls the parser writes into the compose have to parse back: an "of" whose source is a URI
+  // was written as uri.property, which reads back as one URI
+  @Test
+  void testImplicitUrlForOfWithUriSourceParses() throws Exception {
+    String json = json(VCLParser.parse("(http://s)x,(http://t)(http://a/vs .p)"));
+    Matcher m = Pattern.compile(Pattern.quote(VCLParser.VCL_URI) + "[^\"]*").matcher(json);
+    assertTrue(m.find(), "expected an implicit VCL url in " + json);
+    do {
+      String inner = VCLParser.vclFromImplicitUrl(m.group());
+      assertDoesNotThrow(() -> VCLParser.parse(inner), inner);
+    } while (m.find());
   }
 
   @Test
