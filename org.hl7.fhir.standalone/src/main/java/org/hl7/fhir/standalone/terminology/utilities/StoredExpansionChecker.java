@@ -222,7 +222,7 @@ public class StoredExpansionChecker {
    * on its own matches any version of that edition)
    */
   public interface VersionMatcher {
-    boolean matches(String system, String candidate, String criteria);
+    boolean versionMatches(String system, String candidate, String criteria);
   }
 
   /**
@@ -308,7 +308,7 @@ public class StoredExpansionChecker {
       Set<String> used = versionsUsed(exp, rule[1]);
       boolean ok = !used.isEmpty();
       for (String u : used) {
-        ok = ok && (u.equals(rule[2]) || matcher.matches(rule[1], u, rule[2]));
+        ok = ok && (u.equals(rule[2]) || matcher.versionMatches(rule[1], u, rule[2]));
       }
       if (!ok) {
         return new Problem(I18nConstants.VALUESET_STORED_EXPANSION_VERSION, used.isEmpty() ? "(none recorded)" : String.join(", ", used), rule[1], rule[2], rule[0]);
