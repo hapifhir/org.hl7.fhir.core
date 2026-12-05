@@ -266,15 +266,18 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
   }
 
-  /** the number of resources that fetch() keeps converted, 0 to keep none */
+  /**
+   * the most resources that fetch() keeps converted, 0 to keep none. It counts resources, not bytes: a converted
+   * element takes several times the size of its JSON, and each copy of the engine keeps its own
+   */
   @Getter
-  private volatile int fetchCacheSize = DEFAULT_FETCH_CACHE_SIZE;
+  private volatile int fetchCacheMaxSize = DEFAULT_FETCH_CACHE_SIZE;
 
   /** the resources that fetch() converted, by URL, least recently used first. Guarded by itself */
   private final LinkedHashMap<String, FetchedElement> fetchedElements = new LinkedHashMap<String, FetchedElement>(16, 0.75f, true) {
     @Override
     protected boolean removeEldestEntry(Map.Entry<String, FetchedElement> eldest) {
-      return size() > fetchCacheSize;
+      return size() > fetchCacheMaxSize;
     }
   };
 
@@ -300,7 +303,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     debug = other.debug;
     logValidationProgress = other.logValidationProgress;
     fetcher = other.fetcher;
-    fetchCacheSize = other.fetchCacheSize; // the converted resources aren't shared
+    fetchCacheMaxSize = other.fetchCacheMaxSize; // the converted resources aren't shared
     policyAdvisor = other.policyAdvisor;
     locator = other.locator;
     noExtensibleBindingMessages = other.noExtensibleBindingMessages;
@@ -1491,7 +1494,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    * Converting a resource of the context to the element model (compose to JSON, parse) is expensive, and
    * invariants such as 'http://.../ConceptMap/x'.resolve() fetch the same resources for every instance that
    * is validated (the InstanceValidator fetches each URL once per validation). So the last used conversions
-   * are kept (see setFetchCacheSize()), and each call gets a copy, which the validator can decorate
+   * are kept (see setFetchCacheMaxSize()), and each call gets a copy, which the validator can decorate
    * (parents, slices, messages).
    *
    * The kept element is never handed out, it is only copied, under its lock: the element model isn't
@@ -1506,7 +1509,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   public Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRException, IOException {
     Resource resource = context.fetchResource(Resource.class, url);
     if (resource != null) {
-      if (fetchCacheSize <= 0) {
+      if (fetchCacheMaxSize <= 0) {
         return new ObjectConverter(context).convert(resource);
       }
       Element element;
@@ -1527,7 +1530,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       }
       Element copy;
       synchronized (element) {
-        copy = element.copy(EnumSet.allOf(Base.CopyObjectOptions.class));
+        copy = element.copy(Base.COPY_ALL);
       }
       copy.numberChildren(); // copy() doesn't copy the indexes
       return copy;
@@ -1542,11 +1545,11 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    * Set the number of resources that fetch() keeps converted to the element model (the least recently
    * used are dropped first), 0 to keep none. The default is DEFAULT_FETCH_CACHE_SIZE
    */
-  public void setFetchCacheSize(int fetchCacheSize) {
+  public void setFetchCacheMaxSize(int fetchCacheMaxSize) {
     synchronized (fetchedElements) {
-      this.fetchCacheSize = Math.max(0, fetchCacheSize);
+      this.fetchCacheMaxSize = Math.max(0, fetchCacheMaxSize);
       Iterator<String> iterator = fetchedElements.keySet().iterator();
-      while (fetchedElements.size() > this.fetchCacheSize && iterator.hasNext()) {
+      while (fetchedElements.size() > this.fetchCacheMaxSize && iterator.hasNext()) {
         iterator.next();
         iterator.remove();
       }

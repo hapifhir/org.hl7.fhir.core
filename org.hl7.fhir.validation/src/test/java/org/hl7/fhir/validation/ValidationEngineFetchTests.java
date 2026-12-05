@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -11,7 +12,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -81,6 +81,29 @@ class ValidationEngineFetchTests {
     for (int i = 0; i < concepts.size(); i++) {
       assertEquals(i, concepts.get(i).getIndex());
     }
+
+    // what the composer doesn't write, but the validator reads (the parser's source object for
+    // the ViewDefinition checks), is kept too
+    assertNotNull(second.getNativeObject());
+    assertNotNull(concepts.get(0).getNativeObject());
+  }
+
+  /** the copy keeps what the parser recorded but the composer doesn't write, e.g. the definition of an additional resource */
+  @Test
+  void testCopyKeepsWhatTheComposerDoesntWrite() throws Exception {
+    CodeSystem cs = engine.getContext().fetchResource(CodeSystem.class, URL, VersionResolutionRules.defaultRule());
+    Element original = new ObjectConverter(engine.getContext()).convert(cs);
+    original.setResourceDefinition("http://example.org/fhir/StructureDefinition/additional-resource");
+    original.setWebPath("codesystem-administrative-gender.html");
+    original.setIgnorePropertyOrder(true);
+
+    Element copy = original.copy(Base.COPY_ALL);
+    assertEquals(original.getResourceDefinition(), copy.getResourceDefinition());
+    assertEquals(original.getWebPath(), copy.getWebPath());
+    assertTrue(copy.isIgnorePropertyOrder());
+    assertTrue(copy.getChildrenByName("concept").get(0).isIgnorePropertyOrder());
+    assertNotNull(original.getNativeObject());
+    assertSame(original.getNativeObject(), copy.getNativeObject());
   }
 
   @Test
@@ -97,7 +120,7 @@ class ValidationEngineFetchTests {
   void testCopiesDontShareTheNarrative() throws Exception {
     String patient = "{\"resourceType\":\"Patient\",\"text\":{\"status\":\"generated\",\"div\":\"<div xmlns=\\\"http://www.w3.org/1999/xhtml\\\"><p>Narrative</p></div>\"}}";
     Element original = Manager.parseSingle(engine.getContext(), new ByteArrayInputStream(patient.getBytes(StandardCharsets.UTF_8)), FhirFormat.JSON);
-    Element copy = original.copy(EnumSet.allOf(Base.CopyObjectOptions.class));
+    Element copy = original.copy(Base.COPY_ALL);
     var div = original.getNamedChild("text").getNamedChild("div").getXhtml();
     var copiedDiv = copy.getNamedChild("text").getNamedChild("div").getXhtml();
     assertNotSame(div, copiedDiv);
@@ -170,12 +193,12 @@ class ValidationEngineFetchTests {
   @Test
   void testTheCacheIsLimited() throws Exception {
     ValidationEngine limited = new ValidationEngine(engine);
-    assertEquals(ValidationEngine.DEFAULT_FETCH_CACHE_SIZE, limited.getFetchCacheSize());
+    assertEquals(ValidationEngine.DEFAULT_FETCH_CACHE_SIZE, limited.getFetchCacheMaxSize());
     assertTrue(limited.getFetchCacheUrls().isEmpty(), "a copy of an engine doesn't share the converted resources");
 
     String third = "http://example.org/fhir/CodeSystem/fetch-test-third";
     limited.getContext().cacheResource(codeSystem(third, 2));
-    limited.setFetchCacheSize(2);
+    limited.setFetchCacheMaxSize(2);
     String expected = compose(limited.fetch(null, null, URL));
     limited.fetch(null, null, TEST_URL);
     limited.fetch(null, null, URL);
@@ -183,15 +206,15 @@ class ValidationEngineFetchTests {
     limited.fetch(null, null, third);
     assertEquals(List.of(URL, third), limited.getFetchCacheUrls());
 
-    limited.setFetchCacheSize(1);
+    limited.setFetchCacheMaxSize(1);
     assertEquals(List.of(third), limited.getFetchCacheUrls());
 
-    limited.setFetchCacheSize(0);
+    limited.setFetchCacheMaxSize(0);
     assertTrue(limited.getFetchCacheUrls().isEmpty());
     assertEquals(expected, compose(limited.fetch(null, null, URL)));
     assertTrue(limited.getFetchCacheUrls().isEmpty());
 
-    limited.setFetchCacheSize(2);
+    limited.setFetchCacheMaxSize(2);
     limited.fetch(null, null, URL);
     limited.clearFetchCache();
     assertTrue(limited.getFetchCacheUrls().isEmpty());

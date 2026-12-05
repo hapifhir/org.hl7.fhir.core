@@ -1645,6 +1645,10 @@ public class Element extends Base implements NamedItem {
     dest.isNull = isNull;
     dest.source = source;
     dest.format = format;
+    dest.ignorePropertyOrder = ignorePropertyOrder;
+    dest.nativeObject = nativeObject; // shared: the parser's source object, only read
+    dest.resourceDefinition = resourceDefinition;
+    dest.webPath = webPath;
   }
   
   public boolean isIgnorePropertyOrder() {
