@@ -165,6 +165,7 @@ public class UserDataNames {
   public static final String IGNORE_ISSUE_MESSAGE = "IGNORE_ISSUE_MESSAGE";
   public static final String VS_EXPANSION_VERSION_MAP = "VS_EXPANSION_VERSION_MAP";
   public static final String CS_SUPPLEMENT_LIST = "CS_SUPPLEMENT_LIST";
+  public static final String CS_SUPPLEMENT_BASE = "CS_SUPPLEMENT_BASE"; // on a code system with supplements merged into it (CodeSystemUtilities.mergeSupplements): the code system they were merged into, as it is loaded
   public static final String CONTAINED_RESOURCE = "CONTAINED_RESOURCE";
   // on a contained resource returned by a #id lookup: the resource that contains it, so that a #id
   // inside the contained resource can be resolved against its siblings
