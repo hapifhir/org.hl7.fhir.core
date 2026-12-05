@@ -281,6 +281,12 @@ public class TxServiceTestHelper {
    * is understood. As for checkRequest, a server refuses it from its operation layer (a 4xx, with an
    * OperationOutcome saying where the extension is), so the tester answers it itself. Returns null if there is
    * none. (A resource a parameter carries is checked as what it is - a value set, a code system - when it's used)
+   * <p>
+   * So for this engine, the tx-ecosystem 'modifiers' tests on a modifier extension in a request parameter check
+   * this stand-in for the operation layer, not the terminology engine: the engine is given what the operation
+   * layer makes of the request (for $expand, the expansion parameters), and doesn't look for them. The ones on
+   * a modifier extension in a value set or code system do check the engine (ValueSetProcessBase
+   * checkValueSetModifiers / checkCodeSystemModifiers)
    */
   public static OperationOutcome checkParameterModifiers(IWorkerContext context, org.hl7.fhir.model.core.Parameters p) {
     ModifierExtensionFinder.Found found = ModifierExtensionFinder.findInParameters(p);

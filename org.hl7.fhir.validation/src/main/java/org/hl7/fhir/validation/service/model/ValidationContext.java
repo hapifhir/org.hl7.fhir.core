@@ -110,6 +110,11 @@ public class ValidationContext {
   @SerializedName("doImplicitFHIRPathStringConversion")
   private
   boolean doImplicitFHIRPathStringConversion = false;
+
+  @JsonProperty("fhirPathTypesCaseInsensitive")
+  @SerializedName("fhirPathTypesCaseInsensitive")
+  private
+  boolean fhirPathTypesCaseInsensitive = false;
   @JsonProperty("htmlInMarkdownCheck")
   @SerializedName("htmlInMarkdownCheck")
   private
@@ -414,6 +419,7 @@ public class ValidationContext {
     this.displayWarnings = other.displayWarnings;
     this.wantInvariantsInMessages = other.wantInvariantsInMessages;
     this.doImplicitFHIRPathStringConversion = other.doImplicitFHIRPathStringConversion;
+    this.fhirPathTypesCaseInsensitive = other.fhirPathTypesCaseInsensitive;
     this.htmlInMarkdownCheck = other.htmlInMarkdownCheck;
     this.allowDoubleQuotesInFHIRPath = other.allowDoubleQuotesInFHIRPath;
     this.disableDefaultResourceFetcher = other.disableDefaultResourceFetcher;
@@ -783,10 +789,23 @@ public class ValidationContext {
     return doImplicitFHIRPathStringConversion;
   }
 
+  @SerializedName("fhirPathTypesCaseInsensitive")
+  @JsonProperty("fhirPathTypesCaseInsensitive")
+  public boolean isFhirPathTypesCaseInsensitive() {
+    return fhirPathTypesCaseInsensitive;
+  }
+
   @SerializedName("doImplicitFHIRPathStringConversion")
   @JsonProperty("doImplicitFHIRPathStringConversion")
   public ValidationContext setDoImplicitFHIRPathStringConversion(boolean doImplicitFHIRPathStringConversion) {
     this.doImplicitFHIRPathStringConversion = doImplicitFHIRPathStringConversion;
+    return this;
+  }
+
+  @SerializedName("fhirPathTypesCaseInsensitive")
+  @JsonProperty("fhirPathTypesCaseInsensitive")
+  public ValidationContext setFhirPathTypesCaseInsensitive(boolean fhirPathTypesCaseInsensitive) {
+    this.fhirPathTypesCaseInsensitive = fhirPathTypesCaseInsensitive;
     return this;
   }
 
@@ -1421,6 +1440,7 @@ public class ValidationContext {
       displayWarnings == that.displayWarnings &&
       wantInvariantsInMessages == that.wantInvariantsInMessages &&
       doImplicitFHIRPathStringConversion == that.doImplicitFHIRPathStringConversion &&
+      fhirPathTypesCaseInsensitive == that.fhirPathTypesCaseInsensitive &&
       allowDoubleQuotesInFHIRPath == that.allowDoubleQuotesInFHIRPath &&
       disableDefaultResourceFetcher == that.disableDefaultResourceFetcher &&
       checkIPSCodes == that.checkIPSCodes &&

@@ -450,7 +450,10 @@ public class ValueSetProcessBase {
         checkOneCodeSystemModifiers(supplement);
       }
     }
-    checkOneCodeSystemModifiers(cs);
+    // a code system with supplements merged in is a new copy each time (CodeSystemUtilities.mergeSupplements):
+    // look at the code system it was made from, and the supplements, each of which caches what was found in it.
+    // What the merge adds comes from the supplements, so the copy has nothing in it that they don't
+    checkOneCodeSystemModifiers(cs.hasUserData(UserDataNames.CS_SUPPLEMENT_BASE) ? (CodeSystem) cs.getUserData(UserDataNames.CS_SUPPLEMENT_BASE) : cs);
   }
 
   private void checkOneCodeSystemModifiers(CodeSystem cs) {

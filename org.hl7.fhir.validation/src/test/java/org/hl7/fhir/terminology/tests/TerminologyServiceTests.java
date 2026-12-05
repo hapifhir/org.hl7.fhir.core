@@ -116,9 +116,12 @@ private static TxTestData testData;
     }
 
     ValidationEngine engine = new ValidationEngine(this.baseEngine);
-    // each test is a question for the engine, not for its cache: the tests reuse urls and versions for value sets
-    // whose content differs (stored-expansion), and a cached answer for one would be given for another
-    engine.getContext().setCachingAllowed(false);
+    // the stored-expansion tests reuse a url and version for value sets whose content differs, and a cached answer
+    // for one would be given for another: each of them is a question for the engine, not for its cache. The other
+    // suites go through the cache, as a real request does
+    if ("stored-expansion".equals(setup.getSuite().asString("name"))) {
+      engine.getContext().setCachingAllowed(false);
+    }
     for (String s : setup.getSuite().forceArray("setup").asStrings()) {
       Resource res = loadResource(s);
       engine.seeResource(res);

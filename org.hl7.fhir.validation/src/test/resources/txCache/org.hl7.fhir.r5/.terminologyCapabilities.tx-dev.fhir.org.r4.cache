@@ -16463,7 +16463,7 @@
     }],
     "uri" : "http://www.nlm.nih.gov/research/umls/rxnorm",
     "version" : [{
-      "value" : "RXNORM-2026-11-24",
+      "value" : "11022026",
       "isDefault" : true
     }]
   },

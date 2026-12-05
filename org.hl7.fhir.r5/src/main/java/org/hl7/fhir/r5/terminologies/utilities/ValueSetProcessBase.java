@@ -414,7 +414,6 @@ public class ValueSetProcessBase {
       if (f != null && composeNotUsed && vs.hasCompose()) {
         // (rare: a copy without the compose, to look at the rest)
         ValueSet rest = vs.copy();
-        rest.clearUserData(UserDataNames.tx_modifier_extensions); // copy() may copy user data (Base.isCopyUserData): look at the copy, not the original
         rest.setCompose(null);
         f = ModifierExtensionFinder.find(rest);
       }
@@ -477,7 +476,10 @@ public class ValueSetProcessBase {
         checkOneCodeSystemModifiers(supplement);
       }
     }
-    checkOneCodeSystemModifiers(cs);
+    // a code system with supplements merged in is a new copy each time (CodeSystemUtilities.mergeSupplements):
+    // look at the code system it was made from, and the supplements, each of which caches what was found in it.
+    // What the merge adds comes from the supplements, so the copy has nothing in it that they don't
+    checkOneCodeSystemModifiers(cs.hasUserData(UserDataNames.CS_SUPPLEMENT_BASE) ? (CodeSystem) cs.getUserData(UserDataNames.CS_SUPPLEMENT_BASE) : cs);
   }
 
   private void checkOneCodeSystemModifiers(CodeSystem cs) {

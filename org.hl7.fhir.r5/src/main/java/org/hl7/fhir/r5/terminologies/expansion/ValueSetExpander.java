@@ -107,6 +107,7 @@ import org.hl7.fhir.r5.terminologies.validation.VSCheckerException;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.r5.terminologies.utilities.ValueSetProcessBase;
 
+import org.hl7.fhir.utilities.ExpansionParameterRules;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.r5.utils.client.EFhirClientException;
 import org.hl7.fhir.utilities.*;
@@ -982,7 +983,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     // offset, filter, activeOnly, excludeNotForUI and excludeNested are applied to it, and the rest must match
     // (StoredExpansionChecker). If they don't, there's no answer: the request is refused
     if (useStored) {
-      StoredExpansionChecker.Problem problem = StoredExpansionChecker.problem(source, StoredExpansionChecker.Request.fromParameters(expParams), true);
+      StoredExpansionChecker.Problem problem = StoredExpansionChecker.problem(source, StoredExpansionChecker.Request.fromParameters(expParams), true, this::versionsMatch);
       if (problem != null) {
         throw failWithRequestIssue(IssueType.NOTSUPPORTED, OpIssueCode.VSProcessing, null, problem.getMsgId(), problem.params(StoredExpansionChecker.label(source)));
       }
@@ -1084,14 +1085,11 @@ public class ValueSetExpander extends ValueSetProcessBase {
     return expParams;
   }
 
-  // expansion parameters that can be repeated; any other parameter can only appear once
-  private static final Set<String> REPEATING_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
-    "designation", "property", "system-version", "check-system-version", "force-system-version", "useSupplement", "exclude-system", "tx-resource"));
-
   /**
    * The expansion parameters a value set declares in its compose (valueset-expansion-parameter) are defaults for
-   * the expansion: a parameter in the request that can only appear once replaces the value set's value, and the
-   * repeating ones accumulate. Returns expParams unchanged if the value set declares none, else a copy with them added
+   * the expansion: the request's parameters win, as far as they can (see ExpansionParameterRules) - a repeating one
+   * adds to the value set's, and any other replaces the value set's value (for a url|version parameter, its value for
+   * the same url). Returns expParams unchanged if the value set declares none, else a copy with them added
    */
   private Parameters mergeComposeParameters(ValueSet source, Parameters expParams) {
     List<Extension> exts = source.getCompose().getExtensionsByUrl(ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, ExtensionDefinitions.EXT_VS_EXP_PARAM_OLD);
@@ -1102,12 +1100,21 @@ public class ValueSetExpander extends ValueSetProcessBase {
     for (Extension ext : exts) {
       String name = ext.getExtensionString("name");
       Extension value = ext.getExtensionByUrl("value");
-      if (name != null && value != null && value.hasValue()
-          && (REPEATING_EXPANSION_PARAMETERS.contains(name) || !expParams.hasParameter(name))) {
+      if (name != null && value != null && value.hasValue() && !inRequest(expParams, name, value.getValue().primitiveValue())) {
         res.addParameter().setName(name).setValue(value.getValue().copy());
       }
     }
     return res;
+  }
+
+  /** whether the request has a parameter that takes the place of this one (see ExpansionParameterRules.replaces) */
+  private boolean inRequest(Parameters expParams, String name, String value) {
+    for (ParametersParameterComponent p : expParams.getParameter()) {
+      if (ExpansionParameterRules.replaces(p.getName(), p.hasValue() ? p.getValue().primitiveValue() : null, name, value)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private void processParameter(String name, DataType value) {
@@ -1386,13 +1393,9 @@ public class ValueSetExpander extends ValueSetProcessBase {
     for (Extension ext : stored.getExtension()) {
       exp.getExtension().add(ext.copy());
     }
-    // the property declarations the codes use (a declaration with no values is not part of the answer)
-    Set<String> usedProperties = new HashSet<>();
-    propertiesUsed(stored.getContains(), usedProperties);
+    // its property declarations: the ones the codes that are returned don't use are trimmed with the rest (expandInternal)
     for (ValueSetExpansionPropertyComponent p : stored.getProperty()) {
-      if (usedProperties.contains(p.getCode())) {
-        exp.getProperty().add(p.copy());
-      }
+      exp.getProperty().add(p.copy());
     }
     boolean activeOnly = expParams.getParameterBool("activeOnly");
     boolean excludeNotForUI = expParams.getParameterBool("excludeNotForUI");

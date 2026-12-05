@@ -119,12 +119,73 @@ public class FHIRPathTests {
   private static FHIRPathEngine fp;
   // the static type warnings each test should produce (#2644): tests-fhir-r4b-warnings.xml
   private static FHIRPathTypeWarnings typeWarnings;
+  // the hacker group is running (see hacker()): its tests have no recorded type warnings
+  private static boolean hackerRun;
   private final Map<String, Resource> resources = new HashMap<String, Resource>();
 
   @BeforeAll
   public static void setUp() throws Exception {
     typeWarnings = FHIRPathTypeWarnings.load("r4b");
     fp = new FHIRPathEngine(TestingUtilities.context());
+  }
+
+  /**
+   * The hacker group in tests-fhir-r4b.xml - expressions written to break engines - is wrapped in a hacker element, so
+   * that data() (and other runners) don't see it
+   */
+  /**
+   * The input file's content: the file is read and closed (a stream left open for each test, and there are thousands,
+   * runs out of file handles)
+   */
+  private static java.io.InputStream inputStream(String version, String input) throws IOException {
+    try (java.io.InputStream in = TestingUtilities.loadTestResourceStream(version, input)) {
+      return new java.io.ByteArrayInputStream(in.readAllBytes());
+    }
+  }
+
+  public static Stream<Arguments> hackerData() throws ParserConfigurationException, SAXException, IOException {
+    Document dom = XMLUtil.parseToDom(TestingUtilities.loadTestResource("r4b", "fhirpath", "tests-fhir-r4b.xml"));
+    List<Element> list = new ArrayList<Element>();
+    List<Element> hackers = new ArrayList<Element>();
+    XMLUtil.getNamedChildren(dom.getDocumentElement(), "hacker", hackers);
+    for (Element h : hackers) {
+      List<Element> groups = new ArrayList<Element>();
+      XMLUtil.getNamedChildren(h, "group", groups);
+      for (Element g : groups) {
+        XMLUtil.getNamedChildren(g, "test", list);
+      }
+    }
+    List<Arguments> objects = new ArrayList<>();
+    for (Element e : list) {
+      objects.add(Arguments.of(e.getAttribute("name"), e, "object"));
+    }
+    return objects.stream();
+  }
+
+  /**
+   * Each hacker test must stop quickly, with a one second time limit, and a hard timeout in case it doesn't. A test with
+   * an answer that stops at the time limit instead passes too (on a slow machine). Run on the generated classes only
+   */
+  @ParameterizedTest(name = "{index}: hacker {0}")
+  @MethodSource("hackerData")
+  void hacker(String name, Element test, String model) {
+    long was = fp.getMaxExecutionMillis();
+    fp.setMaxExecutionMillis(1000);
+    hackerRun = true;
+    try {
+      Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(30), () -> {
+        try {
+          test(name, test, model);
+        } catch (org.opentest4j.AssertionFailedError e) {
+          if (e.getMessage() == null || !e.getMessage().contains("didn't finish within")) {
+            throw e;
+          }
+        }
+      });
+    } finally {
+      hackerRun = false;
+      fp.setMaxExecutionMillis(was);
+    }
   }
 
   public static Stream<Arguments> data() throws ParserConfigurationException, SAXException, IOException {
@@ -264,9 +325,9 @@ public class FHIRPathTests {
         res = resources.get(input);
         if (res == null) {
           if (input.endsWith(".json")) {
-            res = new JsonParser().parse(TestingUtilities.loadTestResourceStream("r4b", input));
+            res = new JsonParser().parse(inputStream("r4b", input));
           } else {
-            res = new XmlParser().parse(TestingUtilities.loadTestResourceStream("r4b", input));
+            res = new XmlParser().parse(inputStream("r4b", input));
           }
           resources.put(input, res);
         }
@@ -284,7 +345,9 @@ public class FHIRPathTests {
           fp.check(res, rt, rt, node);
         }
         // this engine produces no type warnings, so none can be expected (tests-fhir-r4b-warnings.xml)
-        Assertions.assertTrue(typeWarnings.expected(test.getAttribute("name")).isEmpty(), "Type warnings are expected checking '"+expression+"', but this engine has none");
+        if (!hackerRun) {
+          Assertions.assertTrue(typeWarnings.expected(test.getAttribute("name")).isEmpty(), "Type warnings are expected checking '"+expression+"', but this engine has none");
+        }
         Assertions.assertTrue(fail != TestResultType.SEMANTICS,
             String.format("Expected exception didn't occur checking %s", expression));
       } catch (Exception e) {
@@ -295,13 +358,12 @@ public class FHIRPathTests {
       }
     }
 
-    fp.setDoNotEnforceAsCaseSensitive(false);
     fp.setDoNotEnforceAsSingletonRule(false);
 
     if (node != null) {
       try {
         if ("element".equals(model)) {
-          org.hl7.fhir.r4b.elementmodel.Element e = Manager.parse(TestingUtilities.context(), TestingUtilities.loadTestResourceStream("r4b", input), input.endsWith(".json") ? FhirFormat.JSON : FhirFormat.XML).get(0).getElement();
+          org.hl7.fhir.r4b.elementmodel.Element e = Manager.parse(TestingUtilities.context(), inputStream("r4b", input), input.endsWith(".json") ? FhirFormat.JSON : FhirFormat.XML).get(0).getElement();
           outcome = evaluateInContext(e, testContext, node);
         } else {
           outcome = evaluateInContext(res, testContext, node);

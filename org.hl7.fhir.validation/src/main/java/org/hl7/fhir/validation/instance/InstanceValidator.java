@@ -667,6 +667,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     setAllowDoubleQuotesInFHIRPath(parameters.isAllowDoubleQuotesInFHIRPath());
     setNoUnicodeBiDiControlChars(parameters.isNoUnicodeBiDiControlChars());
     setDoImplicitFHIRPathStringConversion(parameters.isDoImplicitFHIRPathStringConversion());
+    setFhirPathTypesCaseInsensitive(parameters.isFhirPathTypesCaseInsensitive());
     setJurisdiction(CodeSystemUtilities.readCoding(parameters.getJurisdiction()));
     getSettings().getUsageContexts().clear(); // should be empty - the settings are fresh - but this method is public
     for (String usage : parameters.getUsages()) {
@@ -790,6 +791,18 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
   public void setDoImplicitFHIRPathStringConversion(boolean doImplicitFHIRPathStringConversion) {
     fpe.setDoImplicitStringConversion(doImplicitFHIRPathStringConversion);
+  }
+
+  /**
+   * Whether FHIR type names in FHIRPath is, as and ofType match whatever their case (String is FHIR.string): see
+   * FHIRPathEngine.setFhirPathTypesCaseInsensitive. Strongly discouraged - other FHIRPath engines won't do this
+   */
+  public boolean isFhirPathTypesCaseInsensitive() {
+    return fpe.isFhirPathTypesCaseInsensitive();
+  }
+
+  public void setFhirPathTypesCaseInsensitive(boolean fhirPathTypesCaseInsensitive) {
+    fpe.setFhirPathTypesCaseInsensitive(fhirPathTypesCaseInsensitive);
   }
 
   private boolean allowUnknownExtension(String url) {

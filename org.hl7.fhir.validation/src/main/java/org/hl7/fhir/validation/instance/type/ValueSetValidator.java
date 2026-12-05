@@ -17,6 +17,7 @@ import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+import org.hl7.fhir.utilities.ExpansionParameterRules;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
@@ -145,6 +146,11 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   private static final int VALIDATION_BATCH_SIZE = 300;
+  // the expansion of a value set's compose, to compare with its stated expansion, has at least this many codes
+  private static final int DEFAULT_EXPANSION_COUNT = 1000;
+  // the most codes of a stated expansion that are checked one at a time (in batches) when the compose's
+  // expansion is incomplete (SNOMED CT, too costly); the rest are reported as undetermined
+  private static final int MAX_MEMBERSHIP_CHECKS = 1000;
 
 
   private CodeSystemChecker getSystemValidator(String system, List<ValidationMessage> errors) {
@@ -297,7 +303,7 @@ public class ValueSetValidator extends BaseValidator {
       if (isExpansionParameterExtension(ext)) {
         String name = getSubExtensionValue(ext, "name");
         if (name != null) {
-          warning(errors, "2026-12-04", IssueType.BUSINESSRULE, stack.push(ext, i, null, null), !expansionParameterAffectsMembership(name),
+          warning(errors, "2026-12-04", IssueType.BUSINESSRULE, stack.push(ext, i, null, null), !(expansionParameterAffectsMembership(name) || PAGING_EXPANSION_PARAMETERS.contains(name)),
             I18nConstants.VALUESET_COMPOSE_PARAMETER_AFFECTS_MEMBERSHIP, name);
         }
       }
@@ -914,13 +920,14 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   /**
-   * parameters that don't change which codes are in an expansion - they only change how the codes are
-   * presented, or they're about the mechanics of the request rather than its content
+   * parameters that change which codes are in an expansion. Any other parameter only changes how the codes are
+   * presented, or is about the mechanics of the request, or isn't known - and a server that echoes a parameter
+   * that isn't known here doesn't make the expansions incomparable. (Paging is dealt with separately)
    */
-  private static final Set<String> NON_MEMBERSHIP_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
-    "displayLanguage", "defaultDisplayLanguage", "includeDesignations", "designation", "includeDefinition", "property", "excludeNested",
-    "useSupplement", "limitedExpansion", "valueSetMode", "profile", "profile-url", "cache-id", "x-system-cache-id", "tx-resource",
-    "lenient-display-validation", "diagnostics", "incomplete-ok"));
+  private static final Set<String> MEMBERSHIP_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
+    "activeOnly", "excludeNotForUI", "excludePostCoordinated", "versionsMatch", "filter", "date", "exclude-system",
+    "system-version", "check-system-version", "force-system-version",
+    "default-valueset-version", "check-valueset-version", "force-valueset-version"));
 
   // paging. These do change membership (of the page), and are dealt with separately when cross-checking
   private static final Set<String> PAGING_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList("count", "offset"));
@@ -929,10 +936,6 @@ public class ValueSetValidator extends BaseValidator {
   private static final Set<String> FALSE_DEFAULT_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
     "activeOnly", "excludeNotForUI", "excludePostCoordinated", "versionsMatch"));
 
-  // parameters that can only appear once; a value from the context replaces one declared in the value set
-  private static final Set<String> SINGLE_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
-    "activeOnly", "excludeNotForUI", "excludePostCoordinated", "versionsMatch", "filter", "date", "default-to-latest-version"));
-
   // parameters that say which version of a code system to use: system|version
   private static final Set<String> VERSION_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
     "system-version", "check-system-version", "force-system-version"));
@@ -940,7 +943,7 @@ public class ValueSetValidator extends BaseValidator {
   private static final List<String> USED_PARAMETERS = Arrays.asList("used-codesystem", "used-valueset", "used-supplement");
 
   private boolean expansionParameterAffectsMembership(String name) {
-    return !NON_MEMBERSHIP_EXPANSION_PARAMETERS.contains(name);
+    return MEMBERSHIP_EXPANSION_PARAMETERS.contains(name);
   }
 
   /**
@@ -950,17 +953,38 @@ public class ValueSetValidator extends BaseValidator {
     return name.startsWith("used-") || name.startsWith("warning-") || "version".equals(name);
   }
 
+  /**
+   * A url for the value set's compose, to expand it and check codes against it: made from the compose itself (a
+   * name-based UUID), so that the same compose has the same url every time. What the terminology cache keeps is
+   * keyed on the url (a code validated against the value set), and a new url every run would add entries that are
+   * never used again. Two value sets with the same compose share the answers, as they should: the compose (and the
+   * expansion parameters it declares) decides what's in them
+   */
+  private String composeUrl(ValueSet vs) {
+    ValueSet c = new ValueSet();
+    c.setCompose(vs.getCompose());
+    String json;
+    try {
+      json = new org.hl7.fhir.model.core.formats.JsonParser(context.getModelContext()).composeString(c);
+    } catch (Exception e) {
+      return "urn:uuid:"+UUID.randomUUID().toString().toLowerCase();
+    }
+    return "urn:uuid:"+UUID.nameUUIDFromBytes(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString().toLowerCase();
+  }
+
   private void checkExpansionAgainstCompose(List<ValidationMessage> errors, Element expansion, NodeStack stack, Element vsSrc, ValueSet vs,
                                             List<Element> parameters, Set<String> keys, int count, Set<String> versionedSystems, Set<String> unversionedSystems) {
-    // safe to hack it here, because we're otherwise finished with it
-    // and making sure this is not cached
-    String tempUrl = "urn:uuid:"+UUID.randomUUID().toString().toLowerCase();
+    // safe to hack it here, because we're otherwise finished with it. With no version, the expansion is cached by
+    // its compose, not its url; the url is the compose's own (composeUrl), for checking codes against it
+    String tempUrl = composeUrl(vs);
     vs.setUrl(tempUrl);
     vs.setVersion(null);
     vs.setExpansion(null);
     ValueSetExpansionOutcome vse;
     try {
-      vse = context.expandVS(vs, true, false);
+      // at least as many codes as the stated expansion has (and one more, so that more shows): the default limit
+      // (1000) made a bigger expansion look incomplete, and every code past it was then checked one by one
+      vse = context.expandVS(vs, true, false, Math.max(count + 1, DEFAULT_EXPANSION_COUNT));
     } catch (Exception e) {
       warning(errors, "2026-12-04", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_NOT_CHECKED, e.getMessage());
       return;
@@ -1033,9 +1057,14 @@ public class ValueSetValidator extends BaseValidator {
     }
     Parameters cp = context.getExpansionParameters();
     if (cp != null) {
+      // the context's parameters win over the value set's, as far as they can (see ExpansionParameterRules)
       for (Parameters.ParametersParameterComponent p : cp.getParameterList()) {
-        if (p.getName() != null && SINGLE_EXPANSION_PARAMETERS.contains(p.getName())) {
-          ourParams.remove(p.getName());
+        String v = p.hasValue() ? p.getValue().primitiveValue() : null;
+        if (p.getName() != null && ourParams.containsKey(p.getName())) {
+          ourParams.get(p.getName()).removeIf(ov -> ExpansionParameterRules.replaces(p.getName(), v, p.getName(), ov));
+          if (ourParams.get(p.getName()).isEmpty()) {
+            ourParams.remove(p.getName());
+          }
         }
       }
       for (Parameters.ParametersParameterComponent p : cp.getParameterList()) {
@@ -1117,6 +1146,10 @@ public class ValueSetValidator extends BaseValidator {
     }
     List<String> keys = Utilities.sorted(extra);
     extra.clear();
+    if (keys.size() > MAX_MEMBERSHIP_CHECKS) {
+      undetermined.addAll(keys.subList(MAX_MEMBERSHIP_CHECKS, keys.size()));
+      keys = keys.subList(0, MAX_MEMBERSHIP_CHECKS);
+    }
     ValidationOptions options = txOptions(stack, vs);
     Set<String> done = new HashSet<>();
     try {

@@ -53,7 +53,20 @@ public class ModifierExtensionFinder {
     }
   }
 
-  private static final Found NONE = new Found(null, null, null);
+  /**
+   * What's cached on a resource: what was found in it, and the resource it was found in. copy() may copy user
+   * data (Base.isCopyUserData, as snapshot generation sets it), and a copy may then be changed - an expansion
+   * made from a value set has no compose, say - so the answer only stands for the resource it was worked out for
+   */
+  private static class Cached {
+    private final Resource owner;
+    private final Found found;
+
+    private Cached(Resource owner, Found found) {
+      this.owner = owner;
+      this.found = found;
+    }
+  }
 
   /**
    * The first element in the resource with a modifier extension (the resource itself, then its elements, in
@@ -61,11 +74,11 @@ public class ModifierExtensionFinder {
    */
   public static Found find(Resource resource) {
     Object cached = resource.getUserData(UserDataNames.tx_modifier_extensions);
-    if (cached instanceof Found) {
-      return cached == NONE ? null : (Found) cached;
+    if (cached instanceof Cached && ((Cached) cached).owner == resource) {
+      return ((Cached) cached).found;
     }
     Found found = find(resource, resource.fhirType());
-    resource.setUserData(UserDataNames.tx_modifier_extensions, found == null ? NONE : found);
+    resource.setUserData(UserDataNames.tx_modifier_extensions, new Cached(resource, found));
     return found;
   }
 

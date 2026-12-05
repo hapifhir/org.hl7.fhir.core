@@ -481,6 +481,8 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     if (content.has("security-checks")) {
       val.setSecurityChecks(content.get("security-checks").getAsBoolean());
     }
+    // FHIRPath type names (is, as, ofType) that match FHIR types whatever their case: set for every test
+    val.setFhirPathTypesCaseInsensitive(content.has("fhirpath-types-case-insensitive") && content.get("fhirpath-types-case-insensitive").getAsBoolean());
     if (content.has("no-experimental-content")) {
       val.setNoExperimentalContent(content.get("no-experimental-content").getAsBoolean());
     }

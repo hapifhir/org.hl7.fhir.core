@@ -49,6 +49,7 @@ public class InstanceValidatorParameters {
     this.expansionParameters = instanceValidatorParameters.expansionParameters;
     this.profiles = new ArrayList<>(instanceValidatorParameters.profiles);
     this.doImplicitFHIRPathStringConversion = instanceValidatorParameters.doImplicitFHIRPathStringConversion;
+    this.fhirPathTypesCaseInsensitive = instanceValidatorParameters.fhirPathTypesCaseInsensitive;
     this.allowDoubleQuotesInFHIRPath = instanceValidatorParameters.allowDoubleQuotesInFHIRPath;
     this.bundleValidationRules = new ArrayList<>(instanceValidatorParameters.bundleValidationRules);
     this.jurisdiction = instanceValidatorParameters.jurisdiction;
@@ -519,16 +520,34 @@ public class InstanceValidatorParameters {
   private
   boolean doImplicitFHIRPathStringConversion = false;
 
+  @JsonProperty("fhirPathTypesCaseInsensitive")
+  @SerializedName("fhirPathTypesCaseInsensitive")
+  private
+  boolean fhirPathTypesCaseInsensitive = false;
+
   @SerializedName("doImplicitFHIRPathStringConversion")
   @JsonProperty("doImplicitFHIRPathStringConversion")
   public boolean isDoImplicitFHIRPathStringConversion() {
     return doImplicitFHIRPathStringConversion;
   }
 
+  @SerializedName("fhirPathTypesCaseInsensitive")
+  @JsonProperty("fhirPathTypesCaseInsensitive")
+  public boolean isFhirPathTypesCaseInsensitive() {
+    return fhirPathTypesCaseInsensitive;
+  }
+
   @SerializedName("doImplicitFHIRPathStringConversion")
   @JsonProperty("doImplicitFHIRPathStringConversion")
   public InstanceValidatorParameters setDoImplicitFHIRPathStringConversion(boolean doImplicitFHIRPathStringConversion) {
     this.doImplicitFHIRPathStringConversion = doImplicitFHIRPathStringConversion;
+    return this;
+  }
+
+  @SerializedName("fhirPathTypesCaseInsensitive")
+  @JsonProperty("fhirPathTypesCaseInsensitive")
+  public InstanceValidatorParameters setFhirPathTypesCaseInsensitive(boolean fhirPathTypesCaseInsensitive) {
+    this.fhirPathTypesCaseInsensitive = fhirPathTypesCaseInsensitive;
     return this;
   }
 
@@ -705,6 +724,7 @@ public class InstanceValidatorParameters {
       && noExperimentalContent == that.noExperimentalContent
       && showTerminologyRouting == that.showTerminologyRouting
       && doImplicitFHIRPathStringConversion == that.doImplicitFHIRPathStringConversion
+      && fhirPathTypesCaseInsensitive == that.fhirPathTypesCaseInsensitive
       && allowDoubleQuotesInFHIRPath == that.allowDoubleQuotesInFHIRPath
       && Objects.equals(htmlOutput, that.htmlOutput)
       && Objects.equals(outputStyle, that.outputStyle)
@@ -727,7 +747,7 @@ public class InstanceValidatorParameters {
 
   @Override
   public int hashCode() {
-    return Objects.hash(assumeValidRestReferences, hintAboutNonMustSupport, htmlOutput, outputStyle, extensions, wantInvariantsInMessages, noInvariants, questionnaireMode, unknownCodeSystemsCauseErrors, level, bestPracticeLevel, forPublication, htmlInMarkdownCheck, noUnicodeBiDiControlChars, crumbTrails, showMessageIds, allowExampleUrls, showMessagesFromReferences, securityChecks, noExperimentalContent, showTerminologyRouting, expansionParameters, profiles, doImplicitFHIRPathStringConversion, allowDoubleQuotesInFHIRPath, bundleValidationRules, jurisdiction, usages, launchContexts, timeout, resourceIdRule,maxValidationMessages, codeSystemValidationSizeLimit);
+    return Objects.hash(assumeValidRestReferences, hintAboutNonMustSupport, htmlOutput, outputStyle, extensions, wantInvariantsInMessages, noInvariants, questionnaireMode, unknownCodeSystemsCauseErrors, level, bestPracticeLevel, forPublication, htmlInMarkdownCheck, noUnicodeBiDiControlChars, crumbTrails, showMessageIds, allowExampleUrls, showMessagesFromReferences, securityChecks, noExperimentalContent, showTerminologyRouting, expansionParameters, profiles, doImplicitFHIRPathStringConversion, fhirPathTypesCaseInsensitive, allowDoubleQuotesInFHIRPath, bundleValidationRules, jurisdiction, usages, launchContexts, timeout, resourceIdRule,maxValidationMessages, codeSystemValidationSizeLimit);
   }
 
   @Override
@@ -759,6 +779,7 @@ public class InstanceValidatorParameters {
       ", expansionParameters='" + expansionParameters + '\'' +
       ", profiles=" + profiles +
       ", doImplicitFHIRPathStringConversion=" + doImplicitFHIRPathStringConversion +
+      ", fhirPathTypesCaseInsensitive=" + fhirPathTypesCaseInsensitive +
       ", allowDoubleQuotesInFHIRPath=" + allowDoubleQuotesInFHIRPath +
       ", bundleValidationRules=" + bundleValidationRules +
       ", jurisdiction='" + jurisdiction + '\'' +

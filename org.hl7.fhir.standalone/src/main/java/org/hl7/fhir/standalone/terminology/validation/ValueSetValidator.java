@@ -170,11 +170,12 @@ public class ValueSetValidator extends ValueSetProcessBase {
       checkValueSetModifiers(valueset, stored);
       if (stored) {
         StoredExpansionChecker.Problem problem = StoredExpansionChecker.problem(valueset,
-          StoredExpansionChecker.Request.fromParameters(expansionParameters).setActiveOnly(options.isActiveOnly()), false);
+          StoredExpansionChecker.Request.fromParameters(expansionParameters).setActiveOnly(options.isActiveOnly()), false, this::versionsMatch);
         if (problem != null) {
           throw failWithRequestIssue(IssueType.NOTSUPPORTED, OpIssueCode.VSProcessing, null, problem.getMsgId(), problem.params(StoredExpansionChecker.label(valueset)));
         }
       }
+      expansionAnswers = stored; // what expansionAnswers() works out: if there's a problem, the request was refused
       opContext.seeContext(contextName(valueset));
       for (Extension s : valueset.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
         if (s.hasValue() && s.getValue().primitiveValue() != null) {
@@ -1468,7 +1469,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
     if (expansionAnswers == null) {
       // the compose overrides the expansion: the expansion is only used when the compose can't be
       expansionAnswers = storedExpansionIsTheAnswer(valueset, context.isNoTerminologyServer()) && StoredExpansionChecker.problem(valueset,
-        StoredExpansionChecker.Request.fromParameters(expansionParameters).setActiveOnly(options.isActiveOnly()), false) == null;
+        StoredExpansionChecker.Request.fromParameters(expansionParameters).setActiveOnly(options.isActiveOnly()), false, this::versionsMatch) == null;
     }
     return expansionAnswers;
   }

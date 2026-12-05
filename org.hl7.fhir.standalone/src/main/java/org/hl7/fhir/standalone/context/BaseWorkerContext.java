@@ -1155,32 +1155,23 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (p == null) {
       p = new Parameters();
     }
+    // the request's parameters win, as far as they can (see ExpansionParameterRules): a repeating one is added, and
+    // any other replaces the context's value (for a url|version parameter, its value for the same url)
     for (ParametersParameterComponent pp : pIn.getParameterList()) {
-      if (Utilities.existsInList(pp.getName(), "designation", "filterProperty", "useSupplement", "property", "tx-resource")) {
-        // these parameters are additive
-        p.getParameterList().add(pp.copy(Base.COPY_NOTHING));
+      ParametersParameterComponent existing = null;
+      if (ExpansionParameterRules.cardinality(pp.getName()) != ExpansionParameterRules.Cardinality.REPEATING) {
+        String v = pp.hasValue() ? pp.getValue().primitiveValue() : null;
+        for (ParametersParameterComponent t : p.getParameterList()) {
+          if (ExpansionParameterRules.replaces(pp.getName(), v, t.getName(), t.hasValue() ? t.getValue().primitiveValue() : null)) {
+            existing = t;
+            break;
+          }
+        }
+      }
+      if (existing != null) {
+        existing.setValue(pp.getValue());
       } else {
-        ParametersParameterComponent existing = null;
-        if (Utilities.existsInList(pp.getName(), "system-version", "check-system-version", "force-system-version",
-          "default-valueset-version", "check-valueset-version", "force-valueset-version") && pp.hasValue() && pp.getValue().isPrimitive()) {
-          String url = pp.getValue().primitiveValue();
-          if (url.contains("|")) {
-            url = url.substring(0, url.indexOf("|") + 1);
-          }
-          for (ParametersParameterComponent t : p.getParameterList()) {
-            if (pp.getName().equals(t.getName()) && t.hasValue() && t.getValue().isPrimitive() && t.getValue().primitiveValue().startsWith(url)) {
-              existing = t;
-              break;
-            }
-          }
-        } else {
-          existing = p.getParameter(pp.getName());
-        }
-        if (existing != null) {
-          existing.setValue(pp.getValue());
-        } else {
-          p.getParameterList().add(pp.copy(Base.COPY_NOTHING));
-        }
+        p.getParameterList().add(pp.copy(Base.COPY_NOTHING));
       }
     }
     p.setParameter("_limit", new IntegerType("10000"));
@@ -1189,7 +1180,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       p.setParameter("displayLanguage", new CodeType(options.getLanguage()));
     }
     // a value set's own (stored) expansion is used by the expander, when its compose can't be expanded, and only if
-    // it can answer the request (see ValueSetExpander.useStoredExpansion, StoredExpansionChecker)
+    // it can answer the request (see ValueSetProcessBase.storedExpansionIsTheAnswer, StoredExpansionChecker)
     if (!vs.hasUrl()) {
       if (vs.hasExpansion()) {
         return new ValueSetExpansionOutcome(vs.copy(Base.COPY_NOTHING));

@@ -3,19 +3,21 @@ package org.hl7.fhir.r5.terminologies.utilities;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.model.Extension;
 import org.hl7.fhir.r5.model.Parameters;
 import org.hl7.fhir.r5.model.Parameters.ParametersParameterComponent;
 import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.r5.model.ValueSet.ConceptReferenceDesignationComponent;
+import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionParameterComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionPropertyComponent;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 
 /**
@@ -43,7 +45,6 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
  */
 public class StoredExpansionChecker {
 
-  public static final String SUPPLEMENT_EXT = "http://hl7.org/fhir/StructureDefinition/valueset-supplement";
 
   /** What a request asks for, as far as a stored expansion goes */
   public static class Request {
@@ -140,12 +141,18 @@ public class StoredExpansionChecker {
     }
   }
 
-  private static int countContains(List<ValueSetExpansionContainsComponent> list) {
+  /** the codes in the expansion: entries with a code (not the ones that only group others) */
+  private static int countCodes(List<ValueSetExpansionContainsComponent> list) {
     int n = 0;
     for (ValueSetExpansionContainsComponent c : list) {
-      n = n + 1 + countContains(c.getContains());
+      n = n + (c.hasCode() ? 1 : 0) + countCodes(c.getContains());
     }
     return n;
+  }
+
+  private static int storedInt(ValueSetExpansionComponent exp, String name) {
+    List<String> v = stored(exp, name);
+    return !v.isEmpty() && Utilities.isInteger(v.get(0)) ? Integer.parseInt(v.get(0)) : 0;
   }
 
   private static List<String> stored(ValueSetExpansionComponent exp, String name) {
@@ -209,37 +216,62 @@ public class StoredExpansionChecker {
     return false;
   }
 
-  private static boolean versionMatches(String wanted, String used) {
-    if (wanted.equals(used)) {
-      return true;
+  /**
+   * Whether a version of a code system (candidate) is one a request asks for (criteria): as the terminology engine
+   * compares them (ValueSetProcessBase.versionsMatch - by the code system's version algorithm, so a SNOMED CT edition
+   * on its own matches any version of that edition)
+   */
+  public interface VersionMatcher {
+    boolean matches(String system, String candidate, String criteria);
+  }
+
+  /**
+   * Whether the value set fixes the version of a code system: it has includes for it, and they all have a version.
+   * system-version is a default, for a code system whose version the value set doesn't fix
+   */
+  private static boolean composeFixesVersion(ValueSet vs, String system) {
+    boolean any = false;
+    for (ConceptSetComponent inc : vs.getCompose().getInclude()) {
+      if (system.equals(inc.getSystem())) {
+        if (!inc.hasVersion()) {
+          return false;
+        }
+        any = true;
+      }
     }
-    try {
-      return VersionUtilities.versionMatches(wanted, used);
-    } catch (Exception e) {
-      return false;
-    }
+    return any;
   }
 
   /** the primary language subtag, lower case ('en' for 'en-US') */
   private static String primary(String lang) {
     int i = lang.indexOf('-');
-    return (i < 0 ? lang : lang.substring(0, i)).toLowerCase();
+    return (i < 0 ? lang : lang.substring(0, i)).toLowerCase(Locale.ROOT);
   }
 
   /**
    * Why a value set's stored expansion can't answer a request, if it can't (null if it can)
    * @param expand true for $expand (or an import), false for $validate-code
    */
-  public static Problem problem(ValueSet vs, Request req, boolean expand) {
+  public static Problem problem(ValueSet vs, Request req, boolean expand, VersionMatcher matcher) {
     ValueSetExpansionComponent exp = vs.getExpansion();
 
-    // only part of an expansion: a page of one
-    int n = countContains(exp.getContains());
-    if (exp.hasOffset() && exp.getOffset() > 0) {
-      return new Problem(I18nConstants.VALUESET_STORED_EXPANSION_PARTIAL, "offset " + exp.getOffset());
+    // only part of an expansion: a page of one. Servers echo offset = 0 and a big count on a complete expansion,
+    // so it's a page if it doesn't start at the beginning, if the total says there's more, or (no total) if it
+    // has filled the count it was made with (as the validator decides it, in ValueSetValidator)
+    int n = countCodes(exp.getContains());
+    int offset = exp.hasOffset() ? exp.getOffset() : storedInt(exp, "offset");
+    if (offset > 0) {
+      return new Problem(I18nConstants.VALUESET_STORED_EXPANSION_PARTIAL, "offset " + offset);
     }
-    if (exp.hasTotal() && exp.getTotal() > n) {
-      return new Problem(I18nConstants.VALUESET_STORED_EXPANSION_PARTIAL, n + " of " + exp.getTotal() + " codes");
+    if (exp.hasTotal()) {
+      if (exp.getTotal() > n) {
+        return new Problem(I18nConstants.VALUESET_STORED_EXPANSION_PARTIAL, n + " of " + exp.getTotal() + " codes");
+      }
+    } else {
+      int count = storedInt(exp, "count");
+      if (count > 0 && n >= count) {
+        return new Problem(I18nConstants.VALUESET_STORED_EXPANSION_PARTIAL, n + " codes, made with count " + count);
+      }
     }
 
     // made with a text filter: only some of the value set
@@ -269,10 +301,14 @@ public class StoredExpansionChecker {
         // SNOMED CT, on a value set of LOINC codes): it doesn't apply
         continue;
       }
+      if ("system-version".equals(rule[0]) && composeFixesVersion(vs, rule[1])) {
+        // a default: the value set says which version, so it doesn't apply
+        continue;
+      }
       Set<String> used = versionsUsed(exp, rule[1]);
       boolean ok = !used.isEmpty();
       for (String u : used) {
-        ok = ok && versionMatches(rule[2], u);
+        ok = ok && (u.equals(rule[2]) || matcher.matches(rule[1], u, rule[2]));
       }
       if (!ok) {
         return new Problem(I18nConstants.VALUESET_STORED_EXPANSION_VERSION, used.isEmpty() ? "(none recorded)" : String.join(", ", used), rule[1], rule[2], rule[0]);
@@ -327,7 +363,7 @@ public class StoredExpansionChecker {
     // the supplements: each one the request (or the value set) uses must have been used
     List<String> used = stored(exp, "used-supplement");
     Set<String> wanted = new LinkedHashSet<>(req.supplements);
-    for (Extension ext : vs.getExtensionsByUrl(SUPPLEMENT_EXT)) {
+    for (Extension ext : vs.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
       if (ext.hasValue() && ext.getValue().primitiveValue() != null) {
         wanted.add(ext.getValue().primitiveValue());
       }
@@ -371,12 +407,16 @@ public class StoredExpansionChecker {
     if (Utilities.noString(filter)) {
       return true;
     }
-    if (code != null && code.toLowerCase().startsWith(filter.trim().toLowerCase())) {
+    if (code != null && code.toLowerCase(Locale.ROOT).startsWith(filter.trim().toLowerCase(Locale.ROOT))) {
       return true;
     }
-    String[] wanted = words(filter.toLowerCase());
+    String[] wanted = words(filter.toLowerCase(Locale.ROOT));
+    if (wanted.length == 0) {
+      // a filter with no words in it ('*') has nothing for a name to match: only the code can match it
+      return false;
+    }
     for (String name : names) {
-      String[] words = words(name.toLowerCase());
+      String[] words = words(name.toLowerCase(Locale.ROOT));
       boolean all = true;
       for (String w : wanted) {
         if (w.isEmpty()) {
