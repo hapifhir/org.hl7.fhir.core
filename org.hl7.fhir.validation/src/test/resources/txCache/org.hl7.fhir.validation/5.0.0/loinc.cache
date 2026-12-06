@@ -2883,3 +2883,79 @@ v: {
 
 }
 -------------------------------------------------------------------------------------
+{"hierarchical" : false, "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "include" : [{
+      "system" : "http://loinc.org",
+      "filter" : [{
+        "property" : "parent",
+        "op" : "=",
+        "value" : "LP43571-6"
+      }]
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "meta" : {
+    "profile" : ["http://hl7.org/fhir/StructureDefinition/shareablevalueset"]
+  },
+  "url" : "urn:uuid:9695c9fc-2c99-3349-97ae-ef4bdad58a47",
+  "name" : "LOINC Codes for Cholesterol in Serum/Plasma",
+  "status" : "draft",
+  "experimental" : true,
+  "date" : "2015-06-22",
+  "expansion" : {
+    "identifier" : "urn:uuid:3e8440b7-c023-4831-9581-2a1fcb9d64a6",
+    "timestamp" : "2026-12-06T05:29:50.591Z",
+    "total" : 0,
+    "parameter" : [{
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "warning-experimental",
+      "valueUri" : "urn:uuid:9695c9fc-2c99-3349-97ae-ef4bdad58a47"
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://loinc.org|2.83"
+    }]
+  }
+},
+  "error" : ""
+}
+-------------------------------------------------------------------------------------

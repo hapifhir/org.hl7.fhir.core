@@ -2140,3 +2140,72 @@ p: {
   "properties" : {"designation:900000000000003001":["Body weight (observable entity)"],"designation:900000000000013009":["Body weight"],"inactive":["false"]}
 }
 -------------------------------------------------------------------------------------
+{"code" : {
+  "coding" : [{
+    "system" : "http://snomed.info/sct",
+    "code" : "90655003",
+    "display" : "Geriatrics specialist"
+  }],
+  "text" : "Geriatrics specialist"
+}, "url": "http://hl7.org/fhir/ValueSet/c80-practice-codes", "version": "5.0.0", "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/PractitionerRole|5.0.0]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "severity" : "error",
+  "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/c80-practice-codes|5.0.0'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n3ms http://hl7.org/fhir/ValueSet/c80-practice-codes|5.0.0: Analysing http://hl7.org/fhir/ValueSet/c80-practice-codes|5.0.0 for validation purposes\n3ms http://hl7.org/fhir/ValueSet/c80-practice-codes|5.0.0: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n4ms http://hl7.org/fhir/ValueSet/c80-practice-codes|5.0.0: Prepare include[0]: \"(http://snomed.info/sct)(408467006,394577000,394578005,421661004,408462000,394579002,394804000,394580004,394803006,408480009,408454008,394809005,394592004,394600006,394601005,394581000,408478003,394812008,408444009,394582007,... +97 more (117 codes))\"\n4ms http://hl7.org/fhir/ValueSet/c80-practice-codes|5.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\"\n4ms http://hl7.org/fhir/ValueSet/c80-practice-codes|5.0.0: Validate \"[http://snomed.info/sct#90655003 (\"Geriatrics specialist\")]\"\n4ms http://hl7.org/fhir/ValueSet/c80-practice-codes|5.0.0: Check \"http://snomed.info/sct#90655003\"\n4ms http://hl7.org/fhir/ValueSet/c80-practice-codes|5.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct\n4ms http://hl7.org/fhir/ValueSet/c80-practice-codes|5.0.0: check code in (http://snomed.info/sct)(408467006,394577000,394578005,421661004,408462000,394579002,394804000,394580004,394803006,408480009,408454008,394809005,394592004,394600006,394601005,394581000,408478003,394812008,408444009,394582007,... +97 more (117 codes)) at CodeableConcept.coding[0]",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r5"
+    }],
+    "severity" : "information",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "this-code-not-in-vs"
+      }],
+      "text" : "The provided code 'http://snomed.info/sct#90655003 ('Geriatrics specialist')' is not in the value set 'http://hl7.org/fhir/ValueSet/c80-practice-codes|5.0.0'"
+    },
+    "expression" : ["CodeableConcept.coding[0].code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "TX_GENERAL_CC_ERROR_MESSAGE"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r5"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/c80-practice-codes|5.0.0'"
+    }
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
