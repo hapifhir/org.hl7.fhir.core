@@ -292,8 +292,7 @@ public class VCLParser {
     // the canonical VCL of the node, and its percent-encoded form, once rendered (see render)
     String vcl;
     String vclEncoded;
-    // whether the node, as an implicit value set with no system, would have a code or filter with no system (see
-    // checkHasSystem), once worked out
+    // whether the node has a code or filter with no system (see systemless), once worked out
     Boolean systemless;
   }
 
@@ -1030,24 +1029,33 @@ public class VCLParser {
 
   /**
    * e, as an implicit value set with no system of its own: an error if it would have a code or filter with no system.
-   * Worked out once for each node (an implicit value set inside another is checked when its URL is made)
    */
   private static void checkHasSystem(Node e) {
-    if (e.systemless == null) {
-      boolean systemless = false;
-      for (Set cs : includes(e instanceof Minus ? ((Minus) e).a : e, NO_SCOPE)) {
-        systemless = systemless || isSystemless(cs);
-      }
-      if (e instanceof Minus) {
-        for (Set cs : includes(((Minus) e).b, NO_SCOPE)) {
-          systemless = systemless || isSystemless(cs);
-        }
-      }
-      e.systemless = systemless;
-    }
-    if (e.systemless) {
+    if (systemless(e)) {
       throw new NoSystemException();
     }
+  }
+
+  /**
+   * Whether e has a code, filter, "of" or * with no system: one that isn't inside a (system). Worked out from the
+   * tree, once for each node, so that checking each implicit value set inside another isn't quadratic in the depth.
+   * (A filter's value needs no separate walk: the filter itself is one that needs a system)
+   */
+  private static boolean systemless(Node e) {
+    if (e.systemless == null) {
+      boolean result = false;
+      if (e instanceof Code || e instanceof Filter || e instanceof Of || e instanceof Star) {
+        result = true;
+      } else if (e instanceof Junction) {
+        for (Node p : ((Junction) e).parts) {
+          result = result || systemless(p);
+        }
+      } else if (e instanceof Minus) {
+        result = systemless(((Minus) e).a) || systemless(((Minus) e).b);
+      } // a Scope gives what's in it a system, and a value set needs none
+      e.systemless = result;
+    }
+    return e.systemless;
   }
 
   private static ConceptSetComponent toComponent(Set cs) {

@@ -195,6 +195,19 @@ class VCLParserTest {
       s = "(http://s" + i + ")a" + i + ",(" + s + "),(" + big + ")";
     }
     assertTrue(VCLParser.parse(s, CS).getCompose().hasInclude());
+    // the same, with no default system: every code and filter has its own (system), and each implicit value set inside
+    // another is checked for one
+    String bigScoped = "(http://b)(" + big + ")";
+    s = bigScoped;
+    for (int i = 0; i < 49; i++) {
+      s = "((" + s + "),(http://q)q" + i + "=x);(" + bigScoped + ")";
+    }
+    assertTrue(VCLParser.parse(s).getCompose().hasInclude());
+    s = "(http://x)a";
+    for (int i = 0; i < 99; i++) {
+      s = "(http://s" + i + ")a" + i + ",(" + s + "),(" + bigScoped + ")";
+    }
+    assertTrue(VCLParser.parse(s).getCompose().hasInclude());
   }
 
   @Test
