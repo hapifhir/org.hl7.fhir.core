@@ -1730,7 +1730,7 @@ public class Element extends Base implements NamedItem {
     }    
     dest.line = line;
     dest.col = col;
-    dest.xhtml = xhtml;
+    dest.xhtml = xhtml == null ? null : xhtml.copy(); // a copy must not share the (mutable) narrative with the original
     dest.xhtmlSource = xhtmlSource;
     dest.xhtmlOutputHash = xhtmlOutputHash;
     dest.explicitType = explicitType;
@@ -1744,6 +1744,10 @@ public class Element extends Base implements NamedItem {
     dest.isNull = isNull;
     dest.source = source;
     dest.format = format;
+    dest.ignorePropertyOrder = ignorePropertyOrder;
+    dest.nativeObject = nativeObject; // shared: the parser's source object (the validator reads it, and works on a copy where it would change it)
+    dest.resourceDefinition = resourceDefinition;
+    dest.webPath = webPath;
   }
   
   public boolean isIgnorePropertyOrder() {
