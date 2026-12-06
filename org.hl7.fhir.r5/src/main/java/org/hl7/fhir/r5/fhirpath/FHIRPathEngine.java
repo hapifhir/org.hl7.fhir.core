@@ -1173,7 +1173,7 @@ public class FHIRPathEngine {
       index++;
     }
     public Base getIndex() {
-      return new IntegerType(index);
+      return new IntegerType(index).noExtensions();
     }
 
     public ExecutionContext setIndex(int i) {
@@ -1816,7 +1816,7 @@ public class FHIRPathEngine {
     List<Base> work = new ArrayList<Base>();
     switch (exp.getKind()) {
     case Unary:
-      work.add(new IntegerType(0));
+      work.add(new IntegerType(0).noExtensions());
       break;
     case Name:
       if (atEntry && exp.getName().equals("$this")) {
@@ -1890,9 +1890,9 @@ public class FHIRPathEngine {
   private List<Base> executeTypeName(ExecutionContext context, List<Base> focus, ExpressionNode next, boolean atEntry) {
     List<Base> result = new ArrayList<Base>();
     if (next.getInner() != null) {
-      result.add(new StringType(next.getName()+"."+next.getInner().getName()));
+      result.add(new StringType(next.getName()+"."+next.getInner().getName()).noExtensions());
     } else { 
-      result.add(new StringType(next.getName()));
+      result.add(new StringType(next.getName()).noExtensions());
     }
     return result;
   }
@@ -2752,6 +2752,145 @@ public class FHIRPathEngine {
     }
   }
   
+  private enum ArithmeticCategory { INTEGER, DECIMAL, STRING, BOOLEAN, DATE, DATETIME, TIME, QUANTITY, OTHER, UNKNOWN }
+
+  /**
+   * The type of the result of an arithmetic operator (+ - * / div mod &), from the possible types of its operands:
+   * the pairings that can go together, as the operators allow when the expression is run. If none can (and the types
+   * of both sides are known), the expression is an error: 1 + 'a', 'a' - 'b', true * 2. An operand of an abstract type,
+   * a logical model, or a type that can't be found could be anything, so it's never an error
+   */
+  private TypeDetails arithmeticTypes(TypeDetails left, Operation operation, TypeDetails right, ExpressionNode expr) {
+    TypeDetails result = new TypeDetails(CollectionStatus.SINGLETON);
+    if (expr.getKind() == Kind.Unary) {
+      // a sign (-x is 0 - x): the type of its operand. Not checked: sort() takes a sign on anything (descending)
+      for (String t : right.getTypes()) {
+        result.addType(t);
+      }
+      return result;
+    }
+    if (left.hasNoTypes() || right.hasNoTypes()) {
+      if (operation == Operation.Concatenate) {
+        result.addType(TypeDetails.FP_String);
+      }
+      return result;
+    }
+    boolean unknown = false;
+    boolean dates = true;
+    for (String lt : left.getTypes()) {
+      ArithmeticCategory lc = arithmeticCategory(lt);
+      dates = dates && (lc == ArithmeticCategory.DATE || lc == ArithmeticCategory.DATETIME);
+      for (String rt : right.getTypes()) {
+        ArithmeticCategory rc = arithmeticCategory(rt);
+        if (lc == ArithmeticCategory.UNKNOWN || rc == ArithmeticCategory.UNKNOWN) {
+          unknown = true;
+        } else {
+          String t = arithmeticResultType(operation, lc, rc, lt);
+          if (t != null) {
+            result.addType(t);
+          }
+        }
+      }
+    }
+    if (result.hasNoTypes() && !unknown) {
+      if (dates && operation == Operation.Plus) {
+        throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_ARITHMETIC_PLUS, right.getType(), left.getType()), I18nConstants.FHIRPATH_ARITHMETIC_PLUS, expr.getOpStart(), expr.toString());
+      } else if (dates && operation == Operation.Minus) {
+        throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_ARITHMETIC_MINUS, right.getType(), left.getType()), I18nConstants.FHIRPATH_ARITHMETIC_MINUS, expr.getOpStart(), expr.toString());
+      } else {
+        throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_OP_INCOMPATIBLE, operation.toCode(), left.describe(), right.describe()), I18nConstants.FHIRPATH_OP_INCOMPATIBLE, expr.getOpStart(), expr.toString());
+      }
+    }
+    if (operation == Operation.Concatenate) {
+      return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String);
+    }
+    return result;
+  }
+
+  /** the result of an operator on a pair of operand categories (the type of the left side, for date arithmetic), or null if they can't go together */
+  private String arithmeticResultType(Operation operation, ArithmeticCategory l, ArithmeticCategory r, String leftType) {
+    boolean ln = l == ArithmeticCategory.INTEGER || l == ArithmeticCategory.DECIMAL;
+    boolean rn = r == ArithmeticCategory.INTEGER || r == ArithmeticCategory.DECIMAL;
+    boolean ints = l == ArithmeticCategory.INTEGER && r == ArithmeticCategory.INTEGER;
+    // a Quantity with a Quantity or a number (which is a Quantity with a unit of '1')
+    boolean qty = (l == ArithmeticCategory.QUANTITY || ln) && (r == ArithmeticCategory.QUANTITY || rn) && (l == ArithmeticCategory.QUANTITY || r == ArithmeticCategory.QUANTITY);
+    boolean dateArithmetic = (l == ArithmeticCategory.DATE || l == ArithmeticCategory.DATETIME || l == ArithmeticCategory.TIME) && r == ArithmeticCategory.QUANTITY;
+    switch (operation) {
+    case Plus:
+      if (l == ArithmeticCategory.STRING && r == ArithmeticCategory.STRING) {
+        return TypeDetails.FP_String;
+      }
+      return ints ? TypeDetails.FP_Integer : ln && rn ? TypeDetails.FP_Decimal : qty ? TypeDetails.FP_Quantity : dateArithmetic ? leftType : null;
+    case Minus:
+      return ints ? TypeDetails.FP_Integer : ln && rn ? TypeDetails.FP_Decimal : qty ? TypeDetails.FP_Quantity : dateArithmetic ? leftType : null;
+    case Times:
+      return ints ? TypeDetails.FP_Integer : ln && rn ? TypeDetails.FP_Decimal : qty ? TypeDetails.FP_Quantity : null;
+    case DivideBy:
+      return ln && rn ? TypeDetails.FP_Decimal : qty ? TypeDetails.FP_Quantity : null;
+    case Div:
+    case Mod:
+      return ints ? TypeDetails.FP_Integer : ln && rn ? TypeDetails.FP_Decimal : null;
+    case Concatenate:
+      return l == ArithmeticCategory.STRING && r == ArithmeticCategory.STRING ? TypeDetails.FP_String : null;
+    default:
+      return null;
+    }
+  }
+
+  /** what an operand type is, for arithmetic */
+  private ArithmeticCategory arithmeticCategory(String type) {
+    if (type.startsWith(TypeDetails.FP_NS)) {
+      String sn = type.substring(TypeDetails.FP_NS.length());
+      // (System.Integer, or Integer in R4B)
+      switch (sn.startsWith("System.") ? sn.substring(7) : sn) {
+      case "Integer": return ArithmeticCategory.INTEGER;
+      case "Decimal": return ArithmeticCategory.DECIMAL;
+      case "String": return ArithmeticCategory.STRING;
+      case "Boolean": return ArithmeticCategory.BOOLEAN;
+      case "Date": return ArithmeticCategory.DATE;
+      case "DateTime": return ArithmeticCategory.DATETIME;
+      case "Time": return ArithmeticCategory.TIME;
+      case "Quantity": return ArithmeticCategory.QUANTITY;
+      case "Long": return ArithmeticCategory.UNKNOWN;
+      default: return ArithmeticCategory.OTHER;
+      }
+    }
+    if (type.contains("#")) {
+      return ArithmeticCategory.OTHER; // an element defined in a type or a resource
+    }
+    StructureDefinition sd;
+    try {
+      sd = Utilities.isAbsoluteUrl(type) ? worker.fetchResource(StructureDefinition.class, type) : worker.fetchTypeDefinition(type);
+    } catch (Exception e) {
+      sd = null;
+    }
+    if (sd == null || sd.getKind() == StructureDefinitionKind.LOGICAL || sd.getAbstract() || !sd.hasType()) {
+      return ArithmeticCategory.UNKNOWN;
+    }
+    String n = sd.getType();
+    if (Utilities.existsInList(n, "integer", "positiveInt", "unsignedInt")) {
+      return ArithmeticCategory.INTEGER;
+    } else if ("decimal".equals(n)) {
+      return ArithmeticCategory.DECIMAL;
+    } else if (Utilities.existsInList(n, "string", "uri", "code", "oid", "id", "uuid", "sid", "markdown", "base64Binary", "canonical", "url", "xhtml")) {
+      return ArithmeticCategory.STRING;
+    } else if ("boolean".equals(n)) {
+      return ArithmeticCategory.BOOLEAN;
+    } else if ("date".equals(n)) {
+      return ArithmeticCategory.DATE;
+    } else if (Utilities.existsInList(n, "dateTime", "instant")) {
+      return ArithmeticCategory.DATETIME;
+    } else if ("time".equals(n)) {
+      return ArithmeticCategory.TIME;
+    } else if (Utilities.existsInList(n, "Quantity", "Age", "Duration", "Distance", "Count", "SimpleQuantity", "MoneyQuantity")) {
+      return ArithmeticCategory.QUANTITY;
+    } else if ("integer64".equals(n)) {
+      return ArithmeticCategory.UNKNOWN;
+    } else {
+      return ArithmeticCategory.OTHER;
+    }
+  }
+
   private TypeDetails operateTypes(TypeDetails left, Operation operation, TypeDetails right, ExpressionNode expr) {
     switch (operation) {
     case Equals: 
@@ -2793,72 +2932,15 @@ public class FHIRPathEngine {
     case And: return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case Xor: return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case Implies : return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
-    case Times: 
-      checkCardinalityForSingle(left, operation, right, expr);
-      TypeDetails result = new TypeDetails(CollectionStatus.SINGLETON);
-      if (left.hasType(worker, "integer") && right.hasType(worker, "integer")) {
-        result.addType(TypeDetails.FP_Integer);
-      } else if (left.hasType(worker, "integer", "decimal") && right.hasType(worker, "integer", "decimal")) {
-        result.addType(TypeDetails.FP_Decimal);
-      }
-      return result;
-    case DivideBy: 
-      checkCardinalityForSingle(left, operation, right, expr);
-      result = new TypeDetails(CollectionStatus.SINGLETON);
-      if (left.hasType(worker, "integer") && right.hasType(worker, "integer")) {
-        result.addType(TypeDetails.FP_Decimal);
-      } else if (left.hasType(worker, "integer", "decimal") && right.hasType(worker, "integer", "decimal")) {
-        result.addType(TypeDetails.FP_Decimal);
-      }
-      return result;
+    case Times:
+    case DivideBy:
     case Concatenate:
-      checkCardinalityForSingle(left, operation, right, expr);
-      result = new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String);
-      return result;
     case Plus:
-      checkCardinalityForSingle(left, operation, right, expr);
-      result = new TypeDetails(CollectionStatus.SINGLETON);
-      if (left.hasType(worker, "integer") && right.hasType(worker, "integer")) {
-        result.addType(TypeDetails.FP_Integer);
-      } else if (left.hasType(worker, "integer", "decimal") && right.hasType(worker, "integer", "decimal")) {
-        result.addType(TypeDetails.FP_Decimal);
-      } else if (left.hasType(worker, "string", "id", "code", "uri") && right.hasType(worker, "string", "id", "code", "uri")) {
-        result.addType(TypeDetails.FP_String);
-      } else if (left.hasType(worker, "date", "dateTime", "instant")) {
-        if (right.hasType(worker, "Quantity")) {
-          result.addType(left.getType());
-        } else {
-          throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_ARITHMETIC_PLUS, right.getType(), left.getType()), I18nConstants.FHIRPATH_ARITHMETIC_PLUS, expr.getOpStart(), expr.toString()); 
-        }
-      }
-      return result;
     case Minus:
+    case Div:
+    case Mod:
       checkCardinalityForSingle(left, operation, right, expr);
-      result = new TypeDetails(CollectionStatus.SINGLETON);
-      if (left.hasType(worker, "integer") && right.hasType(worker, "integer")) {
-        result.addType(TypeDetails.FP_Integer);
-      } else if (left.hasType(worker, "integer", "decimal") && right.hasType(worker, "integer", "decimal")) {
-        result.addType(TypeDetails.FP_Decimal);
-      } else if (left.hasType(worker, "Quantity") && right.hasType(worker, "Quantity")) {
-        result.addType(TypeDetails.FP_Quantity);
-      } else if (left.hasType(worker, "date", "dateTime", "instant")) {
-        if (right.hasType(worker, "Quantity")) {
-          result.addType(left.getType());
-        } else {
-          throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_ARITHMETIC_MINUS, right.getType(), left.getType()), I18nConstants.FHIRPATH_ARITHMETIC_MINUS, expr.getOpStart(), expr.toString());
-        }
-      }
-      return result;
-    case Div: 
-    case Mod: 
-      checkCardinalityForSingle(left, operation, right, expr);
-      result = new TypeDetails(CollectionStatus.SINGLETON);
-      if (left.hasType(worker, "integer") && right.hasType(worker, "integer")) {
-        result.addType(TypeDetails.FP_Integer);
-      } else if (left.hasType(worker, "integer", "decimal") && right.hasType(worker, "integer", "decimal")) {
-        result.addType(TypeDetails.FP_Decimal);
-      }
-      return result;
+      return arithmeticTypes(left, operation, right, expr);
     case In: return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case MemberOf: return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case Contains: return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
@@ -3061,7 +3143,7 @@ public class FHIRPathEngine {
         return null;
       }
     } else if (left.hasUnit() || right.hasUnit()) {
-      if (!(left.hasUnit() && right.hasUnit()) || !left.getUnit().equals(right.getUnit())) {
+      if (!(left.hasUnit() && right.hasUnit()) || !calendarUnit(left.getUnit()).equals(calendarUnit(right.getUnit()))) { // (1 year is 1 years)
         return null;
       }
     }
@@ -3082,7 +3164,7 @@ public class FHIRPathEngine {
   }
 
   private Base pairToQty(Pair p) {
-    return new Quantity().setValue(new BigDecimal(p.getValue().toString())).setSystem("http://unitsofmeasure.org").setCode(p.getCode()).noExtensions();
+    return new Quantity().setValue(new BigDecimal(p.getValue().toString())).setSystem("http://unitsofmeasure.org").setCode(Utilities.noString(p.getCode()) ? "1" : p.getCode()).noExtensions();
   }
 
 
@@ -3124,7 +3206,7 @@ public class FHIRPathEngine {
         return false;
       }
     } else if (left.hasUnit() || right.hasUnit()) {
-      if (!(left.hasUnit() && right.hasUnit()) || !left.getUnit().equals(right.getUnit())) {
+      if (!(left.hasUnit() && right.hasUnit()) || !calendarUnit(left.getUnit()).equals(calendarUnit(right.getUnit()))) { // (1 year is 1 years)
         return false;
       }
     }
@@ -3254,6 +3336,152 @@ public class FHIRPathEngine {
 
   private String decimalToString(BigDecimal value) {
     return isNormalSizeDecimal(value) ? value.toPlainString() : value.toString();
+  }
+
+  private static boolean isQuantityValue(Base b) {
+    return b instanceof Quantity || b.hasType("Quantity", "Age", "Duration", "Distance", "Count", "SimpleQuantity", "MoneyQuantity");
+  }
+
+  /**
+   * + or - with a Quantity on one side, and a Quantity or a plain number on the other. A number is a Quantity with a
+   * unit of '1' (which is how a sign works on a Quantity too: -x is 0 - x)
+   */
+  private static boolean isQuantityArithmetic(Base l, Base r) {
+    return (isQuantityValue(l) || isQuantityValue(r)) && (isQuantityValue(l) || l.hasType("integer", "decimal"))
+      && (isQuantityValue(r) || r.hasType("integer", "decimal"));
+  }
+
+  /** a Quantity, or a number as a Quantity with a unit of '1' (null for a number too big to work with) */
+  private Quantity asArithmeticQuantity(Base b) {
+    if (isQuantityValue(b)) {
+      return makeQuantity(b);
+    }
+    if (!isNormalSizeDecimal(b)) {
+      return null;
+    }
+    return new Quantity().setValue(new BigDecimal(b.primitiveValue())).setSystem("http://unitsofmeasure.org").setCode("1");
+  }
+
+  /** a unit of '1', or none at all: in + and -, that many of the other side's unit (see addQuantities) */
+  private static boolean isPlastic(Quantity q) {
+    return (!q.hasCode() && !q.hasUnit()) || ("1".equals(q.getCode()) && (!q.hasSystem() || "http://unitsofmeasure.org".equals(q.getSystem())));
+  }
+
+  /** a UCUM unit with no dimension: '%', '10*3', an annotation ('{tablets}') */
+  private boolean hasNoDimension(Quantity q) {
+    if (worker.getUcumService() == null || !q.hasCode() || !"http://unitsofmeasure.org".equals(q.getSystem())) {
+      return false;
+    }
+    try {
+      String units = worker.getUcumService().getCanonicalUnits(q.getCode());
+      return Utilities.noString(units) || "1".equals(units); // (the library gives "" for no dimension)
+    } catch (UcumException e) {
+      return false;
+    }
+  }
+
+  /** a new System.Quantity: the value, in the unit of the template */
+  private static Quantity systemQuantity(BigDecimal value, Quantity unitOf) {
+    Quantity q = new Quantity().setValue(value).setUnit(unitOf.getUnit()).setSystem(unitOf.getSystem()).setCode(unitOf.getCode());
+    q.noExtensions();
+    return q;
+  }
+
+  /** "year" or "month" for a calendar year or month (which isn't a UCUM unit), or null */
+  private static String calendarYearOrMonth(Quantity q) {
+    if (q.hasCode() || !q.hasUnit()) {
+      return null;
+    }
+    if (Utilities.existsInList(q.getUnit(), "year", "years")) {
+      return "year";
+    }
+    if (Utilities.existsInList(q.getUnit(), "month", "months")) {
+      return "month";
+    }
+    return null;
+  }
+
+  /**
+   * left + right, or left - right (subtract). FHIRPath 6.6: the dimensions have to be the same, not the units, and the
+   * result is in the more granular unit of the two (3 'm' + 3 'cm' is 303 'cm'). The calendar durations from week to
+   * millisecond are the UCUM units; year and month only go with each other (a calendar year is 12 calendar months),
+   * not with the UCUM 'a' and 'mo', or with the definite durations. Quantities with different dimensions, or a unit that
+   * isn't valid, give null (empty). A plain number, or a unit of '1', is plastic (see above). The result is a
+   * System.Quantity
+   */
+  private Quantity addQuantities(Quantity left, Quantity right, boolean subtract) {
+    if (!left.hasValue() || !right.hasValue() || !isNormalSizeDecimal(left.getValue()) || !isNormalSizeDecimal(right.getValue())) {
+      return null;
+    }
+    BigDecimal rv = subtract ? right.getValue().negate() : right.getValue();
+    // a plain number, or a unit of '1', is plastic: it's that many of the other side's unit (1 'mg' + 1 is 2 'mg'),
+    // unless the other side has no dimension either, when it's UCUM, and 1 is 100% (5 '%' + 1 is 105 '%')
+    if (isPlastic(left)) {
+      left = new Quantity().setValue(left.getValue()).setSystem("http://unitsofmeasure.org").setCode("1");
+    }
+    if (isPlastic(right)) {
+      right = new Quantity().setValue(right.getValue()).setSystem("http://unitsofmeasure.org").setCode("1");
+    }
+    if (isPlastic(left) != isPlastic(right) && !hasNoDimension(isPlastic(left) ? right : left)) {
+      return systemQuantity(left.getValue().add(rv), isPlastic(left) ? right : left);
+    }
+    if (sameUnit(left, right)) {
+      return systemQuantity(left.getValue().add(rv), left);
+    }
+    String lc = calendarYearOrMonth(left);
+    String rc = calendarYearOrMonth(right);
+    if (lc != null || rc != null) {
+      if (lc == null || rc == null) {
+        return null;
+      }
+      // one is years, the other months (the same unit was done above): in months
+      return "month".equals(lc)
+        ? systemQuantity(left.getValue().add(rv.multiply(BigDecimal.valueOf(12))), left)
+        : systemQuantity(left.getValue().multiply(BigDecimal.valueOf(12)).add(rv), right);
+    }
+    if (worker.getUcumService() == null || !left.hasCode() || !right.hasCode()
+        || !"http://unitsofmeasure.org".equals(left.getSystem()) || !"http://unitsofmeasure.org".equals(right.getSystem())) {
+      return null;
+    }
+    try {
+      Pair lu = worker.getUcumService().getCanonicalForm(new Pair(new Decimal(1), left.getCode()));
+      Pair ru = worker.getUcumService().getCanonicalForm(new Pair(new Decimal(1), right.getCode()));
+      if (lu == null || ru == null || !lu.getCode().equals(ru.getCode())) {
+        return null; // different dimensions
+      }
+      int c = lu.getValue().comparesTo(ru.getValue());
+      if (c == 0) {
+        // the same size ('{tablets}' and '1'): nothing to convert. In the unit that isn't '1', if one isn't
+        return systemQuantity(left.getValue().add(rv), isPlastic(left) ? right : left);
+      }
+      // the more granular unit is the one with the smaller canonical value (1 cm is less than 1 m)
+      if (c < 0) {
+        BigDecimal r = new BigDecimal(worker.getUcumService().convert(new Decimal(rv.toPlainString()), right.getCode(), left.getCode()).asDecimal());
+        return systemQuantity(left.getValue().add(r), left);
+      } else {
+        BigDecimal l = new BigDecimal(worker.getUcumService().convert(new Decimal(left.getValue().toPlainString()), left.getCode(), right.getCode()).asDecimal());
+        return systemQuantity(l.add(rv), right);
+      }
+    } catch (UcumException | NumberFormatException e) {
+      return null; // a unit that isn't valid
+    }
+  }
+
+  /**
+   * q * n or q / n (a Quantity and a plain number, or a unit of '1'): the value is scaled, in the Quantity's own unit
+   * (2 * 3 'mg' is 6 'mg', not 0.006 'g'). Null (empty) for a divisor of 0
+   */
+  private Quantity scaleQuantity(Quantity q, BigDecimal by, boolean divide) {
+    try {
+      Decimal v = new Decimal(q.getValue().toPlainString());
+      Decimal b = new Decimal(by.toPlainString());
+      if (divide && b.isZero()) {
+        return null;
+      }
+      return systemQuantity(new BigDecimal((divide ? v.divide(b) : v.multiply(b)).asDecimal()), q);
+    } catch (UcumException | NumberFormatException e) {
+      return null;
+    }
   }
 
   private boolean sameUnit(Quantity left, Quantity right) {
@@ -3541,30 +3769,36 @@ public class FHIRPathEngine {
     if (left.size() > 1) {
       throw makeExceptionPlural(left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "+", convertToString(left));
     }
-    if (!left.get(0).isPrimitive()) {
+    if (!left.get(0).isPrimitive() && !isQuantityValue(left.get(0))) {
       throw makeException(expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "+", left.get(0).fhirType());
     }
     if (right.size() > 1) {
       throw makeExceptionPlural(right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "+");
     }
-    if (!right.get(0).isPrimitive() &&  !((left.get(0).isDateTime() || left.get(0).hasType("date", "dateTime", "instant", "time") || "0".equals(left.get(0).primitiveValue()) || left.get(0).hasType("Quantity")) && right.get(0).hasType("Quantity"))) {
+    if (!right.get(0).isPrimitive() &&  !((left.get(0).isDateTime() || left.get(0).hasType("date", "dateTime", "instant", "time") || left.get(0).hasType("integer", "decimal") || left.get(0).hasType("Quantity")) && right.get(0).hasType("Quantity"))) {
       throw makeException(expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "+", right.get(0).fhirType());
     }
 
     List<Base> result = new ArrayList<Base>();
     Base l = left.get(0);
     Base r = right.get(0);
-    if (l.hasType(FHIR_TYPES_STRING) && r.hasType(FHIR_TYPES_STRING)) { 
+    if (isQuantityArithmetic(l, r)) {
+      Quantity lq = asArithmeticQuantity(l);
+      Quantity rq = asArithmeticQuantity(r);
+      if (lq != null && rq != null) {
+        addIfNotNull(result, addQuantities(lq, rq, false));
+      }
+    } else if (l.hasType(FHIR_TYPES_STRING) && r.hasType(FHIR_TYPES_STRING)) { 
       checkLength(context, expr, (long) l.primitiveValue().length() + r.primitiveValue().length());
-      result.add(new StringType(l.primitiveValue() + r.primitiveValue()));
+      result.add(new StringType(l.primitiveValue() + r.primitiveValue()).noExtensions());
     } else if (l.hasType("integer") && r.hasType("integer")) { 
       long v = (long) Integer.parseInt(l.primitiveValue()) + Integer.parseInt(r.primitiveValue());
       if (inIntRange(v)) {
-        result.add(new IntegerType((int) v));
+        result.add(new IntegerType((int) v).noExtensions());
       } // else it overflowed (FHIRPath integers are 32 bit): the result is empty
     } else if (l.hasType("decimal", "integer") && r.hasType("decimal", "integer")) {
       if (isNormalSizeDecimal(l) && isNormalSizeDecimal(r)) {
-        result.add(new DecimalType(new BigDecimal(l.primitiveValue()).add(new BigDecimal(r.primitiveValue()))));
+        result.add(new DecimalType(new BigDecimal(l.primitiveValue()).add(new BigDecimal(r.primitiveValue()))).noExtensions());
       }
     } else if (l.hasType("date") && r.hasType("Quantity")) {
       DateType dl = l instanceof DateType ? (DateType) l : new DateType(l.primitiveValue());
@@ -3606,6 +3840,9 @@ public class FHIRPathEngine {
 
   private BaseDateTimeType dateAdd(BaseDateTimeType d, Quantity q, boolean negate, ExpressionNode holder) {
     BaseDateTimeType result = (BaseDateTimeType) d.copy();
+    result.getExtension().clear(); // a System value: not the input's id and extensions
+    result.setId(null);
+    result.noExtensions();
 
     if (q.getValue().abs().compareTo(MAX_DATE_ARITHMETIC) > 0) {
       return null; // more than any date or time can be moved by: the result is empty
@@ -3695,6 +3932,9 @@ public class FHIRPathEngine {
 
 private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode holder) {
     TimeType result = (TimeType) d.copy();
+    result.getExtension().clear(); // a System value: not the input's id and extensions
+    result.setId(null);
+    result.noExtensions();
 
     if (q.getValue().abs().compareTo(MAX_DATE_ARITHMETIC) > 0) {
       return null; // more than any date or time can be moved by: the result is empty
@@ -3771,14 +4011,20 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (l.hasType("integer") && r.hasType("integer")) { 
       long v = (long) Integer.parseInt(l.primitiveValue()) * Integer.parseInt(r.primitiveValue());
       if (inIntRange(v)) {
-        result.add(new IntegerType((int) v));
+        result.add(new IntegerType((int) v).noExtensions());
       } // else it overflowed (FHIRPath integers are 32 bit): the result is empty
     } else if (l.hasType("decimal", "integer") && r.hasType("decimal", "integer")) {
       if (isNormalSizeDecimal(l) && isNormalSizeDecimal(r)) {
-        result.add(new DecimalType(new BigDecimal(l.primitiveValue()).multiply(new BigDecimal(r.primitiveValue()))));
+        result.add(new DecimalType(new BigDecimal(l.primitiveValue()).multiply(new BigDecimal(r.primitiveValue()))).noExtensions());
       }
-    } else if (lq instanceof Quantity && rq instanceof Quantity && worker.getUcumService() != null) {
+    } else if (isQuantityArithmetic(l, r) && (lq = asArithmeticQuantity(l)) != null && (rq = asArithmeticQuantity(r)) != null && worker.getUcumService() != null) {
       if (!isNormalSizeDecimal(lq.getValue()) || !isNormalSizeDecimal(rq.getValue())) {
+        return result;
+      }
+      if (isPlastic(asArithmeticQuantity(l)) || isPlastic(asArithmeticQuantity(r))) {
+        // n * q: scaled, in q's unit
+        boolean lp = isPlastic(asArithmeticQuantity(l));
+        addIfNotNull(result, scaleQuantity(lp ? asArithmeticQuantity(r) : asArithmeticQuantity(l), (lp ? asArithmeticQuantity(l) : asArithmeticQuantity(r)).getValue(), false));
         return result;
       }
       Pair pl = qtyToPair(lq);
@@ -3815,7 +4061,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     String l = left.size() == 0 ? "" : left.get(0).primitiveValue();
     String r = right.size() == 0 ? "" : right.get(0).primitiveValue();
     checkLength(context, expr, (long) l.length() + r.length());
-    result.add(new StringType(l + r));
+    result.add(new StringType(l + r).noExtensions());
     return result;
   }
 
@@ -3943,7 +4189,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (right.size() > 1) {
       throw makeExceptionPlural(right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "-");
     }
-    if (!right.get(0).isPrimitive() &&  !((left.get(0).isDateTime() || left.get(0).hasType("date", "dateTime", "instant", "time") || "0".equals(left.get(0).primitiveValue()) || left.get(0).hasType("Quantity")) && right.get(0).hasType("Quantity"))) {
+    if (!right.get(0).isPrimitive() &&  !((left.get(0).isDateTime() || left.get(0).hasType("date", "dateTime", "instant", "time") || left.get(0).hasType("integer", "decimal") || left.get(0).hasType("Quantity")) && right.get(0).hasType("Quantity"))) {
       throw makeException(expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "-", right.get(0).fhirType());
     }
 
@@ -3951,20 +4197,20 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     Base l = left.get(0);
     Base r = right.get(0);
 
-    if (l.hasType("integer") && r.hasType("integer")) { 
+    if (isQuantityArithmetic(l, r)) {
+      Quantity lq = asArithmeticQuantity(l);
+      Quantity rq = asArithmeticQuantity(r);
+      if (lq != null && rq != null) {
+        addIfNotNull(result, addQuantities(lq, rq, true));
+      }
+    } else if (l.hasType("integer") && r.hasType("integer")) { 
       long v = (long) Integer.parseInt(l.primitiveValue()) - Integer.parseInt(r.primitiveValue());
       if (inIntRange(v)) {
-        result.add(new IntegerType((int) v));
+        result.add(new IntegerType((int) v).noExtensions());
       } // else it overflowed (FHIRPath integers are 32 bit): the result is empty
     } else if (l.hasType("decimal", "integer") && r.hasType("decimal", "integer")) { 
       if (isNormalSizeDecimal(l) && isNormalSizeDecimal(r)) {
-        result.add(new DecimalType(new BigDecimal(l.primitiveValue()).subtract(new BigDecimal(r.primitiveValue()))));
-      }
-    } else if (l.hasType("decimal", "integer", "Quantity") && r.hasType("Quantity")) { 
-      String s = l.primitiveValue();
-      if ("0".equals(s)) {
-        Quantity qty = makeQuantity(r);
-        result.add(qty.copy().setValue(qty.getValue().abs()));
+        result.add(new DecimalType(new BigDecimal(l.primitiveValue()).subtract(new BigDecimal(r.primitiveValue()))).noExtensions());
       }
     } else if (l.hasType("date") && r.hasType("Quantity")) {
       DateType dl = l instanceof DateType ? (DateType) l : new DateType(l.primitiveValue()); 
@@ -4023,13 +4269,18 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         d1 = new Decimal(l.primitiveValue());
         Decimal d2 = new Decimal(r.primitiveValue());
         if (!d2.isZero()) {
-          result.add(new DecimalType(d1.divide(d2).asDecimal()));
+          result.add(new DecimalType(d1.divide(d2).asDecimal()).noExtensions());
         }
       } catch (UcumException e) {
         // just return nothing
       }
-    } else if (lq instanceof Quantity && rq instanceof Quantity && worker.getUcumService() != null) {
+    } else if (isQuantityArithmetic(l, r) && (lq = asArithmeticQuantity(l)) != null && (rq = asArithmeticQuantity(r)) != null && worker.getUcumService() != null) {
       if (!isNormalSizeDecimal(lq.getValue()) || !isNormalSizeDecimal(rq.getValue())) {
+        return result;
+      }
+      if (isPlastic(asArithmeticQuantity(r))) {
+        // q / n: scaled, in q's unit
+        addIfNotNull(result, scaleQuantity(asArithmeticQuantity(l), asArithmeticQuantity(r).getValue(), true));
         return result;
       }
       Pair pl = qtyToPair(lq);
@@ -4073,7 +4324,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       int dividend = Integer.parseInt(l.primitiveValue());
       // -2147483648 div -1 is the one quotient that doesn't fit: no result, as for a decimal quotient too big for an Integer
       if (divisor != 0 && !(dividend == Integer.MIN_VALUE && divisor == -1)) {
-        result.add(new IntegerType(dividend / divisor));
+        result.add(new IntegerType(dividend / divisor).noExtensions());
       }
     } else if (l.hasType("decimal", "integer") && r.hasType("decimal", "integer")) {
       if (!isNormalSizeDecimal(l) || !isNormalSizeDecimal(r)) {
@@ -4084,7 +4335,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         BigDecimal d2 = new BigDecimal(r.primitiveValue());
         if (d2.signum() != 0) {
           // truncated division: the quotient is truncated toward zero (5.5 div 0.7 is 7), not rounded
-          result.add(new IntegerType(d1.divideToIntegralValue(d2).intValueExact()));
+          result.add(new IntegerType(d1.divideToIntegralValue(d2).intValueExact()).noExtensions());
         }
       } catch (NumberFormatException | ArithmeticException e) {
         // not a number, or a quotient too big for an Integer: just return nothing
@@ -4118,7 +4369,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (l.hasType("integer") && r.hasType("integer")) { 
       int modulus = Integer.parseInt(r.primitiveValue());
       if (modulus != 0) {
-        result.add(new IntegerType(Integer.parseInt(l.primitiveValue()) % modulus));
+        result.add(new IntegerType(Integer.parseInt(l.primitiveValue()) % modulus).noExtensions());
       }
     } else if (l.hasType("decimal", "integer") && r.hasType("decimal", "integer")) {
       if (!isNormalSizeDecimal(l) || !isNormalSizeDecimal(r)) {
@@ -4130,7 +4381,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         if (d2.signum() != 0) {
           // the remainder of truncated division, so it has the sign of the dividend (5.5 mod 0.7 is 0.6, -5.5 mod 0.7
           // is -0.6). BigDecimal has no negative zero, so 1.0 mod 1 is 0.0
-          result.add(new DecimalType(d1.remainder(d2)));
+          result.add(new DecimalType(d1.remainder(d2)).noExtensions());
         }
       } catch (NumberFormatException | ArithmeticException e) {
         // not a number: just return nothing (as div does)
@@ -5218,7 +5469,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
           found = found || hasTemplateId(focus.get(0), id.getValue().substring(8));          
         }
       }
-      result.add(new BooleanType(found));
+      result.add(new BooleanType(found).noExtensions());
     }
     return result;
   }
@@ -5259,7 +5510,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (base.hasType("integer", "decimal", "unsignedInt", "positiveInt")) {
       Double d = Double.parseDouble(base.primitiveValue());
       try {
-        result.add(new DecimalType(Math.sqrt(d)));
+        result.add(new DecimalType(Math.sqrt(d)).noExtensions());
       } catch (Exception e) {
         // just return nothing
       }
@@ -5282,7 +5533,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (base.hasType("integer", "decimal", "unsignedInt", "positiveInt")) {
       Double d = Double.parseDouble(base.primitiveValue());
       try {
-        result.add(new DecimalType(Math.abs(d)));
+        result.add(new DecimalType(Math.abs(d)).noExtensions());
       } catch (Exception e) {
         // just return nothing
       }
@@ -5307,7 +5558,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     List<Base> result = new ArrayList<Base>();
     if (base.hasType("integer", "decimal", "unsignedInt", "positiveInt")) {
       Double d = Double.parseDouble(base.primitiveValue());
-      try {result.add(new IntegerType((int) Math.ceil(d)));
+      try {result.add(new IntegerType((int) Math.ceil(d)).noExtensions());
       } catch (Exception e) {
         // just return nothing
       }
@@ -5329,7 +5580,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (base.hasType("integer", "decimal", "unsignedInt", "positiveInt")) {
       Double d = Double.parseDouble(base.primitiveValue());
       try {
-        result.add(new IntegerType((int) Math.floor(d)));
+        result.add(new IntegerType((int) Math.floor(d)).noExtensions());
       } catch (Exception e) {
         // just return nothing
       }
@@ -5352,7 +5603,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (base.hasType("integer", "decimal", "unsignedInt", "positiveInt")) {
       Double d = Double.parseDouble(base.primitiveValue());
       try {
-        result.add(new DecimalType(Math.exp(d)));
+        result.add(new DecimalType(Math.exp(d)).noExtensions());
       } catch (Exception e) {
         // just return nothing
       }
@@ -5376,7 +5627,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (base.hasType("integer", "decimal", "unsignedInt", "positiveInt")) {
       Double d = Double.parseDouble(base.primitiveValue());
       try {
-        result.add(new DecimalType(Math.log(d)));
+        result.add(new DecimalType(Math.log(d)).noExtensions());
       } catch (Exception e) {
         // just return nothing
       }        
@@ -5408,7 +5659,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       Double e = Double.parseDouble(n1.get(0).primitiveValue());
       Double d = Double.parseDouble(base.primitiveValue());
       try {
-        result.add(new DecimalType(customLog(e, d)));
+        result.add(new DecimalType(customLog(e, d)).noExtensions());
       } catch (Exception ex) {
         // just return nothing
       }
@@ -5443,7 +5694,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       Double e = Double.parseDouble(n1.get(0).primitiveValue());
       Double d = Double.parseDouble(base.primitiveValue());
       try {
-        result.add(new DecimalType(Math.pow(d, e)));
+        result.add(new DecimalType(Math.pow(d, e)).noExtensions());
       } catch (Exception ex) {
         // just return nothing
       }
@@ -5467,7 +5718,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       if (s.contains(".")) {
         s = s.substring(0, s.indexOf("."));
       }
-      result.add(new IntegerType(s));
+      result.add(new IntegerType(s).noExtensions());
     } else {
       makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "sqrt", "(focus)", base.fhirType(), "integer or decimal");
     }
@@ -5495,18 +5746,18 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     
     if (base.hasType("decimal")) {
       if ((precision == null || (precision >= 0 && precision < 17)) && isNormalSizeDecimal(base)) {
-        result.add(new DecimalType(Utilities.lowBoundaryForDecimal(base.primitiveValue(), precision == null ? 8 : precision)));
+        result.add(new DecimalType(Utilities.lowBoundaryForDecimal(base.primitiveValue(), precision == null ? 8 : precision)).noExtensions());
       }
     } else if (base.hasType("integer")) {
       if (precision == null || (precision >= 0 && precision < 17)) {
-        result.add(new DecimalType(Utilities.lowBoundaryForDecimal(base.primitiveValue(), precision == null ? 8 : precision)));
+        result.add(new DecimalType(Utilities.lowBoundaryForDecimal(base.primitiveValue(), precision == null ? 8 : precision)).noExtensions());
       }
     } else if (base.hasType("date")) {
-      result.add(new DateTimeType(DateTimeUtil.lowBoundaryForDate(base.primitiveValue(), precision == null ? 10 : precision)));
+      result.add(new DateTimeType(DateTimeUtil.lowBoundaryForDate(base.primitiveValue(), precision == null ? 10 : precision)).noExtensions());
     } else if (base.hasType("dateTime")) {
-      result.add(new DateTimeType(DateTimeUtil.lowBoundaryForDate(base.primitiveValue(), precision == null ? 17 : precision)));
+      result.add(new DateTimeType(DateTimeUtil.lowBoundaryForDate(base.primitiveValue(), precision == null ? 17 : precision)).noExtensions());
     } else if (base.hasType("time")) {
-      result.add(new TimeType(DateTimeUtil.lowBoundaryForTime(base.primitiveValue(), precision == null ? 9 : precision)));
+      result.add(new TimeType(DateTimeUtil.lowBoundaryForTime(base.primitiveValue(), precision == null ? 9 : precision)).noExtensions());
     } else if (base.hasType("Quantity")) {
       String value = getNamedValue(base, "value");
       if ((precision == null || (precision >= 0 && precision < 17)) && isNormalSizeDecimal(value)) {
@@ -5541,18 +5792,18 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     List<Base> result = new ArrayList<Base>();
     if (base.hasType("decimal")) {
       if ((precision == null || (precision >= 0 && precision < 17)) && isNormalSizeDecimal(base)) {
-        result.add(new DecimalType(Utilities.highBoundaryForDecimal(base.primitiveValue(), precision == null ? 8 : precision)));
+        result.add(new DecimalType(Utilities.highBoundaryForDecimal(base.primitiveValue(), precision == null ? 8 : precision)).noExtensions());
       }
     } else if (base.hasType("integer")) {
       if (precision == null || (precision >= 0 && precision < 17)) {
-        result.add(new DecimalType(Utilities.highBoundaryForDecimal(base.primitiveValue(), precision == null ? 8 : precision)));
+        result.add(new DecimalType(Utilities.highBoundaryForDecimal(base.primitiveValue(), precision == null ? 8 : precision)).noExtensions());
       }
     } else if (base.hasType("date")) {
-      result.add(new DateTimeType(DateTimeUtil.highBoundaryForDate(base.primitiveValue(), precision == null ? 10 : precision)));
+      result.add(new DateTimeType(DateTimeUtil.highBoundaryForDate(base.primitiveValue(), precision == null ? 10 : precision)).noExtensions());
     } else if (base.hasType("dateTime")) {
-      result.add(new DateTimeType(DateTimeUtil.highBoundaryForDate(base.primitiveValue(), precision == null ? 17 : precision)));
+      result.add(new DateTimeType(DateTimeUtil.highBoundaryForDate(base.primitiveValue(), precision == null ? 17 : precision)).noExtensions());
     } else if (base.hasType("time")) {
-      result.add(new TimeType(DateTimeUtil.highBoundaryForTime(base.primitiveValue(), precision == null ? 9 : precision)));
+      result.add(new TimeType(DateTimeUtil.highBoundaryForTime(base.primitiveValue(), precision == null ? 9 : precision)).noExtensions());
     } else if (base.hasType("Quantity")) {
       String value = getNamedValue(base, "value");
       if ((precision == null || (precision >= 0 && precision < 17)) && isNormalSizeDecimal(value)) {
@@ -5576,11 +5827,11 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
     if (base.hasType("decimal")) {
-      result.add(new IntegerType(Utilities.getDecimalPrecision(base.primitiveValue())));
+      result.add(new IntegerType(Utilities.getDecimalPrecision(base.primitiveValue())).noExtensions());
     } else if (base.hasType("date") || base.hasType("dateTime")) {
-      result.add(new IntegerType(DateTimeUtil.getDatePrecision(base.primitiveValue())));
+      result.add(new IntegerType(DateTimeUtil.getDatePrecision(base.primitiveValue())).noExtensions());
     } else if (base.hasType("time")) {
-      result.add(new IntegerType(DateTimeUtil.getTimePrecision(base.primitiveValue())));
+      result.add(new IntegerType(DateTimeUtil.getTimePrecision(base.primitiveValue())).noExtensions());
     } else {
       makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "sqrt", "(focus)", base.fhirType(), "decimal or date");
     }
@@ -5608,7 +5859,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       BigDecimal  d = new BigDecimal (base.primitiveValue());
       // the precision is how many digits there will be: a huge one is as bad as a huge decimal (GHSA-994m-hm9j-92v9)
       if (i >= 0 && i < MAX_DECIMAL_SIZE && isNormalSizeDecimal(d)) {
-        result.add(new DecimalType(d.setScale(i, RoundingMode.HALF_UP)));
+        result.add(new DecimalType(d.setScale(i, RoundingMode.HALF_UP)).noExtensions());
       }
     } else {
       makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "round", "(focus)", base.fhirType(), "integer or decimal");
@@ -5785,13 +6036,13 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (focus.size() == 1 && focus.get(0).primitiveValue() != null) {
       String cnt = focus.get(0).primitiveValue();
       if ("hex".equals(param)) {
-        result.add(new StringType(bytesToHex(cnt.getBytes())));        
+        result.add(new StringType(bytesToHex(cnt.getBytes())).noExtensions());        
       } else if ("base64".equals(param)) {
         Base64.Encoder enc = Base64.getEncoder();
-        result.add(new StringType(enc.encodeToString(cnt.getBytes())));
+        result.add(new StringType(enc.encodeToString(cnt.getBytes())).noExtensions());
       } else if ("urlbase64".equals(param)) {
         Base64.Encoder enc = Base64.getUrlEncoder();
-        result.add(new StringType(enc.encodeToString(cnt.getBytes())));
+        result.add(new StringType(enc.encodeToString(cnt.getBytes())).noExtensions());
       }
     }
     return result;	
@@ -5805,12 +6056,12 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (focus.size() == 1 && focus.get(0).primitiveValue() != null) {
       String cnt = focus.get(0).primitiveValue();
       if ("hex".equals(param)) {
-        result.add(new StringType(new String(hexStringToByteArray(cnt))));        
+        result.add(new StringType(new String(hexStringToByteArray(cnt))).noExtensions());        
       } else if ("base64".equals(param)) {
-        result.add(new StringType(new String(Utilities.decodeBase64(cnt, true))));
+        result.add(new StringType(new String(Utilities.decodeBase64(cnt, true))).noExtensions());
       } else if ("urlbase64".equals(param)) {
         Base64.Decoder enc = Base64.getUrlDecoder();
-        result.add(new StringType(new String(enc.decode(cnt))));
+        result.add(new StringType(new String(enc.decode(cnt))).noExtensions());
       }
     }
     return result;  
@@ -5824,13 +6075,13 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (focus.size() == 1 && focus.get(0).primitiveValue() != null) {
       String cnt = focus.get(0).primitiveValue();
       if ("html".equals(param)) {
-        result.add(new StringType(Utilities.escapeXml(cnt)));        
+        result.add(new StringType(Utilities.escapeXml(cnt)).noExtensions());        
       } else if ("json".equals(param)) {
-        result.add(new StringType(Utilities.escapeJson(cnt)));        
+        result.add(new StringType(Utilities.escapeJson(cnt)).noExtensions());        
       } else if ("url".equals(param)) {
-        result.add(new StringType(Utilities.URLEncode(cnt)));        
+        result.add(new StringType(Utilities.URLEncode(cnt)).noExtensions());        
       } else if ("md".equals(param)) {
-        result.add(new StringType(MarkDownProcessor.makeStringSafeAsMarkdown(cnt)));        
+        result.add(new StringType(MarkDownProcessor.makeStringSafeAsMarkdown(cnt)).noExtensions());        
       }
     }
 
@@ -5845,13 +6096,13 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (focus.size() == 1 && focus.get(0).primitiveValue() != null) {
       String cnt = focus.get(0).primitiveValue();
       if ("html".equals(param)) {
-        result.add(new StringType(Utilities.unescapeXml(cnt)));        
+        result.add(new StringType(Utilities.unescapeXml(cnt)).noExtensions());        
       } else if ("json".equals(param)) {
-        result.add(new StringType(Utilities.unescapeJson(cnt)));        
+        result.add(new StringType(Utilities.unescapeJson(cnt)).noExtensions());        
       } else if ("url".equals(param)) {
-        result.add(new StringType(Utilities.URLDecode(cnt)));        
+        result.add(new StringType(Utilities.URLDecode(cnt)).noExtensions());        
       } else if ("md".equals(param)) {
-        result.add(new StringType(MarkDownProcessor.makeMarkdownForString(cnt)));        
+        result.add(new StringType(MarkDownProcessor.makeMarkdownForString(cnt)).noExtensions());        
       }
     }
 
@@ -5862,7 +6113,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     List<Base> result = new ArrayList<Base>();
     if (focus.size() == 1 && focus.get(0).primitiveValue() != null) {
       String cnt = focus.get(0).primitiveValue();
-      result.add(new StringType(cnt.trim()));
+      result.add(new StringType(cnt.trim()).noExtensions());
     }
     return result;  
   }
@@ -5876,7 +6127,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       String cnt = focus.get(0).primitiveValue();
       String[] sl = Utilities.simpleSplit(cnt, param);
       for (String s : sl) {
-        result.add(new StringType(s));
+        result.add(new StringType(s).noExtensions());
       }
     }
     return result;  
@@ -5910,7 +6161,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     for (Base i : focus) {
       b.append(i.primitiveValue());    
     }
-    result.add(new StringType(b.toString()));
+    result.add(new StringType(b.toString()).noExtensions());
     return result;  
   }
 
@@ -6140,7 +6391,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> funcToday(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
     List<Base> result = new ArrayList<Base>();
-    result.add(new DateType(new Date(), TemporalPrecisionEnum.DAY));
+    result.add(new DateType(new Date(), TemporalPrecisionEnum.DAY).noExtensions());
     return result;
   }
 
@@ -6209,11 +6460,11 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       if (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) {
         String f = convertToString(focus.get(0));
         if (Utilities.noString(f)) {
-          result.add(new StringType(""));
+          result.add(new StringType("").noExtensions());
         } else {
           checkLength(context, expr, replacedLength(f, t, r));
           String n = f.replace(t, r);
-          result.add(new StringType(n));
+          result.add(new StringType(n).noExtensions());
         }
       }
     } else {
@@ -6391,7 +6642,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> funcToTime(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
     //  List<Base> result = new ArrayList<Base>();
-    //  result.add(new BooleanType(convertToBoolean(focus)));
+    //  result.add(new BooleanType(convertToBoolean(focus)).noExtensions());
     //  return result;
     throw makeException(expr, I18nConstants.FHIRPATH_NOT_IMPLEMENTED, "toTime");
   }
@@ -7870,7 +8121,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     List<Base> result = new ArrayList<Base>();  
     Equality v = asBool(focus, exp);
     if (v != Equality.Null) {
-      result.add(new BooleanType(v != Equality.True));
+      result.add(new BooleanType(v != Equality.True).noExtensions());
     } 
     return result;
   }

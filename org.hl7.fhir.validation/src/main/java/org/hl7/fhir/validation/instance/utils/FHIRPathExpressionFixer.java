@@ -77,9 +77,10 @@ public class FHIRPathExpressionFixer {
     // fixes to string functions in FHIRPath
     // ref-1
     String ref1R5 = "reference.startsWith('#').not() or (reference.substring(1).trace('url') in %rootResource.contained.id.trace('ids')) or (reference='#' and %rootResource!=%resource)"; // R5
-    preEld(ref1R5, "reference.exists() implies ("+ref1R5+")");
+    // '#/' is the Bundle the resource is in (a signing Provenance's target): resolved by the validator
+    preEld(ref1R5, "reference.exists() implies (reference = '#/' or "+ref1R5+")");
     String ref1R4 = "reference.startsWith('#').not() or (reference.substring(1).trace('url') in %rootResource.contained.id.trace('ids'))"; // R4/R4B
-    preEld(ref1R4, "reference.exists() implies (reference = '#' or ("+ref1R4+"))");
+    preEld(ref1R4, "reference.exists() implies (reference = '#' or reference = '#/' or ("+ref1R4+"))");
     preEld("reference.startsWith('#').not() or (reference.substring(1).trace('url') in %resource.contained.id.trace('ids'))", // STU3
         "reference.exists() implies (reference = '#' or (reference.startsWith('#').not() or (reference.substring(1).trace('url') in %rootResource.contained.id.trace('ids'))))");
     // bld-8
