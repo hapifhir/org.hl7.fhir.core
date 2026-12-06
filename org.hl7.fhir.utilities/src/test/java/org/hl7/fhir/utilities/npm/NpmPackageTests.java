@@ -209,15 +209,24 @@ class NpmPackageTests implements ResourceLoaderTests {
     assertEquals("package/package.json\n", new String(Files.readAllBytes(tempDir.resolve("x").resolve(NpmPackage.DUPLICATE_NAMES_MARKER)), StandardCharsets.UTF_8));
   }
 
-  /** In lenient mode, the first of two examples of the same name is the one used (as for any other name), and no marker is written */
+  /**
+   * Two examples of the same name (which is allowed): the last is the one used, lenient or not, loaded or extracted, so
+   * that a lenient (XIG) install leaves the same package in the shared cache as any other. No marker is written
+   */
   @Test
-  void testDuplicateExamplesAllowedFirstWins(@TempDir Path tempDir) throws IOException {
+  void testDuplicateExamplesAllowedLastWinsEitherWay(@TempDir Path tempDir) throws IOException {
     byte[] tgz = tgzOf("package/examples/x.json", patient("a"), "package/examples/x.json", patient("b"));
-    NpmPackage npm = NpmPackage.fromPackageAllowingDuplicateNames(new ByteArrayInputStream(tgz), "test");
-    assertTrue(new String(npm.load("examples", "x.json").readAllBytes(), StandardCharsets.UTF_8).contains("\"a\""));
-    NpmPackage.extractFromTgz(new ByteArrayInputStream(tgz), "test", tempDir.resolve("x").toString(), true, true);
-    assertTrue(new String(Files.readAllBytes(tempDir.resolve("x").resolve("package").resolve("examples").resolve("x.json")), StandardCharsets.UTF_8).contains("\"a\""));
-    assertFalse(Files.exists(tempDir.resolve("x").resolve(NpmPackage.DUPLICATE_NAMES_MARKER)));
+    NpmPackage lenient = NpmPackage.fromPackageAllowingDuplicateNames(new ByteArrayInputStream(tgz), "test");
+    assertTrue(new String(lenient.load("examples", "x.json").readAllBytes(), StandardCharsets.UTF_8).contains("\"b\""));
+    NpmPackage strict = NpmPackage.fromPackage(new ByteArrayInputStream(tgz), "test");
+    assertTrue(new String(strict.load("examples", "x.json").readAllBytes(), StandardCharsets.UTF_8).contains("\"b\""));
+    NpmPackage.extractFromTgz(new ByteArrayInputStream(tgz), "test", tempDir.resolve("lenient").toString(), true, true);
+    NpmPackage.extractFromTgz(new ByteArrayInputStream(tgz), "test", tempDir.resolve("strict").toString(), true, false);
+    Path lx = tempDir.resolve("lenient").resolve("package").resolve("examples").resolve("x.json");
+    Path sx = tempDir.resolve("strict").resolve("package").resolve("examples").resolve("x.json");
+    assertTrue(new String(Files.readAllBytes(lx), StandardCharsets.UTF_8).contains("\"b\""));
+    assertArrayEquals(Files.readAllBytes(sx), Files.readAllBytes(lx));
+    assertFalse(Files.exists(tempDir.resolve("lenient").resolve(NpmPackage.DUPLICATE_NAMES_MARKER)));
   }
 
   /** A skipped file is still decompressed (to get past it), so it counts towards the size limit */

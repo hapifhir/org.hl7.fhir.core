@@ -597,7 +597,8 @@ public class NpmPackage {
   }
 
   /**
-   * Load a package, taking it even if it has more than one file of the same name (keeping the first) - see
+   * Load a package, taking it even if it has more than one file of the same name (keeping the first, except in the
+   * examples folder, where the last is kept, as it is when not lenient) - see
    * {@link #readTgz(InputStream, String, long, boolean, TgzEntryHandler)}. For the XIG only
    */
   public static NpmPackage fromPackageAllowingDuplicateNames(InputStream tgz, String desc) throws IOException {
@@ -835,9 +836,10 @@ public class NpmPackage {
   }
 
   /**
-   * As {@link #readTgz(InputStream, String, long, TgzEntryHandler)}, but if allowDuplicateNames is true, every repeat
-   * of a name is skipped instead, so the first file of the name is the one the handler gets. A repeat that
-   * {@link #checkDuplicateName} would refuse is logged, and the handler is told about it ({@link TgzEntryHandler#skipped}).
+   * As {@link #readTgz(InputStream, String, long, TgzEntryHandler)}, but if allowDuplicateNames is true, a repeat of a
+   * name that {@link #checkDuplicateName} would refuse is skipped instead of refused, so the first file of the name is
+   * the one the handler gets; it's logged, and the handler is told about it ({@link TgzEntryHandler#skipped}). A
+   * repeat that is allowed anyway (in the examples folder) is handed on, as when not lenient, so the last is the one used.
    * This is for tools that survey everything published (the XIG), where taking a broken package as best we can
    * matters more than refusing it. Other readers should refuse. A skipped file still counts towards maxLoadSize: it's
    * decompressed to get past it
@@ -860,13 +862,11 @@ public class NpmPackage {
           handler.folder(name);
         } else {
           NameCheck check = checkName(names, name, desc, allowDuplicateNames);
-          if (check != NameCheck.ACCEPT) {
+          if (check == NameCheck.SKIP_REFUSED) {
             loadedSize[0] = loadedSize[0] + Math.max(0, entry.getSize());
             checkLoadedSize(loadedSize[0], maxLoadSize, desc);
-            if (check == NameCheck.SKIP_REFUSED) {
-              log.warn("Package "+(desc == null ? "" : desc+" ")+"has more than one file named "+name+" (or names that are the same file to some systems); ignoring all but the first");
-              handler.skipped(name);
-            }
+            log.warn("Package "+(desc == null ? "" : desc+" ")+"has more than one file named "+name+" (or names that are the same file to some systems); ignoring all but the first");
+            handler.skipped(name);
             continue;
           }
           handler.file(name, new FilterInputStream(tarIn) {
@@ -915,13 +915,14 @@ public class NpmPackage {
     checkName(names, name, desc, false);
   }
 
-  /** what readTgz does with a file: hand it on, or skip it (a repeat of a name, when lenient - one that would be refused, or not) */
-  private enum NameCheck { ACCEPT, SKIP_ALLOWED, SKIP_REFUSED }
+  /** what readTgz does with a file: hand it on, or skip it (a repeat of a name that would be refused, when lenient) */
+  private enum NameCheck { ACCEPT, SKIP_REFUSED }
 
   /**
    * Adds name to names (keyed by {@link #entryNameKey}), and says what to do with the file. Not lenient: ACCEPT, or an
    * IOException for a name that {@link #checkDuplicateName} refuses. Lenient: ACCEPT for the first file of a name, and
-   * a skip for every repeat, so the first is the one that is used (SKIP_REFUSED if it would have been refused)
+   * for a repeat that is allowed (the examples folder), as when not lenient, so that the last is the one that is used
+   * either way; SKIP_REFUSED for a repeat that would have been refused, so the first of those is the one that is used
    */
   private static NameCheck checkName(Map<String, String> names, String name, String desc, boolean lenient) throws IOException {
     String key = entryNameKey(name);
@@ -930,11 +931,12 @@ public class NpmPackage {
       return NameCheck.ACCEPT;
     }
     boolean allowed = isAllowedDuplicate(key, earlier, name);
-    if (lenient) {
-      return allowed ? NameCheck.SKIP_ALLOWED : NameCheck.SKIP_REFUSED;
-    }
     if (allowed) {
+      // (an allowed repeat is handed on, lenient or not: the last is the one that is used, the same either way)
       return NameCheck.ACCEPT;
+    }
+    if (lenient) {
+      return NameCheck.SKIP_REFUSED;
     }
     throw new IOException("Refusing to load the package "+(desc == null ? "" : desc+" ")+"- "+(earlier.equals(name)
       ? "it has more than one file named "+name
