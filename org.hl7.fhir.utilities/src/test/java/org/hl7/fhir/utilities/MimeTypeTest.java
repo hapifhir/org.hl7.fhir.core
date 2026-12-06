@@ -42,4 +42,20 @@ class MimeTypeTest {
     assertFalse(new MimeType("text/plain; x=\"a;b").isValid());
     assertTrue(new MimeType("text/plain; x=\"abc\"").isValid());
   }
+
+  @Test
+  void listsDontSplitInQuotedValues() {
+    java.util.List<MimeType> list = MimeType.parseList("text/plain; x=\"a,b\", text/html");
+    assertEquals(2, list.size());
+    assertEquals("text/plain", list.get(0).getBase());
+    assertEquals("a,b", list.get(0).getParams().get("x"));
+    assertTrue(list.get(0).isValid());
+    assertEquals("text/html", list.get(1).getBase());
+    assertTrue(list.get(1).isValid());
+    // a quote that isn't closed: the rest of the list is in it, and that type is invalid
+    java.util.List<MimeType> bad = MimeType.parseList("text/html, text/plain; x=\"a,b");
+    assertEquals(2, bad.size());
+    assertTrue(bad.get(0).isValid());
+    assertFalse(bad.get(1).isValid());
+  }
 }

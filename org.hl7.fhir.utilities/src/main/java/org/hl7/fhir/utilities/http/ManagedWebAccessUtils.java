@@ -48,7 +48,8 @@ public class ManagedWebAccessUtils {
       URL requestUrl = URI.create(requestUrlString).toURL();
       URL serverUrl = URI.create(serverUrlString).toURL();
       return urlMatchesOrigin(requestUrl, serverUrl);
-    } catch (MalformedURLException e) {
+    } catch (MalformedURLException | IllegalArgumentException | NullPointerException e) {
+      // a url that isn't one (in the settings, or the request) matches nothing, rather than breaking every request
       return false;
     }
   }

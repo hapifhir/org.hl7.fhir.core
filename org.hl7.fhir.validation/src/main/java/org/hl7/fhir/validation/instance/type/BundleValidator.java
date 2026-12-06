@@ -246,10 +246,24 @@ public class BundleValidator extends BaseValidator {
     List<Element> signingEntries = signingEntries(bundle, signatureProvenances);
     for (Element resource : signatureProvenances) {
       for (Element sig : resource.getChildrenByName("signature")) {
-        if (sig.hasChild("data") && ("application/jose".equals(sig.getNamedChildValue("sigFormat")) || "application/pkcs7-signature".equals(sig.getNamedChildValue("sigFormat")))) {
+        if (isCheckableSignature(sig)) {
           ok = validateSignature(errors, bundle, resource, signingEntries, sig, stack) && ok;
         }
       }
+    }
+    // say what the signatures don't cover: the entries left out of what they sign. Nothing in those entries (fullUrl,
+    // request, the Provenance's own claims) is verified by them, whether the Provenance has a signature or not
+    List<Element> entryList = bundle.getChildrenByName("entry");
+    for (Element entry : signingEntries) {
+      Element provenance = entry.getNamedChild("resource", false);
+      boolean signed = false;
+      for (Element sig : provenance.getChildrenByName("signature")) {
+        signed = signed || isCheckableSignature(sig);
+      }
+      String fullUrl = entry.getNamedChildValue("fullUrl");
+      String id = fullUrl != null ? "'" + fullUrl + "'" : "#" + entryList.indexOf(entry) + " (Provenance/" + provenance.getIdBase() + ")";
+      hint(errors, "2026-12-07", IssueType.INFORMATIONAL, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY + '[' + entryList.indexOf(entry) + ']'), false,
+          signed ? I18nConstants.BUNDLE_SIGNATURE_ENTRY_NOT_COVERED : I18nConstants.BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_UNSIGNED, id);
     }
     return ok;
   }
@@ -772,8 +786,9 @@ public class BundleValidator extends BaseValidator {
 
     for (EntrySummary e : entryList) {
       Element entry = e.getEntry();
-      if (isSigningProvenance(e.getResource())) {
-        // a signature: its target is the Bundle itself ('#/'), not something the Composition links to
+      if (ElementModelUtilities.isSigningProvenance(e.getResource())) {
+        // a signature: its target is the Bundle itself ('#/'), not something the Composition links to (what the
+        // signatures don't cover in it is reported where they're checked)
         continue;
       }
       if (isMessage) {
@@ -828,17 +843,14 @@ public class BundleValidator extends BaseValidator {
     }    
   }
 
-  /** Is this a Provenance that signs the Bundle it is in (a target of '#/')? */
-  private boolean isSigningProvenance(Element resource) {
-    if (resource == null || !"Provenance".equals(resource.fhirType())) {
-      return false;
-    }
-    for (Element target : resource.getChildrenByName("target")) {
-      if ("#/".equals(target.getNamedChildValue("reference"))) {
-        return true;
-      }
-    }
-    return false;
+  /** a signature the validator checks: it has data, in a format the validator knows */
+  private static boolean isCheckableSignature(Element sig) {
+    return sig.hasChild("data") && Utilities.existsInList(sig.getNamedChildValue("sigFormat"), "application/jose", "application/pkcs7-signature");
+  }
+
+  /** an exception's message for a validation message: its class, if it has no message of its own */
+  private static String exceptionText(Exception e) {
+    return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
   }
 
   private boolean isExpectedToBeReverse(String fhirType) {
@@ -1146,6 +1158,19 @@ public class BundleValidator extends BaseValidator {
     if (header == null) {
       ok = false;
     } else {
+      // a critical header parameter the validator doesn't process means the signature can't be checked (RFC 7515 4.1.11):
+      // say so, rather than reporting that the signature didn't verify. b64 (RFC 7797) is processed, as Nimbus does
+      if (header.has("crit")) {
+        for (String c : critParams(header)) {
+          if (!isProcessedCritParam(c)) {
+            ok = false;
+            rule(errors, "2026-12-07", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_CRIT_UNKNOWN, c);
+          }
+        }
+        if (!ok) {
+          return false;
+        }
+      }
       if ("EdDSA".equals(header.asString(DigitalSignatureSupport.JWT_HEADER_ALG))) {
         // RFC 9864: the polymorphic EdDSA is deprecated for the fully-specified Ed25519 (or Ed448)
         hint(errors, "2026-12-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.BUNDLE_SIGNATURE_ALG_EDDSA);
@@ -1322,7 +1347,7 @@ public class BundleValidator extends BaseValidator {
           if (settings.isDebug()) {
             e.printStackTrace();
           }
-          return rule(errors, "2026-12-06", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_ERROR, e.getMessage()) && ok;
+          return rule(errors, "2026-12-06", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_ERROR, exceptionText(e)) && ok;
         }
 
         // finally, we get to verifying the signature
@@ -1493,7 +1518,11 @@ public class BundleValidator extends BaseValidator {
     List<String> targets = new ArrayList<>();
     if (provenance != null) {
       for (Element t : provenance.getChildrenByName("target")) {
-        targets.add(t.getNamedChildValue("reference"));
+        String ref = t.getNamedChildValue("reference");
+        if (ref == null) {
+          throw new FHIRException(context.formatMessage(I18nConstants.BUNDLE_SIGNATURE_TARGET_NO_REFERENCE, targets.size() + 1));
+        }
+        targets.add(ref);
       }
     }
     if (targets.size() <= 1) {
@@ -1516,13 +1545,18 @@ public class BundleValidator extends BaseValidator {
         ba.write(composeCanonicalJson(provenance, provenance.getChildrenByName("signature"), jsonXml));
       } else {
         Element target = null;
+        int count = 0;
         for (Element entry : bundle.getChildrenByName("entry")) {
-          if (ref != null && ref.equals(entry.getNamedChildValue("fullUrl")) && entry.hasChild("resource")) {
+          if (ref.equals(entry.getNamedChildValue("fullUrl")) && entry.hasChild("resource")) {
             target = entry.getNamedChild("resource", false);
+            count++;
           }
         }
         if (target == null) {
           throw new FHIRException(context.formatMessage(I18nConstants.BUNDLE_SIGNATURE_TARGET_NOT_FOUND, ref));
+        }
+        if (count > 1) {
+          throw new FHIRException(context.formatMessage(I18nConstants.BUNDLE_SIGNATURE_TARGET_AMBIGUOUS, ref, count));
         }
         ba.write(composeCanonicalJson(target, null, jsonXml));
       }
@@ -1640,10 +1674,11 @@ public class BundleValidator extends BaseValidator {
     if (!"Ed25519".equals(alg) && !"EdDSA".equals(alg)) {
       throw new IllegalArgumentException("The algorithm " + alg + " is not one an Ed25519 key signs with");
     }
-    // as Nimbus's verifiers do: a critical header parameter the validator hasn't been told it can defer is a failure
+    // as Nimbus's verifiers do: a critical header parameter the validator hasn't been told it can defer is a failure (the
+    // caller has already reported any)
     if (jws.getHeader().getCriticalParams() != null) {
       for (String c : jws.getHeader().getCriticalParams()) {
-        if (settings.getJwtHeaderList() == null || !settings.getJwtHeaderList().contains(c)) {
+        if (!isProcessedCritParam(c)) {
           return false;
         }
       }
@@ -1657,6 +1692,23 @@ public class BundleValidator extends BaseValidator {
     } catch (java.security.GeneralSecurityException e) {
       throw new JOSEException(e.getMessage(), e);
     }
+  }
+
+  /** b64 (RFC 7797), which the JWS libraries process themselves, and the header parameters the validator is set to defer */
+  private boolean isProcessedCritParam(String c) {
+    return "b64".equals(c) || (settings.getJwtHeaderList() != null && settings.getJwtHeaderList().contains(c));
+  }
+
+  private static List<String> critParams(JsonObject header) {
+    List<String> res = new ArrayList<>();
+    if (header.hasArray("crit")) {
+      for (String s : header.getStrings("crit")) {
+        res.add(s);
+      }
+    } else {
+      res.add(header.asString("crit")); // not an array: treated as one name, so it isn't silently ignored
+    }
+    return res;
   }
 
   private static byte[] concat(byte[] a, byte[] b) {
@@ -1832,7 +1884,7 @@ public class BundleValidator extends BaseValidator {
         try {
           toSign = makeSignablePayload(bundle, provenance, canon, signatureProvenances, xml, false);
         } catch (Exception e) {
-          return rule(errors, "2026-12-06", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_ERROR, e.getMessage()) && ok;
+          return rule(errors, "2026-12-06", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_ERROR, exceptionText(e)) && ok;
         }
 
         String signatureValueText = dsig.getDigSigSigValue();

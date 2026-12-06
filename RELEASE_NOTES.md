@@ -2,9 +2,13 @@
 
 * Performance: `resolve()` in FHIRPath expressions fetches each resource it finds once per validation (through the fetch cache of the validation, like references), and `ValidationEngine.fetch()` keeps the last 100 resources of the context it converted to the element model (`setFetchCacheMaxSize()`, 0 to keep none) and returns a copy on each call, instead of converting the resource (compose to JSON and parse) every time
 * Performance: the OID registry (`oidregistry.csv`) is loaded once, instead of for every `InstanceValidator`; the shared registry is unmodifiable
+* Signatures (R6 signing Provenances): an information message for each entry left out of what the signatures cover (the entries holding signing Provenances, with or without a signature of their own); a signature header with a critical parameter the validator doesn't process is reported as such (`BUNDLE_SIGNATURE_CRIT_UNKNOWN`), not as a signature that didn't verify, and `b64` is processed for Ed25519 as for RSA and EC; a counter-signature target that is the fullUrl of more than one entry, or a target with no reference, is an error
+* A '#/' reference (the Bundle) only resolves as the target of a Provenance that is an entry in the Bundle (a signing Provenance)
+* The check for html in markdown (`TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML`) finds tags as a browser reads them: self-closing ones (`<br/>`), names with other characters in them (`<a:b>`, `<x_y>`, `<x.y>`), and a tag after an escaped backslash (`\\<img>`). Markdown with these now gets the warning (or error). An escaped `\<!` or `\<?` is no longer reported
 
 ## Other code changes
 
+* FHIRPath: adding or subtracting two quantities written with the same calendar keyword keeps it (4 days + 1 day is 5 days, not 5 'd'), as does scaling one; '1 year'.toQuantity() (and month) keeps the UCUM unit it parses to ('a'), so it prints as 1 'a' and re-parses to the same value
 * ManagedWebAccess.addServerDetails: put the details of a server (a token a tool is given as it runs) ahead of those from fhir-settings.json, leaving the other settings as they are
 * Messages: TX_SPECIAL_CODE_SYSTEM_SENT, for a terminology server that refuses a code system it supports itself sent as a tx-resource
 * Performance: the serialisers (JSON, XML, RDF) check the model context of the resource or type they compose (`Base.checkModelContext`), instead of walking the whole tree on every compose (`assertModelContext`); the whole tree is checked with an `assert` (`hasConsistentModelContext`), in the test suites

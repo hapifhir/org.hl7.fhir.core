@@ -121,12 +121,16 @@ public class ComparisonRenderer implements IHostApplicationServices {
   private void dumpBinaries() throws IOException {
     if (contextLeft != null && contextLeft.getBinaries() != null) {
       for (String k : contextLeft.getBinaries().keySet()) {
-        FileUtilities.bytesToFile(contextLeft.getBinaries().get(k), Utilities.path(folder, k));
+        if (Utilities.isRenderingSupportFile(k)) {
+          FileUtilities.bytesToFile(contextLeft.getBinaries().get(k), Utilities.path(folder, k));
+        }
       }
     }
     if (contextRight != null && contextRight.getBinaries() != null) {
       for (String k : contextRight.getBinaries().keySet()) {
-        FileUtilities.bytesToFile(contextRight.getBinaries().get(k), Utilities.path(folder, k));
+        if (Utilities.isRenderingSupportFile(k)) {
+          FileUtilities.bytesToFile(contextRight.getBinaries().get(k), Utilities.path(folder, k));
+        }
       }
     }
   }

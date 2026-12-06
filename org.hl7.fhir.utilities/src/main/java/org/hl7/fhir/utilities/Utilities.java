@@ -173,6 +173,19 @@ public class Utilities {
     return EXCLUDED_FILES.contains(k);
   }
 
+  /**
+   * Whether a binary from the spec pack (pubpack) is one that rendered pages use: style sheets, the publisher's
+   * scripts, and the table and conformance images. Only these get copied into a rendered output folder; the rest of
+   * the pack (spec diagrams, fonts, the redirect.*.template files...) is never needed there
+   */
+  public static boolean isRenderingSupportFile(String k) {
+    if (k == null || isProhibitedBinaryFile(k)) {
+      return false;
+    }
+    return k.endsWith(".css") || k.endsWith(".js") || k.startsWith("tbl") || k.startsWith("icon") || k.startsWith("conf-") ||
+      existsInList(k, "modifier.png", "alert.jpg", "tree-filter.png", "mustsupport.png", "information.png", "summary.png", "help.png", "new.png", "lock.png", "external.png", "cc0.png", "target.png", "link.svg");
+  }
+
   public static String insertBreakingSpaces(String text, Set<Character> breakingChars) {
     if (text == null || text.isEmpty() || breakingChars == null || breakingChars.isEmpty()) {
       return text;
@@ -1266,6 +1279,8 @@ public class Utilities {
       int len = Character.charCount(cp);
       if (len == 1 && isValidUrlChar((char) cp)) {
         b.append((char) cp);
+      } else if (len == 1 && Character.isSurrogate((char) cp)) {
+        b.append("%EF%BF%BD"); // a lone surrogate: U+FFFD, as a browser encodes it (getBytes would make it '?')
       } else {
         for (byte by : url.substring(i, i + len).getBytes(StandardCharsets.UTF_8)) {
           b.append('%');
@@ -1278,7 +1293,35 @@ public class Utilities {
     return b.toString();
   }
 
-  private static boolean isValidUrlChar(char ch) {
+  /**
+   * Percent-decode as the URL standard does: %XX (two hex digits) is a byte, and anything else is kept as it is (+ is
+   * not a space, and a % that isn't followed by two hex digits stays), then the bytes are read as UTF-8 (U+FFFD for any
+   * that aren't). A browser does this to a #fragment when no element has it as written
+   */
+  public static String percentDecode(String s) {
+    if (s == null || s.indexOf('%') < 0) {
+      return s;
+    }
+    byte[] in = s.getBytes(StandardCharsets.UTF_8);
+    java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(in.length);
+    for (int i = 0; i < in.length; i++) {
+      int h = i + 2 < in.length && in[i] == '%' ? Character.digit(in[i + 1], 16) : -1;
+      int l = h >= 0 ? Character.digit(in[i + 2], 16) : -1;
+      if (l >= 0) {
+        b.write(h * 16 + l);
+        i += 2;
+      } else {
+        b.write(in[i]);
+      }
+    }
+    return new String(b.toByteArray(), StandardCharsets.UTF_8);
+  }
+
+  /**
+   * Whether the character can be in a URL as it is (not percent-encoded). This is the list the validator checks URLs in
+   * xhtml against (UrlUtil.checkValidUrl), and the list escapeUrlChars leaves alone, so an escaped URL is always valid
+   */
+  public static boolean isValidUrlChar(char ch) {
     return Character.isDigit(ch) || Character.isAlphabetic(ch) || existsInList(ch, ';', '?', ':', '@', '&', '=', '+', '$', '.', ',', '/', '%', '-', '_', '~', '#', '[', ']', '!', '\'', '(', ')', '*', '|');
   }
 

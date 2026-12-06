@@ -6223,22 +6223,20 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
   public ResolvedReference localResolve(String ref, NodeStack stack, List<ValidationMessage> errors, String path, Element rootResource, Element groupingResource, Element source, BooleanHolder bh) {
     if ("#/".equals(ref)) {
-      // the Bundle the resource is an entry in (a signing Provenance's target: see the signatures page)
-      Element focus = stack.getElement();
-      boolean inEntry = false;
-      while (focus != null) {
-        if (inEntry && focus.getProperty().isResource() && "Bundle".equals(focus.fhirType())) {
-          ResolvedReference rr = new ResolvedReference();
-          rr.setResource(focus);
-          rr.setFocus(focus);
-          rr.setExternal(false);
-          rr.setStack(new NodeStack(context, focus, focus.fhirType(), validationLanguage));
-          return rr;
-        }
-        if (focus.getSpecial() == SpecialElement.BUNDLE_ENTRY) {
-          inEntry = true;
-        }
-        focus = focus.getParentForValidator();
+      // the Bundle the resource is an entry in - only for a signing Provenance's target (see the signatures page):
+      // Provenance.target, in a Provenance that is itself the resource of an entry of the Bundle. Anywhere else (a
+      // contained resource, another element), '#/' doesn't resolve
+      Element provenance = source == null ? null : source.getParentForValidator();
+      Element entry = provenance == null ? null : provenance.getParentForValidator();
+      Element bundle = entry == null ? null : entry.getParentForValidator();
+      if ("target".equals(source == null ? null : source.getName()) && provenance != null && "Provenance".equals(provenance.fhirType())
+          && provenance.getSpecial() == SpecialElement.BUNDLE_ENTRY && bundle != null && bundle.getProperty().isResource() && "Bundle".equals(bundle.fhirType())) {
+        ResolvedReference rr = new ResolvedReference();
+        rr.setResource(bundle);
+        rr.setFocus(bundle);
+        rr.setExternal(false);
+        rr.setStack(new NodeStack(context, bundle, bundle.fhirType(), validationLanguage));
+        return rr;
       }
       return null;
     }

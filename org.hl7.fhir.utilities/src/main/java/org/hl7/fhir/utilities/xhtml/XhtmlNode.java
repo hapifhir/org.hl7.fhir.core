@@ -39,6 +39,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -507,7 +508,12 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
    * directly) so the validator still sees exactly what the author wrote 
    */
   private static String escapeIfUrl(String name, String value) {
-    return value != null && URL_ATTRIBUTES.contains(name) ? Utilities.escapeUrlChars(value) : value;
+    return value != null && isUrlAttribute(name) ? Utilities.escapeUrlChars(value) : value;
+  }
+
+  /** whether the attribute's value is a URL (see URL_ATTRIBUTES), whatever the case of its name (HREF is href) */
+  public static boolean isUrlAttribute(String name) {
+    return name != null && URL_ATTRIBUTES.contains(name.toLowerCase(Locale.ROOT));
   }
 
   /**

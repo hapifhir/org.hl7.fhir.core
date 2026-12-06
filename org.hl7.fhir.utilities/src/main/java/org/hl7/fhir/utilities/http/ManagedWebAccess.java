@@ -85,10 +85,10 @@ public class ManagedWebAccess {
   }
 
   @Getter
-  private static WebAccessPolicy accessPolicy = WebAccessPolicy.DIRECT; // for legacy reasons
+  private static volatile WebAccessPolicy accessPolicy = WebAccessPolicy.DIRECT; // for legacy reasons
 
   @Getter
-  private static boolean ssrfProtectionEnabled = true;
+  private static volatile boolean ssrfProtectionEnabled = true;
 
   //TODO get this from fhir settings
   private static List<String> allowedDomains = new ArrayList<>();
@@ -109,10 +109,14 @@ public class ManagedWebAccess {
    * a server log can tell which tool, and which release of this library, made the request.
    */
   @Getter
-  private static String userAgent = VersionUtil.toolingUserAgent(DEFAULT_USER_AGENT);
+  private static volatile String userAgent = VersionUtil.toolingUserAgent(DEFAULT_USER_AGENT);
 
-  private static List<ServerDetailsPOJO> serverDetailsList;
-  private static IHTTPAuthenticationProvider defaultAuthenticationProvider;
+  // the server details in use: addedServerDetails, then those from the settings. Replaced, never changed, by the
+  // (synchronized) methods that set them, so a reader always sees a whole list
+  private static volatile List<ServerDetailsPOJO> serverDetailsList;
+  private static volatile IHTTPAuthenticationProvider defaultAuthenticationProvider;
+  private static List<ServerDetailsPOJO> settingsServerDetails = new ArrayList<>();
+  private static List<ServerDetailsPOJO> addedServerDetails = new ArrayList<>();
 
   /**
    * @param accessPolicy the global policy for accessing web resources.
@@ -267,28 +271,90 @@ public class ManagedWebAccess {
   }
 
   /**
-   * Puts the details of a server ahead of those from fhir-settings.json (the first whose url is a
-   * prefix of a request's url is the one used), leaving every other setting as it is - for a
-   * credential a tool is given as it runs, such as the token the IG Publisher sends to tx.fhir.org
-   * for an IG that may send code systems the server supports itself
+   * Puts the details of a server ahead of those from fhir-settings.json, leaving every other setting as it is - for a
+   * credential a tool is given as it runs, such as the token the IG Publisher sends to tx.fhir.org for an IG that may
+   * send code systems the server supports itself. The details used for a request are the first whose url matches it:
+   * the same scheme, host and port, and a path that starts with the url's path. Details added for the same url (and
+   * type) replace the ones added before; they're kept when the settings are loaded again (see clearAddedServerDetails)
    *
-   * @param details the server: its url, and how to authenticate to it
+   * @param details the server: an absolute http or https url, and how to authenticate to it
+   * @throws IllegalArgumentException if the url isn't one, or the authentication is missing what it needs: details
+   *   like that would match nothing, or break every request they match
    */
   public static synchronized void addServerDetails(ServerDetailsPOJO details) {
-    List<ServerDetailsPOJO> list = new ArrayList<>();
-    list.add(details);
-    if (serverDetailsList != null) {
-      list.addAll(serverDetailsList);
+    checkServerDetails(details);
+    List<ServerDetailsPOJO> added = new ArrayList<>();
+    added.add(details.copy());
+    for (ServerDetailsPOJO d : addedServerDetails) {
+      if (!(d.getUrl().equals(details.getUrl()) && Objects.equals(d.getType(), details.getType()))) {
+        added.add(d);
+      }
     }
-    serverDetailsList = list;
-    defaultAuthenticationProvider = new ServerDetailsPOJOHTTPAuthProvider(serverDetailsList);
+    addedServerDetails = added;
+    useServerDetails();
   }
 
-  private static void applySettings(FhirSettingsPOJO settings) {
+  /** Forgets the server details given to addServerDetails (the details from the settings stay) */
+  public static synchronized void clearAddedServerDetails() {
+    addedServerDetails = new ArrayList<>();
+    useServerDetails();
+  }
+
+  private static void checkServerDetails(ServerDetailsPOJO details) {
+    if (details == null) {
+      throw new IllegalArgumentException("No server details");
+    }
+    String url = details.getUrl();
+    try {
+      URI uri = new URI(url);
+      if (!existsInList(uri.getScheme(), "http", "https") || uri.getHost() == null) {
+        throw new IllegalArgumentException("The server url '" + url + "' is not an absolute http or https url");
+      }
+      uri.toURL();
+    } catch (URISyntaxException | java.net.MalformedURLException | NullPointerException e) {
+      throw new IllegalArgumentException("The server url '" + url + "' is not a valid url: " + e.getMessage());
+    }
+    String auth = details.getAuthenticationType();
+    if (auth == null) {
+      throw new IllegalArgumentException("The server details for " + url + " have no authentication type");
+    }
+    switch (auth) {
+      case "token":
+        require(details.getToken(), "token", url);
+        break;
+      case "apikey":
+        require(details.getApikey(), "apikey", url);
+        break;
+      case "basic":
+        require(details.getUsername(), "username", url);
+        require(details.getPassword(), "password", url);
+        break;
+      case "none":
+        break;
+      default:
+        throw new IllegalArgumentException("The server details for " + url + " have an unknown authentication type '" + auth + "'");
+    }
+  }
+
+  private static void require(String value, String name, String url) {
+    if (value == null || value.trim().isEmpty()) {
+      throw new IllegalArgumentException("The server details for " + url + " have no " + name);
+    }
+  }
+
+  private static synchronized void applySettings(FhirSettingsPOJO settings) {
     setAccessPolicy(settings.getProhibitNetworkAccess() != null && settings.getProhibitNetworkAccess() ? WebAccessPolicy.PROHIBITED : WebAccessPolicy.DIRECT);
     setSsrfProtectionEnabled(settings.getSsrfProtectionEnabled() == null || settings.getSsrfProtectionEnabled());
-    serverDetailsList = new ArrayList<>(settings.getServers() == null ? Collections.emptyList() : settings.getServers());
-    defaultAuthenticationProvider = new ServerDetailsPOJOHTTPAuthProvider(serverDetailsList);
+    settingsServerDetails = new ArrayList<>(settings.getServers() == null ? Collections.emptyList() : settings.getServers());
+    useServerDetails();
+  }
+
+  /** the added details, then the settings' (called holding the lock) */
+  private static void useServerDetails() {
+    List<ServerDetailsPOJO> list = new ArrayList<>(addedServerDetails);
+    list.addAll(settingsServerDetails);
+    serverDetailsList = list;
+    defaultAuthenticationProvider = new ServerDetailsPOJOHTTPAuthProvider(list);
   }
 
   /**

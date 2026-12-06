@@ -66,6 +66,19 @@ public class MimeType {
    * "a;b"). A quoted-string that isn't closed makes the mime type invalid (see isValid)
    */
   private List<String> splitParameters(String s) {
+    boolean[] unterminated = new boolean[1];
+    List<String> result = splitOutsideQuotes(s, ';', unterminated);
+    if (unterminated[0]) {
+      unterminatedQuote = true;
+    }
+    return result;
+  }
+
+  /**
+   * The parts of s between the separators, but not a separator in a quoted-string (with \\ escapes in it). unterminated[0]
+   * is set if the last quoted-string isn't closed
+   */
+  private static List<String> splitOutsideQuotes(String s, char separator, boolean[] unterminated) {
     List<String> result = new ArrayList<>();
     StringBuilder b = new StringBuilder();
     boolean quoted = false;
@@ -77,7 +90,7 @@ public class MimeType {
         c = s.charAt(i);
       } else if (c == '"') {
         quoted = !quoted;
-      } else if (c == ';' && !quoted) {
+      } else if (c == separator && !quoted) {
         result.add(b.toString());
         b.setLength(0);
         continue;
@@ -85,9 +98,7 @@ public class MimeType {
       b.append(c);
     }
     result.add(b.toString());
-    if (quoted) {
-      unterminatedQuote = true;
-    }
+    unterminated[0] = quoted;
     return result;
   }
 
@@ -148,11 +159,10 @@ public class MimeType {
   public static List<MimeType> parseList(String listString) {
     List<MimeType> result = new ArrayList<MimeType>();
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
-    String[] mimeTypes = listString.split("\\,");
-    for (String mimeType : mimeTypes)
-        result.add(new MimeType(mimeType));
+    // not a comma in a quoted parameter value (text/plain; x="a,b", text/html is two types)
+    for (String mimeType : splitOutsideQuotes(listString, ',', new boolean[1])) {
+      result.add(new MimeType(mimeType));
+    }
     return result;
   }
 

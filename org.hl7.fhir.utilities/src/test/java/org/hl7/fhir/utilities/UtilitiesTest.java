@@ -678,6 +678,30 @@ class UtilitiesTest {
     Assertions.assertNull(Utilities.escapeUrlChars(null));
   }
 
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', value = {
+    "a%20b|a b",
+    "a+b|a+b",
+    "%zz|%zz",
+    "a%2|a%2",
+    "100%|100%",
+    "%E2%82%AC|\u20AC",
+    "%e2%82%ac|\u20AC",
+    "a%FFb|a\uFFFDb",
+    "no-escapes|no-escapes"
+  })
+  void testPercentDecode(String s, String expected) {
+    Assertions.assertEquals(expected, Utilities.percentDecode(s));
+  }
+
+  @Test
+  void testEscapeUrlCharsSurrogates() {
+    // a lone surrogate is U+FFFD, as a browser encodes it; a pair is the character it makes
+    Assertions.assertEquals("a%EF%BF%BDb", Utilities.escapeUrlChars("a\uD800b"));
+    Assertions.assertEquals("a%EF%BF%BD", Utilities.escapeUrlChars("a\uDC00"));
+    Assertions.assertEquals("a%F0%9F%98%80b", Utilities.escapeUrlChars("a\uD83D\uDE00b"));
+  }
+
   // the bounds of an Integer, both ways: the sign isn't part of the comparison
   @ParameterizedTest
   @CsvSource({"2147483647,true", "2147483648,false", "-2147483648,true", "-2147483649,false", "-9999999999,false", "9999999999,false", "-0,true", "-,false"})

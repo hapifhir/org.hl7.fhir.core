@@ -225,31 +225,129 @@ public class MarkDownProcessor {
    * @return
    */
   public static String preProcess(String source) {
-    // Escape all unescaped open and closing tags ('<' or '</', followed by an ASCII letter, followed by ASCII 
-    // letters, digits and/or hyphens).
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //non-overlapping character classes, safe
-    // (a / after the name too: a browser reads <img/src=x onerror=...> as an img with those attributes)
-    String processed = source.replaceAll("(?<!\\\\)<(\\/)?([A-Za-z][A-Za-z0-9-]*[\\s>/])", "\\\\<$1$2");
+    // Escape (prepend \ to) every < that isn't escaped already and that starts a tag as a browser reads one: '<' or '</',
+    // an ASCII letter, then anything but whitespace, / and > (<a:b, <x_y and <x.y are tags), ended by whitespace, / or >
+    // (<br/> and <img/src=x onerror=...> are tags). Also every '<!' and '<?' (comments, declarations, CDATA sections and
+    // processing instructions). A < is escaped when it follows an odd number of backslashes (\\<img> is a backslash and
+    // then a tag). Autolinks (<http://hl7.org>, <someone@example.org>) aren't html. Done with a scan, not a regex, to count
+    // the backslashes
+    StringBuilder b = new StringBuilder(source.length() + 16);
+    // a tag name runs to the next whitespace, / or >: so a tag can start anywhere before the last of them
+    int lastEnd = -1;
+    for (int i = source.length() - 1; i >= 0 && lastEnd < 0; i--) {
+      char c = source.charAt(i);
+      if (isHtmlWhitespace(c) || c == '/' || c == '>') {
+        lastEnd = i;
+      }
+    }
+    int backslashes = 0;
+    for (int i = 0; i < source.length(); i++) {
+      char c = source.charAt(i);
+      if (c == '<' && backslashes % 2 == 0 && startsHtml(source, i, lastEnd) && !isAutolink(source, i)) {
+        b.append('\\');
+      }
+      backslashes = c == '\\' ? backslashes + 1 : 0;
+      b.append(c);
+    }
+    return b.toString();
+  }
 
-    // Escape all other HTML tags: HTML comments, processing instructions, declarations and CDATA sections --
-    // everything starting with '<?' or '<!'.
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //non-overlapping alternation, safe
-    String processed2 = processed.replaceAll("<(!|\\?)", "\\\\<$1");
-    processed = processed2;
+  /**
+   * whether the < at i starts a tag (as a browser reads it: a letter, then anything up to whitespace, / or >, the last of
+   * which is at lastEnd), a comment, a declaration or a processing instruction
+   */
+  private static boolean startsHtml(String s, int i, int lastEnd) {
+    int j = i + 1;
+    if (j < s.length() && (s.charAt(j) == '!' || s.charAt(j) == '?')) {
+      return true;
+    }
+    if (j < s.length() && s.charAt(j) == '/') {
+      j++;
+    }
+    return j < s.length() && isAsciiLetter(s.charAt(j)) && lastEnd > j;
+  }
 
-    return processed;
+  /**
+   * whether the < at i starts a CommonMark autolink: <scheme:...> (a scheme of 2 to 32 characters) or <local@domain>,
+   * neither with spaces or < in it. (The scan stops at the first space or <, so the text is only read once over)
+   */
+  private static boolean isAutolink(String s, int i) {
+    int end = -1;
+    for (int k = i + 1; k < s.length() && end < 0; k++) {
+      char c = s.charAt(k);
+      if (c == '>') {
+        end = k;
+      } else if (c <= ' ' || c == '<' || c == 0x7F) {
+        return false;
+      }
+    }
+    if (end < 0) {
+      return false;
+    }
+    String content = s.substring(i + 1, end);
+    int colon = content.indexOf(':');
+    if (colon >= 2 && colon <= 32 && isAsciiLetter(content.charAt(0))) {
+      boolean ok = true;
+      for (int k = 1; k < colon && ok; k++) {
+        char c = content.charAt(k);
+        ok = isAsciiLetter(c) || (c >= '0' && c <= '9') || c == '+' || c == '.' || c == '-';
+      }
+      if (ok) {
+        return true;
+      }
+    }
+    int at = content.indexOf('@');
+    if (at > 0 && at < content.length() - 1) {
+      for (int k = 0; k < content.length(); k++) {
+        char c = content.charAt(k);
+        boolean local = k < at && (isAsciiLetter(c) || (c >= '0' && c <= '9') || ".!#$%&'*+/=?^_`{|}~-".indexOf(c) >= 0);
+        boolean domain = k > at && (isAsciiLetter(c) || (c >= '0' && c <= '9') || c == '-' || c == '.');
+        if (k != at && !local && !domain) {
+          return false;
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+
+  private static boolean isAsciiLetter(char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+  }
+
+  private static boolean isHtmlWhitespace(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\f' || c == '\r';
   }
 
   private String processCommonMark(String source) {
+    return renderCommonMark(source, null);
+  }
+
+  /**
+   * CommonMark (with tables) to html, with any html in the source escaped (shown as text). If there's a sanitizer, the
+   * urls of links and images go through it
+   */
+  private static String renderCommonMark(String source, DefaultUrlSanitizer sanitizer) {
     Set<Extension> extensions = Collections.singleton(TablesExtension.create());
     Parser parser = Parser.builder().extensions(extensions).build();
     Node document = parser.parse(source);
+    if (sanitizer != null) {
+      document.accept(new AbstractVisitor() {
+        @Override
+        public void visit(Link link) {
+          link.setDestination(sanitizer.sanitizeLinkUrl(link.getDestination()));
+          visitChildren(link);
+        }
+        @Override
+        public void visit(Image image) {
+          image.setDestination(sanitizer.sanitizeImageUrl(image.getDestination()));
+          visitChildren(image);
+        }
+      });
+    }
     HtmlRenderer renderer = HtmlRenderer.builder().escapeHtml(true).extensions(extensions).build();
     String html = renderer.render(document);
-    html = html.replace("<table>", "<table class=\"grid\">");
-    return html;  
+    return html.replace("<table>", "<table class=\"grid\">");
   }
 
 
@@ -304,27 +402,8 @@ public class MarkDownProcessor {
     if (source == null) {
       return "";
     }
-    Set<Extension> extensions = Collections.singleton(TablesExtension.create());
-    Parser parser = Parser.builder().extensions(extensions).build();
-    Node document = parser.parse(source);
     // not HtmlRenderer.sanitizeUrls, which also marks every link rel="nofollow"
-    DefaultUrlSanitizer sanitizer = new DefaultUrlSanitizer(List.of("http", "https", "mailto", "ftp"));
-    document.accept(new AbstractVisitor() {
-      @Override
-      public void visit(Link link) {
-        link.setDestination(sanitizer.sanitizeLinkUrl(link.getDestination()));
-        visitChildren(link);
-      }
-      @Override
-      public void visit(Image image) {
-        image.setDestination(sanitizer.sanitizeImageUrl(image.getDestination()));
-        visitChildren(image);
-      }
-    });
-    HtmlRenderer renderer = HtmlRenderer.builder().escapeHtml(true).extensions(extensions).build();
-    String html = renderer.render(document);
-    html = html.replace("<table>", "<table class=\"grid\">");
-    return html.trim();
+    return renderCommonMark(source, new DefaultUrlSanitizer(List.of("http", "https", "mailto", "ftp"))).trim();
   }
 
   public static String markdownToPlainText(String source) {

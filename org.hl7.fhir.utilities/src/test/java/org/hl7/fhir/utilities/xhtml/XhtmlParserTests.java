@@ -13,6 +13,7 @@ import org.xmlpull.v1.XmlPullParserFactory;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.time.Duration;
 import java.nio.charset.StandardCharsets;
 
 class XhtmlParserTests {
@@ -151,7 +152,7 @@ class XhtmlParserTests {
 
   /** what a browser runs, in browser mode: each of these is a script or an event handler to a browser */
   @ParameterizedTest
-  @CsvSource(delimiter = '|', value = {
+  @CsvSource(delimiter = '|', quoteCharacter = '`', value = { // (not ': some cases have ' in them)
     "<a href=\"javascript:alert(1)\" href=\"ok.html\">x</a>|a|href|javascript:alert(1)",
     "<img src=\"x.png\" onerror=\"alert(1)\" ONERROR=\"ok()\" alt=\"\"/>|img|onerror|alert(1)",
     "<!--><img src=\"x.png\" onerror=\"alert(2)\" alt=\"\"/>-->|img|onerror|alert(2)",
@@ -163,7 +164,49 @@ class XhtmlParserTests {
     "<img src=x onerror=alert(8) alt=x>|img|onerror|alert(8)",
     "<noscript><p title=\"</noscript><img src=x onerror=alert(9)>\"></p></noscript>|img|onerror|alert(9)",
     "<svg><style><img src=\"x\" onerror=\"alert(10)\"/></style></svg>|img|onerror|alert(10)",
-    "<style>p {}</STYLE ><img src=\"x\" onerror=\"alert(11)\"/>|img|onerror|alert(11)"
+    "<style>p {}</STYLE ><img src=\"x\" onerror=\"alert(11)\"/>|img|onerror|alert(11)",
+    // title and textarea are RCDATA: they end at their end tag, whatever the markup in them looks like
+    "<title><p title=\"</title><img src=x onerror=alert(12)>\"></p></title>|img|onerror|alert(12)",
+    "<textarea><p title=\"</textarea><img src=x onerror=alert(13)>\"></p></textarea>|img|onerror|alert(13)",
+    // a browser ignores the / in <iframe/>: the raw text still follows
+    "<iframe/><p title=\"</iframe><img src=x onerror=alert(14)>\"></p>|img|onerror|alert(14)",
+    "<script/><p title=\"</script><img src=x onerror=alert(15)>\"></p>|img|onerror|alert(15)",
+    // html integration points in svg and math: their content is html again
+    "<svg><foreignObject><style><p title=\"</style><img src=x onerror=alert(16)>\"></p></style></foreignObject></svg>|img|onerror|alert(16)",
+    "<math><mtext><style><p title=\"</style><img src=x onerror=alert(17)>\"></p></style></mtext></math>|img|onerror|alert(17)",
+    // ASCII case folding only: </scr\u0130pt> doesn't end a script
+    "<script>x</scr\u0130pt><p title=\"</script><img src=x onerror=alert(18)>\"></p>|img|onerror|alert(18)",
+    // html whitespace only: </script\u3000> doesn't end a script
+    "<script>x</script\u3000><p title=\"</script><img src=x onerror=alert(19)>\"></p>|img|onerror|alert(19)",
+    // in svg, script has markup in it (and an html element breaks out into the page)
+    "<svg><script><img src=x onerror=alert(20)></script></svg>|img|onerror|alert(20)",
+    // a > in a quoted value doesn't end an end tag
+    "<p>x</p x=\"><!--\"><img src=x onerror=alert(21)>-->|img|onerror|alert(21)",
+    "<style>x</style x=\"><!--\"><img src=x onerror=alert(22)>-->|img|onerror|alert(22)",
+    // names are lower case to a browser
+    "<a HREF=\"javascript:alert(23)\">x</a>|a|href|javascript:alert(23)",
+    "<IMG SRC=x ONERROR=alert(24)>|img|onerror|alert(24)",
+    // html whitespace only, between attributes
+    "<a x=\u3000 href=javascript:alert(25)>x</a>|a|href|javascript:alert(25)",
+    // end tags: single quotes, an unquoted value, and an = with no name (which a browser ends at the first >)
+    "<p>x</p x='><!--'><img src=x onerror=alert(26)>-->|img|onerror|alert(26)",
+    "<p>x</p x=a\"><img src=x onerror=alert(27)>|img|onerror|alert(27)",
+    "<p>x</p =\">\"<img src=x onerror=alert(28)>|img|onerror|alert(28)",
+    "<style>x</style =\">\"<img src=x onerror=alert(29)>|img|onerror|alert(29)",
+    // the other html integration points
+    "<svg><desc><style><p title=\"</style><img src=x onerror=alert(30)>\"></p></style></desc></svg>|img|onerror|alert(30)",
+    "<svg><title><style><p title=\"</style><img src=x onerror=alert(31)>\"></p></style></title></svg>|img|onerror|alert(31)",
+    "<math><mi><style><p title=\"</style><img src=x onerror=alert(32)>\"></p></style></mi></math>|img|onerror|alert(32)",
+    "<math><mo><style><p title=\"</style><img src=x onerror=alert(33)>\"></p></style></mo></math>|img|onerror|alert(33)",
+    "<math><mn><style><p title=\"</style><img src=x onerror=alert(34)>\"></p></style></mn></math>|img|onerror|alert(34)",
+    "<math><ms><style><p title=\"</style><img src=x onerror=alert(35)>\"></p></style></ms></math>|img|onerror|alert(35)",
+    "<math><annotation-xml encoding=\"text/html\"><style><p title=\"</style><img src=x onerror=alert(36)>\"></p></style></annotation-xml></math>|img|onerror|alert(36)",
+    "<math><annotation-xml encoding=\"Application/XHTML+XML\"><style><p title=\"</style><img src=x onerror=alert(37)>\"></p></style></annotation-xml></math>|img|onerror|alert(37)",
+    // in svg, <script/> is closed: what follows is markup
+    "<svg><script/><img src=x onerror=alert(38)></svg>|img|onerror|alert(38)",
+    // form feed is html whitespace
+    "<a x=y\fhref=javascript:alert(39)>x</a>|a|href|javascript:alert(39)",
+    "<script>x</script\f><img src=x onerror=alert(40)>|img|onerror|alert(40)"
   })
   void testBrowserMode(String html, String element, String attribute, String value) throws IOException {
     XhtmlNode x = new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<html><body>" + html + "<p>end</p></body></html>", null);
@@ -206,5 +249,172 @@ class XhtmlParserTests {
       Assertions.assertFalse(p.getValidationIssues().isEmpty(), html);
     }
   }
-}
 
+  /**
+   * Without a ';', a browser decodes only the legacy names (and the longest of them that the name starts with), and in an
+   * attribute value, not even those when '=' or a letter or digit follows - so a link is checked as the URL the browser loads
+   */
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', value = {
+    "?a=1&lang=en|?a=1&lang=en",
+    "?a=1&copy=2|?a=1&copy=2",
+    "?a=1&copyx|?a=1&copyx",
+    "?a=1&notit;|?a=1&notit;",
+    "?a=1&copy;x|?a=1\u00A9x",
+    "?a=1&lang;|?a=1\u27E8",
+    "x&copy y|x\u00A9 y",
+    "x&AMP;y&ampz|x&y&ampz",
+    "x&hellip y|x&hellip y"
+  })
+  void testNamedReferencesInAttributes(String href, String expected) throws IOException {
+    XhtmlNode x = new XhtmlParser().setMustBeWellFormed(false).parseFragment(DIV + "<a href=\"" + href + "\">x</a></div>");
+    Assertions.assertEquals(expected, x.getElement("a").getAttribute("href"));
+  }
+
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', value = {
+    "&notit;|\u00ACit;",
+    "&copyx|\u00A9x",
+    "&amp=x|&=x",
+    "&lang=en|&lang=en",
+    "&hellip|&hellip",
+    "&hellip;|\u2026",
+    "&GT &LT;|> <"
+  })
+  void testNamedReferencesInText(String text, String expected) throws IOException {
+    XhtmlNode x = new XhtmlParser().setMustBeWellFormed(false).parseFragment(DIV + text + "</div>");
+    Assertions.assertEquals(expected, x.getChildNodes().get(0).getContent());
+  }
+
+  @Test
+  void testNamedReferenceWithoutSemicolonIsAnErrorInXmlMode() throws IOException {
+    XhtmlParser p = new XhtmlParser();
+    p.setXmlMode(true);
+    p.parse(DIV + "<a href=\"?a=1&amp;b=2&lang=en\">x</a></div>", null);
+    Assertions.assertFalse(p.getValidationIssues().isEmpty());
+  }
+
+  /** the duplicate check is linear in the number of attributes: narratives come from users */
+  @Test
+  void testManyAttributes() {
+    StringBuilder b = new StringBuilder(DIV + "<p");
+    for (int i = 0; i < 40000; i++) {
+      b.append(" a").append(i).append("=\"x\"");
+    }
+    b.append(" A0=\"y\">x</p></div>");
+    XhtmlParser p = new XhtmlParser().setMustBeWellFormed(false);
+    XhtmlNode x = Assertions.assertTimeoutPreemptively(Duration.ofSeconds(5), () -> p.parseFragment(b.toString()));
+    Assertions.assertEquals(40000, x.getElement("p").getAttributes().size());
+    Assertions.assertEquals(1, p.getDuplicateAttributes().size());
+  }
+
+  @Test
+  void testBrowserModeRcdataDecodesReferences() throws IOException {
+    XhtmlNode x = new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<html><head><title>a &amp; b &lt;i&gt;</title></head></html>", null);
+    Assertions.assertEquals("a & b <i>", x.getElement("html").getElement("head").getElement("title").allText());
+  }
+
+  @Test
+  void testBrowserModeKeepsSvgCamelCase() throws IOException {
+    XhtmlNode x = new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<HTML><BODY><SVG VIEWBOX=\"0 0 1 1\"><linearGradient GradientUnits=\"x\"/></SVG></BODY></HTML>", null);
+    XhtmlNode svg = x.getElement("html").getElement("body").getElement("svg");
+    Assertions.assertNotNull(svg);
+    Assertions.assertEquals("0 0 1 1", svg.getAttribute("viewBox"));
+    Assertions.assertEquals("x", svg.getElement("linearGradient").getAttribute("gradientUnits"));
+  }
+
+  @Test
+  void testQuotedGreaterThanInEndTag() throws IOException {
+    // not just browser mode: the end tag ends where a browser ends it
+    XhtmlNode x = new XhtmlParser().setMustBeWellFormed(false).parseFragment(DIV + "<p>x</p x=\"><!--\"><img src=\"x\" onerror=\"alert(1)\"/>--></div>");
+    Assertions.assertNotNull(x.getElement("img"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"<![]]>", "<![CDATA[abc", "<![x]>"})
+  void testMalformedCDataIsAFormatError(String cdata) {
+    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().parse(DIV + cdata + "</div>", "div"));
+    Assertions.assertDoesNotThrow(() -> new XhtmlParser().setMustBeWellFormed(false).parse(DIV + cdata + "</div>", "div"));
+  }
+
+  @Test
+  void testCommentWithGreaterThanInPrologue() throws IOException {
+    XhtmlDocument doc = new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<!-- > x --><html><body><p>a</p></body></html>", null);
+    Assertions.assertNotNull(doc.getElement("html"));
+  }
+
+  @Test
+  void testWindows1252References() throws IOException {
+    XhtmlNode x = new XhtmlParser().parseFragment(DIV + "&#x80; &#150; &#x81;</div>");
+    Assertions.assertEquals("\u20AC \u2013 \u0081", x.getChildNodes().get(0).getContent());
+  }
+
+  private XhtmlNode parseInBrowserMode(String html) throws IOException {
+    return new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<html><body>" + html + "<p>end</p></body></html>", null);
+  }
+
+  /** a reference in RCDATA can't end it: only the end tag as written does */
+  @Test
+  void testBrowserModeRcdataReferenceDoesNotEndIt() throws IOException {
+    XhtmlNode x = parseInBrowserMode("<title>&lt;/title>x</title><textarea>a &amp; b &lt;/textarea> c</textarea>");
+    XhtmlNode body = x.getElement("html").getElement("body");
+    Assertions.assertEquals("</title>x", body.getElement("title").allText());
+    Assertions.assertEquals("a & b </textarea> c", body.getElement("textarea").allText());
+  }
+
+  /** content that's foreign (svg or math, and not in an integration point) has markup in its style: no img comes out of it */
+  @ParameterizedTest
+  @ValueSource(strings = {
+    "<svg><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></svg>",
+    "<math><annotation-xml><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></annotation-xml></math>",
+    "<math><annotation-xml encoding=\"text/plain\"><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></annotation-xml></math>",
+    "<svg><foreignObject><svg><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></svg></foreignObject></svg>"
+  })
+  void testBrowserModeForeignContentStaysForeign(String html) throws IOException {
+    XhtmlNode x = parseInBrowserMode(html);
+    Assertions.assertNull(find(x, "img", "onerror"), html);
+    Assertions.assertNotNull(find(x, "p", "title"), html); // the markup is read as markup
+  }
+
+  /** a browser lowercases names, and matches end tags ignoring case; xml mode keeps them as written */
+  @Test
+  void testNameCase() throws IOException {
+    XhtmlNode x = parseInBrowserMode("<P CLASS=\"a\">x</p><img src=\"y\" alt=\"\"/>");
+    XhtmlNode body = x.getElement("html").getElement("body");
+    XhtmlNode p = body.getElement("p");
+    Assertions.assertNotNull(p);
+    Assertions.assertEquals("a", p.getAttribute("class"));
+    Assertions.assertNull(p.getElement("img")); // </p> closed <P>
+    Assertions.assertNotNull(body.getElement("img"));
+
+    XhtmlParser xp = new XhtmlParser();
+    xp.setXmlMode(true);
+    XhtmlNode d = xp.parse(DIV + "<a HREF=\"x\">a</a></div>", null).getDocumentElement();
+    Assertions.assertEquals("x", d.getElement("a").getAttribute("HREF"));
+    Assertions.assertNull(d.getElement("a").getAttribute("href"));
+  }
+
+  /** an end tag cut off by the end of the source */
+  @Test
+  void testEndTagCutOff() {
+    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().parse(DIV + "<p>x</p x=\"a", "div"));
+    Assertions.assertDoesNotThrow(() -> new XhtmlParser().setMustBeWellFormed(false).parse(DIV + "<p>x</p x=\"a", "div"));
+  }
+
+  @Test
+  void testLenientCDataKeepsWhatItCan() throws IOException {
+    XhtmlNode x = new XhtmlParser().setMustBeWellFormed(false).parse(DIV + "<![CDATA[abc", "div").getDocumentElement();
+    Assertions.assertEquals(NodeType.CData, x.getChildNodes().get(0).getNodeType());
+    Assertions.assertEquals("abc", x.getChildNodes().get(0).getContent());
+    x = new XhtmlParser().setMustBeWellFormed(false).parse(DIV + "<![x]>y</div>", "div").getDocumentElement();
+    Assertions.assertEquals("y", x.getChildNodes().get(x.getChildNodes().size() - 1).getContent());
+  }
+
+  @Test
+  void testEmptyCommentInPrologue() throws IOException {
+    // <!--> is a whole comment to a browser: the page follows it
+    XhtmlDocument doc = new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<!--><html><body><p>a</p></body></html>", null);
+    Assertions.assertNotNull(doc.getElement("html"));
+    Assertions.assertNotNull(doc.getElement("html").getElement("body").getElement("p"));
+  }
+}

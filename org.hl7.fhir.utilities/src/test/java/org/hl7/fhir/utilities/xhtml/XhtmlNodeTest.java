@@ -347,6 +347,15 @@ public class XhtmlNodeTest {
   }
 
   @Test
+  void testUrlAttributeNamesIgnoreCase() {
+    XhtmlNode x = new XhtmlNode(NodeType.Element, "div");
+    x.addTag("a").setAttribute("HREF", "http://example.org/{x}");
+    x.addTag("img").attribute("Src", "a b.png");
+    Assertions.assertEquals("http://example.org/%7Bx%7D", x.getChildNodes().get(0).getAttribute("HREF"));
+    Assertions.assertEquals("a%20b.png", x.getChildNodes().get(1).getAttribute("Src"));
+  }
+
+  @Test
   void testParsedHrefsAreNotEscaped() throws IOException {
     // the validator has to see what the author actually wrote
     XhtmlNode x = new XhtmlParser().parseFragment("<div xmlns=\"http://www.w3.org/1999/xhtml\"><a href=\"http://snomed.info/id/{attribute}\">a</a></div>");
