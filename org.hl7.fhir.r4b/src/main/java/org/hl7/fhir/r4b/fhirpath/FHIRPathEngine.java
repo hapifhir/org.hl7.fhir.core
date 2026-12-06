@@ -7596,7 +7596,7 @@ public class FHIRPathEngine {
     if (type.equals("http://hl7.org/fhir/StructureDefinition/xhtml")) {
       return;
     }
-    if (type.equals(TypeDetails.FP_Quantity) || type.equals(Constants.NS_SYSTEM_TYPE + "Quantity")) {
+    if (type.equals(TypeDetails.FP_Quantity)) {
       // a System.Quantity has a value and a unit (the UCUM code, or a calendar duration keyword: see systemUnit)
       if ("value".equals(name)) {
         result.addType(TypeDetails.FP_Decimal);
