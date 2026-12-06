@@ -743,7 +743,7 @@ public class BaseWorkerContextTests {
 
       //This is the actual test. The ExpansionOptions generated should match the one above, and the rest of the test
       //should then be able to run without exception.
-      Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(same(vs), argThat(new ExpansionOptionsMatcher(opt)));
+      Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(same(vs), argThat(new ExpansionOptionsMatcher(opt)), any(Parameters.class));
       Mockito.doReturn(expectedExpansionResult).when(terminologyCache).getExpansion(cacheToken);
 
       Parameters pIn = new Parameters();
@@ -761,7 +761,7 @@ public class BaseWorkerContextTests {
     vs.setUrl(DUMMY_URL);
     ExpansionOptions opt = new ExpansionOptions().withHierarchical(true).withCacheOk(true);
 
-    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(vs,opt);
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(eq(vs), eq(opt), any(Parameters.class));
     Mockito.doReturn(expectedExpansionResult).when(terminologyCache).getExpansion(cacheToken);
 
     Parameters pIn = new Parameters();
@@ -795,7 +795,7 @@ public class BaseWorkerContextTests {
     vs.setUrl(DUMMY_URL);
     ExpansionOptions opt = new ExpansionOptions().withHierarchical(true).withCacheOk(true);
 
-    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(vs,opt);
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(eq(vs), eq(opt), any(Parameters.class));
 
     Parameters pIn = new Parameters();
 
@@ -822,7 +822,7 @@ public class BaseWorkerContextTests {
     vs.setUrl(DUMMY_URL);
     ExpansionOptions opt = new ExpansionOptions().withHierarchical(true).withCacheOk(true);
 
-    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(vs,opt);
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(eq(vs), eq(opt), any(Parameters.class));
 
     Parameters pIn = new Parameters();
 
@@ -905,9 +905,35 @@ public class BaseWorkerContextTests {
    * With a real cache: a failed $expand is answered from the cache for the rest of the run. A new cache on the same
    * folder (the next run) has it only if it was the server's answer.
    */
-  private void expandTwiceThenReload(Exception failure, boolean expectReloaded, java.nio.file.Path folder, Expansion expansion,
-                                     java.util.function.Function<TerminologyCache, CacheToken> token) throws IOException {
-    TerminologyCache cache = new TerminologyCache(new Object(), folder.toString(), context);
+  /** a real cache that records the expansion keys the context makes (with the expansion parameters), to look up what it cached */
+  private static class RecordingCache extends TerminologyCache {
+    private final List<CacheToken> expandTokens = new ArrayList<>();
+
+    RecordingCache(Object lock, String folder, org.hl7.fhir.services.context.IWorkerContext context) throws IOException {
+      super(lock, folder, context);
+    }
+
+    @Override
+    public CacheToken generateExpandToken(ValueSet vs, ExpansionOptions options, Parameters parameters) {
+      CacheToken t = super.generateExpandToken(vs, options, parameters);
+      expandTokens.add(t);
+      return t;
+    }
+
+    @Override
+    public CacheToken generateExpandToken(String url, ExpansionOptions options, Parameters parameters) {
+      CacheToken t = super.generateExpandToken(url, options, parameters);
+      expandTokens.add(t);
+      return t;
+    }
+
+    CacheToken lastExpandToken() {
+      return expandTokens.get(expandTokens.size() - 1);
+    }
+  }
+
+  private void expandTwiceThenReload(Exception failure, boolean expectReloaded, java.nio.file.Path folder, Expansion expansion) throws IOException {
+    RecordingCache cache = new RecordingCache(new Object(), folder.toString(), context);
     context.initTxCache(cache);
     Mockito.doThrow(failure).when(terminologyClient).expandValueset(any(), any(Parameters.class));
 
@@ -919,7 +945,7 @@ public class BaseWorkerContextTests {
     cache.save();
 
     TerminologyCache next = new TerminologyCache(new Object(), folder.toString(), context);
-    ValueSetExpansionOutcome reloaded = next.getExpansion(token.apply(next));
+    ValueSetExpansionOutcome reloaded = next.getExpansion(cache.lastExpandToken());
     if (expectReloaded) {
       assertNotNull(reloaded);
       assertEquals(res.getError(), reloaded.getError());
@@ -937,8 +963,7 @@ public class BaseWorkerContextTests {
     vs.setCompose(new ValueSet.ValueSetComposeComponent());
     vs.getCompose().setInactive(true);
     vs.getCompose().getIncludeList().add(inc);
-    expandTwiceThenReload(failure, expectReloaded, folder, () -> context.expandVS(null, inc, true, false),
-      cache -> cache.generateExpandToken(vs, new ExpansionOptions().withHierarchical(true)));
+    expandTwiceThenReload(failure, expectReloaded, folder, () -> context.expandVS(null, inc, true, false));
   }
 
   @ParameterizedTest
@@ -965,8 +990,7 @@ public class BaseWorkerContextTests {
     context.getTerminologyClientManager().setMasterClient(terminologyClient, null);
     context.setExpansionParameters(new AtomicReference<>(new Parameters()));
     ExpansionOptions opt = new ExpansionOptions().withCacheOk(true);
-    expandTwiceThenReload(failure, expectReloaded, folder, () -> context.expandVS(opt, DUMMY_URL),
-      cache -> cache.generateExpandToken(DUMMY_URL, opt));
+    expandTwiceThenReload(failure, expectReloaded, folder, () -> context.expandVS(opt, DUMMY_URL));
   }
 
   @ParameterizedTest
@@ -995,7 +1019,7 @@ public class BaseWorkerContextTests {
     try {
       // before the real cache, which can't save the mock's capabilities
       context.getTerminologyClientManager().setMasterClient(terminologyClient, "http://tx-registry.example.org");
-      TerminologyCache cache = new TerminologyCache(new Object(), folder.toString(), context);
+      RecordingCache cache = new RecordingCache(new Object(), folder.toString(), context);
       context.initTxCache(cache);
       context.setExpansionParameters(new AtomicReference<>(new Parameters()));
       ExpansionOptions opt = new ExpansionOptions().withCacheOk(true);
@@ -1005,7 +1029,7 @@ public class BaseWorkerContextTests {
       assertSame(res, context.expandVS(opt, DUMMY_URL));
       cache.save();
       TerminologyCache next = new TerminologyCache(new Object(), folder.toString(), context);
-      assertNull(next.getExpansion(next.generateExpandToken(DUMMY_URL, opt)));
+      assertNull(next.getExpansion(cache.lastExpandToken()));
     } finally {
       org.hl7.fhir.utilities.http.ManagedWebAccess.setAccessPolicy(policy);
     }
@@ -1031,7 +1055,7 @@ public class BaseWorkerContextTests {
       String registry = "http://localhost:" + registryServer.getAddress().getPort();
       // before the real cache, which can't save the mock's capabilities
       context.getTerminologyClientManager().setMasterClient(terminologyClient, registry);
-      TerminologyCache cache = new TerminologyCache(new Object(), folder.toString(), context);
+      RecordingCache cache = new RecordingCache(new Object(), folder.toString(), context);
       context.initTxCache(cache);
       context.setExpansionParameters(new AtomicReference<>(new Parameters()));
       ExpansionOptions opt = new ExpansionOptions().withCacheOk(true);
@@ -1040,7 +1064,7 @@ public class BaseWorkerContextTests {
       assertEquals(TerminologyServiceErrorClass.RESOURCE_UNSUPPORTED, res.getErrorClass(), res.getError());
       cache.save();
       TerminologyCache next = new TerminologyCache(new Object(), folder.toString(), context);
-      ValueSetExpansionOutcome reloaded = next.getExpansion(next.generateExpandToken(DUMMY_URL, opt));
+      ValueSetExpansionOutcome reloaded = next.getExpansion(cache.lastExpandToken());
       assertNotNull(reloaded);
       assertEquals(TerminologyServiceErrorClass.RESOURCE_UNSUPPORTED, reloaded.getErrorClass());
     } finally {
@@ -1061,7 +1085,7 @@ public class BaseWorkerContextTests {
   void testExpandUrlNoServerIsForThisRun(@TempDir java.nio.file.Path folder) throws IOException {
     // no terminology server at all: NOSERVICE, so it is asked again next run
     BaseWorkerContext ctx = getBaseWorkerContext();
-    TerminologyCache cache = new TerminologyCache(new Object(), folder.toString(), ctx);
+    RecordingCache cache = new RecordingCache(new Object(), folder.toString(), ctx);
     ctx.initTxCache(cache);
     ctx.setExpansionParameters(new AtomicReference<>(new Parameters()));
     ExpansionOptions opt = new ExpansionOptions().withCacheOk(true);
@@ -1070,7 +1094,7 @@ public class BaseWorkerContextTests {
     assertEquals(TerminologyServiceErrorClass.NOSERVICE, res.getErrorClass(), res.getError());
     cache.save();
     TerminologyCache next = new TerminologyCache(new Object(), folder.toString(), ctx);
-    assertNull(next.getExpansion(next.generateExpandToken(DUMMY_URL, opt)));
+    assertNull(next.getExpansion(cache.lastExpandToken()));
   }
 
   private void expandValueSetTwiceThenReload(Exception failure, boolean expectReloaded, java.nio.file.Path folder) throws IOException {
@@ -1081,8 +1105,7 @@ public class BaseWorkerContextTests {
     ExpansionOptions opt = new ExpansionOptions().withHierarchical(true).withCacheOk(true);
     // there's no local code system, so the include is server side: the whole value set goes straight to the
     // server, without trying to expand it locally first (fhir-ig-publisher#1469)
-    expandTwiceThenReload(failure, expectReloaded, folder, () -> context.expandVS(opt, vs, new Parameters(), false),
-      cache -> cache.generateExpandToken(vs, opt));
+    expandTwiceThenReload(failure, expectReloaded, folder, () -> context.expandVS(opt, vs, new Parameters(), false));
     Mockito.verify(context, Mockito.never()).constructValueSetExpanderSimple(any(ValidationOptions.class));
   }
 

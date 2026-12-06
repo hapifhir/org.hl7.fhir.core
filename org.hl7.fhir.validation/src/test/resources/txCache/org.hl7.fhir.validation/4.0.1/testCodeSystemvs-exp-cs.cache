@@ -29,21 +29,46 @@
       "version" : "1.0.0"
     }]
   }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
 }}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
   "resourceType" : "ValueSet",
-  "url" : "urn:uuid:70b0b93c-c043-4d6b-bcb7-f693b5526e97",
+  "url" : "urn:uuid:f7bc5c41-ac74-37a7-824b-c36232a02a29",
   "name" : "VsExpComposeParams",
   "title" : "Value Set Expansion Test - vs-exp-compose-params",
   "status" : "active",
   "experimental" : true,
   "expansion" : {
-    "identifier" : "urn:uuid:36347800-545a-4a4b-acaa-5cc4175ebe12",
-    "timestamp" : "2026-12-04T01:22:54.275Z",
+    "identifier" : "urn:uuid:987639cc-0799-45e3-a5ce-d11cc2d67396",
+    "timestamp" : "2026-12-06T05:16:23.022Z",
     "total" : 2,
-    "offset" : 0,
     "parameter" : [{
       "name" : "displayLanguage",
       "valueCode" : "en"
@@ -58,11 +83,7 @@ e: {
     },
     {
       "name" : "warning-experimental",
-      "valueUri" : "urn:uuid:70b0b93c-c043-4d6b-bcb7-f693b5526e97"
-    },
-    {
-      "name" : "offset",
-      "valueInteger" : 0
+      "valueUri" : "urn:uuid:f7bc5c41-ac74-37a7-824b-c36232a02a29"
     },
     {
       "name" : "count",
@@ -110,21 +131,46 @@ e: {
       "version" : "1.0.0"
     }]
   }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
 }}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
   "resourceType" : "ValueSet",
-  "url" : "urn:uuid:cfdf952d-ab78-4abe-9da9-9887401dcb02",
+  "url" : "urn:uuid:fffebb6d-6e3c-3c8d-abc6-f8dc8b9eed11",
   "name" : "VsExpComposeParamsNotInExpansion",
   "title" : "Value Set Expansion Test - vs-exp-compose-params-not-in-expansion",
   "status" : "active",
   "experimental" : true,
   "expansion" : {
-    "identifier" : "urn:uuid:c13d2797-c2bc-47fc-9753-706b23abdf0a",
-    "timestamp" : "2026-12-04T01:22:54.752Z",
+    "identifier" : "urn:uuid:c7d12e7d-3469-4a33-a2fc-d12f7975196a",
+    "timestamp" : "2026-12-06T05:16:23.473Z",
     "total" : 2,
-    "offset" : 0,
     "parameter" : [{
       "name" : "excludeNested",
       "valueBoolean" : true
@@ -135,11 +181,7 @@ e: {
     },
     {
       "name" : "warning-experimental",
-      "valueUri" : "urn:uuid:cfdf952d-ab78-4abe-9da9-9887401dcb02"
-    },
-    {
-      "name" : "offset",
-      "valueInteger" : 0
+      "valueUri" : "urn:uuid:fffebb6d-6e3c-3c8d-abc6-f8dc8b9eed11"
     },
     {
       "name" : "count",

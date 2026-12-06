@@ -4327,7 +4327,7 @@ public class FHIRPathEngine {
             result.add(item);
             break;
           }
-          sd = worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), sd);
+          sd = sd.hasBaseDefinition() ? worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), sd) : null;
         }
       }
     } else {
@@ -6529,7 +6529,7 @@ public class FHIRPathEngine {
           if (n.equals(sd.getType())) {
             return makeBoolean(true);
           }
-          sd = worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), sd);
+          sd = sd.hasBaseDefinition() ? worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), sd) : null;
         }
         return makeBoolean(false);
       }
@@ -6575,7 +6575,7 @@ public class FHIRPathEngine {
               result.add(b);
               break;
             }
-            sd = sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE ? null : worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), sd);
+            sd = sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE || !sd.hasBaseDefinition() ? null : worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), sd);
           }
         }
       }
@@ -6618,7 +6618,7 @@ public class FHIRPathEngine {
               result.add(b);
               break;
             }
-            sd = sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE ? null : worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), sd);
+            sd = sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE || !sd.hasBaseDefinition() ? null : worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), sd);
           }
         }
       } else if (tn.startsWith("CDA.")) {
@@ -6632,7 +6632,7 @@ public class FHIRPathEngine {
               result.add(b);
               break;
             }
-            sd = sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE ? null : worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), sd);
+            sd = sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE || !sd.hasBaseDefinition() ? null : worker.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), sd);
           }
         }
       }

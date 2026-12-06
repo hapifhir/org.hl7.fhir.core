@@ -1074,7 +1074,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     p.setParameter("_limit", new IntegerType("10000"));
     p.setParameter("_incomplete", new BooleanType("true"));
 
-    CacheToken cacheToken = txCache.generateExpandToken(url, options);
+    CacheToken cacheToken = txCache.generateExpandToken(url, options, p);
     ValueSetExpansionOutcome res;
     if (options.isCacheOk()) {
       res = txCache.getExpansion(cacheToken);
@@ -1187,7 +1187,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       p.setParameter("incomplete-ok", true);
     }
 
-    CacheToken cacheToken = txCache.generateExpandToken(vs, options);
+    CacheToken cacheToken = txCache.generateExpandToken(vs, options, p);
     ValueSetExpansionOutcome res;
     if (options.isCacheOk()) {
       res = txCache.getExpansion(cacheToken);
@@ -2340,10 +2340,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     for (ParametersParameterComponent pp : expansionParameters.get().getParameter()) {
       if ("defaultDisplayLanguage".equals(pp.getName())) {
         defLang = pp.getValue().primitiveValue();
-      } else if (!pin.hasParameter(pp.getName()) || isMultiInstanceParameter(pp.getName())) {
-        pin.addParameter(pp);
-      } else if ("displayLanguage".equals(pp.getName())) {
+      } else if ("displayLanguage".equals(pp.getName()) && pin.hasParameter("displayLanguage")) {
         pin.setParameter(pp);
+      } else if (!requestHasInstead(pin, pp)) {
+        pin.addParameter(pp);
       }
     }
     if (defLang != null && !pin.hasParameter("displayLanguage")) {
@@ -2356,12 +2356,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     pin.addParameter("diagnostics", true);
   }
 
-  private static final Set<String> MULTI_INSTANCE_PARAMETERS = new HashSet<>(Arrays.asList(
-      "useSupplement", "force-system-version", "property", "filterProperty", "exclude-system", "system-version", 
-      "check-system-version", "default-valueset-version", "check-valueset-version", "force-valueset-version", "tx-resource"));
-
-  private boolean isMultiInstanceParameter(String name) {
-    return MULTI_INSTANCE_PARAMETERS.contains(name);
+  /**
+   * whether the request already has a parameter that takes the place of the context's one: the same one, if it can only
+   * appear once, or the one for the same url (system-version and the like). A repeating parameter never does: they add
+   * up (see ExpansionParameterRules)
+   */
+  private static boolean requestHasInstead(Parameters pin, ParametersParameterComponent pp) {
+    String v = pp.hasValue() ? pp.getValue().primitiveValue() : null;
+    for (ParametersParameterComponent t : pin.getParameter()) {
+      if (ExpansionParameterRules.replaces(t.getName(), t.hasValue() ? t.getValue().primitiveValue() : null, pp.getName(), v)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private void addDependentResources(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, ValueSet vs) {

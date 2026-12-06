@@ -927,14 +927,16 @@ public class ValueSetValidator extends BaseValidator {
   private static final Set<String> MEMBERSHIP_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
     "activeOnly", "excludeNotForUI", "excludePostCoordinated", "versionsMatch", "filter", "date", "exclude-system",
     "system-version", "check-system-version", "force-system-version",
-    "default-valueset-version", "check-valueset-version", "force-valueset-version"));
+    "default-valueset-version", "check-valueset-version", "force-valueset-version",
+    // which version is used when none is named; which version of the value set; and (R5) the context the expansion is for
+    "default-to-latest-version", "valueSetVersion", "context", "contextDirection"));
 
   // paging. These do change membership (of the page), and are dealt with separately when cross-checking
   private static final Set<String> PAGING_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList("count", "offset"));
 
   // boolean parameters that default to false, so false is the same as absent
   private static final Set<String> FALSE_DEFAULT_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
-    "activeOnly", "excludeNotForUI", "excludePostCoordinated", "versionsMatch"));
+    "activeOnly", "excludeNotForUI", "excludePostCoordinated", "versionsMatch", "default-to-latest-version"));
 
   // parameters that say which version of a code system to use: system|version
   private static final Set<String> VERSION_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(

@@ -28,9 +28,10 @@ import javax.annotation.Nullable;
  *
  * Parsing follows the grammar, with the lexer taking the longest match (so A-B is one code), and
  * these differences:
- * - a URI doesn't contain ';', ',' or '^' (the grammar's character set has them, so that
- *   ^http://a/vs1;^http://a/vs2 would be one URI)
- * - a version (uri|version) ends at '|', '(', ')', ';', ',' or white space
+ * - a URI doesn't contain ';', ',', '^', '{' or '}' (the grammar's character set has ';', '^', '{' and '}', so that
+ *   ^http://a/vs1;^http://a/vs2 would be one URI, and {p^http://x/vs} would take the '}' that closes the list)
+ * - a version (uri|version) ends at '|', '(', ')', '{', '}', ';', ',' or white space (the grammar's only at '|',
+ *   '(' and ')')
  * Newlines are not allowed (white space is spaces and tabs), and a quoted value escapes only " and \.
  *
  * Meaning, and the compose it gives:
@@ -532,6 +533,10 @@ public class VCLParser {
         case REGEX:
           if (current().type != TokenType.QUOTED_VALUE) {
             throw new VCLParseException("A regex must be a quoted value", current().position);
+          }
+          if (current().value.isEmpty()) {
+            // as for a quoted code or value (parseCode): the filter would have no value
+            throw new VCLParseException("A regex can't be empty", current().position);
           }
           value.str = consume(TokenType.QUOTED_VALUE).value;
           break;

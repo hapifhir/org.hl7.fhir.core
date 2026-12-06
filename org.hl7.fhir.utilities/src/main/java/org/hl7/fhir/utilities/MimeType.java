@@ -52,8 +52,8 @@ public class MimeType {
       String p = ss.trim();
       if (base == null)
         base = p;
-      else
-        params.put(p.substring(0, p.indexOf("=")), p.substring(p.indexOf("=")+1));
+      else if (p.contains("="))
+        params.put(p.substring(0, p.indexOf("=")).trim(), unquote(p.substring(p.indexOf("=")+1).trim()));
     }
     if ("xml".equals(base))
       base = "application/fhir+xml";
@@ -61,6 +61,26 @@ public class MimeType {
       base = "application/fhir+json";
     if ("ttl".equals(base))
       base = "application/fhir+ttl";
+  }
+
+  /**
+   * A parameter value as RFC 9110 has it: a token, or a quoted-string (which a value with
+   * characters like ':' or '/' in it - a URL - has to be), with its quotes and escapes removed
+   */
+  private static String unquote(String v) {
+    if (v.length() < 2 || !v.startsWith("\"") || !v.endsWith("\"")) {
+      return v;
+    }
+    StringBuilder b = new StringBuilder();
+    for (int i = 1; i < v.length() - 1; i++) {
+      char c = v.charAt(i);
+      if (c == '\\' && i < v.length() - 2) {
+        i++;
+        c = v.charAt(i);
+      }
+      b.append(c);
+    }
+    return b.toString();
   }
 
   public String main() {

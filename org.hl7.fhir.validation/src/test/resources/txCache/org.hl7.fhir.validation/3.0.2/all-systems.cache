@@ -1,5 +1,183 @@
 -------------------------------------------------------------------------------------
 {"code" : {
+  "coding" : [{
+    "system" : "http://hl7.org/fhir/v3/RoleCode",
+    "code" : "MTH",
+    "display" : "Cother"
+  }],
+  "text" : "Mother"
+}, "url": "http://hl7.org/fhir/ValueSet/v2-0131", "version": "2.8.2", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Patient]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "severity" : "error",
+  "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/v2-0131|2.8.2'; Wrong Display Name 'Cother' for http://hl7.org/fhir/v3/RoleCode#MTH. Valid display is 'mother' (for the language(s) 'en-US')",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r3",
+  "diagnostics" : "0ms tx-op\n17ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Analysing http://hl7.org/fhir/ValueSet/v2-0131|2.8.2 for validation purposes\n17ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Parameters: disp-lang=en-US, generate-narrative\n18ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0131)\"\n22ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: CodeSystem found: \"http://hl7.org/fhir/v2/0131|2.8.2\"\n22ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Validate \"[http://hl7.org/fhir/v3/RoleCode#MTH (\"Cother\")]\"\n24ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Check \"http://hl7.org/fhir/v3/RoleCode#MTH\"\n24ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Include for http://hl7.org/fhir/v2/0131|2.8.2 not considered for \"http://hl7.org/fhir/v3/RoleCode\"",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r3"
+    }],
+    "severity" : "information",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "this-code-not-in-vs"
+      }],
+      "text" : "The provided code 'http://hl7.org/fhir/v3/RoleCode#MTH ('Cother')' is not in the value set 'http://hl7.org/fhir/ValueSet/v2-0131|2.8.2'"
+    },
+    "expression" : ["CodeableConcept.coding[0].code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Display_Name_for__should_be_one_of__instead_of"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r3"
+    }],
+    "severity" : "error",
+    "code" : "invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-display"
+      }],
+      "text" : "Wrong Display Name 'Cother' for http://hl7.org/fhir/v3/RoleCode#MTH. Valid display is 'mother' (for the language(s) 'en-US')"
+    },
+    "expression" : ["CodeableConcept.coding[0].display"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "TX_GENERAL_CC_ERROR_MESSAGE"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r3"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/v2-0131|2.8.2'"
+    }
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "coding" : [{
+    "system" : "http://hl7.org/fhir/v3/RoleCode",
+    "code" : "MTH",
+    "display" : "Cother"
+  }],
+  "text" : "Mother"
+}, "url": "http://hl7.org/fhir/ValueSet/v2-0131", "version": "2.8.2", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org.au/fhir/ch/v1/StructureDefinition/ncdhc-patient-baby|v1.0.0]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "severity" : "error",
+  "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/v2-0131|2.8.2'; Wrong Display Name 'Cother' for http://hl7.org/fhir/v3/RoleCode#MTH. Valid display is 'mother' (for the language(s) 'en-US')",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r3",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Analysing http://hl7.org/fhir/ValueSet/v2-0131|2.8.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0131)\"\n1ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: CodeSystem found: \"http://hl7.org/fhir/v2/0131|2.8.2\"\n1ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Validate \"[http://hl7.org/fhir/v3/RoleCode#MTH (\"Cother\")]\"\n2ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Check \"http://hl7.org/fhir/v3/RoleCode#MTH\"\n2ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Include for http://hl7.org/fhir/v2/0131|2.8.2 not considered for \"http://hl7.org/fhir/v3/RoleCode\"",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r3"
+    }],
+    "severity" : "information",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "this-code-not-in-vs"
+      }],
+      "text" : "The provided code 'http://hl7.org/fhir/v3/RoleCode#MTH ('Cother')' is not in the value set 'http://hl7.org/fhir/ValueSet/v2-0131|2.8.2'"
+    },
+    "expression" : ["CodeableConcept.coding[0].code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Display_Name_for__should_be_one_of__instead_of"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r3"
+    }],
+    "severity" : "error",
+    "code" : "invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-display"
+      }],
+      "text" : "Wrong Display Name 'Cother' for http://hl7.org/fhir/v3/RoleCode#MTH. Valid display is 'mother' (for the language(s) 'en-US')"
+    },
+    "expression" : ["CodeableConcept.coding[0].display"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "TX_GENERAL_CC_ERROR_MESSAGE"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r3"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/v2-0131|2.8.2'"
+    }
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
   "code" : "fi"
 }, "url": "http://hl7.org/fhir/ValueSet/languages", "version": "3.0.2", "langs":"fi", "useServer":"true", "useClient":"true", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
   "resourceType" : "Parameters",
@@ -17,9 +195,60 @@ v: {
   "code" : "fi",
   "system" : "urn:ietf:bcp:47",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Analysing http://hl7.org/fhir/ValueSet/languages|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Parameters: disp-lang=fi, generate-narrative\n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Prepare include[0]: \"(urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes))\"\n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: CodeSystem found: \"urn:ietf:bcp:47|null\"\n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Validate \"[undefined#fi (\"undefined\")]\" and infer system\n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Check \"undefined#fi\"\n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes)) at \n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Code \"fi\" found in urn:ietf:bcp:47|null\n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Inferred CodeSystem = \"urn:ietf:bcp:47\"\n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: CodeSystem found: urn:ietf:bcp:47|null for urn:ietf:bcp:47\n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes)) at \n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Code \"fi\" found in urn:ietf:bcp:47|null",
+  "diagnostics" : "0ms tx-op\n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Analysing http://hl7.org/fhir/ValueSet/languages|3.0.2 for validation purposes\n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Parameters: disp-lang=fi, generate-narrative\n3ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Prepare include[0]: \"(urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes))\"\n3ms http://hl7.org/fhir/ValueSet/languages|3.0.2: CodeSystem found: \"urn:ietf:bcp:47|null\"\n3ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Validate \"[undefined#fi (\"undefined\")]\" and infer system\n3ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Check \"undefined#fi\"\n4ms http://hl7.org/fhir/ValueSet/languages|3.0.2: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes)) at \n4ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Code \"fi\" found in urn:ietf:bcp:47|null\n5ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Inferred CodeSystem = \"urn:ietf:bcp:47\"\n5ms http://hl7.org/fhir/ValueSet/languages|3.0.2: CodeSystem found: urn:ietf:bcp:47|null for urn:ietf:bcp:47\n5ms http://hl7.org/fhir/ValueSet/languages|3.0.2: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes)) at \n5ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Code \"fi\" found in urn:ietf:bcp:47|null",
   "issues" : {
   "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+  "code" : "IMP",
+  "display" : "inpatient encounter"
+}, "url": "http://hl7.org/fhir/ValueSet/v3-ActEncounterCode", "version": "2014-03-26", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Encounter]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "inpatient encounter",
+  "code" : "IMP",
+  "system" : "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+  "version" : "11.0.0",
+  "severity" : "error",
+  "error" : "The provided code 'http://terminology.hl7.org/CodeSystem/v3-ActCode#IMP ('inpatient encounter')' is not in the value set 'http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r3",
+  "diagnostics" : "Local Error: The code system http://hl7.org/fhir/v3/ActCode|2016-11-11 can't be processed: CodeSystem.concept[12].concept[1] has a modifier extension that isn't understood (http://hl7.org/fhir/StructureDefinition/codesystem-subsumes). Server Error: The provided code 'http://terminology.hl7.org/CodeSystem/v3-ActCode#IMP ('inpatient encounter')' is not in the value set 'http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26'",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r3"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://terminology.hl7.org/CodeSystem/v3-ActCode#IMP ('inpatient encounter')' is not in the value set 'http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26'"
+    },
+    "expression" : ["Coding.code"]
+  }]
 }
 
 }
@@ -43,7 +272,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Analysing http://hl7.org/fhir/ValueSet/units-of-time|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Prepare include[0]: \"(http://unitsofmeasure.org)(s,min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Validate \"[undefined#d (\"undefined\")]\" and infer system\n1ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Check \"undefined#d\"\n1ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: check code in (http://unitsofmeasure.org)(s,min,h,d,wk,mo,a) at \n1ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Code \"d\" found in http://unitsofmeasure.org|2.2\n1ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Inferred CodeSystem = \"http://unitsofmeasure.org\"\n2ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n2ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: check code in (http://unitsofmeasure.org)(s,min,h,d,wk,mo,a) at \n2ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Code \"d\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n2ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Analysing http://hl7.org/fhir/ValueSet/units-of-time|3.0.2 for validation purposes\n2ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n2ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Prepare include[0]: \"(http://unitsofmeasure.org)(s,min,h,d,wk,mo,a)\"\n2ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n2ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Validate \"[undefined#d (\"undefined\")]\" and infer system\n2ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Check \"undefined#d\"\n2ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: check code in (http://unitsofmeasure.org)(s,min,h,d,wk,mo,a) at \n3ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Code \"d\" found in http://unitsofmeasure.org|2.2\n3ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Inferred CodeSystem = \"http://unitsofmeasure.org\"\n4ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n4ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: check code in (http://unitsofmeasure.org)(s,min,h,d,wk,mo,a) at \n4ms http://hl7.org/fhir/ValueSet/units-of-time|3.0.2: Code \"d\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -68,7 +297,7 @@ v: {
   "code" : "image/jpg",
   "system" : "urn:ietf:bcp:13",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Analysing urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1 for validation purposes\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Parameters: disp-lang=en-US, generate-narrative\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: \"urn:ietf:bcp:13|null\"\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Validate \"[undefined#image/jpg (\"undefined\")]\" and infer system\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Check \"undefined#image/jpg\"\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"image/jpg\" found in urn:ietf:bcp:13|null\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"image/jpg\" found in urn:ietf:bcp:13|null",
+  "diagnostics" : "0ms tx-op\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Analysing urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1 for validation purposes\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Parameters: disp-lang=en-US, generate-narrative\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: \"urn:ietf:bcp:13|null\"\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Validate \"[undefined#image/jpg (\"undefined\")]\" and infer system\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Check \"undefined#image/jpg\"\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n3ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"image/jpg\" found in urn:ietf:bcp:13|null\n3ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n4ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n4ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n4ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"image/jpg\" found in urn:ietf:bcp:13|null",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -93,7 +322,7 @@ v: {
   "code" : "image/jpg",
   "system" : "urn:ietf:bcp:13",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Analysing http://hl7.org/fhir/ValueSet/mimetypes|5.0.0 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: CodeSystem found: \"urn:ietf:bcp:13|null\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Validate \"[undefined#image/jpg (\"undefined\")]\" and infer system\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Check \"undefined#image/jpg\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: check code in (urn:ietf:bcp:13) at \n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Code \"image/jpg\" found in urn:ietf:bcp:13|null\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: check code in (urn:ietf:bcp:13) at \n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Code \"image/jpg\" found in urn:ietf:bcp:13|null",
+  "diagnostics" : "0ms tx-op\n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Analysing http://hl7.org/fhir/ValueSet/mimetypes|5.0.0 for validation purposes\n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Parameters: disp-lang=en-US, generate-narrative\n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: CodeSystem found: \"urn:ietf:bcp:13|null\"\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Validate \"[undefined#image/jpg (\"undefined\")]\" and infer system\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Check \"undefined#image/jpg\"\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: check code in (urn:ietf:bcp:13) at \n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Code \"image/jpg\" found in urn:ietf:bcp:13|null\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n4ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n4ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: check code in (urn:ietf:bcp:13) at \n4ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Code \"image/jpg\" found in urn:ietf:bcp:13|null",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -122,7 +351,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'; The concept '118246004' has a status of inactive and its use should be reviewed",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-category|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/observation-category)\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: CodeSystem found: \"http://hl7.org/fhir/observation-category|3.0.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Validate \"[http://snomed.info/sct#118246004 (\"Laboratory test finding (finding)\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Check \"http://snomed.info/sct#118246004\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Include for http://hl7.org/fhir/observation-category|3.0.2 not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-category|3.0.2 for validation purposes\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/observation-category)\"\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: CodeSystem found: \"http://hl7.org/fhir/observation-category|3.0.2\"\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Validate \"[http://snomed.info/sct#118246004 (\"Laboratory test finding (finding)\")]\"\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Check \"http://snomed.info/sct#118246004\"\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Include for http://hl7.org/fhir/observation-category|3.0.2 not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -141,7 +370,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#118246004 ('Laboratory test finding (finding)')' was not found in the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'"
+      "text" : "The provided code 'http://snomed.info/sct#118246004 ('Laboratory test finding (finding)')' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -210,7 +439,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'; Wrong Display Name 'Chemistry' for http://snomed.info/sct#275711006. Valid display is one of 2 choices: 'Serum chemistry test' (en) or 'Serum chemistry test (procedure)' (en) (for the language(s) 'en-US')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-category|3.0.2 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/observation-category)\"\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: CodeSystem found: \"http://hl7.org/fhir/observation-category|3.0.2\"\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Validate \"[http://snomed.info/sct#275711006 (\"Chemistry\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Check \"http://snomed.info/sct#275711006\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Include for http://hl7.org/fhir/observation-category|3.0.2 not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-category|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/observation-category)\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: CodeSystem found: \"http://hl7.org/fhir/observation-category|3.0.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Validate \"[http://snomed.info/sct#275711006 (\"Chemistry\")]\"\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Check \"http://snomed.info/sct#275711006\"\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Include for http://hl7.org/fhir/observation-category|3.0.2 not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -229,7 +458,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#275711006 ('Chemistry')' was not found in the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'"
+      "text" : "The provided code 'http://snomed.info/sct#275711006 ('Chemistry')' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -298,7 +527,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0078)\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: CodeSystem found: \"http://hl7.org/fhir/v2/0078|2.8.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Validate \"[http://snomed.info/sct#281302008 (\"Above reference range\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Check \"http://snomed.info/sct#281302008\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Include for http://hl7.org/fhir/v2/0078|2.8.2 not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n3ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2 for validation purposes\n3ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n3ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0078)\"\n4ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: CodeSystem found: \"http://hl7.org/fhir/v2/0078|2.8.2\"\n4ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Validate \"[http://snomed.info/sct#281302008 (\"Above reference range\")]\"\n5ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Check \"http://snomed.info/sct#281302008\"\n5ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Include for http://hl7.org/fhir/v2/0078|2.8.2 not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -317,7 +546,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#281302008 ('Above reference range')' was not found in the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'"
+      "text" : "The provided code 'http://snomed.info/sct#281302008 ('Above reference range')' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -366,7 +595,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'; The concept '118246004' has a status of inactive and its use should be reviewed",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-category|3.0.2 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/observation-category)\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: CodeSystem found: \"http://hl7.org/fhir/observation-category|3.0.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Validate \"[http://snomed.info/sct#118246004 (\"Laboratory test finding (finding)\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Check \"http://snomed.info/sct#118246004\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Include for http://hl7.org/fhir/observation-category|3.0.2 not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-category|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/observation-category)\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: CodeSystem found: \"http://hl7.org/fhir/observation-category|3.0.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Validate \"[http://snomed.info/sct#118246004 (\"Laboratory test finding (finding)\")]\"\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Check \"http://snomed.info/sct#118246004\"\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Include for http://hl7.org/fhir/observation-category|3.0.2 not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -385,7 +614,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#118246004 ('Laboratory test finding (finding)')' was not found in the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'"
+      "text" : "The provided code 'http://snomed.info/sct#118246004 ('Laboratory test finding (finding)')' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -454,7 +683,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'; Wrong Display Name 'Chemistry' for http://snomed.info/sct#275711006. Valid display is one of 2 choices: 'Serum chemistry test' (en) or 'Serum chemistry test (procedure)' (en) (for the language(s) 'en-US')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-category|3.0.2 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/observation-category)\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: CodeSystem found: \"http://hl7.org/fhir/observation-category|3.0.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Validate \"[http://snomed.info/sct#275711006 (\"Chemistry\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Check \"http://snomed.info/sct#275711006\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Include for http://hl7.org/fhir/observation-category|3.0.2 not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-category|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/observation-category)\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: CodeSystem found: \"http://hl7.org/fhir/observation-category|3.0.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Validate \"[http://snomed.info/sct#275711006 (\"Chemistry\")]\"\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Check \"http://snomed.info/sct#275711006\"\n2ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Include for http://hl7.org/fhir/observation-category|3.0.2 not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -473,7 +702,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#275711006 ('Chemistry')' was not found in the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'"
+      "text" : "The provided code 'http://snomed.info/sct#275711006 ('Chemistry')' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -542,7 +771,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0078)\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: CodeSystem found: \"http://hl7.org/fhir/v2/0078|2.8.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Validate \"[http://snomed.info/sct#281302008 (\"Above reference range\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Check \"http://snomed.info/sct#281302008\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Include for http://hl7.org/fhir/v2/0078|2.8.2 not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0078)\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: CodeSystem found: \"http://hl7.org/fhir/v2/0078|2.8.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Validate \"[http://snomed.info/sct#281302008 (\"Above reference range\")]\"\n2ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Check \"http://snomed.info/sct#281302008\"\n2ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Include for http://hl7.org/fhir/v2/0078|2.8.2 not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -561,7 +790,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#281302008 ('Above reference range')' was not found in the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'"
+      "text" : "The provided code 'http://snomed.info/sct#281302008 ('Above reference range')' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -610,7 +839,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'; Wrong Display Name 'Chemistry' for http://snomed.info/sct#275711006. Valid display is one of 2 choices: 'Serum chemistry test' (en) or 'Serum chemistry test (procedure)' (en) (for the language(s) 'en-US')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-category|3.0.2 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/observation-category)\"\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: CodeSystem found: \"http://hl7.org/fhir/observation-category|3.0.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Validate \"[http://snomed.info/sct#275711006 (\"Chemistry\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Check \"http://snomed.info/sct#275711006\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Include for http://hl7.org/fhir/observation-category|3.0.2 not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-category|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/observation-category)\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: CodeSystem found: \"http://hl7.org/fhir/observation-category|3.0.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Validate \"[http://snomed.info/sct#275711006 (\"Chemistry\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Check \"http://snomed.info/sct#275711006\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Include for http://hl7.org/fhir/observation-category|3.0.2 not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -629,7 +858,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#275711006 ('Chemistry')' was not found in the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'"
+      "text" : "The provided code 'http://snomed.info/sct#275711006 ('Chemistry')' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -698,7 +927,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0078)\"\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: CodeSystem found: \"http://hl7.org/fhir/v2/0078|2.8.2\"\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Validate \"[http://snomed.info/sct#281302008 (\"Above reference range\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Check \"http://snomed.info/sct#281302008\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Include for http://hl7.org/fhir/v2/0078|2.8.2 not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0078)\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: CodeSystem found: \"http://hl7.org/fhir/v2/0078|2.8.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Validate \"[http://snomed.info/sct#281302008 (\"Above reference range\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Check \"http://snomed.info/sct#281302008\"\n2ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Include for http://hl7.org/fhir/v2/0078|2.8.2 not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -717,7 +946,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#281302008 ('Above reference range')' was not found in the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'"
+      "text" : "The provided code 'http://snomed.info/sct#281302008 ('Above reference range')' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -766,7 +995,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'; The concept '118246004' has a status of inactive and its use should be reviewed",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-category|3.0.2 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/observation-category)\"\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: CodeSystem found: \"http://hl7.org/fhir/observation-category|3.0.2\"\n0ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Validate \"[http://snomed.info/sct#118246004 (\"Laboratory test finding (finding)\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Check \"http://snomed.info/sct#118246004\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Include for http://hl7.org/fhir/observation-category|3.0.2 not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-category|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/observation-category)\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: CodeSystem found: \"http://hl7.org/fhir/observation-category|3.0.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Validate \"[http://snomed.info/sct#118246004 (\"Laboratory test finding (finding)\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Check \"http://snomed.info/sct#118246004\"\n1ms http://hl7.org/fhir/ValueSet/observation-category|3.0.2: Include for http://hl7.org/fhir/observation-category|3.0.2 not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -785,7 +1014,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#118246004 ('Laboratory test finding (finding)')' was not found in the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'"
+      "text" : "The provided code 'http://snomed.info/sct#118246004 ('Laboratory test finding (finding)')' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-category|3.0.2'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -854,7 +1083,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n5ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Analysing http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109 for validation purposes\n5ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Parameters: disp-lang=en-US, generate-narrative\n9ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Prepare include[0]: \"(http://loinc.org)(55107-7,74155-3,51851-4,67851-6,34744-3,34873-0,68552-9,67852-4,68471-2,68483-7,64058-1,64070-6,64053-2,64054-0,34862-3,64062-3,64078-9,64066-4,64060-7,64074-8,... +6381 more (6401 codes))\"\n9ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: CodeSystem found: \"http://loinc.org|2.83\"\n9ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Validate \"[http://snomed.info/sct#419891008 (\"Record artifact (record artifact)\")]\"\n9ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Check \"http://snomed.info/sct#419891008\"\n9ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Include for http://loinc.org not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n25ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Analysing http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109 for validation purposes\n25ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Parameters: disp-lang=en-US, generate-narrative\n38ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Prepare include[0]: \"(http://loinc.org)(55107-7,74155-3,51851-4,67851-6,34744-3,34873-0,68552-9,67852-4,68471-2,68483-7,64058-1,64070-6,64053-2,64054-0,34862-3,64062-3,64078-9,64066-4,64060-7,64074-8,... +6381 more (6401 codes))\"\n38ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: CodeSystem found: \"http://loinc.org|2.83\"\n38ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Validate \"[http://snomed.info/sct#419891008 (\"Record artifact (record artifact)\")]\"\n65ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Check \"http://snomed.info/sct#419891008\"\n65ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Include for http://loinc.org not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -873,7 +1102,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#419891008 ('Record artifact (record artifact)')' was not found in the value set 'http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109'"
+      "text" : "The provided code 'http://snomed.info/sct#419891008 ('Record artifact (record artifact)')' is not in the value set 'http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -918,7 +1147,7 @@ v: {
   "code" : "application/pdf",
   "system" : "urn:ietf:bcp:13",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Analysing urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1 for validation purposes\n0ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Parameters: disp-lang=en-US, generate-narrative\n0ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n0ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: \"urn:ietf:bcp:13|null\"\n0ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Validate \"[undefined#application/pdf (\"undefined\")]\" and infer system\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Check \"undefined#application/pdf\"\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"application/pdf\" found in urn:ietf:bcp:13|null\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n1ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"application/pdf\" found in urn:ietf:bcp:13|null",
+  "diagnostics" : "0ms tx-op\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Analysing urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1 for validation purposes\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Parameters: disp-lang=en-US, generate-narrative\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: \"urn:ietf:bcp:13|null\"\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Validate \"[undefined#application/pdf (\"undefined\")]\" and infer system\n3ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Check \"undefined#application/pdf\"\n3ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n3ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"application/pdf\" found in urn:ietf:bcp:13|null\n3ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n3ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n3ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n3ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"application/pdf\" found in urn:ietf:bcp:13|null",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -943,7 +1172,7 @@ v: {
   "code" : "application/pdf",
   "system" : "urn:ietf:bcp:13",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Analysing http://hl7.org/fhir/ValueSet/mimetypes|5.0.0 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: CodeSystem found: \"urn:ietf:bcp:13|null\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Validate \"[undefined#application/pdf (\"undefined\")]\" and infer system\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Check \"undefined#application/pdf\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: check code in (urn:ietf:bcp:13) at \n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Code \"application/pdf\" found in urn:ietf:bcp:13|null\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: check code in (urn:ietf:bcp:13) at \n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Code \"application/pdf\" found in urn:ietf:bcp:13|null",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Analysing http://hl7.org/fhir/ValueSet/mimetypes|5.0.0 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: CodeSystem found: \"urn:ietf:bcp:13|null\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Validate \"[undefined#application/pdf (\"undefined\")]\" and infer system\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Check \"undefined#application/pdf\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: check code in (urn:ietf:bcp:13) at \n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Code \"application/pdf\" found in urn:ietf:bcp:13|null\n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: check code in (urn:ietf:bcp:13) at \n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Code \"application/pdf\" found in urn:ietf:bcp:13|null",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -968,7 +1197,7 @@ v: {
   "code" : "de-CH",
   "system" : "urn:ietf:bcp:47",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Analysing http://hl7.org/fhir/ValueSet/languages|3.0.2 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Prepare include[0]: \"(urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes))\"\n0ms http://hl7.org/fhir/ValueSet/languages|3.0.2: CodeSystem found: \"urn:ietf:bcp:47|null\"\n0ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Validate \"[undefined#de-CH (\"undefined\")]\" and infer system\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Check \"undefined#de-CH\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes)) at \n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Code \"de-CH\" found in urn:ietf:bcp:47|null\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Inferred CodeSystem = \"urn:ietf:bcp:47\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: CodeSystem found: urn:ietf:bcp:47|null for urn:ietf:bcp:47\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes)) at \n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Code \"de-CH\" found in urn:ietf:bcp:47|null",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Analysing http://hl7.org/fhir/ValueSet/languages|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Prepare include[0]: \"(urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes))\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: CodeSystem found: \"urn:ietf:bcp:47|null\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Validate \"[undefined#de-CH (\"undefined\")]\" and infer system\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Check \"undefined#de-CH\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes)) at \n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Code \"de-CH\" found in urn:ietf:bcp:47|null\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Inferred CodeSystem = \"urn:ietf:bcp:47\"\n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: CodeSystem found: urn:ietf:bcp:47|null for urn:ietf:bcp:47\n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes)) at \n2ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Code \"de-CH\" found in urn:ietf:bcp:47|null",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -996,10 +1225,10 @@ v: {
   "system" : "http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode",
   "version" : "1.6.0",
   "severity" : "error",
-  "error" : "The provided code 'http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode#urn:ihe:iti:xds:2017:mimeTypeSufficient ('MimeType sufficient')' was not found in the value set 'http://hl7.org/fhir/ValueSet/formatcodes|20150326'",
+  "error" : "The provided code 'http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode#urn:ihe:iti:xds:2017:mimeTypeSufficient ('MimeType sufficient')' is not in the value set 'http://hl7.org/fhir/ValueSet/formatcodes|20150326'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "Local Error: The local terminology server cannot handle this request. Server Error: The provided code 'http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode#urn:ihe:iti:xds:2017:mimeTypeSufficient ('MimeType sufficient')' was not found in the value set 'http://hl7.org/fhir/ValueSet/formatcodes|20150326'",
+  "diagnostics" : "Local Error: The local terminology server cannot handle this request. Server Error: The provided code 'http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode#urn:ihe:iti:xds:2017:mimeTypeSufficient ('MimeType sufficient')' is not in the value set 'http://hl7.org/fhir/ValueSet/formatcodes|20150326'",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -1018,7 +1247,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "not-in-vs"
       }],
-      "text" : "The provided code 'http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode#urn:ihe:iti:xds:2017:mimeTypeSufficient ('MimeType sufficient')' was not found in the value set 'http://hl7.org/fhir/ValueSet/formatcodes|20150326'"
+      "text" : "The provided code 'http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode#urn:ihe:iti:xds:2017:mimeTypeSufficient ('MimeType sufficient')' is not in the value set 'http://hl7.org/fhir/ValueSet/formatcodes|20150326'"
     },
     "expression" : ["Coding.code"]
   }]
@@ -1048,7 +1277,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Analysing http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Parameters: disp-lang=en-US, generate-narrative\n2ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Prepare include[0]: \"(http://loinc.org)(55107-7,74155-3,51851-4,67851-6,34744-3,34873-0,68552-9,67852-4,68471-2,68483-7,64058-1,64070-6,64053-2,64054-0,34862-3,64062-3,64078-9,64066-4,64060-7,64074-8,... +6381 more (6401 codes))\"\n3ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: CodeSystem found: \"http://loinc.org|2.83\"\n3ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Validate \"[http://snomed.info/sct#71388002 (\"Procedure (procedure)\")]\"\n3ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Check \"http://snomed.info/sct#71388002\"\n3ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Include for http://loinc.org not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Analysing http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Parameters: disp-lang=en-US, generate-narrative\n4ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Prepare include[0]: \"(http://loinc.org)(55107-7,74155-3,51851-4,67851-6,34744-3,34873-0,68552-9,67852-4,68471-2,68483-7,64058-1,64070-6,64053-2,64054-0,34862-3,64062-3,64078-9,64066-4,64060-7,64074-8,... +6381 more (6401 codes))\"\n5ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: CodeSystem found: \"http://loinc.org|2.83\"\n5ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Validate \"[http://snomed.info/sct#71388002 (\"Procedure (procedure)\")]\"\n5ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Check \"http://snomed.info/sct#71388002\"\n5ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109: Include for http://loinc.org not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -1067,7 +1296,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#71388002 ('Procedure (procedure)')' was not found in the value set 'http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109'"
+      "text" : "The provided code 'http://snomed.info/sct#71388002 ('Procedure (procedure)')' is not in the value set 'http://hl7.org/fhir/ValueSet/c80-doc-typecodes|20091109'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -1116,7 +1345,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2'; Unknown code '823681000000100' in the CodeSystem 'http://snomed.info/sct' version 'http://snomed.info/sct/900000000000207008/version/20260701' (International Edition)",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: Validate \"[http://snomed.info/sct#823681000000100 (\"Outpatient letter\")]\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: Check \"http://snomed.info/sct#823681000000100\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: Include for http://loinc.org not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: Validate \"[http://snomed.info/sct#823681000000100 (\"Outpatient letter\")]\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: Check \"http://snomed.info/sct#823681000000100\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2: Include for http://loinc.org not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -1135,7 +1364,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#823681000000100 ('Outpatient letter')' was not found in the value set 'http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2'"
+      "text" : "The provided code 'http://snomed.info/sct#823681000000100 ('Outpatient letter')' is not in the value set 'http://hl7.org/fhir/ValueSet/doc-typecodes|3.0.2'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -1204,7 +1433,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0078)\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: CodeSystem found: \"http://hl7.org/fhir/v2/0078|2.8.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Validate \"[http://snomed.info/sct#17621005 (\"Normal\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Check \"http://snomed.info/sct#17621005\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Include for http://hl7.org/fhir/v2/0078|2.8.2 not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0078)\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: CodeSystem found: \"http://hl7.org/fhir/v2/0078|2.8.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Validate \"[http://snomed.info/sct#17621005 (\"Normal\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Check \"http://snomed.info/sct#17621005\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Include for http://hl7.org/fhir/v2/0078|2.8.2 not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -1223,7 +1452,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#17621005 ('Normal')' was not found in the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'"
+      "text" : "The provided code 'http://snomed.info/sct#17621005 ('Normal')' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -1272,7 +1501,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0078)\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: CodeSystem found: \"http://hl7.org/fhir/v2/0078|2.8.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Validate \"[http://snomed.info/sct#17621005 (\"Normal\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Check \"http://snomed.info/sct#17621005\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Include for http://hl7.org/fhir/v2/0078|2.8.2 not considered for \"http://snomed.info/sct\"",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Analysing http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0078)\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: CodeSystem found: \"http://hl7.org/fhir/v2/0078|2.8.2\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Validate \"[http://snomed.info/sct#17621005 (\"Normal\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Check \"http://snomed.info/sct#17621005\"\n1ms http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2: Include for http://hl7.org/fhir/v2/0078|2.8.2 not considered for \"http://snomed.info/sct\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -1291,7 +1520,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "this-code-not-in-vs"
       }],
-      "text" : "The provided code 'http://snomed.info/sct#17621005 ('Normal')' was not found in the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'"
+      "text" : "The provided code 'http://snomed.info/sct#17621005 ('Normal')' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-interpretation|3.0.2'"
     },
     "expression" : ["CodeableConcept.coding[0].code"]
   },
@@ -1341,7 +1570,7 @@ v: {
   "system" : "urn:iso:std:iso:3166",
   "version" : "2018",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Analysing http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Prepare include[0]: \"(urn:iso:std:iso:3166)\"\n1ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: CodeSystem found: \"urn:iso:std:iso:3166|2018\"\n1ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Prepare include[1]: \"(http://unstats.un.org/unsd/methods/m49/m49.htm)(class=region)\"\n1ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: CodeSystem found: \"http://unstats.un.org/unsd/methods/m49/m49.htm|null\"\n1ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Prepare include[2]: \"(^http://hl7.org/fhir/ValueSet/usps-state|3.0.2)\"\n1ms http://hl7.org/fhir/ValueSet/usps-state|3.0.2: Analysing http://hl7.org/fhir/ValueSet/usps-state|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/usps-state|3.0.2: Prepare include[0]: \"(https://www.usps.com/)(AK,AL,AR,AS,AZ,CA,CO,CT,DC,DE,FL,FM,GA,GU,HI,IA,ID,IL,IN,KS,... +40 more (60 codes))\"\n1ms http://hl7.org/fhir/ValueSet/usps-state|3.0.2: CodeSystem found: \"https://www.usps.com/|null\"\n1ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Validate \"[urn:iso:std:iso:3166#US (\"United States of America\")]\"\n2ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Check \"urn:iso:std:iso:3166#US\"\n2ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: CodeSystem found: urn:iso:std:iso:3166|2018 for urn:iso:std:iso:3166\n2ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: check code in (urn:iso:std:iso:3166) at CodeableConcept.coding[0]\n2ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Code \"US\" found in urn:iso:std:iso:3166|2018",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Analysing http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Prepare include[0]: \"(urn:iso:std:iso:3166)\"\n2ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: CodeSystem found: \"urn:iso:std:iso:3166|2018\"\n2ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Prepare include[1]: \"(http://unstats.un.org/unsd/methods/m49/m49.htm)(class=region)\"\n2ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: CodeSystem found: \"http://unstats.un.org/unsd/methods/m49/m49.htm|null\"\n2ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Prepare include[2]: \"(^http://hl7.org/fhir/ValueSet/usps-state|3.0.2)\"\n2ms http://hl7.org/fhir/ValueSet/usps-state|3.0.2: Analysing http://hl7.org/fhir/ValueSet/usps-state|3.0.2 for validation purposes\n2ms http://hl7.org/fhir/ValueSet/usps-state|3.0.2: Prepare include[0]: \"(https://www.usps.com/)(AK,AL,AR,AS,AZ,CA,CO,CT,DC,DE,FL,FM,GA,GU,HI,IA,ID,IL,IN,KS,... +40 more (60 codes))\"\n3ms http://hl7.org/fhir/ValueSet/usps-state|3.0.2: CodeSystem found: \"https://www.usps.com/|null\"\n3ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Validate \"[urn:iso:std:iso:3166#US (\"United States of America\")]\"\n3ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Check \"urn:iso:std:iso:3166#US\"\n3ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: CodeSystem found: urn:iso:std:iso:3166|2018 for urn:iso:std:iso:3166\n3ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: check code in (urn:iso:std:iso:3166) at CodeableConcept.coding[0]\n3ms http://hl7.org/fhir/ValueSet/jurisdiction|3.0.2: Code \"US\" found in urn:iso:std:iso:3166|2018",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1366,7 +1595,7 @@ v: {
   "code" : "en",
   "system" : "urn:ietf:bcp:47",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Analysing http://hl7.org/fhir/ValueSet/languages|3.0.2 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Parameters: disp-lang=en, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Prepare include[0]: \"(urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes))\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: CodeSystem found: \"urn:ietf:bcp:47|null\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Validate \"[undefined#en (\"undefined\")]\" and infer system\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Check \"undefined#en\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes)) at \n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Code \"en\" found in urn:ietf:bcp:47|null\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Inferred CodeSystem = \"urn:ietf:bcp:47\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: CodeSystem found: urn:ietf:bcp:47|null for urn:ietf:bcp:47\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes)) at \n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Code \"en\" found in urn:ietf:bcp:47|null",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Analysing http://hl7.org/fhir/ValueSet/languages|3.0.2 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Parameters: disp-lang=en, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Prepare include[0]: \"(urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes))\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: CodeSystem found: \"urn:ietf:bcp:47|null\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Validate \"[undefined#en (\"undefined\")]\" and infer system\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Check \"undefined#en\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes)) at \n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Code \"en\" found in urn:ietf:bcp:47|null\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Inferred CodeSystem = \"urn:ietf:bcp:47\"\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: CodeSystem found: urn:ietf:bcp:47|null for urn:ietf:bcp:47\n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +35 more (55 codes)) at \n1ms http://hl7.org/fhir/ValueSet/languages|3.0.2: Code \"en\" found in urn:ietf:bcp:47|null",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1413,7 +1642,7 @@ v: {
   "severity" : "warning",
   "error" : "A definition for the code system 'http://acme.org/devices/clinical-codes' could not be found, so this coding was not checked. The CodeableConcept is still valid: another coding is in the value set",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#29463-7 (\"Body Weight\"), http://loinc.org#3141-9 (\"Body weight Measured\"), http://snomed.info/sct#27113001 (\"Body weight\"), http://acme.org/devices/clinical-codes#body-weight (\"Body Weight\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#29463-7\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"29463-7\" found in http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#3141-9\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[1]\n1ms http://loinc.org/vs|2.83: Code \"3141-9\" found in http://loinc.org|2.83\n2ms http://loinc.org/vs|2.83: Check \"http://snomed.info/sct#27113001\"\n2ms http://loinc.org/vs|2.83: Include for http://loinc.org|2.83 not considered for \"http://snomed.info/sct\"\n22ms http://loinc.org/vs|2.83: Check \"http://acme.org/devices/clinical-codes#body-weight\"\n22ms http://loinc.org/vs|2.83: Include for http://loinc.org|2.83 not considered for \"http://acme.org/devices/clinical-codes\"",
+  "diagnostics" : "0ms tx-op\n3ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#29463-7 (\"Body Weight\"), http://loinc.org#3141-9 (\"Body weight Measured\"), http://snomed.info/sct#27113001 (\"Body weight\"), http://acme.org/devices/clinical-codes#body-weight (\"Body Weight\")]\"\n3ms http://loinc.org/vs|2.83: Check \"http://loinc.org#29463-7\"\n3ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n3ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n3ms http://loinc.org/vs|2.83: Code \"29463-7\" found in http://loinc.org|2.83\n4ms http://loinc.org/vs|2.83: Check \"http://loinc.org#3141-9\"\n4ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n4ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[1]\n4ms http://loinc.org/vs|2.83: Code \"3141-9\" found in http://loinc.org|2.83\n5ms http://loinc.org/vs|2.83: Check \"http://snomed.info/sct#27113001\"\n5ms http://loinc.org/vs|2.83: Include for http://loinc.org|2.83 not considered for \"http://snomed.info/sct\"\n22ms http://loinc.org/vs|2.83: Check \"http://acme.org/devices/clinical-codes#body-weight\"\n22ms http://loinc.org/vs|2.83: Include for http://loinc.org|2.83 not considered for \"http://acme.org/devices/clinical-codes\"",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -1435,235 +1664,6 @@ v: {
       "text" : "A definition for the code system 'http://acme.org/devices/clinical-codes' could not be found, so this coding was not checked. The CodeableConcept is still valid: another coding is in the value set"
     },
     "expression" : ["CodeableConcept.coding[3].system"]
-  }]
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "coding" : [{
-    "system" : "http://hl7.org/fhir/v3/RoleCode",
-    "code" : "MTH",
-    "display" : "Cother"
-  }],
-  "text" : "Mother"
-}, "url": "http://hl7.org/fhir/ValueSet/v2-0131", "version": "2.8.2", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Patient]", "profile": {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "profile-url",
-    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
-  },
-  {
-    "name" : "defaultDisplayLanguage",
-    "valueCode" : "en-US"
-  }]
-}}####
-v: {
-  "severity" : "error",
-  "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/v2-0131|2.8.2'; Wrong Display Name 'Cother' for http://hl7.org/fhir/v3/RoleCode#MTH. Valid display is 'mother' (for the language(s) 'en-US')",
-  "class" : "UNKNOWN",
-  "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n41ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Analysing http://hl7.org/fhir/ValueSet/v2-0131|2.8.2 for validation purposes\n41ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Parameters: disp-lang=en-US, generate-narrative\n41ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0131)\"\n43ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: CodeSystem found: \"http://hl7.org/fhir/v2/0131|2.8.2\"\n43ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Validate \"[http://hl7.org/fhir/v3/RoleCode#MTH (\"Cother\")]\"\n46ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Check \"http://hl7.org/fhir/v3/RoleCode#MTH\"\n47ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Include for http://hl7.org/fhir/v2/0131|2.8.2 not considered for \"http://hl7.org/fhir/v3/RoleCode\"",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r3"
-    }],
-    "severity" : "information",
-    "code" : "code-invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "this-code-not-in-vs"
-      }],
-      "text" : "The provided code 'http://hl7.org/fhir/v3/RoleCode#MTH ('Cother')' was not found in the value set 'http://hl7.org/fhir/ValueSet/v2-0131|2.8.2'"
-    },
-    "expression" : ["CodeableConcept.coding[0].code"]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "Display_Name_for__should_be_one_of__instead_of"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r3"
-    }],
-    "severity" : "error",
-    "code" : "invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "invalid-display"
-      }],
-      "text" : "Wrong Display Name 'Cother' for http://hl7.org/fhir/v3/RoleCode#MTH. Valid display is 'mother' (for the language(s) 'en-US')"
-    },
-    "expression" : ["CodeableConcept.coding[0].display"]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "TX_GENERAL_CC_ERROR_MESSAGE"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r3"
-    }],
-    "severity" : "error",
-    "code" : "code-invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "not-in-vs"
-      }],
-      "text" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/v2-0131|2.8.2'"
-    }
-  }]
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-  "code" : "IMP",
-  "display" : "inpatient encounter"
-}, "url": "http://hl7.org/fhir/ValueSet/v3-ActEncounterCode", "version": "2014-03-26", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Encounter]", "profile": {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "profile-url",
-    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
-  },
-  {
-    "name" : "defaultDisplayLanguage",
-    "valueCode" : "en-US"
-  }]
-}}####
-v: {
-  "display" : "inpatient encounter",
-  "code" : "IMP",
-  "system" : "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-  "version" : "11.0.0",
-  "severity" : "error",
-  "error" : "The provided code 'http://terminology.hl7.org/CodeSystem/v3-ActCode#IMP ('inpatient encounter')' was not found in the value set 'http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26'",
-  "class" : "UNKNOWN",
-  "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "Local Error: The code system http://hl7.org/fhir/v3/ActCode|2016-11-11 can't be processed: CodeSystem.concept[12].concept[1] has a modifier extension that isn't understood (http://hl7.org/fhir/StructureDefinition/codesystem-subsumes). Server Error: The provided code 'http://terminology.hl7.org/CodeSystem/v3-ActCode#IMP ('inpatient encounter')' was not found in the value set 'http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26'",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r3"
-    }],
-    "severity" : "error",
-    "code" : "code-invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "not-in-vs"
-      }],
-      "text" : "The provided code 'http://terminology.hl7.org/CodeSystem/v3-ActCode#IMP ('inpatient encounter')' was not found in the value set 'http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26'"
-    },
-    "expression" : ["Coding.code"]
-  }]
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "coding" : [{
-    "system" : "http://hl7.org/fhir/v3/RoleCode",
-    "code" : "MTH",
-    "display" : "Cother"
-  }],
-  "text" : "Mother"
-}, "url": "http://hl7.org/fhir/ValueSet/v2-0131", "version": "2.8.2", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org.au/fhir/ch/v1/StructureDefinition/ncdhc-patient-baby|v1.0.0]", "profile": {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "profile-url",
-    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
-  },
-  {
-    "name" : "defaultDisplayLanguage",
-    "valueCode" : "en-US"
-  }]
-}}####
-v: {
-  "severity" : "error",
-  "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/v2-0131|2.8.2'; Wrong Display Name 'Cother' for http://hl7.org/fhir/v3/RoleCode#MTH. Valid display is 'mother' (for the language(s) 'en-US')",
-  "class" : "UNKNOWN",
-  "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n26ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Analysing http://hl7.org/fhir/ValueSet/v2-0131|2.8.2 for validation purposes\n26ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Parameters: disp-lang=en-US, generate-narrative\n27ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Prepare include[0]: \"(http://hl7.org/fhir/v2/0131)\"\n29ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: CodeSystem found: \"http://hl7.org/fhir/v2/0131|2.8.2\"\n30ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Validate \"[http://hl7.org/fhir/v3/RoleCode#MTH (\"Cother\")]\"\n31ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Check \"http://hl7.org/fhir/v3/RoleCode#MTH\"\n31ms http://hl7.org/fhir/ValueSet/v2-0131|2.8.2: Include for http://hl7.org/fhir/v2/0131|2.8.2 not considered for \"http://hl7.org/fhir/v3/RoleCode\"",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r3"
-    }],
-    "severity" : "information",
-    "code" : "code-invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "this-code-not-in-vs"
-      }],
-      "text" : "The provided code 'http://hl7.org/fhir/v3/RoleCode#MTH ('Cother')' was not found in the value set 'http://hl7.org/fhir/ValueSet/v2-0131|2.8.2'"
-    },
-    "expression" : ["CodeableConcept.coding[0].code"]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "Display_Name_for__should_be_one_of__instead_of"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r3"
-    }],
-    "severity" : "error",
-    "code" : "invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "invalid-display"
-      }],
-      "text" : "Wrong Display Name 'Cother' for http://hl7.org/fhir/v3/RoleCode#MTH. Valid display is 'mother' (for the language(s) 'en-US')"
-    },
-    "expression" : ["CodeableConcept.coding[0].display"]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "TX_GENERAL_CC_ERROR_MESSAGE"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r3"
-    }],
-    "severity" : "error",
-    "code" : "code-invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "not-in-vs"
-      }],
-      "text" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/v2-0131|2.8.2'"
-    }
   }]
 }
 

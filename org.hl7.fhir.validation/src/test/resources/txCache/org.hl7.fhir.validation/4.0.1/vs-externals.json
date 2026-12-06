@@ -7,8 +7,6 @@
   "http://fhir.ch/ig/ch-ig/ValueSet/OrganizationType" : null,
   "https://fhir.kbv.de/ValueSet/KBV_VS_SFHIR_ICD_SEITENLOKALISATION" : null,
   "http://fhir.abda.de/eRezeptAbgabedaten/ValueSet/DAV-VS-ERP-DEUEV-Anlage-8" : null,
-  "#VSPHQ9" : null,
-  "#c1" : null,
   "http://hl7.org/fhir/test/CodeSystem/vs-exp-unknown|1.0.0" : null,
   "http://something/something" : null,
   "http://hl7.org/fhir/CodeSystem/c1" : null,
@@ -19,22 +17,19 @@
   "http://hl7.org/fhir/us/davinci-hrex/ValueSet/hrex-endpoint-name" : null,
   "https://fhir.infoway-inforoute.ca/ValueSet/actpharmacysupplytype|1.2.0" : {
     "server" : "https://terminologystandardsservice.ca/tx/fhir",
-    "filename" : "vs-ab54742c-bdc7-4239-913c-7b15ea40d293.json"
+    "filename" : "vs-cb067f68-ee11-4c7d-8fec-96e8302d963c.json"
   },
   "http://phinvads.cdc.gov/fhir/ValueSet/2.16.840.1.113883.3.88.12.3221.6.2" : {
     "server" : "http://tx-dev.fhir.org/r4",
-    "filename" : "vs-4a1c244c-9faa-4ef2-a4c5-5a9b6811c42a.json"
+    "filename" : "vs-6d4a4ec4-d25b-4354-87b9-ad62ef2730a2.json"
   },
-  "#f3b2bd36-199b-4591-b4db-f49db0912b62" : null,
   "https://valueset.x12.org/x217/005010/request/2000F/UM/1/03/00/1365" : null,
   "https://valueset.x12.org/x217/005010/request/2000F/UM/1/02/00/1322" : null,
-  "#options-1" : null,
   "https://sqlonfhir-dstu2.azurewebsites.net/fhir/ValueSet/administrative-gender" : null,
   "http://hl7.org/fhir/smart-app-launch/ValueSet/user-access-category" : null,
   "https://healthterminologies.gov.au/fhir/ValueSet/australian-immunisation-register-vaccine-1" : {
     "server" : "https://tx.hl7.org.au/fhir",
-    "filename" : "vs-cb15f41a-d6b9-47e0-b4d0-d888d4fc6c9b.json"
+    "filename" : "vs-f3b559f6-707c-4fc8-b01c-07b5f03a7c3a.json"
   },
-  "https://sqlonfhir-ci2.azurewebsites.net/fhir/ValueSet/hcxdir-locality" : null,
-  "#f3b2bd36-199b-4591-b4db-f49db0912b6" : null
+  "https://sqlonfhir-ci2.azurewebsites.net/fhir/ValueSet/hcxdir-locality" : null
 }
