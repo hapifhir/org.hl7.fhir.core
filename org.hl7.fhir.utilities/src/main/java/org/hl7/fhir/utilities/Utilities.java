@@ -1242,6 +1242,46 @@ public class Utilities {
     return false; 
   }
 
+  /**
+   * Percent-encode any character that can't appear unescaped in a URL, leaving everything else 
+   * alone. The set of characters left alone is the same set the validator accepts in xhtml 
+   * links (UrlUtil.checkValidUrl), so it's safe to apply to an href that's already escaped. 
+   * e.g. http://snomed.info/id/{attribute} -> http://snomed.info/id/%7Battribute%7D
+   */
+  public static String escapeUrlChars(String url) {
+    if (url == null) {
+      return null;
+    }
+    int i = 0;
+    while (i < url.length() && isValidUrlChar(url.charAt(i))) {
+      i++;
+    }
+    if (i == url.length()) {
+      return url;
+    }
+    StringBuilder b = new StringBuilder(url.length() + 16);
+    b.append(url, 0, i);
+    while (i < url.length()) {
+      int cp = url.codePointAt(i);
+      int len = Character.charCount(cp);
+      if (len == 1 && isValidUrlChar((char) cp)) {
+        b.append((char) cp);
+      } else {
+        for (byte by : url.substring(i, i + len).getBytes(StandardCharsets.UTF_8)) {
+          b.append('%');
+          b.append(Character.toUpperCase(Character.forDigit((by >> 4) & 0xF, 16)));
+          b.append(Character.toUpperCase(Character.forDigit(by & 0xF, 16)));
+        }
+      }
+      i += len;
+    }
+    return b.toString();
+  }
+
+  private static boolean isValidUrlChar(char ch) {
+    return Character.isDigit(ch) || Character.isAlphabetic(ch) || existsInList(ch, ';', '?', ':', '@', '&', '=', '+', '$', '.', ',', '/', '%', '-', '_', '~', '#', '[', ']', '!', '\'', '(', ')', '*', '|');
+  }
+
   public static boolean isAbsoluteUrlLinkable(String ref) {
     if (ref != null && ref.contains(":")) {
       String scheme = ref.substring(0, ref.indexOf(":"));

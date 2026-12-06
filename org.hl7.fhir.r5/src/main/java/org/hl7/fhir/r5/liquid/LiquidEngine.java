@@ -2095,7 +2095,7 @@ public class LiquidEngine implements IHostApplicationServices {
           cnt = cnt.replace(n, vars.get(n));
         }
         if (!cnt.equals(node.getAttributes().get(an))) {
-          node.getAttributes().put(an, cnt);
+          node.attribute(an, cnt); // not put() - hrefs get escaped
           replaced = true;
         }
       }

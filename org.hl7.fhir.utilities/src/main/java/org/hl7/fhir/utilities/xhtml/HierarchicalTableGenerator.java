@@ -150,6 +150,14 @@ public class HierarchicalTableGenerator {
   public static final int CONTINUE_SLICE = 5;
   private static final String BACKGROUND_ALT_COLOR = "#F7F7F7";
   public static boolean ACTIVE_TABLES = false;
+  /**
+   * Whether active tables use inline scripts and event handlers. The IG publisher turns this off: its pages can't have
+   * inline scripts or event handlers (their content security policy refuses them), so the tables get data- attributes
+   * instead (data-ht-table and data-ht-filters, data-ht-col-toggles, data-fhir-table-init, and data-fhir-action for what
+   * a click or typing does), and its own script (fhir-publisher-scripts.js) acts on those. When it's on, the output is as
+   * it always was
+   */
+  public static boolean INLINE_SCRIPTS = true;
   public static String uuid = UUIDUtilities.makeUuidLC();
   private static Set<String> KNOWN_ROLES = Set.of("binding", "constraint", "obligation");;
 
@@ -1206,7 +1214,11 @@ public class HierarchicalTableGenerator {
         XhtmlNode img = a.addTag("img");
         img.setAttribute("alt", "doco").style("background-color: inherit").setAttribute("src", model.getDocoImg());
         if (model.isActive()) {
-          img.setAttribute("onLoad", "fhirTableInit(this)");
+          if (INLINE_SCRIPTS) {
+            img.setAttribute("onLoad", "fhirTableInit(this)");
+          } else {
+            img.setAttribute("data-fhir-table-init", "true"); // fhir-publisher-scripts.js calls fhirTableInit for it
+          }
         }
       }
     }
@@ -1241,7 +1253,12 @@ public class HierarchicalTableGenerator {
       a.addText(" "+i18n.formatPhrase(RenderingI18nContext.SD_DOCO));
     }
     if (model.active && script) {
-      table.addTag("script").setAttribute("type", "text/javascript").tx(treeFilterJS(model.getId(), checkboxes));      
+      if (INLINE_SCRIPTS) {
+        table.addTag("script").setAttribute("type", "text/javascript").tx(treeFilterJS(model.getId(), checkboxes));
+      } else {
+        table.setAttribute("data-ht-table", model.getId());
+        table.setAttribute("data-ht-filters", String.join(" ", Utilities.sorted(checkboxes.values())));
+      }
     }
     if (model.active && !model.getColumnToggles().isEmpty()) {
       return addColumnToggles(model, table);
@@ -1258,6 +1275,9 @@ public class HierarchicalTableGenerator {
     XhtmlNode div = new XhtmlNode(NodeType.Element, "div");
     XhtmlNode fs = div.addTag("fieldset");
     fs.setAttribute("id", "ct"+model.getId());
+    if (!INLINE_SCRIPTS) {
+      fs.setAttribute("data-ht-col-toggles", "true");
+    }
     fs.style("border: none; padding: 0; margin: 0 0 4px 0; font-size: 11px; font-family: verdana");
     XhtmlNode lg = fs.addTag("legend");
     lg.style("float: left; padding: 0 6px 0 0; font-weight: bold");
@@ -1269,11 +1289,17 @@ public class HierarchicalTableGenerator {
       input.setAttribute("type", "checkbox");
       input.setAttribute("checked", "checked");
       input.setAttribute("data-col-toggle", ct.getKey());
-      input.setAttribute("onClick", "htColToggle(this)");
+      if (INLINE_SCRIPTS) {
+        input.setAttribute("onClick", "htColToggle(this)");
+      } else {
+        input.setAttribute("data-fhir-action", "ht-col-toggle");
+      }
       lbl.tx(" "+ct.getLabel());
     }
     div.addChildNode(table);
-    div.addTag("script").setAttribute("type", "text/javascript").tx(columnToggleJS(model.getId()));
+    if (INLINE_SCRIPTS) {
+      div.addTag("script").setAttribute("type", "text/javascript").tx(columnToggleJS(model.getId()));
+    }
     return div;
   }
 
@@ -1485,7 +1511,11 @@ public class HierarchicalTableGenerator {
           throw new Error("Unrecognized indent level: " + indents.get(indents.size()-1));
         }
         if (table.isActive() && hasChildren) {
-          img.setAttribute("onClick", "tableRowAction(this)");
+          if (INLINE_SCRIPTS) {
+            img.setAttribute("onClick", "tableRowAction(this)");
+          } else {
+            img.setAttribute("data-fhir-action", "ht-row");
+          }
         }
       }
     }
@@ -1604,7 +1634,12 @@ public class HierarchicalTableGenerator {
       XhtmlNode input = span.input("filter",  "filter","text", null, 10);
       input.style("border: 1px #F0F0F0 solid; background-color: rgb(254, 254, 231);");
       input.setAttribute("aria-label", "Filter");
-      input.setAttribute("onInput", "filterTree(document.getElementById('"+mid+"'), event.target.value)");
+      if (INLINE_SCRIPTS) {
+        input.setAttribute("onInput", "filterTree(document.getElementById('"+mid+"'), event.target.value)");
+      } else {
+        input.setAttribute("data-fhir-action", "ht-filter");
+        input.setAttribute("data-fhir-table", mid);
+      }
       if (checkboxes != null) {
         span.tx(" ");
         // a real button, so the filter panel can be opened from the keyboard (Tab to it, Enter or Space);
@@ -1616,7 +1651,12 @@ public class HierarchicalTableGenerator {
         btn.setAttribute("title", "Filters");
         btn.setAttribute("aria-controls", "pp"+mid);
         btn.style("background: none; border: 0; padding: 0; margin: 0; cursor: pointer");
-        btn.setAttribute("onClick", "showPanel(this, document.getElementById('"+mid+"'), document.getElementById('pp"+mid+"'))");
+        if (INLINE_SCRIPTS) {
+          btn.setAttribute("onClick", "showPanel(this, document.getElementById('"+mid+"'), document.getElementById('pp"+mid+"'))");
+        } else {
+          btn.setAttribute("data-fhir-action", "ht-filter-panel");
+          btn.setAttribute("data-fhir-table", mid);
+        }
         btn.img("tree-filter.png", ""); // decorative: the button carries the name
         XhtmlNode popupPanel = span.div();
         popupPanel.attribute("id", "pp"+mid);
@@ -1630,7 +1670,13 @@ public class HierarchicalTableGenerator {
           input = lbl.input(v, v, "checkbox", null, 1);
           input.setAttribute("id", "cb"+mid+"-"+checkboxes.get(s));
           input.setAttribute("checked", "true");
-          input.setAttribute("onClick", "filterDesc(document.getElementById('"+mid+"'), '"+v+"',event.target.checked, document.getElementById('pp"+mid+"'))");
+          if (INLINE_SCRIPTS) {
+            input.setAttribute("onClick", "filterDesc(document.getElementById('"+mid+"'), '"+v+"',event.target.checked, document.getElementById('pp"+mid+"'))");
+          } else {
+            input.setAttribute("data-fhir-action", "ht-filter-desc");
+            input.setAttribute("data-fhir-table", mid);
+            input.setAttribute("data-fhir-value", v);
+          }
           popupPanel.br();
         }
       }

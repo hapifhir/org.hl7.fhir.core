@@ -307,4 +307,50 @@ public class XhtmlNodeTest {
     Assertions.assertEquals("", x.firstNamedDescendent("span").allText());
   }
 
+  @Test
+  void testGeneratedHrefsAreEscaped() {
+    XhtmlNode x = new XhtmlNode(NodeType.Element, "div");
+    x.ah("http://snomed.info/id/{attribute}").tx("a");
+    x.ah("http://example.org/x", "title").tx("b");
+    x.addTag("a").setAttribute("href", "#item.a b");
+    x.addTag("a").attributeNN("href", "http://example.org/a|b");
+    Assertions.assertEquals("http://snomed.info/id/%7Battribute%7D", x.getChildNodes().get(0).getAttribute("href"));
+    Assertions.assertEquals("http://example.org/x", x.getChildNodes().get(1).getAttribute("href"));
+    Assertions.assertEquals("#item.a%20b", x.getChildNodes().get(2).getAttribute("href"));
+    Assertions.assertEquals("http://example.org/a|b", x.getChildNodes().get(3).getAttribute("href"));
+  }
+
+  @Test
+  void testGeneratedUrlAttributesAreEscaped() {
+    XhtmlNode x = new XhtmlNode(NodeType.Element, "div");
+    XhtmlNode img = x.img("icons/{name}.png", "icon");
+    img.setAttribute("longdesc", "desc/a b.html");
+    img.setAttribute("usemap", "#map 1");
+    x.addTag("blockquote").attribute("cite", "http://example.org/a^b");
+    x.addTag("area").setAttribute("href", "http://example.org/{x}");
+    x.addTag("span").attribute("title", "a {title} with spaces");
+    XhtmlNode svgLink = x.svgAx("diagram.html#{x}");
+    Assertions.assertEquals("icons/%7Bname%7D.png", img.getAttribute("src"));
+    Assertions.assertEquals("desc/a%20b.html", img.getAttribute("longdesc"));
+    Assertions.assertEquals("#map 1", img.getAttribute("usemap")); // a name, not a URL
+    Assertions.assertEquals("http://example.org/a%5Eb", x.getElement("blockquote").getAttribute("cite"));
+    Assertions.assertEquals("http://example.org/%7Bx%7D", x.getElement("area").getAttribute("href"));
+    Assertions.assertEquals("a {title} with spaces", x.getElement("span").getAttribute("title"));
+    Assertions.assertEquals("diagram.html#%7Bx%7D", svgLink.getAttribute("xlink:href"));
+  }
+
+  @Test
+  void testDataUrlsAreUnchanged() {
+    XhtmlNode x = new XhtmlNode(NodeType.Element, "div");
+    String data = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+    Assertions.assertEquals(data, x.img(data, "pixel").getAttribute("src"));
+  }
+
+  @Test
+  void testParsedHrefsAreNotEscaped() throws IOException {
+    // the validator has to see what the author actually wrote
+    XhtmlNode x = new XhtmlParser().parseFragment("<div xmlns=\"http://www.w3.org/1999/xhtml\"><a href=\"http://snomed.info/id/{attribute}\">a</a></div>");
+    Assertions.assertEquals("http://snomed.info/id/{attribute}", x.getElement("a").getAttribute("href"));
+  }
 }
+

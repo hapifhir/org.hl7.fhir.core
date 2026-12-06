@@ -1,6 +1,8 @@
 package org.hl7.fhir.utilities;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,5 +21,25 @@ class MimeTypeTest {
     assertEquals("http://hl7.org/fhir/canonicalization/json", new MimeType("application/fhir+json; canonicalization=http://hl7.org/fhir/canonicalization/json").getParams().get("canonicalization"));
     // a parameter with no value is left out, rather than failing
     assertEquals(0, new MimeType("text/plain; odd").getParams().size());
+  }
+
+  @Test
+  void quotedValuesCanHaveSemicolons() {
+    MimeType mt = new MimeType("text/plain; x=\"a;b\"; y=c");
+    assertEquals("text/plain", mt.getBase());
+    assertEquals("a;b", mt.getParams().get("x"));
+    assertEquals("c", mt.getParams().get("y"));
+    assertTrue(mt.isValid());
+    // an escaped quote doesn't end the quoted-string
+    MimeType mt2 = new MimeType("text/plain; x=\"a\\\";b\"; y=c");
+    assertEquals("a\";b", mt2.getParams().get("x"));
+    assertEquals("c", mt2.getParams().get("y"));
+  }
+
+  @Test
+  void unterminatedQuoteIsInvalid() {
+    assertFalse(new MimeType("text/plain; x=\"abc").isValid());
+    assertFalse(new MimeType("text/plain; x=\"a;b").isValid());
+    assertTrue(new MimeType("text/plain; x=\"abc\"").isValid());
   }
 }

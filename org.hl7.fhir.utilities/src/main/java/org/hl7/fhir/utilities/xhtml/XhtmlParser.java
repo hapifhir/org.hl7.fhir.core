@@ -38,6 +38,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -313,6 +314,13 @@ public class XhtmlParser {
 
   private boolean trimWhitespace;
   private boolean mustBeWellFormed = true;
+  /**
+   * Read the source as a browser reads an html page, where that differs from reading it as XML: <![CDATA[ outside svg
+   * and math is a comment that ends at the first >, <!--> and <!---> are whole comments and --!> ends one, and noscript,
+   * xmp, iframe, noembed and noframes (and style, outside svg and math) are raw text. For checking what a page will do in
+   * a browser (HTMLInspector). In xml mode, these are errors instead, since a browser won't read them as XML does
+   */
+  private boolean browserMode;
   private List<StringPair> validationIssues = new ArrayList<>();
 
   public boolean isTrimWhitespace() {
@@ -325,6 +333,15 @@ public class XhtmlParser {
 
   public boolean isMustBeWellFormed() {
     return mustBeWellFormed;
+  }
+
+  public XhtmlParser setBrowserMode(boolean browserMode) {
+    this.browserMode = browserMode;
+    return this;
+  }
+
+  public boolean isBrowserMode() {
+    return browserMode;
   }
 
   public XhtmlParser setMustBeWellFormed(boolean mustBeWellFormed) {
@@ -663,9 +680,18 @@ public class XhtmlParser {
         if (peekChar() == '!') {
           readChar();
           String sc;
-          if (peekChar() == '[') {
+          if (peekChar() == '[' && (!browserMode || isForeignContent(node, parents))) {
+            if (!isForeignContent(node, parents)) {
+              browserReadsDifferently("<![CDATA[");
+            }
             sc = readCData();
             node.addCData(sc).setLocation(markLocation());
+          } else if (peekChar() == '[') {
+            // outside svg and math, a browser doesn't read <![CDATA[ as CDATA: it's a comment that ends at the first >,
+            // and what follows is markup. So read it that way, or the checks wouldn't see what a browser runs
+            sc = readUntil('>');
+            browserReadsDifferently("<!"+(sc.length() > 20 ? sc.substring(0, 20)+"..." : sc)+">");
+            node.addComment(sc).setLocation(markLocation());
           } else {
             pushChar('!');
             sc = readToCommentEnd(true);
@@ -738,19 +764,84 @@ public class XhtmlParser {
    * "inside a filter <th>" - gets parsed as an element, and the page is reported as not well formed.)
    */
   private void parseRawTextNode(XhtmlNode node) throws FHIRFormatError, IOException {
-    String end = "</"+node.getName()+">";
+    // it ends where a browser ends it: at </name (any case) followed by whitespace, / or >
+    String end = "</"+node.getName().toLowerCase(Locale.ROOT);
     StringBuilder s = new StringBuilder();
-    while (peekChar() != END_OF_CHARS && !endsWith(s, end)) {
+    while (peekChar() != END_OF_CHARS) {
       s.append(readChar());
-    }      
-    String ss = s.toString();
-    if (endsWith(s, end)) {
-      ss = ss.substring(0, ss.length()-end.length());
+      if (endsWithIgnoreCase(s, end)) {
+        char c = peekChar();
+        if (c == '>' || c == '/' || c == END_OF_CHARS || Character.isWhitespace(c)) {
+          s.setLength(s.length() - end.length());
+          while (peekChar() != END_OF_CHARS && peekChar() != '>') {
+            readChar();
+          }
+          if (peekChar() == '>') {
+            readChar();
+          }
+          break;
+        }
+      }
     }
+    String ss = s.toString();
     String t = isTrimWhitespace() ? ss.trim() : ss;
     if (t.length() > 0) {
       lastText = t;
       node.addText(t).setLocation(markLocation());
+    }
+  }
+
+  private static boolean endsWithIgnoreCase(StringBuilder b, String end) {
+    int n = b.length() - end.length();
+    if (n < 0) {
+      return false;
+    }
+    for (int i = 0; i < end.length(); i++) {
+      if (Character.toLowerCase(b.charAt(n + i)) != end.charAt(i)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * The elements whose content a browser reads as text, not markup (with scripting on, which is how the page will be
+   * read). Inside svg or math, only script is: there, style (and the rest) have markup in them, and an html element in
+   * that markup (e.g. <img>) becomes part of the page. Reading them any other way would hide markup from the checks
+   */
+  private static final Set<String> RAW_TEXT_ELEMENTS = Set.of("script", "style", "noscript", "xmp", "iframe", "noembed", "noframes");
+
+  private boolean isRawText(String name, List<XhtmlNode> parents) {
+    String n = name.toLowerCase(Locale.ROOT);
+    if ("script".equals(n)) {
+      return true;
+    }
+    if (!browserMode) {
+      return "style".equals(n); // as always (an XML reading would treat these as markup)
+    }
+    return RAW_TEXT_ELEMENTS.contains(n) && !isForeignContent(null, parents);
+  }
+
+  /** whether the content is inside svg or math (where the parsing rules are xml-like) */
+  private boolean isForeignContent(XhtmlNode node, List<XhtmlNode> parents) {
+    if (node != null && node.getName() != null && Utilities.existsInList(node.getName().toLowerCase(Locale.ROOT), "svg", "math")) {
+      return true;
+    }
+    for (XhtmlNode p : parents) {
+      if (p.getName() != null && Utilities.existsInList(p.getName().toLowerCase(Locale.ROOT), "svg", "math")) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Something a browser reads differently from an XML parser (e.g. <!--> is a whole comment to a browser). It's read the
+   * way a browser reads it, since that's what runs; in xml mode (e.g. a narrative), it's an error as well
+   */
+  private void browserReadsDifferently(String what) {
+    if (xmlMode && !browserMode) {
+      error(I18nConstants.XHTML_XHTML_BROWSER_READS_DIFFERENTLY, what);
     }
   }
 
@@ -785,7 +876,7 @@ public class XhtmlParser {
         throw new FHIRFormatError("unexpected non-end of element "+name+" "+descLoc());
       readChar();
       node.setEmptyExpanded(false);
-    } else if ("script".equalsIgnoreCase(name.getName()) || "style".equalsIgnoreCase(name.getName())) {
+    } else if (isRawText(name.getName(), newParents)) {
       parseRawTextNode(node);
     } else {
       node.setEmptyExpanded(true);
@@ -809,8 +900,18 @@ public class XhtmlParser {
   {
     while (Character.isWhitespace(peekChar()))
       readChar();
-    while (peekChar() != '>' && peekChar() != '/' && peekChar() != END_OF_CHARS)
+    while (peekChar() != '>' && peekChar() != END_OF_CHARS)
     {
+      if (peekChar() == '/') {
+        if (peekNextChar() == '>' || peekNextChar() == END_OF_CHARS) {
+          return; // the end of an empty element
+        }
+        // a / that doesn't end the tag (<script/x>) is ignored, as a browser ignores it
+        readChar();
+        while (Character.isWhitespace(peekChar()))
+          readChar();
+        continue;
+      }
       String name = readName();
       if (name.length() == 0)
       {
@@ -820,7 +921,7 @@ public class XhtmlParser {
         readChar();
 
       if (isNameChar(peekChar()) || peekChar() == '>' || peekChar() == '/')
-        node.getAttributes().put(name, null);
+        putAttribute(node, name, null);
       else if (peekChar() != '=')
       {
         throw new FHIRFormatError("Unable to read attribute '"+name+"' value on <"+node.getName()+">"+descLoc());
@@ -831,27 +932,79 @@ public class XhtmlParser {
         while (Character.isWhitespace(peekChar()))
           readChar();
         if (peekChar() == '"' || peekChar() == '\'')
-          node.getAttributes().put(name, parseAttributeValue(readChar()));
+          putAttribute(node, name, parseAttributeValue(readChar()));
         else
-          node.getAttributes().put(name, parseAttributeValue(END_OF_CHARS));
+          putAttribute(node, name, parseAttributeValue(END_OF_CHARS));
       }
       while (Character.isWhitespace(peekChar()))
         readChar();
     }
   }
 
+  /**
+   * An attribute that's already there is a duplicate. A browser uses the first one, so the first one is kept, and the
+   * duplicate is noted (see getDuplicateAttributes()): it's not well formed, and a page could otherwise show a checker one
+   * value and a browser another. Names are compared as a browser compares them (HREF is href)
+   */
+  private void putAttribute(XhtmlNode node, String name, String value) {
+    for (String n : node.getAttributes().keySet()) {
+      if (n.equalsIgnoreCase(name)) {
+        duplicateAttributes.add(new DuplicateAttribute(node.getName(), name, descLoc()));
+        if (xmlMode) {
+          error(I18nConstants.XHTML_XHTML_DUPLICATE_ATTRIBUTE, node.getName()+"/@"+name);
+        }
+        return;
+      }
+    }
+    node.getAttributes().put(name, value);
+  }
+
+  public static class DuplicateAttribute {
+    private final String element;
+    private final String attribute;
+    private final String location;
+
+    DuplicateAttribute(String element, String attribute, String location) {
+      this.element = element;
+      this.attribute = attribute;
+      this.location = location;
+    }
+
+    public String getElement() {
+      return element;
+    }
+
+    public String getAttribute() {
+      return attribute;
+    }
+
+    public String getLocation() {
+      return location;
+    }
+  }
+
+  private List<DuplicateAttribute> duplicateAttributes = new ArrayList<>();
+
+  /** the duplicate attributes found (the first of each was kept, as a browser keeps it) */
+  public List<DuplicateAttribute> getDuplicateAttributes() {
+    return duplicateAttributes;
+  }
+
   private String parseAttributeValue(char term) throws IOException, FHIRFormatError 
   {
     StringBuilder b = new StringBuilder();
     char ch;
-    while ((ch = peekChar()) != END_OF_CHARS && ch != '>' && (term != END_OF_CHARS || ch != '/') && ch != term)
+    // a quoted value ends at its quote; an unquoted one at whitespace or > (as a browser reads it: a / is part of it)
+    // (<img alt=x/>: the / before the > is taken as the end of an empty element; a browser would put it in the value, which
+    // makes no difference to what the value does)
+    while ((ch = peekChar()) != END_OF_CHARS && (term != END_OF_CHARS || (ch != '>' && !Character.isWhitespace(ch) && !(ch == '/' && peekNextChar() == '>'))) && ch != term)
     {
       if (ch == '&')
       {
         parseLiteral(b);
       }
-      else if (!readPlainChars(b, '&', '>', term == END_OF_CHARS ? '/' : term))
-        b.append(readChar());
+      else if (term == END_OF_CHARS || !readPlainChars(b, '&', '>', term))
+        b.append(readChar()); // unquoted: a character at a time, since it ends at any whitespace
     }
     if (peekChar() == term)
       readChar();
@@ -901,6 +1054,18 @@ public class XhtmlParser {
 
   private void pushChar(char ch) {
     pushback.append(ch);
+  }
+
+  /** the character after the next one, without reading either */
+  private char peekNextChar() {
+    int pl = pushback.length();
+    if (pl >= 2) {
+      return pushback.charAt(pl - 2);
+    } else if (pl == 1) {
+      return srcPos < src.length() ? src.charAt(srcPos) : END_OF_CHARS;
+    } else {
+      return srcPos + 1 < src.length() ? src.charAt(srcPos + 1) : END_OF_CHARS;
+    }
   }
 
   private char peekChar() throws IOException
@@ -1023,6 +1188,25 @@ public class XhtmlParser {
     boolean doctypeEntities = false;
 
     boolean done = false;
+    if (!simple) {
+      // <!--> and <!---> are whole (empty) comments to a browser, and what follows is markup
+      if (peekChar() == '>') {
+        browserReadsDifferently("<!-->");
+        done = browserMode;
+      } else if (peekChar() == '-') {
+        readChar();
+        if (peekChar() == '>') {
+          browserReadsDifferently("<!--->");
+          if (browserMode) {
+            done = true;
+          } else {
+            s.append('-');
+          }
+        } else {
+          pushChar('-');
+        }
+      }
+    }
     while (!done) {
       char c = peekChar();
       if (c == '-') {
@@ -1031,6 +1215,19 @@ public class XhtmlParser {
           readChar();
           if (peekChar() == '>') {
             done = true;
+          } else if (peekChar() == '!') {
+            // --!> ends a comment too, for a browser
+            readChar();
+            if (peekChar() == '>' && browserMode) {
+              done = true;
+            } else {
+              if (peekChar() == '>') {
+                browserReadsDifferently("--!>");
+              }
+              pushChar('!');
+              pushChar('-');
+              s.append("-");
+            }
           } else {
             pushChar('-');
             s.append("-");
@@ -1140,18 +1337,36 @@ public class XhtmlParser {
     return s.toString();
   }
 
+  /**
+   * A character or entity reference, starting at the '&'. What's appended has to be what a browser makes of
+   * it, because the validator checks the result (e.g. for a javascript: link) and a browser runs what it 
+   * makes of it: a reference that isn't well-formed XML (no ';', &#X..) is still decoded the way a browser
+   * decodes it, and in xml mode it's an error as well. It never consumes anything past the reference 
+   */
   private void parseLiteral(StringBuilder s) throws IOException, FHIRFormatError {
-    // UInt16 w;
-    readChar();
-    String c = readUntil(";&'\"><");
-    if (c.isEmpty())
-      throw new FHIRFormatError("Invalid literal declaration following text: " + s);
-    else if (c.charAt(0) == '#') {
-      if (isInteger(c.substring(1), 10))
-        s.append(Character.toString(Integer.parseInt(c.substring(1))));
-      else if (c.charAt(1) == 'x' && isInteger(c.substring(2), 16))
-        s.append(Character.toString(Integer.parseInt(c.substring(2), 16)));
-    } else if (declaredEntities.containsKey(c)) {
+    readChar(); // the &
+    if (peekChar() == '#') {
+      parseCharacterReference(s);
+      return;
+    }
+    StringBuilder nb = new StringBuilder();
+    while (isAsciiDigit(peekChar()) || (peekChar() >= 'a' && peekChar() <= 'z') || (peekChar() >= 'A' && peekChar() <= 'Z')) {
+      nb.append(readChar());
+    }
+    String c = nb.toString();
+    if (c.isEmpty()) {
+      if (mustBeWellFormed) {
+        throw new FHIRFormatError("Invalid literal declaration following text: " + s);
+      }
+      s.append('&'); // an unescaped &
+      return;
+    }
+    if (peekChar() == ';') {
+      readChar();
+    } else if (xmlMode) {
+      error(I18nConstants.XHTML_XHTML_Entity_Illegal, "&"+c);
+    }
+    if (declaredEntities.containsKey(c)) {
       s.append(declaredEntities.get(c));
     } else {
       if (xmlMode) {
@@ -1454,14 +1669,65 @@ public class XhtmlParser {
     }
   }
 
-  private boolean isInteger(String s, int base) {
+  /**
+   * &#nnn; or &#xhh;, starting at the '#'. As a browser reads it: x or X, as many digits as there are, the ';' 
+   * optional, and a value that isn't a character (0, a surrogate, too big) is U+FFFD. In xml mode, anything
+   * that isn't well-formed XML is also an error
+   */
+  private void parseCharacterReference(StringBuilder s) throws IOException, FHIRFormatError {
+    readChar(); // the #
+    boolean hex = false;
+    String prefix = "&#";
+    if (peekChar() == 'x' || peekChar() == 'X') {
+      prefix = prefix + peekChar();
+      hex = true;
+      if (peekChar() == 'X' && xmlMode) {
+        error(I18nConstants.XHTML_XHTML_Entity_Illegal, "&#X"); // XML only has &#x
+      }
+      readChar();
+    }
+    StringBuilder digits = new StringBuilder();
+    while (hex ? isAsciiHexDigit(peekChar()) : isAsciiDigit(peekChar())) {
+      digits.append(readChar());
+    }
+    if (digits.length() == 0) {
+      if (mustBeWellFormed) {
+        throw new FHIRFormatError("Invalid character reference following text: " + s);
+      }
+      s.append(prefix); // not a reference: a browser shows it as it is
+      return;
+    }
+    String ref = prefix + digits;
+    if (peekChar() == ';') {
+      readChar();
+    } else if (xmlMode) {
+      error(I18nConstants.XHTML_XHTML_Entity_Illegal, ref);
+    }
+    int cp;
     try {
-      Integer.parseInt(s, base);
-      return true;
-    } catch (Exception e) {
-      return false;
+      cp = Integer.parseInt(digits.toString(), hex ? 16 : 10);
+    } catch (NumberFormatException e) {
+      cp = -1; // too big
+    }
+    if (cp <= 0 || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) {
+      if (xmlMode) {
+        error(I18nConstants.XHTML_XHTML_Entity_Illegal, ref + ";");
+      }
+      s.append('\uFFFD');
+    } else {
+      s.appendCodePoint(cp);
     }
   }
+
+  // ASCII only: a browser doesn't take other scripts' digits as digits in a reference
+  private static boolean isAsciiDigit(char ch) {
+    return ch >= '0' && ch <= '9';
+  }
+
+  private static boolean isAsciiHexDigit(char ch) {
+    return isAsciiDigit(ch) || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F');
+  }
+
 
   public List<XhtmlNode> parseMDFragment(String source) throws IOException, FHIRException  {
     XhtmlNode div = parseFragment( "<div>"+source+"</div>");

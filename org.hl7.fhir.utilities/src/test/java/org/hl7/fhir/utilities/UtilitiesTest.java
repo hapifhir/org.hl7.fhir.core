@@ -657,6 +657,27 @@ class UtilitiesTest {
     );
   }
 
+  @ParameterizedTest
+  @CsvSource(delimiter = ' ', value = {
+    "http://snomed.info/id/123456 http://snomed.info/id/123456",
+    "http://snomed.info/id/{attribute} http://snomed.info/id/%7Battribute%7D",
+    "https://example.org/a/b?x=1&y=(2)#frag https://example.org/a/b?x=1&y=(2)#frag",
+    "http://example.org/a%20b http://example.org/a%20b",
+    "http://example.org/a<b>^c\"d http://example.org/a%3Cb%3E%5Ec%22d",
+    "http://example.org/café http://example.org/café",
+    "http://example.org/😀 http://example.org/%F0%9F%98%80",
+    "#item.a{b} #item.a%7Bb%7D"
+  })
+  void testEscapeUrlChars(String url, String expected) {
+    Assertions.assertEquals(expected, Utilities.escapeUrlChars(url));
+  }
+
+  @Test
+  void testEscapeUrlCharsSpace() {
+    Assertions.assertEquals("http://example.org/a%20b", Utilities.escapeUrlChars("http://example.org/a b"));
+    Assertions.assertNull(Utilities.escapeUrlChars(null));
+  }
+
   // the bounds of an Integer, both ways: the sign isn't part of the comparison
   @ParameterizedTest
   @CsvSource({"2147483647,true", "2147483648,false", "-2147483648,true", "-2147483649,false", "-9999999999,false", "9999999999,false", "-0,true", "-,false"})

@@ -41,14 +41,12 @@ public class MimeType {
   private String source;
   private String base;
   private Map<String, String> params = new HashMap<String, String>();
+  private boolean unterminatedQuote;
 
   public MimeType(String s) {
     source = s;
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
-    String[] split = s.split("\\;");
-    for (String ss : split) {
+    for (String ss : splitParameters(s)) {
       String p = ss.trim();
       if (base == null)
         base = p;
@@ -61,6 +59,36 @@ public class MimeType {
       base = "application/fhir+json";
     if ("ttl".equals(base))
       base = "application/fhir+ttl";
+  }
+
+  /**
+   * The parts of a mime type between the ';'s - but not a ';' in a quoted-string (a parameter value can be
+   * "a;b"). A quoted-string that isn't closed makes the mime type invalid (see isValid)
+   */
+  private List<String> splitParameters(String s) {
+    List<String> result = new ArrayList<>();
+    StringBuilder b = new StringBuilder();
+    boolean quoted = false;
+    for (int i = 0; i < s.length(); i++) {
+      char c = s.charAt(i);
+      if (quoted && c == '\\' && i < s.length() - 1) {
+        b.append(c);
+        i++;
+        c = s.charAt(i);
+      } else if (c == '"') {
+        quoted = !quoted;
+      } else if (c == ';' && !quoted) {
+        result.add(b.toString());
+        b.setLength(0);
+        continue;
+      }
+      b.append(c);
+    }
+    result.add(b.toString());
+    if (quoted) {
+      unterminatedQuote = true;
+    }
+    return result;
   }
 
   /**
@@ -114,7 +142,7 @@ public class MimeType {
   }
 
   public boolean isValid() {
-    return (Utilities.existsInList(main(), "application", "audio", "font", "example", "image", "message", "model", "multipart", "text", "video") || main().startsWith("x-")) && !Utilities.noString(sub());
+    return !unterminatedQuote && (Utilities.existsInList(main(), "application", "audio", "font", "example", "image", "message", "model", "multipart", "text", "video") || main().startsWith("x-")) && !Utilities.noString(sub());
   }
 
   public static List<MimeType> parseList(String listString) {

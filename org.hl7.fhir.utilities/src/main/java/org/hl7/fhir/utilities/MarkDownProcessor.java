@@ -32,14 +32,19 @@ package org.hl7.fhir.utilities;
 
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.commonmark.Extension;
 import org.commonmark.ext.gfm.tables.TablesExtension;
+import org.commonmark.node.AbstractVisitor;
+import org.commonmark.node.Image;
+import org.commonmark.node.Link;
 import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
+import org.commonmark.renderer.html.DefaultUrlSanitizer;
 import org.commonmark.renderer.html.HtmlRenderer;
 import org.commonmark.renderer.text.TextContentRenderer;
 
@@ -224,7 +229,8 @@ public class MarkDownProcessor {
     // letters, digits and/or hyphens).
     @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //non-overlapping character classes, safe
-    String processed = source.replaceAll("(?<!\\\\)<(\\/)?([A-Za-z][A-Za-z0-9-]*[\\s>])", "\\\\<$1$2");
+    // (a / after the name too: a browser reads <img/src=x onerror=...> as an img with those attributes)
+    String processed = source.replaceAll("(?<!\\\\)<(\\/)?([A-Za-z][A-Za-z0-9-]*[\\s>/])", "\\\\<$1$2");
 
     // Escape all other HTML tags: HTML comments, processing instructions, declarations and CDATA sections --
     // everything starting with '<?' or '<!'.
@@ -286,6 +292,39 @@ public class MarkDownProcessor {
       }
     }
     return b.toString();
+  }
+
+  /**
+   * markdown to html for content that is inserted into pages by scripts in the browser, where nothing checks
+   * the html after it's generated: CommonMark, with any html in the source escaped (shown as text), and only
+   * links (and images) to relative urls or http:, https:, mailto: and ftp: urls; anything else (e.g. javascript:)
+   * is dropped. There's no way in CommonMark to add attributes (e.g. event handlers) to the html it generates
+   */
+  public static String markdownToSafeHtml(String source) {
+    if (source == null) {
+      return "";
+    }
+    Set<Extension> extensions = Collections.singleton(TablesExtension.create());
+    Parser parser = Parser.builder().extensions(extensions).build();
+    Node document = parser.parse(source);
+    // not HtmlRenderer.sanitizeUrls, which also marks every link rel="nofollow"
+    DefaultUrlSanitizer sanitizer = new DefaultUrlSanitizer(List.of("http", "https", "mailto", "ftp"));
+    document.accept(new AbstractVisitor() {
+      @Override
+      public void visit(Link link) {
+        link.setDestination(sanitizer.sanitizeLinkUrl(link.getDestination()));
+        visitChildren(link);
+      }
+      @Override
+      public void visit(Image image) {
+        image.setDestination(sanitizer.sanitizeImageUrl(image.getDestination()));
+        visitChildren(image);
+      }
+    });
+    HtmlRenderer renderer = HtmlRenderer.builder().escapeHtml(true).extensions(extensions).build();
+    String html = renderer.render(document);
+    html = html.replace("<table>", "<table class=\"grid\">");
+    return html.trim();
   }
 
   public static String markdownToPlainText(String source) {

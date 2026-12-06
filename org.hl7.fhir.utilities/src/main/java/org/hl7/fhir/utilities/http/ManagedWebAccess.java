@@ -40,6 +40,7 @@ import java.util.function.BinaryOperator;
 import lombok.Getter;
 
 import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.utilities.VersionUtil;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.settings.FhirSettingsPOJO;
 import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
@@ -97,8 +98,18 @@ public class ManagedWebAccess {
   @Getter
   private static IFhirWebAccessor fhirWebAccessor;
 
+  /**
+   * What the library calls itself when the tool using it hasn't said what it is. Package servers
+   * and terminology servers see this, with the fhir-core version after it.
+   */
+  public static final String DEFAULT_USER_AGENT = "hapi-fhir-tooling-client";
+
+  /**
+   * Always ends with the fhir-core version (see {@link VersionUtil#toolingUserAgent(String)}), so
+   * a server log can tell which tool, and which release of this library, made the request.
+   */
   @Getter
-  private static String userAgent;
+  private static String userAgent = VersionUtil.toolingUserAgent(DEFAULT_USER_AGENT);
 
   private static List<ServerDetailsPOJO> serverDetailsList;
   private static IHTTPAuthenticationProvider defaultAuthenticationProvider;
@@ -136,8 +147,15 @@ public class ManagedWebAccess {
     return false;
   }
 
+  /**
+   * Say what the tool is (fhir/validator/6.9.12, say), for every web request made through this
+   * class, including package downloads. The fhir-core version is added to it. Loading settings
+   * doesn't change it.
+   *
+   * @param userAgent what the tool is, or null to go back to {@link #DEFAULT_USER_AGENT}
+   */
   public static void setUserAgent(String userAgent) {
-    ManagedWebAccess.userAgent = userAgent;
+    ManagedWebAccess.userAgent = VersionUtil.toolingUserAgent(userAgent == null || userAgent.trim().isEmpty() ? DEFAULT_USER_AGENT : userAgent);
   }
 
   /**
@@ -248,10 +266,27 @@ public class ManagedWebAccess {
     applySettings(settings);
   }
 
+  /**
+   * Puts the details of a server ahead of those from fhir-settings.json (the first whose url is a
+   * prefix of a request's url is the one used), leaving every other setting as it is - for a
+   * credential a tool is given as it runs, such as the token the IG Publisher sends to tx.fhir.org
+   * for an IG that may send code systems the server supports itself
+   *
+   * @param details the server: its url, and how to authenticate to it
+   */
+  public static synchronized void addServerDetails(ServerDetailsPOJO details) {
+    List<ServerDetailsPOJO> list = new ArrayList<>();
+    list.add(details);
+    if (serverDetailsList != null) {
+      list.addAll(serverDetailsList);
+    }
+    serverDetailsList = list;
+    defaultAuthenticationProvider = new ServerDetailsPOJOHTTPAuthProvider(serverDetailsList);
+  }
+
   private static void applySettings(FhirSettingsPOJO settings) {
     setAccessPolicy(settings.getProhibitNetworkAccess() != null && settings.getProhibitNetworkAccess() ? WebAccessPolicy.PROHIBITED : WebAccessPolicy.DIRECT);
     setSsrfProtectionEnabled(settings.getSsrfProtectionEnabled() == null || settings.getSsrfProtectionEnabled());
-    setUserAgent("hapi-fhir-tooling-client");
     serverDetailsList = new ArrayList<>(settings.getServers() == null ? Collections.emptyList() : settings.getServers());
     defaultAuthenticationProvider = new ServerDetailsPOJOHTTPAuthProvider(serverDetailsList);
   }
