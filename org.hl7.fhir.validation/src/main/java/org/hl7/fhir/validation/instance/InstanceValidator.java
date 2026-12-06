@@ -4430,7 +4430,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
   private boolean checkReferences(ValidationContext valContext, List<ValidationMessage> errors, Element e, String path, String xpath, XhtmlNode node, Element resource) {
     boolean ok = true;
-    if (node.getNodeType() == NodeType.Element && "a".equals(node.getName()) && node.getAttribute("href") != null) {
+    // area.href is a link just as a.href is: a browser follows it (and runs a javascript: one) when it's clicked
+    if (node.getNodeType() == NodeType.Element && Utilities.existsInList(node.getName(), "a", "area") && node.getAttribute("href") != null) {
       String href = node.getAttribute("href");
       if (rule(errors, "2024-07-20", IssueType.INVALID, e.line(), e.col(), path, !Utilities.noString(href), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_EMPTY_HREF, xpath, Utilities.stripEoln(node.allText()))) {
         if (href.startsWith("#") && !href.equals("#")) {
@@ -6210,6 +6211,26 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
   public ResolvedReference localResolve(String ref, NodeStack stack, List<ValidationMessage> errors, String path, Element rootResource, Element groupingResource, Element source, BooleanHolder bh) {
+    if ("#/".equals(ref)) {
+      // the Bundle the resource is an entry in (a signing Provenance's target: see the signatures page)
+      Element focus = stack.getElement();
+      boolean inEntry = false;
+      while (focus != null) {
+        if (inEntry && focus.getProperty().isResource() && "Bundle".equals(focus.fhirType())) {
+          ResolvedReference rr = new ResolvedReference();
+          rr.setResource(focus);
+          rr.setFocus(focus);
+          rr.setExternal(false);
+          rr.setStack(new NodeStack(context, focus, focus.fhirType(), validationLanguage));
+          return rr;
+        }
+        if (focus.getSpecial() == SpecialElement.BUNDLE_ENTRY) {
+          inEntry = true;
+        }
+        focus = focus.getParentForValidator();
+      }
+      return null;
+    }
     if (ref.startsWith("#")) {
       // work back through the parent list, tracking the stack as we go 
       // really, there should only be one level for this (contained resources cannot contain
