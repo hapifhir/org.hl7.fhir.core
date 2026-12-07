@@ -413,7 +413,10 @@ class XhtmlParserTests {
    */
   @ParameterizedTest
   @MethodSource("endTagNamesAsABrowserReadsThem")
-  @ValueSource(strings = {"<p>x</p a=\"b\">", "<p>x</p/>", "<p>x</p a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">"})
+  @ValueSource(strings = {
+    "<p>x</p a=\"b\">",
+    "<p>x</p/>",
+    "<p>x</p a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">"})
   void testStrictXmlModeRejectsMalformedEndTags(String html) {
     XhtmlParser p = new XhtmlParser().setXmlMode(true).setMustBeWellFormed(true);
     Assertions.assertThrows(FHIRFormatError.class, () -> p.parse(DIV + html + "</div>", "div"), html);
