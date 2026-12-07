@@ -509,9 +509,13 @@ public class ValueSetValidator extends ValueSetProcessBase {
         for (OperationOutcomeIssueComponent iss : unresolvedSystemIssues.get(idx)) {
           if (iss.getSeverity() == org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.ERROR) {
             iss.setSeverity(org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.WARNING);
-            iss.getDetails().setText(msg1);
-            iss.removeExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID);
-            iss.addExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID, new StringType(I18nConstants.UNKNOWN_CODESYSTEM_CODING_NOT_CHECKED));
+            // with no value set, the message stays "could not be found": the other one says
+            // another coding is in the value set, and there isn't one
+            if (valueset != null) {
+              iss.getDetails().setText(msg1);
+              iss.removeExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID);
+              iss.addExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID, new StringType(I18nConstants.UNKNOWN_CODESYSTEM_CODING_NOT_CHECKED));
+            }
           }
         }
       }
