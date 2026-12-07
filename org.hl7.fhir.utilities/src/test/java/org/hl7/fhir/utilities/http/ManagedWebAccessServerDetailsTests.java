@@ -33,13 +33,13 @@ class ManagedWebAccessServerDetailsTests {
   }
 
   @Test
-  void addedServerDetailsComeFirstAndLeaveTheOtherSettings() throws Exception {
+  void prependedServerDetailsComeFirstAndLeaveTheOtherSettings() throws Exception {
     ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder()
       .ssrfProtectionEnabled(false)
       .servers(List.of(token("https://tx.example.org", "from-settings"), token("https://other.example.org", "other")))
       .build());
 
-    ManagedWebAccess.addServerDetails(token("https://tx.example.org", "given"));
+    ManagedWebAccess.prependServerDetails(token("https://tx.example.org", "given"));
 
     assertThat(headersFor("https://tx.example.org/r4/ValueSet/$expand")).containsEntry("Authorization", "Bearer given");
     assertThat(headersFor("https://other.example.org/x")).containsEntry("Authorization", "Bearer other");
@@ -49,24 +49,24 @@ class ManagedWebAccessServerDetailsTests {
   @Test
   void withNoSettingsLoaded() throws Exception {
     loadDefaultSettings();
-    ManagedWebAccess.addServerDetails(token("https://tx.example.org", "given"));
+    ManagedWebAccess.prependServerDetails(token("https://tx.example.org", "given"));
     assertThat(headersFor("https://tx.example.org/r4/metadata")).containsEntry("Authorization", "Bearer given");
     assertThat(ManagedWebAccess.fhirAccessor().getHttpAuthHeaderProvider().canProvideHeaders(new URL("https://elsewhere.example.org/r4/metadata"))).isFalse();
   }
 
   @Test
-  void loadingTheSettingsReplacesAddedDetails() throws Exception {
+  void loadingTheSettingsReplacesPrependedDetails() throws Exception {
     loadDefaultSettings();
-    ManagedWebAccess.addServerDetails(token("https://tx.example.org", "given"));
+    ManagedWebAccess.prependServerDetails(token("https://tx.example.org", "given"));
     ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().servers(List.of(token("https://tx.example.org", "from-settings"))).build());
     assertThat(headersFor("https://tx.example.org/r4/metadata")).containsEntry("Authorization", "Bearer from-settings");
   }
 
   @Test
-  void addingTheSameServerAgainReplacesIt() throws Exception {
+  void prependingTheSameServerAgainReplacesIt() throws Exception {
     loadDefaultSettings();
-    ManagedWebAccess.addServerDetails(token("https://tx.example.org", "first"));
-    ManagedWebAccess.addServerDetails(token("https://tx.example.org", "second"));
+    ManagedWebAccess.prependServerDetails(token("https://tx.example.org", "first"));
+    ManagedWebAccess.prependServerDetails(token("https://tx.example.org", "second"));
     assertThat(headersFor("https://tx.example.org/r4/metadata")).containsEntry("Authorization", "Bearer second");
     loadDefaultSettings();
     assertThat(ManagedWebAccess.fhirAccessor().getHttpAuthHeaderProvider().canProvideHeaders(new URL("https://tx.example.org/r4/metadata"))).isFalse();
@@ -74,14 +74,14 @@ class ManagedWebAccessServerDetailsTests {
 
   @Test
   void badDetailsAreRefused() {
-    assertThatThrownBy(() -> ManagedWebAccess.addServerDetails(null)).isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> ManagedWebAccess.addServerDetails(token(null, "t"))).isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> ManagedWebAccess.addServerDetails(token("tx.example.org", "t"))).isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> ManagedWebAccess.addServerDetails(token("https://tx example.org", "t"))).isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> ManagedWebAccess.addServerDetails(token("ftp://tx.example.org", "t"))).isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> ManagedWebAccess.addServerDetails(token("https://tx.example.org", " "))).isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> ManagedWebAccess.addServerDetails(ServerDetailsPOJO.builder().url("https://tx.example.org").build())).isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> ManagedWebAccess.addServerDetails(ServerDetailsPOJO.builder().url("https://tx.example.org").authenticationType("basic").username("u").build())).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(null)).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(token(null, "t"))).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(token("tx.example.org", "t"))).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(token("https://tx example.org", "t"))).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(token("ftp://tx.example.org", "t"))).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(token("https://tx.example.org", " "))).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(ServerDetailsPOJO.builder().url("https://tx.example.org").build())).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(ServerDetailsPOJO.builder().url("https://tx.example.org").authenticationType("basic").username("u").build())).isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test

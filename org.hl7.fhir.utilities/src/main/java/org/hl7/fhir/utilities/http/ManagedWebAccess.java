@@ -240,6 +240,10 @@ public class ManagedWebAccess {
    * {@link FhirSettingsPOJO#DEFAULT_COMBINATION_LOGIC} (i.e. {@code overrides} takes precedence over
    * {@link FhirSettings} for any non-null scalar field, and its {@code servers} and {@code certificateSources}
    * are appended to those from {@link FhirSettings}).
+   * <p/>
+   * The servers in {@code overrides} don't take precedence: the details used for a request are the first whose url
+   * matches it, so a server from {@link FhirSettings} with a matching url is used instead. To put server details ahead
+   * of those in use, see {@link #prependServerDetails(ServerDetailsPOJO)}.
    *
    * @param overrides a {@link FhirSettingsPOJO} to combine with the settings from {@link FhirSettings}
    */
@@ -269,17 +273,17 @@ public class ManagedWebAccess {
   }
 
   /**
-   * Puts the details of a server ahead of those from fhir-settings.json, leaving every other setting as it is - for a
+   * Puts the details of a server ahead of the server details in use, leaving every other setting as it is - for a
    * credential a tool is given as it runs, such as the token the IG Publisher sends to tx.fhir.org for an IG that may
    * send code systems the server supports itself. The details used for a request are the first whose url matches it:
    * the same scheme, host and port, and a path that starts with the url's path. Details for the same url (and type)
-   * replace the ones in use. Loading the settings again replaces all the server details, so add them after that.
+   * replace the ones in use. Loading the settings again replaces all the server details, so prepend them after that.
    *
    * @param details the server: an absolute http or https url, and how to authenticate to it
    * @throws IllegalArgumentException if the url isn't one, or the authentication is missing what it needs: details
    *   like that would match nothing, or break every request they match
    */
-  public static synchronized void addServerDetails(ServerDetailsPOJO details) {
+  public static synchronized void prependServerDetails(ServerDetailsPOJO details) {
     checkServerDetails(details);
     List<ServerDetailsPOJO> list = new ArrayList<>();
     list.add(details.copy());
