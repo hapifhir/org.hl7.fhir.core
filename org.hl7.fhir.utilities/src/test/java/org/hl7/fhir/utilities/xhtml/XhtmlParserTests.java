@@ -6,6 +6,7 @@ import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -17,6 +18,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.time.Duration;
 import java.nio.charset.StandardCharsets;
+import java.util.stream.Stream;
 
 class XhtmlParserTests {
 
@@ -153,76 +155,90 @@ class XhtmlParserTests {
   }
 
   /** what a browser runs, in browser mode: each of these is a script or an event handler to a browser */
+  static Stream<Arguments> browserModeCases() {
+    return Stream.of(
+      linkHref("<a href=\"javascript:alert(1)\" href=\"ok.html\">x</a>", "javascript:alert(1)"),
+      imgOnerror("<img src=\"x.png\" onerror=\"alert(1)\" ONERROR=\"ok()\" alt=\"\"/>", "alert(1)"),
+      imgOnerror("<!--><img src=\"x.png\" onerror=\"alert(2)\" alt=\"\"/>-->", "alert(2)"),
+      imgOnerror("<!---><img src=\"x.png\" onerror=\"alert(3)\" alt=\"\"/>-->", "alert(3)"),
+      imgOnerror("<!-- a --!><img src=\"x.png\" onerror=\"alert(4)\" alt=\"\"/>-->", "alert(4)"),
+      imgOnerror("<![CDATA[><img src=\"x.png\" onerror=\"alert(5)\" alt=\"\"/>]]>", "alert(5)"),
+      linkHref("<a href=javascript:alert(6)//x>x</a>", "javascript:alert(6)//x"),
+      imgOnerror("<img/src=\"x.png\"/onerror=\"alert(7)\" alt=\"\"/>", "alert(7)"),
+      imgOnerror("<img src=x onerror=alert(8) alt=x>", "alert(8)"),
+      imgOnerror("<noscript><p title=\"</noscript><img src=x onerror=alert(9)>\"></p></noscript>", "alert(9)"),
+      imgOnerror("<svg><style><img src=\"x\" onerror=\"alert(10)\"/></style></svg>", "alert(10)"),
+      imgOnerror("<style>p {}</STYLE ><img src=\"x\" onerror=\"alert(11)\"/>", "alert(11)"),
+      // title and textarea are RCDATA: they end at their end tag, whatever the markup in them looks like
+      imgOnerror("<title><p title=\"</title><img src=x onerror=alert(12)>\"></p></title>", "alert(12)"),
+      imgOnerror("<textarea><p title=\"</textarea><img src=x onerror=alert(13)>\"></p></textarea>", "alert(13)"),
+      // a browser ignores the / in <iframe/>: the raw text still follows
+      imgOnerror("<iframe/><p title=\"</iframe><img src=x onerror=alert(14)>\"></p>", "alert(14)"),
+      imgOnerror("<script/><p title=\"</script><img src=x onerror=alert(15)>\"></p>", "alert(15)"),
+      // html integration points in svg and math: their content is html again
+      imgOnerror("<svg><foreignObject><style><p title=\"</style><img src=x onerror=alert(16)>\"></p></style></foreignObject></svg>", "alert(16)"),
+      imgOnerror("<math><mtext><style><p title=\"</style><img src=x onerror=alert(17)>\"></p></style></mtext></math>", "alert(17)"),
+      // ASCII case folding only: </scr\u0130pt> doesn't end a script
+      imgOnerror("<script>x</scr\u0130pt><p title=\"</script><img src=x onerror=alert(18)>\"></p>", "alert(18)"),
+      // html whitespace only: </script\u3000> doesn't end a script
+      imgOnerror("<script>x</script\u3000><p title=\"</script><img src=x onerror=alert(19)>\"></p>", "alert(19)"),
+      // in svg, script has markup in it (and an html element breaks out into the page)
+      imgOnerror("<svg><script><img src=x onerror=alert(20)></script></svg>", "alert(20)"),
+      // a > in a quoted value doesn't end an end tag
+      imgOnerror("<p>x</p x=\"><!--\"><img src=x onerror=alert(21)>-->", "alert(21)"),
+      imgOnerror("<style>x</style x=\"><!--\"><img src=x onerror=alert(22)>-->", "alert(22)"),
+      // names are lower case to a browser
+      linkHref("<a HREF=\"javascript:alert(23)\">x</a>", "javascript:alert(23)"),
+      imgOnerror("<IMG SRC=x ONERROR=alert(24)>", "alert(24)"),
+      // html whitespace only, between attributes
+      linkHref("<a x=\u3000 href=javascript:alert(25)>x</a>", "javascript:alert(25)"),
+      // end tags: single quotes, an unquoted value, and an = with no name (which a browser ends at the first >)
+      imgOnerror("<p>x</p x='><!--'><img src=x onerror=alert(26)>-->", "alert(26)"),
+      imgOnerror("<p>x</p x=a\"><img src=x onerror=alert(27)>", "alert(27)"),
+      imgOnerror("<p>x</p =\">\"<img src=x onerror=alert(28)>", "alert(28)"),
+      imgOnerror("<style>x</style =\">\"<img src=x onerror=alert(29)>", "alert(29)"),
+      // the other html integration points
+      imgOnerror("<svg><desc><style><p title=\"</style><img src=x onerror=alert(30)>\"></p></style></desc></svg>", "alert(30)"),
+      imgOnerror("<svg><title><style><p title=\"</style><img src=x onerror=alert(31)>\"></p></style></title></svg>", "alert(31)"),
+      imgOnerror("<math><mi><style><p title=\"</style><img src=x onerror=alert(32)>\"></p></style></mi></math>", "alert(32)"),
+      imgOnerror("<math><mo><style><p title=\"</style><img src=x onerror=alert(33)>\"></p></style></mo></math>", "alert(33)"),
+      imgOnerror("<math><mn><style><p title=\"</style><img src=x onerror=alert(34)>\"></p></style></mn></math>", "alert(34)"),
+      imgOnerror("<math><ms><style><p title=\"</style><img src=x onerror=alert(35)>\"></p></style></ms></math>", "alert(35)"),
+      imgOnerror("<math><annotation-xml encoding=\"text/html\"><style><p title=\"</style><img src=x onerror=alert(36)>\"></p></style></annotation-xml></math>", "alert(36)"),
+      imgOnerror("<math><annotation-xml encoding=\"Application/XHTML+XML\"><style><p title=\"</style><img src=x onerror=alert(37)>\"></p></style></annotation-xml></math>", "alert(37)"),
+      // in svg, <script/> is closed: what follows is markup
+      imgOnerror("<svg><script/><img src=x onerror=alert(38)></svg>", "alert(38)"),
+      // form feed is html whitespace
+      linkHref("<a x=y\fhref=javascript:alert(39)>x</a>", "javascript:alert(39)"),
+      imgOnerror("<script>x</script\f><img src=x onerror=alert(40)>", "alert(40)"),
+      // svg in a mathml annotation-xml is svg, so its desc is an integration point
+      imgOnerror("<math><annotation-xml><svg><desc><style><p title=\"</style><img src=x onerror=alert(41)>\"></p></style></desc></svg></annotation-xml></math>", "alert(41)"),
+      // an end tag's name runs to whitespace, / or >: these are end tags named p"a=, p!a= (and so on), which don't
+      // match <p> and end at the first >, so the img follows them
+      imgOnerror("<p>x</p\"a=\"><img src=x onerror=alert(42)>\">", "alert(42)"),
+      imgOnerror("<p>x</p!a=\"><img src=x onerror=alert(43)>\">", "alert(43)"),
+      imgOnerror("<p>x</p'a='><img src=x onerror=alert(44)>'>", "alert(44)"),
+      imgOnerror("<p>x</p@a=\"><img src=x onerror=alert(45)>\">", "alert(45)"),
+      imgOnerror("<p>x</p\u00A0a=\"><img src=x onerror=alert(46)>\">", "alert(46)"),
+      imgOnerror("<p>x</p\u3000a=\"><img src=x onerror=alert(47)>\">", "alert(47)"),
+      // </ followed by something other than an ASCII letter is a bogus comment, which ends at the first >
+      imgOnerror("<p>x</p></1 a=\"><img src=x onerror=alert(48)>\">", "alert(48)"),
+      imgOnerror("<p>x<1>y</1 a=\"><img src=x onerror=alert(49)>\"></p>", "alert(49)")
+    );
+  }
+
+  /** a case where a browser runs an img's onerror handler: the value is the handler */
+  private static Arguments imgOnerror(String bodyHtml, String expectedOnerror) {
+    return Arguments.of(bodyHtml, "img", "onerror", expectedOnerror);
+  }
+
+  /** a case where a browser reads a link's href: the value is the URL it loads */
+  private static Arguments linkHref(String bodyHtml, String expectedHref) {
+    return Arguments.of(bodyHtml, "a", "href", expectedHref);
+  }
+
   @ParameterizedTest
-  @CsvSource(delimiter = '|', quoteCharacter = '`', value = { // (not ': some cases have ' in them)
-    "<a href=\"javascript:alert(1)\" href=\"ok.html\">x</a>|a|href|javascript:alert(1)",
-    "<img src=\"x.png\" onerror=\"alert(1)\" ONERROR=\"ok()\" alt=\"\"/>|img|onerror|alert(1)",
-    "<!--><img src=\"x.png\" onerror=\"alert(2)\" alt=\"\"/>-->|img|onerror|alert(2)",
-    "<!---><img src=\"x.png\" onerror=\"alert(3)\" alt=\"\"/>-->|img|onerror|alert(3)",
-    "<!-- a --!><img src=\"x.png\" onerror=\"alert(4)\" alt=\"\"/>-->|img|onerror|alert(4)",
-    "<![CDATA[><img src=\"x.png\" onerror=\"alert(5)\" alt=\"\"/>]]>|img|onerror|alert(5)",
-    "<a href=javascript:alert(6)//x>x</a>|a|href|javascript:alert(6)//x",
-    "<img/src=\"x.png\"/onerror=\"alert(7)\" alt=\"\"/>|img|onerror|alert(7)",
-    "<img src=x onerror=alert(8) alt=x>|img|onerror|alert(8)",
-    "<noscript><p title=\"</noscript><img src=x onerror=alert(9)>\"></p></noscript>|img|onerror|alert(9)",
-    "<svg><style><img src=\"x\" onerror=\"alert(10)\"/></style></svg>|img|onerror|alert(10)",
-    "<style>p {}</STYLE ><img src=\"x\" onerror=\"alert(11)\"/>|img|onerror|alert(11)",
-    // title and textarea are RCDATA: they end at their end tag, whatever the markup in them looks like
-    "<title><p title=\"</title><img src=x onerror=alert(12)>\"></p></title>|img|onerror|alert(12)",
-    "<textarea><p title=\"</textarea><img src=x onerror=alert(13)>\"></p></textarea>|img|onerror|alert(13)",
-    // a browser ignores the / in <iframe/>: the raw text still follows
-    "<iframe/><p title=\"</iframe><img src=x onerror=alert(14)>\"></p>|img|onerror|alert(14)",
-    "<script/><p title=\"</script><img src=x onerror=alert(15)>\"></p>|img|onerror|alert(15)",
-    // html integration points in svg and math: their content is html again
-    "<svg><foreignObject><style><p title=\"</style><img src=x onerror=alert(16)>\"></p></style></foreignObject></svg>|img|onerror|alert(16)",
-    "<math><mtext><style><p title=\"</style><img src=x onerror=alert(17)>\"></p></style></mtext></math>|img|onerror|alert(17)",
-    // ASCII case folding only: </scr\u0130pt> doesn't end a script
-    "<script>x</scr\u0130pt><p title=\"</script><img src=x onerror=alert(18)>\"></p>|img|onerror|alert(18)",
-    // html whitespace only: </script\u3000> doesn't end a script
-    "<script>x</script\u3000><p title=\"</script><img src=x onerror=alert(19)>\"></p>|img|onerror|alert(19)",
-    // in svg, script has markup in it (and an html element breaks out into the page)
-    "<svg><script><img src=x onerror=alert(20)></script></svg>|img|onerror|alert(20)",
-    // a > in a quoted value doesn't end an end tag
-    "<p>x</p x=\"><!--\"><img src=x onerror=alert(21)>-->|img|onerror|alert(21)",
-    "<style>x</style x=\"><!--\"><img src=x onerror=alert(22)>-->|img|onerror|alert(22)",
-    // names are lower case to a browser
-    "<a HREF=\"javascript:alert(23)\">x</a>|a|href|javascript:alert(23)",
-    "<IMG SRC=x ONERROR=alert(24)>|img|onerror|alert(24)",
-    // html whitespace only, between attributes
-    "<a x=\u3000 href=javascript:alert(25)>x</a>|a|href|javascript:alert(25)",
-    // end tags: single quotes, an unquoted value, and an = with no name (which a browser ends at the first >)
-    "<p>x</p x='><!--'><img src=x onerror=alert(26)>-->|img|onerror|alert(26)",
-    "<p>x</p x=a\"><img src=x onerror=alert(27)>|img|onerror|alert(27)",
-    "<p>x</p =\">\"<img src=x onerror=alert(28)>|img|onerror|alert(28)",
-    "<style>x</style =\">\"<img src=x onerror=alert(29)>|img|onerror|alert(29)",
-    // the other html integration points
-    "<svg><desc><style><p title=\"</style><img src=x onerror=alert(30)>\"></p></style></desc></svg>|img|onerror|alert(30)",
-    "<svg><title><style><p title=\"</style><img src=x onerror=alert(31)>\"></p></style></title></svg>|img|onerror|alert(31)",
-    "<math><mi><style><p title=\"</style><img src=x onerror=alert(32)>\"></p></style></mi></math>|img|onerror|alert(32)",
-    "<math><mo><style><p title=\"</style><img src=x onerror=alert(33)>\"></p></style></mo></math>|img|onerror|alert(33)",
-    "<math><mn><style><p title=\"</style><img src=x onerror=alert(34)>\"></p></style></mn></math>|img|onerror|alert(34)",
-    "<math><ms><style><p title=\"</style><img src=x onerror=alert(35)>\"></p></style></ms></math>|img|onerror|alert(35)",
-    "<math><annotation-xml encoding=\"text/html\"><style><p title=\"</style><img src=x onerror=alert(36)>\"></p></style></annotation-xml></math>|img|onerror|alert(36)",
-    "<math><annotation-xml encoding=\"Application/XHTML+XML\"><style><p title=\"</style><img src=x onerror=alert(37)>\"></p></style></annotation-xml></math>|img|onerror|alert(37)",
-    // in svg, <script/> is closed: what follows is markup
-    "<svg><script/><img src=x onerror=alert(38)></svg>|img|onerror|alert(38)",
-    // form feed is html whitespace
-    "<a x=y\fhref=javascript:alert(39)>x</a>|a|href|javascript:alert(39)",
-    "<script>x</script\f><img src=x onerror=alert(40)>|img|onerror|alert(40)",
-    // svg in a mathml annotation-xml is svg, so its desc is an integration point
-    "<math><annotation-xml><svg><desc><style><p title=\"</style><img src=x onerror=alert(41)>\"></p></style></desc></svg></annotation-xml></math>|img|onerror|alert(41)",
-    // an end tag's name runs to whitespace, / or >: these are end tags named p"a=, p!a= (and so on), which don't
-    // match <p> and end at the first >, so the img follows them
-    "<p>x</p\"a=\"><img src=x onerror=alert(42)>\">|img|onerror|alert(42)",
-    "<p>x</p!a=\"><img src=x onerror=alert(43)>\">|img|onerror|alert(43)",
-    "<p>x</p'a='><img src=x onerror=alert(44)>'>|img|onerror|alert(44)",
-    "<p>x</p@a=\"><img src=x onerror=alert(45)>\">|img|onerror|alert(45)",
-    "<p>x</p a=\"><img src=x onerror=alert(46)>\">|img|onerror|alert(46)",
-    "<p>x</p　a=\"><img src=x onerror=alert(47)>\">|img|onerror|alert(47)",
-    // </ followed by something other than an ASCII letter is a bogus comment, which ends at the first >
-    "<p>x</p></1 a=\"><img src=x onerror=alert(48)>\">|img|onerror|alert(48)",
-    "<p>x<1>y</1 a=\"><img src=x onerror=alert(49)>\"></p>|img|onerror|alert(49)"
-  })
+  @MethodSource("browserModeCases")
   void testBrowserMode(String bodyHtml, String expectedElement, String expectedAttribute, String expectedValue) throws IOException {
     XhtmlNode document = new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<html><body>" + bodyHtml + "<p>end</p></body></html>", null);
     XhtmlNode found = find(document, expectedElement, expectedAttribute);
@@ -371,9 +387,9 @@ class XhtmlParserTests {
     "<p>x</p'a='><img src='x' onerror='alert(1)'/>'>",
     "<p>x</p@a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
     "<p>x</p;a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
-    "<p>x</p a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
-    "<p>x</p·a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
-    "<p>x</p　a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
+    "<p>x</p\u00A0a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
+    "<p>x</p\u00B7a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
+    "<p>x</p\u3000a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
     "<p>x</p></1 a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
     "<p>x<1>y</1 a=\"><img src=\"x\" onerror=\"alert(1)\"/>\"></p>"
   };
