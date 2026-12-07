@@ -1259,7 +1259,8 @@ public class Utilities {
    * Percent-encode any character that can't appear unescaped in a URL, leaving everything else 
    * alone. The set of characters left alone is the same set the validator accepts in xhtml 
    * links (UrlUtil.checkValidUrl), so it's safe to apply to an href that's already escaped. 
-   * e.g. http://snomed.info/id/{attribute} -> http://snomed.info/id/%7Battribute%7D
+   * e.g. http://snomed.info/id/{attribute} -> http://snomed.info/id/%7Battribute%7D. A backslash
+   * becomes '/', as a browser reads it (..\images\x.png -> ../images/x.png), not %5C
    */
   public static String escapeUrlChars(String url) {
     if (url == null) {
@@ -1279,6 +1280,8 @@ public class Utilities {
       int len = Character.charCount(cp);
       if (len == 1 && isValidUrlChar((char) cp)) {
         b.append((char) cp);
+      } else if (cp == '\\') {
+        b.append('/'); // a file path made on Windows: a browser reads \ as / in a URL, but not %5C
       } else if (len == 1 && Character.isSurrogate((char) cp)) {
         b.append("%EF%BF%BD"); // a lone surrogate: U+FFFD, as a browser encodes it (getBytes would make it '?')
       } else {

@@ -207,7 +207,9 @@ class XhtmlParserTests {
     "<svg><script/><img src=x onerror=alert(38)></svg>|img|onerror|alert(38)",
     // form feed is html whitespace
     "<a x=y\fhref=javascript:alert(39)>x</a>|a|href|javascript:alert(39)",
-    "<script>x</script\f><img src=x onerror=alert(40)>|img|onerror|alert(40)"
+    "<script>x</script\f><img src=x onerror=alert(40)>|img|onerror|alert(40)",
+    // svg in a mathml annotation-xml is svg, so its desc is an integration point
+    "<math><annotation-xml><svg><desc><style><p title=\"</style><img src=x onerror=alert(41)>\"></p></style></desc></svg></annotation-xml></math>|img|onerror|alert(41)"
   })
   void testBrowserMode(String html, String element, String attribute, String value) throws IOException {
     XhtmlNode x = new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<html><body>" + html + "<p>end</p></body></html>", null);
@@ -360,6 +362,37 @@ class XhtmlParserTests {
     Assertions.assertNotNull(doc.getElement("html"));
   }
 
+  /** U+FFFF (the parser's end of input) doesn't end the parse: it's reported, and what follows it is read */
+  @Test
+  void testNoncharacterFFFFDoesNotEndParsing() throws IOException {
+    XhtmlParser xp = new XhtmlParser().setXmlMode(true);
+    XhtmlNode x = xp.parse(DIV + "ok\uFFFF<p>more</p></div>", null).getDocumentElement();
+    Assertions.assertNotNull(x.getElement("p"));
+    Assertions.assertEquals("ok\uFFFD", x.getChildNodes().get(0).getContent());
+    Assertions.assertTrue(xp.getValidationIssues().stream().anyMatch(i -> I18nConstants.XHTML_XHTML_ILLEGAL_CHARACTER.equals(i.getName())));
+  }
+
+  /** parsing leniently, the end of the source ends an open comment or doctype (it didn't end the loop reading it) */
+  @ParameterizedTest
+  @ValueSource(strings = {"<div><p>x</p><!-- x", "<div><p>x</p><!--", "<div><!-- x -", "<!-- x", "<!DOCTYPE html", "<div><!DOCTYPE html"})
+  void testLenientEndOfSourceInCommentOrDoctype(String html) {
+    Assertions.assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+      try {
+        new XhtmlParser().setMustBeWellFormed(false).parse(html, null);
+      } catch (FHIRFormatError e) {
+        // fine: there may be no element; what matters is that it ends
+      }
+    }, html);
+    Assertions.assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+      try {
+        new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<html><body>" + html, null);
+      } catch (FHIRFormatError e) {
+        // as above
+      }
+    }, html);
+    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().parse(html, null), html);
+  }
+
   @Test
   void testWindows1252References() throws IOException {
     XhtmlNode x = new XhtmlParser().parseFragment(DIV + "&#x80; &#150; &#x81;</div>");
@@ -385,7 +418,15 @@ class XhtmlParserTests {
     "<svg><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></svg>",
     "<math><annotation-xml><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></annotation-xml></math>",
     "<math><annotation-xml encoding=\"text/plain\"><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></annotation-xml></math>",
-    "<svg><foreignObject><svg><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></svg></foreignObject></svg>"
+    "<svg><foreignObject><svg><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></svg></foreignObject></svg>",
+    // the integration points are only integration points in their own namespace: elsewhere, they're foreign elements
+    "<math><desc><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></desc></math>",
+    "<math><title><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></title></math>",
+    "<math><foreignObject><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></foreignObject></math>",
+    "<svg><mi><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></mi></svg>",
+    "<svg><mtext><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></mtext></svg>",
+    "<svg><annotation-xml encoding=\"text/html\"><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></annotation-xml></svg>",
+    "<svg><math><mi><svg><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></svg></mi></math></svg>"
   })
   void testBrowserModeForeignContentStaysForeign(String html) throws IOException {
     XhtmlNode x = parseInBrowserMode(html);

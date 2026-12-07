@@ -678,6 +678,13 @@ class UtilitiesTest {
     Assertions.assertNull(Utilities.escapeUrlChars(null));
   }
 
+  @Test
+  void testEscapeUrlCharsBackslash() {
+    // a path made on Windows: a browser reads \\ as /, so that's what's written, not %5C
+    Assertions.assertEquals("../images/icon.png", Utilities.escapeUrlChars("..\\images\\icon.png"));
+    Assertions.assertEquals("file:///C:/temp/a%20b.html", Utilities.escapeUrlChars("file:///C:\\temp\\a b.html"));
+  }
+
   @ParameterizedTest
   @CsvSource(delimiter = '|', value = {
     "a%20b|a b",
