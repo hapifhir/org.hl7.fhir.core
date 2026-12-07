@@ -2710,6 +2710,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   private boolean checkAddToParams(TerminologyClientContext tc, Parameters pin, CanonicalResource cr) {
+    if (cr instanceof CodeSystem && cr.hasUserData(UserDataNames.tx_from_server)) {
+      // a code system read from a terminology server (findTxResource) isn't the IG's or the user's: the server has
+      // it already, and tx.fhir.org refuses a tx-resource for a code system it supports itself (#2937)
+      logger.logDebugMessage(ILoggingService.LogCategory.CONTEXT, "not sent, from " + cr.getUserString(UserDataNames.tx_from_server) + ": " + cr.getVUrl());
+      return false;
+    }
     boolean cache = false;
     boolean addToParams = false;
     if (tc.usingCache()) {
@@ -4437,6 +4443,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
         scs.getCs().setWebPath(web);
         scs.getCs().setUserData(UserDataNames.render_external_link, scs.getServer()); // so we can render it differently
+        scs.getCs().setUserData(UserDataNames.tx_from_server, scs.getServer()); // so it isn't sent back to a server as a tx-resource
       }
       if (scs == null) {
         return null;
