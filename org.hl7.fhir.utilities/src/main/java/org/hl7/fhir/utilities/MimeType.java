@@ -161,7 +161,9 @@ public class MimeType {
 
     // not a comma in a quoted parameter value (text/plain; x="a,b", text/html is two types)
     for (String mimeType : splitOutsideQuotes(listString, ',', new boolean[1])) {
-      result.add(new MimeType(mimeType));
+      if (!mimeType.trim().isEmpty()) { // "a, b," is two types, not three
+        result.add(new MimeType(mimeType));
+      }
     }
     return result;
   }

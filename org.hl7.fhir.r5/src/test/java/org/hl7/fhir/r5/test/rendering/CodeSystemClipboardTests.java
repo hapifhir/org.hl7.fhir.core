@@ -70,7 +70,7 @@ class CodeSystemClipboardTests {
     Assertions.assertNotNull(span);
     String js = span.getAttribute("onClick");
     Assertions.assertTrue(js.startsWith("navigator.clipboard.writeText('"), js);
-    Assertions.assertFalse(js.substring("navigator.clipboard.writeText('".length(), js.length() - 3).matches(".*['\"<>\\n].*"), js);
+    Assertions.assertFalse(js.substring("navigator.clipboard.writeText('".length(), js.length() - 3).matches("(?s).*['\"<>\\n].*"), js); // (?s): or a second line break hides what follows it
     Assertions.assertTrue(js.contains("a\\u0027b"), js);
   }
 

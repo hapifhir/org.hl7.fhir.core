@@ -683,6 +683,10 @@ class UtilitiesTest {
     // a path made on Windows: a browser reads \\ as /, so that's what's written, not %5C
     Assertions.assertEquals("../images/icon.png", Utilities.escapeUrlChars("..\\images\\icon.png"));
     Assertions.assertEquals("file:///C:/temp/a%20b.html", Utilities.escapeUrlChars("file:///C:\\temp\\a b.html"));
+    // only in the path: in the query or fragment, a \\ is %5C
+    Assertions.assertEquals("a/b.html?x=c%5Cd#e%5Cf", Utilities.escapeUrlChars("a\\b.html?x=c\\d#e\\f"));
+    Assertions.assertEquals("a.html#e%5Cf", Utilities.escapeUrlChars("a.html#e\\f"));
+    Assertions.assertEquals("a.html?x%20y=%5C", Utilities.escapeUrlChars("a.html?x y=\\"));
   }
 
   @ParameterizedTest

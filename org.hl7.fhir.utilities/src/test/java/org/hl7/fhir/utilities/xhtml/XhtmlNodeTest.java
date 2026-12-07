@@ -79,10 +79,12 @@ public class XhtmlNodeTest {
 
   @Test
   public void testParseXXE() {
-    assertDoesNotThrow(() -> {
+    // a DOCTYPE inside the div isn't well formed (and its entities aren't declared): it's an error, and nothing is read
+    RuntimeException e = Assertions.assertThrows(RuntimeException.class, () -> {
       XhtmlNode dt = new XhtmlNode();
       dt.setValueAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">\n      <!DOCTYPE foo [ <!ENTITY xxe SYSTEM \"file://xxe.txt\">]>\n <p>This is some narrative  &xxe;</p>\n    </div>");
     });
+    Assertions.assertInstanceOf(FHIRFormatError.class, e.getCause());
   }
   
   @Test

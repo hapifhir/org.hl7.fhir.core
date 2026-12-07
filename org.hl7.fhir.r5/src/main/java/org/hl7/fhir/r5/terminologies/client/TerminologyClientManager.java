@@ -790,7 +790,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     }
     try {
       var client = findClientContext(server, null, false);
-      if (client.listsWithContent(canonical)) {
+      if (client.supportsSystem(canonical)) {
         serverSupportMap.put(key, true);
         return true;
       }

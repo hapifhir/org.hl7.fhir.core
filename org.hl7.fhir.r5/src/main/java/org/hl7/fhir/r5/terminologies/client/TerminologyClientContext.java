@@ -480,17 +480,22 @@ public class TerminologyClientContext {
   }
 
   /**
-   * true if the server's TerminologyCapabilities lists the code system (and version, if there is
-   * one). In the tx ecosystem, listing a code system (version) there says the server supports it -
+   * @deprecated use supportsSystem: this no longer looks at TerminologyCapabilities.codeSystem.content
+   */
+  @Deprecated
+  public boolean listsWithContent(String canonical) throws IOException {
+    return supportsSystem(canonical);
+  }
+
+  /**
+   * true if the server's TerminologyCapabilities lists the code system (and version, if system has
+   * one: system may be a canonical with a |version; for SNOMED CT, an edition matches the versions
+   * of it). In the tx ecosystem, listing a code system (version) there says the server supports it -
    * it can $validate-code against it - whatever TerminologyCapabilities.codeSystem.content says:
    * servers list stubs for code systems they hold in their own tables (e.g. SNOMED CT, with
    * content = not-present), and don't list code systems they can't validate against (Dec 2026,
    * agreed with Ontoserver). So the content isn't looked at here
    */
-  public boolean listsWithContent(String canonical) throws IOException {
-    return findSystemDeclaration(canonical) != null;
-  }
-
   public boolean supportsSystem(String system) throws IOException {
     return findSystemDeclaration(system) != null;
   }

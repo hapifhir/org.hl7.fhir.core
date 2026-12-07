@@ -58,4 +58,12 @@ class MimeTypeTest {
     assertTrue(bad.get(0).isValid());
     assertFalse(bad.get(1).isValid());
   }
+
+  @Test
+  void listsSkipBlankEntries() {
+    // a trailing comma (or two commas together) isn't another type
+    assertEquals(2, MimeType.parseList("text/plain, text/html,").size());
+    assertEquals(2, MimeType.parseList("text/plain,, text/html").size());
+    assertEquals(1, MimeType.parseList("text/plain, ").size());
+  }
 }
