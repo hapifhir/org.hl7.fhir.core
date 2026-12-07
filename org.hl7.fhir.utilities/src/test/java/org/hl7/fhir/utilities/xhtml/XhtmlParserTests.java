@@ -246,15 +246,16 @@ class XhtmlParserTests {
     Assertions.assertEquals(expectedValue, found.getAttribute(expectedAttribute), bodyHtml);
   }
 
-  private XhtmlNode find(XhtmlNode x, String element, String attribute) {
-    if (x.getNodeType() == NodeType.Element && element.equalsIgnoreCase(x.getName()) && x.hasAttribute(attribute)) {
-      return x;
+  /** the first element (depth-first, including searchRoot itself) named elementNameToFind, ignoring case, that has requiredAttributeName (exact case); null if none */
+  private XhtmlNode find(XhtmlNode searchRoot, String elementNameToFind, String requiredAttributeName) {
+    if (searchRoot.getNodeType() == NodeType.Element && elementNameToFind.equalsIgnoreCase(searchRoot.getName()) && searchRoot.hasAttribute(requiredAttributeName)) {
+      return searchRoot;
     }
-    if (x.hasChildren()) {
-      for (XhtmlNode c : x.getChildNodes()) {
-        XhtmlNode r = find(c, element, attribute);
-        if (r != null) {
-          return r;
+    if (searchRoot.hasChildren()) {
+      for (XhtmlNode c : searchRoot.getChildNodes()) {
+        XhtmlNode childResult = find(c, elementNameToFind, requiredAttributeName);
+        if (childResult != null) {
+          return childResult;
         }
       }
     }
