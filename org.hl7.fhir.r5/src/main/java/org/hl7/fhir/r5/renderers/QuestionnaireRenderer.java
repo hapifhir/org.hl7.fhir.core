@@ -923,9 +923,8 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
 
   @Nonnull 
   private String getImgPath(String code) throws IOException { 
-    return context.getLocalPrefix().length() > 0 
-        ? Utilities.path(context.getLocalPrefix(), code) 
-            : Utilities.path(code); 
+    // a URL, not a file path: always '/', whatever the OS (Utilities.path would use '\\' on Windows)
+    return context.getLocalPrefix().length() > 0 ? Utilities.pathURL(context.getLocalPrefix(), code) : code;
   } 
 
   private void item(XhtmlNode ul, String name, String value, String valueLink) { 

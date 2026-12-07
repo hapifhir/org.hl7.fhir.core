@@ -1395,6 +1395,7 @@ public class I18nConstants {
   public static final String XHTML_XHTML_Entity_Illegal = "XHTML_XHTML_Entity_Illegal";
   public static final String XHTML_XHTML_DUPLICATE_ATTRIBUTE = "XHTML_XHTML_DUPLICATE_ATTRIBUTE";
   public static final String XHTML_XHTML_BROWSER_READS_DIFFERENTLY = "XHTML_XHTML_BROWSER_READS_DIFFERENTLY";
+  public static final String XHTML_XHTML_ILLEGAL_CHARACTER = "XHTML_XHTML_ILLEGAL_CHARACTER";
   public static final String XHTML_XHTML_Image_Reference_Illegal = "XHTML_XHTML_Image_Reference_Illegal";
   public static final String XHTML_XHTML_NAME_INVALID = "XHTML_XHTML_Name_Invalid";
   public static final String XHTML_XHTML_NS_INVALID = "XHTML_XHTML_NS_InValid";

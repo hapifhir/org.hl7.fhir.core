@@ -480,13 +480,32 @@ public class ConceptMapRenderer extends TerminologyRenderer {
       String code = ExtensionUtilities.readStringExtension(ccm, ExtensionDefinitions.EXT_OLD_CONCEPTMAP_EQUIVALENCE);
       td.ahOrNot(codeHref(eqcs.equivalence(), code), code).tx(presentEquivalenceCode(code));
     } else {
-      String code = VersionUtilities.isR5Plus(context.getContext().getFHIRVersion()) ? null :  ccm.getRelationship().toR4Code();
+      String code = eqcs.r5Plus ? null : toR4Code(ccm.getRelationship());
       if (code != null) {
         td.ahOrNot(codeHref(eqcs.equivalence(), code), code).tx(presentEquivalenceCode(code));
       } else {
         code = ccm.getRelationship().toCode();
         td.ahOrNot(codeHref(eqcs.primary, code), code).tx(presentRelationshipCode(code));
       }
+    }
+  }
+
+  /**
+   * The R4 (and earlier) ConceptMap equivalence code for an R5 relationship, for rendering a map in a pre-R5 context,
+   * where the codes link to the concept-map-equivalence code system. (Not on the generated enumeration: it would be
+   * lost the next time it was generated)
+   */
+  private static String toR4Code(ConceptMapRelationship relationship) {
+    if (relationship == null) {
+      return null;
+    }
+    switch (relationship) {
+      case RELATEDTO: return "relatedto";
+      case EQUIVALENT: return "equivalent";
+      case SOURCEISNARROWERTHANTARGET: return "wider";
+      case SOURCEISBROADERTHANTARGET: return "narrower";
+      case NOTRELATEDTO: return "disjoint";
+      default: return null;
     }
   }
 
