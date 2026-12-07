@@ -22,6 +22,11 @@ class ManagedWebAccessUserAgentTest {
     ManagedWebAccess.setUserAgent(null);
   }
 
+  /** Loads the default settings, ignoring fhir-settings.json */
+  private static void loadDefaultSettings() {
+    ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().build());
+  }
+
   @Test
   void toolNameGetsTheCoreVersion() {
     ManagedWebAccess.setUserAgent("fhir/validator/1.2.3");
@@ -39,7 +44,7 @@ class ManagedWebAccessUserAgentTest {
   @Test
   void loadingSettingsKeepsTheToolName() {
     ManagedWebAccess.setUserAgent("fhir/publisher/2.0.0");
-    ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().build());
+    loadDefaultSettings();
     assertEquals("fhir/publisher/2.0.0 " + CORE, ManagedWebAccess.getUserAgent());
   }
 

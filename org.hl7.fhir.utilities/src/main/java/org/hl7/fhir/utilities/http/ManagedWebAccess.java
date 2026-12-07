@@ -111,12 +111,10 @@ public class ManagedWebAccess {
   @Getter
   private static volatile String userAgent = VersionUtil.toolingUserAgent(DEFAULT_USER_AGENT);
 
-  // the server details in use: addedServerDetails, then those from the settings. Replaced, never changed, by the
-  // (synchronized) methods that set them, so a reader always sees a whole list
+  // the server details in use. Replaced, never changed, by the (synchronized) methods that set them, so a reader
+  // always sees a whole list
   private static volatile List<ServerDetailsPOJO> serverDetailsList;
   private static volatile IHTTPAuthenticationProvider defaultAuthenticationProvider;
-  private static List<ServerDetailsPOJO> settingsServerDetails = new ArrayList<>();
-  private static List<ServerDetailsPOJO> addedServerDetails = new ArrayList<>();
 
   /**
    * @param accessPolicy the global policy for accessing web resources.
@@ -242,6 +240,10 @@ public class ManagedWebAccess {
    * {@link FhirSettingsPOJO#DEFAULT_COMBINATION_LOGIC} (i.e. {@code overrides} takes precedence over
    * {@link FhirSettings} for any non-null scalar field, and its {@code servers} and {@code certificateSources}
    * are appended to those from {@link FhirSettings}).
+   * <p/>
+   * The servers in {@code overrides} don't take precedence: the details used for a request are the first whose url
+   * matches it, so a server from {@link FhirSettings} with a matching url is used instead. To put server details ahead
+   * of those in use, see {@link #prependServerDetails(ServerDetailsPOJO)}.
    *
    * @param overrides a {@link FhirSettingsPOJO} to combine with the settings from {@link FhirSettings}
    */
@@ -271,33 +273,45 @@ public class ManagedWebAccess {
   }
 
   /**
-   * Puts the details of a server ahead of those from fhir-settings.json, leaving every other setting as it is - for a
-   * credential a tool is given as it runs, such as the token the IG Publisher sends to tx.fhir.org for an IG that may
-   * send code systems the server supports itself. The details used for a request are the first whose url matches it:
-   * the same scheme, host and port, and a path that starts with the url's path. Details added for the same url (and
-   * type) replace the ones added before; they're kept when the settings are loaded again (see clearAddedServerDetails)
+   * Puts the given server details ahead of all the server details in use, so they take precedence over the
+   * servers from fhir-settings.json and from earlier calls. No other setting changes.
+   * <p/>
+   * <b>Warning:</b> this changes global state. {@code ManagedWebAccess} is static, so the details apply to every
+   * request made through it after this call, from any thread and any code in the same JVM, not only the caller's.
+   * Accessors obtained before the call keep the server details they were created with. An {@code allowHttp}
+   * setting in the details applies at once, to every accessor.
+   * <p/>
+   * Use it for a credential that a tool is given while it runs, rather than one stored in fhir-settings.json. For
+   * example, the IG Publisher sends tx.fhir.org a token for an IG that is allowed to send code systems the server
+   * already supports.
+   * <p/>
+   * The details used for a request are the first whose url matches it: the same scheme, host and port, and a path
+   * that starts with the url's path. Those details decide the credentials, and also whether the request may use plain
+   * HTTP or reach a private network. Set {@code allowHttp} and {@code allowPrivateNetwork} here as well if the server
+   * needs them, because these details hide any other details for the same server.
+   * <p/>
+   * Any details already in use with the same url and type are removed, so calling this again for a server and type
+   * replaces the details given before. Loading the settings again, with any of the {@code loadFrom...} methods,
+   * replaces all the server details, including the ones given here, so call this after loading them.
    *
-   * @param details the server: an absolute http or https url, and how to authenticate to it
-   * @throws IllegalArgumentException if the url isn't one, or the authentication is missing what it needs: details
-   *   like that would match nothing, or break every request they match
+   * @param details the server's details and how to authenticate to it.
+   *   The details are copied, so changing this object afterwards has no effect.
+   * @throws IllegalArgumentException if {@code details} is null, the url isn't an absolute http or https url, or the
+   *   authentication type is missing, unknown, or lacks what it needs (a token, an apikey, or a username and
+   *   password). Details like that would match nothing, or break every request they match.
    */
-  public static synchronized void addServerDetails(ServerDetailsPOJO details) {
+  public static synchronized void prependServerDetails(ServerDetailsPOJO details) {
     checkServerDetails(details);
-    List<ServerDetailsPOJO> added = new ArrayList<>();
-    added.add(details.copy());
-    for (ServerDetailsPOJO d : addedServerDetails) {
-      if (!(d.getUrl().equals(details.getUrl()) && Objects.equals(d.getType(), details.getType()))) {
-        added.add(d);
+    List<ServerDetailsPOJO> list = new ArrayList<>();
+    list.add(details.copy());
+    if (serverDetailsList != null) {
+      for (ServerDetailsPOJO d : serverDetailsList) {
+        if (!(details.getUrl().equals(d.getUrl()) && Objects.equals(d.getType(), details.getType()))) {
+          list.add(d);
+        }
       }
     }
-    addedServerDetails = added;
-    useServerDetails();
-  }
-
-  /** Forgets the server details given to addServerDetails (the details from the settings stay) */
-  public static synchronized void clearAddedServerDetails() {
-    addedServerDetails = new ArrayList<>();
-    useServerDetails();
+    useServerDetails(list);
   }
 
   private static void checkServerDetails(ServerDetailsPOJO details) {
@@ -345,14 +359,11 @@ public class ManagedWebAccess {
   private static synchronized void applySettings(FhirSettingsPOJO settings) {
     setAccessPolicy(settings.getProhibitNetworkAccess() != null && settings.getProhibitNetworkAccess() ? WebAccessPolicy.PROHIBITED : WebAccessPolicy.DIRECT);
     setSsrfProtectionEnabled(settings.getSsrfProtectionEnabled() == null || settings.getSsrfProtectionEnabled());
-    settingsServerDetails = new ArrayList<>(settings.getServers() == null ? Collections.emptyList() : settings.getServers());
-    useServerDetails();
+    useServerDetails(new ArrayList<>(settings.getServers() == null ? Collections.emptyList() : settings.getServers()));
   }
 
-  /** the added details, then the settings' (called holding the lock) */
-  private static void useServerDetails() {
-    List<ServerDetailsPOJO> list = new ArrayList<>(addedServerDetails);
-    list.addAll(settingsServerDetails);
+  /** called holding the lock */
+  private static void useServerDetails(List<ServerDetailsPOJO> list) {
     serverDetailsList = list;
     defaultAuthenticationProvider = new ServerDetailsPOJOHTTPAuthProvider(list);
   }
