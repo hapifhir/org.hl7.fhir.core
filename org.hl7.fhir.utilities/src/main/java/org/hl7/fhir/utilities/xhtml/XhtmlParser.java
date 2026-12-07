@@ -720,16 +720,47 @@ public class XhtmlParser {
           node.addComment(readToTagEnd()).setLocation(markLocation());
         else if (peekChar() == '/') {
           readChar();
-          String en = readName();
-          if (en.length() == 0) {
-            en = readToTagEnd(); // not an end tag a browser knows (</ p>): ends at the first >
-          } else {
-            // the rest of the end tag, as a browser reads it (a > in a quoted value doesn't end it)
-            if (!skipEndTagAttributes() && mustBeWellFormed) {
+          if (peekChar() == '>') {
+            // </> : a browser ignores it
+            if (mustBeWellFormed) {
+              throw new FHIRFormatError("Malformed XHTML: \"</>\" is not an end tag"+descLoc());
+            }
+            readChar();
+            continue;
+          }
+          if (!isAsciiAlpha(peekChar())) {
+            // </ followed by anything but an ASCII letter (</1 x=">">, </ p>) isn't an end tag to a browser: it's a
+            // comment that ends at the first >, and what follows is markup
+            String sc = readToTagEnd();
+            if (mustBeWellFormed) {
+              throw new FHIRFormatError("Malformed XHTML: \"</"+sc+">\" is not an end tag"+descLoc());
+            }
+            browserReadsDifferently("</"+(sc.length() > 20 ? sc.substring(0, 20)+"..." : sc)+">");
+            node.addComment(sc).setLocation(markLocation());
+            continue;
+          }
+          // the name runs to whitespace, / or >, as a browser reads it (so </p"x="> is an end tag named p"x=, not p)
+          String en = readEndTagName();
+          if (mustBeWellFormed) {
+            // xml: nothing but whitespace after the name
+            skipHtmlWhitespace();
+            if (peekChar() == END_OF_CHARS) {
               throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
             }
-            skipWhiteSpace();
+            if (peekChar() != '>') {
+              throw new FHIRFormatError("Malformed XHTML: the end tag \"</"+en+">\" has attributes or a '/'"+descLoc());
+            }
+            readChar();
+          } else {
+            skipHtmlWhitespace();
+            if (xmlMode && peekChar() != '>' && peekChar() != END_OF_CHARS) {
+              // not xml, though a browser ignores what's there
+              browserReadsDifferently("</"+en+" "+peekChar()+"...");
+            }
+            // the rest of the end tag, as a browser reads it (a > in a quoted value doesn't end it)
+            skipEndTagAttributes();
           }
+          skipWhiteSpace();
           ElementName n = new ElementName(en);
           if (sameElementName(node.getName(), n.getName()))
             return;
@@ -924,6 +955,31 @@ public class XhtmlParser {
     return c == ' ' || c == '\t' || c == '\n' || c == '\f' || c == '\r';
   }
 
+  /** skips whitespace as html has it (see isHtmlWhitespace) */
+  private void skipHtmlWhitespace() throws IOException {
+    while (isHtmlWhitespace(peekChar())) {
+      readChar();
+    }
+  }
+
+  private static boolean isAsciiAlpha(char ch) {
+    return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+  }
+
+  /**
+   * An end tag's name, as a browser reads it: everything up to whitespace, / or > (not just the name characters, so
+   * that </p"x="> is an end tag named p"x=", and the quote doesn't start an attribute value)
+   */
+  private String readEndTagName() throws IOException {
+    StringBuilder s = new StringBuilder();
+    char c = peekChar();
+    while (c != END_OF_CHARS && c != '>' && c != '/' && !isHtmlWhitespace(c)) {
+      s.append(readChar());
+      c = peekChar();
+    }
+    return s.toString();
+  }
+
   private static char asciiLowerCase(char ch) {
     return ch >= 'A' && ch <= 'Z' ? (char) (ch + ('a' - 'A')) : ch;
   }
@@ -1098,8 +1154,7 @@ public class XhtmlParser {
   private void parseAttributes(XhtmlNode node, boolean foreign) throws FHIRFormatError, IOException 
   {
     Set<String> names = new HashSet<>(); // the names so far, lowercased: see putAttribute
-    while (isHtmlWhitespace(peekChar()))
-      readChar();
+    skipHtmlWhitespace();
     while (peekChar() != '>' && peekChar() != END_OF_CHARS)
     {
       if (peekChar() == '/') {
@@ -1108,8 +1163,7 @@ public class XhtmlParser {
         }
         // a / that doesn't end the tag (<script/x>) is ignored, as a browser ignores it
         readChar();
-        while (isHtmlWhitespace(peekChar()))
-          readChar();
+        skipHtmlWhitespace();
         continue;
       }
       String name = readName();
@@ -1120,8 +1174,7 @@ public class XhtmlParser {
       {
         throw new FHIRFormatError("Unable to read attribute on <"+node.getName()+">"+descLoc());
       }
-      while (isHtmlWhitespace(peekChar()))
-        readChar();
+      skipHtmlWhitespace();
 
       if (isNameChar(peekChar()) || peekChar() == '>' || peekChar() == '/')
         putAttribute(node, names, name, null);
@@ -1132,15 +1185,13 @@ public class XhtmlParser {
       else
       {
         readChar();
-        while (isHtmlWhitespace(peekChar()))
-          readChar();
+        skipHtmlWhitespace();
         if (peekChar() == '"' || peekChar() == '\'')
           putAttribute(node, names, name, parseAttributeValue(readChar()));
         else
           putAttribute(node, names, name, parseAttributeValue(END_OF_CHARS));
       }
-      while (isHtmlWhitespace(peekChar()))
-        readChar();
+      skipHtmlWhitespace();
     }
   }
 
@@ -1540,7 +1591,7 @@ public class XhtmlParser {
 
   private String readName() throws IOException
   {
-    if (pushback.length() == 0) {
+    if (pushback.isEmpty()) {
       // straight from the source. Name characters are never line breaks, so all readChar() would do
       // with each of them is move on a column
       int start = srcPos;
