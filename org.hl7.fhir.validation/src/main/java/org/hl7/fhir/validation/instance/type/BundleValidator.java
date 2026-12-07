@@ -1123,7 +1123,7 @@ public class BundleValidator extends BaseValidator {
           if (!org.hl7.fhir.utilities.Base64.isBase64(data)) {
             @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
             //single literal character split
-            String[] dataParts = data.split("\\.");
+            String[] dataParts = data.split("\\.", -1);
             if (dataParts.length == 3) {
               d = data;
               ok = rule(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CHECKED_DATA_B64) && ok;
@@ -1149,7 +1149,11 @@ public class BundleValidator extends BaseValidator {
     boolean ok = true;
     @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //single literal character split
-    String[] parts = d.split("\\.");
+    // -1: keep trailing empty parts (hdr.. is three parts, the last two empty), so that what's checked is what's there
+    String[] parts = d.split("\\.", -1);
+    if (parts.length != 3) {
+      return rule(errors, "2026-12-07", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_JWS_PARTS, parts.length);
+    }
     JsonObject header = parseJsonOrError(errors, stack, Base64.decodeBase64(parts[0]), I18nConstants.BUNDLE_SIGNATURE_HEADER_PARSE);
     String canon = null;
     String kid = null;

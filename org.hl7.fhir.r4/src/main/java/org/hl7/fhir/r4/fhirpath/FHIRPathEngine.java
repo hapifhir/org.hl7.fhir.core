@@ -3443,8 +3443,11 @@ public class FHIRPathEngine {
   }
 
   private boolean sameUnit(Quantity left, Quantity right) {
-    if (left.hasCode() && right.hasCode()) {
-      return left.getCode().equals(right.getCode());
+    // with a code on either side, the codes decide: a unit with no code (a resource Quantity's display text, 'mg') is
+    // not the UCUM unit 'mg' - as for equality. Units are only compared when neither has a code (tablets and tablets,
+    // or the calendar year and month)
+    if (left.hasCode() || right.hasCode()) {
+      return left.hasCode() && right.hasCode() && left.getCode().equals(right.getCode());
     }
     String lu = calendarUnit(left.getUnit());
     String ru = calendarUnit(right.getUnit());

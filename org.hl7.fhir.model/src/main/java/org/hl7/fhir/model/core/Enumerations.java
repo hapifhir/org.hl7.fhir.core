@@ -10370,17 +10370,28 @@ public class Enumerations {
                 return false;
           return Utilities.existsInList(codeString, "related-to", "equivalent", "source-is-narrower-than-target", "source-is-broader-than-target", "not-related-to");
         }
-        public String toCode() {
-          switch (this) {
-            case RELATEDTO: return "related-to";
-            case EQUIVALENT: return "equivalent";
-            case SOURCEISNARROWERTHANTARGET: return "source-is-narrower-than-target";
-            case SOURCEISBROADERTHANTARGET: return "source-is-broader-than-target";
-            case NOTRELATEDTO: return "not-related-to";
-            case NULL: return null;
-            default: return "?";
-          }
+      public String toCode() {
+        switch (this) {
+          case RELATEDTO: return "related-to";
+          case EQUIVALENT: return "equivalent";
+          case SOURCEISNARROWERTHANTARGET: return "source-is-narrower-than-target";
+          case SOURCEISBROADERTHANTARGET: return "source-is-broader-than-target";
+          case NOTRELATEDTO: return "not-related-to";
+          case NULL: return null;
+          default: return "?";
         }
+      }
+      public String toR4Code() {
+        switch (this) {
+          case RELATEDTO: return "relatedto";
+          case EQUIVALENT: return "equivalent";
+          case SOURCEISNARROWERTHANTARGET: return "wider";
+          case SOURCEISBROADERTHANTARGET: return "narrower";
+          case NOTRELATEDTO: return "disjoint";
+          case NULL: return null;
+          default: return "?";
+        }
+      }
         public String getSystem() {
           switch (this) {
             case RELATEDTO: return "http://hl7.org/fhir/concept-map-relationship";

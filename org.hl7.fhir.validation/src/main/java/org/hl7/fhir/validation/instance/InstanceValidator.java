@@ -8709,7 +8709,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           if (ei.isAdditionalSlice() && ei.getDefinition() != null) {
             if (ei.getDefinition().getSlicing().getRules().equals(ElementDefinition.SlicingRules.OPEN) ||
                 ei.getDefinition().getSlicing().getRules().equals(ElementDefinition.SlicingRules.OPENATEND) && true /* TODO: replace "true" with condition to check that this element is at "end" */) {
-              if (!ignoreSlicingHint(ei.getDefinition(), profile)) { 
+              if (!ignoreSlicingHint(ei.getDefinition(), profile) && !isGenericExtensionInExtensionDefinition(ei, profile)) { 
                 slicingHint(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, ei.line(), ei.col(), ei.getPath(), false, isProfile(slicer) || isCritical(ei.getSliceInfo()), 
                     context.formatMessage(I18nConstants.THIS_ELEMENT_DOES_NOT_MATCH_ANY_KNOWN_SLICE_,
                         profile == null ? "" : "defined in the profile " + profile.getVersionedUrl()),
@@ -8822,6 +8822,44 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   private boolean ignoreSlicingHint(ElementDefinition definition, StructureDefinition profile) {
     if (profile.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/") && "Observation.code.coding".equals(definition.getPath())) {
       return true;
+    }
+    return false;
+  }
+
+  /**
+   * An extension that is allowed anywhere (context Element or Extension) can appear inside a complex
+   * extension without being one of its named slices. When we're validating against the extension
+   * definition itself (not a profile on it), it isn't useful to tell the user it doesn't match a slice:
+   * whether the extension is allowed there is checked separately, when the extension itself is validated.
+   */
+  private boolean isGenericExtensionInExtensionDefinition(ElementInfo ei, StructureDefinition profile) {
+    if (profile == null || !"Extension".equals(profile.getType()) || profile.getDerivation() != TypeDerivationRule.CONSTRAINT
+        || !"http://hl7.org/fhir/StructureDefinition/Extension".equals(profile.getBaseDefinitionNoVersion())) {
+      return false;
+    }
+    Element e = ei.getElement();
+    if (e == null || !"Extension".equals(e.fhirType())) {
+      return false;
+    }
+    String url = e.getNamedChildValue("url", false);
+    if (url == null || !Utilities.isAbsoluteUrl(url)) {
+      return false;
+    }
+    String u = url.contains("|") ? url.substring(0, url.indexOf("|")) : url;
+    StructureDefinition ex = getExtensionDefinition(profile, u);
+    if (ex == null) {
+      return false;
+    }
+    for (StructureDefinitionContextComponent ctxt : ex.getContextList()) {
+      if (ctxt.getType() == ExtensionContextType.ELEMENT && ctxt.hasExpression()) {
+        String en = ctxt.getExpression();
+        if (en.contains("#")) {
+          en = en.substring(en.indexOf("#")+1);
+        }
+        if (Utilities.existsInList(en, "Element", "Extension")) {
+          return true;
+        }
+      }
     }
     return false;
   }

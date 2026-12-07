@@ -14,7 +14,6 @@ import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.exceptions.TerminologyServiceException;
-import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.model.*;
@@ -482,16 +481,14 @@ public class TerminologyClientContext {
 
   /**
    * true if the server's TerminologyCapabilities lists the code system (and version, if there is
-   * one), and doesn't say its content is anything other than complete or fragment. An R4 server
-   * says what the content is in the cross-version extension
+   * one). In the tx ecosystem, listing a code system (version) there says the server supports it -
+   * it can $validate-code against it - whatever TerminologyCapabilities.codeSystem.content says:
+   * servers list stubs for code systems they hold in their own tables (e.g. SNOMED CT, with
+   * content = not-present), and don't list code systems they can't validate against (Dec 2026,
+   * agreed with Ontoserver). So the content isn't looked at here
    */
   public boolean listsWithContent(String canonical) throws IOException {
-    TerminologyCapabilitiesCodeSystemComponent tccs = findSystemDeclaration(canonical);
-    if (tccs == null) {
-      return false;
-    }
-    String content = tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
-    return content == null || Utilities.existsInList(content, "complete", "fragment");
+    return findSystemDeclaration(canonical) != null;
   }
 
   public boolean supportsSystem(String system) throws IOException {

@@ -10,7 +10,6 @@ import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
-import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.hl7.fhir.utilities.logging.ILoggingService;
@@ -481,27 +480,14 @@ public class TerminologyClientContext {
 
   /**
    * true if the server's TerminologyCapabilities lists the code system (and version, if there is
-   * one), and doesn't say its content is anything other than complete or fragment. An R4 server
-   * says what the content is in the cross-version extension
+   * one). In the tx ecosystem, listing a code system (version) there says the server supports it -
+   * it can $validate-code against it - whatever TerminologyCapabilities.codeSystem.content says:
+   * servers list stubs for code systems they hold in their own tables (e.g. SNOMED CT, with
+   * content = not-present), and don't list code systems they can't validate against (Dec 2026,
+   * agreed with Ontoserver). So the content isn't looked at here
    */
   public boolean listsWithContent(String canonical) throws IOException {
-    org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs = findSystemDeclaration(canonical);
-    if (tccs == null) {
-      return false;
-    }
-    String content = tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
-
-    /*
-    There's a couple of problems with this code here:
-
-    * some servers do not return a value for content. if we assume that no content means no service, then we
-      ignore what servers have  - this proved to be a problem when I tried it (Nov 2026).
-    * fragment. The whole question of what to do when the server has a fragment (what fragment?) is
-      basically broken; there's ongoing discussion amongst the terminology community about what to do in
-      that case (and what to do about their versions). For now, if the server has a fragment, we don't send ours.
-      We will re-evaluate this when the community has some resolution to these issues.
-     */
-    return content == null || Utilities.existsInList(content, "complete", "fragment");
+    return findSystemDeclaration(canonical) != null;
   }
 
   public boolean supportsSystem(String system) throws IOException {

@@ -8,7 +8,7 @@
 
 ## Other code changes
 
-* FHIRPath: adding or subtracting two quantities written with the same calendar keyword keeps it (4 days + 1 day is 5 days, not 5 'd'), as does scaling one; '1 year'.toQuantity() (and month) keeps the UCUM unit it parses to ('a'), so it prints as 1 'a' and re-parses to the same value
+* FHIRPath: adding or subtracting two quantities written with the same calendar keyword keeps it (4 days + 1 day is 5 days, not 5 'd'), as does scaling one; '1 year'.toQuantity() (and month) keeps the UCUM unit it parses to ('a'), so it prints as 1 'a' and re-parses to the same value; a quantity with a unit but no code (unit text only) is compared with, or added to, another only if neither has a code and their units are the same, so 10 'mg' (unit text only) is no longer equal to 10 'mg' (UCUM)
 * ManagedWebAccess.addServerDetails: put the details of a server (a token a tool is given as it runs) ahead of those from fhir-settings.json, leaving the other settings as they are
 * Messages: TX_SPECIAL_CODE_SYSTEM_SENT, for a terminology server that refuses a code system it supports itself sent as a tx-resource
 * Performance: the serialisers (JSON, XML, RDF) check the model context of the resource or type they compose (`Base.checkModelContext`), instead of walking the whole tree on every compose (`assertModelContext`); the whole tree is checked with an `assert` (`hasConsistentModelContext`), in the test suites

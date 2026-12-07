@@ -3625,3 +3625,58 @@ v: {
 
 }
 -------------------------------------------------------------------------------------
+{"code" : {
+  "coding" : [{
+    "system" : "http://terminology.hl7.org/CodeSystem/condition-category",
+    "code" : "encounter-diagnosis",
+    "display" : "Encounter Diagnosis"
+  },
+  {
+    "system" : "http://snomed.info/sct",
+    "code" : "439401001",
+    "display" : "Diagnosis"
+  }]
+}, "url": "http://hl7.org/fhir/ValueSet/condition-category", "version": "5.0.0", "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Condition|5.0.0]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Encounter Diagnosis",
+  "code" : "encounter-diagnosis",
+  "system" : "http://terminology.hl7.org/CodeSystem/condition-category",
+  "version" : "1.0.1",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/condition-category|5.0.0: Analysing http://hl7.org/fhir/ValueSet/condition-category|5.0.0 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/condition-category|5.0.0: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n1ms http://hl7.org/fhir/ValueSet/condition-category|5.0.0: Prepare include[0]: \"(http://terminology.hl7.org/CodeSystem/condition-category)\"\n2ms http://hl7.org/fhir/ValueSet/condition-category|5.0.0: CodeSystem found: \"http://terminology.hl7.org/CodeSystem/condition-category|1.0.1\"\n2ms http://hl7.org/fhir/ValueSet/condition-category|5.0.0: Validate \"[http://terminology.hl7.org/CodeSystem/condition-category#encounter-diagnosis (\"Encounter Diagnosis\"), http://snomed.info/sct#439401001 (\"Diagnosis\")]\"\n2ms http://hl7.org/fhir/ValueSet/condition-category|5.0.0: Check \"http://terminology.hl7.org/CodeSystem/condition-category#encounter-diagnosis\"\n2ms http://hl7.org/fhir/ValueSet/condition-category|5.0.0: CodeSystem found: http://terminology.hl7.org/CodeSystem/condition-category|1.0.1 for http://terminology.hl7.org/CodeSystem/condition-category\n2ms http://hl7.org/fhir/ValueSet/condition-category|5.0.0: check code in (http://terminology.hl7.org/CodeSystem/condition-category) at CodeableConcept.coding[0]\n2ms http://hl7.org/fhir/ValueSet/condition-category|5.0.0: Code \"encounter-diagnosis\" found in http://terminology.hl7.org/CodeSystem/condition-category|1.0.1\n2ms http://hl7.org/fhir/ValueSet/condition-category|5.0.0: Check \"http://snomed.info/sct#439401001\"\n2ms http://hl7.org/fhir/ValueSet/condition-category|5.0.0: Include for http://terminology.hl7.org/CodeSystem/condition-category not considered for \"http://snomed.info/sct\"",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r5"
+    }],
+    "severity" : "information",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "this-code-not-in-vs"
+      }],
+      "text" : "The provided code 'http://snomed.info/sct#439401001 ('Diagnosis')' is not in the value set 'http://hl7.org/fhir/ValueSet/condition-category|5.0.0'"
+    },
+    "expression" : ["CodeableConcept.coding[1].code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------

@@ -776,8 +776,8 @@ public class TerminologyClientManager implements ITerminologyClientManager {
 
   /**
    * Whether a candidate server has the content of a code system (canonical may have a version).
-   * What its TerminologyCapabilities says comes first: if it lists the code system, and doesn't say
-   * the content is anything other than complete or fragment, that's enough. Otherwise its CodeSystem
+   * What its TerminologyCapabilities says comes first: if it lists the code system, that's enough,
+   * whatever content it reports (listing it says the server supports it). Otherwise its CodeSystem
    * resources are searched for, and one with complete or fragment content is needed.
    *
    * Only candidates are checked (see actuallySupportsAll): a server that provides services for a

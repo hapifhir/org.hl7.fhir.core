@@ -65,4 +65,21 @@ class TxTesterSortersTests {
     assertEquals("alpha", parts.get(1).getPart("code").getValue().primitiveValue());
     assertEquals("zeta", parts.get(2).getPart("code").getValue().primitiveValue());
   }
+
+  @Test
+  void unknownSystemParametersAreSortedByValue() {
+    // a server names each unknown system once, in any order: the test cases list them sorted
+    Parameters po = new Parameters();
+    po.addParameter().setName("x-caused-by-unknown-system").setValue(new org.hl7.fhir.model.core.CanonicalType("http://example.org/b"));
+    po.addParameter().setName("result").setValue(new org.hl7.fhir.model.core.BooleanType(false));
+    po.addParameter().setName("x-caused-by-unknown-system").setValue(new org.hl7.fhir.model.core.CanonicalType("http://example.org/a"));
+    po.addParameter().setName("x-unknown-system").setValue(new org.hl7.fhir.model.core.CanonicalType("http://example.org/d"));
+    po.addParameter().setName("x-unknown-system").setValue(new org.hl7.fhir.model.core.CanonicalType("http://example.org/c"));
+
+    TxTesterSorters.sortParameters(po);
+
+    assertEquals(List.of("result", "x-caused-by-unknown-system", "x-caused-by-unknown-system", "x-unknown-system", "x-unknown-system"), names(po.getParameterList()));
+    List<String> values = po.getParameterList().stream().skip(1).map(p -> p.getValue().primitiveValue()).collect(Collectors.toList());
+    assertEquals(List.of("http://example.org/a", "http://example.org/b", "http://example.org/c", "http://example.org/d"), values);
+  }
 }
