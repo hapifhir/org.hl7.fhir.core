@@ -3401,13 +3401,34 @@ public class FHIRPathEngine {
 
   /**
    * The calendar duration keyword the Quantity was written with, plural (3 days, 1 year: 'days', 'years'), or null. For
-   * week and less, the keyword is the UCUM unit (1 day = 1 'd'); only how it's written differs
+   * week and less, the keyword is the UCUM unit (1 day = 1 'd'); only how it's written differs. When there's a code,
+   * the code decides: the unit is only the keyword if the code is the keyword's own UCUM unit (a resource's
+   * {2, 'years', UCUM 'a'} is 2 'a', not 2 calendar years)
    */
   private static String calendarKeyword(Quantity q) {
     if (!q.hasUnit() || !Utilities.existsInList(q.getUnit(), "year", "years", "month", "months", "week", "weeks", "day", "days", "hour", "hours", "minute", "minutes", "second", "seconds", "millisecond", "milliseconds")) {
       return null;
     }
-    return q.getUnit().endsWith("s") ? q.getUnit() : q.getUnit() + "s";
+    String keyword = q.getUnit().endsWith("s") ? q.getUnit() : q.getUnit() + "s";
+    if (q.hasCode()) {
+      if (q.hasSystem() && !"http://unitsofmeasure.org".equals(q.getSystem())) {
+        return null;
+      }
+      String ucum;
+      switch (keyword) {
+      case "weeks": ucum = "wk"; break;
+      case "days": ucum = "d"; break;
+      case "hours": ucum = "h"; break;
+      case "minutes": ucum = "min"; break;
+      case "seconds": ucum = "s"; break;
+      case "milliseconds": ucum = "ms"; break;
+      default: ucum = null; // year and month: the calendar ones have no code (UCUM 'a' and 'mo' aren't them)
+      }
+      if (!q.getCode().equals(ucum)) {
+        return null;
+      }
+    }
+    return keyword;
   }
 
   /** "year" or "month" for a calendar year or month (which isn't a UCUM unit), or null */
