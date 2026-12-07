@@ -295,8 +295,8 @@ public class XhtmlParser {
     DEFINED_ENTITIES = Collections.unmodifiableMap(entities);
   }
 
+  /** the entities a DOCTYPE in the content declares: only in xml mode, strictly (see readDoctypeInContent) */
   private Map<String, String> declaredEntities = new HashMap<>();
-
 
   public XhtmlParser() {
     super();
@@ -712,8 +712,19 @@ public class XhtmlParser {
             browserReadsDifferently("<!"+(sc.length() > 20 ? sc.substring(0, 20)+"..." : sc)+">");
             node.addComment(sc).setLocation(markLocation());
           } else {
-            pushChar('!');
-            sc = readToCommentEnd(true);
+            // a DOCTYPE is only allowed before the root element. A browser ignores it here: it's read like a comment, that
+            // ends at the first > (so what follows that is markup), and any entities it declares aren't. In xml mode, the
+            // comment it becomes is reported (by the validator: XHTML_XHTML_DOCTYPE_ILLEGAL); otherwise, strictly, it's an
+            // error
+            if (mustBeWellFormed && startsWithIgnoreCase("doctype")) {
+              if (!xmlMode) {
+                throw new FHIRFormatError("Malformed XHTML: a DOCTYPE is only allowed before the root element"+descLoc());
+              }
+              sc = readDoctypeInContent();
+            } else {
+              pushChar('!');
+              sc = readToCommentEnd(true);
+            }
             node.addComment(sc).setLocation(markLocation());
           }
         } else if (peekChar() == '?')
@@ -775,6 +786,7 @@ public class XhtmlParser {
             // still wrong, and a caller that keeps the tree (rather than failing the parse) has no
             // other way to know. See getRecoveryNotes().
             noteRecovery(node, err);
+            unwindPoint = null; // (one left from closing something earlier is closed already)
             for (int i = parents.size() - 1; i >= 0; i--)
             {
               if (sameElementName(parents.get(i).getName(), n.getName()))
@@ -800,12 +812,16 @@ public class XhtmlParser {
             }
           }
         }
-        else if (Character.isLetterOrDigit(peekChar()))
+        else if (isAsciiAlpha(peekChar()))
         {
           parseElement(node, parents, nsm);
         }
-        else
+        else if (mustBeWellFormed)
           throw new FHIRFormatError("Unable to Parse HTML - node '" + node.getName() + "' has unexpected content '"+peekChar()+"' (last text = '"+lastText+"'"+descLoc());
+        else {
+          // a tag starts with an ASCII letter: to a browser, < followed by anything else (<1, <é, < ) is text
+          s.append('<');
+        }
       }
       else if (peekChar() == '&') // escaping && 
       {
@@ -900,20 +916,27 @@ public class XhtmlParser {
    * are ordinary foreign elements, and their content is foreign too
    */
   private boolean isForeignContent(XhtmlNode node, List<XhtmlNode> parents) {
-    String ns = null; // the namespace of the content: null for html, else "svg" or "math"
+    String ns = null; // the namespace of the content: html (null, or MATHML_TEXT), else "svg" or "math"
     for (XhtmlNode p : parents) {
       ns = contentNamespace(p, ns);
     }
     if (node != null) {
       ns = contentNamespace(node, ns);
     }
-    return ns != null;
+    return isForeignNamespace(ns);
+  }
+
+  /** whether content in ns (as contentNamespace gives it) is foreign: svg or math, not html */
+  private static boolean isForeignNamespace(String ns) {
+    return ns != null && !MATHML_TEXT.equals(ns);
   }
 
   /**
-   * The namespace of the content of n (null for html, else "svg", "math" or ANNOTATION_XML), given ns, the namespace of the content
-   * n is in. An element in html is html, unless it's svg or math; an element in foreign content has the namespace of
-   * that content
+   * The namespace of the content of n (null for html, else "svg", "math", ANNOTATION_XML or MATHML_TEXT), given ns, the
+   * namespace of the content n is in. An element in html is html, unless it's svg or math; an element in foreign content
+   * has the namespace of that content, unless it's one of the html elements that break out of it (p, div, img etc.: a
+   * browser closes the svg or math, and they're html). In a mathml text integration point (mi, mo, mn, ms, mtext), the
+   * content is html, except that mglyph and malignmark are mathml there
    */
   private static String contentNamespace(XhtmlNode n, String ns) {
     if (n.getName() == null) {
@@ -921,8 +944,12 @@ public class XhtmlParser {
     }
     String name = asciiLowerCase(n.getName());
     String ens;
-    if (ns == null) {
-      ens = "svg".equals(name) ? "svg" : "math".equals(name) ? "math" : null;
+    if (ns == null || MATHML_TEXT.equals(ns)) {
+      if (MATHML_TEXT.equals(ns) && Utilities.existsInList(name, "mglyph", "malignmark")) {
+        ens = "math";
+      } else {
+        ens = "svg".equals(name) ? "svg" : "math".equals(name) ? "math" : null;
+      }
     } else if (ANNOTATION_XML.equals(ns)) {
       ens = "svg".equals(name) ? "svg" : "math"; // svg in annotation-xml is svg
     } else {
@@ -931,11 +958,14 @@ public class XhtmlParser {
     if (ens == null) {
       return null;
     }
+    if (ns != null && !MATHML_TEXT.equals(ns) && isBreakout(n)) {
+      return null;
+    }
     if ("svg".equals(ens) && Utilities.existsInList(name, "foreignobject", "desc", "title")) {
       return null;
     }
     if ("math".equals(ens) && Utilities.existsInList(name, "mi", "mo", "mn", "ms", "mtext")) {
-      return null;
+      return MATHML_TEXT;
     }
     if ("math".equals(ens) && "annotation-xml".equals(name)) {
       String enc = n.getAttribute("encoding");
@@ -949,6 +979,24 @@ public class XhtmlParser {
 
   /** the content of a mathml annotation-xml that isn't html: mathml, except that an svg element in it is svg */
   private static final String ANNOTATION_XML = "math:annotation-xml";
+
+  /** the content of a mathml text integration point (mi, mo, mn, ms, mtext): html, except for mglyph and malignmark */
+  private static final String MATHML_TEXT = "math:text";
+
+  /** the html elements that break out of svg and math: a browser closes the foreign content, and they're html */
+  private static final Set<String> BREAKOUT_ELEMENTS = Set.of("b", "big", "blockquote", "body", "br", "center", "code",
+      "dd", "div", "dl", "dt", "em", "embed", "h1", "h2", "h3", "h4", "h5", "h6", "head", "hr", "i", "img", "li", "listing",
+      "menu", "meta", "nobr", "ol", "p", "pre", "ruby", "s", "small", "span", "strong", "strike", "sub", "sup", "table",
+      "tt", "u", "ul", "var");
+
+  /** whether the element breaks out of svg or math, when it's in it (font does only with a color, face or size) */
+  private static boolean isBreakout(XhtmlNode n) {
+    String name = asciiLowerCase(n.getName());
+    if ("font".equals(name)) {
+      return n.getAttribute("color") != null || n.getAttribute("face") != null || n.getAttribute("size") != null;
+    }
+    return BREAKOUT_ELEMENTS.contains(name);
+  }
 
   /** whitespace as html has it (not Java's, which includes characters like U+3000 that a browser takes as content) */
   private static boolean isHtmlWhitespace(char c) {
@@ -982,36 +1030,6 @@ public class XhtmlParser {
 
   private static char asciiLowerCase(char ch) {
     return ch >= 'A' && ch <= 'Z' ? (char) (ch + ('a' - 'A')) : ch;
-  }
-
-  /**
-   * The rest of an end tag after the first characters of its name, up to and including the >. To a browser, an end
-   * tag's name runs to whitespace, / or >: </p"x="> is an end tag named p"x=" that ends at the first >, so the " doesn't
-   * start a quoted value (which would hide the markup after the >). (Not inline in parseElementInner, to keep its stack
-   * frame small: it recurses once per nesting level.) Returns the whole name
-   */
-  private String readEndTagRest(String en) throws IOException {
-    StringBuilder rest = new StringBuilder();
-    while (peekChar() != END_OF_CHARS && peekChar() != '>' && peekChar() != '/' && !isHtmlWhitespace(peekChar())) {
-      rest.append(readChar());
-    }
-    if (mustBeWellFormed) {
-      // XML: only whitespace between the name and the >. No attributes
-      while (isHtmlWhitespace(peekChar())) {
-        readChar();
-      }
-      if (peekChar() == END_OF_CHARS) {
-        throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
-      }
-      if (peekChar() != '>' || rest.length() > 0) {
-        throw new FHIRFormatError("Malformed XHTML: the end tag </"+en+rest+"> is not well formed"+descLoc());
-      }
-      readChar();
-    } else {
-      // the rest of the end tag, as a browser reads it (a > in a quoted value doesn't end it)
-      skipEndTagAttributes();
-    }
-    return en + rest;
   }
 
   /**
@@ -1139,7 +1157,8 @@ public class XhtmlParser {
     markLocation();
     String rawName = readName();
     // in browser mode, an element in svg or math (or that is svg or math) is foreign: its name keeps the svg case
-    boolean foreign = browserMode && (isForeignContent(parent, parents) || Utilities.existsInList(asciiLowerCase(rawName), "svg", "math"));
+    boolean inForeign = browserMode && isForeignContent(parent, parents);
+    boolean foreign = inForeign || (browserMode && Utilities.existsInList(asciiLowerCase(rawName), "svg", "math"));
     ElementName name = new ElementName(browserMode ? browserElementName(rawName, foreign) : rawName);
     XhtmlNode node = parent.addTag(name.getName());
     node.setLocation(markLocation());
@@ -1148,6 +1167,7 @@ public class XhtmlParser {
     newParents.add(parent);
     parseAttributes(node, foreign);
     markLocation();
+    XhtmlNode closeForeign = inForeign && isBreakout(node) ? breakOut(node, newParents) : null;
     namespaceMap = normalizeNamespaces(name, node, namespaceMap, false);
     boolean rawText = isRawText(name.getName(), newParents);
     boolean rcdata = isRcdata(name.getName(), newParents);
@@ -1167,6 +1187,37 @@ public class XhtmlParser {
       node.setEmptyExpanded(true);
       parseElementInner(node, newParents, namespaceMap);
     }
+    if (closeForeign != null && !(unwindPoint != null && newParents.contains(unwindPoint))) {
+      // the svg or math the element broke out of is closed: what follows is in the html it was in. (Unless an end tag
+      // in the element closed one of the elements it's in: they're outside the svg or math, so that closes it too)
+      unwindPoint = closeForeign;
+    }
+  }
+
+  /**
+   * node is an html element that breaks out of the svg or math it's in (see BREAKOUT_ELEMENTS): a browser closes the
+   * foreign elements, up to the html element (or integration point) they're in, and puts node there. So move it there,
+   * and make newParents (node's parents, to be) end there. Returns the outermost foreign element, which is to be closed
+   * once node is read, or null if there's no html to break out into (the svg or math is the root)
+   */
+  private XhtmlNode breakOut(XhtmlNode node, List<XhtmlNode> newParents) {
+    String ns = null;
+    int host = -1;
+    for (int i = 0; i < newParents.size(); i++) {
+      ns = contentNamespace(newParents.get(i), ns);
+      if (!isForeignNamespace(ns)) {
+        host = i;
+      }
+    }
+    if (host < 0 || host == newParents.size() - 1) {
+      return null;
+    }
+    XhtmlNode parent = newParents.get(newParents.size() - 1);
+    parent.getChildNodes().remove(parent.getChildNodes().size() - 1); // node, just added
+    newParents.get(host).addChildNode(node);
+    XhtmlNode outermost = newParents.get(host + 1);
+    newParents.subList(host + 1, newParents.size()).clear();
+    return outermost;
   }
 
   /*
@@ -1365,6 +1416,25 @@ public class XhtmlParser {
     }
   }
 
+  /** whether the characters to be read next are s (lower case, ASCII), in any case, without reading them */
+  private boolean startsWithIgnoreCase(String s) {
+    int pl = pushback.length();
+    for (int i = 0; i < s.length(); i++) {
+      char c;
+      if (i < pl) {
+        c = pushback.charAt(pl - 1 - i);
+      } else if (srcPos + i - pl < src.length()) {
+        c = src.charAt(srcPos + i - pl);
+      } else {
+        return false;
+      }
+      if (asciiLowerCase(c) != s.charAt(i)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   private char peekChar() throws IOException
   {
     int pl = pushback.length();
@@ -1485,8 +1555,6 @@ public class XhtmlParser {
         readChar();
     }
 
-    boolean doctypeEntities = false;
-
     boolean done = false;
     if (!simple) {
       // <!--> and <!---> are whole (empty) comments to a browser, and what follows is markup
@@ -1534,16 +1602,8 @@ public class XhtmlParser {
           }
         } else 
           s.append('-');
-      } else if (doctypeEntities && c == ']') {
-        s.append(readChar());
-        if (peekChar() == '>') {
-          done = true;
-        }
-      } else if (simple && peekChar() == '>' && !doctypeEntities) {
+      } else if (simple && peekChar() == '>') {
         done = true;
-      } else if (c == '[' && s.toString().startsWith("DOCTYPE ")) {
-        doctypeEntities = true;
-        s.append(readChar());
       } else if (c != END_OF_CHARS) {
         s.append(readChar());
       } else if (mustBeWellFormed) {
@@ -1557,10 +1617,65 @@ public class XhtmlParser {
       readChar();
       skipWhiteSpace();
     }
-    if (doctypeEntities) {
-      parseDoctypeEntities(s.toString());
-    }
     return s.toString();
+  }
+
+  /**
+   * A DOCTYPE in the content, in xml mode, strictly (after the <!): the validator reports the comment it becomes. Its
+   * internal subset ([...]) runs to the ], and the general entities it declares with a quoted value are declared, as
+   * their (unread) value: a SYSTEM entity's is the URL. xml's own (amp, lt, gt, quot, apos) can't be declared again
+   */
+  private String readDoctypeInContent() throws IOException, FHIRFormatError {
+    StringBuilder s = new StringBuilder();
+    boolean subset = false;
+    while (true) {
+      char c = peekChar();
+      if (c == END_OF_CHARS) {
+        throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
+      }
+      if (c == '>' && !subset) {
+        readChar();
+        break;
+      }
+      if (c == '[') {
+        subset = true;
+      } else if (c == ']') {
+        subset = false;
+      }
+      s.append(readChar());
+    }
+    skipWhiteSpace();
+    String d = s.toString();
+    int i = d.indexOf("<!ENTITY");
+    while (i >= 0) {
+      int end = d.indexOf('>', i);
+      if (end < 0) {
+        break;
+      }
+      declareEntity(d.substring(i + 8, end).trim());
+      i = d.indexOf("<!ENTITY", end);
+    }
+    return d;
+  }
+
+  /** decl is an entity declaration, after <!ENTITY: name, then (perhaps SYSTEM or PUBLIC and) a quoted value */
+  private void declareEntity(String decl) {
+    int e = 0;
+    while (e < decl.length() && !isHtmlWhitespace(decl.charAt(e))) {
+      e++;
+    }
+    String name = decl.substring(0, e);
+    int q = e;
+    while (q < decl.length() && decl.charAt(q) != '"' && decl.charAt(q) != '\'') {
+      q++;
+    }
+    if (q == decl.length() || name.isEmpty() || "%".equals(name) || Utilities.existsInList(name, "quot", "amp", "apos", "lt", "gt")) {
+      return; // not a general entity with a value, or one of xml's own
+    }
+    int qe = decl.indexOf(decl.charAt(q), q + 1);
+    if (qe > q) {
+      declaredEntities.put(name, decl.substring(q + 1, qe));
+    }
   }
 
   /**
@@ -1594,24 +1709,6 @@ public class XhtmlParser {
       }
     }
     return b.substring(0, b.length() - 3);
-  }
-
-  private void parseDoctypeEntities(String s) {
-    while (s.contains("<!ENTITY")) {
-      s = s.substring(s.indexOf("<!ENTITY"));
-      int e = s.indexOf(">");
-      String ed = s.substring(0, e+1);
-      s = s.substring(e+1);
-      ed = ed.substring(8).trim();
-      e = ed.indexOf(" ");
-      String n = ed.substring(0, e).trim();
-      ed = ed.substring(e).trim();
-      e = ed.indexOf(" "); // SYSTEM
-      ed = ed.substring(e).trim();
-      String v = ed.substring(0, ed.length()-1);
-      declaredEntities.put(n, v);
-    }
-
   }
 
   private boolean isNameChar(char ch)
@@ -2107,8 +2204,9 @@ public class XhtmlParser {
         error(I18nConstants.XHTML_XHTML_Entity_Illegal, ref + ";");
       }
       s.append('\uFFFD');
-    } else if (cp >= 0x80 && cp <= 0x9F) {
-      // a browser reads these as the windows-1252 characters (&#x80; is the euro sign), not the C1 controls
+    } else if (cp >= 0x80 && cp <= 0x9F && (browserMode || !xmlMode)) {
+      // a browser reads these as the windows-1252 characters (&#x80; is the euro sign), not the C1 controls. XML
+      // reads them as the C1 controls
       s.append(WINDOWS_1252_C1[cp - 0x80]);
     } else {
       s.appendCodePoint(cp);

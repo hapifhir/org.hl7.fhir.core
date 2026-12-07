@@ -223,7 +223,22 @@ class XhtmlParserTests {
       imgOnerror("<p>x</p\u3000a=\"><img src=x onerror=alert(47)>\">", "alert(47)"),
       // </ followed by something other than an ASCII letter is a bogus comment, which ends at the first >
       imgOnerror("<p>x</p></1 a=\"><img src=x onerror=alert(48)>\">", "alert(48)"),
-      imgOnerror("<p>x<1>y</1 a=\"><img src=x onerror=alert(49)>\"></p>", "alert(49)")
+      imgOnerror("<p>x<1>y</1 a=\"><img src=x onerror=alert(49)>\"></p>", "alert(49)"),
+      imgOnerror("<p>x</p=\"><img src=x onerror=alert(50)>\">", "alert(50)"),
+      // an html element (p, b, font with color, face or size etc.) breaks out of svg or math: it's html, so a CDATA
+      // section in it is a bogus comment (which ends at the first >), and style in it is raw text
+      imgOnerror("<svg><p><![CDATA[><img src=x onerror=alert(51)>]]></p></svg>", "alert(51)"),
+      imgOnerror("<math><b><![CDATA[><img src=x onerror=alert(52)>]]></b></math>", "alert(52)"),
+      imgOnerror("<svg><p><style><p title=\"</style><img src=x onerror=alert(53)>\"></p></style></p></svg>", "alert(53)"),
+      imgOnerror("<svg><font color=red><![CDATA[><img src=x onerror=alert(54)>]]></font></svg>", "alert(54)"),
+      // mglyph and malignmark in a mathml text integration point are mathml, so style in them isn't raw text
+      imgOnerror("<math><mi><mglyph><style><img src=x onerror=alert(55)></style></mglyph></mi></math>", "alert(55)"),
+      imgOnerror("<math><mi><malignmark><style><img src=x onerror=alert(56)></style></malignmark></mi></math>", "alert(56)"),
+      // a tag starts with an ASCII letter: <1 and <\u00E9 are text, so the img that follows is markup
+      imgOnerror("<1 x=\"><img src=x onerror=alert(57)>\">", "alert(57)"),
+      imgOnerror("<\u00E9 x=\"><img src=x onerror=alert(58)>\">", "alert(58)"),
+      // a DOCTYPE in the content is a bogus comment, which ends at the first >
+      imgOnerror("<!DOCTYPE x [ ><img src=x onerror=alert(59)> ]>", "alert(59)")
     );
   }
 
@@ -244,73 +259,6 @@ class XhtmlParserTests {
     XhtmlNode found = find(document, expectedElement, expectedAttribute);
     Assertions.assertNotNull(found, bodyHtml);
     Assertions.assertEquals(expectedValue, found.getAttribute(expectedAttribute), bodyHtml);
-  @CsvSource(delimiter = '|', quoteCharacter = '`', value = { // (not ': some cases have ' in them)
-    "<a href=\"javascript:alert(1)\" href=\"ok.html\">x</a>|a|href|javascript:alert(1)",
-    "<img src=\"x.png\" onerror=\"alert(1)\" ONERROR=\"ok()\" alt=\"\"/>|img|onerror|alert(1)",
-    "<!--><img src=\"x.png\" onerror=\"alert(2)\" alt=\"\"/>-->|img|onerror|alert(2)",
-    "<!---><img src=\"x.png\" onerror=\"alert(3)\" alt=\"\"/>-->|img|onerror|alert(3)",
-    "<!-- a --!><img src=\"x.png\" onerror=\"alert(4)\" alt=\"\"/>-->|img|onerror|alert(4)",
-    "<![CDATA[><img src=\"x.png\" onerror=\"alert(5)\" alt=\"\"/>]]>|img|onerror|alert(5)",
-    "<a href=javascript:alert(6)//x>x</a>|a|href|javascript:alert(6)//x",
-    "<img/src=\"x.png\"/onerror=\"alert(7)\" alt=\"\"/>|img|onerror|alert(7)",
-    "<img src=x onerror=alert(8) alt=x>|img|onerror|alert(8)",
-    "<noscript><p title=\"</noscript><img src=x onerror=alert(9)>\"></p></noscript>|img|onerror|alert(9)",
-    "<svg><style><img src=\"x\" onerror=\"alert(10)\"/></style></svg>|img|onerror|alert(10)",
-    "<style>p {}</STYLE ><img src=\"x\" onerror=\"alert(11)\"/>|img|onerror|alert(11)",
-    // title and textarea are RCDATA: they end at their end tag, whatever the markup in them looks like
-    "<title><p title=\"</title><img src=x onerror=alert(12)>\"></p></title>|img|onerror|alert(12)",
-    "<textarea><p title=\"</textarea><img src=x onerror=alert(13)>\"></p></textarea>|img|onerror|alert(13)",
-    // a browser ignores the / in <iframe/>: the raw text still follows
-    "<iframe/><p title=\"</iframe><img src=x onerror=alert(14)>\"></p>|img|onerror|alert(14)",
-    "<script/><p title=\"</script><img src=x onerror=alert(15)>\"></p>|img|onerror|alert(15)",
-    // html integration points in svg and math: their content is html again
-    "<svg><foreignObject><style><p title=\"</style><img src=x onerror=alert(16)>\"></p></style></foreignObject></svg>|img|onerror|alert(16)",
-    "<math><mtext><style><p title=\"</style><img src=x onerror=alert(17)>\"></p></style></mtext></math>|img|onerror|alert(17)",
-    // ASCII case folding only: </scr\u0130pt> doesn't end a script
-    "<script>x</scr\u0130pt><p title=\"</script><img src=x onerror=alert(18)>\"></p>|img|onerror|alert(18)",
-    // html whitespace only: </script\u3000> doesn't end a script
-    "<script>x</script\u3000><p title=\"</script><img src=x onerror=alert(19)>\"></p>|img|onerror|alert(19)",
-    // in svg, script has markup in it (and an html element breaks out into the page)
-    "<svg><script><img src=x onerror=alert(20)></script></svg>|img|onerror|alert(20)",
-    // a > in a quoted value doesn't end an end tag
-    "<p>x</p x=\"><!--\"><img src=x onerror=alert(21)>-->|img|onerror|alert(21)",
-    "<style>x</style x=\"><!--\"><img src=x onerror=alert(22)>-->|img|onerror|alert(22)",
-    // names are lower case to a browser
-    "<a HREF=\"javascript:alert(23)\">x</a>|a|href|javascript:alert(23)",
-    "<IMG SRC=x ONERROR=alert(24)>|img|onerror|alert(24)",
-    // html whitespace only, between attributes
-    "<a x=\u3000 href=javascript:alert(25)>x</a>|a|href|javascript:alert(25)",
-    // end tags: single quotes, an unquoted value, and an = with no name (which a browser ends at the first >)
-    "<p>x</p x='><!--'><img src=x onerror=alert(26)>-->|img|onerror|alert(26)",
-    "<p>x</p x=a\"><img src=x onerror=alert(27)>|img|onerror|alert(27)",
-    "<p>x</p =\">\"<img src=x onerror=alert(28)>|img|onerror|alert(28)",
-    "<style>x</style =\">\"<img src=x onerror=alert(29)>|img|onerror|alert(29)",
-    // the other html integration points
-    "<svg><desc><style><p title=\"</style><img src=x onerror=alert(30)>\"></p></style></desc></svg>|img|onerror|alert(30)",
-    "<svg><title><style><p title=\"</style><img src=x onerror=alert(31)>\"></p></style></title></svg>|img|onerror|alert(31)",
-    "<math><mi><style><p title=\"</style><img src=x onerror=alert(32)>\"></p></style></mi></math>|img|onerror|alert(32)",
-    "<math><mo><style><p title=\"</style><img src=x onerror=alert(33)>\"></p></style></mo></math>|img|onerror|alert(33)",
-    "<math><mn><style><p title=\"</style><img src=x onerror=alert(34)>\"></p></style></mn></math>|img|onerror|alert(34)",
-    "<math><ms><style><p title=\"</style><img src=x onerror=alert(35)>\"></p></style></ms></math>|img|onerror|alert(35)",
-    "<math><annotation-xml encoding=\"text/html\"><style><p title=\"</style><img src=x onerror=alert(36)>\"></p></style></annotation-xml></math>|img|onerror|alert(36)",
-    "<math><annotation-xml encoding=\"Application/XHTML+XML\"><style><p title=\"</style><img src=x onerror=alert(37)>\"></p></style></annotation-xml></math>|img|onerror|alert(37)",
-    // in svg, <script/> is closed: what follows is markup
-    "<svg><script/><img src=x onerror=alert(38)></svg>|img|onerror|alert(38)",
-    // form feed is html whitespace
-    "<a x=y\fhref=javascript:alert(39)>x</a>|a|href|javascript:alert(39)",
-    "<script>x</script\f><img src=x onerror=alert(40)>|img|onerror|alert(40)",
-    // svg in a mathml annotation-xml is svg, so its desc is an integration point
-    "<math><annotation-xml><svg><desc><style><p title=\"</style><img src=x onerror=alert(41)>\"></p></style></desc></svg></annotation-xml></math>|img|onerror|alert(41)",
-    // an end tag's name runs to whitespace, / or >: the " and = are part of it, so the end tag ends at the first >
-    "<p>x</p\"x=\"><img src=x onerror=alert(42)>\">|img|onerror|alert(42)",
-    "<p>x</p=\"><img src=x onerror=alert(43)>\">|img|onerror|alert(43)",
-    "<p>x</p'x='><img src=x onerror=alert(44)>'>|img|onerror|alert(44)"
-  })
-  void testBrowserMode(String html, String element, String attribute, String value) throws IOException {
-    XhtmlNode x = new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<html><body>" + html + "<p>end</p></body></html>", null);
-    XhtmlNode e = find(x, element, attribute);
-    Assertions.assertNotNull(e, html);
-    Assertions.assertEquals(value, e.getAttribute(attribute), html);
   }
 
   /** the first element (depth-first, including searchRoot itself) named elementNameToFind, ignoring case, that has requiredAttributeName (exact case); null if none */
@@ -539,6 +487,52 @@ class XhtmlParserTests {
     Assertions.assertEquals("\u20AC \u2013 \u0081", x.getChildNodes().get(0).getContent());
   }
 
+  /** &#128; to &#159; are the windows-1252 characters to a browser, but the C1 controls to xml */
+  @Test
+  void testWindows1252ReferencesOnlyInBrowserMode() throws IOException {
+    XhtmlNode x = new XhtmlParser().setXmlMode(true).parse(DIV + "<p>&#128;</p></div>", "div");
+    Assertions.assertEquals("\u0080", x.getElement("div").getElement("p").allText());
+    x = parseInBrowserMode("<p>&#128;</p>");
+    Assertions.assertEquals("\u20AC", x.getElement("html").getElement("body").getElement("p").allText());
+  }
+
+  /** a tag starts with an ASCII letter: strictly, < followed by anything else is an error */
+  @ParameterizedTest
+  @ValueSource(strings = {"<1 x=\"><img src=x onerror=alert(1)>\">", "<\u00E9 x=\"><img src=x onerror=alert(1)>\">", "a < b"})
+  void testTagStartIsAnAsciiLetter(String html) throws IOException {
+    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().setXmlMode(true).parse(DIV + html + "</div>", "div"), html);
+    XhtmlNode x = new XhtmlParser().setMustBeWellFormed(false).parseFragment(DIV + html + "</div>");
+    Assertions.assertTrue(x.allText().contains("<"), html);
+  }
+
+  /**
+   * a DOCTYPE in the content is an error strictly (in xml mode, the validator reports the comment it becomes). Otherwise
+   * it's a bogus comment that ends at the first >, as a browser reads it, and the entities in it aren't declared: nothing
+   * overrides &amp; (or any other reference)
+   */
+  @Test
+  void testDoctypeInContent() throws IOException {
+    String html = "<!DOCTYPE x [ <!ENTITY amp \"<img src=x onerror=alert(1)>\"> <!ENTITY xxe SYSTEM \"file://xxe.txt\"> ]><p>&amp;</p>";
+    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().parse(DIV + html + "</div>", "div"));
+    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().parse(DIV + "<!doctype x><p>a</p></div>", "div"));
+    XhtmlNode div = new XhtmlParser().setXmlMode(true).parse(DIV + html + "</div>", "div").getElement("div");
+    Assertions.assertTrue(div.getChildNodes().get(0).getContent().startsWith("DOCTYPE x ["));
+    Assertions.assertNull(find(div, "img", "onerror"));
+    Assertions.assertEquals("&", div.getElement("p").allText());
+    // (there, it declares its other entities, as their value: unread, for a SYSTEM one)
+    div = new XhtmlParser().setXmlMode(true).parse(DIV + "<!DOCTYPE x [ <!ENTITY e \"ok\"> <!ENTITY f SYSTEM 'file://f.txt'> ]><p>&e; &f;</p></div>", "div").getElement("div");
+    Assertions.assertEquals("ok file://f.txt", div.getElement("p").allText());
+    XhtmlNode x = new XhtmlParser().setMustBeWellFormed(false).parseFragment(DIV + html + "</div>");
+    Assertions.assertNull(find(x, "img", "onerror"));
+    Assertions.assertEquals("&", x.getElement("p").allText());
+    x = parseInBrowserMode(html);
+    Assertions.assertNull(find(x, "img", "onerror"));
+    Assertions.assertEquals("&", x.getElement("html").getElement("body").getElement("p").allText());
+    // an entity a DOCTYPE in the content declares isn't declared
+    XhtmlNode y = new XhtmlParser().setMustBeWellFormed(false).parseFragment(DIV + "<!DOCTYPE x [ <!ENTITY e \"bad\"> ]><p>&e;</p></div>");
+    Assertions.assertFalse(y.allText().contains("bad"));
+  }
+
   private XhtmlNode parseInBrowserMode(String html) throws IOException {
     return new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<html><body>" + html + "<p>end</p></body></html>", null);
   }
@@ -566,7 +560,10 @@ class XhtmlParserTests {
     "<svg><mi><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></mi></svg>",
     "<svg><mtext><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></mtext></svg>",
     "<svg><annotation-xml encoding=\"text/html\"><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></annotation-xml></svg>",
-    "<svg><math><mi><svg><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></svg></mi></math></svg>"
+    "<svg><math><mi><svg><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></svg></mi></math></svg>",
+    // font only breaks out with a color, face or size
+    "<svg><font><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></font></svg>",
+    "<math><font class=\"x\"><style><p title=\"</style><img src=x onerror=alert(1)>\"></p></style></font></math>"
   })
   void testBrowserModeForeignContentStaysForeign(String html) throws IOException {
     XhtmlNode x = parseInBrowserMode(html);
