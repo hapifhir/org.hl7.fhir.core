@@ -1,6 +1,7 @@
 package org.hl7.fhir.utilities.xhtml;
 
 import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -239,15 +240,31 @@ class XhtmlParserTests {
     Assertions.assertEquals("HREF", p.getDuplicateAttributes().get(0).getAttribute());
   }
 
+  /**
+   * As XML these are fine (and are read as XML), but a browser reads them differently: an error, which says why
+   */
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+    "<!-->x-->|" + I18nConstants.XHTML_XHTML_BROWSER_READS_DIFFERENTLY,
+    "<![CDATA[x]]>|" + I18nConstants.XHTML_XHTML_BROWSER_READS_DIFFERENTLY,
+    "<a href=\"a\" href=\"b\">x</a>|" + I18nConstants.XHTML_XHTML_DUPLICATE_ATTRIBUTE
+  })
+  void testXmlModeReportsWhatBrowsersReadDifferently(String html, String messageId) throws IOException {
+    XhtmlParser p = new XhtmlParser();
+    p.setXmlMode(true);
+    p.parse(DIV + html + "</div>", null);
+    Assertions.assertEquals(1, p.getValidationIssues().size(), html);
+    Assertions.assertEquals(messageId, p.getValidationIssues().get(0).getName(), html);
+  }
+
+  /**
+   * The canonical form (used for signatures) writes a tab, line feed or carriage return in an attribute value, and a
+   * carriage return in text, as a character reference (it used to leave out the '&')
+   */
   @Test
-  void testXmlModeReportsWhatBrowsersReadDifferently() throws IOException {
-    // as XML these are fine (and are read as XML), but a browser reads them differently: errors
-    for (String html : new String[] {"<!-->x-->", "<![CDATA[x]]>", "<a href=\"a\" href=\"b\">x</a>"}) {
-      XhtmlParser p = new XhtmlParser();
-      p.setXmlMode(true);
-      p.parse(DIV + html + "</div>", null);
-      Assertions.assertFalse(p.getValidationIssues().isEmpty(), html);
-    }
+  void testCanonicalComposerCharacterReferences() throws IOException {
+    XhtmlNode x = new XhtmlParser().parseFragment(DIV + "<p title=\"a&#x9;b&#xA;c&#xD;d\">e&#xD;f</p></div>");
+    Assertions.assertEquals("<div><p title=\"a&#x9;b&#xA;c&#xD;d\">e&#xD;f</p></div>", new XhtmlComposer(true).setCanonical(true).compose(x));
   }
 
   /**
