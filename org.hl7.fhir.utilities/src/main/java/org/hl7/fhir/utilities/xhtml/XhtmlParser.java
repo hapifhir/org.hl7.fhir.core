@@ -724,10 +724,7 @@ public class XhtmlParser {
           if (en.length() == 0) {
             en = readToTagEnd(); // not an end tag a browser knows (</ p>): ends at the first >
           } else {
-            // the rest of the end tag, as a browser reads it (a > in a quoted value doesn't end it)
-            if (!skipEndTagAttributes() && mustBeWellFormed) {
-              throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
-            }
+            en = readEndTagRest(en);
             skipWhiteSpace();
           }
           ElementName n = new ElementName(en);
@@ -926,6 +923,36 @@ public class XhtmlParser {
 
   private static char asciiLowerCase(char ch) {
     return ch >= 'A' && ch <= 'Z' ? (char) (ch + ('a' - 'A')) : ch;
+  }
+
+  /**
+   * The rest of an end tag after the first characters of its name, up to and including the >. To a browser, an end
+   * tag's name runs to whitespace, / or >: </p"x="> is an end tag named p"x=" that ends at the first >, so the " doesn't
+   * start a quoted value (which would hide the markup after the >). (Not inline in parseElementInner, to keep its stack
+   * frame small: it recurses once per nesting level.) Returns the whole name
+   */
+  private String readEndTagRest(String en) throws IOException {
+    StringBuilder rest = new StringBuilder();
+    while (peekChar() != END_OF_CHARS && peekChar() != '>' && peekChar() != '/' && !isHtmlWhitespace(peekChar())) {
+      rest.append(readChar());
+    }
+    if (mustBeWellFormed) {
+      // XML: only whitespace between the name and the >. No attributes
+      while (isHtmlWhitespace(peekChar())) {
+        readChar();
+      }
+      if (peekChar() == END_OF_CHARS) {
+        throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
+      }
+      if (peekChar() != '>' || rest.length() > 0) {
+        throw new FHIRFormatError("Malformed XHTML: the end tag </"+en+rest+"> is not well formed"+descLoc());
+      }
+      readChar();
+    } else {
+      // the rest of the end tag, as a browser reads it (a > in a quoted value doesn't end it)
+      skipEndTagAttributes();
+    }
+    return en + rest;
   }
 
   /**

@@ -209,7 +209,11 @@ class XhtmlParserTests {
     "<a x=y\fhref=javascript:alert(39)>x</a>|a|href|javascript:alert(39)",
     "<script>x</script\f><img src=x onerror=alert(40)>|img|onerror|alert(40)",
     // svg in a mathml annotation-xml is svg, so its desc is an integration point
-    "<math><annotation-xml><svg><desc><style><p title=\"</style><img src=x onerror=alert(41)>\"></p></style></desc></svg></annotation-xml></math>|img|onerror|alert(41)"
+    "<math><annotation-xml><svg><desc><style><p title=\"</style><img src=x onerror=alert(41)>\"></p></style></desc></svg></annotation-xml></math>|img|onerror|alert(41)",
+    // an end tag's name runs to whitespace, / or >: the " and = are part of it, so the end tag ends at the first >
+    "<p>x</p\"x=\"><img src=x onerror=alert(42)>\">|img|onerror|alert(42)",
+    "<p>x</p=\"><img src=x onerror=alert(43)>\">|img|onerror|alert(43)",
+    "<p>x</p'x='><img src=x onerror=alert(44)>'>|img|onerror|alert(44)"
   })
   void testBrowserMode(String html, String element, String attribute, String value) throws IOException {
     XhtmlNode x = new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<html><body>" + html + "<p>end</p></body></html>", null);
@@ -450,6 +454,34 @@ class XhtmlParserTests {
     XhtmlNode d = xp.parse(DIV + "<a HREF=\"x\">a</a></div>", null).getDocumentElement();
     Assertions.assertEquals("x", d.getElement("a").getAttribute("HREF"));
     Assertions.assertNull(d.getElement("a").getAttribute("href"));
+  }
+
+  /** to a browser, </p"x="> is an end tag that ends at the first >: the img after it is markup */
+  @Test
+  void testQuoteAfterEndTagName() throws IOException {
+    XhtmlNode x = new XhtmlParser().setMustBeWellFormed(false).parseFragment(DIV + "<p>x</p\"x=\"><img src=\"x\" onerror=\"alert(1)\"/>\"></div>");
+    Assertions.assertNotNull(x.getElement("img"));
+  }
+
+  /** strict (xml) mode: an end tag is its name, whitespace and >. Nothing else */
+  @ParameterizedTest
+  @ValueSource(strings = {
+    "<p>x</p\"x=\"><img src=\"x\" onerror=\"alert(1)\"/>\"></div>",
+    "<p>x</p=\"><img src=\"x\" onerror=\"alert(1)\"/>\"></div>",
+    "<p>x</p x=\"y\"></div>",
+    "<p>x</p x></div>",
+    "<p>x</p/></div>"
+  })
+  void testEndTagNotWellFormed(String html) {
+    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().setXmlMode(true).setMustBeWellFormed(true).parse(DIV + html, "div"));
+    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().parse(DIV + html, "div"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"<p>x</p></div>", "<p>x</p ></div>", "<p>x</p\n\t></div>"})
+  void testEndTagWellFormed(String html) throws IOException {
+    XhtmlNode x = new XhtmlParser().setXmlMode(true).setMustBeWellFormed(true).parse(DIV + html, "div").getDocumentElement();
+    Assertions.assertEquals("x", x.getElement("p").allText());
   }
 
   /** an end tag cut off by the end of the source */

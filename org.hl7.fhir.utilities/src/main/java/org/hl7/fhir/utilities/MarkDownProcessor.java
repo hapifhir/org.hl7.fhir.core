@@ -31,6 +31,7 @@ package org.hl7.fhir.utilities;
 
 
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -40,12 +41,20 @@ import java.util.regex.Pattern;
 import org.commonmark.Extension;
 import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.node.AbstractVisitor;
+import org.commonmark.node.Code;
+import org.commonmark.node.FencedCodeBlock;
+import org.commonmark.node.HtmlBlock;
+import org.commonmark.node.HtmlInline;
 import org.commonmark.node.Image;
+import org.commonmark.node.IndentedCodeBlock;
 import org.commonmark.node.Link;
 import org.commonmark.node.Node;
+import org.commonmark.node.SourceSpan;
+import org.commonmark.parser.IncludeSourceSpans;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.DefaultUrlSanitizer;
 import org.commonmark.renderer.html.HtmlRenderer;
+import org.commonmark.renderer.html.UrlSanitizer;
 import org.commonmark.renderer.text.TextContentRenderer;
 
 import com.github.rjeschke.txtmark.Configuration;
@@ -230,8 +239,12 @@ public class MarkDownProcessor {
     // (<br/> and <img/src=x onerror=...> are tags). Also every '<!' and '<?' (comments, declarations, CDATA sections and
     // processing instructions). A < is escaped when it follows an odd number of backslashes (\\<img> is a backslash and
     // then a tag). Autolinks (<http://hl7.org>, <someone@example.org>) aren't html. Done with a scan, not a regex, to count
-    // the backslashes
+    // the backslashes.
+    // Not in code (`List<String>`, fenced and indented code blocks): a \ is literal there, so it would show, and a < in
+    // code is shown as text anyway. Which < are in code is only known once the markdown is parsed, so escape them all
+    // first, then parse that (in which there's no html left to hide code from the parser) and take the \ out of code
     StringBuilder b = new StringBuilder(source.length() + 16);
+    List<Integer> added = new ArrayList<>(); // where each added \ is, in b
     // a tag name runs to the next whitespace, / or >: so a tag can start anywhere before the last of them
     int lastEnd = -1;
     for (int i = source.length() - 1; i >= 0 && lastEnd < 0; i--) {
@@ -244,12 +257,90 @@ public class MarkDownProcessor {
     for (int i = 0; i < source.length(); i++) {
       char c = source.charAt(i);
       if (c == '<' && backslashes % 2 == 0 && startsHtml(source, i, lastEnd) && !isAutolink(source, i)) {
+        added.add(b.length());
         b.append('\\');
       }
       backslashes = c == '\\' ? backslashes + 1 : 0;
       b.append(c);
     }
-    return b.toString();
+    if (added.isEmpty()) {
+      return source;
+    }
+    String escaped = b.toString();
+    boolean[] inCode = codeCharacters(escaped);
+    StringBuilder r = new StringBuilder(escaped.length());
+    int last = 0;
+    for (int i : added) {
+      r.append(escaped, last, i);
+      if (!inCode[i]) {
+        r.append('\\');
+      }
+      last = i + 1;
+    }
+    r.append(escaped, last, escaped.length());
+    // taking a \ out can change the parse: a line that starts with <script>, <div>, <!-- etc can end a paragraph, so
+    // in `a(line break)<script>...` it isn't in the code span after all, but html. If there's any html, keep every \
+    String result = r.toString();
+    return hasHtml(result) ? escaped : result;
+  }
+
+  private static boolean hasHtml(String markdown) {
+    boolean[] found = new boolean[1];
+    Parser.builder().extensions(Collections.singleton(TablesExtension.create())).build().parse(markdown).accept(new AbstractVisitor() {
+      @Override
+      public void visit(HtmlBlock html) {
+        found[0] = true;
+      }
+      @Override
+      public void visit(HtmlInline html) {
+        found[0] = true;
+      }
+    });
+    return found[0];
+  }
+
+  /**
+   * which characters of the markdown are in code: code spans, and fenced and indented code blocks (parsed as process()
+   * parses it)
+   */
+  private static boolean[] codeCharacters(String markdown) {
+    boolean[] result = new boolean[markdown.length()];
+    // where each line starts, as the parser counts lines (\n, \r\n or \r)
+    List<Integer> lineStarts = new ArrayList<>();
+    lineStarts.add(0);
+    for (int i = 0; i < markdown.length(); i++) {
+      char c = markdown.charAt(i);
+      if (c == '\n' || (c == '\r' && (i + 1 == markdown.length() || markdown.charAt(i + 1) != '\n'))) {
+        lineStarts.add(i + 1);
+      }
+    }
+    Parser parser = Parser.builder().extensions(Collections.singleton(TablesExtension.create()))
+      .includeSourceSpans(IncludeSourceSpans.BLOCKS_AND_INLINES).build();
+    parser.parse(markdown).accept(new AbstractVisitor() {
+      @Override
+      public void visit(Code code) {
+        mark(code);
+      }
+      @Override
+      public void visit(FencedCodeBlock code) {
+        mark(code);
+      }
+      @Override
+      public void visit(IndentedCodeBlock code) {
+        mark(code);
+      }
+      private void mark(Node node) {
+        for (SourceSpan span : node.getSourceSpans()) {
+          if (span.getLineIndex() < lineStarts.size()) {
+            int start = lineStarts.get(span.getLineIndex()) + span.getColumnIndex();
+            for (int k = start; k < start + span.getLength() && k < result.length; k++) {
+              result[k] = true;
+            }
+          }
+        }
+      }
+    });
+    return result;
   }
 
   /**
@@ -285,6 +376,12 @@ public class MarkDownProcessor {
       return false;
     }
     String content = s.substring(i + 1, end);
+    // a renderer that passes html through (e.g. kramdown) only takes the common schemes and email addresses as
+    // autolinks: anything else is a tag to it, and after a / it reads attributes (<ab:c/onclick=alert(1)>). Without a /
+    // (or whitespace, which an autolink can't have) a tag can't have attributes (<urn:oid:1.2.3>)
+    if (content.indexOf('/') >= 0 && !hasCommonScheme(content)) {
+      return false;
+    }
     int colon = content.indexOf(':');
     if (colon >= 2 && colon <= 32 && isAsciiLetter(content.charAt(0))) {
       boolean ok = true;
@@ -311,6 +408,11 @@ public class MarkDownProcessor {
     return false;
   }
 
+  private static boolean hasCommonScheme(String url) {
+    String u = url.toLowerCase(java.util.Locale.ROOT);
+    return u.startsWith("http:") || u.startsWith("https:") || u.startsWith("ftp:") || u.startsWith("ftps:") || u.startsWith("mailto:");
+  }
+
   private static boolean isAsciiLetter(char c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
   }
@@ -320,14 +422,78 @@ public class MarkDownProcessor {
   }
 
   private String processCommonMark(String source) {
-    return renderCommonMark(source, null);
+    return renderCommonMark(source, SCRIPT_URL_SANITIZER);
+  }
+
+  /**
+   * for process(): drops link and image urls that run script (javascript:, vbscript:) and links to data: urls other
+   * than (non-svg) images, and keeps everything else (relative urls, http:, urn:, tel: etc). (markdownToSafeHtml only keeps a few schemes.) The
+   * scheme is read as a browser reads it: case doesn't matter, and tabs, line breaks and leading spaces are ignored
+   */
+  private static final UrlSanitizer SCRIPT_URL_SANITIZER = new UrlSanitizer() {
+    @Override
+    public String sanitizeLinkUrl(String url) {
+      String scheme = scheme(url);
+      if ("data".equals(scheme)) {
+        return isRasterImageData(url) ? url : "";
+      }
+      return "javascript".equals(scheme) || "vbscript".equals(scheme) ? "" : url;
+    }
+
+    /**
+     * a link to a data: url only if it's an image, so it shows the image: not an svg, which can run script when it's
+     * opened as a page, and nothing else (data:text/html is a page that runs script)
+     */
+    private boolean isRasterImageData(String url) {
+      StringBuilder b = new StringBuilder();
+      boolean afterColon = false;
+      for (int i = 0; i < url.length(); i++) {
+        char c = url.charAt(i);
+        if (!afterColon) {
+          afterColon = c == ':';
+        } else if (c == ';' || c == ',') {
+          break;
+        } else if (c > ' ') {
+          b.append(asciiLowerCase(c));
+        }
+      }
+      String type = b.toString();
+      return type.startsWith("image/") && !type.startsWith("image/svg");
+    }
+
+    @Override
+    public String sanitizeImageUrl(String url) {
+      String scheme = scheme(url);
+      return "javascript".equals(scheme) || "vbscript".equals(scheme) ? "" : url;
+    }
+
+    private String scheme(String url) {
+      StringBuilder b = new StringBuilder();
+      for (int i = 0; i < url.length(); i++) {
+        char c = url.charAt(i);
+        if (c == ':') {
+          return b.toString();
+        }
+        if (c > ' ') {
+          if (!(isAsciiLetter(c) || (c >= '0' && c <= '9') || c == '+' || c == '-' || c == '.')) {
+            return null; // a / ? or # first: relative
+          }
+          b.append(asciiLowerCase(c));
+        }
+      }
+      return null;
+    }
+  };
+
+  private static char asciiLowerCase(char c) {
+    return c >= 'A' && c <= 'Z' ? (char) (c + ('a' - 'A')) : c;
   }
 
   /**
    * CommonMark (with tables) to html, with any html in the source escaped (shown as text). If there's a sanitizer, the
    * urls of links and images go through it
    */
-  private static String renderCommonMark(String source, DefaultUrlSanitizer sanitizer) {
+  private static String renderCommonMark(String source, UrlSanitizer sanitizer) {
     Set<Extension> extensions = Collections.singleton(TablesExtension.create());
     Parser parser = Parser.builder().extensions(extensions).build();
     Node document = parser.parse(source);
