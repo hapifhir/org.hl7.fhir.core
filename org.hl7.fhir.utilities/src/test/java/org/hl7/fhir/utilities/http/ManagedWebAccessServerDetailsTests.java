@@ -16,8 +16,12 @@ class ManagedWebAccessServerDetailsTests {
 
   @AfterEach
   void restore() {
-    ManagedWebAccess.clearAddedServerDetails();
     ManagedWebAccess.loadFromFHIRSettings();
+  }
+
+  /** Loads the default settings, ignoring fhir-settings.json */
+  private static void loadDefaultSettings() {
+    ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().build());
   }
 
   private static Map<String, String> headersFor(String url) throws Exception {
@@ -44,29 +48,27 @@ class ManagedWebAccessServerDetailsTests {
 
   @Test
   void withNoSettingsLoaded() throws Exception {
-    ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().build());
+    loadDefaultSettings();
     ManagedWebAccess.addServerDetails(token("https://tx.example.org", "given"));
     assertThat(headersFor("https://tx.example.org/r4/metadata")).containsEntry("Authorization", "Bearer given");
     assertThat(ManagedWebAccess.fhirAccessor().getHttpAuthHeaderProvider().canProvideHeaders(new URL("https://elsewhere.example.org/r4/metadata"))).isFalse();
   }
 
   @Test
-  void addedDetailsSurviveLoadingTheSettings() throws Exception {
-    ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().build());
+  void loadingTheSettingsReplacesAddedDetails() throws Exception {
+    loadDefaultSettings();
     ManagedWebAccess.addServerDetails(token("https://tx.example.org", "given"));
     ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().servers(List.of(token("https://tx.example.org", "from-settings"))).build());
-    assertThat(headersFor("https://tx.example.org/r4/metadata")).containsEntry("Authorization", "Bearer given");
-    ManagedWebAccess.clearAddedServerDetails();
     assertThat(headersFor("https://tx.example.org/r4/metadata")).containsEntry("Authorization", "Bearer from-settings");
   }
 
   @Test
   void addingTheSameServerAgainReplacesIt() throws Exception {
-    ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().build());
+    loadDefaultSettings();
     ManagedWebAccess.addServerDetails(token("https://tx.example.org", "first"));
     ManagedWebAccess.addServerDetails(token("https://tx.example.org", "second"));
     assertThat(headersFor("https://tx.example.org/r4/metadata")).containsEntry("Authorization", "Bearer second");
-    ManagedWebAccess.clearAddedServerDetails();
+    loadDefaultSettings();
     assertThat(ManagedWebAccess.fhirAccessor().getHttpAuthHeaderProvider().canProvideHeaders(new URL("https://tx.example.org/r4/metadata"))).isFalse();
   }
 

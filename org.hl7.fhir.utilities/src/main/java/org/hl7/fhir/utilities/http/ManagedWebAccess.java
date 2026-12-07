@@ -111,12 +111,10 @@ public class ManagedWebAccess {
   @Getter
   private static volatile String userAgent = VersionUtil.toolingUserAgent(DEFAULT_USER_AGENT);
 
-  // the server details in use: addedServerDetails, then those from the settings. Replaced, never changed, by the
-  // (synchronized) methods that set them, so a reader always sees a whole list
+  // the server details in use. Replaced, never changed, by the (synchronized) methods that set them, so a reader
+  // always sees a whole list
   private static volatile List<ServerDetailsPOJO> serverDetailsList;
   private static volatile IHTTPAuthenticationProvider defaultAuthenticationProvider;
-  private static List<ServerDetailsPOJO> settingsServerDetails = new ArrayList<>();
-  private static List<ServerDetailsPOJO> addedServerDetails = new ArrayList<>();
 
   /**
    * @param accessPolicy the global policy for accessing web resources.
@@ -274,8 +272,8 @@ public class ManagedWebAccess {
    * Puts the details of a server ahead of those from fhir-settings.json, leaving every other setting as it is - for a
    * credential a tool is given as it runs, such as the token the IG Publisher sends to tx.fhir.org for an IG that may
    * send code systems the server supports itself. The details used for a request are the first whose url matches it:
-   * the same scheme, host and port, and a path that starts with the url's path. Details added for the same url (and
-   * type) replace the ones added before; they're kept when the settings are loaded again (see clearAddedServerDetails)
+   * the same scheme, host and port, and a path that starts with the url's path. Details for the same url (and type)
+   * replace the ones in use. Loading the settings again replaces all the server details, so add them after that.
    *
    * @param details the server: an absolute http or https url, and how to authenticate to it
    * @throws IllegalArgumentException if the url isn't one, or the authentication is missing what it needs: details
@@ -283,21 +281,16 @@ public class ManagedWebAccess {
    */
   public static synchronized void addServerDetails(ServerDetailsPOJO details) {
     checkServerDetails(details);
-    List<ServerDetailsPOJO> added = new ArrayList<>();
-    added.add(details.copy());
-    for (ServerDetailsPOJO d : addedServerDetails) {
-      if (!(d.getUrl().equals(details.getUrl()) && Objects.equals(d.getType(), details.getType()))) {
-        added.add(d);
+    List<ServerDetailsPOJO> list = new ArrayList<>();
+    list.add(details.copy());
+    if (serverDetailsList != null) {
+      for (ServerDetailsPOJO d : serverDetailsList) {
+        if (!(details.getUrl().equals(d.getUrl()) && Objects.equals(d.getType(), details.getType()))) {
+          list.add(d);
+        }
       }
     }
-    addedServerDetails = added;
-    useServerDetails();
-  }
-
-  /** Forgets the server details given to addServerDetails (the details from the settings stay) */
-  public static synchronized void clearAddedServerDetails() {
-    addedServerDetails = new ArrayList<>();
-    useServerDetails();
+    useServerDetails(list);
   }
 
   private static void checkServerDetails(ServerDetailsPOJO details) {
@@ -345,14 +338,11 @@ public class ManagedWebAccess {
   private static synchronized void applySettings(FhirSettingsPOJO settings) {
     setAccessPolicy(settings.getProhibitNetworkAccess() != null && settings.getProhibitNetworkAccess() ? WebAccessPolicy.PROHIBITED : WebAccessPolicy.DIRECT);
     setSsrfProtectionEnabled(settings.getSsrfProtectionEnabled() == null || settings.getSsrfProtectionEnabled());
-    settingsServerDetails = new ArrayList<>(settings.getServers() == null ? Collections.emptyList() : settings.getServers());
-    useServerDetails();
+    useServerDetails(new ArrayList<>(settings.getServers() == null ? Collections.emptyList() : settings.getServers()));
   }
 
-  /** the added details, then the settings' (called holding the lock) */
-  private static void useServerDetails() {
-    List<ServerDetailsPOJO> list = new ArrayList<>(addedServerDetails);
-    list.addAll(settingsServerDetails);
+  /** called holding the lock */
+  private static void useServerDetails(List<ServerDetailsPOJO> list) {
     serverDetailsList = list;
     defaultAuthenticationProvider = new ServerDetailsPOJOHTTPAuthProvider(list);
   }
