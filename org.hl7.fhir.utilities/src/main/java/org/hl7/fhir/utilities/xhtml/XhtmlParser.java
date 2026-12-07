@@ -374,7 +374,12 @@ public class XhtmlParser {
   }
 
   public XhtmlNode parseHtmlNode(Element node, String defaultNS) throws FHIRFormatError  {
-    XhtmlNode res = parseNode(node, defaultNS, 0);
+    XhtmlNode res;
+    try {
+      res = parseNode(node, defaultNS, 0);
+    } catch (StackOverflowError e) {
+      throw tooDeep();
+    }
     if (res.getNsDecl() == null)
       res.getAttributes().put("xmlns", XHTML_NS);
     return res;
@@ -420,7 +425,12 @@ public class XhtmlParser {
   }
 
   public XhtmlNode parseHtmlNode(XmlPullParser xpp) throws XmlPullParserException, IOException, FHIRFormatError  {
-    XhtmlNode res = parseNode(xpp, 0);
+    XhtmlNode res;
+    try {
+      res = parseNode(xpp, 0);
+    } catch (StackOverflowError e) {
+      throw tooDeep();
+    }
     if (res.getNsDecl() == null)
       res.getAttributes().put("xmlns", XHTML_NS);
     return res;
@@ -584,7 +594,24 @@ public class XhtmlParser {
     }
   }
 
-  private XhtmlDocument parse(String entryName) throws FHIRFormatError, IOException 
+  private XhtmlDocument parse(String entryName) throws FHIRFormatError, IOException {
+    try {
+      return parseDocument(entryName);
+    } catch (StackOverflowError e) {
+      throw tooDeep();
+    }
+  }
+
+  /**
+   * The parse recurses once per nesting level, and MAX_XHTML_DEPTH stops it well before the stack runs out on a normal
+   * stack. But how much stack a level takes depends on the JVM (and on what it has compiled), and the thread may have
+   * a small stack: if the stack runs out anyway, it's the same error, not a StackOverflowError
+   */
+  private FHIRFormatError tooDeep() {
+    return new FHIRFormatError("XHTML nesting is too deep to parse"+descLoc());
+  }
+
+  private XhtmlDocument parseDocument(String entryName) throws FHIRFormatError, IOException 
   {
     XhtmlDocument result = new XhtmlDocument();
     skipWhiteSpaceAndComments(result);
@@ -698,118 +725,13 @@ public class XhtmlParser {
         readChar();
         if (peekChar() == '!') {
           readChar();
-          String sc;
-          if (peekChar() == '[' && (!browserMode || isForeignContent(node, parents))) {
-            if (!isForeignContent(node, parents)) {
-              browserReadsDifferently("<![CDATA[");
-            }
-            sc = readCData();
-            node.addCData(sc).setLocation(markLocation());
-          } else if (peekChar() == '[') {
-            // outside svg and math, a browser doesn't read <![CDATA[ as CDATA: it's a comment that ends at the first >,
-            // and what follows is markup. So read it that way, or the checks wouldn't see what a browser runs
-            sc = readUntil('>');
-            browserReadsDifferently("<!"+(sc.length() > 20 ? sc.substring(0, 20)+"..." : sc)+">");
-            node.addComment(sc).setLocation(markLocation());
-          } else {
-            // a DOCTYPE is only allowed before the root element. A browser ignores it here: it's read like a comment, that
-            // ends at the first > (so what follows that is markup), and any entities it declares aren't. In xml mode, the
-            // comment it becomes is reported (by the validator: XHTML_XHTML_DOCTYPE_ILLEGAL); otherwise, strictly, it's an
-            // error
-            if (mustBeWellFormed && startsWithIgnoreCase("doctype")) {
-              if (!xmlMode) {
-                throw new FHIRFormatError("Malformed XHTML: a DOCTYPE is only allowed before the root element"+descLoc());
-              }
-              sc = readDoctypeInContent();
-            } else {
-              pushChar('!');
-              sc = readToCommentEnd(true);
-            }
-            node.addComment(sc).setLocation(markLocation());
-          }
+          parseMarkupDeclaration(node, parents);
         } else if (peekChar() == '?')
           node.addComment(readToTagEnd()).setLocation(markLocation());
         else if (peekChar() == '/') {
           readChar();
-          if (peekChar() == '>') {
-            // </> : a browser ignores it
-            if (mustBeWellFormed) {
-              throw new FHIRFormatError("Malformed XHTML: \"</>\" is not an end tag"+descLoc());
-            }
-            readChar();
-            continue;
-          }
-          if (!isAsciiAlpha(peekChar())) {
-            // </ followed by anything but an ASCII letter (</1 x=">">, </ p>) isn't an end tag to a browser: it's a
-            // comment that ends at the first >, and what follows is markup
-            String sc = readToTagEnd();
-            if (mustBeWellFormed) {
-              throw new FHIRFormatError("Malformed XHTML: \"</"+sc+">\" is not an end tag"+descLoc());
-            }
-            browserReadsDifferently("</"+(sc.length() > 20 ? sc.substring(0, 20)+"..." : sc)+">");
-            node.addComment(sc).setLocation(markLocation());
-            continue;
-          }
-          // the name runs to whitespace, / or >, as a browser reads it (so </p"x="> is an end tag named p"x=, not p)
-          String en = readEndTagName();
-          if (mustBeWellFormed) {
-            // xml: nothing but whitespace after the name
-            skipHtmlWhitespace();
-            if (peekChar() == END_OF_CHARS) {
-              throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
-            }
-            if (peekChar() != '>') {
-              throw new FHIRFormatError("Malformed XHTML: the end tag \"</"+en+">\" has attributes or a '/'"+descLoc());
-            }
-            readChar();
-          } else {
-            skipHtmlWhitespace();
-            if (xmlMode && peekChar() != '>' && peekChar() != END_OF_CHARS) {
-              // not xml, though a browser ignores what's there
-              browserReadsDifferently("</"+en+" "+peekChar()+"...");
-            }
-            // the rest of the end tag, as a browser reads it (a > in a quoted value doesn't end it)
-            skipEndTagAttributes();
-          }
-          skipWhiteSpace();
-          ElementName n = new ElementName(en);
-          if (sameElementName(node.getName(), n.getName()))
+          if (parseEndTag(node, parents)) {
             return;
-          else
-          {
-            String err = "Found \"</"+n.getName()+">\" expecting \"</"+node.getName()+">\""+descLoc();
-            if (mustBeWellFormed) {
-              throw new FHIRFormatError("Malformed XHTML: "+err);
-            }
-            // Not well formed, but we are parsing leniently, so recover below. Record what we had
-            // to do, on the element it happened in and in a list for the caller: the content is
-            // still wrong, and a caller that keeps the tree (rather than failing the parse) has no
-            // other way to know. See getRecoveryNotes().
-            noteRecovery(node, err);
-            unwindPoint = null; // (one left from closing something earlier is closed already)
-            for (int i = parents.size() - 1; i >= 0; i--)
-            {
-              if (sameElementName(parents.get(i).getName(), n.getName()))
-                unwindPoint = parents.get(i);
-            }
-            if (unwindPoint != null)
-            {
-              for (int i = parents.size(); i > 0; i--)
-              {
-                if (i < parents.size() && parents.get(i) == unwindPoint)
-                  return;
-                if (i == parents.size())
-                {
-                  parents.get(i - 1).addChildNodes(node.getChildNodes());
-                  node.getChildNodes().clear();
-                }
-                else
-                {
-                  parents.get(i - 1).addChildNodes(parents.get(i).getChildNodes());
-                  parents.get(i).getChildNodes().clear();
-                }
-              }
-            }
           }
         }
         else if (isAsciiAlpha(peekChar()))
@@ -817,7 +739,7 @@ public class XhtmlParser {
           parseElement(node, parents, nsm);
         }
         else if (mustBeWellFormed)
-          throw new FHIRFormatError("Unable to Parse HTML - node '" + node.getName() + "' has unexpected content '"+peekChar()+"' (last text = '"+lastText+"'"+descLoc());
+          throw unexpectedContent(node);
         else {
           // a tag starts with an ASCII letter: to a browser, < followed by anything else (<1, <é, < ) is text
           s.append('<');
@@ -831,6 +753,133 @@ public class XhtmlParser {
         s.append(readChar());
     }
     addTextNode(node, s);
+  }
+
+  /*
+   parseElementInner and parseElement recurse once per nesting level, so what's in their frames is paid for at every
+   level: keep them small, and do the work in the methods below, which return before the recursion goes on
+   */
+
+  /** after <!: a CDATA section, comment or DOCTYPE in node */
+  private void parseMarkupDeclaration(XhtmlNode node, List<XhtmlNode> parents) throws FHIRFormatError, IOException {
+    String sc;
+    if (peekChar() == '[' && (!browserMode || isForeignContent(node, parents))) {
+      if (!isForeignContent(node, parents)) {
+        browserReadsDifferently("<![CDATA[");
+      }
+      sc = readCData();
+      node.addCData(sc).setLocation(markLocation());
+    } else if (peekChar() == '[') {
+      // outside svg and math, a browser doesn't read <![CDATA[ as CDATA: it's a comment that ends at the first >,
+      // and what follows is markup. So read it that way, or the checks wouldn't see what a browser runs
+      sc = readUntil('>');
+      browserReadsDifferently("<!"+(sc.length() > 20 ? sc.substring(0, 20)+"..." : sc)+">");
+      node.addComment(sc).setLocation(markLocation());
+    } else {
+      // a DOCTYPE is only allowed before the root element. A browser ignores it here: it's read like a comment, that
+      // ends at the first > (so what follows that is markup), and any entities it declares aren't. In xml mode, the
+      // comment it becomes is reported (by the validator: XHTML_XHTML_DOCTYPE_ILLEGAL); otherwise, strictly, it's an
+      // error
+      if (mustBeWellFormed && startsWithIgnoreCase("doctype")) {
+        if (!xmlMode) {
+          throw new FHIRFormatError("Malformed XHTML: a DOCTYPE is only allowed before the root element"+descLoc());
+        }
+        sc = readDoctypeInContent();
+      } else {
+        pushChar('!');
+        sc = readToCommentEnd(true);
+      }
+      node.addComment(sc).setLocation(markLocation());
+    }
+  }
+
+  /** after </: an end tag in node. Returns true if node is closed (by its end tag, or one of a parent's) */
+  private boolean parseEndTag(XhtmlNode node, List<XhtmlNode> parents) throws FHIRFormatError, IOException {
+    if (peekChar() == '>') {
+      // </> : a browser ignores it
+      if (mustBeWellFormed) {
+        throw new FHIRFormatError("Malformed XHTML: \"</>\" is not an end tag"+descLoc());
+      }
+      readChar();
+      return false;
+    }
+    if (!isAsciiAlpha(peekChar())) {
+      // </ followed by anything but an ASCII letter (</1 x=">">, </ p>) isn't an end tag to a browser: it's a
+      // comment that ends at the first >, and what follows is markup
+      String sc = readToTagEnd();
+      if (mustBeWellFormed) {
+        throw new FHIRFormatError("Malformed XHTML: \"</"+sc+">\" is not an end tag"+descLoc());
+      }
+      browserReadsDifferently("</"+(sc.length() > 20 ? sc.substring(0, 20)+"..." : sc)+">");
+      node.addComment(sc).setLocation(markLocation());
+      return false;
+    }
+    // the name runs to whitespace, / or >, as a browser reads it (so </p"x="> is an end tag named p"x=, not p)
+    String en = readEndTagName();
+    if (mustBeWellFormed) {
+      // xml: nothing but whitespace after the name
+      skipHtmlWhitespace();
+      if (peekChar() == END_OF_CHARS) {
+        throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
+      }
+      if (peekChar() != '>') {
+        throw new FHIRFormatError("Malformed XHTML: the end tag \"</"+en+">\" has attributes or a '/'"+descLoc());
+      }
+      readChar();
+    } else {
+      skipHtmlWhitespace();
+      if (xmlMode && peekChar() != '>' && peekChar() != END_OF_CHARS) {
+        // not xml, though a browser ignores what's there
+        browserReadsDifferently("</"+en+" "+peekChar()+"...");
+      }
+      // the rest of the end tag, as a browser reads it (a > in a quoted value doesn't end it)
+      skipEndTagAttributes();
+    }
+    skipWhiteSpace();
+    ElementName n = new ElementName(en);
+    if (sameElementName(node.getName(), n.getName()))
+      return true;
+    else
+    {
+      String err = "Found \"</"+n.getName()+">\" expecting \"</"+node.getName()+">\""+descLoc();
+      if (mustBeWellFormed) {
+        throw new FHIRFormatError("Malformed XHTML: "+err);
+      }
+      // Not well formed, but we are parsing leniently, so recover below. Record what we had
+      // to do, on the element it happened in and in a list for the caller: the content is
+      // still wrong, and a caller that keeps the tree (rather than failing the parse) has no
+      // other way to know. See getRecoveryNotes().
+      noteRecovery(node, err);
+      unwindPoint = null; // (one left from closing something earlier is closed already)
+      for (int i = parents.size() - 1; i >= 0; i--)
+      {
+        if (sameElementName(parents.get(i).getName(), n.getName()))
+          unwindPoint = parents.get(i);
+      }
+      if (unwindPoint != null)
+      {
+        for (int i = parents.size(); i > 0; i--)
+        {
+          if (i < parents.size() && parents.get(i) == unwindPoint)
+            return true;
+          if (i == parents.size())
+          {
+            parents.get(i - 1).addChildNodes(node.getChildNodes());
+            node.getChildNodes().clear();
+          }
+          else
+          {
+            parents.get(i - 1).addChildNodes(parents.get(i).getChildNodes());
+            parents.get(i).getChildNodes().clear();
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  private FHIRFormatError unexpectedContent(XhtmlNode node) throws IOException {
+    return new FHIRFormatError("Unable to Parse HTML - node '" + node.getName() + "' has unexpected content '"+peekChar()+"' (last text = '"+lastText+"'"+descLoc());
   }
 
 
@@ -1153,7 +1202,34 @@ public class XhtmlParser {
 
   private void parseElement(XhtmlNode parent, List<XhtmlNode> parents, NamespaceNormalizationMap namespaceMap) throws IOException, FHIRFormatError
   {
+    // (this and parseElementInner recurse once per nesting level: the work is in readStartTag, to keep this frame small)
     checkRecursionLimit(parents);
+    StartTag tag = readStartTag(parent, parents, namespaceMap);
+    if (tag.hasContent) {
+      parseElementInner(tag.node, tag.parents, tag.namespaceMap);
+    }
+    if (tag.closeForeign != null && !(unwindPoint != null && tag.parents.contains(unwindPoint))) {
+      // the svg or math the element broke out of is closed: what follows is in the html it was in. (Unless an end tag
+      // in the element closed one of the elements it's in: they're outside the svg or math, so that closes it too)
+      unwindPoint = tag.closeForeign;
+    }
+  }
+
+  /** an element whose start tag has been read: what parseElement needs to read its content, and to close it */
+  private static class StartTag {
+    private XhtmlNode node;
+    private List<XhtmlNode> parents; // node's parents: those of its content are these, and node
+    private NamespaceNormalizationMap namespaceMap;
+    private boolean hasContent; // markup (to read with parseElementInner), not empty, and not raw text (read already)
+    private XhtmlNode closeForeign; // the outermost svg or math element that node broke out of, to close once it's read
+  }
+
+  /**
+   * The start tag of an element in parent, from its name: the element is added to parent (or, if it breaks out of svg
+   * or math, to the html they're in). The content of an empty element (<x/>) or a raw text one (script, style etc.)
+   * is read too
+   */
+  private StartTag readStartTag(XhtmlNode parent, List<XhtmlNode> parents, NamespaceNormalizationMap namespaceMap) throws IOException, FHIRFormatError {
     markLocation();
     String rawName = readName();
     // in browser mode, an element in svg or math (or that is svg or math) is foreign: its name keeps the svg case
@@ -1171,6 +1247,11 @@ public class XhtmlParser {
     namespaceMap = normalizeNamespaces(name, node, namespaceMap, false);
     boolean rawText = isRawText(name.getName(), newParents);
     boolean rcdata = isRcdata(name.getName(), newParents);
+    StartTag tag = new StartTag();
+    tag.node = node;
+    tag.parents = newParents;
+    tag.namespaceMap = namespaceMap;
+    tag.closeForeign = closeForeign;
     if (readChar() == '/') {
       if (peekChar() != '>')
         throw new FHIRFormatError("unexpected non-end of element "+name+" "+descLoc());
@@ -1185,13 +1266,9 @@ public class XhtmlParser {
       parseRawTextNode(node, rcdata);
     } else {
       node.setEmptyExpanded(true);
-      parseElementInner(node, newParents, namespaceMap);
+      tag.hasContent = true;
     }
-    if (closeForeign != null && !(unwindPoint != null && newParents.contains(unwindPoint))) {
-      // the svg or math the element broke out of is closed: what follows is in the html it was in. (Unless an end tag
-      // in the element closed one of the elements it's in: they're outside the svg or math, so that closes it too)
-      unwindPoint = closeForeign;
-    }
+    return tag;
   }
 
   /**
@@ -2261,7 +2338,15 @@ public class XhtmlParser {
     return parseFragment();
   }
 
-  private XhtmlNode parseFragment() throws IOException, FHIRException 
+  private XhtmlNode parseFragment() throws IOException, FHIRException {
+    try {
+      return parseFragmentContent();
+    } catch (StackOverflowError e) {
+      throw tooDeep();
+    }
+  }
+
+  private XhtmlNode parseFragmentContent() throws IOException, FHIRException 
   {
     skipWhiteSpace();
     if (peekChar() != '<')

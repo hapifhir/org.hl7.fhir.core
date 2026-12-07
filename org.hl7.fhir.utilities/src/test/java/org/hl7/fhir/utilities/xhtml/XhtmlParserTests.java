@@ -5,6 +5,7 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -31,18 +32,45 @@ class XhtmlParserTests {
     return b.toString();
   }
 
-  // A narrative nested far beyond MAX_XHTML_DEPTH must fail with a FHIRFormatError, never a
-  // StackOverflowError from the parseElement/parseElementInner mutual recursion.
-  @ParameterizedTest
-  @ValueSource(ints = {600, 5000, 20000})
-  void testDeeplyNestedDivFailsCleanly(int depth) {
-    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().parse(nestedDiv(depth), "div"));
+  /**
+   * A small thread stack. How much stack a nesting level takes depends on the JVM, the platform and what the JIT has
+   * compiled (a test that passed on one machine got a StackOverflowError at 500 levels on CI's macOS and Windows
+   * runners), so the deep nesting tests also run on a thread with this much: the parse has to fail cleanly however
+   * little stack there is
+   */
+  private static final long SMALL_STACK = 256 * 1024;
+
+  /** runs parse on a thread with SMALL_STACK, and returns what it threw (null if nothing) */
+  private static Throwable onSmallStack(Executable parse) throws InterruptedException {
+    Throwable[] thrown = new Throwable[1];
+    Thread thread = new Thread(null, () -> {
+      try {
+        parse.execute();
+      } catch (Throwable e) {
+        thrown[0] = e;
+      }
+    }, "small-stack", SMALL_STACK);
+    thread.start();
+    thread.join();
+    return thrown[0];
   }
 
-  // Nesting comfortably below the limit must still parse, guarding against the cap being too tight.
+  // A narrative nested far beyond MAX_XHTML_DEPTH must fail with a FHIRFormatError, never a
+  // StackOverflowError from the parseElement/parseElementInner mutual recursion, however small the stack.
+  @ParameterizedTest
+  @ValueSource(ints = {600, 5000, 20000})
+  void testDeeplyNestedDivFailsCleanly(int depth) throws InterruptedException {
+    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().parse(nestedDiv(depth), "div"));
+    Assertions.assertInstanceOf(FHIRFormatError.class, onSmallStack(() -> new XhtmlParser().parse(nestedDiv(depth), "div")));
+    Assertions.assertInstanceOf(FHIRFormatError.class, onSmallStack(() -> new XhtmlParser().parseFragment(nestedDiv(depth))));
+  }
+
+  // Nesting comfortably below the limit must still parse, guarding against the cap being too tight
+  // (and against the levels taking much more stack than they do).
   @Test
-  void testModeratelyNestedDivStillParses() throws FHIRFormatError, IOException {
+  void testModeratelyNestedDivStillParses() throws FHIRFormatError, IOException, InterruptedException {
     Assertions.assertNotNull(new XhtmlParser().parse(nestedDiv(100), "div"));
+    Assertions.assertNull(onSmallStack(() -> new XhtmlParser().parse(nestedDiv(100), "div")));
   }
 
   // parseNode(XmlPullParser) - reached from the XML formats parsers - has no depth counter at
@@ -59,7 +87,7 @@ class XhtmlParserTests {
     while (xpp.next() != XmlPullParser.START_TAG) {
       // skip to the root element
     }
-    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().parseHtmlNode(xpp));
+    Assertions.assertInstanceOf(FHIRFormatError.class, onSmallStack(() -> new XhtmlParser().parseHtmlNode(xpp)));
   }
 
   // parseNode(Element, String) - the DOM walker reached from the element-model XML parsers - has
@@ -70,6 +98,7 @@ class XhtmlParserTests {
   void testDeeplyNestedDivFailsCleanlyFromDom() throws Exception {
     Element root = XMLUtil.parseToDom(nestedDiv(600), true).getDocumentElement();
     Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().parseHtmlNode(root));
+    Assertions.assertInstanceOf(FHIRFormatError.class, onSmallStack(() -> new XhtmlParser().parseHtmlNode(root)));
   }
 
   private static final String DIV = "<div xmlns=\"http://www.w3.org/1999/xhtml\">";
