@@ -559,9 +559,29 @@ public class XhtmlParser {
     }
   }
 
+  /**
+   * U+FFFF is END_OF_CHARS, so it can't be left in the source: it would end the parse there, silently, and nothing
+   * after it would be read (or checked). It's a noncharacter, not allowed in XML: it's reported, and read as U+FFFD
+   * (as a browser shows it), so that the rest of the source is parsed
+   */
   private void setSource(String source) {
     src = source == null ? "" : source;
     srcPos = 0;
+    int i = src.indexOf(END_OF_CHARS);
+    if (i > -1) {
+      int ln = 1;
+      int cl = 1;
+      for (int j = 0; j < i; j++) {
+        if (src.charAt(j) == '\n') {
+          ln++;
+          cl = 1;
+        } else {
+          cl++;
+        }
+      }
+      error(I18nConstants.XHTML_XHTML_ILLEGAL_CHARACTER, "U+FFFF, line " + ln + ", column " + cl);
+      src = src.replace(END_OF_CHARS, '\uFFFD');
+    }
   }
 
   private XhtmlDocument parse(String entryName) throws FHIRFormatError, IOException 
@@ -842,46 +862,62 @@ public class XhtmlParser {
 
   /**
    * whether the content of node (or, when node is null, of the last of parents) is foreign content: inside svg or math,
-   * where the parsing rules are xml-like. It isn't inside an html integration point (svg foreignObject, desc and title,
-   * mathml mi, mo, mn, ms and mtext, and annotation-xml with html in it), even within svg or math: content there is html
-   * again, as a browser reads it
+   * where the parsing rules are xml-like. It isn't inside an html integration point, even within svg or math: content
+   * there is html again, as a browser reads it. Which elements are integration points depends on their namespace, so
+   * this works down from the root: foreignObject, desc and title are integration points only as svg elements, and mi,
+   * mo, mn, ms, mtext and annotation-xml (with html in it) only as mathml elements. Elsewhere (math desc, svg mi) they
+   * are ordinary foreign elements, and their content is foreign too
    */
   private boolean isForeignContent(XhtmlNode node, List<XhtmlNode> parents) {
+    String ns = null; // the namespace of the content: null for html, else "svg" or "math"
+    for (XhtmlNode p : parents) {
+      ns = contentNamespace(p, ns);
+    }
     if (node != null) {
-      Boolean b = foreignBoundary(node);
-      if (b != null) {
-        return b;
-      }
+      ns = contentNamespace(node, ns);
     }
-    for (int i = parents.size() - 1; i >= 0; i--) {
-      Boolean b = foreignBoundary(parents.get(i));
-      if (b != null) {
-        return b;
-      }
-    }
-    return false;
+    return ns != null;
   }
 
-  /** true if the content of the node is foreign (svg, math), false if it's html again (an integration point), else null */
-  private static Boolean foreignBoundary(XhtmlNode n) {
+  /**
+   * The namespace of the content of n (null for html, else "svg", "math" or ANNOTATION_XML), given ns, the namespace of the content
+   * n is in. An element in html is html, unless it's svg or math; an element in foreign content has the namespace of
+   * that content
+   */
+  private static String contentNamespace(XhtmlNode n, String ns) {
     if (n.getName() == null) {
-      return null;
+      return ns;
     }
     String name = asciiLowerCase(n.getName());
-    if ("svg".equals(name) || "math".equals(name)) {
-      return Boolean.TRUE;
+    String ens;
+    if (ns == null) {
+      ens = "svg".equals(name) ? "svg" : "math".equals(name) ? "math" : null;
+    } else if (ANNOTATION_XML.equals(ns)) {
+      ens = "svg".equals(name) ? "svg" : "math"; // svg in annotation-xml is svg
+    } else {
+      ens = ns;
     }
-    if (Utilities.existsInList(name, "foreignobject", "desc", "title", "mi", "mo", "mn", "ms", "mtext")) {
-      return Boolean.FALSE;
+    if (ens == null) {
+      return null;
     }
-    if ("annotation-xml".equals(name)) {
+    if ("svg".equals(ens) && Utilities.existsInList(name, "foreignobject", "desc", "title")) {
+      return null;
+    }
+    if ("math".equals(ens) && Utilities.existsInList(name, "mi", "mo", "mn", "ms", "mtext")) {
+      return null;
+    }
+    if ("math".equals(ens) && "annotation-xml".equals(name)) {
       String enc = n.getAttribute("encoding");
       if (enc != null && Utilities.existsInList(asciiLowerCase(enc), "text/html", "application/xhtml+xml")) {
-        return Boolean.FALSE;
+        return null;
       }
+      return ANNOTATION_XML;
     }
-    return null;
+    return ens;
   }
+
+  /** the content of a mathml annotation-xml that isn't html: mathml, except that an svg element in it is svg */
+  private static final String ANNOTATION_XML = "math:annotation-xml";
 
   /** whitespace as html has it (not Java's, which includes characters like U+3000 that a browser takes as content) */
   private static boolean isHtmlWhitespace(char c) {
@@ -1343,10 +1379,13 @@ public class XhtmlParser {
       if (c == '>') {
         done = true;
         readChar();
-      } else if (c != END_OF_CHARS)
+      } else if (c != END_OF_CHARS) {
         s.append(readChar());
-      else if (mustBeWellFormed)
+      } else if (mustBeWellFormed) {
         throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
+      } else {
+        done = true; // parsing leniently, the source ends the comment (or doctype), as it does for a browser
+      }
     }
     return s.toString();
   }
@@ -1424,10 +1463,13 @@ public class XhtmlParser {
       } else if (c == '[' && s.toString().startsWith("DOCTYPE ")) {
         doctypeEntities = true;
         s.append(readChar());
-      } else if (c != END_OF_CHARS)
+      } else if (c != END_OF_CHARS) {
         s.append(readChar());
-      else if (mustBeWellFormed)
+      } else if (mustBeWellFormed) {
         throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
+      } else {
+        done = true; // parsing leniently, the source ends the comment (or doctype), as it does for a browser
+      }
     }
     if (peekChar() != END_OF_CHARS)
     {
