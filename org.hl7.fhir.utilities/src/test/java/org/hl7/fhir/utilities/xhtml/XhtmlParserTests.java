@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.w3c.dom.Element;
 import org.xmlpull.v1.XmlPullParser;
@@ -209,13 +210,24 @@ class XhtmlParserTests {
     "<a x=y\fhref=javascript:alert(39)>x</a>|a|href|javascript:alert(39)",
     "<script>x</script\f><img src=x onerror=alert(40)>|img|onerror|alert(40)",
     // svg in a mathml annotation-xml is svg, so its desc is an integration point
-    "<math><annotation-xml><svg><desc><style><p title=\"</style><img src=x onerror=alert(41)>\"></p></style></desc></svg></annotation-xml></math>|img|onerror|alert(41)"
+    "<math><annotation-xml><svg><desc><style><p title=\"</style><img src=x onerror=alert(41)>\"></p></style></desc></svg></annotation-xml></math>|img|onerror|alert(41)",
+    // an end tag's name runs to whitespace, / or >: these are end tags named p"a=, p!a= (and so on), which don't
+    // match <p> and end at the first >, so the img follows them
+    "<p>x</p\"a=\"><img src=x onerror=alert(42)>\">|img|onerror|alert(42)",
+    "<p>x</p!a=\"><img src=x onerror=alert(43)>\">|img|onerror|alert(43)",
+    "<p>x</p'a='><img src=x onerror=alert(44)>'>|img|onerror|alert(44)",
+    "<p>x</p@a=\"><img src=x onerror=alert(45)>\">|img|onerror|alert(45)",
+    "<p>x</p a=\"><img src=x onerror=alert(46)>\">|img|onerror|alert(46)",
+    "<p>x</p　a=\"><img src=x onerror=alert(47)>\">|img|onerror|alert(47)",
+    // </ followed by something other than an ASCII letter is a bogus comment, which ends at the first >
+    "<p>x</p></1 a=\"><img src=x onerror=alert(48)>\">|img|onerror|alert(48)",
+    "<p>x<1>y</1 a=\"><img src=x onerror=alert(49)>\"></p>|img|onerror|alert(49)"
   })
-  void testBrowserMode(String html, String element, String attribute, String value) throws IOException {
-    XhtmlNode x = new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<html><body>" + html + "<p>end</p></body></html>", null);
-    XhtmlNode e = find(x, element, attribute);
-    Assertions.assertNotNull(e, html);
-    Assertions.assertEquals(value, e.getAttribute(attribute), html);
+  void testBrowserMode(String bodyHtml, String expectedElement, String expectedAttribute, String expectedValue) throws IOException {
+    XhtmlNode document = new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<html><body>" + bodyHtml + "<p>end</p></body></html>", null);
+    XhtmlNode found = find(document, expectedElement, expectedAttribute);
+    Assertions.assertNotNull(found, bodyHtml);
+    Assertions.assertEquals(expectedValue, found.getAttribute(expectedAttribute), bodyHtml);
   }
 
   private XhtmlNode find(XhtmlNode x, String element, String attribute) {
@@ -347,6 +359,47 @@ class XhtmlParserTests {
     // not just browser mode: the end tag ends where a browser ends it
     XhtmlNode x = new XhtmlParser().setMustBeWellFormed(false).parseFragment(DIV + "<p>x</p x=\"><!--\"><img src=\"x\" onerror=\"alert(1)\"/>--></div>");
     Assertions.assertNotNull(x.getElement("img"));
+  }
+
+  /**
+   * End tags as a browser reads them: the name runs to whitespace, / or >, and </ followed by something other than an
+   * ASCII letter is a bogus comment that ends at the first >. Each of these is followed by an img that a browser runs
+   */
+  private static final String[] END_TAG_NAMES_AS_A_BROWSER_READS_THEM = {
+    "<p>x</p\"a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
+    "<p>x</p!a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
+    "<p>x</p'a='><img src='x' onerror='alert(1)'/>'>",
+    "<p>x</p@a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
+    "<p>x</p;a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
+    "<p>x</p a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
+    "<p>x</p·a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
+    "<p>x</p　a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
+    "<p>x</p></1 a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">",
+    "<p>x<1>y</1 a=\"><img src=\"x\" onerror=\"alert(1)\"/>\"></p>"
+  };
+
+  static String[] endTagNamesAsABrowserReadsThem() {
+    return END_TAG_NAMES_AS_A_BROWSER_READS_THEM;
+  }
+
+  /** not just browser mode: parsing leniently, the img is in the tree, as it is in the page */
+  @ParameterizedTest
+  @MethodSource("endTagNamesAsABrowserReadsThem")
+  void testLenientEndTagNameAsABrowserReadsIt(String html) throws IOException {
+    XhtmlNode x = new XhtmlParser().setMustBeWellFormed(false).parseFragment(DIV + html + "</div>");
+    Assertions.assertNotNull(find(x, "img", "onerror"), html);
+  }
+
+  /**
+   * In strict xml mode (as for a JSON narrative), each of these is malformed, as are attributes or a / in an end tag.
+   * They must not parse with the img hidden inside the end tag
+   */
+  @ParameterizedTest
+  @MethodSource("endTagNamesAsABrowserReadsThem")
+  @ValueSource(strings = {"<p>x</p a=\"b\">", "<p>x</p/>", "<p>x</p a=\"><img src=\"x\" onerror=\"alert(1)\"/>\">"})
+  void testStrictXmlModeRejectsMalformedEndTags(String html) {
+    XhtmlParser p = new XhtmlParser().setXmlMode(true).setMustBeWellFormed(true);
+    Assertions.assertThrows(FHIRFormatError.class, () -> p.parse(DIV + html + "</div>", "div"), html);
   }
 
   @ParameterizedTest
