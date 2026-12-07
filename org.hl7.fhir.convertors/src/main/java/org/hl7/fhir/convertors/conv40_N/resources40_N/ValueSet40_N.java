@@ -525,11 +525,11 @@ public class ValueSet40_N {
         ValueSetExpansionPropertyComponent tt = tgt.addProperty();
         // the property's own id and extensions, and those of code and uri
         ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(t, tt, "code", "uri");
-        if (t.hasExtension("code")) {
+        if (t.hasExtension("code") && t.getExtensionByUrl("code").hasValue()) {
           tt.setCode(t.getExtensionString("code"));
           ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(t.getExtensionByUrl("code").getValue(), tt.getCodeElement());
         }
-        if (t.hasExtension("uri")) {
+        if (t.hasExtension("uri") && t.getExtensionByUrl("uri").hasValue()) {
           tt.setUri(t.getExtensionString("uri"));
           ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(t.getExtensionByUrl("uri").getValue(), tt.getUriElement());
         }
@@ -559,8 +559,10 @@ public class ValueSet40_N {
     for (ValueSetExpansionPropertyComponent t : src.getPropertyList()) {
       org.hl7.fhir.r4.model.Extension ext = tgt.addExtension().setUrl(VersionConvertorConstants.EXT_VS_EXP_PROP);
       ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(t, ext);
-      ext.addExtension().setUrl("code").setValue(ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(t.getCodeElement()));
-      ext.addExtension().setUrl("uri").setValue(ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(t.getUriElement()));
+      if (t.hasCode())
+        ext.addExtension().setUrl("code").setValue(ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(t.getCodeElement()));
+      if (t.hasUri())
+        ext.addExtension().setUrl("uri").setValue(ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(t.getUriElement()));
     }
     for (org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent t : src.getContainsList())
       tgt.addContains(convertValueSetExpansionContainsComponent(t));
