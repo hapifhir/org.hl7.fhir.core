@@ -93,7 +93,10 @@ import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.HTTPResultException;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.json.model.JsonArray;
+import org.hl7.fhir.utilities.json.model.JsonElement;
 import org.hl7.fhir.utilities.json.model.JsonObject;
+import org.hl7.fhir.utilities.json.model.JsonProperty;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
 import org.hl7.fhir.utilities.validation.IDigitalSignatureServices;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -7418,7 +7421,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         if (element.getNativeObject() != null && element.getNativeObject() instanceof JsonObject) {
           // the check writes user data into the JSON, and copies of an element share it (e.g. the copies
           // that ValidationEngine.fetch() returns), so it works on its own copy
-          JsonObject json = ((JsonObject) element.getNativeObject()).deepCopy();
+          JsonObject json = (JsonObject) copyJsonForViewDefinitionCheck((JsonObject) element.getNativeObject());
           Validator sqlv = new Validator(context, fpe, new ArrayList<>(), TrueFalseOrUnknown.UNKNOWN, TrueFalseOrUnknown.UNKNOWN, TrueFalseOrUnknown.UNKNOWN);
           sqlv.checkViewDefinition(stack.getLiteralPath(), json);
           errors.addAll(sqlv.getIssues());
@@ -7431,6 +7434,33 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     } finally {
       timeTracker.spec(t);
     }
+  }
+
+  /**
+   * A copy of the JSON of a ViewDefinition for the SQL on FHIR check. JsonElement.deepCopy() isn't enough:
+   * it doesn't copy the locations, which the check reads (without a null check) for every issue it reports,
+   * and it throws on the duplicate property names that the parser accepts for the validator
+   */
+  static JsonElement copyJsonForViewDefinitionCheck(JsonElement source) {
+    JsonElement copy;
+    if (source instanceof JsonObject) {
+      JsonObject object = new JsonObject();
+      for (JsonProperty p : ((JsonObject) source).getProperties()) {
+        object.addForParser(p.getName(), copyJsonForViewDefinitionCheck(p.getValue()), p.isNoComma(), p.isUnquotedName(), p.isUnquotedValue());
+      }
+      copy = object;
+    } else if (source instanceof JsonArray) {
+      JsonArray array = new JsonArray();
+      for (JsonElement item : ((JsonArray) source).getItems()) {
+        array.add(copyJsonForViewDefinitionCheck(item));
+      }
+      copy = array;
+    } else {
+      copy = source.deepCopy();
+    }
+    copy.setStart(source.getStart() == null ? null : source.getStart().copy());
+    copy.setEnd(source.getEnd() == null ? null : source.getEnd().copy());
+    return copy;
   }
 
   private boolean checkPublisherConsistency(ValidationContext valContext, List<ValidationMessage> errors, Element element, NodeStack stack, boolean contained) {
