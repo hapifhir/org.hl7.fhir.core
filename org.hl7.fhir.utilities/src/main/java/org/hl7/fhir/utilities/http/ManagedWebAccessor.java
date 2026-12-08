@@ -9,6 +9,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.X509TrustManager;
+
 /**
  * Manages access via a simple HTTP client for making requests to a server with no FHIR-specific code.
  */
@@ -18,6 +21,9 @@ public class ManagedWebAccessor extends ManagedWebAccessorBase<ManagedWebAccesso
   private Integer retries;
 
   private boolean followRedirects = true;
+
+  private SSLSocketFactory sslSocketFactory;
+  private X509TrustManager trustManager;
 
   public ManagedWebAccessor(Iterable<String> serverTypes, String userAgent, IHTTPAuthenticationProvider httpAuthHeaderProvider) {
     super(serverTypes, userAgent, httpAuthHeaderProvider);
@@ -41,6 +47,17 @@ public class ManagedWebAccessor extends ManagedWebAccessorBase<ManagedWebAccesso
    */
   public ManagedWebAccessor withoutRedirects() {
     this.followRedirects = false;
+    return this;
+  }
+
+  /**
+   * Replaces the platform's TLS trust for requests made by this accessor. Intended for tests,
+   * which need to reach an https server presenting a self-signed certificate; nothing at runtime
+   * calls it. Only applies under {@link ManagedWebAccess.WebAccessPolicy#DIRECT}.
+   */
+  ManagedWebAccessor withTrust(SSLSocketFactory sslSocketFactory, X509TrustManager trustManager) {
+    this.sslSocketFactory = sslSocketFactory;
+    this.trustManager = trustManager;
     return this;
   }
 
@@ -72,6 +89,7 @@ public class ManagedWebAccessor extends ManagedWebAccessorBase<ManagedWebAccesso
       builder.retryOnConnectionFailure(retries > 0);
     }
     builder.followRedirects(followRedirects);
+    builder.sslSocketFactory(sslSocketFactory).trustManager(trustManager);
 
     List<HTTPHeader> headers = new ArrayList<>();
 

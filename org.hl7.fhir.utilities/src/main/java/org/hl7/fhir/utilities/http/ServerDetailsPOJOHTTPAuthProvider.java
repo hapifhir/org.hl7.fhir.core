@@ -20,8 +20,19 @@ public class ServerDetailsPOJOHTTPAuthProvider implements IHTTPAuthenticationPro
 
   private final Iterable<ServerDetailsPOJO> servers;
 
+  /**
+   * Fetches and caches tokens for {@code oauth_client_credentials} servers. Owned by this
+   * provider, so its tokens are discarded with it; reuse the provider to reuse them.
+   */
+  private final HTTPTokenManager tokenManager;
+
   public ServerDetailsPOJOHTTPAuthProvider(final Iterable<ServerDetailsPOJO> servers) {
+    this(servers, new HTTPTokenManager());
+  }
+
+  ServerDetailsPOJOHTTPAuthProvider(final Iterable<ServerDetailsPOJO> servers, HTTPTokenManager tokenManager) {
     this.servers = servers;
+    this.tokenManager = tokenManager;
   }
 
   @Override
@@ -79,11 +90,12 @@ public class ServerDetailsPOJOHTTPAuthProvider implements IHTTPAuthenticationPro
         // A token-fetch failure - or incomplete configuration - propagates as IOException, so
         // callers that already handle a failed web request handle this too, and the request is
         // never sent without its credentials.
-        String problem = FhirSettings.findClientCredentialsProblem(serverDetails);
-        if (problem != null) {
-          throw new IOException("Server " + serverDetails.getUrl() + " uses oauth_client_credentials but " + problem);
+        try {
+          FhirSettings.checkValidity(serverDetails.getOauthClientCredentials());
+        } catch (IllegalArgumentException e) {
+          throw new IOException("Server " + serverDetails.getUrl() + " uses oauth_client_credentials but " + e.getMessage());
         }
-        headers.put("Authorization", BEARER_PREFIX + HTTPTokenManager.getToken(serverDetails.getOauthClientCredentials(),
+        headers.put("Authorization", BEARER_PREFIX + tokenManager.getToken(serverDetails.getOauthClientCredentials(),
           Boolean.TRUE.equals(serverDetails.getAllowPrivateNetwork())));
       }
       default -> { /* do nothing */ }
@@ -139,7 +151,7 @@ public class ServerDetailsPOJOHTTPAuthProvider implements IHTTPAuthenticationPro
     if (!canRefreshCredentials(url) || rejectedAuthorization == null || !rejectedAuthorization.startsWith(BEARER_PREFIX)) {
       return false;
     }
-    return HTTPTokenManager.invalidateToken(getServerDetails(url).getOauthClientCredentials(),
+    return tokenManager.invalidateToken(getServerDetails(url).getOauthClientCredentials(),
       rejectedAuthorization.substring(BEARER_PREFIX.length()));
   }
 }

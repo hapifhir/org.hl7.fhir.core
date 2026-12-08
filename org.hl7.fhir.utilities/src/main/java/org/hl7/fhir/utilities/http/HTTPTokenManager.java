@@ -20,7 +20,11 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.json.JsonUtilities;
+import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.settings.OAuthClientCredentialsPOJO;
+
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.X509TrustManager;
 
 /**
  * Manages OAuth 2.0 access tokens for the client_credentials grant type (RFC 6749 §4.4).
@@ -45,6 +49,11 @@ import org.hl7.fhir.utilities.settings.OAuthClientCredentialsPOJO;
  *       returns 401, then retries the request once; it applies to any server, not only FHIR.</li>
  * </ul>
  * <p>
+ * Tokens are cached per instance. {@link ServerDetailsPOJOHTTPAuthProvider} owns one, so tokens
+ * live exactly as long as the provider - and so the settings - they were fetched for: reloading
+ * settings builds a new provider, and a rotated or revoked client secret takes effect then
+ * rather than when the old token happens to expire.
+ * <p>
  * Thread safety: concurrent callers requesting a token for the same credentials will
  * block on a per-cache-key lock so that only one thread performs the HTTP request.
  */
@@ -60,18 +69,36 @@ public class HTTPTokenManager {
   private static final int EXPIRY_BUFFER_SECONDS = 30;
 
   /** Cached tokens keyed by {@link #getCacheKey}. */
-  private static final ConcurrentHashMap<String, CachedToken> cache = new ConcurrentHashMap<>();
+  private final ConcurrentHashMap<String, CachedToken> cache = new ConcurrentHashMap<>();
 
   /** Per-cache-key lock objects to prevent concurrent token fetches for the same credentials. */
-  private static final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
+  private final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
 
   /**
    * Monotonic clock for token expiry, so a wall-clock adjustment cannot make an expired token
-   * look valid or a valid one expire early. Replaceable by tests.
+   * look valid or a valid one expire early.
    */
-  static LongSupplier nanoClock = System::nanoTime;
+  private final LongSupplier nanoClock;
 
-  private static final class CachedToken {
+  /** TLS trust for the token request, or null for the platform default; see {@link ManagedWebAccessor#withTrust}. */
+  private final SSLSocketFactory sslSocketFactory;
+  private final X509TrustManager trustManager;
+
+  public HTTPTokenManager() {
+    this(System::nanoTime, null, null);
+  }
+
+  /**
+   * For tests, which need to control the clock and to reach an https token endpoint presenting a
+   * self-signed certificate. Nothing at runtime calls this.
+   */
+  HTTPTokenManager(LongSupplier nanoClock, SSLSocketFactory sslSocketFactory, X509TrustManager trustManager) {
+    this.nanoClock = nanoClock;
+    this.sslSocketFactory = sslSocketFactory;
+    this.trustManager = trustManager;
+  }
+
+  private final class CachedToken {
     final String accessToken;
     final long expiresAtNanos;
     /**
@@ -94,8 +121,6 @@ public class HTTPTokenManager {
     }
   }
 
-  private HTTPTokenManager() {}
-
   /**
    * Returns a valid access token for the given credentials, fetching a new one if
    * the cached token is missing or expiring soon.
@@ -106,7 +131,7 @@ public class HTTPTokenManager {
    * @return a bearer access token string
    * @throws IOException if the credentials are incomplete or the token endpoint request fails
    */
-  public static String getToken(OAuthClientCredentialsPOJO credentials, boolean allowPrivateNetwork) throws IOException {
+  public String getToken(OAuthClientCredentialsPOJO credentials, boolean allowPrivateNetwork) throws IOException {
     requireUsable(credentials);
     String cacheKey = getCacheKey(credentials);
     CachedToken cached = cache.get(cacheKey);
@@ -143,8 +168,13 @@ public class HTTPTokenManager {
    *   replaced - so a retry will use a different token; see
    *   {@link IHTTPAuthenticationProvider#invalidateCachedCredentials}.
    */
-  public static boolean invalidateToken(OAuthClientCredentialsPOJO credentials, String rejectedToken) {
-    if (credentials == null || credentials.findProblem() != null || rejectedToken == null) {
+  public boolean invalidateToken(OAuthClientCredentialsPOJO credentials, String rejectedToken) {
+    if (rejectedToken == null) {
+      return false;
+    }
+    try {
+      FhirSettings.checkValidity(credentials);
+    } catch (IllegalArgumentException e) {
       return false;
     }
     String cacheKey = getCacheKey(credentials);
@@ -153,12 +183,6 @@ public class HTTPTokenManager {
       cache.remove(cacheKey, cached);
     }
     return true;
-  }
-
-  /** Discards every cached token - called whenever settings are (re)loaded. */
-  static void clearCache() {
-    cache.clear();
-    locks.clear();
   }
 
   /**
@@ -191,7 +215,7 @@ public class HTTPTokenManager {
    * ({@code client_secret_basic}), which is not currently supported: a token endpoint that only
    * accepts Basic will answer {@code invalid_client}.
    */
-  private static CachedToken requestTokenWithClientCredentials(OAuthClientCredentialsPOJO credentials,
+  private CachedToken requestTokenWithClientCredentials(OAuthClientCredentialsPOJO credentials,
                                                                boolean allowPrivateNetwork) throws IOException {
     String body = "grant_type=client_credentials"
       + "&client_id=" + Utilities.URLEncode(credentials.getClientId())
@@ -210,9 +234,10 @@ public class HTTPTokenManager {
    * without its credentials.
    */
   private static void requireUsable(OAuthClientCredentialsPOJO credentials) throws IOException {
-    String problem = credentials == null ? "is missing" : credentials.findProblem();
-    if (problem != null) {
-      throw new IOException("OAuth client credentials configuration " + problem);
+    try {
+      FhirSettings.checkValidity(credentials);
+    } catch (IllegalArgumentException e) {
+      throw new IOException("OAuth client credentials configuration " + e.getMessage());
     }
   }
 
@@ -273,12 +298,13 @@ public class HTTPTokenManager {
    * request - client secret included - is handed to the host application's
    * {@link IWebAccessor}, and enforcing any of this is up to that accessor.
    */
-  private static CachedToken executeTokenRequest(String tokenEndpoint, boolean allowPrivateNetwork, String formBody)
+  private CachedToken executeTokenRequest(String tokenEndpoint, boolean allowPrivateNetwork, String formBody)
       throws IOException {
     ManagedWebAccessor accessor = new ManagedWebAccessor(
       List.of("fhir"), ManagedWebAccess.getUserAgent(), new TokenEndpointPolicy(tokenEndpoint, allowPrivateNetwork))
       .withRetries(0)
-      .withoutRedirects();
+      .withoutRedirects()
+      .withTrust(sslSocketFactory, trustManager);
 
     HTTPResult result = accessor.post(tokenEndpoint,
       formBody.getBytes(StandardCharsets.UTF_8),
@@ -299,7 +325,7 @@ public class HTTPTokenManager {
     return parseTokenResponse(tokenEndpoint, result.getContentAsString());
   }
 
-  private static CachedToken parseTokenResponse(String tokenEndpoint, String responseBody) throws IOException {
+  private CachedToken parseTokenResponse(String tokenEndpoint, String responseBody) throws IOException {
     JsonObject json;
     try {
       json = JsonParser.parseString(responseBody).getAsJsonObject();

@@ -33,21 +33,16 @@ class HTTPTokenManagerTest {
 
   private MockWebServer tokenServer;
   private final AtomicLong clock = new AtomicLong();
+  private final HTTPTokenManager tokenManager = OAuthTestSupport.tokenManager(clock::get);
 
   @BeforeEach
   void setup() throws IOException {
-    OAuthTestSupport.trustTestCertificate();
     tokenServer = OAuthTestSupport.startHttpsServer();
-    HTTPTokenManager.clearCache();
-    HTTPTokenManager.nanoClock = clock::get;
   }
 
   @AfterEach
   void tearDown() throws IOException {
     tokenServer.shutdown();
-    HTTPTokenManager.clearCache();
-    HTTPTokenManager.nanoClock = System::nanoTime;
-    OAuthTestSupport.resetTrust();
   }
 
   private void advanceSeconds(long seconds) {
@@ -60,7 +55,7 @@ class HTTPTokenManagerTest {
 
   /** The mock token endpoint is on a loopback address, so it needs the private-network opt-in. */
   private String getToken(OAuthClientCredentialsPOJO credentials) throws IOException {
-    return HTTPTokenManager.getToken(credentials, true);
+    return tokenManager.getToken(credentials, true);
   }
 
   @Test
@@ -128,7 +123,7 @@ class HTTPTokenManagerTest {
 
     assertThat(getToken(credentials)).isEqualTo("token1");
 
-    HTTPTokenManager.invalidateToken(credentials, "token1");
+    tokenManager.invalidateToken(credentials, "token1");
 
     assertThat(getToken(credentials)).isEqualTo("token2");
     assertThat(tokenServer.getRequestCount()).isEqualTo(2);
@@ -341,7 +336,7 @@ class HTTPTokenManagerTest {
     boolean previous = ManagedWebAccess.isSsrfProtectionEnabled();
     try {
       ManagedWebAccess.setSsrfProtectionEnabled(true);
-      assertThatThrownBy(() -> HTTPTokenManager.getToken(credentials("myClient", "mySecret"), false))
+      assertThatThrownBy(() -> tokenManager.getToken(credentials("myClient", "mySecret"), false))
         .isInstanceOf(IOException.class)
         .hasMessageContaining("non-public address");
       assertThat(tokenServer.getRequestCount()).isZero();
@@ -435,11 +430,11 @@ class HTTPTokenManagerTest {
     assertThat(getToken(credentials)).isEqualTo("token1");
 
     // First request
-    assertThat(HTTPTokenManager.invalidateToken(credentials, "token1")).isTrue();
+    assertThat(tokenManager.invalidateToken(credentials, "token1")).isTrue();
     assertThat(getToken(credentials)).isEqualTo("token2");
 
     // Second request, rejected with the same stale token
-    assertThat(HTTPTokenManager.invalidateToken(credentials, "token1")).isTrue();
+    assertThat(tokenManager.invalidateToken(credentials, "token1")).isTrue();
     assertThat(getToken(credentials)).isEqualTo("token2");
     assertThat(tokenServer.getRequestCount()).isEqualTo(2);
   }
@@ -448,14 +443,14 @@ class HTTPTokenManagerTest {
   void testInvalidateTokenWhenAlreadyDiscardedStillAllowsRetry() {
     // A concurrent request has discarded the token but not yet fetched a replacement: the
     // rejected token is no longer cached, so a retry will not reuse it.
-    assertThat(HTTPTokenManager.invalidateToken(credentials("myClient", "mySecret"), "token1")).isTrue();
+    assertThat(tokenManager.invalidateToken(credentials("myClient", "mySecret"), "token1")).isTrue();
   }
 
   @Test
   void testInvalidateTokenWithoutARejectedTokenOrCompleteCredentials() {
-    assertThat(HTTPTokenManager.invalidateToken(credentials("myClient", "mySecret"), null)).isFalse();
-    assertThat(HTTPTokenManager.invalidateToken(null, "token1")).isFalse();
-    assertThat(HTTPTokenManager.invalidateToken(credentials("myClient", null), "token1")).isFalse();
+    assertThat(tokenManager.invalidateToken(credentials("myClient", "mySecret"), null)).isFalse();
+    assertThat(tokenManager.invalidateToken(null, "token1")).isFalse();
+    assertThat(tokenManager.invalidateToken(credentials("myClient", null), "token1")).isFalse();
   }
 
   @Test

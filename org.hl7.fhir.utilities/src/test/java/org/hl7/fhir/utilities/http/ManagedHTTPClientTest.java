@@ -31,21 +31,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.mockito.internal.verification.VerificationModeFactory.times;
-import okhttp3.HttpUrl;
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
 import okhttp3.mockwebserver.SocketPolicy;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import javax.annotation.Nonnull;
 
@@ -283,10 +270,11 @@ public class ManagedHTTPClientTest {
       .hasMessageContaining("explicitly blocked host");
   }
 
-  @Test
-  void redirectIsReturnedNotFollowedWhenDisabled() throws IOException {
+  @ParameterizedTest
+  @ValueSource(ints = {301, 302, 307, 308})
+  void redirectIsReturnedNotFollowedWhenDisabled(int redirectCode) throws IOException {
     server.enqueue(new MockResponse()
-      .setResponseCode(307)
+      .setResponseCode(redirectCode)
       .addHeader("Location", server.url("elsewhere").url().toString()));
     server.enqueue(new MockResponse().setResponseCode(200).setBody("Followed"));
 
@@ -294,7 +282,7 @@ public class ManagedHTTPClientTest {
 
     HTTPResult res = httpClient.post(server.url("start").url().toString(), "text/plain", "secret".getBytes(), null);
 
-    assertThat(res.getCode()).isEqualTo(307);
+    assertThat(res.getCode()).isEqualTo(redirectCode);
     assertThat(server.getRequestCount()).isEqualTo(1);
   }
 
@@ -623,7 +611,7 @@ public class ManagedHTTPClientTest {
         // blocksRedirectFromPublicUrlToNonPublicAddress. The non-canonical branch of the literal-IP
         // check does not call throwExceptionIfNonPublicAddress, so the redirect target is still
         // genuinely checked.
-        mocked.when(() -> ManagedWebAccessUtils.throwExceptionIfNotAllowedScheme(URI.create(initialUrl)))
+        mocked.when(() -> ManagedWebAccessUtils.throwExceptionForNotAllowedSchemesAndHosts(URI.create(initialUrl)))
           .thenAnswer(invocation -> null);
         mocked.when(() -> ManagedWebAccessUtils.throwExceptionIfNonPublicAddress(any(InetAddress.class), anyString()))
           .thenAnswer(invocation -> null);
@@ -677,7 +665,7 @@ public class ManagedHTTPClientTest {
         // initial hop's checks are already faked out below to isolate the redirect target as the
         // thing under test, fake past its scheme too - matched by exact URI so the (real, https)
         // redirect target's own scheme check is unaffected.
-        mocked.when(() -> ManagedWebAccessUtils.throwExceptionIfNotAllowedScheme(URI.create(initialUrl)))
+        mocked.when(() -> ManagedWebAccessUtils.throwExceptionForNotAllowedSchemesAndHosts(URI.create(initialUrl)))
           .thenAnswer(invocation -> null);
         mocked.when(() -> ManagedWebAccessUtils.throwExceptionIfNonPublicAddress(any(InetAddress.class), anyString()))
           .thenAnswer(invocation -> {

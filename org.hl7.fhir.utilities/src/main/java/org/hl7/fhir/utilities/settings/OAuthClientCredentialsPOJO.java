@@ -1,14 +1,10 @@
 package org.hl7.fhir.utilities.settings;
 
-import java.net.MalformedURLException;
-import java.net.URI;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.ToString;
 import lombok.extern.jackson.Jacksonized;
-import org.apache.commons.lang3.StringUtils;
 
 /**
  * Credentials for the OAuth 2.0 client_credentials grant (RFC 6749 §4.4), used by a
@@ -35,28 +31,4 @@ public class OAuthClientCredentialsPOJO {
   String clientSecret;
 
   String tokenEndpoint;
-
-  /**
-   * @return a description of the first missing or unusable field, or null if these credentials can be used
-   */
-  public String findProblem() {
-    if (StringUtils.isBlank(clientId)) {
-      return "is missing required field: clientId";
-    }
-    if (StringUtils.isBlank(clientSecret)) {
-      return "is missing required field: clientSecret";
-    }
-    if (StringUtils.isBlank(tokenEndpoint)) {
-      return "is missing required field: tokenEndpoint";
-    }
-    if (!StringUtils.startsWithIgnoreCase(tokenEndpoint, "https://")) {
-      return "has a tokenEndpoint that does not use https";
-    }
-    try {
-      URI.create(tokenEndpoint).toURL();
-    } catch (IllegalArgumentException | MalformedURLException e) {
-      return "has a malformed tokenEndpoint";
-    }
-    return null;
-  }
 }

@@ -3,11 +3,14 @@ package org.hl7.fhir.utilities.settings;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.MalformedURLException;
+import java.net.URI;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
@@ -293,22 +296,44 @@ public class FhirSettings {
         server.setAuthenticationType("none");
       }
       if ("oauth_client_credentials".equals(server.getAuthenticationType())) {
-        String problem = findClientCredentialsProblem(server);
-        if (problem != null) {
+        try {
+          checkValidity(server.getOauthClientCredentials());
+        } catch (IllegalArgumentException e) {
           log.error("Server entry for {} has authenticationType 'oauth_client_credentials' but {}."
             + " Requests to this server will fail; the rest of the settings are unaffected.",
-            server.getUrl() != null ? server.getUrl() : "(unknown)", problem);
+            server.getUrl() != null ? server.getUrl() : "(unknown)", e.getMessage());
         }
       }
     }
   }
 
-  /** Returns a description of the first problem with a server's client_credentials, or null if usable. */
-  public static String findClientCredentialsProblem(ServerDetailsPOJO server) {
-    if (server.getOauthClientCredentials() == null) {
-      return "has no oauthClientCredentials";
+  /**
+   * Checks that a server's {@code oauthClientCredentials} can be used to request a token.
+   *
+   * @throws IllegalArgumentException describing the first missing or unusable field, phrased to
+   *   follow the name of the server or configuration it belongs to
+   */
+  public static void checkValidity(OAuthClientCredentialsPOJO credentials) throws IllegalArgumentException {
+    if (credentials == null) {
+      throw new IllegalArgumentException("is missing its oauthClientCredentials");
     }
-    return server.getOauthClientCredentials().findProblem();
+    if (StringUtils.isBlank(credentials.getClientId())) {
+      throw new IllegalArgumentException("is missing required field: clientId");
+    }
+    if (StringUtils.isBlank(credentials.getClientSecret())) {
+      throw new IllegalArgumentException("is missing required field: clientSecret");
+    }
+    if (StringUtils.isBlank(credentials.getTokenEndpoint())) {
+      throw new IllegalArgumentException("is missing required field: tokenEndpoint");
+    }
+    if (!StringUtils.startsWithIgnoreCase(credentials.getTokenEndpoint(), "https://")) {
+      throw new IllegalArgumentException("has a tokenEndpoint that does not use https");
+    }
+    try {
+      URI.create(credentials.getTokenEndpoint()).toURL();
+    } catch (IllegalArgumentException | MalformedURLException e) {
+      throw new IllegalArgumentException("has a malformed tokenEndpoint");
+    }
   }
 
   protected static String getDefaultSettingsPath() throws IOException {

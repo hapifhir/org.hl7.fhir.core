@@ -13,15 +13,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 import org.hl7.fhir.utilities.settings.OAuthClientCredentialsPOJO;
 import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
 
 class HTTPAuthenticationProviderChainTest {
-
-  @AfterEach
-  void tearDown() {
-    HTTPTokenManager.clearCache();
-  }
 
   private static IHTTPAuthenticationProvider mockProviderFor(URL url, Map<String, String> headers) throws IOException {
     IHTTPAuthenticationProvider provider = mock(IHTTPAuthenticationProvider.class);

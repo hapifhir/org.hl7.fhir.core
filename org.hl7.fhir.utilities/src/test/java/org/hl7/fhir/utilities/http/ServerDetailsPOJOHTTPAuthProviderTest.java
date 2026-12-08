@@ -21,16 +21,12 @@ class ServerDetailsPOJOHTTPAuthProviderTest {
 
   @BeforeEach
   void setup() throws IOException {
-    OAuthTestSupport.trustTestCertificate();
     tokenServer = OAuthTestSupport.startHttpsServer();
-    HTTPTokenManager.clearCache();
   }
 
   @AfterEach
   void tearDown() throws IOException {
-    HTTPTokenManager.clearCache();
     tokenServer.shutdown();
-    OAuthTestSupport.resetTrust();
   }
 
   private ServerDetailsPOJO buildClientCredentialsServer() {
@@ -42,7 +38,7 @@ class ServerDetailsPOJOHTTPAuthProviderTest {
     tokenServer.enqueue(tokenResponse("abc123", 3600));
 
     ServerDetailsPOJOHTTPAuthProvider provider =
-      new ServerDetailsPOJOHTTPAuthProvider(List.of(buildClientCredentialsServer()));
+      OAuthTestSupport.provider(buildClientCredentialsServer());
 
     Map<String, String> headers = provider.getHeaders(new URL("https://fhir.example.org/Patient"));
 
@@ -52,7 +48,7 @@ class ServerDetailsPOJOHTTPAuthProviderTest {
   @Test
   void testMissingClientCredentialsFailsClosed() throws Exception {
     ServerDetailsPOJO server = buildClientCredentialsServer().toBuilder().oauthClientCredentials(null).build();
-    ServerDetailsPOJOHTTPAuthProvider provider = new ServerDetailsPOJOHTTPAuthProvider(List.of(server));
+    ServerDetailsPOJOHTTPAuthProvider provider = OAuthTestSupport.provider(server);
 
     assertThatThrownBy(() -> provider.getHeaders(new URL("https://fhir.example.org/Patient")))
       .isInstanceOf(IOException.class)
@@ -69,7 +65,7 @@ class ServerDetailsPOJOHTTPAuthProviderTest {
       .token("static")
       .build();
     ServerDetailsPOJOHTTPAuthProvider provider =
-      new ServerDetailsPOJOHTTPAuthProvider(List.of(buildClientCredentialsServer(), tokenAuthServer));
+      OAuthTestSupport.provider(buildClientCredentialsServer(), tokenAuthServer);
 
     assertThat(provider.canRefreshCredentials(new URL("https://fhir.example.org/Patient"))).isTrue();
     assertThat(provider.canRefreshCredentials(new URL("https://static.example.org/Patient"))).isFalse();
@@ -82,7 +78,7 @@ class ServerDetailsPOJOHTTPAuthProviderTest {
     tokenServer.enqueue(tokenResponse("def456", 3600));
 
     ServerDetailsPOJOHTTPAuthProvider provider =
-      new ServerDetailsPOJOHTTPAuthProvider(List.of(buildClientCredentialsServer()));
+      OAuthTestSupport.provider(buildClientCredentialsServer());
     URL url = new URL("https://fhir.example.org/Patient");
 
     String rejected = provider.getHeaders(url).get("Authorization");
@@ -95,7 +91,7 @@ class ServerDetailsPOJOHTTPAuthProviderTest {
   @Test
   void testInvalidateTokenRequiresARejectedBearerToken() throws Exception {
     ServerDetailsPOJOHTTPAuthProvider provider =
-      new ServerDetailsPOJOHTTPAuthProvider(List.of(buildClientCredentialsServer()));
+      OAuthTestSupport.provider(buildClientCredentialsServer());
     URL url = new URL("https://fhir.example.org/Patient");
 
     assertThat(provider.invalidateCachedCredentials(url, null)).isFalse();
@@ -105,7 +101,7 @@ class ServerDetailsPOJOHTTPAuthProviderTest {
   @Test
   void testInvalidateTokenIfClientCredentialsNonMatchingUrl() throws Exception {
     ServerDetailsPOJOHTTPAuthProvider provider =
-      new ServerDetailsPOJOHTTPAuthProvider(List.of(buildClientCredentialsServer()));
+      OAuthTestSupport.provider(buildClientCredentialsServer());
 
     assertThat(provider.invalidateCachedCredentials(new URL("https://other.example.com/Patient"), "Bearer abc123"))
       .isFalse();

@@ -107,6 +107,14 @@ public class ManagedHTTPClient {
   @Getter
   private final ToolingClientLogger logger;
 
+  /**
+   * TLS trust to use instead of the platform's, or null for the platform default. Intended for
+   * tests, which need to reach an https server presenting a self-signed certificate; nothing at
+   * runtime sets it. Only applied when both are supplied.
+   */
+  private final SSLSocketFactory sslSocketFactory;
+  private final X509TrustManager trustManager;
+
   private final OkHttpClient baseClient;
   private final OkHttpClient nonPublicAddressRejectingClient;
 
@@ -154,7 +162,9 @@ public class ManagedHTTPClient {
                             Boolean ssrfProtectionEnabled,
                             Boolean followRedirects,
                             Boolean retryOnConnectionFailure,
-                            ToolingClientLogger logger) {
+                            ToolingClientLogger logger,
+                            SSLSocketFactory sslSocketFactory,
+                            X509TrustManager trustManager) {
     this.timeout = timeout != null ? timeout : DEFAULT_TIMEOUT;
     this.timeoutUnit = timeoutUnit != null ? timeoutUnit : DEFAULT_TIMEOUT_UNIT;
     this.retries = retries != null ? retries : DEFAULT_RETRIES;
@@ -165,20 +175,10 @@ public class ManagedHTTPClient {
     this.followRedirects = followRedirects == null || followRedirects;
     this.retryOnConnectionFailure = retryOnConnectionFailure == null || retryOnConnectionFailure;
     this.logger = logger;
+    this.sslSocketFactory = sslSocketFactory;
+    this.trustManager = trustManager;
     this.baseClient = buildBaseClient();
     this.nonPublicAddressRejectingClient = buildNonPublicAddressRejectingClient(this.baseClient);
-  }
-
-  /**
-   * Test-only TLS trust, so that tests can stand up an https server with a self-signed
-   * certificate. Never set outside tests: it replaces the platform's trust store.
-   */
-  private static volatile SSLSocketFactory testSslSocketFactory;
-  private static volatile X509TrustManager testTrustManager;
-
-  static void setTestTrust(SSLSocketFactory sslSocketFactory, X509TrustManager trustManager) {
-    testSslSocketFactory = sslSocketFactory;
-    testTrustManager = trustManager;
   }
 
   /**
@@ -191,8 +191,6 @@ public class ManagedHTTPClient {
       .writeTimeout(timeout, timeoutUnit)
       .readTimeout(timeout, timeoutUnit)
       .retryOnConnectionFailure(retryOnConnectionFailure);
-    SSLSocketFactory sslSocketFactory = testSslSocketFactory;
-    X509TrustManager trustManager = testTrustManager;
     if (sslSocketFactory != null && trustManager != null) {
       builder.sslSocketFactory(sslSocketFactory, trustManager);
     }
@@ -298,7 +296,7 @@ public class ManagedHTTPClient {
           ManagedWebAccessUtils.throwExceptionIfBlockedHost(uri);
         }
       } else if (isSsrfProtectionEnabled()) {
-        ManagedWebAccessUtils.throwExceptionIfNotAllowedScheme(uri);
+        ManagedWebAccessUtils.throwExceptionForNotAllowedSchemesAndHosts(uri);
       }
 
       if (!skipNonPublicAddressCheck) {
