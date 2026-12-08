@@ -3,6 +3,8 @@ package org.hl7.fhir.utilities.http;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.List;
+import java.util.function.LongSupplier;
 
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
@@ -15,8 +17,8 @@ import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
  * Shared scaffolding for OAuth client_credentials tests.
  * <p>
  * Token endpoints must use https, so tests run them on a {@link MockWebServer} serving a
- * self-signed certificate, and make {@link ManagedHTTPClient} trust it via
- * {@link #trustTestCertificate()}. Call {@link #resetTrust()} afterwards.
+ * self-signed certificate. {@link #tokenManager()} and {@link #provider} build the token manager
+ * and auth provider with that certificate trusted, so nothing global needs setting or resetting.
  */
 final class OAuthTestSupport {
 
@@ -54,12 +56,19 @@ final class OAuthTestSupport {
     return server;
   }
 
-  static void trustTestCertificate() {
-    ManagedHTTPClient.setTestTrust(CLIENT_CERTIFICATES.sslSocketFactory(), CLIENT_CERTIFICATES.trustManager());
+  /** A token manager that trusts the certificate served by {@link #startHttpsServer()}. */
+  static HTTPTokenManager tokenManager() {
+    return tokenManager(System::nanoTime);
   }
 
-  static void resetTrust() {
-    ManagedHTTPClient.setTestTrust(null, null);
+  /** As {@link #tokenManager()}, measuring token expiry with the given clock. */
+  static HTTPTokenManager tokenManager(LongSupplier nanoClock) {
+    return new HTTPTokenManager(nanoClock, CLIENT_CERTIFICATES.sslSocketFactory(), CLIENT_CERTIFICATES.trustManager());
+  }
+
+  /** An auth provider for {@code servers} with its own {@link #tokenManager()}. */
+  static ServerDetailsPOJOHTTPAuthProvider provider(ServerDetailsPOJO... servers) {
+    return new ServerDetailsPOJOHTTPAuthProvider(List.of(servers), tokenManager());
   }
 
   static OAuthClientCredentialsPOJO credentials(MockWebServer tokenServer, String clientId, String clientSecret) {

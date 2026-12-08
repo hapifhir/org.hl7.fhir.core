@@ -1,11 +1,5 @@
 package org.hl7.fhir.utilities.settings;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -21,10 +15,6 @@ import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -146,7 +136,7 @@ class FhirSettingsTests implements ResourceLoaderTests {
     assertEquals("my-client-id", server.getOauthClientCredentials().getClientId());
     assertEquals("my-client-secret", server.getOauthClientCredentials().getClientSecret());
     assertEquals("https://auth.example.org/token", server.getOauthClientCredentials().getTokenEndpoint());
-    assertNull(FhirSettings.findClientCredentialsProblem(server));
+    assertDoesNotThrow(() -> FhirSettings.checkValidity(server.getOauthClientCredentials()));
     assertFalse(server.toString().contains("my-client-secret"), "the client secret must not appear in toString()");
   }
 
@@ -173,9 +163,9 @@ class FhirSettingsTests implements ResourceLoaderTests {
     // Left as oauth_client_credentials so that it fails closed when used, rather than being
     // demoted to "none" and sent requests without credentials.
     assertEquals("oauth_client_credentials", server.getAuthenticationType());
-    String reported = FhirSettings.findClientCredentialsProblem(server);
-    assertNotNull(reported);
-    assertTrue(reported.contains(problem), reported);
+    IllegalArgumentException reported = assertThrows(IllegalArgumentException.class,
+      () -> FhirSettings.checkValidity(server.getOauthClientCredentials()));
+    assertTrue(reported.getMessage().contains(problem), reported.getMessage());
   }
 
   @Test

@@ -16,7 +16,6 @@ import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -48,16 +47,8 @@ public class ManagedWebAccessAuthTests {
     server.start();
   }
 
-  @BeforeEach
-  void setup() {
-    HTTPTokenManager.clearCache();
-    OAuthTestSupport.trustTestCertificate();
-  }
-
   @AfterEach
   void tearDown() throws IOException {
-    HTTPTokenManager.clearCache();
-    OAuthTestSupport.resetTrust();
     if (tokenServer != null) {
       tokenServer.shutdown();
       tokenServer = null;
@@ -321,7 +312,7 @@ public void testTokenAuthFromSettings() throws IOException, InterruptedException
     ServerDetailsPOJO serverPojo = startTokenServerAndBuildClientCredentialsServer();
     tokenServer.enqueue(tokenResponse("oauth-token-123", 3600));
 
-    ManagedFhirWebAccessor builder = new ManagedFhirWebAccessor(DUMMY_AGENT, new ServerDetailsPOJOHTTPAuthProvider(List.of(serverPojo)));
+    ManagedFhirWebAccessor builder = new ManagedFhirWebAccessor(DUMMY_AGENT, OAuthTestSupport.provider(serverPojo));
 
     HttpUrl serverUrl = server.url("blah/blah/blah?arg=blah");
     server.enqueue(new MockResponse()
@@ -342,7 +333,7 @@ public void testTokenAuthFromSettings() throws IOException, InterruptedException
     tokenServer.enqueue(tokenResponse("expired-token", 3600));
     tokenServer.enqueue(tokenResponse("fresh-token", 3600));
 
-    ManagedFhirWebAccessor builder = new ManagedFhirWebAccessor(DUMMY_AGENT, new ServerDetailsPOJOHTTPAuthProvider(List.of(serverPojo)));
+    ManagedFhirWebAccessor builder = new ManagedFhirWebAccessor(DUMMY_AGENT, OAuthTestSupport.provider(serverPojo));
 
     HttpUrl serverUrl = server.url("blah/blah/blah?arg=blah");
 
@@ -371,33 +362,12 @@ public void testTokenAuthFromSettings() throws IOException, InterruptedException
   }
 
   @Test
-  void testClientCredentialsProgrammaticApi() throws Exception {
-    ServerDetailsPOJO serverPojo = startTokenServerAndBuildClientCredentialsServer();
-    tokenServer.enqueue(tokenResponse("programmatic-token", 3600));
-
-    // Programmatically supply the client_credentials config via the auth provider
-    ManagedFhirWebAccessor builder = new ManagedFhirWebAccessor(
-      DUMMY_AGENT, new ServerDetailsPOJOHTTPAuthProvider(List.of(serverPojo)));
-
-    HttpUrl serverUrl = server.url("blah/blah/blah?arg=blah");
-    server.enqueue(new MockResponse()
-      .setBody("Dummy Response").setResponseCode(200));
-
-    HTTPResult result = builder.httpCall(new HTTPRequest().withUrl(serverUrl.toString()).withMethod(HTTPRequest.HttpMethod.GET));
-
-    assertThat(result.getCode()).isEqualTo(200);
-
-    RecordedRequest fhirRequest = server.takeRequest();
-    assertThat(fhirRequest.getHeader("Authorization")).isEqualTo("Bearer programmatic-token");
-  }
-
-  @Test
   void testClientCredentialsProgrammaticApiOnManagedWebAccessor() throws Exception {
     ServerDetailsPOJO serverPojo = startTokenServerAndBuildClientCredentialsServer();
     tokenServer.enqueue(tokenResponse("web-programmatic-token", 3600));
 
     ManagedWebAccessor accessor = new ManagedWebAccessor(
-      Arrays.asList("fhir"), DUMMY_AGENT, new ServerDetailsPOJOHTTPAuthProvider(List.of(serverPojo)));
+      Arrays.asList("fhir"), DUMMY_AGENT, OAuthTestSupport.provider(serverPojo));
 
     server.enqueue(new MockResponse()
       .setBody("Dummy Response").setResponseCode(200));
@@ -416,7 +386,7 @@ public void testTokenAuthFromSettings() throws IOException, InterruptedException
     tokenServer.enqueue(tokenResponse("expired-token", 3600));
     tokenServer.enqueue(tokenResponse("fresh-token", 3600));
 
-    ManagedWebAccessor accessor = new ManagedWebAccessor(Arrays.asList("fhir"), DUMMY_AGENT, new ServerDetailsPOJOHTTPAuthProvider(List.of(serverPojo)));
+    ManagedWebAccessor accessor = new ManagedWebAccessor(Arrays.asList("fhir"), DUMMY_AGENT, OAuthTestSupport.provider(serverPojo));
 
     // ManagedWebAccessor's client uses DEFAULT_RETRIES (1), but the RetryInterceptor leaves a 401
     // alone - it is the credential refresh that retries it, once.
@@ -444,7 +414,7 @@ public void testTokenAuthFromSettings() throws IOException, InterruptedException
     ServerDetailsPOJO serverPojo = startTokenServerAndBuildClientCredentialsServer();
     tokenServer.enqueue(tokenResponse("valid-token", 3600));
 
-    ManagedWebAccessor accessor = new ManagedWebAccessor(Arrays.asList("fhir"), DUMMY_AGENT, new ServerDetailsPOJOHTTPAuthProvider(List.of(serverPojo)));
+    ManagedWebAccessor accessor = new ManagedWebAccessor(Arrays.asList("fhir"), DUMMY_AGENT, OAuthTestSupport.provider(serverPojo));
 
     // 403 means the token was valid but not permitted (RFC 6750 §3.1 insufficient_scope): a fresh
     // token cannot change that, so neither the credential refresh nor the RetryInterceptor retries.
@@ -467,7 +437,7 @@ public void testTokenAuthFromSettings() throws IOException, InterruptedException
     tokenServer.enqueue(tokenResponse("expired-token", 3600));
     tokenServer.enqueue(tokenResponse("fresh-token", 3600));
 
-    ManagedWebAccessor accessor = new ManagedWebAccessor(Arrays.asList("fhir"), DUMMY_AGENT, new ServerDetailsPOJOHTTPAuthProvider(List.of(serverPojo)));
+    ManagedWebAccessor accessor = new ManagedWebAccessor(Arrays.asList("fhir"), DUMMY_AGENT, OAuthTestSupport.provider(serverPojo));
 
     server.enqueue(new MockResponse()
       .setBody("Unauthorized").setResponseCode(401));
@@ -500,7 +470,7 @@ public void testTokenAuthFromSettings() throws IOException, InterruptedException
       .allowPrivateNetwork(true)
       .build();
 
-    ManagedWebAccessor accessor = new ManagedWebAccessor(Arrays.asList("fhir"), DUMMY_AGENT, new ServerDetailsPOJOHTTPAuthProvider(List.of(serverPojo)));
+    ManagedWebAccessor accessor = new ManagedWebAccessor(Arrays.asList("fhir"), DUMMY_AGENT, OAuthTestSupport.provider(serverPojo));
 
     // A static token cannot go stale, so there is nothing to refresh, and the RetryInterceptor
     // does not retry a 401 either: exactly one attempt.

@@ -133,7 +133,7 @@ class ManagedWebAccessUtilsTests {
 
     /**
      * Mirrors the URI-parsing step {@code throwExceptionIfNotPublicWebUrl} performs before
-     * delegating to {@code throwExceptionIfNotAllowedScheme}, so malformed-URL test cases can be
+     * delegating to {@code throwExceptionForNotAllowedSchemesAndHosts}, so malformed-URL test cases can be
      * reused directly against just the scheme/host-string check.
      */
     private void check(String url) throws IOException {
@@ -143,7 +143,7 @@ class ManagedWebAccessUtilsTests {
       } catch (URISyntaxException e) {
         throw new IOException("Refusing to fetch from malformed URL: " + url, e);
       }
-      ManagedWebAccessUtils.throwExceptionIfNotAllowedScheme(uri);
+      ManagedWebAccessUtils.throwExceptionForNotAllowedSchemesAndHosts(uri);
     }
 
     @ParameterizedTest

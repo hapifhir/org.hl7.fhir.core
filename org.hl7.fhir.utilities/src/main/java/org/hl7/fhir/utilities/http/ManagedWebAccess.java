@@ -117,6 +117,14 @@ public class ManagedWebAccess {
   private static volatile IHTTPAuthenticationProvider defaultAuthenticationProvider;
 
   /**
+   * Fetches and caches the tokens for the {@code oauth_client_credentials} servers in use. Replaced whenever
+   * settings are loaded, so tokens minted under the previous settings don't outlive them: a rotated or revoked
+   * client secret takes effect on reload, not when the old token happens to expire. Kept when server details are
+   * only added to (see {@link #prependServerDetails(ServerDetailsPOJO)}), so the other servers keep their tokens.
+   */
+  private static volatile HTTPTokenManager tokenManager = new HTTPTokenManager();
+
+  /**
    * @param accessPolicy the global policy for accessing web resources.
    */
   public static void setAccessPolicy(WebAccessPolicy accessPolicy) {
@@ -273,6 +281,14 @@ public class ManagedWebAccess {
   }
 
   /**
+   * As {@link #loadFromSettings(FhirSettingsPOJO)}, with the token manager that will serve the
+   * settings' {@code oauth_client_credentials} servers supplied by the caller. For tests.
+   */
+  static void loadFromSettings(FhirSettingsPOJO settings, HTTPTokenManager tokenManager) {
+    applySettings(settings, tokenManager);
+  }
+
+  /**
    * Puts the given server details ahead of all the server details in use, so they take precedence over the
    * servers from fhir-settings.json and from earlier calls. No other setting changes.
    * <p/>
@@ -297,8 +313,9 @@ public class ManagedWebAccess {
    * @param details the server's details and how to authenticate to it.
    *   The details are copied, so changing this object afterwards has no effect.
    * @throws IllegalArgumentException if {@code details} is null, the url isn't an absolute http or https url, or the
-   *   authentication type is missing, unknown, or lacks what it needs (a token, an apikey, or a username and
-   *   password). Details like that would match nothing, or break every request they match.
+   *   authentication type is missing, unknown, or lacks what it needs (a token, an apikey, a username and
+   *   password, or usable oauthClientCredentials). Details like that would match nothing, or break every request
+   *   they match.
    */
   public static synchronized void prependServerDetails(ServerDetailsPOJO details) {
     checkServerDetails(details);
@@ -343,6 +360,13 @@ public class ManagedWebAccess {
         require(details.getUsername(), "username", url);
         require(details.getPassword(), "password", url);
         break;
+      case "oauth_client_credentials":
+        try {
+          FhirSettings.checkValidity(details.getOauthClientCredentials());
+        } catch (IllegalArgumentException e) {
+          throw new IllegalArgumentException("The server details for " + url + " use oauth_client_credentials but " + e.getMessage());
+        }
+        break;
       case "none":
         break;
       default:
@@ -356,19 +380,21 @@ public class ManagedWebAccess {
     }
   }
 
-  private static synchronized void applySettings(FhirSettingsPOJO settings) {
+  private static void applySettings(FhirSettingsPOJO settings) {
+    applySettings(settings, new HTTPTokenManager());
+  }
+
+  private static synchronized void applySettings(FhirSettingsPOJO settings, HTTPTokenManager tokenManager) {
+    ManagedWebAccess.tokenManager = tokenManager;
     setAccessPolicy(settings.getProhibitNetworkAccess() != null && settings.getProhibitNetworkAccess() ? WebAccessPolicy.PROHIBITED : WebAccessPolicy.DIRECT);
     setSsrfProtectionEnabled(settings.getSsrfProtectionEnabled() == null || settings.getSsrfProtectionEnabled());
     useServerDetails(new ArrayList<>(settings.getServers() == null ? Collections.emptyList() : settings.getServers()));
-    // Tokens minted under the previous settings must not outlive them - a rotated or revoked
-    // client secret should take effect on reload, not when the old token happens to expire.
-    HTTPTokenManager.clearCache();
   }
 
   /** called holding the lock */
   private static void useServerDetails(List<ServerDetailsPOJO> list) {
     serverDetailsList = list;
-    defaultAuthenticationProvider = new ServerDetailsPOJOHTTPAuthProvider(list);
+    defaultAuthenticationProvider = new ServerDetailsPOJOHTTPAuthProvider(list, tokenManager);
   }
 
   /**

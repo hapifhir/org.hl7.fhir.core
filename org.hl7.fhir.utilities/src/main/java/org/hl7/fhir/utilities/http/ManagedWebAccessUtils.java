@@ -112,7 +112,7 @@ public class ManagedWebAccessUtils {
    * SSRF policy (scheme allow-list, presence of a host, explicitly blocked hostnames). Does
    * not perform any DNS resolution.
    */
-  public static void throwExceptionIfNotAllowedScheme(java.net.URI url) throws IOException {
+  public static void throwExceptionForNotAllowedSchemesAndHosts(java.net.URI url) throws IOException {
     String scheme = url.getScheme() == null ? "" : url.getScheme().toLowerCase();
     if (!scheme.equals("https")) {
       throw new IOException("Refusing to fetch from non-https URL: " + url);

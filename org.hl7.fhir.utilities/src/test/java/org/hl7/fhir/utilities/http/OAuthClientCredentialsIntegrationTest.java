@@ -56,22 +56,21 @@ class OAuthClientCredentialsIntegrationTest {
   private MockWebServer tokenServer;
   private MockWebServer fhirServer;
 
+  /** Shared by every provider a test builds, so that they see one token cache as they would at runtime. */
+  private final HTTPTokenManager tokenManager = OAuthTestSupport.tokenManager();
+
   @BeforeEach
   void setup() throws IOException {
-    OAuthTestSupport.trustTestCertificate();
     tokenServer = OAuthTestSupport.startHttpsServer();
     fhirServer = new MockWebServer();
     fhirServer.start();
-    HTTPTokenManager.clearCache();
     ManagedWebAccess.setAccessPolicy(ManagedWebAccess.WebAccessPolicy.DIRECT);
   }
 
   @AfterEach
   void tearDown() throws IOException {
-    HTTPTokenManager.clearCache();
     tokenServer.shutdown();
     fhirServer.shutdown();
-    OAuthTestSupport.resetTrust();
     // Reset the global ManagedWebAccess state mutated via loadFromSettings()
     // so it does not leak into other test classes.
     ManagedWebAccess.loadFromFHIRSettings();
@@ -97,11 +96,9 @@ class OAuthClientCredentialsIntegrationTest {
       .setResponseCode(200));
 
     // Configure ManagedWebAccess exactly as a fhir-settings.json entry would.
-    // setUserAgent comes after, because applySettings resets it.
     ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder()
       .servers(List.of(buildServer()))
-      .build());
-    ManagedWebAccess.setUserAgent("test-agent");
+      .build(), tokenManager);
 
     // Make a FHIR request through the top-level static API
     String fhirUrl = fhirServer.url("/metadata").toString();
@@ -265,7 +262,7 @@ class OAuthClientCredentialsIntegrationTest {
           first = false;
           try {
             // The other request got its 401 first, and has already refreshed
-            HTTPTokenManager.invalidateToken(server.getOauthClientCredentials(), "revoked-token");
+            tokenManager.invalidateToken(server.getOauthClientCredentials(), "revoked-token");
             getToken(server);
           } catch (IOException e) {
             throw new RuntimeException(e);
@@ -303,7 +300,7 @@ class OAuthClientCredentialsIntegrationTest {
     ServerDetailsPOJO server = OAuthTestSupport.clientCredentialsServer(
       fhirServer.url("").toString(), tokenServer, "web-client", "web-secret");
 
-    ManagedWebAccessor accessor = new ManagedWebAccessor(Arrays.asList("fhir"), "test-agent", new ServerDetailsPOJOHTTPAuthProvider(List.of(server)));
+    ManagedWebAccessor accessor = new ManagedWebAccessor(Arrays.asList("fhir"), "test-agent", new ServerDetailsPOJOHTTPAuthProvider(List.of(server), tokenManager));
 
     String url = fhirServer.url("/Package").toString();
     HTTPResult result = accessor.get(url, "application/json");
@@ -395,7 +392,7 @@ class OAuthClientCredentialsIntegrationTest {
       mocked.when(ManagedWebAccess::getAccessor).thenReturn(hostAccessor);
 
       ManagedWebAccessor accessor = new ManagedWebAccessor(List.of("fhir"), "test-agent",
-        new ServerDetailsPOJOHTTPAuthProvider(List.of(server)));
+        new ServerDetailsPOJOHTTPAuthProvider(List.of(server), tokenManager));
       assertThat(accessor.get(resourceUrl, "application/json").getCode()).isEqualTo(200);
     } finally {
       ManagedWebAccess.setAccessPolicy(ManagedWebAccess.WebAccessPolicy.DIRECT);
@@ -429,7 +426,7 @@ class OAuthClientCredentialsIntegrationTest {
       ServerDetailsPOJO server = OAuthTestSupport.clientCredentialsServer(
         fhirServer.url("").toString(), plainHttpTokenServer, "test-client", "test-secret");
       ManagedWebAccessor accessor = new ManagedWebAccessor(List.of("fhir"), "test-agent",
-        new ServerDetailsPOJOHTTPAuthProvider(List.of(server)));
+        new ServerDetailsPOJOHTTPAuthProvider(List.of(server), tokenManager));
 
       IOException ex = assertThrows(IOException.class,
         () -> accessor.get(fhirServer.url("/Patient").toString(), "application/json"));
@@ -655,19 +652,45 @@ class OAuthClientCredentialsIntegrationTest {
   void settingsReloadMustEvictCachedTokens() throws Exception {
     tokenServer.enqueue(tokenResponse("token-before-reload", 3600));
     tokenServer.enqueue(tokenResponse("token-after-reload", 3600));
+    fhirServer.enqueue(new MockResponse().setResponseCode(200).setBody("OK"));
+    fhirServer.enqueue(new MockResponse().setResponseCode(200).setBody("OK"));
 
     ServerDetailsPOJO server = buildServer();
-    ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().servers(List.of(server)).build());
-    assertThat(getToken(server)).isEqualTo("token-before-reload");
+    HTTPRequest request = new HTTPRequest().withUrl(fhirServer.url("/metadata").toString()).withMethod(HTTPRequest.HttpMethod.GET);
 
-    // Reloading even identical settings discards cached tokens: the operator may have revoked
-    // the client at the authorization server, and a reload is how they get the tool to notice.
-    ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().servers(List.of(server)).build());
+    // Tokens are cached by the token manager, and every settings load gets a new one: the
+    // operator may have revoked the client at the authorization server, and a reload is how they
+    // get the tool to notice. Even identical settings therefore start with no cached token.
+    ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().servers(List.of(server)).build(), OAuthTestSupport.tokenManager());
+    ManagedWebAccess.httpCall(request);
+    ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().servers(List.of(server)).build(), OAuthTestSupport.tokenManager());
+    ManagedWebAccess.httpCall(request);
 
-    assertThat(getToken(server))
+    assertThat(fhirServer.takeRequest().getHeader("Authorization")).isEqualTo("Bearer token-before-reload");
+    assertThat(fhirServer.takeRequest().getHeader("Authorization"))
       .as("a settings reload must not keep serving a token minted before it")
-      .isEqualTo("token-after-reload");
+      .isEqualTo("Bearer token-after-reload");
     assertThat(tokenServer.getRequestCount()).isEqualTo(2);
+  }
+
+  @Test
+  void prependingServerDetailsKeepsCachedTokens() throws Exception {
+    tokenServer.enqueue(tokenResponse("only-token", 3600));
+    fhirServer.enqueue(new MockResponse().setResponseCode(200).setBody("OK"));
+    fhirServer.enqueue(new MockResponse().setResponseCode(200).setBody("OK"));
+
+    HTTPRequest request = new HTTPRequest().withUrl(fhirServer.url("/metadata").toString()).withMethod(HTTPRequest.HttpMethod.GET);
+
+    ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().servers(List.of(buildServer())).build(), tokenManager);
+    ManagedWebAccess.httpCall(request);
+    // Details for an unrelated server: nothing was reloaded, so the token already fetched stays in use
+    ManagedWebAccess.prependServerDetails(ServerDetailsPOJO.builder()
+      .url("https://other.example.org").authenticationType("token").token("other").build());
+    ManagedWebAccess.httpCall(request);
+
+    assertThat(fhirServer.takeRequest().getHeader("Authorization")).isEqualTo("Bearer only-token");
+    assertThat(fhirServer.takeRequest().getHeader("Authorization")).isEqualTo("Bearer only-token");
+    assertThat(tokenServer.getRequestCount()).isEqualTo(1);
   }
 
   @Test
@@ -686,13 +709,13 @@ class OAuthClientCredentialsIntegrationTest {
       .isEqualTo("token-b");
   }
 
-  private static String getToken(ServerDetailsPOJO server) throws IOException {
+  private String getToken(ServerDetailsPOJO server) throws IOException {
     OAuthClientCredentialsPOJO credentials = server.getOauthClientCredentials();
-    return HTTPTokenManager.getToken(credentials, Boolean.TRUE.equals(server.getAllowPrivateNetwork()));
+    return tokenManager.getToken(credentials, Boolean.TRUE.equals(server.getAllowPrivateNetwork()));
   }
 
-  private static ManagedFhirWebAccessor fhirAccessor(ServerDetailsPOJO server) {
-    return new ManagedFhirWebAccessor("test-agent", new ServerDetailsPOJOHTTPAuthProvider(List.of(server)));
+  private ManagedFhirWebAccessor fhirAccessor(ServerDetailsPOJO server) {
+    return new ManagedFhirWebAccessor("test-agent", new ServerDetailsPOJOHTTPAuthProvider(List.of(server), tokenManager));
   }
 
   private ServerDetailsPOJO buildServer() {
