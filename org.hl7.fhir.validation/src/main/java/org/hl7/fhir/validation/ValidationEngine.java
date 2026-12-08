@@ -249,6 +249,38 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
 
   private ContextUtilities cu = null;
 
+  /** the default for the most resources that fetch() keeps converted to the element model */
+  public static final int DEFAULT_FETCH_CACHE_MAX_SIZE = 100;
+
+  /**
+   * A resource of the context that fetch() converted to the element model, and the resource instance it
+   * was converted from (a resource that is replaced in the context is a new instance, and is converted again)
+   */
+  private static class FetchedElement {
+    private final Resource resource;
+    private final Element element;
+
+    private FetchedElement(Resource resource, Element element) {
+      this.resource = resource;
+      this.element = element;
+    }
+  }
+
+  /**
+   * the most resources that fetch() keeps converted, 0 to keep none. It counts resources, not bytes: a converted
+   * element takes several times the size of its JSON, and each copy of the engine keeps its own
+   */
+  @Getter
+  private volatile int fetchCacheMaxSize = DEFAULT_FETCH_CACHE_MAX_SIZE;
+
+  /** the resources that fetch() converted, by URL, least recently used first. Guarded by itself */
+  private final LinkedHashMap<String, FetchedElement> fetchedElements = new LinkedHashMap<String, FetchedElement>(16, 0.75f, true) {
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<String, FetchedElement> eldest) {
+      return size() > fetchCacheMaxSize;
+    }
+  };
+
   /**
    * Creating a validation engine is an expensive operation - takes seconds.
    * Once you have a validation engine created, you can quickly clone it to
@@ -271,6 +303,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     debug = other.debug;
     logValidationProgress = other.logValidationProgress;
     fetcher = other.fetcher;
+    fetchCacheMaxSize = other.fetchCacheMaxSize; // the converted resources aren't shared
     policyAdvisor = other.policyAdvisor;
     locator = other.locator;
     noExtensibleBindingMessages = other.noExtensibleBindingMessages;
@@ -1457,16 +1490,85 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     igLoader.loadIg(getIgs(), getBinaries(),id + (ver == null ? "" : "#" + ver), true);
   }
 
+  /**
+   * Converting a resource of the context to the element model (compose to JSON, parse) is expensive, and
+   * invariants such as 'http://.../ConceptMap/x'.resolve() fetch the same resources for every instance that
+   * is validated (the InstanceValidator fetches each resource it finds once per validation). So the last used conversions
+   * are kept (see setFetchCacheMaxSize()), and each call gets a copy, which the validator can decorate
+   * (parents, slices, messages).
+   *
+   * The kept element is never handed out, it is only copied, under its lock: the element model isn't
+   * thread-safe (e.g. NamedItemList builds its name map lazily), so concurrent validations must not
+   * navigate a shared element. The copies share no mutable state with it: Element.copyValues copies the
+   * narrative too, and shares only the parser's source object (nativeObject), which the validator doesn't
+   * change (the ViewDefinition check works on its own copy).
+   *
+   * This assumes that the content of a resource of the context doesn't change after fetchResource()
+   * returned it. A resource that is replaced in the context is a new instance, and is converted again
+   */
   @Override
   public Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRException, IOException {
     Resource resource = context.fetchResource(Resource.class, url);
     if (resource != null) {
-      return new ObjectConverter(context).convert(resource);
+      if (fetchCacheMaxSize <= 0) {
+        return new ObjectConverter(context).convert(resource);
+      }
+      Element element;
+      synchronized (fetchedElements) {
+        FetchedElement fetched = fetchedElements.get(url);
+        element = fetched != null && fetched.resource == resource ? fetched.element : null;
+      }
+      if (element == null) {
+        element = new ObjectConverter(context).convert(resource);
+        synchronized (fetchedElements) {
+          FetchedElement fetched = fetchedElements.get(url);
+          if (fetched != null && fetched.resource == resource) {
+            element = fetched.element; // converted by another thread in the meantime
+          } else {
+            fetchedElements.put(url, new FetchedElement(resource, element));
+          }
+        }
+      }
+      Element copy;
+      synchronized (element) {
+        copy = element.copy(Base.COPY_ALL);
+      }
+      copy.numberChildren(); // copy() doesn't copy the indexes
+      return copy;
     }
     if (fetcher != null) {
       return fetcher.fetch(validator, appContext, url);
     }
     return null;
+  }
+
+  /**
+   * Set the most resources that fetch() keeps converted to the element model (the least recently
+   * used are dropped first), 0 to keep none. The default is DEFAULT_FETCH_CACHE_MAX_SIZE
+   */
+  public void setFetchCacheMaxSize(int fetchCacheMaxSize) {
+    synchronized (fetchedElements) {
+      this.fetchCacheMaxSize = Math.max(0, fetchCacheMaxSize);
+      Iterator<String> iterator = fetchedElements.keySet().iterator();
+      while (fetchedElements.size() > this.fetchCacheMaxSize && iterator.hasNext()) {
+        iterator.next();
+        iterator.remove();
+      }
+    }
+  }
+
+  /** the URLs of the resources that fetch() keeps converted, least recently used first */
+  public List<String> getFetchCacheUrls() {
+    synchronized (fetchedElements) {
+      return new ArrayList<>(fetchedElements.keySet());
+    }
+  }
+
+  /** drop the resources that fetch() keeps converted to the element model */
+  public void clearFetchCache() {
+    synchronized (fetchedElements) {
+      fetchedElements.clear();
+    }
   }
 
   /**

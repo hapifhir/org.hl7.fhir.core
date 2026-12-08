@@ -80,22 +80,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icd10-da",
-    "version" : [{
-      "value" : "2026-06-16",
-      "isDefault" : true
-    }],
-    "content" : "supplement"
-  },
-  {
-    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icpc2E-DK",
-    "version" : [{
-      "value" : "4.4.20260629",
-      "isDefault" : true
-    }],
-    "content" : "supplement"
-  },
-  {
     "uri" : "http://hl7.org/fhir/abstract-types",
     "version" : [{
       "value" : "4.0.1",
@@ -400,14 +384,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.org/fhir/CodeSystem/example-supplement",
-    "version" : [{
-      "value" : "4.0.1",
-      "isDefault" : true
-    }],
-    "content" : "supplement"
-  },
-  {
     "uri" : "http://hl7.org/fhir/CodeSystem/medication-statement-status",
     "version" : [{
       "value" : "4.0.1",
@@ -446,14 +422,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "http://hl7.org/fhir/CodeSystem/summary",
-    "version" : [{
-      "value" : "4.0.1",
-      "isDefault" : true
-    }],
-    "content" : "not-present"
   },
   {
     "uri" : "http://hl7.org/fhir/CodeSystem/task-code",
@@ -2204,14 +2172,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.org/fhir/test/CodeSystem/glp-base-da",
-    "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : true
-    }],
-    "content" : "supplement"
-  },
-  {
     "uri" : "http://hl7.org/fhir/transaction-mode",
     "version" : [{
       "value" : "4.0.1",
@@ -2722,9 +2682,6 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/appointment-cancellation-reason",
     "version" : [{
-      "value" : "4.0.1"
-    },
-    {
       "value" : "2.1.1",
       "isDefault" : true
     }],
@@ -3146,14 +3103,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/color-rgb",
-    "version" : [{
-      "value" : "20260630",
-      "isDefault" : true
-    }],
-    "content" : "not-present"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/common-tags",
@@ -5219,9 +5168,6 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/program",
     "version" : [{
-      "value" : "4.0.1"
-    },
-    {
       "value" : "1.0.1",
       "isDefault" : true
     }],
@@ -5489,9 +5435,6 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/service-category",
     "version" : [{
-      "value" : "4.0.1"
-    },
-    {
       "value" : "1.1.1",
       "isDefault" : true
     }],
@@ -5530,9 +5473,6 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/service-type",
     "version" : [{
-      "value" : "4.0.1"
-    },
-    {
       "value" : "1.1.1",
       "isDefault" : true
     }],
@@ -5763,14 +5703,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/time-period-ranges",
-    "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : true
-    }],
-    "content" : "not-present"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/title-type",
@@ -12602,7 +12534,7 @@
   {
     "uri" : "http://www.nlm.nih.gov/research/umls/rxnorm",
     "version" : [{
-      "value" : "RXNORM-2026-11-24",
+      "value" : "11022026",
       "isDefault" : true
     }],
     "content" : "complete"
@@ -12630,14 +12562,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "https://terminology.dhp.uz/fhir/CodeSystem/loinc-supplement-uz",
-    "version" : [{
-      "value" : "2.82",
-      "isDefault" : true
-    }],
-    "content" : "supplement"
   },
   {
     "uri" : "https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/cdcnhsn.html",

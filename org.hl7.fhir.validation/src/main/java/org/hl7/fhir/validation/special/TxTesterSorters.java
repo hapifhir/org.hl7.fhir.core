@@ -313,6 +313,14 @@ public class TxTesterSorters {
           return v1.compareTo(v2);
         }
       }
+      // a server reports each unknown system once, in whatever order it found them
+      if (o1.getName().equals(o2.getName()) && (o1.getName().equals("x-caused-by-unknown-system") || o1.getName().equals("x-unknown-system"))) {
+        String v1 = o1.hasValue() ? String.valueOf(o1.getValue().primitiveValue()) : "";
+        String v2 = o2.hasValue() ? String.valueOf(o2.getValue().primitiveValue()) : "";
+        if (!v1.equals(v2)) {
+          return v1.compareTo(v2);
+        }
+      }
       return o1.getName().compareTo(o2.getName());
     }
 
