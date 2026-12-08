@@ -494,10 +494,13 @@ public class ValueSetValidator extends ValueSetProcessBase {
     // that another coding has confirmed. It is still reported, as a warning (see #2272).
     // This is only about combining the codings: asked about that coding on its own, the
     // answer is still an error, which is what the terminology servers return.
+    // With no value set (CodeSystem $validate-code), it's the same for a coding that is valid in its
+    // own code system: the CodeableConcept is valid by that coding, whatever order the codings are in
+    Set<Integer> validCodings = valueset != null ? matchedCodings : validCodings(codingResults);
     for (Integer idx : unresolvedSystemIssues.keySet()) {
       // ... but only for a coding OTHER than the one that matched: an unresolvable system or
       // version on the coding that satisfied membership is still that coding's own error.
-      if (!matchedCodings.isEmpty() && !matchedCodings.contains(idx)) {
+      if (!validCodings.isEmpty() && !validCodings.contains(idx)) {
         Coding uc = code.getCodingList().get(idx);
         // and it gets its own message: the one used when nothing could be validated says "the code
         // cannot be validated", which reads here as though the whole CodeableConcept had failed.
@@ -506,9 +509,13 @@ public class ValueSetValidator extends ValueSetProcessBase {
         for (OperationOutcomeIssueComponent iss : unresolvedSystemIssues.get(idx)) {
           if (iss.getSeverity() == org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.ERROR) {
             iss.setSeverity(org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.WARNING);
-            iss.getDetails().setText(msg1);
-            iss.removeExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID);
-            iss.addExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID, new StringType(I18nConstants.UNKNOWN_CODESYSTEM_CODING_NOT_CHECKED));
+            // with no value set, the message stays "could not be found": the other one says
+            // another coding is in the value set, and there isn't one
+            if (valueset != null) {
+              iss.getDetails().setText(msg1);
+              iss.removeExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID);
+              iss.addExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID, new StringType(I18nConstants.UNKNOWN_CODESYSTEM_CODING_NOT_CHECKED));
+            }
           }
         }
       }
@@ -532,6 +539,10 @@ public class ValueSetValidator extends ValueSetProcessBase {
         res.setErrorClass(info.getErr());
       } else if (unknownSystemError != null) {
         res.setErrorClass(unknownSystemError);
+      } else if (valueset == null && failedOnlyOnUnknownSystems(codingResults, unresolvedSystemIssues)) {
+        // CodeSystem $validate-code where no coding could be checked because none of their code
+        // systems is known: the unknown systems are why the result is false (x-caused-by-unknown-system)
+        res.setErrorClass(TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED);
       }
       res.setUnknownSystems(unknownSystems);
       res.addCodeableConcept(vcc);
@@ -584,6 +595,35 @@ public class ValueSetValidator extends ValueSetProcessBase {
    * CodeableConcept they come from the result of the coding that was returned (the first that
    * validated), not from whichever coding happened to be inactive
    */
+  /**
+   * The indexes of the codings that are valid in their code system
+   */
+  private Set<Integer> validCodings(Map<Integer, ValidationResult> codingResults) {
+    Set<Integer> res = new HashSet<>();
+    for (Map.Entry<Integer, ValidationResult> e : codingResults.entrySet()) {
+      if (e.getValue() != null && e.getValue().isOk()) {
+        res.add(e.getKey());
+      }
+    }
+    return res;
+  }
+
+  /**
+   * true if there are codings whose code system could not be found, and every coding that isn't
+   * valid is one of them: nothing failed except that the code systems aren't known
+   */
+  private boolean failedOnlyOnUnknownSystems(Map<Integer, ValidationResult> codingResults, Map<Integer, List<OperationOutcomeIssueComponent>> unresolvedSystemIssues) {
+    if (unresolvedSystemIssues.isEmpty()) {
+      return false;
+    }
+    for (Map.Entry<Integer, ValidationResult> e : codingResults.entrySet()) {
+      if (e.getValue() != null && !e.getValue().isOk() && !unresolvedSystemIssues.containsKey(e.getKey())) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   /**
    * The index of the first coding that validated, or -1 if none did
    */

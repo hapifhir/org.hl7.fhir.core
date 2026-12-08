@@ -40,6 +40,7 @@ import java.util.function.BinaryOperator;
 import lombok.Getter;
 
 import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.utilities.VersionUtil;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.settings.FhirSettingsPOJO;
 import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
@@ -84,10 +85,10 @@ public class ManagedWebAccess {
   }
 
   @Getter
-  private static WebAccessPolicy accessPolicy = WebAccessPolicy.DIRECT; // for legacy reasons
+  private static volatile WebAccessPolicy accessPolicy = WebAccessPolicy.DIRECT; // for legacy reasons
 
   @Getter
-  private static boolean ssrfProtectionEnabled = true;
+  private static volatile boolean ssrfProtectionEnabled = true;
 
   //TODO get this from fhir settings
   private static List<String> allowedDomains = new ArrayList<>();
@@ -97,11 +98,23 @@ public class ManagedWebAccess {
   @Getter
   private static IFhirWebAccessor fhirWebAccessor;
 
-  @Getter
-  private static String userAgent;
+  /**
+   * What the library calls itself when the tool using it hasn't said what it is. Package servers
+   * and terminology servers see this, with the fhir-core version after it.
+   */
+  public static final String DEFAULT_USER_AGENT = "hapi-fhir-tooling-client";
 
-  private static List<ServerDetailsPOJO> serverDetailsList;
-  private static IHTTPAuthenticationProvider defaultAuthenticationProvider;
+  /**
+   * Always ends with the fhir-core version (see {@link VersionUtil#toolingUserAgent(String)}), so
+   * a server log can tell which tool, and which release of this library, made the request.
+   */
+  @Getter
+  private static volatile String userAgent = VersionUtil.toolingUserAgent(DEFAULT_USER_AGENT);
+
+  // the server details in use. Replaced, never changed, by the (synchronized) methods that set them, so a reader
+  // always sees a whole list
+  private static volatile List<ServerDetailsPOJO> serverDetailsList;
+  private static volatile IHTTPAuthenticationProvider defaultAuthenticationProvider;
 
   /**
    * @param accessPolicy the global policy for accessing web resources.
@@ -136,8 +149,15 @@ public class ManagedWebAccess {
     return false;
   }
 
+  /**
+   * Say what the tool is (fhir/validator/6.9.12, say), for every web request made through this
+   * class, including package downloads. The fhir-core version is added to it. Loading settings
+   * doesn't change it.
+   *
+   * @param userAgent what the tool is, or null to go back to {@link #DEFAULT_USER_AGENT}
+   */
   public static void setUserAgent(String userAgent) {
-    ManagedWebAccess.userAgent = userAgent;
+    ManagedWebAccess.userAgent = VersionUtil.toolingUserAgent(userAgent == null || userAgent.trim().isEmpty() ? DEFAULT_USER_AGENT : userAgent);
   }
 
   /**
@@ -220,6 +240,10 @@ public class ManagedWebAccess {
    * {@link FhirSettingsPOJO#DEFAULT_COMBINATION_LOGIC} (i.e. {@code overrides} takes precedence over
    * {@link FhirSettings} for any non-null scalar field, and its {@code servers} and {@code certificateSources}
    * are appended to those from {@link FhirSettings}).
+   * <p/>
+   * The servers in {@code overrides} don't take precedence: the details used for a request are the first whose url
+   * matches it, so a server from {@link FhirSettings} with a matching url is used instead. To put server details ahead
+   * of those in use, see {@link #prependServerDetails(ServerDetailsPOJO)}.
    *
    * @param overrides a {@link FhirSettingsPOJO} to combine with the settings from {@link FhirSettings}
    */
@@ -248,12 +272,100 @@ public class ManagedWebAccess {
     applySettings(settings);
   }
 
-  private static void applySettings(FhirSettingsPOJO settings) {
+  /**
+   * Puts the given server details ahead of all the server details in use, so they take precedence over the
+   * servers from fhir-settings.json and from earlier calls. No other setting changes.
+   * <p/>
+   * <b>Warning:</b> this changes global state. {@code ManagedWebAccess} is static, so the details apply to every
+   * request made through it after this call, from any thread and any code in the same JVM, not only the caller's.
+   * Accessors obtained before the call keep the server details they were created with. An {@code allowHttp}
+   * setting in the details applies at once, to every accessor.
+   * <p/>
+   * Use it for a credential that a tool is given while it runs, rather than one stored in fhir-settings.json. For
+   * example, the IG Publisher sends tx.fhir.org a token for an IG that is allowed to send code systems the server
+   * already supports.
+   * <p/>
+   * The details used for a request are the first whose url matches it: the same scheme, host and port, and a path
+   * that starts with the url's path. Those details decide the credentials, and also whether the request may use plain
+   * HTTP or reach a private network. Set {@code allowHttp} and {@code allowPrivateNetwork} here as well if the server
+   * needs them, because these details hide any other details for the same server.
+   * <p/>
+   * Any details already in use with the same url and type are removed, so calling this again for a server and type
+   * replaces the details given before. Loading the settings again, with any of the {@code loadFrom...} methods,
+   * replaces all the server details, including the ones given here, so call this after loading them.
+   *
+   * @param details the server's details and how to authenticate to it.
+   *   The details are copied, so changing this object afterwards has no effect.
+   * @throws IllegalArgumentException if {@code details} is null, the url isn't an absolute http or https url, or the
+   *   authentication type is missing, unknown, or lacks what it needs (a token, an apikey, or a username and
+   *   password). Details like that would match nothing, or break every request they match.
+   */
+  public static synchronized void prependServerDetails(ServerDetailsPOJO details) {
+    checkServerDetails(details);
+    List<ServerDetailsPOJO> list = new ArrayList<>();
+    list.add(details.copy());
+    if (serverDetailsList != null) {
+      for (ServerDetailsPOJO d : serverDetailsList) {
+        if (!(details.getUrl().equals(d.getUrl()) && Objects.equals(d.getType(), details.getType()))) {
+          list.add(d);
+        }
+      }
+    }
+    useServerDetails(list);
+  }
+
+  private static void checkServerDetails(ServerDetailsPOJO details) {
+    if (details == null) {
+      throw new IllegalArgumentException("No server details");
+    }
+    String url = details.getUrl();
+    try {
+      URI uri = new URI(url);
+      if (!existsInList(uri.getScheme(), "http", "https") || uri.getHost() == null) {
+        throw new IllegalArgumentException("The server url '" + url + "' is not an absolute http or https url");
+      }
+      uri.toURL();
+    } catch (URISyntaxException | java.net.MalformedURLException | NullPointerException e) {
+      throw new IllegalArgumentException("The server url '" + url + "' is not a valid url: " + e.getMessage());
+    }
+    String auth = details.getAuthenticationType();
+    if (auth == null) {
+      throw new IllegalArgumentException("The server details for " + url + " have no authentication type");
+    }
+    switch (auth) {
+      case "token":
+        require(details.getToken(), "token", url);
+        break;
+      case "apikey":
+        require(details.getApikey(), "apikey", url);
+        break;
+      case "basic":
+        require(details.getUsername(), "username", url);
+        require(details.getPassword(), "password", url);
+        break;
+      case "none":
+        break;
+      default:
+        throw new IllegalArgumentException("The server details for " + url + " have an unknown authentication type '" + auth + "'");
+    }
+  }
+
+  private static void require(String value, String name, String url) {
+    if (value == null || value.trim().isEmpty()) {
+      throw new IllegalArgumentException("The server details for " + url + " have no " + name);
+    }
+  }
+
+  private static synchronized void applySettings(FhirSettingsPOJO settings) {
     setAccessPolicy(settings.getProhibitNetworkAccess() != null && settings.getProhibitNetworkAccess() ? WebAccessPolicy.PROHIBITED : WebAccessPolicy.DIRECT);
     setSsrfProtectionEnabled(settings.getSsrfProtectionEnabled() == null || settings.getSsrfProtectionEnabled());
-    setUserAgent("hapi-fhir-tooling-client");
-    serverDetailsList = new ArrayList<>(settings.getServers() == null ? Collections.emptyList() : settings.getServers());
-    defaultAuthenticationProvider = new ServerDetailsPOJOHTTPAuthProvider(serverDetailsList);
+    useServerDetails(new ArrayList<>(settings.getServers() == null ? Collections.emptyList() : settings.getServers()));
+  }
+
+  /** called holding the lock */
+  private static void useServerDetails(List<ServerDetailsPOJO> list) {
+    serverDetailsList = list;
+    defaultAuthenticationProvider = new ServerDetailsPOJOHTTPAuthProvider(list);
   }
 
   /**

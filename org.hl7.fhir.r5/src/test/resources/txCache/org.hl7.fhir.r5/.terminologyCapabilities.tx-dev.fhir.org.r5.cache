@@ -70,22 +70,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icd10-da",
-    "version" : [{
-      "code" : "2026-06-16",
-      "isDefault" : true
-    }],
-    "content" : "supplement"
-  },
-  {
-    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icpc2E-DK",
-    "version" : [{
-      "code" : "4.4.20260629",
-      "isDefault" : true
-    }],
-    "content" : "supplement"
-  },
-  {
     "uri" : "http://hl7.org/fhir/account-aggregate",
     "version" : [{
       "code" : "5.0.0",
@@ -406,14 +390,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.org/fhir/biologicallyderived-product-property-type-codes",
-    "version" : [{
-      "code" : "5.0.0",
-      "isDefault" : true
-    }],
-    "content" : "example"
-  },
-  {
     "uri" : "http://hl7.org/fhir/biologicallyderived-product-status",
     "version" : [{
       "code" : "5.0.0",
@@ -444,14 +420,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "http://hl7.org/fhir/bundle-type-de",
-    "version" : [{
-      "code" : "5.0.0",
-      "isDefault" : true
-    }],
-    "content" : "supplement"
   },
   {
     "uri" : "http://hl7.org/fhir/capability-statement-kind",
@@ -734,14 +702,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.org/fhir/CodeSystem/example-supplement",
-    "version" : [{
-      "code" : "5.0.0",
-      "isDefault" : true
-    }],
-    "content" : "supplement"
-  },
-  {
     "uri" : "http://hl7.org/fhir/CodeSystem/fhirpath-types",
     "version" : [{
       "code" : "5.0.0",
@@ -886,14 +846,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.org/fhir/CodeSystem/summary",
-    "version" : [{
-      "code" : "5.0.0",
-      "isDefault" : true
-    }],
-    "content" : "not-present"
-  },
-  {
     "uri" : "http://hl7.org/fhir/CodeSystem/task-code",
     "version" : [{
       "code" : "5.0.0",
@@ -932,14 +884,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "http://hl7.org/fhir/color-rgb",
-    "version" : [{
-      "code" : "5.0.0",
-      "isDefault" : true
-    }],
-    "content" : "not-present"
   },
   {
     "uri" : "http://hl7.org/fhir/combined-dose-form",
@@ -3522,14 +3466,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.org/fhir/test/CodeSystem/glp-base-da",
-    "version" : [{
-      "code" : "1.0.0",
-      "isDefault" : true
-    }],
-    "content" : "supplement"
-  },
-  {
     "uri" : "http://hl7.org/fhir/testscript-scope-conformance-codes",
     "version" : [{
       "code" : "5.0.0",
@@ -4439,14 +4375,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/color-rgb",
-    "version" : [{
-      "code" : "20260630",
-      "isDefault" : true
-    }],
-    "content" : "not-present"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/common-tags",
@@ -6459,14 +6387,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/time-period-ranges",
-    "version" : [{
-      "code" : "1.0.0",
-      "isDefault" : true
-    }],
-    "content" : "not-present"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/timing-abbreviation",
@@ -11487,14 +11407,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "https://terminology.dhp.uz/fhir/CodeSystem/loinc-supplement-uz",
-    "version" : [{
-      "code" : "2.82",
-      "isDefault" : true
-    }],
-    "content" : "supplement"
   },
   {
     "uri" : "https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/cdcnhsn.html",

@@ -295,8 +295,8 @@ public class XhtmlParser {
     DEFINED_ENTITIES = Collections.unmodifiableMap(entities);
   }
 
+  /** the entities a DOCTYPE in the content declares: only in xml mode, strictly (see readDoctypeInContent) */
   private Map<String, String> declaredEntities = new HashMap<>();
-
 
   public XhtmlParser() {
     super();
@@ -313,6 +313,13 @@ public class XhtmlParser {
 
   private boolean trimWhitespace;
   private boolean mustBeWellFormed = true;
+  /**
+   * Read the source as a browser reads an html page, where that differs from reading it as XML: <![CDATA[ outside svg
+   * and math is a comment that ends at the first >, <!--> and <!---> are whole comments and --!> ends one, and noscript,
+   * xmp, iframe, noembed and noframes (and style, outside svg and math) are raw text. For checking what a page will do in
+   * a browser (HTMLInspector). In xml mode, these are errors instead, since a browser won't read them as XML does
+   */
+  private boolean browserMode;
   private List<StringPair> validationIssues = new ArrayList<>();
 
   public boolean isTrimWhitespace() {
@@ -325,6 +332,15 @@ public class XhtmlParser {
 
   public boolean isMustBeWellFormed() {
     return mustBeWellFormed;
+  }
+
+  public XhtmlParser setBrowserMode(boolean browserMode) {
+    this.browserMode = browserMode;
+    return this;
+  }
+
+  public boolean isBrowserMode() {
+    return browserMode;
   }
 
   public XhtmlParser setMustBeWellFormed(boolean mustBeWellFormed) {
@@ -358,7 +374,12 @@ public class XhtmlParser {
   }
 
   public XhtmlNode parseHtmlNode(Element node, String defaultNS) throws FHIRFormatError  {
-    XhtmlNode res = parseNode(node, defaultNS, 0);
+    XhtmlNode res;
+    try {
+      res = parseNode(node, defaultNS, 0);
+    } catch (StackOverflowError e) {
+      throw tooDeep();
+    }
     if (res.getNsDecl() == null)
       res.getAttributes().put("xmlns", XHTML_NS);
     return res;
@@ -404,7 +425,12 @@ public class XhtmlParser {
   }
 
   public XhtmlNode parseHtmlNode(XmlPullParser xpp) throws XmlPullParserException, IOException, FHIRFormatError  {
-    XhtmlNode res = parseNode(xpp, 0);
+    XhtmlNode res;
+    try {
+      res = parseNode(xpp, 0);
+    } catch (StackOverflowError e) {
+      throw tooDeep();
+    }
     if (res.getNsDecl() == null)
       res.getAttributes().put("xmlns", XHTML_NS);
     return res;
@@ -543,12 +569,49 @@ public class XhtmlParser {
     }
   }
 
+  /**
+   * U+FFFF is END_OF_CHARS, so it can't be left in the source: it would end the parse there, silently, and nothing
+   * after it would be read (or checked). It's a noncharacter, not allowed in XML: it's reported, and read as U+FFFD
+   * (as a browser shows it), so that the rest of the source is parsed
+   */
   private void setSource(String source) {
     src = source == null ? "" : source;
     srcPos = 0;
+    int i = src.indexOf(END_OF_CHARS);
+    if (i > -1) {
+      int ln = 1;
+      int cl = 1;
+      for (int j = 0; j < i; j++) {
+        if (src.charAt(j) == '\n') {
+          ln++;
+          cl = 1;
+        } else {
+          cl++;
+        }
+      }
+      error(I18nConstants.XHTML_XHTML_ILLEGAL_CHARACTER, "U+FFFF, line " + ln + ", column " + cl);
+      src = src.replace(END_OF_CHARS, '\uFFFD');
+    }
   }
 
-  private XhtmlDocument parse(String entryName) throws FHIRFormatError, IOException 
+  private XhtmlDocument parse(String entryName) throws FHIRFormatError, IOException {
+    try {
+      return parseDocument(entryName);
+    } catch (StackOverflowError e) {
+      throw tooDeep();
+    }
+  }
+
+  /**
+   * The parse recurses once per nesting level, and MAX_XHTML_DEPTH stops it well before the stack runs out on a normal
+   * stack. But how much stack a level takes depends on the JVM (and on what it has compiled), and the thread may have
+   * a small stack: if the stack runs out anyway, it's the same error, not a StackOverflowError
+   */
+  private FHIRFormatError tooDeep() {
+    return new FHIRFormatError("XHTML nesting is too deep to parse"+descLoc());
+  }
+
+  private XhtmlDocument parseDocument(String entryName) throws FHIRFormatError, IOException 
   {
     XhtmlDocument result = new XhtmlDocument();
     skipWhiteSpaceAndComments(result);
@@ -562,7 +625,7 @@ public class XhtmlParser {
     XhtmlNode root = result.addTag(n.getName());
     root.setCheckParaTree(false);
     root.setLocation(markLocation());
-    parseAttributes(root);
+    parseAttributes(root, browserMode && Utilities.existsInList(n.getName(), "svg", "math"));
     markLocation();
     NamespaceNormalizationMap nsm = normalizeNamespaces(n, root, null, true);
     if (readChar() == '/') {
@@ -662,68 +725,29 @@ public class XhtmlParser {
         readChar();
         if (peekChar() == '!') {
           readChar();
-          String sc;
-          if (peekChar() == '[') {
-            sc = readCData();
-            node.addCData(sc).setLocation(markLocation());
-          } else {
-            pushChar('!');
-            sc = readToCommentEnd(true);
-            node.addComment(sc).setLocation(markLocation());
-          }
+          parseMarkupDeclaration(node, parents);
         } else if (peekChar() == '?')
           node.addComment(readToTagEnd()).setLocation(markLocation());
         else if (peekChar() == '/') {
           readChar();
-          ElementName n = new ElementName(readToTagEnd());
-          if (node.getName().equals(n.getName()))
+          if (parseEndTag(node, parents)) {
             return;
-          else
-          {
-            String err = "Found \"</"+n.getName()+">\" expecting \"</"+node.getName()+">\""+descLoc();
-            if (mustBeWellFormed) {
-              throw new FHIRFormatError("Malformed XHTML: "+err);
-            }
-            // Not well formed, but we are parsing leniently, so recover below. Record what we had
-            // to do, on the element it happened in and in a list for the caller: the content is
-            // still wrong, and a caller that keeps the tree (rather than failing the parse) has no
-            // other way to know. See getRecoveryNotes().
-            noteRecovery(node, err);
-            for (int i = parents.size() - 1; i >= 0; i--)
-            {
-              if (parents.get(i).getName().equals(n.getName()))
-                unwindPoint = parents.get(i);
-            }
-            if (unwindPoint != null)
-            {
-              for (int i = parents.size(); i > 0; i--)
-              {
-                if (i < parents.size() && parents.get(i) == unwindPoint)
-                  return;
-                if (i == parents.size())
-                {
-                  parents.get(i - 1).addChildNodes(node.getChildNodes());
-                  node.getChildNodes().clear();
-                }
-                else
-                {
-                  parents.get(i - 1).addChildNodes(parents.get(i).getChildNodes());
-                  parents.get(i).getChildNodes().clear();
-                }
-              }
-            }
           }
         }
-        else if (Character.isLetterOrDigit(peekChar()))
+        else if (isAsciiAlpha(peekChar()))
         {
           parseElement(node, parents, nsm);
         }
-        else
-          throw new FHIRFormatError("Unable to Parse HTML - node '" + node.getName() + "' has unexpected content '"+peekChar()+"' (last text = '"+lastText+"'"+descLoc());
+        else if (mustBeWellFormed)
+          throw unexpectedContent(node);
+        else {
+          // a tag starts with an ASCII letter: to a browser, < followed by anything else (<1, <é, < ) is text
+          s.append('<');
+        }
       }
       else if (peekChar() == '&') // escaping && 
       {
-        parseLiteral(s);
+        parseLiteral(s, false);
       }
       else if (!readPlainChars(s, '<', '&'))
         s.append(readChar());
@@ -731,22 +755,164 @@ public class XhtmlParser {
     addTextNode(node, s);
   }
 
+  /*
+   parseElementInner and parseElement recurse once per nesting level, so what's in their frames is paid for at every
+   level: keep them small, and do the work in the methods below, which return before the recursion goes on
+   */
+
+  /** after <!: a CDATA section, comment or DOCTYPE in node */
+  private void parseMarkupDeclaration(XhtmlNode node, List<XhtmlNode> parents) throws FHIRFormatError, IOException {
+    String sc;
+    if (peekChar() == '[' && (!browserMode || isForeignContent(node, parents))) {
+      if (!isForeignContent(node, parents)) {
+        browserReadsDifferently("<![CDATA[");
+      }
+      sc = readCData();
+      node.addCData(sc).setLocation(markLocation());
+    } else if (peekChar() == '[') {
+      // outside svg and math, a browser doesn't read <![CDATA[ as CDATA: it's a comment that ends at the first >,
+      // and what follows is markup. So read it that way, or the checks wouldn't see what a browser runs
+      sc = readUntil('>');
+      browserReadsDifferently("<!"+(sc.length() > 20 ? sc.substring(0, 20)+"..." : sc)+">");
+      node.addComment(sc).setLocation(markLocation());
+    } else {
+      // a DOCTYPE is only allowed before the root element. A browser ignores it here: it's read like a comment, that
+      // ends at the first > (so what follows that is markup), and any entities it declares aren't. In xml mode, the
+      // comment it becomes is reported (by the validator: XHTML_XHTML_DOCTYPE_ILLEGAL); otherwise, strictly, it's an
+      // error
+      if (mustBeWellFormed && startsWithIgnoreCase("doctype")) {
+        if (!xmlMode) {
+          throw new FHIRFormatError("Malformed XHTML: a DOCTYPE is only allowed before the root element"+descLoc());
+        }
+        sc = readDoctypeInContent();
+      } else {
+        pushChar('!');
+        sc = readToCommentEnd(true);
+      }
+      node.addComment(sc).setLocation(markLocation());
+    }
+  }
+
+  /** after </: an end tag in node. Returns true if node is closed (by its end tag, or one of a parent's) */
+  private boolean parseEndTag(XhtmlNode node, List<XhtmlNode> parents) throws FHIRFormatError, IOException {
+    if (peekChar() == '>') {
+      // </> : a browser ignores it
+      if (mustBeWellFormed) {
+        throw new FHIRFormatError("Malformed XHTML: \"</>\" is not an end tag"+descLoc());
+      }
+      readChar();
+      return false;
+    }
+    if (!isAsciiAlpha(peekChar())) {
+      // </ followed by anything but an ASCII letter (</1 x=">">, </ p>) isn't an end tag to a browser: it's a
+      // comment that ends at the first >, and what follows is markup
+      String sc = readToTagEnd();
+      if (mustBeWellFormed) {
+        throw new FHIRFormatError("Malformed XHTML: \"</"+sc+">\" is not an end tag"+descLoc());
+      }
+      browserReadsDifferently("</"+(sc.length() > 20 ? sc.substring(0, 20)+"..." : sc)+">");
+      node.addComment(sc).setLocation(markLocation());
+      return false;
+    }
+    // the name runs to whitespace, / or >, as a browser reads it (so </p"x="> is an end tag named p"x=, not p)
+    String en = readEndTagName();
+    if (mustBeWellFormed) {
+      // xml: nothing but whitespace after the name
+      skipHtmlWhitespace();
+      if (peekChar() == END_OF_CHARS) {
+        throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
+      }
+      if (peekChar() != '>') {
+        throw new FHIRFormatError("Malformed XHTML: the end tag \"</"+en+">\" has attributes or a '/'"+descLoc());
+      }
+      readChar();
+    } else {
+      skipHtmlWhitespace();
+      if (xmlMode && peekChar() != '>' && peekChar() != END_OF_CHARS) {
+        // not xml, though a browser ignores what's there
+        browserReadsDifferently("</"+en+" "+peekChar()+"...");
+      }
+      // the rest of the end tag, as a browser reads it (a > in a quoted value doesn't end it)
+      skipEndTagAttributes();
+    }
+    skipWhiteSpace();
+    ElementName n = new ElementName(en);
+    if (sameElementName(node.getName(), n.getName()))
+      return true;
+    else
+    {
+      String err = "Found \"</"+n.getName()+">\" expecting \"</"+node.getName()+">\""+descLoc();
+      if (mustBeWellFormed) {
+        throw new FHIRFormatError("Malformed XHTML: "+err);
+      }
+      // Not well formed, but we are parsing leniently, so recover below. Record what we had
+      // to do, on the element it happened in and in a list for the caller: the content is
+      // still wrong, and a caller that keeps the tree (rather than failing the parse) has no
+      // other way to know. See getRecoveryNotes().
+      noteRecovery(node, err);
+      unwindPoint = null; // (one left from closing something earlier is closed already)
+      for (int i = parents.size() - 1; i >= 0; i--)
+      {
+        if (sameElementName(parents.get(i).getName(), n.getName()))
+          unwindPoint = parents.get(i);
+      }
+      if (unwindPoint != null)
+      {
+        for (int i = parents.size(); i > 0; i--)
+        {
+          if (i < parents.size() && parents.get(i) == unwindPoint)
+            return true;
+          if (i == parents.size())
+          {
+            parents.get(i - 1).addChildNodes(node.getChildNodes());
+            node.getChildNodes().clear();
+          }
+          else
+          {
+            parents.get(i - 1).addChildNodes(parents.get(i).getChildNodes());
+            parents.get(i).getChildNodes().clear();
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  private FHIRFormatError unexpectedContent(XhtmlNode node) throws IOException {
+    return new FHIRFormatError("Unable to Parse HTML - node '" + node.getName() + "' has unexpected content '"+peekChar()+"' (last text = '"+lastText+"'"+descLoc());
+  }
+
 
   /**
    * The content of <script> and <style> is raw text, not markup: read everything up to the matching close
    * tag as text. (Otherwise a css comment or a data: url in a stylesheet that mentions an element - e.g.
    * "inside a filter <th>" - gets parsed as an element, and the page is reported as not well formed.)
+   * The content of <title> and <textarea> (in browser mode) is the same, except that character references
+   * are decoded (RCDATA)
    */
-  private void parseRawTextNode(XhtmlNode node) throws FHIRFormatError, IOException {
-    String end = "</"+node.getName()+">";
+  private void parseRawTextNode(XhtmlNode node, boolean rcdata) throws FHIRFormatError, IOException {
+    // it ends where a browser ends it: at </name (ASCII case-insensitive) followed by whitespace, / or >
+    String end = "</"+asciiLowerCase(node.getName());
     StringBuilder s = new StringBuilder();
-    while (peekChar() != END_OF_CHARS && !endsWith(s, end)) {
+    int raw = 0; // how many of the characters at the end of s were read as they are (not from a reference)
+    while (peekChar() != END_OF_CHARS) {
+      if (rcdata && peekChar() == '&') {
+        parseLiteral(s, false);
+        raw = 0;
+        continue;
+      }
       s.append(readChar());
-    }      
-    String ss = s.toString();
-    if (endsWith(s, end)) {
-      ss = ss.substring(0, ss.length()-end.length());
+      raw++;
+      if (raw >= end.length() && endsWithIgnoreCase(s, end)) {
+        char c = peekChar();
+        if (c == '>' || c == '/' || c == END_OF_CHARS || isHtmlWhitespace(c)) {
+          s.setLength(s.length() - end.length());
+          skipEndTagAttributes();
+          break;
+        }
+      }
     }
+    String ss = s.toString();
     String t = isTrimWhitespace() ? ss.trim() : ss;
     if (t.length() > 0) {
       lastText = t;
@@ -754,43 +920,381 @@ public class XhtmlParser {
     }
   }
 
-  private static boolean endsWith(StringBuilder b, String end) {
+  private static boolean endsWithIgnoreCase(StringBuilder b, String end) {
     int n = b.length() - end.length();
     if (n < 0) {
       return false;
     }
     for (int i = 0; i < end.length(); i++) {
-      if (Character.toLowerCase(b.charAt(n+i)) != Character.toLowerCase(end.charAt(i))) {
+      if (asciiLowerCase(b.charAt(n + i)) != end.charAt(i)) {
         return false;
       }
     }
     return true;
   }
 
+  /**
+   * The elements whose content a browser reads as text, not markup (with scripting on, which is how the page will be
+   * read). Inside svg or math, only script is: there, style (and the rest) have markup in them, and an html element in
+   * that markup (e.g. <img>) becomes part of the page. Reading them any other way would hide markup from the checks
+   */
+  private static final Set<String> RAW_TEXT_ELEMENTS = Set.of("script", "style", "noscript", "xmp", "iframe", "noembed", "noframes");
+
+  /** the elements whose content a browser reads as text, but with character references decoded (RCDATA) */
+  private static final Set<String> RCDATA_ELEMENTS = Set.of("title", "textarea");
+
+  private boolean isRawText(String name, List<XhtmlNode> parents) {
+    String n = asciiLowerCase(name);
+    if (!browserMode) {
+      return "script".equals(n) || "style".equals(n); // as always (an XML reading would treat the others as markup)
+    }
+    // inside svg or math, even script has markup in it (and an html element there, like <img>, breaks out into the page)
+    return RAW_TEXT_ELEMENTS.contains(n) && !isForeignContent(null, parents);
+  }
+
+  private boolean isRcdata(String name, List<XhtmlNode> parents) {
+    return browserMode && RCDATA_ELEMENTS.contains(asciiLowerCase(name)) && !isForeignContent(null, parents);
+  }
+
+  /**
+   * whether the content of node (or, when node is null, of the last of parents) is foreign content: inside svg or math,
+   * where the parsing rules are xml-like. It isn't inside an html integration point, even within svg or math: content
+   * there is html again, as a browser reads it. Which elements are integration points depends on their namespace, so
+   * this works down from the root: foreignObject, desc and title are integration points only as svg elements, and mi,
+   * mo, mn, ms, mtext and annotation-xml (with html in it) only as mathml elements. Elsewhere (math desc, svg mi) they
+   * are ordinary foreign elements, and their content is foreign too
+   */
+  private boolean isForeignContent(XhtmlNode node, List<XhtmlNode> parents) {
+    String ns = null; // the namespace of the content: html (null, or MATHML_TEXT), else "svg" or "math"
+    for (XhtmlNode p : parents) {
+      ns = contentNamespace(p, ns);
+    }
+    if (node != null) {
+      ns = contentNamespace(node, ns);
+    }
+    return isForeignNamespace(ns);
+  }
+
+  /** whether content in ns (as contentNamespace gives it) is foreign: svg or math, not html */
+  private static boolean isForeignNamespace(String ns) {
+    return ns != null && !MATHML_TEXT.equals(ns);
+  }
+
+  /**
+   * The namespace of the content of n (null for html, else "svg", "math", ANNOTATION_XML or MATHML_TEXT), given ns, the
+   * namespace of the content n is in. An element in html is html, unless it's svg or math; an element in foreign content
+   * has the namespace of that content, unless it's one of the html elements that break out of it (p, div, img etc.: a
+   * browser closes the svg or math, and they're html). In a mathml text integration point (mi, mo, mn, ms, mtext), the
+   * content is html, except that mglyph and malignmark are mathml there
+   */
+  private static String contentNamespace(XhtmlNode n, String ns) {
+    if (n.getName() == null) {
+      return ns;
+    }
+    String name = asciiLowerCase(n.getName());
+    String ens;
+    if (ns == null || MATHML_TEXT.equals(ns)) {
+      if (MATHML_TEXT.equals(ns) && Utilities.existsInList(name, "mglyph", "malignmark")) {
+        ens = "math";
+      } else {
+        ens = "svg".equals(name) ? "svg" : "math".equals(name) ? "math" : null;
+      }
+    } else if (ANNOTATION_XML.equals(ns)) {
+      ens = "svg".equals(name) ? "svg" : "math"; // svg in annotation-xml is svg
+    } else {
+      ens = ns;
+    }
+    if (ens == null) {
+      return null;
+    }
+    if (ns != null && !MATHML_TEXT.equals(ns) && isBreakout(n)) {
+      return null;
+    }
+    if ("svg".equals(ens) && Utilities.existsInList(name, "foreignobject", "desc", "title")) {
+      return null;
+    }
+    if ("math".equals(ens) && Utilities.existsInList(name, "mi", "mo", "mn", "ms", "mtext")) {
+      return MATHML_TEXT;
+    }
+    if ("math".equals(ens) && "annotation-xml".equals(name)) {
+      String enc = n.getAttribute("encoding");
+      if (enc != null && Utilities.existsInList(asciiLowerCase(enc), "text/html", "application/xhtml+xml")) {
+        return null;
+      }
+      return ANNOTATION_XML;
+    }
+    return ens;
+  }
+
+  /** the content of a mathml annotation-xml that isn't html: mathml, except that an svg element in it is svg */
+  private static final String ANNOTATION_XML = "math:annotation-xml";
+
+  /** the content of a mathml text integration point (mi, mo, mn, ms, mtext): html, except for mglyph and malignmark */
+  private static final String MATHML_TEXT = "math:text";
+
+  /** the html elements that break out of svg and math: a browser closes the foreign content, and they're html */
+  private static final Set<String> BREAKOUT_ELEMENTS = Set.of("b", "big", "blockquote", "body", "br", "center", "code",
+      "dd", "div", "dl", "dt", "em", "embed", "h1", "h2", "h3", "h4", "h5", "h6", "head", "hr", "i", "img", "li", "listing",
+      "menu", "meta", "nobr", "ol", "p", "pre", "ruby", "s", "small", "span", "strong", "strike", "sub", "sup", "table",
+      "tt", "u", "ul", "var");
+
+  /** whether the element breaks out of svg or math, when it's in it (font does only with a color, face or size) */
+  private static boolean isBreakout(XhtmlNode n) {
+    String name = asciiLowerCase(n.getName());
+    if ("font".equals(name)) {
+      return n.getAttribute("color") != null || n.getAttribute("face") != null || n.getAttribute("size") != null;
+    }
+    return BREAKOUT_ELEMENTS.contains(name);
+  }
+
+  /** whitespace as html has it (not Java's, which includes characters like U+3000 that a browser takes as content) */
+  private static boolean isHtmlWhitespace(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\f' || c == '\r';
+  }
+
+  /** skips whitespace as html has it (see isHtmlWhitespace) */
+  private void skipHtmlWhitespace() throws IOException {
+    while (isHtmlWhitespace(peekChar())) {
+      readChar();
+    }
+  }
+
+  private static boolean isAsciiAlpha(char ch) {
+    return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+  }
+
+  /**
+   * An end tag's name, as a browser reads it: everything up to whitespace, / or > (not just the name characters, so
+   * that </p"x="> is an end tag named p"x=", and the quote doesn't start an attribute value)
+   */
+  private String readEndTagName() throws IOException {
+    StringBuilder s = new StringBuilder();
+    char c = peekChar();
+    while (c != END_OF_CHARS && c != '>' && c != '/' && !isHtmlWhitespace(c)) {
+      s.append(readChar());
+      c = peekChar();
+    }
+    return s.toString();
+  }
+
+  private static char asciiLowerCase(char ch) {
+    return ch >= 'A' && ch <= 'Z' ? (char) (ch + ('a' - 'A')) : ch;
+  }
+
+  /**
+   * The rest of an end tag, after its name. A browser reads "attributes" in an end tag (and ignores them), so a > in a
+   * quoted value doesn't end it (</p x=">">). Returns false if the source ends first
+   */
+  private boolean skipEndTagAttributes() throws IOException {
+    // the states of the html tokenizer: before an attribute name, in one, after one, before a value, in an unquoted value
+    int state = 0;
+    while (true) {
+      char c = peekChar();
+      if (c == END_OF_CHARS) {
+        return false;
+      }
+      readChar();
+      if (c == '>') {
+        return true;
+      }
+      switch (state) {
+      case 0: // before name
+        if (!isHtmlWhitespace(c) && c != '/') {
+          state = 1;
+        }
+        break;
+      case 1: // name
+        if (isHtmlWhitespace(c)) {
+          state = 2;
+        } else if (c == '/') {
+          state = 0;
+        } else if (c == '=') {
+          state = 3;
+        }
+        break;
+      case 2: // after name
+        if (c == '/') {
+          state = 0;
+        } else if (c == '=') {
+          state = 3;
+        } else if (!isHtmlWhitespace(c)) {
+          state = 1;
+        }
+        break;
+      case 3: // before value
+        if (c == '"' || c == '\'') {
+          while (peekChar() != END_OF_CHARS && peekChar() != c) {
+            readChar();
+          }
+          if (peekChar() == END_OF_CHARS) {
+            return false;
+          }
+          readChar();
+          state = 0;
+        } else if (!isHtmlWhitespace(c)) {
+          state = 4;
+        }
+        break;
+      case 4: // unquoted value
+        if (isHtmlWhitespace(c)) {
+          state = 0;
+        }
+        break;
+      default:
+        break;
+      }
+    }
+  }
+
+  /** an element's name as a browser has it, outside svg and math: lower case (ASCII only) */
+  private String browserElementName(String name, boolean foreign) {
+    String n = asciiLowerCase(name);
+    return foreign ? SVG_ELEMENT_NAMES.getOrDefault(n, n) : n;
+  }
+
+  /** an attribute's name as a browser has it: lower case (ASCII only), except for the camelCase names in svg and math */
+  private String browserAttributeName(String name, boolean foreign) {
+    String n = asciiLowerCase(name);
+    return foreign ? FOREIGN_ATTRIBUTE_NAMES.getOrDefault(n, n) : n;
+  }
+
+  private static Map<String, String> camelCaseNames(String... names) {
+    Map<String, String> map = new HashMap<>();
+    for (String n : names) {
+      map.put(asciiLowerCase(n), n);
+    }
+    return Collections.unmodifiableMap(map);
+  }
+
+  /** the svg elements whose names a browser restores to camelCase (the html spec's table) */
+  private static final Map<String, String> SVG_ELEMENT_NAMES = camelCaseNames("altGlyph", "altGlyphDef", "altGlyphItem",
+      "animateColor", "animateMotion", "animateTransform", "clipPath", "feBlend", "feColorMatrix", "feComponentTransfer",
+      "feComposite", "feConvolveMatrix", "feDiffuseLighting", "feDisplacementMap", "feDistantLight", "feDropShadow",
+      "feFlood", "feFuncA", "feFuncB", "feFuncG", "feFuncR", "feGaussianBlur", "feImage", "feMerge", "feMergeNode",
+      "feMorphology", "feOffset", "fePointLight", "feSpecularLighting", "feSpotLight", "feTile", "feTurbulence",
+      "foreignObject", "glyphRef", "linearGradient", "radialGradient", "textPath");
+
+  /** the svg and mathml attributes whose names a browser restores to camelCase (the html spec's tables) */
+  private static final Map<String, String> FOREIGN_ATTRIBUTE_NAMES = camelCaseNames("attributeName", "attributeType",
+      "baseFrequency", "baseProfile", "calcMode", "clipPathUnits", "diffuseConstant", "edgeMode", "filterUnits", "glyphRef",
+      "gradientTransform", "gradientUnits", "kernelMatrix", "kernelUnitLength", "keyPoints", "keySplines", "keyTimes",
+      "lengthAdjust", "limitingConeAngle", "markerHeight", "markerUnits", "markerWidth", "maskContentUnits", "maskUnits",
+      "numOctaves", "pathLength", "patternContentUnits", "patternTransform", "patternUnits", "pointsAtX", "pointsAtY",
+      "pointsAtZ", "preserveAlpha", "preserveAspectRatio", "primitiveUnits", "refX", "refY", "repeatCount", "repeatDur",
+      "requiredExtensions", "requiredFeatures", "specularConstant", "specularExponent", "spreadMethod", "startOffset",
+      "stdDeviation", "stitchTiles", "surfaceScale", "systemLanguage", "tableValues", "targetX", "targetY", "textLength",
+      "viewBox", "viewTarget", "xChannelSelector", "yChannelSelector", "zoomAndPan", "definitionURL");
+
+  /** whether two element names are the same: as a browser compares them in browser mode (ASCII case-insensitive) */
+  private boolean sameElementName(String a, String b) {
+    return browserMode ? asciiLowerCase(a).equals(asciiLowerCase(b)) : a.equals(b);
+  }
+
+  /**
+   * Something a browser reads differently from an XML parser (e.g. <!--> is a whole comment to a browser). It's read the
+   * way a browser reads it, since that's what runs; in xml mode (e.g. a narrative), it's an error as well
+   */
+  private void browserReadsDifferently(String what) {
+    if (xmlMode && !browserMode) {
+      error(I18nConstants.XHTML_XHTML_BROWSER_READS_DIFFERENTLY, what);
+    }
+  }
+
   private void parseElement(XhtmlNode parent, List<XhtmlNode> parents, NamespaceNormalizationMap namespaceMap) throws IOException, FHIRFormatError
   {
+    // (this and parseElementInner recurse once per nesting level: the work is in readStartTag, to keep this frame small)
     checkRecursionLimit(parents);
+    StartTag tag = readStartTag(parent, parents, namespaceMap);
+    if (tag.hasContent) {
+      parseElementInner(tag.node, tag.parents, tag.namespaceMap);
+    }
+    if (tag.closeForeign != null && !(unwindPoint != null && tag.parents.contains(unwindPoint))) {
+      // the svg or math the element broke out of is closed: what follows is in the html it was in. (Unless an end tag
+      // in the element closed one of the elements it's in: they're outside the svg or math, so that closes it too)
+      unwindPoint = tag.closeForeign;
+    }
+  }
+
+  /** an element whose start tag has been read: what parseElement needs to read its content, and to close it */
+  private static class StartTag {
+    private XhtmlNode node;
+    private List<XhtmlNode> parents; // node's parents: those of its content are these, and node
+    private NamespaceNormalizationMap namespaceMap;
+    private boolean hasContent; // markup (to read with parseElementInner), not empty, and not raw text (read already)
+    private XhtmlNode closeForeign; // the outermost svg or math element that node broke out of, to close once it's read
+  }
+
+  /**
+   * The start tag of an element in parent, from its name: the element is added to parent (or, if it breaks out of svg
+   * or math, to the html they're in). The content of an empty element (<x/>) or a raw text one (script, style etc.)
+   * is read too
+   */
+  private StartTag readStartTag(XhtmlNode parent, List<XhtmlNode> parents, NamespaceNormalizationMap namespaceMap) throws IOException, FHIRFormatError {
     markLocation();
-    ElementName name = new ElementName(readName());
+    String rawName = readName();
+    // in browser mode, an element in svg or math (or that is svg or math) is foreign: its name keeps the svg case
+    boolean inForeign = browserMode && isForeignContent(parent, parents);
+    boolean foreign = inForeign || (browserMode && Utilities.existsInList(asciiLowerCase(rawName), "svg", "math"));
+    ElementName name = new ElementName(browserMode ? browserElementName(rawName, foreign) : rawName);
     XhtmlNode node = parent.addTag(name.getName());
     node.setLocation(markLocation());
     List<XhtmlNode> newParents = new ArrayList<XhtmlNode>();
     newParents.addAll(parents);
     newParents.add(parent);
-    parseAttributes(node);
+    parseAttributes(node, foreign);
     markLocation();
+    XhtmlNode closeForeign = inForeign && isBreakout(node) ? breakOut(node, newParents) : null;
     namespaceMap = normalizeNamespaces(name, node, namespaceMap, false);
+    boolean rawText = isRawText(name.getName(), newParents);
+    boolean rcdata = isRcdata(name.getName(), newParents);
+    StartTag tag = new StartTag();
+    tag.node = node;
+    tag.parents = newParents;
+    tag.namespaceMap = namespaceMap;
+    tag.closeForeign = closeForeign;
     if (readChar() == '/') {
       if (peekChar() != '>')
         throw new FHIRFormatError("unexpected non-end of element "+name+" "+descLoc());
       readChar();
-      node.setEmptyExpanded(false);
-    } else if ("script".equalsIgnoreCase(name.getName()) || "style".equalsIgnoreCase(name.getName())) {
-      parseRawTextNode(node);
+      if (browserMode && (rawText || rcdata)) {
+        // a browser ignores the / in <script/> (outside svg and math): the content still follows
+        parseRawTextNode(node, rcdata);
+      } else {
+        node.setEmptyExpanded(false);
+      }
+    } else if (rawText || rcdata) {
+      parseRawTextNode(node, rcdata);
     } else {
       node.setEmptyExpanded(true);
-      parseElementInner(node, newParents, namespaceMap);
+      tag.hasContent = true;
     }
+    return tag;
+  }
+
+  /**
+   * node is an html element that breaks out of the svg or math it's in (see BREAKOUT_ELEMENTS): a browser closes the
+   * foreign elements, up to the html element (or integration point) they're in, and puts node there. So move it there,
+   * and make newParents (node's parents, to be) end there. Returns the outermost foreign element, which is to be closed
+   * once node is read, or null if there's no html to break out into (the svg or math is the root)
+   */
+  private XhtmlNode breakOut(XhtmlNode node, List<XhtmlNode> newParents) {
+    String ns = null;
+    int host = -1;
+    for (int i = 0; i < newParents.size(); i++) {
+      ns = contentNamespace(newParents.get(i), ns);
+      if (!isForeignNamespace(ns)) {
+        host = i;
+      }
+    }
+    if (host < 0 || host == newParents.size() - 1) {
+      return null;
+    }
+    XhtmlNode parent = newParents.get(newParents.size() - 1);
+    parent.getChildNodes().remove(parent.getChildNodes().size() - 1); // node, just added
+    newParents.get(host).addChildNode(node);
+    XhtmlNode outermost = newParents.get(host + 1);
+    newParents.subList(host + 1, newParents.size()).clear();
+    return outermost;
   }
 
   /*
@@ -805,22 +1309,33 @@ public class XhtmlParser {
     }
   }
 
-  private void parseAttributes(XhtmlNode node) throws FHIRFormatError, IOException 
+  private void parseAttributes(XhtmlNode node, boolean foreign) throws FHIRFormatError, IOException 
   {
-    while (Character.isWhitespace(peekChar()))
-      readChar();
-    while (peekChar() != '>' && peekChar() != '/' && peekChar() != END_OF_CHARS)
+    Set<String> names = new HashSet<>(); // the names so far, lowercased: see putAttribute
+    skipHtmlWhitespace();
+    while (peekChar() != '>' && peekChar() != END_OF_CHARS)
     {
+      if (peekChar() == '/') {
+        if (peekNextChar() == '>' || peekNextChar() == END_OF_CHARS) {
+          return; // the end of an empty element
+        }
+        // a / that doesn't end the tag (<script/x>) is ignored, as a browser ignores it
+        readChar();
+        skipHtmlWhitespace();
+        continue;
+      }
       String name = readName();
+      if (browserMode && name.length() > 0) {
+        name = browserAttributeName(name, foreign); // HREF is href to a browser
+      }
       if (name.length() == 0)
       {
         throw new FHIRFormatError("Unable to read attribute on <"+node.getName()+">"+descLoc());
       }
-      while (Character.isWhitespace(peekChar()))
-        readChar();
+      skipHtmlWhitespace();
 
       if (isNameChar(peekChar()) || peekChar() == '>' || peekChar() == '/')
-        node.getAttributes().put(name, null);
+        putAttribute(node, names, name, null);
       else if (peekChar() != '=')
       {
         throw new FHIRFormatError("Unable to read attribute '"+name+"' value on <"+node.getName()+">"+descLoc());
@@ -828,30 +1343,93 @@ public class XhtmlParser {
       else
       {
         readChar();
-        while (Character.isWhitespace(peekChar()))
-          readChar();
+        skipHtmlWhitespace();
         if (peekChar() == '"' || peekChar() == '\'')
-          node.getAttributes().put(name, parseAttributeValue(readChar()));
+          putAttribute(node, names, name, parseAttributeValue(readChar()));
         else
-          node.getAttributes().put(name, parseAttributeValue(END_OF_CHARS));
+          putAttribute(node, names, name, parseAttributeValue(END_OF_CHARS));
       }
-      while (Character.isWhitespace(peekChar()))
-        readChar();
+      skipHtmlWhitespace();
     }
+  }
+
+  /**
+   * An attribute that's already there is a duplicate. A browser uses the first one, so the first one is kept, and the
+   * duplicate is noted (see getDuplicateAttributes()): it's not well formed, and a page could otherwise show a checker one
+   * value and a browser another. Names are compared as a browser compares them, ignoring ASCII case (HREF is href).
+   * names holds the element's names so far, lowercased, so an element with many attributes isn't quadratic
+   */
+  private void putAttribute(XhtmlNode node, Set<String> names, String name, String value) {
+    if (!names.add(asciiLowerCase(name))) {
+      duplicateAttributes.add(new DuplicateAttribute(node.getName(), name, descLoc()));
+      if (xmlMode) {
+        error(I18nConstants.XHTML_XHTML_DUPLICATE_ATTRIBUTE, node.getName()+"/@"+name);
+      }
+      return;
+    }
+    node.getAttributes().put(name, value);
+  }
+
+  private static String asciiLowerCase(String s) {
+    StringBuilder b = null;
+    for (int i = 0; i < s.length(); i++) {
+      char ch = s.charAt(i);
+      if (ch >= 'A' && ch <= 'Z') {
+        if (b == null) {
+          b = new StringBuilder(s);
+        }
+        b.setCharAt(i, (char) (ch + ('a' - 'A')));
+      }
+    }
+    return b == null ? s : b.toString();
+  }
+
+  public static class DuplicateAttribute {
+    private final String element;
+    private final String attribute;
+    private final String location;
+
+    DuplicateAttribute(String element, String attribute, String location) {
+      this.element = element;
+      this.attribute = attribute;
+      this.location = location;
+    }
+
+    public String getElement() {
+      return element;
+    }
+
+    public String getAttribute() {
+      return attribute;
+    }
+
+    public String getLocation() {
+      return location;
+    }
+  }
+
+  private List<DuplicateAttribute> duplicateAttributes = new ArrayList<>();
+
+  /** the duplicate attributes found (the first of each was kept, as a browser keeps it) */
+  public List<DuplicateAttribute> getDuplicateAttributes() {
+    return duplicateAttributes;
   }
 
   private String parseAttributeValue(char term) throws IOException, FHIRFormatError 
   {
     StringBuilder b = new StringBuilder();
     char ch;
-    while ((ch = peekChar()) != END_OF_CHARS && ch != '>' && (term != END_OF_CHARS || ch != '/') && ch != term)
+    // a quoted value ends at its quote; an unquoted one at whitespace or > (as a browser reads it: a / is part of it)
+    // (<img alt=x/>: the / before the > is taken as the end of an empty element; a browser would put it in the value, which
+    // makes no difference to what the value does)
+    while ((ch = peekChar()) != END_OF_CHARS && (term != END_OF_CHARS || (ch != '>' && !isHtmlWhitespace(ch) && !(ch == '/' && peekNextChar() == '>'))) && ch != term)
     {
       if (ch == '&')
       {
-        parseLiteral(b);
+        parseLiteral(b, true);
       }
-      else if (!readPlainChars(b, '&', '>', term == END_OF_CHARS ? '/' : term))
-        b.append(readChar());
+      else if (term == END_OF_CHARS || !readPlainChars(b, '&', '>', term))
+        b.append(readChar()); // unquoted: a character at a time, since it ends at any whitespace
     }
     if (peekChar() == term)
       readChar();
@@ -871,9 +1449,9 @@ public class XhtmlParser {
           readChar();
           if (peekChar() == '-') {
             readChar();
-            if (peekChar() == ' ')
-              readChar();
-            focus.addComment(readToCommentEnd(false));
+            // (the space after <!-- isn't read first: <!-- > is not <!-->)
+            String c = readToCommentEnd(false);
+            focus.addComment(c.startsWith(" ") ? c.substring(1) : c);
           } else 
             throw new FHIRFormatError("unrecognised element type <!"+peekChar()+descLoc());
         } else
@@ -901,6 +1479,37 @@ public class XhtmlParser {
 
   private void pushChar(char ch) {
     pushback.append(ch);
+  }
+
+  /** the character after the next one, without reading either */
+  private char peekNextChar() {
+    int pl = pushback.length();
+    if (pl >= 2) {
+      return pushback.charAt(pl - 2);
+    } else if (pl == 1) {
+      return srcPos < src.length() ? src.charAt(srcPos) : END_OF_CHARS;
+    } else {
+      return srcPos + 1 < src.length() ? src.charAt(srcPos + 1) : END_OF_CHARS;
+    }
+  }
+
+  /** whether the characters to be read next are s (lower case, ASCII), in any case, without reading them */
+  private boolean startsWithIgnoreCase(String s) {
+    int pl = pushback.length();
+    for (int i = 0; i < s.length(); i++) {
+      char c;
+      if (i < pl) {
+        c = pushback.charAt(pl - 1 - i);
+      } else if (srcPos + i - pl < src.length()) {
+        c = src.charAt(srcPos + i - pl);
+      } else {
+        return false;
+      }
+      if (asciiLowerCase(c) != s.charAt(i)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private char peekChar() throws IOException
@@ -998,10 +1607,13 @@ public class XhtmlParser {
       if (c == '>') {
         done = true;
         readChar();
-      } else if (c != END_OF_CHARS)
+      } else if (c != END_OF_CHARS) {
         s.append(readChar());
-      else if (mustBeWellFormed)
+      } else if (mustBeWellFormed) {
         throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
+      } else {
+        done = true; // parsing leniently, the source ends the comment (or doctype), as it does for a browser
+      }
     }
     return s.toString();
   }
@@ -1020,9 +1632,26 @@ public class XhtmlParser {
         readChar();
     }
 
-    boolean doctypeEntities = false;
-
     boolean done = false;
+    if (!simple) {
+      // <!--> and <!---> are whole (empty) comments to a browser, and what follows is markup
+      if (peekChar() == '>') {
+        browserReadsDifferently("<!-->");
+        done = browserMode;
+      } else if (peekChar() == '-') {
+        readChar();
+        if (peekChar() == '>') {
+          browserReadsDifferently("<!--->");
+          if (browserMode) {
+            done = true;
+          } else {
+            s.append('-');
+          }
+        } else {
+          pushChar('-');
+        }
+      }
+    }
     while (!done) {
       char c = peekChar();
       if (c == '-') {
@@ -1031,45 +1660,123 @@ public class XhtmlParser {
           readChar();
           if (peekChar() == '>') {
             done = true;
+          } else if (peekChar() == '!') {
+            // --!> ends a comment too, for a browser
+            readChar();
+            if (peekChar() == '>' && browserMode) {
+              done = true;
+            } else {
+              if (peekChar() == '>') {
+                browserReadsDifferently("--!>");
+              }
+              pushChar('!');
+              pushChar('-');
+              s.append("-");
+            }
           } else {
             pushChar('-');
             s.append("-");
           }
         } else 
           s.append('-');
-      } else if (doctypeEntities && c == ']') {
-        s.append(readChar());
-        if (peekChar() == '>') {
-          done = true;
-        }
-      } else if (simple && peekChar() == '>' && !doctypeEntities) {
+      } else if (simple && peekChar() == '>') {
         done = true;
-      } else if (c == '[' && s.toString().startsWith("DOCTYPE ")) {
-        doctypeEntities = true;
+      } else if (c != END_OF_CHARS) {
         s.append(readChar());
-      } else if (c != END_OF_CHARS)
-        s.append(readChar());
-      else if (mustBeWellFormed)
+      } else if (mustBeWellFormed) {
         throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
+      } else {
+        done = true; // parsing leniently, the source ends the comment (or doctype), as it does for a browser
+      }
     }
     if (peekChar() != END_OF_CHARS)
     {
       readChar();
       skipWhiteSpace();
     }
-    if (doctypeEntities) {
-      parseDoctypeEntities(s.toString());
-    }
     return s.toString();
   }
 
-  private String readCData() throws IOException, FHIRFormatError {
-    StringBuilder b = new StringBuilder();
-    char c;
+  /**
+   * A DOCTYPE in the content, in xml mode, strictly (after the <!): the validator reports the comment it becomes. Its
+   * internal subset ([...]) runs to the ], and the general entities it declares with a quoted value are declared, as
+   * their (unread) value: a SYSTEM entity's is the URL. xml's own (amp, lt, gt, quot, apos) can't be declared again
+   */
+  private String readDoctypeInContent() throws IOException, FHIRFormatError {
+    StringBuilder s = new StringBuilder();
+    boolean subset = false;
     while (true) {
-      c = readChar();
+      char c = peekChar();
       if (c == END_OF_CHARS) {
-        throw new IllegalStateException("Stream ended before finding ']]>' terminator");
+        throw new FHIRFormatError("Unexpected termination of html source"+descLoc());
+      }
+      if (c == '>' && !subset) {
+        readChar();
+        break;
+      }
+      if (c == '[') {
+        subset = true;
+      } else if (c == ']') {
+        subset = false;
+      }
+      s.append(readChar());
+    }
+    skipWhiteSpace();
+    String d = s.toString();
+    int i = d.indexOf("<!ENTITY");
+    while (i >= 0) {
+      int end = d.indexOf('>', i);
+      if (end < 0) {
+        break;
+      }
+      declareEntity(d.substring(i + 8, end).trim());
+      i = d.indexOf("<!ENTITY", end);
+    }
+    return d;
+  }
+
+  /** decl is an entity declaration, after <!ENTITY: name, then (perhaps SYSTEM or PUBLIC and) a quoted value */
+  private void declareEntity(String decl) {
+    int e = 0;
+    while (e < decl.length() && !isHtmlWhitespace(decl.charAt(e))) {
+      e++;
+    }
+    String name = decl.substring(0, e);
+    int q = e;
+    while (q < decl.length() && decl.charAt(q) != '"' && decl.charAt(q) != '\'') {
+      q++;
+    }
+    if (q == decl.length() || name.isEmpty() || "%".equals(name) || Utilities.existsInList(name, "quot", "amp", "apos", "lt", "gt")) {
+      return; // not a general entity with a value, or one of xml's own
+    }
+    int qe = decl.indexOf(decl.charAt(q), q + 1);
+    if (qe > q) {
+      declaredEntities.put(name, decl.substring(q + 1, qe));
+    }
+  }
+
+  /**
+   * A CDATA section, starting at the '[' of <![CDATA[. Something that isn't one (<![x]>), or one with no ]]>, is
+   * an error; parsing leniently, the first is read to the next > (as a browser reads it), and the second to the end
+   */
+  private String readCData() throws IOException, FHIRFormatError {
+    for (char p : "[CDATA[".toCharArray()) {
+      if (peekChar() != p) {
+        if (mustBeWellFormed) {
+          throw new FHIRFormatError("Malformed CDATA section"+descLoc());
+        }
+        return readUntil('>');
+      }
+      readChar();
+    }
+    StringBuilder b = new StringBuilder();
+    while (true) {
+      char c = readChar();
+      if (c == END_OF_CHARS) {
+        if (mustBeWellFormed) {
+          throw new FHIRFormatError("Unterminated CDATA section (no ']]>')"+descLoc());
+        }
+        return b.toString();
       }
       b.append(c);
       if (c == '>' && b.length() >= 3 &&
@@ -1078,25 +1785,7 @@ public class XhtmlParser {
         break;
       }
     }
-    return b.substring(7, b.length() - 3);
-  }
-
-  private void parseDoctypeEntities(String s) {
-    while (s.contains("<!ENTITY")) {
-      s = s.substring(s.indexOf("<!ENTITY"));
-      int e = s.indexOf(">");
-      String ed = s.substring(0, e+1);
-      s = s.substring(e+1);
-      ed = ed.substring(8).trim();
-      e = ed.indexOf(" ");
-      String n = ed.substring(0, e).trim();
-      ed = ed.substring(e).trim();
-      e = ed.indexOf(" "); // SYSTEM
-      ed = ed.substring(e).trim();
-      String v = ed.substring(0, ed.length()-1);
-      declaredEntities.put(n, v);
-    }
-
+    return b.substring(0, b.length() - 3);
   }
 
   private boolean isNameChar(char ch)
@@ -1106,7 +1795,7 @@ public class XhtmlParser {
 
   private String readName() throws IOException
   {
-    if (pushback.length() == 0) {
+    if (pushback.isEmpty()) {
       // straight from the source. Name characters are never line breaks, so all readChar() would do
       // with each of them is move on a column
       int start = srcPos;
@@ -1140,328 +1829,483 @@ public class XhtmlParser {
     return s.toString();
   }
 
-  private void parseLiteral(StringBuilder s) throws IOException, FHIRFormatError {
-    // UInt16 w;
-    readChar();
-    String c = readUntil(";&'\"><");
-    if (c.isEmpty())
-      throw new FHIRFormatError("Invalid literal declaration following text: " + s);
-    else if (c.charAt(0) == '#') {
-      if (isInteger(c.substring(1), 10))
-        s.append(Character.toString(Integer.parseInt(c.substring(1))));
-      else if (c.charAt(1) == 'x' && isInteger(c.substring(2), 16))
-        s.append(Character.toString(Integer.parseInt(c.substring(2), 16)));
-    } else if (declaredEntities.containsKey(c)) {
-      s.append(declaredEntities.get(c));
-    } else {
-      if (xmlMode) {
-        if (!Utilities.existsInList(c, "quot", "amp", "apos", "lt", "gt")) {
+  /**
+   * A character or entity reference, starting at the '&'. What's appended has to be what a browser makes of
+   * it, because the validator checks the result (e.g. for a javascript: link) and a browser runs what it 
+   * makes of it: a reference that isn't well-formed XML (no ';', &#X..) is still decoded the way a browser
+   * decodes it, and in xml mode it's an error as well. It never consumes anything past the reference 
+   */
+  private void parseLiteral(StringBuilder s, boolean inAttribute) throws IOException, FHIRFormatError {
+    readChar(); // the &
+    if (peekChar() == '#') {
+      parseCharacterReference(s);
+      return;
+    }
+    StringBuilder nb = new StringBuilder();
+    while (isAsciiDigit(peekChar()) || (peekChar() >= 'a' && peekChar() <= 'z') || (peekChar() >= 'A' && peekChar() <= 'Z')) {
+      nb.append(readChar());
+    }
+    String c = nb.toString();
+    if (c.isEmpty()) {
+      if (mustBeWellFormed) {
+        throw new FHIRFormatError("Invalid literal declaration following text: " + s);
+      }
+      s.append('&'); // an unescaped &
+      return;
+    }
+    if (peekChar() == ';') {
+      // a full reference (&name;)
+      String v = namedEntity(c);
+      if (v != null) {
+        readChar(); // the ;
+        if (xmlMode && !declaredEntities.containsKey(c) && !Utilities.existsInList(c, "quot", "amp", "apos", "lt", "gt")) {
           error(I18nConstants.XHTML_XHTML_Entity_Illegal, "&"+c+";");
         }
+        s.append(v);
+        return;
       }
-      if (DEFINED_ENTITIES.containsKey("&"+c+";")) {
-        s.append(DEFINED_ENTITIES.get("&"+c+";"));
-        // what's going on here? 
-        // the contents that follow already existed, and then I added the routine to populate the entities 
-        // which was generated from other code. The code that follows is probably redundant, but I haven't
-        // cross checked it. some is welcome to do so... (GG 8-Nov 2021)
-      } else if (c.equals("apos"))
-        s.append('\'');
-      else if (c.equals("quot"))
-        s.append('"');
-      else if (c.equals("nbsp"))
-        s.append(XhtmlNode.NBSP);
-      else if (c.equals("amp"))
-        s.append('&');
-      else if (c.equals("lsquo"))
-        s.append((char) 8216); // right single quotation, U+2019 ISOnum 
-      else if (c.equals("rsquo"))
-        s.append((char) 8217); // right single quotation, U+2019 ISOnum 
-      else if (c.equals("gt"))
-        s.append('>');
-      else if (c.equals("lt"))
-        s.append('<');
-      else if (c.equals("copy"))
-        s.append((char) 169);
-      else if (c.equals("reg"))
-        s.append((char) 174);
-      else if (c.equals("sect"))
-        s.append((char) 0xA7);
-      else if (c.equals("fnof"))
-        s.append((char) 402); // latin small f with hook = function = florin, U+0192 ISOtech -->
-      else if (c.equals("Alpha"))
-        s.append((char) 913); // greek capital letter alpha, U+0391
-      else if (c.equals("Beta"))
-        s.append((char) 914); // greek capital letter beta, U+0392
-      else if (c.equals("Gamma"))
-        s.append((char) 915); // greek capital letter gamma, U+0393 ISOgrk3
-      else if (c.equals("Delta"))
-        s.append((char) 916); // greek capital letter delta, U+0394 ISOgrk3
-      else if (c.equals("Epsilon"))
-        s.append((char) 917); // greek capital letter epsilon, U+0395
-      else if (c.equals("Zeta"))
-        s.append((char) 918); // greek capital letter zeta, U+0396
-      else if (c.equals("Eta"))
-        s.append((char) 919); // greek capital letter eta, U+0397
-      else if (c.equals("Theta"))
-        s.append((char) 920); // greek capital letter theta, U+0398 ISOgrk3
-      else if (c.equals("Iota"))
-        s.append((char) 921); // greek capital letter iota, U+0399
-      else if (c.equals("Kappa"))
-        s.append((char) 922); // greek capital letter kappa, U+039A
-      else if (c.equals("Lambda"))
-        s.append((char) 923); // greek capital letter lambda, U+039B ISOgrk3
-      else if (c.equals("Mu"))
-        s.append((char) 924); // greek capital letter mu, U+039C
-      else if (c.equals("Nu"))
-        s.append((char) 925); // greek capital letter nu, U+039D
-      else if (c.equals("Xi"))
-        s.append((char) 926); // greek capital letter xi, U+039E ISOgrk3
-      else if (c.equals("Omicron"))
-        s.append((char) 927); // greek capital letter omicron, U+039F
-      else if (c.equals("Pi"))
-        s.append((char) 928); // greek capital letter pi, U+03A0 ISOgrk3
-      else if (c.equals("Rho"))
-        s.append((char) 929); // greek capital letter rho, U+03A1
-      else if (c.equals("Sigma"))
-        s.append((char) 931); // greek capital letter sigma, U+03A3 ISOgrk3
-      else if (c.equals("Tau"))
-        s.append((char) 932); // greek capital letter tau, U+03A4
-      else if (c.equals("Upsilon"))
-        s.append((char) 933); // greek capital letter upsilon, U+03A5 ISOgrk3
-      else if (c.equals("Phi"))
-        s.append((char) 934); // greek capital letter phi, U+03A6 ISOgrk3
-      else if (c.equals("Chi"))
-        s.append((char) 935); // greek capital letter chi, U+03A7
-      else if (c.equals("Psi"))
-        s.append((char) 936); // greek capital letter psi, U+03A8 ISOgrk3
-      else if (c.equals("Omega"))
-        s.append((char) 937); // greek capital letter omega, U+03A9 ISOgrk3
-      else if (c.equals("alpha"))
-        s.append((char) 945); // greek small letter alpha, U+03B1 ISOgrk3
-      else if (c.equals("beta"))
-        s.append((char) 946); // greek small letter beta, U+03B2 ISOgrk3
-      else if (c.equals("gamma"))
-        s.append((char) 947); // greek small letter gamma, U+03B3 ISOgrk3
-      else if (c.equals("delta"))
-        s.append((char) 948); // greek small letter delta, U+03B4 ISOgrk3
-      else if (c.equals("epsilon"))
-        s.append((char) 949); // greek small letter epsilon, U+03B5 ISOgrk3
-      else if (c.equals("zeta"))
-        s.append((char) 950); // greek small letter zeta, U+03B6 ISOgrk3
-      else if (c.equals("eta"))
-        s.append((char) 951); // greek small letter eta, U+03B7 ISOgrk3
-      else if (c.equals("theta"))
-        s.append((char) 952); // greek small letter theta, U+03B8 ISOgrk3
-      else if (c.equals("iota"))
-        s.append((char) 953); // greek small letter iota, U+03B9 ISOgrk3
-      else if (c.equals("kappa"))
-        s.append((char) 954); // greek small letter kappa, U+03BA ISOgrk3
-      else if (c.equals("lambda"))
-        s.append((char) 955); // greek small letter lambda, U+03BB ISOgrk3
-      else if (c.equals("mu"))
-        s.append((char) 956); // greek small letter mu, U+03BC ISOgrk3
-      else if (c.equals("nu"))
-        s.append((char) 957); // greek small letter nu, U+03BD ISOgrk3
-      else if (c.equals("xi"))
-        s.append((char) 958); // greek small letter xi, U+03BE ISOgrk3
-      else if (c.equals("omicron"))
-        s.append((char) 959); // greek small letter omicron, U+03BF NEW
-      else if (c.equals("pi"))
-        s.append((char) 960); // greek small letter pi, U+03C0 ISOgrk3
-      else if (c.equals("rho"))
-        s.append((char) 961); // greek small letter rho, U+03C1 ISOgrk3
-      else if (c.equals("sigmaf"))
-        s.append((char) 962); // greek small letter final sigma, U+03C2 ISOgrk3
-      else if (c.equals("sigma"))
-        s.append((char) 963); // greek small letter sigma, U+03C3 ISOgrk3
-      else if (c.equals("tau"))
-        s.append((char) 964); // greek small letter tau, U+03C4 ISOgrk3
-      else if (c.equals("upsilon"))
-        s.append((char) 965); // greek small letter upsilon, U+03C5 ISOgrk3
-      else if (c.equals("phi"))
-        s.append((char) 966); // greek small letter phi, U+03C6 ISOgrk3
-      else if (c.equals("chi"))
-        s.append((char) 967); // greek small letter chi, U+03C7 ISOgrk3
-      else if (c.equals("psi"))
-        s.append((char) 968); // greek small letter psi, U+03C8 ISOgrk3
-      else if (c.equals("omega"))
-        s.append((char) 969); // greek small letter omega, U+03C9 ISOgrk3
-      else if (c.equals("thetasym"))
-        s.append((char) 977); // greek small letter theta symbol, U+03D1 NEW
-      else if (c.equals("upsih"))
-        s.append((char) 978); // greek upsilon with hook symbol, U+03D2 NEW
-      else if (c.equals("piv"))
-        s.append((char) 982); // greek pi symbol, U+03D6 ISOgrk3
-      else if (c.equals("bull"))
-        s.append((char) 8226); // bullet = black small circle, U+2022 ISOpub
-      else if (c.equals("hellip"))
-        s.append((char) 8230); // horizontal ellipsis = three dot leader, U+2026 ISOpub
-      else if (c.equals("prime"))
-        s.append((char) 8242); // prime = minutes = feet, U+2032 ISOtech
-      else if (c.equals("Prime"))
-        s.append((char) 8243); // double prime = seconds = inches, U+2033 ISOtech
-      else if (c.equals("oline"))
-        s.append((char) 8254); // overline = spacing overscore, U+203E NEW
-      else if (c.equals("frasl"))
-        s.append((char) 8260); // fraction slash, U+2044 NEW
-      else if (c.equals("weierp"))
-        s.append((char) 8472); // script capital P = power set = Weierstrass p, U+2118 ISOamso
-      else if (c.equals("image"))
-        s.append((char) 8465); // blackletter capital I = imaginary part, U+2111 ISOamso
-      else if (c.equals("real"))
-        s.append((char) 8476); // blackletter capital R = real part symbol, U+211C ISOamso
-      else if (c.equals("trade"))
-        s.append((char) 8482); // trade mark sign, U+2122 ISOnum
-      else if (c.equals("alefsym"))
-        s.append((char) 8501); // alef symbol = first transfinite cardinal, U+2135 NEW
-      else if (c.equals("larr"))
-        s.append((char) 8592); // leftwards arrow, U+2190 ISOnum
-      else if (c.equals("uarr"))
-        s.append((char) 8593); // upwards arrow, U+2191 ISOnum
-      else if (c.equals("rarr"))
-        s.append((char) 8594); // rightwards arrow, U+2192 ISOnum
-      else if (c.equals("darr"))
-        s.append((char) 8595); // downwards arrow, U+2193 ISOnum
-      else if (c.equals("harr"))
-        s.append((char) 8596); // left right arrow, U+2194 ISOamsa
-      else if (c.equals("crarr"))
-        s.append((char) 8629); // downwards arrow with corner leftwards = carriage return, U+21B5 NEW
-      else if (c.equals("lArr"))
-        s.append((char) 8656); // leftwards double arrow, U+21D0 ISOtech
-      else if (c.equals("uArr"))
-        s.append((char) 8657); // upwards double arrow, U+21D1 ISOamsa
-      else if (c.equals("rArr"))
-        s.append((char) 8658); // rightwards double arrow, U+21D2 ISOtech
-      else if (c.equals("dArr"))
-        s.append((char) 8659); // downwards double arrow, U+21D3 ISOamsa
-      else if (c.equals("hArr"))
-        s.append((char) 8660); // left right double arrow, U+21D4 ISOamsa
-      else if (c.equals("forall"))
-        s.append((char) 8704); // for all, U+2200 ISOtech
-      else if (c.equals("part"))
-        s.append((char) 8706); // partial differential, U+2202 ISOtech
-      else if (c.equals("exist"))
-        s.append((char) 8707); // there exists, U+2203 ISOtech
-      else if (c.equals("empty"))
-        s.append((char) 8709); // empty set = null set = diameter, U+2205 ISOamso
-      else if (c.equals("nabla"))
-        s.append((char) 8711); // nabla = backward difference, U+2207 ISOtech
-      else if (c.equals("isin"))
-        s.append((char) 8712); // element of, U+2208 ISOtech
-      else if (c.equals("notin"))
-        s.append((char) 8713); // not an element of, U+2209 ISOtech
-      else if (c.equals("ni"))
-        s.append((char) 8715); // contains as member, U+220B ISOtech
-      else if (c.equals("prod"))
-        s.append((char) 8719); // n-ary product = product sign, U+220F ISOamsb
-      else if (c.equals("sum"))
-        s.append((char) 8721); // n-ary sumation, U+2211 ISOamsb
-      else if (c.equals("minus"))
-        s.append((char) 8722); // minus sign, U+2212 ISOtech
-      else if (c.equals("lowast"))
-        s.append((char) 8727); // asterisk operator, U+2217 ISOtech
-      else if (c.equals("radic"))
-        s.append((char) 8730); // square root = radical sign, U+221A ISOtech
-      else if (c.equals("prop"))
-        s.append((char) 8733); // proportional to, U+221D ISOtech
-      else if (c.equals("infin"))
-        s.append((char) 8734); // infinity, U+221E ISOtech -->
-      else if (c.equals("ang"))
-        s.append((char) 8736); // angle, U+2220 ISOamso
-      else if (c.equals("and"))
-        s.append((char) 8743); // logical and = wedge, U+2227 ISOtech
-      else if (c.equals("or"))
-        s.append((char) 8744); // logical or = vee, U+2228 ISOtech
-      else if (c.equals("cap"))
-        s.append((char) 8745); // intersection = cap, U+2229 ISOtech
-      else if (c.equals("cup"))
-        s.append((char) 8746); // union = cup, U+222A ISOtech
-      else if (c.equals("int"))
-        s.append((char) 8747); // integral, U+222B ISOtech
-      else if (c.equals("there4"))
-        s.append((char) 8756); // therefore, U+2234 ISOtech
-      else if (c.equals("sim"))
-        s.append((char) 8764); // tilde operator = varies with = similar t U+223C ISOtech
-      else if (c.equals("cong"))
-        s.append((char) 8773); // approximately equal to, U+2245 ISOtec
-      else if (c.equals("asymp"))
-        s.append((char) 8776); // almost equal to = asymptotic to, U+2248 ISOamsr
-      else if (c.equals("ne"))
-        s.append((char) 8800); // not equal to, U+2260 ISOtech
-      else if (c.equals("equiv"))
-        s.append((char) 8801); // identical to, U+2261 ISOtech
-      else if (c.equals("le"))
-        s.append((char) 8804); // less-than or equal to, U+2264 ISOtech
-      else if (c.equals("ge"))
-        s.append((char) 8805); // greater-than or equal to, U+2265 ISOtech
-      else if (c.equals("sub"))
-        s.append((char) 8834); // subset of, U+2282 ISOtech
-      else if (c.equals("sup"))
-        s.append((char) 8835); // superset of, U+2283 ISOtech
-      else if (c.equals("nsub"))
-        s.append((char) 8836); // not a subset of, U+2284 ISOamsn
-      else if (c.equals("sube"))
-        s.append((char) 8838); // subset of or equal to, U+2286 ISOtech
-      else if (c.equals("supe"))
-        s.append((char) 8839); // superset of or equal to, U+2287 ISOtech
-      else if (c.equals("oplus"))
-        s.append((char) 8853); // circled plus = direct sum, U+2295 ISOamsb
-      else if (c.equals("otimes"))
-        s.append((char) 8855); // circled times = vector product, U+2297 ISOamsb -->
-      else if (c.equals("perp"))
-        s.append((char) 8869); // up tack = orthogonal to = perpendicular, U+22A5 ISOtech
-      else if (c.equals("sdot"))
-        s.append((char) 8901); // dot operator, U+22C5 ISOamsb
-      else if (c.equals("lceil"))
-        s.append((char) 8968); // left ceiling = apl upstile, U+2308 ISOamsc
-      else if (c.equals("rceil"))
-        s.append((char) 8969); // right ceiling, U+2309 ISOamsc
-      else if (c.equals("lfloor"))
-        s.append((char) 8970); // left floor = apl downstile, U+230A ISOamsc
-      else if (c.equals("rfloor"))
-        s.append((char) 8971); // right floor, U+230B ISOamsc
-      else if (c.equals("lang"))
-        s.append((char) 9001); // left-pointing angle bracket = bra, U+2329 ISOtech
-      else if (c.equals("rang"))
-        s.append((char) 9002); // right-pointing angle bracket = ket, U+232A ISOtech
-      else if (c.equals("loz"))
-        s.append((char) 9674); // lozenge, U+25CA ISOpub
-      else if (c.equals("spades"))
-        s.append((char) 9824); // black spade suit, U+2660 ISOpub
-      else if (c.equals("clubs"))
-        s.append((char) 9827); // black club suit = shamrock, U+2663 ISOpub
-      else if (c.equals("hearts"))
-        s.append((char) 9829); // black heart suit = valentine, U+2665 ISOpub
-      else if (c.equals("diams"))
-        s.append((char) 9830); // black diamond suit, U+2666 ISOpub --
-      else if (c.equals("ndash"))
-        s.append((char) 8211); 
-      else if (c.equals("mdash"))
-        s.append((char) 8212); 
-      else if (c.equals("ldquo"))
-        s.append((char) 8221); 
-      else if (c.equals("rdquo"))
-        s.append((char) 201D); 
-      else if (c.equals("frac14"))
-        s.append((char) 188); 
-      else if (!mustBeWellFormed) {
-        // we guess that this is an accidentally unescaped &
-        s.append("&"+c);
-      } else {
-        throw new FHIRFormatError("unable to parse character reference '" + c + "'' (last text = '" + lastText + "'" + descLoc());
+    }
+    // there's no ';', or the name with a ';' isn't a reference. A browser takes the longest of the legacy names (the ones
+    // HTML allows without a ';') that the name starts with, and leaves the rest as text (&notit; is &not; then 'it;'). In an
+    // attribute value, though, it leaves the whole thing as it is when the legacy name is followed by '=' or a letter or
+    // digit, so a query string is read as written (the &lang in ?a=1&lang=en is not read as &lang;)
+    String legacy = longestLegacyEntity(c);
+    if (legacy != null) {
+      String rest = c.substring(legacy.length());
+      char next = rest.isEmpty() ? peekChar() : rest.charAt(0);
+      if (inAttribute && (next == '=' || isAsciiAlphanumeric(next))) {
+        if (xmlMode) {
+          error(I18nConstants.XHTML_XHTML_Entity_Illegal, "&"+c);
+        }
+        s.append('&').append(c);
+        return;
       }
+      if (xmlMode) {
+        error(I18nConstants.XHTML_XHTML_Entity_Illegal, "&"+legacy);
+      }
+      s.append(namedEntity(legacy)).append(rest);
+      return;
+    }
+    // not a reference a browser decodes: a browser shows it as it is
+    if (xmlMode) {
+      error(I18nConstants.XHTML_XHTML_Entity_Illegal, "&"+c);
+    }
+    if (mustBeWellFormed && namedEntity(c) == null) {
+      throw new FHIRFormatError("unable to parse character reference '" + c + "'' (last text = '" + lastText + "'" + descLoc());
+    }
+    s.append('&').append(c); // an unescaped &, or a known name without its ';' (&hellip)
+  }
+
+  /**
+   * The names a browser decodes without a ';' (the legacy entities in the WHATWG named character reference list).
+   * Every other name needs its ';'
+   */
+  private static final Set<String> LEGACY_ENTITIES = Set.of(
+      "AElig", "AMP", "Aacute", "Acirc", "Agrave", "Aring", "Atilde", "Auml", "COPY", "Ccedil", "ETH", "Eacute", "Ecirc",
+      "Egrave", "Euml", "GT", "Iacute", "Icirc", "Igrave", "Iuml", "LT", "Ntilde", "Oacute", "Ocirc", "Ograve", "Oslash",
+      "Otilde", "Ouml", "QUOT", "REG", "THORN", "Uacute", "Ucirc", "Ugrave", "Uuml", "Yacute", "aacute", "acirc", "acute",
+      "aelig", "agrave", "amp", "aring", "atilde", "auml", "brvbar", "ccedil", "cedil", "cent", "copy", "curren", "deg",
+      "divide", "eacute", "ecirc", "egrave", "eth", "euml", "frac12", "frac14", "frac34", "gt", "iacute", "icirc", "iexcl",
+      "igrave", "iquest", "iuml", "laquo", "lt", "macr", "micro", "middot", "nbsp", "not", "ntilde", "oacute", "ocirc",
+      "ograve", "ordf", "ordm", "oslash", "otilde", "ouml", "para", "plusmn", "pound", "quot", "raquo", "reg", "sect",
+      "shy", "sup1", "sup2", "sup3", "szlig", "thorn", "times", "uacute", "ucirc", "ugrave", "uml", "uuml", "yacute",
+      "yen", "yuml");
+  private static final int LONGEST_LEGACY_ENTITY = 6;
+
+  /** the longest legacy name the given name starts with (all of it, or a prefix), or null */
+  private static String longestLegacyEntity(String name) {
+    for (int i = Math.min(name.length(), LONGEST_LEGACY_ENTITY); i > 0; i--) {
+      String p = name.substring(0, i);
+      if (LEGACY_ENTITIES.contains(p)) {
+        return p;
+      }
+    }
+    return null;
+  }
+
+  private static boolean isAsciiAlphanumeric(char ch) {
+    return isAsciiDigit(ch) || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+  }
+
+  /** what the named reference &name; stands for (a declared entity, or one of HTML's), or null if it's not one */
+  private String namedEntity(String c) {
+    if (declaredEntities.containsKey(c)) {
+      return declaredEntities.get(c);
+    }
+    StringBuilder b = new StringBuilder();
+    return appendNamedEntity(b, c) ? b.toString() : null;
+  }
+
+  private static boolean appendNamedEntity(StringBuilder s, String c) {
+    if (DEFINED_ENTITIES.containsKey("&"+c+";")) {
+      s.append(DEFINED_ENTITIES.get("&"+c+";"));
+      // what's going on here? 
+      // the contents that follow already existed, and then I added the routine to populate the entities 
+      // which was generated from other code. The code that follows is probably redundant, but I haven't
+      // cross checked it. some is welcome to do so... (GG 8-Nov 2021)
+    } else if (c.equals("apos"))
+      s.append('\'');
+    else if (c.equals("quot"))
+      s.append('"');
+    else if (c.equals("nbsp"))
+      s.append(XhtmlNode.NBSP);
+    else if (c.equals("amp"))
+      s.append('&');
+    else if (c.equals("lsquo"))
+      s.append((char) 8216); // right single quotation, U+2019 ISOnum 
+    else if (c.equals("rsquo"))
+      s.append((char) 8217); // right single quotation, U+2019 ISOnum 
+    else if (c.equals("gt"))
+      s.append('>');
+    else if (c.equals("lt"))
+      s.append('<');
+    else if (c.equals("copy"))
+      s.append((char) 169);
+    else if (c.equals("reg"))
+      s.append((char) 174);
+    else if (c.equals("sect"))
+      s.append((char) 0xA7);
+    else if (c.equals("fnof"))
+      s.append((char) 402); // latin small f with hook = function = florin, U+0192 ISOtech -->
+    else if (c.equals("Alpha"))
+      s.append((char) 913); // greek capital letter alpha, U+0391
+    else if (c.equals("Beta"))
+      s.append((char) 914); // greek capital letter beta, U+0392
+    else if (c.equals("Gamma"))
+      s.append((char) 915); // greek capital letter gamma, U+0393 ISOgrk3
+    else if (c.equals("Delta"))
+      s.append((char) 916); // greek capital letter delta, U+0394 ISOgrk3
+    else if (c.equals("Epsilon"))
+      s.append((char) 917); // greek capital letter epsilon, U+0395
+    else if (c.equals("Zeta"))
+      s.append((char) 918); // greek capital letter zeta, U+0396
+    else if (c.equals("Eta"))
+      s.append((char) 919); // greek capital letter eta, U+0397
+    else if (c.equals("Theta"))
+      s.append((char) 920); // greek capital letter theta, U+0398 ISOgrk3
+    else if (c.equals("Iota"))
+      s.append((char) 921); // greek capital letter iota, U+0399
+    else if (c.equals("Kappa"))
+      s.append((char) 922); // greek capital letter kappa, U+039A
+    else if (c.equals("Lambda"))
+      s.append((char) 923); // greek capital letter lambda, U+039B ISOgrk3
+    else if (c.equals("Mu"))
+      s.append((char) 924); // greek capital letter mu, U+039C
+    else if (c.equals("Nu"))
+      s.append((char) 925); // greek capital letter nu, U+039D
+    else if (c.equals("Xi"))
+      s.append((char) 926); // greek capital letter xi, U+039E ISOgrk3
+    else if (c.equals("Omicron"))
+      s.append((char) 927); // greek capital letter omicron, U+039F
+    else if (c.equals("Pi"))
+      s.append((char) 928); // greek capital letter pi, U+03A0 ISOgrk3
+    else if (c.equals("Rho"))
+      s.append((char) 929); // greek capital letter rho, U+03A1
+    else if (c.equals("Sigma"))
+      s.append((char) 931); // greek capital letter sigma, U+03A3 ISOgrk3
+    else if (c.equals("Tau"))
+      s.append((char) 932); // greek capital letter tau, U+03A4
+    else if (c.equals("Upsilon"))
+      s.append((char) 933); // greek capital letter upsilon, U+03A5 ISOgrk3
+    else if (c.equals("Phi"))
+      s.append((char) 934); // greek capital letter phi, U+03A6 ISOgrk3
+    else if (c.equals("Chi"))
+      s.append((char) 935); // greek capital letter chi, U+03A7
+    else if (c.equals("Psi"))
+      s.append((char) 936); // greek capital letter psi, U+03A8 ISOgrk3
+    else if (c.equals("Omega"))
+      s.append((char) 937); // greek capital letter omega, U+03A9 ISOgrk3
+    else if (c.equals("alpha"))
+      s.append((char) 945); // greek small letter alpha, U+03B1 ISOgrk3
+    else if (c.equals("beta"))
+      s.append((char) 946); // greek small letter beta, U+03B2 ISOgrk3
+    else if (c.equals("gamma"))
+      s.append((char) 947); // greek small letter gamma, U+03B3 ISOgrk3
+    else if (c.equals("delta"))
+      s.append((char) 948); // greek small letter delta, U+03B4 ISOgrk3
+    else if (c.equals("epsilon"))
+      s.append((char) 949); // greek small letter epsilon, U+03B5 ISOgrk3
+    else if (c.equals("zeta"))
+      s.append((char) 950); // greek small letter zeta, U+03B6 ISOgrk3
+    else if (c.equals("eta"))
+      s.append((char) 951); // greek small letter eta, U+03B7 ISOgrk3
+    else if (c.equals("theta"))
+      s.append((char) 952); // greek small letter theta, U+03B8 ISOgrk3
+    else if (c.equals("iota"))
+      s.append((char) 953); // greek small letter iota, U+03B9 ISOgrk3
+    else if (c.equals("kappa"))
+      s.append((char) 954); // greek small letter kappa, U+03BA ISOgrk3
+    else if (c.equals("lambda"))
+      s.append((char) 955); // greek small letter lambda, U+03BB ISOgrk3
+    else if (c.equals("mu"))
+      s.append((char) 956); // greek small letter mu, U+03BC ISOgrk3
+    else if (c.equals("nu"))
+      s.append((char) 957); // greek small letter nu, U+03BD ISOgrk3
+    else if (c.equals("xi"))
+      s.append((char) 958); // greek small letter xi, U+03BE ISOgrk3
+    else if (c.equals("omicron"))
+      s.append((char) 959); // greek small letter omicron, U+03BF NEW
+    else if (c.equals("pi"))
+      s.append((char) 960); // greek small letter pi, U+03C0 ISOgrk3
+    else if (c.equals("rho"))
+      s.append((char) 961); // greek small letter rho, U+03C1 ISOgrk3
+    else if (c.equals("sigmaf"))
+      s.append((char) 962); // greek small letter final sigma, U+03C2 ISOgrk3
+    else if (c.equals("sigma"))
+      s.append((char) 963); // greek small letter sigma, U+03C3 ISOgrk3
+    else if (c.equals("tau"))
+      s.append((char) 964); // greek small letter tau, U+03C4 ISOgrk3
+    else if (c.equals("upsilon"))
+      s.append((char) 965); // greek small letter upsilon, U+03C5 ISOgrk3
+    else if (c.equals("phi"))
+      s.append((char) 966); // greek small letter phi, U+03C6 ISOgrk3
+    else if (c.equals("chi"))
+      s.append((char) 967); // greek small letter chi, U+03C7 ISOgrk3
+    else if (c.equals("psi"))
+      s.append((char) 968); // greek small letter psi, U+03C8 ISOgrk3
+    else if (c.equals("omega"))
+      s.append((char) 969); // greek small letter omega, U+03C9 ISOgrk3
+    else if (c.equals("thetasym"))
+      s.append((char) 977); // greek small letter theta symbol, U+03D1 NEW
+    else if (c.equals("upsih"))
+      s.append((char) 978); // greek upsilon with hook symbol, U+03D2 NEW
+    else if (c.equals("piv"))
+      s.append((char) 982); // greek pi symbol, U+03D6 ISOgrk3
+    else if (c.equals("bull"))
+      s.append((char) 8226); // bullet = black small circle, U+2022 ISOpub
+    else if (c.equals("hellip"))
+      s.append((char) 8230); // horizontal ellipsis = three dot leader, U+2026 ISOpub
+    else if (c.equals("prime"))
+      s.append((char) 8242); // prime = minutes = feet, U+2032 ISOtech
+    else if (c.equals("Prime"))
+      s.append((char) 8243); // double prime = seconds = inches, U+2033 ISOtech
+    else if (c.equals("oline"))
+      s.append((char) 8254); // overline = spacing overscore, U+203E NEW
+    else if (c.equals("frasl"))
+      s.append((char) 8260); // fraction slash, U+2044 NEW
+    else if (c.equals("weierp"))
+      s.append((char) 8472); // script capital P = power set = Weierstrass p, U+2118 ISOamso
+    else if (c.equals("image"))
+      s.append((char) 8465); // blackletter capital I = imaginary part, U+2111 ISOamso
+    else if (c.equals("real"))
+      s.append((char) 8476); // blackletter capital R = real part symbol, U+211C ISOamso
+    else if (c.equals("trade"))
+      s.append((char) 8482); // trade mark sign, U+2122 ISOnum
+    else if (c.equals("alefsym"))
+      s.append((char) 8501); // alef symbol = first transfinite cardinal, U+2135 NEW
+    else if (c.equals("larr"))
+      s.append((char) 8592); // leftwards arrow, U+2190 ISOnum
+    else if (c.equals("uarr"))
+      s.append((char) 8593); // upwards arrow, U+2191 ISOnum
+    else if (c.equals("rarr"))
+      s.append((char) 8594); // rightwards arrow, U+2192 ISOnum
+    else if (c.equals("darr"))
+      s.append((char) 8595); // downwards arrow, U+2193 ISOnum
+    else if (c.equals("harr"))
+      s.append((char) 8596); // left right arrow, U+2194 ISOamsa
+    else if (c.equals("crarr"))
+      s.append((char) 8629); // downwards arrow with corner leftwards = carriage return, U+21B5 NEW
+    else if (c.equals("lArr"))
+      s.append((char) 8656); // leftwards double arrow, U+21D0 ISOtech
+    else if (c.equals("uArr"))
+      s.append((char) 8657); // upwards double arrow, U+21D1 ISOamsa
+    else if (c.equals("rArr"))
+      s.append((char) 8658); // rightwards double arrow, U+21D2 ISOtech
+    else if (c.equals("dArr"))
+      s.append((char) 8659); // downwards double arrow, U+21D3 ISOamsa
+    else if (c.equals("hArr"))
+      s.append((char) 8660); // left right double arrow, U+21D4 ISOamsa
+    else if (c.equals("forall"))
+      s.append((char) 8704); // for all, U+2200 ISOtech
+    else if (c.equals("part"))
+      s.append((char) 8706); // partial differential, U+2202 ISOtech
+    else if (c.equals("exist"))
+      s.append((char) 8707); // there exists, U+2203 ISOtech
+    else if (c.equals("empty"))
+      s.append((char) 8709); // empty set = null set = diameter, U+2205 ISOamso
+    else if (c.equals("nabla"))
+      s.append((char) 8711); // nabla = backward difference, U+2207 ISOtech
+    else if (c.equals("isin"))
+      s.append((char) 8712); // element of, U+2208 ISOtech
+    else if (c.equals("notin"))
+      s.append((char) 8713); // not an element of, U+2209 ISOtech
+    else if (c.equals("ni"))
+      s.append((char) 8715); // contains as member, U+220B ISOtech
+    else if (c.equals("prod"))
+      s.append((char) 8719); // n-ary product = product sign, U+220F ISOamsb
+    else if (c.equals("sum"))
+      s.append((char) 8721); // n-ary sumation, U+2211 ISOamsb
+    else if (c.equals("minus"))
+      s.append((char) 8722); // minus sign, U+2212 ISOtech
+    else if (c.equals("lowast"))
+      s.append((char) 8727); // asterisk operator, U+2217 ISOtech
+    else if (c.equals("radic"))
+      s.append((char) 8730); // square root = radical sign, U+221A ISOtech
+    else if (c.equals("prop"))
+      s.append((char) 8733); // proportional to, U+221D ISOtech
+    else if (c.equals("infin"))
+      s.append((char) 8734); // infinity, U+221E ISOtech -->
+    else if (c.equals("ang"))
+      s.append((char) 8736); // angle, U+2220 ISOamso
+    else if (c.equals("and"))
+      s.append((char) 8743); // logical and = wedge, U+2227 ISOtech
+    else if (c.equals("or"))
+      s.append((char) 8744); // logical or = vee, U+2228 ISOtech
+    else if (c.equals("cap"))
+      s.append((char) 8745); // intersection = cap, U+2229 ISOtech
+    else if (c.equals("cup"))
+      s.append((char) 8746); // union = cup, U+222A ISOtech
+    else if (c.equals("int"))
+      s.append((char) 8747); // integral, U+222B ISOtech
+    else if (c.equals("there4"))
+      s.append((char) 8756); // therefore, U+2234 ISOtech
+    else if (c.equals("sim"))
+      s.append((char) 8764); // tilde operator = varies with = similar t U+223C ISOtech
+    else if (c.equals("cong"))
+      s.append((char) 8773); // approximately equal to, U+2245 ISOtec
+    else if (c.equals("asymp"))
+      s.append((char) 8776); // almost equal to = asymptotic to, U+2248 ISOamsr
+    else if (c.equals("ne"))
+      s.append((char) 8800); // not equal to, U+2260 ISOtech
+    else if (c.equals("equiv"))
+      s.append((char) 8801); // identical to, U+2261 ISOtech
+    else if (c.equals("le"))
+      s.append((char) 8804); // less-than or equal to, U+2264 ISOtech
+    else if (c.equals("ge"))
+      s.append((char) 8805); // greater-than or equal to, U+2265 ISOtech
+    else if (c.equals("sub"))
+      s.append((char) 8834); // subset of, U+2282 ISOtech
+    else if (c.equals("sup"))
+      s.append((char) 8835); // superset of, U+2283 ISOtech
+    else if (c.equals("nsub"))
+      s.append((char) 8836); // not a subset of, U+2284 ISOamsn
+    else if (c.equals("sube"))
+      s.append((char) 8838); // subset of or equal to, U+2286 ISOtech
+    else if (c.equals("supe"))
+      s.append((char) 8839); // superset of or equal to, U+2287 ISOtech
+    else if (c.equals("oplus"))
+      s.append((char) 8853); // circled plus = direct sum, U+2295 ISOamsb
+    else if (c.equals("otimes"))
+      s.append((char) 8855); // circled times = vector product, U+2297 ISOamsb -->
+    else if (c.equals("perp"))
+      s.append((char) 8869); // up tack = orthogonal to = perpendicular, U+22A5 ISOtech
+    else if (c.equals("sdot"))
+      s.append((char) 8901); // dot operator, U+22C5 ISOamsb
+    else if (c.equals("lceil"))
+      s.append((char) 8968); // left ceiling = apl upstile, U+2308 ISOamsc
+    else if (c.equals("rceil"))
+      s.append((char) 8969); // right ceiling, U+2309 ISOamsc
+    else if (c.equals("lfloor"))
+      s.append((char) 8970); // left floor = apl downstile, U+230A ISOamsc
+    else if (c.equals("rfloor"))
+      s.append((char) 8971); // right floor, U+230B ISOamsc
+    else if (c.equals("lang"))
+      s.append((char) 9001); // left-pointing angle bracket = bra, U+2329 ISOtech
+    else if (c.equals("rang"))
+      s.append((char) 9002); // right-pointing angle bracket = ket, U+232A ISOtech
+    else if (c.equals("loz"))
+      s.append((char) 9674); // lozenge, U+25CA ISOpub
+    else if (c.equals("spades"))
+      s.append((char) 9824); // black spade suit, U+2660 ISOpub
+    else if (c.equals("clubs"))
+      s.append((char) 9827); // black club suit = shamrock, U+2663 ISOpub
+    else if (c.equals("hearts"))
+      s.append((char) 9829); // black heart suit = valentine, U+2665 ISOpub
+    else if (c.equals("diams"))
+      s.append((char) 9830); // black diamond suit, U+2666 ISOpub --
+    else if (c.equals("ndash"))
+      s.append((char) 8211); 
+    else if (c.equals("mdash"))
+      s.append((char) 8212); 
+    else if (c.equals("ldquo"))
+      s.append((char) 8221); 
+    else if (c.equals("rdquo"))
+      s.append((char) 201D); 
+    else if (c.equals("frac14"))
+      s.append((char) 188); 
+    else if (c.equals("AMP")) // the upper case legacy names that aren't in DEFINED_ENTITIES
+      s.append('&');
+    else if (c.equals("GT"))
+      s.append('>');
+    else if (c.equals("LT"))
+      s.append('<');
+    else if (c.equals("QUOT"))
+      s.append('"');
+    else
+      return false;
+    return true;
+  }
+
+  /**
+   * &#nnn; or &#xhh;, starting at the '#'. As a browser reads it: x or X, as many digits as there are, the ';' 
+   * optional, and a value that isn't a character (0, a surrogate, too big) is U+FFFD. In xml mode, anything
+   * that isn't well-formed XML is also an error
+   */
+  private void parseCharacterReference(StringBuilder s) throws IOException, FHIRFormatError {
+    readChar(); // the #
+    boolean hex = false;
+    String prefix = "&#";
+    if (peekChar() == 'x' || peekChar() == 'X') {
+      prefix = prefix + peekChar();
+      hex = true;
+      if (peekChar() == 'X' && xmlMode) {
+        error(I18nConstants.XHTML_XHTML_Entity_Illegal, "&#X"); // XML only has &#x
+      }
+      readChar();
+    }
+    StringBuilder digits = new StringBuilder();
+    while (hex ? isAsciiHexDigit(peekChar()) : isAsciiDigit(peekChar())) {
+      digits.append(readChar());
+    }
+    if (digits.length() == 0) {
+      if (mustBeWellFormed) {
+        throw new FHIRFormatError("Invalid character reference following text: " + s);
+      }
+      s.append(prefix); // not a reference: a browser shows it as it is
+      return;
+    }
+    String ref = prefix + digits;
+    if (peekChar() == ';') {
+      readChar();
+    } else if (xmlMode) {
+      error(I18nConstants.XHTML_XHTML_Entity_Illegal, ref);
+    }
+    int cp;
+    try {
+      cp = Integer.parseInt(digits.toString(), hex ? 16 : 10);
+    } catch (NumberFormatException e) {
+      cp = -1; // too big
+    }
+    if (cp <= 0 || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) {
+      if (xmlMode) {
+        error(I18nConstants.XHTML_XHTML_Entity_Illegal, ref + ";");
+      }
+      s.append('\uFFFD');
+    } else if (cp >= 0x80 && cp <= 0x9F && (browserMode || !xmlMode)) {
+      // a browser reads these as the windows-1252 characters (&#x80; is the euro sign), not the C1 controls. XML
+      // reads them as the C1 controls
+      s.append(WINDOWS_1252_C1[cp - 0x80]);
+    } else {
+      s.appendCodePoint(cp);
     }
   }
 
-  private boolean isInteger(String s, int base) {
-    try {
-      Integer.parseInt(s, base);
-      return true;
-    } catch (Exception e) {
-      return false;
-    }
+  /** what a browser makes of &#x80; to &#x9F; (the html spec's table): the windows-1252 character, where there is one */
+  private static final char[] WINDOWS_1252_C1 = {
+    '\u20AC', '\u0081', '\u201A', '\u0192', '\u201E', '\u2026', '\u2020', '\u2021',
+    '\u02C6', '\u2030', '\u0160', '\u2039', '\u0152', '\u008D', '\u017D', '\u008F',
+    '\u0090', '\u2018', '\u2019', '\u201C', '\u201D', '\u2022', '\u2013', '\u2014',
+    '\u02DC', '\u2122', '\u0161', '\u203A', '\u0153', '\u009D', '\u017E', '\u0178' };
+
+  // ASCII only: a browser doesn't take other scripts' digits as digits in a reference
+  private static boolean isAsciiDigit(char ch) {
+    return ch >= '0' && ch <= '9';
   }
+
+  private static boolean isAsciiHexDigit(char ch) {
+    return isAsciiDigit(ch) || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F');
+  }
+
 
   public List<XhtmlNode> parseMDFragment(String source) throws IOException, FHIRException  {
     XhtmlNode div = parseFragment( "<div>"+source+"</div>");
@@ -1494,7 +2338,15 @@ public class XhtmlParser {
     return parseFragment();
   }
 
-  private XhtmlNode parseFragment() throws IOException, FHIRException 
+  private XhtmlNode parseFragment() throws IOException, FHIRException {
+    try {
+      return parseFragmentContent();
+    } catch (StackOverflowError e) {
+      throw tooDeep();
+    }
+  }
+
+  private XhtmlNode parseFragmentContent() throws IOException, FHIRException 
   {
     skipWhiteSpace();
     if (peekChar() != '<')

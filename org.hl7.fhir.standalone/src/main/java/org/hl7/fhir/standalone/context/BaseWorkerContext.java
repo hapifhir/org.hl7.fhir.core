@@ -2682,7 +2682,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   /**
    * true if the code system came from a loaded package (not from the IG being built, or the files being
    * validated: those are always sent, as they may differ from what the server has), and the server lists
-   * that version of it, with its content. Then the server has the same code system already, and sending it
+   * that version of it in its TerminologyCapabilities, with any content but example there (so a code system
+   * the server lists as not-present or supplement isn't sent either: the server is taken to support it. One
+   * it lists as example is sent: ours is complete or a fragment, which addDependentCodeSystem checks, and
+   * that's better than the server's example). Then the server has the same code system already, and sending it
    * is only cost: the IG publisher sent the full ICD-10-CM (28 MB, from fhir.tx.support) to tx.fhir.org,
    * which has it, and that took the server 2 seconds to take in, each run (2026-11-20)
    */
@@ -2691,7 +2694,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       return false;
     }
     try {
-      return tc.listsWithContent(cs.getVUrl());
+      TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs = tc.findSystemDeclaration(cs.getVUrl());
+      if (tccs == null) {
+        return false;
+      }
+      // an R4 server says what the content is in the cross-version extension
+      String content = tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
+      return !"example".equals(content);
     } catch (Exception e) {
       // not known: send it
       return false;
@@ -2710,6 +2719,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   private boolean checkAddToParams(TerminologyClientContext tc, Parameters pin, CanonicalResource cr) {
+    if (cr instanceof CodeSystem && cr.hasUserData(UserDataNames.tx_from_server)) {
+      // a code system read from a terminology server (findTxResource) isn't the IG's or the user's: the server has
+      // it already, and tx.fhir.org refuses a tx-resource for a code system it supports itself (#2937)
+      logger.logDebugMessage(ILoggingService.LogCategory.CONTEXT, "not sent, from " + cr.getUserString(UserDataNames.tx_from_server) + ": " + cr.getVUrl());
+      return false;
+    }
     boolean cache = false;
     boolean addToParams = false;
     if (tc.usingCache()) {
@@ -4437,6 +4452,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
         scs.getCs().setWebPath(web);
         scs.getCs().setUserData(UserDataNames.render_external_link, scs.getServer()); // so we can render it differently
+        scs.getCs().setUserData(UserDataNames.tx_from_server, scs.getServer()); // so it isn't sent back to a server as a tx-resource
       }
       if (scs == null) {
         return null;

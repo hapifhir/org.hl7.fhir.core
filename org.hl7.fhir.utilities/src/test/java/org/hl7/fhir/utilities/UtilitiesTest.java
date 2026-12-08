@@ -657,6 +657,62 @@ class UtilitiesTest {
     );
   }
 
+  @ParameterizedTest
+  @CsvSource(delimiter = ' ', value = {
+    "http://snomed.info/id/123456 http://snomed.info/id/123456",
+    "http://snomed.info/id/{attribute} http://snomed.info/id/%7Battribute%7D",
+    "https://example.org/a/b?x=1&y=(2)#frag https://example.org/a/b?x=1&y=(2)#frag",
+    "http://example.org/a%20b http://example.org/a%20b",
+    "http://example.org/a<b>^c\"d http://example.org/a%3Cb%3E%5Ec%22d",
+    "http://example.org/café http://example.org/café",
+    "http://example.org/😀 http://example.org/%F0%9F%98%80",
+    "#item.a{b} #item.a%7Bb%7D"
+  })
+  void testEscapeUrlChars(String url, String expected) {
+    Assertions.assertEquals(expected, Utilities.escapeUrlChars(url));
+  }
+
+  @Test
+  void testEscapeUrlCharsSpace() {
+    Assertions.assertEquals("http://example.org/a%20b", Utilities.escapeUrlChars("http://example.org/a b"));
+    Assertions.assertNull(Utilities.escapeUrlChars(null));
+  }
+
+  @Test
+  void testEscapeUrlCharsBackslash() {
+    // a path made on Windows: a browser reads \\ as /, so that's what's written, not %5C
+    Assertions.assertEquals("../images/icon.png", Utilities.escapeUrlChars("..\\images\\icon.png"));
+    Assertions.assertEquals("file:///C:/temp/a%20b.html", Utilities.escapeUrlChars("file:///C:\\temp\\a b.html"));
+    // only in the path: in the query or fragment, a \\ is %5C
+    Assertions.assertEquals("a/b.html?x=c%5Cd#e%5Cf", Utilities.escapeUrlChars("a\\b.html?x=c\\d#e\\f"));
+    Assertions.assertEquals("a.html#e%5Cf", Utilities.escapeUrlChars("a.html#e\\f"));
+    Assertions.assertEquals("a.html?x%20y=%5C", Utilities.escapeUrlChars("a.html?x y=\\"));
+  }
+
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', value = {
+    "a%20b|a b",
+    "a+b|a+b",
+    "%zz|%zz",
+    "a%2|a%2",
+    "100%|100%",
+    "%E2%82%AC|\u20AC",
+    "%e2%82%ac|\u20AC",
+    "a%FFb|a\uFFFDb",
+    "no-escapes|no-escapes"
+  })
+  void testPercentDecode(String s, String expected) {
+    Assertions.assertEquals(expected, Utilities.percentDecode(s));
+  }
+
+  @Test
+  void testEscapeUrlCharsSurrogates() {
+    // a lone surrogate is U+FFFD, as a browser encodes it; a pair is the character it makes
+    Assertions.assertEquals("a%EF%BF%BDb", Utilities.escapeUrlChars("a\uD800b"));
+    Assertions.assertEquals("a%EF%BF%BD", Utilities.escapeUrlChars("a\uDC00"));
+    Assertions.assertEquals("a%F0%9F%98%80b", Utilities.escapeUrlChars("a\uD83D\uDE00b"));
+  }
+
   // the bounds of an Integer, both ways: the sign isn't part of the comparison
   @ParameterizedTest
   @CsvSource({"2147483647,true", "2147483648,false", "-2147483648,true", "-2147483649,false", "-9999999999,false", "9999999999,false", "-0,true", "-,false"})

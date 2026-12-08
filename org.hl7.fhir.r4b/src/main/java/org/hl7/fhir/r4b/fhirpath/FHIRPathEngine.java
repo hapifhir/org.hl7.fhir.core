@@ -1099,7 +1099,7 @@ public class FHIRPathEngine {
           ucum = lexer.readConstant("units");
         }
         // a quantity literal is a System.Quantity, as the engine's other quantities are
-        result.setConstant(new Quantity().setValue(new BigDecimal(result.getConstant().primitiveValue())).setUnit(unit)
+        result.setConstant(new Quantity().setValue(new BigDecimal(result.getConstant().primitiveValue())).setUnit(unit == null ? ucum : unit)
             .setSystem(ucum == null ? null : "http://unitsofmeasure.org").setCode(ucum).noExtensions());
       }
       result.setEnd(lexer.getCurrentLocation().copy());
@@ -2964,7 +2964,7 @@ public class FHIRPathEngine {
 
   private Base pairToQty(Pair p) {
     return new Quantity().setValue(new BigDecimal(p.getValue().toString())).setSystem("http://unitsofmeasure.org")
-        .setCode(Utilities.noString(p.getCode()) ? "1" : p.getCode()).noExtensions();
+        .setCode(Utilities.noString(p.getCode()) ? "1" : p.getCode()).setUnit(Utilities.noString(p.getCode()) ? "1" : p.getCode()).noExtensions();
   }
 
   private Pair qtyToPair(Quantity q) {
@@ -3178,11 +3178,55 @@ public class FHIRPathEngine {
     }
   }
 
+  /**
+   * The unit of a System.Quantity: the UCUM code ('mg', and 'd' for days), or the unit it has (a calendar year or month)
+   * (Addition and subtraction of two Quantities written with the same calendar keyword, and scaling one, keep the
+   * keyword: see calendarKeyword)
+   */
+  private static String systemUnit(Quantity q) {
+    if (q.hasCode() && (!q.hasSystem() || "http://unitsofmeasure.org".equals(q.getSystem()))) {
+      return q.getCode();
+    }
+    return q.getUnit();
+  }
+
   /** a new System.Quantity: the value, in the unit of the template */
   private static Quantity systemQuantity(BigDecimal value, Quantity unitOf) {
-    Quantity q = new Quantity().setValue(value).setUnit(unitOf.getUnit()).setSystem(unitOf.getSystem()).setCode(unitOf.getCode());
+    Quantity q = new Quantity().setValue(value).setUnit(systemUnit(unitOf)).setSystem(unitOf.getSystem()).setCode(unitOf.getCode());
     q.noExtensions();
     return q;
+  }
+
+  /**
+   * The calendar duration keyword the Quantity was written with, plural (3 days, 1 year: 'days', 'years'), or null. For
+   * week and less, the keyword is the UCUM unit (1 day = 1 'd'); only how it's written differs. When there's a code,
+   * the code decides: the unit is only the keyword if the code is the keyword's own UCUM unit (a resource's
+   * {2, 'years', UCUM 'a'} is 2 'a', not 2 calendar years)
+   */
+  private static String calendarKeyword(Quantity q) {
+    if (!q.hasUnit() || !Utilities.existsInList(q.getUnit(), "year", "years", "month", "months", "week", "weeks", "day", "days", "hour", "hours", "minute", "minutes", "second", "seconds", "millisecond", "milliseconds")) {
+      return null;
+    }
+    String keyword = q.getUnit().endsWith("s") ? q.getUnit() : q.getUnit() + "s";
+    if (q.hasCode()) {
+      if (q.hasSystem() && !"http://unitsofmeasure.org".equals(q.getSystem())) {
+        return null;
+      }
+      String ucum;
+      switch (keyword) {
+      case "weeks": ucum = "wk"; break;
+      case "days": ucum = "d"; break;
+      case "hours": ucum = "h"; break;
+      case "minutes": ucum = "min"; break;
+      case "seconds": ucum = "s"; break;
+      case "milliseconds": ucum = "ms"; break;
+      default: ucum = null; // year and month: the calendar ones have no code (UCUM 'a' and 'mo' aren't them)
+      }
+      if (!q.getCode().equals(ucum)) {
+        return null;
+      }
+    }
+    return keyword;
   }
 
   /** "year" or "month" for a calendar year or month (which isn't a UCUM unit), or null */
@@ -3224,7 +3268,14 @@ public class FHIRPathEngine {
       return systemQuantity(left.getValue().add(rv), isPlastic(left) ? right : left);
     }
     if (sameUnit(left, right)) {
-      return systemQuantity(left.getValue().add(rv), left);
+      // both written with the same calendar keyword (4 days + 1 day): the result keeps it, plural (5 days). Otherwise
+      // (4 days + 1 'd'), the UCUM unit
+      String lk = calendarKeyword(left);
+      Quantity res = systemQuantity(left.getValue().add(rv), left);
+      if (lk != null && lk.equals(calendarKeyword(right))) {
+        res.setUnit(lk);
+      }
+      return res;
     }
     String lc = calendarYearOrMonth(left);
     String rc = calendarYearOrMonth(right);
@@ -3254,15 +3305,24 @@ public class FHIRPathEngine {
       }
       // the more granular unit is the one with the smaller canonical value (1 cm is less than 1 m)
       if (c < 0) {
-        BigDecimal r = new BigDecimal(worker.getUcumService().convert(new Decimal(rv.toPlainString()), right.getCode(), left.getCode()).asDecimal());
+        BigDecimal r = tidyConversion(new BigDecimal(worker.getUcumService().convert(new Decimal(rv.toPlainString()), right.getCode(), left.getCode()).asDecimal()));
         return systemQuantity(left.getValue().add(r), left);
       } else {
-        BigDecimal l = new BigDecimal(worker.getUcumService().convert(new Decimal(left.getValue().toPlainString()), left.getCode(), right.getCode()).asDecimal());
+        BigDecimal l = tidyConversion(new BigDecimal(worker.getUcumService().convert(new Decimal(left.getValue().toPlainString()), left.getCode(), right.getCode()).asDecimal()));
         return systemQuantity(l.add(rv), right);
       }
     } catch (UcumException | NumberFormatException e) {
       return null; // a unit that isn't valid
     }
+  }
+
+  /**
+   * a converted value without the trailing zeros the conversion adds (1 'wk' is 7 'd', not 7.0 'd'; 0.25 '1' is 25 '%',
+   * not 25.00 '%')
+   */
+  private static BigDecimal tidyConversion(BigDecimal value) {
+    BigDecimal t = value.stripTrailingZeros();
+    return t.scale() < 0 ? t.setScale(0) : t;
   }
 
   /**
@@ -3276,15 +3336,22 @@ public class FHIRPathEngine {
       if (divide && b.isZero()) {
         return null;
       }
-      return systemQuantity(new BigDecimal((divide ? v.divide(b) : v.multiply(b)).asDecimal()), q);
+      Quantity res = systemQuantity(new BigDecimal((divide ? v.divide(b) : v.multiply(b)).asDecimal()), q);
+      if (calendarKeyword(q) != null) {
+        res.setUnit(calendarKeyword(q)); // in its own unit: 2 * 3 days is 6 days
+      }
+      return res;
     } catch (UcumException | NumberFormatException e) {
       return null;
     }
   }
 
   private boolean sameUnit(Quantity left, Quantity right) {
-    if (left.hasCode() && right.hasCode()) {
-      return left.getCode().equals(right.getCode());
+    // with a code on either side, the codes decide: a unit with no code (a resource Quantity's display text, 'mg') is
+    // not the UCUM unit 'mg' - as for equality. Units are only compared when neither has a code (tablets and tablets,
+    // or the calendar year and month)
+    if (left.hasCode() || right.hasCode()) {
+      return left.hasCode() && right.hasCode() && left.getCode().equals(right.getCode());
     }
     String lu = calendarUnit(left.getUnit());
     String ru = calendarUnit(right.getUnit());
@@ -6140,10 +6207,10 @@ public class FHIRPathEngine {
         }
       } else if (focus.get(0) instanceof IntegerType) {
         result.add(new Quantity().setValue(new BigDecimal(focus.get(0).primitiveValue()))
-            .setSystem("http://unitsofmeasure.org").setCode("1").noExtensions());
+            .setSystem("http://unitsofmeasure.org").setCode("1").setUnit("1").noExtensions());
       } else if (focus.get(0) instanceof DecimalType) {
         result.add(new Quantity().setValue(new BigDecimal(focus.get(0).primitiveValue()))
-            .setSystem("http://unitsofmeasure.org").setCode("1").noExtensions());
+            .setSystem("http://unitsofmeasure.org").setCode("1").setUnit("1").noExtensions());
       }
     }
     return result;
@@ -7290,30 +7357,32 @@ public class FHIRPathEngine {
         return null;
       }
       if (s.startsWith("'") && s.endsWith("'")) {
-        return Quantity.fromUcum(v, s.substring(1, s.length() - 1));
+        return Quantity.fromUcum(v, s.substring(1, s.length()-1)).setUnit(s.substring(1, s.length()-1));
       }
       if (s.equals("year") || s.equals("years")) {
-        return Quantity.fromUcum(v, "a");
+        // the UCUM year: until the committee decides what a calendar year from a string is, it keeps the unit it
+        // parsed to, so that it prints as 1 'a' (which re-parses to the same value), not as 1 year
+        return Quantity.fromUcum(v, "a").setUnit("a");
       } else if (s.equals("month") || s.equals("months")) {
-        return Quantity.fromUcum(v, "mo");
+        return Quantity.fromUcum(v, "mo").setUnit("mo"); // (as for year)
       } else if (s.equals("week") || s.equals("weeks")) {
-        return Quantity.fromUcum(v, "wk");
+        return Quantity.fromUcum(v, "wk").setUnit(s);
       } else if (s.equals("day") || s.equals("days")) {
-        return Quantity.fromUcum(v, "d");
+        return Quantity.fromUcum(v, "d").setUnit(s);
       } else if (s.equals("hour") || s.equals("hours")) {
-        return Quantity.fromUcum(v, "h");
+        return Quantity.fromUcum(v, "h").setUnit(s);
       } else if (s.equals("minute") || s.equals("minutes")) {
-        return Quantity.fromUcum(v, "min");
+        return Quantity.fromUcum(v, "min").setUnit(s);
       } else if (s.equals("second") || s.equals("seconds")) {
-        return Quantity.fromUcum(v, "s");
+        return Quantity.fromUcum(v, "s").setUnit(s);
       } else if (s.equals("millisecond") || s.equals("milliseconds")) {
-        return Quantity.fromUcum(v, "ms");
+        return Quantity.fromUcum(v, "ms").setUnit(s);
       } else {
         return null;
       }
     } else {
       if (Utilities.isDecimal(s, true) && isNormalSizeDecimal(s)) {
-        return new Quantity().setValue(new BigDecimal(s)).setSystem("http://unitsofmeasure.org").setCode("1");
+        return new Quantity().setValue(new BigDecimal(s)).setSystem("http://unitsofmeasure.org").setCode("1").setUnit("1");
       } else {
         return null;
       }
@@ -7575,6 +7644,15 @@ public class FHIRPathEngine {
       throw makeException(expr, I18nConstants.FHIRPATH_NO_TYPE, "", "getChildTypesByName");
     }
     if (type.equals("http://hl7.org/fhir/StructureDefinition/xhtml")) {
+      return;
+    }
+    if (type.equals(TypeDetails.FP_Quantity)) {
+      // a System.Quantity has a value and a unit (the UCUM code, or a calendar duration keyword: see systemUnit)
+      if ("value".equals(name)) {
+        result.addType(TypeDetails.FP_Decimal);
+      } else if ("unit".equals(name)) {
+        result.addType(TypeDetails.FP_String);
+      }
       return;
     }
     if (type.startsWith(Constants.NS_SYSTEM_TYPE)) {

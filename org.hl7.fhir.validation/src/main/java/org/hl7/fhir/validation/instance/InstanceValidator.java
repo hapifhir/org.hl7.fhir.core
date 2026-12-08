@@ -4441,7 +4441,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
   private boolean checkReferences(ValidationContext valContext, List<ValidationMessage> errors, Element e, String path, String xpath, XhtmlNode node, Element resource) {
     boolean ok = true;
-    if (node.getNodeType() == NodeType.Element && "a".equals(node.getName()) && node.getAttribute("href") != null) {
+    // area.href is a link just as a.href is: a browser follows it (and runs a javascript: one) when it's clicked
+    if (node.getNodeType() == NodeType.Element && Utilities.existsInList(node.getName(), "a", "area") && node.getAttribute("href") != null) {
       String href = node.getAttribute("href");
       if (rule(errors, "2024-07-20", IssueType.INVALID, e.line(), e.col(), path, !Utilities.noString(href), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_EMPTY_HREF, xpath, Utilities.stripEoln(node.allText()))) {
         if (href.startsWith("#") && !href.equals("#")) {
@@ -6221,6 +6222,24 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
   public ResolvedReference localResolve(String ref, NodeStack stack, List<ValidationMessage> errors, String path, Element rootResource, Element groupingResource, Element source, BooleanHolder bh) {
+    if ("#/".equals(ref)) {
+      // the Bundle the resource is an entry in - only for a signing Provenance's target (see the signatures page):
+      // Provenance.target, in a Provenance that is itself the resource of an entry of the Bundle. Anywhere else (a
+      // contained resource, another element), '#/' doesn't resolve
+      Element provenance = source == null ? null : source.getParentForValidator();
+      Element entry = provenance == null ? null : provenance.getParentForValidator();
+      Element bundle = entry == null ? null : entry.getParentForValidator();
+      if ("target".equals(source == null ? null : source.getName()) && provenance != null && "Provenance".equals(provenance.fhirType())
+          && provenance.getSpecial() == SpecialElement.BUNDLE_ENTRY && bundle != null && bundle.getProperty().isResource() && "Bundle".equals(bundle.fhirType())) {
+        ResolvedReference rr = new ResolvedReference();
+        rr.setResource(bundle);
+        rr.setFocus(bundle);
+        rr.setExternal(false);
+        rr.setStack(new NodeStack(context, bundle, bundle.fhirType(), validationLanguage));
+        return rr;
+      }
+      return null;
+    }
     if (ref.startsWith("#")) {
       // work back through the parent list, tracking the stack as we go 
       // really, there should only be one level for this (contained resources cannot contain
@@ -8690,7 +8709,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           if (ei.isAdditionalSlice() && ei.getDefinition() != null) {
             if (ei.getDefinition().getSlicing().getRules().equals(ElementDefinition.SlicingRules.OPEN) ||
                 ei.getDefinition().getSlicing().getRules().equals(ElementDefinition.SlicingRules.OPENATEND) && true /* TODO: replace "true" with condition to check that this element is at "end" */) {
-              if (!ignoreSlicingHint(ei.getDefinition(), profile)) { 
+              if (!ignoreSlicingHint(ei.getDefinition(), profile) && !isGenericExtensionInExtensionDefinition(ei, profile)) { 
                 slicingHint(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, ei.line(), ei.col(), ei.getPath(), false, isProfile(slicer) || isCritical(ei.getSliceInfo()), 
                     context.formatMessage(I18nConstants.THIS_ELEMENT_DOES_NOT_MATCH_ANY_KNOWN_SLICE_,
                         profile == null ? "" : "defined in the profile " + profile.getVersionedUrl()),
@@ -8803,6 +8822,44 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   private boolean ignoreSlicingHint(ElementDefinition definition, StructureDefinition profile) {
     if (profile.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/") && "Observation.code.coding".equals(definition.getPath())) {
       return true;
+    }
+    return false;
+  }
+
+  /**
+   * An extension that is allowed anywhere (context Element or Extension) can appear inside a complex
+   * extension without being one of its named slices. When we're validating against the extension
+   * definition itself (not a profile on it), it isn't useful to tell the user it doesn't match a slice:
+   * whether the extension is allowed there is checked separately, when the extension itself is validated.
+   */
+  private boolean isGenericExtensionInExtensionDefinition(ElementInfo ei, StructureDefinition profile) {
+    if (profile == null || !"Extension".equals(profile.getType()) || profile.getDerivation() != TypeDerivationRule.CONSTRAINT
+        || !"http://hl7.org/fhir/StructureDefinition/Extension".equals(profile.getBaseDefinitionNoVersion())) {
+      return false;
+    }
+    Element e = ei.getElement();
+    if (e == null || !"Extension".equals(e.fhirType())) {
+      return false;
+    }
+    String url = e.getNamedChildValue("url", false);
+    if (url == null || !Utilities.isAbsoluteUrl(url)) {
+      return false;
+    }
+    String u = url.contains("|") ? url.substring(0, url.indexOf("|")) : url;
+    StructureDefinition ex = getExtensionDefinition(profile, u);
+    if (ex == null) {
+      return false;
+    }
+    for (StructureDefinitionContextComponent ctxt : ex.getContextList()) {
+      if (ctxt.getType() == ExtensionContextType.ELEMENT && ctxt.hasExpression()) {
+        String en = ctxt.getExpression();
+        if (en.contains("#")) {
+          en = en.substring(en.indexOf("#")+1);
+        }
+        if (Utilities.existsInList(en, "Element", "Extension")) {
+          return true;
+        }
+      }
     }
     return false;
   }
