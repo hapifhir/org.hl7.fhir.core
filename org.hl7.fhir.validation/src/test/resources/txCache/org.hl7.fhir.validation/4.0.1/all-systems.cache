@@ -8211,3 +8211,94 @@ v: {
 
 }
 -------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "application/fhir+json"
+}, "url": "http://example.org/fhir/ValueSet/capstmt-format-json-only", "version": "1.0.0", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "application/fhir+json",
+  "code" : "application/fhir+json",
+  "system" : "urn:ietf:bcp:13",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n3ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Analysing http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0 for validation purposes\n3ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n3ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Prepare include[0]: \"(urn:ietf:bcp:13)(application/fhir+json)\"\n3ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: CodeSystem found: \"urn:ietf:bcp:13|null\"\n3ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Validate \"[undefined#application/fhir+json (\"undefined\")]\" and infer system\n4ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Check \"undefined#application/fhir+json\"\n4ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: check code in (urn:ietf:bcp:13)(application/fhir+json) at \n4ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Code \"application/fhir+json\" found in urn:ietf:bcp:13|null\n5ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n5ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n5ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: check code in (urn:ietf:bcp:13)(application/fhir+json) at \n5ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Code \"application/fhir+json\" found in urn:ietf:bcp:13|null",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "json"
+}, "url": "http://hl7.org/fhir/ValueSet/mimetypes", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "code" : "json",
+  "severity" : "error",
+  "error" : "The System URI could not be determined for the code 'json' in the ValueSet 'http://hl7.org/fhir/ValueSet/mimetypes|4.0.1'; The provided code '#json' is not in the value set 'http://hl7.org/fhir/ValueSet/mimetypes|4.0.1'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "Local Error: The local terminology server cannot handle this request. Server Error: The System URI could not be determined for the code 'json' in the ValueSet 'http://hl7.org/fhir/ValueSet/mimetypes|4.0.1'; The provided code '#json' is not in the value set 'http://hl7.org/fhir/ValueSet/mimetypes|4.0.1'",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "UNABLE_TO_INFER_CODESYSTEM"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "not-found",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "cannot-infer"
+      }],
+      "text" : "The System URI could not be determined for the code 'json' in the ValueSet 'http://hl7.org/fhir/ValueSet/mimetypes|4.0.1'"
+    },
+    "expression" : ["code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code '#json' is not in the value set 'http://hl7.org/fhir/ValueSet/mimetypes|4.0.1'"
+    },
+    "expression" : ["code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
