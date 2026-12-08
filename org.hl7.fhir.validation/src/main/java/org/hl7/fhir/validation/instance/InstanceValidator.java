@@ -3763,20 +3763,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
       if (type.equals("markdown") && htmlInMarkdownCheck != HtmlInMarkdownCheck.NONE) {
         if (!(path.endsWith(".comment") && parentNode.getElement().hasChild("path") && parentNode.getElement().getNamedChildValue("path").endsWith(".text.div"))) {
-          String processed = MarkDownProcessor.preProcess(elementValue);
-          if (!elementValue.equals(processed)) {
-            int i = 0;
-            while (i < elementValue.length() && elementValue.charAt(i) == processed.charAt(i)) {
-              i++;
-            }
-            if (i < elementValue.length()-1 ) {
-              if (!warningOrError(htmlInMarkdownCheck == HtmlInMarkdownCheck.ERROR, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML, elementValue.subSequence(i, i+2))) {
-                ok = (htmlInMarkdownCheck != HtmlInMarkdownCheck.ERROR) && ok;
-              }
-            } else {
-              if (!warningOrError(htmlInMarkdownCheck == HtmlInMarkdownCheck.ERROR, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML, elementValue)) {
-                ok = (htmlInMarkdownCheck != HtmlInMarkdownCheck.ERROR) && ok;
-              }
+          // only html as the markdown's own rules read it: preProcess() also escapes text that a browser would read as a
+          // tag but CommonMark doesn't (e.g. SMART scopes, <patient|user|system>/Observation.rs), and that's shown as text
+          String html = MarkDownProcessor.firstHtml(elementValue);
+          if (html != null) {
+            html = html.trim();
+            if (!warningOrError(htmlInMarkdownCheck == HtmlInMarkdownCheck.ERROR, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML, html.length() > 2 ? html.substring(0, 2) : html)) {
+              ok = (htmlInMarkdownCheck != HtmlInMarkdownCheck.ERROR) && ok;
             }
           }
         }
@@ -4668,6 +4661,24 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
   /**
+   * R5 and earlier: CapabilityStatement.format is xml | json | ttl | a mime type, but it binds to mimetypes, which
+   * can't include xml, json or ttl. Those three are exempt from the mimetypes binding there, and only there: anywhere
+   * else bound to mimetypes (Attachment.contentType, say), 'json' isn't a mime type. Any other binding on
+   * CapabilityStatement.format (a profile's narrower one, or an additional binding) still applies to them
+   */
+  private boolean isFormatShortcut(ElementDefinition elementContext, String value, String vsRef) {
+    if (VersionUtilities.isR6Plus(context.getFHIRVersion()) || !Utilities.existsInList(value, "xml", "json", "ttl") || vsRef == null) {
+      return false;
+    }
+    String url = vsRef.contains("|") ? vsRef.substring(0, vsRef.indexOf("|")) : vsRef;
+    if (!"http://hl7.org/fhir/ValueSet/mimetypes".equals(url)) {
+      return false;
+    }
+    String elementPath = elementContext.getBase().hasPath() ? elementContext.getBase().getPath() : elementContext.getPath();
+    return "CapabilityStatement.format".equals(elementPath);
+  }
+
+  /**
    * Check a primitive value against one binding: either the element's own binding, or one of its
    * additional bindings.
    *
@@ -4688,6 +4699,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       String system, BooleanHolder bh) {
     boolean ok = true;
     if (strength == null) {
+      return null;
+    }
+    if (isFormatShortcut(elementContext, value, vsRef)) {
       return null;
     }
     ValidationResult vr = null;

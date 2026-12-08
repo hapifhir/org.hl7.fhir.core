@@ -107,7 +107,13 @@ public class TerminologySubsumptionTester extends ValueSetProcessBase {
             I18nConstants.SUBSUMPTION_CS_NOT_FOUND_VERSION, system, version);
       }
     }
-    // a modifier extension anywhere in the code system means it can't be used (see ModifierExtensionFinder)
+    // implicit rules that aren't understood, or a modifier extension anywhere in the code system, mean it can't be
+    // used (see ModifierExtensionFinder)
+    String rules = ModifierExtensionFinder.unknownImplicitRules(cs);
+    if (rules != null) {
+      throw fail(IssueType.BUSINESSRULE, null, "CodeSystem.implicitRules", TerminologyServiceErrorClass.PROCESSING,
+          I18nConstants.CODESYSTEM_IMPLICIT_RULES_UNKNOWN, cs.getVersionedUrl(), rules);
+    }
     ModifierExtensionFinder.Found modifier = ModifierExtensionFinder.find(cs);
     if (modifier != null) {
       throw fail(IssueType.BUSINESSRULE, null, modifier.getPath(), TerminologyServiceErrorClass.PROCESSING,
