@@ -280,7 +280,8 @@ public class TxServiceTestHelper {
    * modifier extension changes the meaning of what it's on, and no parameter of these operations has one that
    * is understood. As for checkRequest, a server refuses it from its operation layer (a 4xx, with an
    * OperationOutcome saying where the extension is), so the tester answers it itself. Returns null if there is
-   * none. (A resource a parameter carries is checked as what it is - a value set, a code system - when it's used)
+   * none. (A resource a parameter carries is checked as what it is - a value set, a code system - when it's used.)
+   * Implicit rules on the Parameters resource itself that aren't understood are refused the same way.
    * <p>
    * So for this engine, the tx-ecosystem 'modifiers' tests on a modifier extension in a request parameter check
    * this stand-in for the operation layer, not the terminology engine: the engine is given what the operation
@@ -289,16 +290,25 @@ public class TxServiceTestHelper {
    * checkValueSetModifiers / checkCodeSystemModifiers)
    */
   public static OperationOutcome checkParameterModifiers(IWorkerContext context, org.hl7.fhir.model.core.Parameters p) {
+    // implicit rules on the Parameters resource itself: as for a modifier extension, the request can't be done as asked
+    String rules = ModifierExtensionFinder.unknownImplicitRules(p);
+    if (rules != null) {
+      return requestRefused(I18nConstants.PARAMETERS_IMPLICIT_RULES_UNKNOWN, context.formatMessage(I18nConstants.PARAMETERS_IMPLICIT_RULES_UNKNOWN, rules), "Parameters.implicitRules");
+    }
     ModifierExtensionFinder.Found found = ModifierExtensionFinder.findInParameters(p);
     if (found == null) {
       return null;
     }
     String msg = context.formatMessage(I18nConstants.PARAMETERS_MODIFIER_EXTENSION_UNKNOWN, "'" + found.getName() + "'", found.getPath(), found.getUrls());
+    return requestRefused(I18nConstants.PARAMETERS_MODIFIER_EXTENSION_UNKNOWN, msg, found.getPath());
+  }
+
+  private static OperationOutcome requestRefused(String msgId, String msg, String path) {
     OperationOutcome operationOutcome = new OperationOutcome();
     OperationOutcome.OperationOutcomeIssueComponent issue = operationOutcome.addIssue().setSeverity(OperationOutcome.IssueSeverity.ERROR).setCode(OperationOutcome.IssueType.BUSINESSRULE);
-    issue.addExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID, new StringType(I18nConstants.PARAMETERS_MODIFIER_EXTENSION_UNKNOWN));
+    issue.addExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID, new StringType(msgId));
     issue.getDetails().setText(msg);
-    issue.addExpression(found.getPath());
+    issue.addExpression(path);
     return operationOutcome;
   }
 

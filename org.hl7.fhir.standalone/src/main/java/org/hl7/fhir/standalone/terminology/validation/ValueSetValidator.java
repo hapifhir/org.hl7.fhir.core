@@ -968,8 +968,11 @@ public class ValueSetValidator extends ValueSetProcessBase {
           ncp.setIssues(issues); // keeps any issues already found (e.g. a relative system), then this one
           return ncp;
         }
-        if (cs == null) {
-          if (!VersionUtilities.isR6Plus(context.getFHIRVersion()) && "urn:ietf:bcp:13".equals(system) && Utilities.existsInList(code.getCode(), "xml", "json", "ttl") && "http://hl7.org/fhir/ValueSet/mimetypes".equals(valueset.getUrl())) {
+        // R4 and earlier: CapabilityStatement.format allows xml, json and ttl, but binds to mimetypes, which can't include
+        // them. Accepted when there's no definition of the mime types to check them against, or only a stub without codes
+        // (the server's, say): the server would refuse them
+        if (cs == null || (cs.getContent() == CodeSystemContentMode.NOTPRESENT && isFhirFormatCode(system, code.getCode()))) {
+          if (isFhirFormatCode(system, code.getCode())) {
             return new ValidationResult(system, null, new ConceptDefinitionComponent(null, code.getCode()), "application/fhir+"+code.getCode());
           } else {
             OpIssueCode oic = OpIssueCode.NotFound;
@@ -2106,6 +2109,12 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
     }
     return false;
+  }
+
+  /** xml, json or ttl as a mime type in mimetypes, in R4 or earlier (see the note where it's used) */
+  private boolean isFhirFormatCode(String system, String code) {
+    return !VersionUtilities.isR6Plus(context.getFHIRVersion()) && "urn:ietf:bcp:13".equals(system) && Utilities.existsInList(code, "xml", "json", "ttl")
+      && valueset != null && "http://hl7.org/fhir/ValueSet/mimetypes".equals(valueset.getUrl());
   }
 
   /**

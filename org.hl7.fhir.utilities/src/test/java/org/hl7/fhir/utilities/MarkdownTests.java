@@ -35,6 +35,23 @@ class MarkdownTests {
     testMarkdown("###", false);
   }
 
+  @Test
+  void testFirstHtml() {
+    // html as CommonMark reads it
+    assertEquals("<p>", MarkDownProcessor.firstHtml("some text <p>more</p>"));
+    assertEquals("<b>", MarkDownProcessor.firstHtml("this <b>is</b> a <i>test</i>"));
+    assertEquals("<!-- note -->", MarkDownProcessor.firstHtml("a <!-- note --> b"));
+    Assertions.assertTrue(MarkDownProcessor.firstHtml("<div>\nblock\n</div>").startsWith("<div>"));
+    // not html: text a browser would read as a tag but CommonMark doesn't (preProcess escapes these), autolinks, code, escapes
+    Assertions.assertNull(MarkDownProcessor.firstHtml("[For] Observation [the] <patient|user|system>/Observation.rs?category=x"));
+    Assertions.assertNull(MarkDownProcessor.firstHtml("see <https://hl7.org> or <someone@example.org>"));
+    Assertions.assertNull(MarkDownProcessor.firstHtml("a `List<String>` b"));
+    Assertions.assertNull(MarkDownProcessor.firstHtml("```\n<p>code</p>\n```"));
+    Assertions.assertNull(MarkDownProcessor.firstHtml("an escaped \\<p> tag"));
+    Assertions.assertNull(MarkDownProcessor.firstHtml("a < b and c > d"));
+    Assertions.assertNull(MarkDownProcessor.firstHtml(null));
+  }
+
   private void testMarkdown(String content, boolean isMD) {
     testMarkdown(content, isMD, false);
   }

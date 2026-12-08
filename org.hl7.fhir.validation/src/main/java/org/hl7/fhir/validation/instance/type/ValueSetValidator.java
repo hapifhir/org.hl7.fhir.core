@@ -1004,6 +1004,8 @@ public class ValueSetValidator extends BaseValidator {
       Element v = parameter.getNamedChild("value", false);
       addUsed(statedUsed, name, v == null ? null : v.primitiveValue(), null);
     }
+    // the code systems the parameters state a version for; the others only have the versions in the contains
+    Set<String> paramCodeSystems = new HashSet<>(statedUsed.getOrDefault("used-codesystem", new HashMap<>()).keySet());
     for (String s : versionedSystems) {
       addUsed(statedUsed, "used-codesystem", s, null);
     }
@@ -1019,13 +1021,19 @@ public class ValueSetValidator extends BaseValidator {
         Set<String> ov = ours.get(url);
         Set<String> sv = stated.get(url);
         if (sv == null || sv.isEmpty()) {
-          // if it's an unversioned system in the contains, that's already been reported (VALUESET_EXPANSION_PARAMETER_SYSTEM_NEEDED)
-          if (!ov.isEmpty() && !("used-codesystem".equals(kind) && unversionedSystems.contains(url))) {
+          // if it's an unversioned system in the contains, that's already been reported (VALUESET_EXPANSION_PARAMETER_SYSTEM_NEEDED),
+          // and an expansion without any parameters has been told so already (VALUESET_EXPANSION_PARAMETER_NOT_FOUND)
+          if (!ov.isEmpty() && !parameters.isEmpty() && !("used-codesystem".equals(kind) && unversionedSystems.contains(url))) {
             warning(errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_USED_VERSION_MISSING, kind, url, CommaSeparatedStringBuilder.join(", ", Utilities.sorted(ov)));
           }
         } else if (!ov.isEmpty() && !sv.equals(ov)) {
-          warning(errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_USED_VERSION_DIFFERENT, kind, url,
-            CommaSeparatedStringBuilder.join(", ", Utilities.sorted(sv)), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(ov)));
+          if ("used-codesystem".equals(kind) && !paramCodeSystems.contains(url)) {
+            warning(errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_CONTAINS_VERSION_DIFFERENT, url,
+              CommaSeparatedStringBuilder.join(", ", Utilities.sorted(sv)), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(ov)));
+          } else {
+            warning(errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_USED_VERSION_DIFFERENT, kind, url,
+              CommaSeparatedStringBuilder.join(", ", Utilities.sorted(sv)), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(ov)));
+          }
           if (!"used-supplement".equals(kind)) {
             versionsDiffer = true;
           }
@@ -1039,6 +1047,11 @@ public class ValueSetValidator extends BaseValidator {
           }
         }
       }
+    }
+    if (versionsDiffer) {
+      // already reported. A difference in the parameters (a system-version, typically) would only say why, and the
+      // differences in content would just be noise
+      return;
     }
 
     // 2. the parameters that control membership: the ones in the value set + the context, vs the ones stated in the expansion.
@@ -1080,10 +1093,6 @@ public class ValueSetValidator extends BaseValidator {
     }
     if (!statedParams.equals(ourParams)) {
       warning(errors, "2026-12-04", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_PARAMS_DIFFERENT, describeParameters(statedParams), describeParameters(ourParams));
-      return;
-    }
-    if (versionsDiffer) {
-      // already reported; the differences in content would just be noise
       return;
     }
 

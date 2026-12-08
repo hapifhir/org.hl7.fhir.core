@@ -3763,20 +3763,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
       if (type.equals("markdown") && htmlInMarkdownCheck != HtmlInMarkdownCheck.NONE) {
         if (!(path.endsWith(".comment") && parentNode.getElement().hasChild("path") && parentNode.getElement().getNamedChildValue("path").endsWith(".text.div"))) {
-          String processed = MarkDownProcessor.preProcess(elementValue);
-          if (!elementValue.equals(processed)) {
-            int i = 0;
-            while (i < elementValue.length() && elementValue.charAt(i) == processed.charAt(i)) {
-              i++;
-            }
-            if (i < elementValue.length()-1 ) {
-              if (!warningOrError(htmlInMarkdownCheck == HtmlInMarkdownCheck.ERROR, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML, elementValue.subSequence(i, i+2))) {
-                ok = (htmlInMarkdownCheck != HtmlInMarkdownCheck.ERROR) && ok;
-              }
-            } else {
-              if (!warningOrError(htmlInMarkdownCheck == HtmlInMarkdownCheck.ERROR, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML, elementValue)) {
-                ok = (htmlInMarkdownCheck != HtmlInMarkdownCheck.ERROR) && ok;
-              }
+          // only html as the markdown's own rules read it: preProcess() also escapes text that a browser would read as a
+          // tag but CommonMark doesn't (e.g. SMART scopes, <patient|user|system>/Observation.rs), and that's shown as text
+          String html = MarkDownProcessor.firstHtml(elementValue);
+          if (html != null) {
+            html = html.trim();
+            if (!warningOrError(htmlInMarkdownCheck == HtmlInMarkdownCheck.ERROR, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML, html.length() > 2 ? html.substring(0, 2) : html)) {
+              ok = (htmlInMarkdownCheck != HtmlInMarkdownCheck.ERROR) && ok;
             }
           }
         }

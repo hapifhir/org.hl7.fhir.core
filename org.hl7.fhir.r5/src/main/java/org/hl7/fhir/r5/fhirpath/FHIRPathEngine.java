@@ -4709,11 +4709,11 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     }
     case SubsetOf : {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, focus.toUnordered()); 
+      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, comparableTypes(focus.toUnordered())); 
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean); 
     }
     case SupersetOf : {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, focus); 
+      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, comparableTypes(focus)); 
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean); 
     }
     case IsDistinct : 
@@ -5277,6 +5277,24 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     return false;
   }
 
+
+  /**
+   * The types the parameter of subsetOf() or supersetOf() can have: the types of the focus, and the System types they
+   * are (a code is a System.String). The items are compared with FHIRPath equality, which compares them as those, so
+   * Patient.gender.supersetOf('male') is as good as 'male'.subsetOf(Patient.gender)
+   */
+  private TypeDetails comparableTypes(TypeDetails focus) {
+    TypeDetails res = focus.copy();
+    for (String t : focus.getTypes()) {
+      for (String st : new String[] {TypeDetails.FP_String, TypeDetails.FP_Boolean, TypeDetails.FP_Integer, TypeDetails.FP_Decimal,
+          TypeDetails.FP_DateTime, TypeDetails.FP_Time, TypeDetails.FP_Quantity}) {
+        if (new TypeDetails(CollectionStatus.SINGLETON, st).hasType(worker, t)) {
+          res.addType(new ProfiledType(st));
+        }
+      }
+    }
+    return res;
+  }
 
   private void checkParamTypes(ExpressionNode expr, String funcName,List<TypeDetails> paramTypes, TypeDetails... typeSet) throws PathEngineException {
     int i = 0;
@@ -7149,7 +7167,8 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       checkLimits(context, exp, null, focus.size());
       boolean found = false;
       for (Base t : focus) {
-        if (Base.compareDeep(item, t, false)) {
+        // FHIRPath equality, as in, contains, intersect etc use: a string and a code with the same value are equal
+        if (Boolean.TRUE.equals(doEquals(item, t))) {
           found = true;
           break;
         }
@@ -7173,7 +7192,8 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       checkLimits(context, exp, null, target.size());
       boolean found = false;
       for (Base t : target) {
-        if (Base.compareDeep(item, t, false)) {
+        // FHIRPath equality, as in, contains, intersect etc use: a string and a code with the same value are equal
+        if (Boolean.TRUE.equals(doEquals(item, t))) {
           found = true;
           break;
         }

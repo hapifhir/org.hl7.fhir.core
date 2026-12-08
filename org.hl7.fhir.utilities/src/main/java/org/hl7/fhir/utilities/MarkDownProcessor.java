@@ -284,6 +284,34 @@ public class MarkDownProcessor {
     return hasHtml(result) ? escaped : result;
   }
 
+  /**
+   * The first html in the markdown, as CommonMark reads it (an html block or inline html: a tag, comment, declaration,
+   * CDATA section or processing instruction), or null if there's none. This is narrower than what preProcess() escapes:
+   * that also escapes text a browser would read as a tag but CommonMark doesn't (e.g. <patient|user|system>), which a
+   * markdown renderer shows as text anyway
+   */
+  public static String firstHtml(String markdown) {
+    if (markdown == null || markdown.indexOf('<') < 0) {
+      return null;
+    }
+    String[] found = new String[1];
+    Parser.builder().extensions(Collections.singleton(TablesExtension.create())).build().parse(markdown).accept(new AbstractVisitor() {
+      @Override
+      public void visit(HtmlBlock html) {
+        if (found[0] == null) {
+          found[0] = html.getLiteral();
+        }
+      }
+      @Override
+      public void visit(HtmlInline html) {
+        if (found[0] == null) {
+          found[0] = html.getLiteral();
+        }
+      }
+    });
+    return found[0];
+  }
+
   private static boolean hasHtml(String markdown) {
     boolean[] found = new boolean[1];
     Parser.builder().extensions(Collections.singleton(TablesExtension.create())).build().parse(markdown).accept(new AbstractVisitor() {

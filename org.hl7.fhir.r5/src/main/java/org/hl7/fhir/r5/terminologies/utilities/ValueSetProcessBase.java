@@ -396,8 +396,8 @@ public class ValueSetProcessBase {
   }
 
   /**
-   * A value set with a modifier extension anywhere in it can't be used: the request is refused (a 4xx), with
-   * an issue that says where the extension is (see ModifierExtensionFinder)
+   * A value set with implicit rules that aren't understood, or a modifier extension anywhere in it, can't be used:
+   * the request is refused (a 4xx), with an issue that says where they are (see ModifierExtensionFinder)
    */
   protected void checkValueSetModifiers(ValueSet vs) {
     checkValueSetModifiers(vs, false);
@@ -410,6 +410,11 @@ public class ValueSetProcessBase {
    */
   protected void checkValueSetModifiers(ValueSet vs, boolean composeNotUsed) {
     if (vs != null) {
+      // implicit rules apply to all of it, whether the compose is used or not
+      String rules = ModifierExtensionFinder.unknownImplicitRules(vs);
+      if (rules != null) {
+        throw failWithRequestIssue(IssueType.BUSINESSRULE, OpIssueCode.VSProcessing, "ValueSet.implicitRules", I18nConstants.VALUESET_IMPLICIT_RULES_UNKNOWN, vs.getVersionedUrl(), rules);
+      }
       ModifierExtensionFinder.Found f = ModifierExtensionFinder.find(vs);
       if (f != null && composeNotUsed && vs.hasCompose()) {
         // (rare: a copy without the compose, to look at the rest)
@@ -483,6 +488,10 @@ public class ValueSetProcessBase {
   }
 
   private void checkOneCodeSystemModifiers(CodeSystem cs) {
+    String rules = ModifierExtensionFinder.unknownImplicitRules(cs);
+    if (rules != null) {
+      throw failWithRequestIssue(IssueType.BUSINESSRULE, null, "CodeSystem.implicitRules", I18nConstants.CODESYSTEM_IMPLICIT_RULES_UNKNOWN, cs.getVersionedUrl(), rules);
+    }
     ModifierExtensionFinder.Found f = ModifierExtensionFinder.find(cs);
     if (f != null) {
       throw failWithRequestIssue(IssueType.BUSINESSRULE, null, f.getPath(), I18nConstants.CODESYSTEM_MODIFIER_EXTENSION_UNKNOWN, cs.getVersionedUrl(), f.getPath(), f.getUrls());
