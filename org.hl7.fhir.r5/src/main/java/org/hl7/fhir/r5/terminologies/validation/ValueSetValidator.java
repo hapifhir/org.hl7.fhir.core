@@ -977,62 +977,55 @@ public class ValueSetValidator extends ValueSetProcessBase {
           ncp.setIssues(issues); // keeps any issues already found (e.g. a relative system), then this one
           return ncp;
         }
-        // R4 and earlier: CapabilityStatement.format allows xml, json and ttl, but binds to mimetypes, which can't include
-        // them. Accepted when there's no definition of the mime types to check them against, or only a stub without codes
-        // (the server's, say): the server would refuse them
-        if (cs == null || (cs.getContent() == CodeSystemContentMode.NOTPRESENT && isFhirFormatCode(system, code.getCode()))) {
-          if (isFhirFormatCode(system, code.getCode())) {
-            return new ValidationResult(system, null, new ConceptDefinitionComponent(code.getCode()), "application/fhir+"+code.getCode());        
+        if (cs == null) {
+          OpIssueCode oic = OpIssueCode.NotFound;
+          IssueType itype = IssueType.NOTFOUND;
+          ValueSet vs = context.fetchResource(ValueSet.class, system, IWorkerContext.VersionResolutionRules.defaultRule());
+          String msgid = null;
+          if (vs != null) {
+            msgid = I18nConstants.TERMINOLOGY_TX_SYSTEM_VALUESET2;
+            warningMessage = context.formatMessage(I18nConstants.TERMINOLOGY_TX_SYSTEM_VALUESET2, system);  
+            oic = OpIssueCode.InvalidData;
+            itype = IssueType.INVALID;
           } else {
-            OpIssueCode oic = OpIssueCode.NotFound;
-            IssueType itype = IssueType.NOTFOUND;
-            ValueSet vs = context.fetchResource(ValueSet.class, system, IWorkerContext.VersionResolutionRules.defaultRule());
-            String msgid = null;
-            if (vs != null) {
-              msgid = I18nConstants.TERMINOLOGY_TX_SYSTEM_VALUESET2;
-              warningMessage = context.formatMessage(I18nConstants.TERMINOLOGY_TX_SYSTEM_VALUESET2, system);  
+            Resource resX = context.fetchResource(Resource.class, system, IWorkerContext.VersionResolutionRules.defaultRule());
+            if (resX != null && !"CodeSystem".equals(resX.fhirType())) {
+              msgid = I18nConstants.TERMINOLOGY_TX_SYSTEM_OTHER_RESOURCE;
+              warningMessage = context.formatMessage(I18nConstants.TERMINOLOGY_TX_SYSTEM_OTHER_RESOURCE, system, resX.fhirType());
               oic = OpIssueCode.InvalidData;
               itype = IssueType.INVALID;
-            } else {
-              Resource resX = context.fetchResource(Resource.class, system, IWorkerContext.VersionResolutionRules.defaultRule());
-              if (resX != null && !"CodeSystem".equals(resX.fhirType())) {
-                msgid = I18nConstants.TERMINOLOGY_TX_SYSTEM_OTHER_RESOURCE;
-                warningMessage = context.formatMessage(I18nConstants.TERMINOLOGY_TX_SYSTEM_OTHER_RESOURCE, system, resX.fhirType());
-                oic = OpIssueCode.InvalidData;
-                itype = IssueType.INVALID;
-              } else if (wv == null) {
-                msgid = I18nConstants.UNKNOWN_CODESYSTEM;
-                warningMessage = context.formatMessage(I18nConstants.UNKNOWN_CODESYSTEM, system);
-                if (!expansionAnswers()) {
-                  unknownSystems.add(system);
-                  if (code.hasVersion()) {
-                    // the coding asks for a version of it too (that the value set doesn't fix): there's no such version either
-                    unknownVersionMessage = context.formatMessage(I18nConstants.UNKNOWN_CODESYSTEM_VERSION_NONE, system, code.getVersion());
-                  }
+            } else if (wv == null) {
+              msgid = I18nConstants.UNKNOWN_CODESYSTEM;
+              warningMessage = context.formatMessage(I18nConstants.UNKNOWN_CODESYSTEM, system);
+              if (!expansionAnswers()) {
+                unknownSystems.add(system);
+                if (code.hasVersion()) {
+                  // the coding asks for a version of it too (that the value set doesn't fix): there's no such version either
+                  unknownVersionMessage = context.formatMessage(I18nConstants.UNKNOWN_CODESYSTEM_VERSION_NONE, system, code.getVersion());
                 }
-              } else {
-                msgid = getUnknownCodeSystemMessageId(system, wv);
-                warningMessage = getUnknownCodeSystemMessage(system, wv);
               }
+            } else {
+              msgid = getUnknownCodeSystemMessageId(system, wv);
+              warningMessage = getUnknownCodeSystemMessage(system, wv);
             }
-            if (oic == OpIssueCode.NotFound && expansionAnswers()) {
-              // the code system isn't available, but the value set's expansion says what's in it: the code is in the
-              // value set if it's in the expansion (taken at face value, below), and not if it isn't (#2664)
-            } else if (!inExpansion) {
-              // (an expansion that doesn't answer - see expansionAnswers() - plays no part)
-              issues.addAll(makeIssue(IssueSeverity.ERROR, itype, path+".system", warningMessage, oic, null, msgid));
-              res = new ValidationResult(IssueSeverity.WARNING, warningMessage, issues);              
-              if (code.hasVersion()) {
-                res.setVersion(code.getVersion()); // the version asked for, though it can't be found
-              }
-              if (valueset == null) {
-                throw new VSCheckerException(warningMessage, issues, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED);
-              } else {
-                //              String msg = context.formatMessagePlural(1, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_, valueset.getUrl(), code.toString());
-                //              issues.addAll(makeIssue(IssueSeverity.ERROR, IssueType.INVALID, path, msg));
-                // we don't do this yet
-                // throw new VSCheckerException(warningMessage, issues); 
-              }
+          }
+          if (oic == OpIssueCode.NotFound && expansionAnswers()) {
+            // the code system isn't available, but the value set's expansion says what's in it: the code is in the
+            // value set if it's in the expansion (taken at face value, below), and not if it isn't (#2664)
+          } else if (!inExpansion) {
+            // (an expansion that doesn't answer - see expansionAnswers() - plays no part)
+            issues.addAll(makeIssue(IssueSeverity.ERROR, itype, path+".system", warningMessage, oic, null, msgid));
+            res = new ValidationResult(IssueSeverity.WARNING, warningMessage, issues);              
+            if (code.hasVersion()) {
+              res.setVersion(code.getVersion()); // the version asked for, though it can't be found
+            }
+            if (valueset == null) {
+              throw new VSCheckerException(warningMessage, issues, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED);
+            } else {
+              //              String msg = context.formatMessagePlural(1, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_, valueset.getUrl(), code.toString());
+              //              issues.addAll(makeIssue(IssueSeverity.ERROR, IssueType.INVALID, path, msg));
+              // we don't do this yet
+              // throw new VSCheckerException(warningMessage, issues); 
             }
           }
         } else {
@@ -2074,12 +2067,6 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
     }
     return false;
-  }
-
-  /** xml, json or ttl as a mime type in mimetypes, in R4 or earlier (see the note where it's used) */
-  private boolean isFhirFormatCode(String system, String code) {
-    return !VersionUtilities.isR6Plus(context.getVersion()) && "urn:ietf:bcp:13".equals(system) && Utilities.existsInList(code, "xml", "json", "ttl")
-      && valueset != null && "http://hl7.org/fhir/ValueSet/mimetypes".equals(valueset.getUrl());
   }
 
   /**

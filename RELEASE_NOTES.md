@@ -10,7 +10,7 @@
 
 ## Other code changes
 
-* Terminology services: R4 and earlier: `xml`, `json` and `ttl` in `http://hl7.org/fhir/ValueSet/mimetypes` (CapabilityStatement.format) are accepted when the only definition of `urn:ietf:bcp:13` is one without codes (e.g. the terminology server's), as they already were when there was none; they were sent to the server, which refuses them
+* Validator: R5 and earlier: `xml`, `json` and `ttl` are accepted in `CapabilityStatement.format` (which allows them, but binds to `http://hl7.org/fhir/ValueSet/mimetypes`, which can't include them), and only there. The terminology services accepted them wherever mimetypes was bound when there was no definition of `urn:ietf:bcp:13` (so `json` in `Attachment.contentType` wasn't reported); now that's an error everywhere else, whatever definition of `urn:ietf:bcp:13` is loaded
 * Terminology services: a value set or code system (or supplement) with implicit rules that aren't understood (anything but `https://hl7.org/fhir/implicit-rules/omitted-mandatory-interversion-code`) can't be used, like one with a modifier extension: `$expand`, `$validate-code` and `$subsumes` are refused (`VALUESET_IMPLICIT_RULES_UNKNOWN`, `CODESYSTEM_IMPLICIT_RULES_UNKNOWN`), and the tx test helper refuses a request whose Parameters has them (`PARAMETERS_IMPLICIT_RULES_UNKNOWN`)
 * Generated narrative: URLs in href and src (and other URL attributes) are percent-encoded where they have characters a URL can't contain, instead of being written as they are
 * HierarchicalTableGenerator: `NO_INLINE_SCRIPTS` (default false; the IG publisher sets it) writes `data-fhir-ht-*` attributes for the IG's script instead of inline event handlers

@@ -4626,6 +4626,14 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     boolean ok = true;
     String value = element.primitiveValue();
 
+    // R5 and earlier: CapabilityStatement.format is xml | json | ttl | a mime type, but it binds to mimetypes, which
+    // can't include xml, json or ttl. Those three are accepted there, and only there: anywhere else bound to mimetypes
+    // (Attachment.contentType, say), 'json' isn't a mime type
+    if (!VersionUtilities.isR6Plus(context.getFHIRVersion()) && "CapabilityStatement.format".equals(elementContext.getBase().hasPath() ? elementContext.getBase().getPath() : elementContext.getPath())
+        && Utilities.existsInList(value, "xml", "json", "ttl")) {
+      return true;
+    }
+
     // firstly, resolve the value set
     ElementDefinitionBindingComponent binding = elementContext.getBinding();
     
