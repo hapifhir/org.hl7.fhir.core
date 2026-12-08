@@ -528,8 +528,10 @@ public class ValueSet43_N {
       tgt.addParameter(convertValueSetExpansionParameterComponent(t));
     for (ValueSetExpansionPropertyComponent t : src.getPropertyList()) {
       org.hl7.fhir.r4b.model.Extension ext = tgt.addExtension().setUrl(VersionConvertorConstants.EXT_VS_EXP_PROP);
-      ext.addExtension().setUrl("code").setValue(ConversionContext43_N.INSTANCE.getVersionConvertor_43_N().convertType(t.getCodeElement()));
-      ext.addExtension().setUrl("uri").setValue(ConversionContext43_N.INSTANCE.getVersionConvertor_43_N().convertType(t.getUriElement()));
+      if (t.hasCode())
+        ext.addExtension().setUrl("code").setValue(ConversionContext43_N.INSTANCE.getVersionConvertor_43_N().convertType(t.getCodeElement()));
+      if (t.hasUri())
+        ext.addExtension().setUrl("uri").setValue(ConversionContext43_N.INSTANCE.getVersionConvertor_43_N().convertType(t.getUriElement()));
     }
     for (org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent t : src.getContainsList())
       tgt.addContains(convertValueSetExpansionContainsComponent(t));
