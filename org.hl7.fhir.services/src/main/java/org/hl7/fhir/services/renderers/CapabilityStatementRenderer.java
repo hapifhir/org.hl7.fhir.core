@@ -539,7 +539,7 @@ public class CapabilityStatementRenderer extends ResourceRenderer {
       }
       XhtmlNode ul = null;
       if (igShalls.size() > 0) {
-        x.h(3,context.prefixAnchor("shallIGs")).addText(context.formatPhrase(RenderingI18nContext.CAPABILTY_SHALL_SUPP));
+        x.h(2,context.prefixAnchor("shallIGs")).addText(context.formatPhrase(RenderingI18nContext.CAPABILTY_SHALL_SUPP));
         ul = x.ul();
         for (String url : igShalls) {
           addResourceLink(ul.li(), url, url);
@@ -547,7 +547,7 @@ public class CapabilityStatementRenderer extends ResourceRenderer {
         }
       }
       if (igShoulds.size() > 0) {
-        x.h(3,context.prefixAnchor("shouldIGs")).addText(context.formatPhrase(RenderingI18nContext.CAPABILITY_SHOULD_SUPP));
+        x.h(2,context.prefixAnchor("shouldIGs")).addText(context.formatPhrase(RenderingI18nContext.CAPABILITY_SHOULD_SUPP));
         ul = x.ul();
         for (String url : igShoulds) {
           addResourceLink(ul.li(), url, url);
@@ -555,7 +555,7 @@ public class CapabilityStatementRenderer extends ResourceRenderer {
         }
       }
       if (igMays.size() > 0) {
-        x.h(3,context.prefixAnchor("mayIGs")).addText(context.formatPhrase(RenderingI18nContext.CAPABILITY_MAY_SUPP));
+        x.h(2,context.prefixAnchor("mayIGs")).addText(context.formatPhrase(RenderingI18nContext.CAPABILITY_MAY_SUPP));
         ul = x.ul();
         for (String url : igMays) {
           addResourceLink(ul.li(), url, url);
