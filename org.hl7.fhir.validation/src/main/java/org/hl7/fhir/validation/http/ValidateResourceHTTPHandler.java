@@ -186,6 +186,9 @@ class ValidateResourceHTTPHandler extends BaseHTTPHandler implements HttpHandler
         case ParamNames.CHECK_DISPLAY:
           warnCheckDisplayIgnored();
           break;
+        case ParamNames.DISPLAY_WARNINGS:
+          params.setDisplayWarnings(Boolean.parseBoolean(pair.getValue()));
+          break;
         case ParamNames.RESOURCE_ID_RULE:
           try {
             IdStatus resourceIdRule = IdStatus.fromCode(pair.getValue());
