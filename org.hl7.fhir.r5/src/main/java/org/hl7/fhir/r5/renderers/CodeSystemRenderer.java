@@ -818,15 +818,14 @@ public class CodeSystemRenderer extends TerminologyRenderer {
   }
 
   private String describeContent(CodeSystemContentMode content, CodeSystem cs) {
-    switch (content) {
-    case COMPLETE: return (context.formatPhrase(RenderingI18nContext.CODE_SYS_COMPLETE));
-    case NOTPRESENT: return (context.formatPhrase(RenderingI18nContext.CODE_SYS_NOTPRESENT));
-    case EXAMPLE: return (context.formatPhrase(RenderingI18nContext.CODE_SYS_EXAMPLE));
-    case FRAGMENT: return (context.formatPhrase(RenderingI18nContext.CODE_SYS_FRAGMENT));
-    case SUPPLEMENT: return (context.formatPhrase(RenderingI18nContext.CODE_SYS_SUPPLEMENT));
-    default:
-      return "?? illegal content status value "+(content == null ? "(null)" : content.toCode());
-    }
+    return switch (content) {
+      case COMPLETE -> (context.formatPhrase(RenderingI18nContext.CODE_SYS_COMPLETE));
+      case NOTPRESENT -> (context.formatPhrase(RenderingI18nContext.CODE_SYS_NOTPRESENT));
+      case EXAMPLE -> (context.formatPhrase(RenderingI18nContext.CODE_SYS_EXAMPLE));
+      case FRAGMENT -> (context.formatPhrase(RenderingI18nContext.CODE_SYS_FRAGMENT));
+      case SUPPLEMENT -> (context.formatPhrase(RenderingI18nContext.CODE_SYS_SUPPLEMENT));
+      default -> "?? illegal content status value " + content.toCode();
+    };
   }
 
 

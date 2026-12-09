@@ -250,7 +250,7 @@ public class XhtmlComposer {
         } else if (c == '>') {
           dst.append("&gt;");
         } else if (c == '\r') {
-          dst.append("#xD;");
+          dst.append("&#xD;");
         } else {
           dst.append(c);
         }
@@ -322,11 +322,11 @@ public class XhtmlComposer {
         else if (c == '&')
           b.append("&amp;");
         else if (c == '\t')
-          b.append("#x9;");
+          b.append("&#x9;");
         else if (c == '\n')
-          b.append("#xA;");
+          b.append("&#xA;");
         else if (c == '\r')
-          b.append("#xD;");
+          b.append("&#xD;");
         else
           b.append(c);
       } else {

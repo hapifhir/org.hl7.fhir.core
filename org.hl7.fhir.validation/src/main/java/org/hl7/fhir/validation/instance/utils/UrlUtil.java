@@ -44,7 +44,7 @@ public class UrlUtil {
       Set<Character> invalidChars = new HashSet<>();
       int c = 0;
       for (char ch : value.toCharArray()) {
-        if (!(Character.isDigit(ch) || Character.isAlphabetic(ch) || Utilities.existsInList(ch, ';', '?', ':', '@', '&', '=', '+', '$', '.', ',', '/', '%', '-', '_', '~', '#', '[', ']', '!', '\'', '(', ')', '*', '|' ))) {
+        if (!Utilities.isValidUrlChar(ch)) { // the same list escapeUrlChars uses
           c++;
           invalidChars.add(ch);
         }

@@ -1,6 +1,5 @@
 package org.hl7.fhir.services.renderers.spreadsheets;
 
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -27,7 +26,6 @@ import java.util.Enumeration;
 import java.util.List;
 
 
-@Slf4j
 public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadsheetGenerator {
   private XmlParser xml = new XmlParser(context.getModelContext());
   private JsonParser json = new JsonParser(context.getModelContext());
@@ -50,7 +48,7 @@ public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadshee
 
   public StructureDefinitionSpreadsheetGenerator renderStructureDefinition(StructureDefinition sd, boolean forMultiple) throws Exception {
     if (sd == null) {
-      log.warn("no structure!");
+      throw new IllegalArgumentException("no structure!");
     }
     if (!sd.hasSnapshot()) {
       throw new DefinitionException(context.formatMessage(I18nConstants.NEEDS_A_SNAPSHOT));

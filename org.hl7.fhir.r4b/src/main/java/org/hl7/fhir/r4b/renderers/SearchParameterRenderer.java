@@ -3,15 +3,10 @@ package org.hl7.fhir.r4b.renderers;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 
-import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4b.model.CodeType;
-import org.hl7.fhir.r4b.model.DomainResource;
 import org.hl7.fhir.r4b.model.Enumeration;
-import org.hl7.fhir.r4b.model.Extension;
 import org.hl7.fhir.r4b.model.OperationDefinition;
-import org.hl7.fhir.r4b.model.OperationDefinition.OperationDefinitionParameterComponent;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.model.SearchParameter;
 import org.hl7.fhir.r4b.model.SearchParameter.SearchComparator;
@@ -22,7 +17,6 @@ import org.hl7.fhir.r4b.model.StructureDefinition;
 import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
 import org.hl7.fhir.r4b.renderers.utils.Resolver.ResourceContext;
 import org.hl7.fhir.r4b.utils.EOperationOutcome;
-import org.hl7.fhir.r4b.utils.ToolingExtensions;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
@@ -44,7 +38,7 @@ public class SearchParameterRenderer extends TerminologyRenderer {
   }
 
   public boolean render(XhtmlNode x, Resource dr) throws IOException, FHIRException, EOperationOutcome {
-    return render(x, (OperationDefinition) dr);
+    return render(x, (SearchParameter) dr);
   }
 
   public boolean render(XhtmlNode x, SearchParameter spd) throws IOException, FHIRException, EOperationOutcome {
@@ -161,7 +155,7 @@ public class SearchParameterRenderer extends TerminologyRenderer {
 
   @Override
   public String display(Resource r) throws UnsupportedEncodingException, IOException {
-    return ((OperationDefinition) r).present();
+    return ((SearchParameter) r).present();
   }
 
 }

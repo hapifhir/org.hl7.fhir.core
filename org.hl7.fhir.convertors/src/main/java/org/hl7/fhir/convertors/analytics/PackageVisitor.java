@@ -42,6 +42,12 @@ public class PackageVisitor {
     this.cachePackageServers = packageServers;
   }
 
+  private boolean allowDuplicateNames;
+  /** see {@link FilesystemPackageCacheManager#setAllowDuplicateNames(boolean)} - for the XIG, which takes what it can */
+  public void setAllowDuplicateNames(boolean allowDuplicateNames) {
+    this.allowDuplicateNames = allowDuplicateNames;
+  }
+
   public static class PackageContext {
     private String pid;
     private NpmPackage npm;
@@ -167,6 +173,7 @@ public class PackageVisitor {
     pcm = cachePackageServers == null
       ? new FilesystemPackageCacheManager.Builder().build()
       : new FilesystemPackageCacheManager.Builder().withPackageServers(cachePackageServers).build();
+    pcm.setAllowDuplicateNames(allowDuplicateNames);
 
     Set<String> pidList = getAllPackages();
 
@@ -245,7 +252,9 @@ public class PackageVisitor {
           res.checkThrowException();
           FileUtilities.bytesToFile(res.getContent(), co);
         }
-        NpmPackage npm = NpmPackage.fromPackage(ManagedFileAccess.inStream(co));          
+        NpmPackage npm = allowDuplicateNames
+          ? NpmPackage.fromPackageAllowingDuplicateNames(ManagedFileAccess.inStream(co), pid)
+          : NpmPackage.fromPackage(ManagedFileAccess.inStream(co));
         String fv = npm.fhirVersion();
         long ms2 = System.currentTimeMillis();
 

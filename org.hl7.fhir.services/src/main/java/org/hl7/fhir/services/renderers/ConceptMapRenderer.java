@@ -72,7 +72,7 @@ public class ConceptMapRenderer extends TerminologyRenderer {
       render(status, r, x, (ConceptMap) r.getBase(), false);
     } else {
       // the intention is to change this in the future
-      x.para().tx("ConceptMapRenderer only renders native resources directly");
+      x.para().tx(context.formatPhrase(RenderingI18nContext.CONC_MAP_NOT_NATIVE));
     }
   }
   
@@ -480,8 +480,32 @@ public class ConceptMapRenderer extends TerminologyRenderer {
       String code = ExtensionUtilities.readStringExtension(ccm, ExtensionDefinitions.EXT_OLD_CONCEPTMAP_EQUIVALENCE);
       td.ahOrNot(codeHref(eqcs.equivalence(), code), code).tx(presentEquivalenceCode(code));
     } else {
-      String code = ccm.getRelationship().toCode();
-      td.ahOrNot(codeHref(eqcs.primary, code), code).tx(presentRelationshipCode(code));
+      String code = eqcs.r5Plus ? null : toR4Code(ccm.getRelationship());
+      if (code != null) {
+        td.ahOrNot(codeHref(eqcs.equivalence(), code), code).tx(presentEquivalenceCode(code));
+      } else {
+        code = ccm.getRelationship().toCode();
+        td.ahOrNot(codeHref(eqcs.primary, code), code).tx(presentRelationshipCode(code));
+      }
+    }
+  }
+
+  /**
+   * The R4 (and earlier) ConceptMap equivalence code for an R5 relationship, for rendering a map in a pre-R5 context,
+   * where the codes link to the concept-map-equivalence code system. (Not on the generated enumeration: it would be
+   * lost the next time it was generated)
+   */
+  private static String toR4Code(ConceptMapRelationship relationship) {
+    if (relationship == null) {
+      return null;
+    }
+    switch (relationship) {
+      case RELATEDTO: return "relatedto";
+      case EQUIVALENT: return "equivalent";
+      case SOURCEISNARROWERTHANTARGET: return "wider";
+      case SOURCEISBROADERTHANTARGET: return "narrower";
+      case NOTRELATEDTO: return "disjoint";
+      default: return null;
     }
   }
 
@@ -495,7 +519,7 @@ public class ConceptMapRenderer extends TerminologyRenderer {
     }
     pp.tx(context.formatPhrase(RenderingI18nContext.CONC_MAP_FROM) + " ");
     pp.ah(sdSrc.getWebPath()).tx(sdSrc.present(context.getLocale().toLanguageTag()));
-    pp.tx(" to ");
+    pp.tx(" " + context.formatPhrase(RenderingI18nContext.CONC_MAP_TO));
     pp.ah(sdTgt.getWebPath()).tx(sdTgt.present(context.getLocale().toLanguageTag()));
     
     XhtmlNode tbl = x.table( "grid", false);
@@ -522,12 +546,12 @@ public class ConceptMapRenderer extends TerminologyRenderer {
 
       if (ccl.getNoMap()) {
         if (!hasComment) {
-          tr.td().colspan("5").style("background-color: #efefef").tx("(not mapped)");
+          tr.td().colspan("5").style("background-color: #efefef").tx(context.formatPhrase(RenderingI18nContext.CONC_MAP_NOT_MAPPED));
         } else if (ccl.hasExtension(ExtensionDefinitions.EXT_CM_NOMAP_COMMENT)) {
-          tr.td().colspan("5").style("background-color: #efefef").tx("(not mapped)");
+          tr.td().colspan("5").style("background-color: #efefef").tx(context.formatPhrase(RenderingI18nContext.CONC_MAP_NOT_MAPPED));
           tr.td().style("background-color: #efefef").tx(ccl.getExtensionString(ExtensionDefinitions.EXT_CM_NOMAP_COMMENT));
         } else {
-          tr.td().colspan("4").style("background-color: #efefef").tx("(not mapped)");
+          tr.td().colspan("4").style("background-color: #efefef").tx(context.formatPhrase(RenderingI18nContext.CONC_MAP_NOT_MAPPED));
         }
       } else {
         boolean first = true;
@@ -574,7 +598,7 @@ public class ConceptMapRenderer extends TerminologyRenderer {
     } else {
       pp.code(context.formatPhrase(RenderingI18nContext.CONC_MAP_CODE_SYS_UNSPEC));
     }
-    pp.tx(" to ");
+    pp.tx(" " + context.formatPhrase(RenderingI18nContext.CONC_MAP_TO));
     if (grp.hasTarget()) {
       renderCanonical(status, res, pp, CodeSystem.class, grp.getTargetElement());
     } else {
@@ -601,12 +625,12 @@ public class ConceptMapRenderer extends TerminologyRenderer {
           td.tx(" ("+display+")");
         if (ccl.getNoMap()) {
           if (!hasComment) {
-            tr.td().colspan("2").style("background-color: #efefef").tx("(not mapped)");
+            tr.td().colspan("2").style("background-color: #efefef").tx(context.formatPhrase(RenderingI18nContext.CONC_MAP_NOT_MAPPED));
           } else if (ccl.hasExtension(ExtensionDefinitions.EXT_CM_NOMAP_COMMENT)) {
-            tr.td().colspan("2").style("background-color: #efefef").tx("(not mapped)");
+            tr.td().colspan("2").style("background-color: #efefef").tx(context.formatPhrase(RenderingI18nContext.CONC_MAP_NOT_MAPPED));
             tr.td().style("background-color: #efefef").tx(ccl.getExtensionString(ExtensionDefinitions.EXT_CM_NOMAP_COMMENT));
           } else {
-            tr.td().colspan("3").style("background-color: #efefef").tx("(not mapped)");
+            tr.td().colspan("3").style("background-color: #efefef").tx(context.formatPhrase(RenderingI18nContext.CONC_MAP_NOT_MAPPED));
           }
         } else {
           boolean first = true;
@@ -715,10 +739,10 @@ public class ConceptMapRenderer extends TerminologyRenderer {
           display = ccl.hasDisplay() ? ccl.getDisplay() : getDisplayForConcept(grp.getSource(), ccl.getCode());
           tr.td().style("border-left-width: 0px").tx(display == null ? "" : display);
           if (ccl.hasExtension(ExtensionDefinitions.EXT_CM_NOMAP_COMMENT)) {
-            tr.td().colspan("3").style("background-color: #efefef").tx("(not mapped)");
+            tr.td().colspan("3").style("background-color: #efefef").tx(context.formatPhrase(RenderingI18nContext.CONC_MAP_NOT_MAPPED));
             tr.td().style("background-color: #efefef").tx(ccl.getExtensionString(ExtensionDefinitions.EXT_CM_NOMAP_COMMENT));             
           } else {
-            tr.td().colspan("4").style("background-color: #efefef").tx("(not mapped)");
+            tr.td().colspan("4").style("background-color: #efefef").tx(context.formatPhrase(RenderingI18nContext.CONC_MAP_NOT_MAPPED));
           }
         } else {
           for (int ti = 0; ti < ccl.getTargetList().size(); ti++) {
@@ -837,44 +861,35 @@ public class ConceptMapRenderer extends TerminologyRenderer {
 
 
   private String presentRelationshipCode(String code) {
-    if ("related-to".equals(code)) {
-      return "is related to";
-    } else if ("equivalent".equals(code)) {
-      return "is equivalent to";
-    } else if ("source-is-narrower-than-target".equals(code)) {
-      return "is narrower than";
-    } else if ("source-is-broader-than-target".equals(code)) {
-      return "is broader than";
-    } else if ("not-related-to".equals(code)) {
-      return "is not related to";
-    } else {
-      return code;
+    if (code == null) {
+      return null;
+    }
+    switch (code) {
+    case "related-to": return context.formatPhrase(RenderingI18nContext.CONC_MAP_REL_RELATED_TO);
+    case "equivalent": return context.formatPhrase(RenderingI18nContext.CONC_MAP_REL_EQUIVALENT);
+    case "source-is-narrower-than-target": return context.formatPhrase(RenderingI18nContext.CONC_MAP_REL_NARROWER);
+    case "source-is-broader-than-target": return context.formatPhrase(RenderingI18nContext.CONC_MAP_REL_BROADER);
+    case "not-related-to": return context.formatPhrase(RenderingI18nContext.CONC_MAP_REL_NOT_RELATED_TO);
+    default: return code;
     }
   }
 
   private String presentEquivalenceCode(String code) {
-    if ("relatedto".equals(code)) {
-      return "is related to";
-    } else if ("equivalent".equals(code)) {
-      return "is equivalent to";
-    } else if ("equal".equals(code)) {
-      return "is equal to";
-    } else if ("wider".equals(code)) {
-      return "maps to wider concept";
-    } else if ("subsumes".equals(code)) {
-      return "is subsumed by";
-    } else if ("narrower".equals(code)) {
-      return "maps to narrower concept";
-    } else if ("specializes".equals(code)) {
-      return "has specialization";
-    } else if ("inexact".equals(code)) {
-      return "maps loosely to";
-    } else if ("unmatched".equals(code)) {
-      return "has no match";
-    } else if ("disjoint".equals(code)) {
-      return "is not related to";
-    } else {
-      return code;
+    if (code == null) {
+      return null;
+    }
+    switch (code) {
+    case "relatedto": return context.formatPhrase(RenderingI18nContext.CONC_MAP_REL_RELATED_TO);
+    case "equivalent": return context.formatPhrase(RenderingI18nContext.CONC_MAP_REL_EQUIVALENT);
+    case "equal": return context.formatPhrase(RenderingI18nContext.CONC_MAP_EQUIV_EQUAL);
+    case "wider": return context.formatPhrase(RenderingI18nContext.CONC_MAP_EQUIV_WIDER);
+    case "subsumes": return context.formatPhrase(RenderingI18nContext.CONC_MAP_EQUIV_SUBSUMES);
+    case "narrower": return context.formatPhrase(RenderingI18nContext.CONC_MAP_EQUIV_NARROWER);
+    case "specializes": return context.formatPhrase(RenderingI18nContext.CONC_MAP_EQUIV_SPECIALIZES);
+    case "inexact": return context.formatPhrase(RenderingI18nContext.CONC_MAP_EQUIV_INEXACT);
+    case "unmatched": return context.formatPhrase(RenderingI18nContext.CONC_MAP_EQUIV_UNMATCHED);
+    case "disjoint": return context.formatPhrase(RenderingI18nContext.CONC_MAP_REL_NOT_RELATED_TO);
+    default: return code;
     }
   }
 
@@ -939,6 +954,12 @@ public class ConceptMapRenderer extends TerminologyRenderer {
   }
 
   public static XhtmlNode renderMultipleMaps(String start, List<ConceptMap> maps, IMultiMapRendererAdvisor advisor, Object rmmContext) {
+    RenderingI18nContext i18n = new RenderingI18nContext();
+    i18n.setLocale(Locale.ENGLISH);
+    return renderMultipleMaps(i18n, start, maps, advisor, rmmContext);
+  }
+
+  public static XhtmlNode renderMultipleMaps(RenderingI18nContext i18n, String start, List<ConceptMap> maps, IMultiMapRendererAdvisor advisor, Object rmmContext) {
     // 1+1 column for each provided map
     List<MultipleMappingRow> rowSets = new ArrayList<>();
     for (int i = 0; i < maps.size(); i++) {
@@ -964,9 +985,9 @@ public class ConceptMapRenderer extends TerminologyRenderer {
     }
     if (advisor.hasCollateral(rmmContext)) {
       tr = tbl.tr();
-      renderLinks(styleCell(tr.td(), false, true, 5), advisor.getCollateral(rmmContext, null));
+      renderLinks(i18n, styleCell(tr.td(), false, true, 5), advisor.getCollateral(rmmContext, null));
       for (ConceptMap map : maps) {
-        renderLinks(styleCell(tr.td(), false, true, 5).colspan(2), advisor.getCollateral(rmmContext, map.getUrl()));      
+        renderLinks(i18n, styleCell(tr.td(), false, true, 5).colspan(2), advisor.getCollateral(rmmContext, map.getUrl()));      
       }
     }
     for (MultipleMappingRow row : rowSets) {
@@ -975,9 +996,9 @@ public class ConceptMapRenderer extends TerminologyRenderer {
     return div;
   }
 
-  private static void renderLinks(XhtmlNode td, List<CollateralDefinition> collateral) {
+  private static void renderLinks(RenderingI18nContext i18n, XhtmlNode td, List<CollateralDefinition> collateral) {
     if (collateral.size() > 0) {
-      td.tx( "Links:");
+      td.tx(i18n.formatPhrase(RenderingI18nContext.CONC_MAP_LINKS));
       td.tx(" ");
       boolean first = true;
       for (CollateralDefinition c : collateral) {

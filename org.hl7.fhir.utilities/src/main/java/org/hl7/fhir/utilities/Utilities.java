@@ -97,11 +97,12 @@ public class Utilities {
     // check bounds -2,147,483,648..2,147,483,647
     if (value.length() > 10)
       return false;
+    // (value, not string: the sign isn't part of the comparison)
     if (string.startsWith("-")) {
-      if (value.length() == 10 && string.compareTo("2147483648") > 0)
+      if (value.length() == 10 && value.compareTo("2147483648") > 0)
         return false;
     } else {
-      if (value.length() == 10 && string.compareTo("2147483647") > 0)
+      if (value.length() == 10 && value.compareTo("2147483647") > 0)
         return false;
     }
     return true;
@@ -170,6 +171,19 @@ public class Utilities {
   // work around bad practices in past binary handling
   public static boolean isProhibitedBinaryFile(String k) {
     return EXCLUDED_FILES.contains(k);
+  }
+
+  /**
+   * Whether a binary from the spec pack (pubpack) is one that rendered pages use: style sheets, the publisher's
+   * scripts, and the table and conformance images. Only these get copied into a rendered output folder; the rest of
+   * the pack (spec diagrams, fonts, the redirect.*.template files...) is never needed there
+   */
+  public static boolean isRenderingSupportFile(String k) {
+    if (k == null || isProhibitedBinaryFile(k)) {
+      return false;
+    }
+    return k.endsWith(".css") || k.endsWith(".js") || k.startsWith("tbl") || k.startsWith("icon") || k.startsWith("conf-") ||
+      existsInList(k, "modifier.png", "alert.jpg", "tree-filter.png", "mustsupport.png", "information.png", "summary.png", "help.png", "new.png", "lock.png", "external.png", "cc0.png", "target.png", "link.svg");
   }
 
   public static String insertBreakingSpaces(String text, Set<Character> breakingChars) {
@@ -601,13 +615,6 @@ public class Utilities {
     return PathBuilder.getPathBuilder().buildPath(a);
   }
 
-  public static String forcePath(String... args) throws IOException {
-    String path = path(args);
-    String folder = FileUtilities.getDirectoryForFile(path);
-    FileUtilities.createDirectory(folder);
-    return path;
-  }
-
   /**
      * Composes a path string using by concatenating the passed arguments.
      *
@@ -640,7 +647,7 @@ public class Utilities {
       if (arg != null) {
         if (!d)
           d = !noString(arg);
-        else if (s.toString() != null && !s.toString().endsWith("/") && !arg.startsWith("/") && !arg.startsWith("?") && !arg.startsWith("&"))
+        else if (!s.toString().endsWith("/") && !arg.startsWith("/") && !arg.startsWith("?") && !arg.startsWith("&"))
           s.append("/");
         s.append(arg);
       }
@@ -1246,6 +1253,84 @@ public class Utilities {
           && details != null && details.length() > 0 && !details.contains(" "); // rfc5141
     }
     return false; 
+  }
+
+  /**
+   * Percent-encode any character that can't appear unescaped in a URL, leaving everything else 
+   * alone. The set of characters left alone is the same set the validator accepts in xhtml 
+   * links (UrlUtil.checkValidUrl), so it's safe to apply to an href that's already escaped. 
+   * e.g. http://snomed.info/id/{attribute} -> http://snomed.info/id/%7Battribute%7D. A backslash
+   * before the query or fragment becomes '/', as a browser reads it there (..\images\x.png -> ../images/x.png), not %5C.
+   * In the query or fragment it's %5C
+   */
+  public static String escapeUrlChars(String url) {
+    if (url == null) {
+      return null;
+    }
+    int i = 0;
+    while (i < url.length() && isValidUrlChar(url.charAt(i))) {
+      i++;
+    }
+    if (i == url.length()) {
+      return url;
+    }
+    StringBuilder b = new StringBuilder(url.length() + 16);
+    b.append(url, 0, i);
+    boolean inPath = url.lastIndexOf('?', i) < 0 && url.lastIndexOf('#', i) < 0; // not yet in the query or fragment
+    while (i < url.length()) {
+      int cp = url.codePointAt(i);
+      int len = Character.charCount(cp);
+      if (cp == '?' || cp == '#') {
+        inPath = false;
+      }
+      if (len == 1 && isValidUrlChar((char) cp)) {
+        b.append((char) cp);
+      } else if (cp == '\\' && inPath) {
+        b.append('/'); // a file path made on Windows: a browser reads \ as / in a URL, but not %5C
+      } else if (len == 1 && Character.isSurrogate((char) cp)) {
+        b.append("%EF%BF%BD"); // a lone surrogate: U+FFFD, as a browser encodes it (getBytes would make it '?')
+      } else {
+        for (byte by : url.substring(i, i + len).getBytes(StandardCharsets.UTF_8)) {
+          b.append('%');
+          b.append(Character.toUpperCase(Character.forDigit((by >> 4) & 0xF, 16)));
+          b.append(Character.toUpperCase(Character.forDigit(by & 0xF, 16)));
+        }
+      }
+      i += len;
+    }
+    return b.toString();
+  }
+
+  /**
+   * Percent-decode as the URL standard does: %XX (two hex digits) is a byte, and anything else is kept as it is (+ is
+   * not a space, and a % that isn't followed by two hex digits stays), then the bytes are read as UTF-8 (U+FFFD for any
+   * that aren't). A browser does this to a #fragment when no element has it as written
+   */
+  public static String percentDecode(String s) {
+    if (s == null || s.indexOf('%') < 0) {
+      return s;
+    }
+    byte[] in = s.getBytes(StandardCharsets.UTF_8);
+    java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(in.length);
+    for (int i = 0; i < in.length; i++) {
+      int h = i + 2 < in.length && in[i] == '%' ? Character.digit(in[i + 1], 16) : -1;
+      int l = h >= 0 ? Character.digit(in[i + 2], 16) : -1;
+      if (l >= 0) {
+        b.write(h * 16 + l);
+        i += 2;
+      } else {
+        b.write(in[i]);
+      }
+    }
+    return new String(b.toByteArray(), StandardCharsets.UTF_8);
+  }
+
+  /**
+   * Whether the character can be in a URL as it is (not percent-encoded). This is the list the validator checks URLs in
+   * xhtml against (UrlUtil.checkValidUrl), and the list escapeUrlChars leaves alone, so an escaped URL is always valid
+   */
+  public static boolean isValidUrlChar(char ch) {
+    return Character.isDigit(ch) || Character.isAlphabetic(ch) || existsInList(ch, ';', '?', ':', '@', '&', '=', '+', '$', '.', ',', '/', '%', '-', '_', '~', '#', '[', ']', '!', '\'', '(', ')', '*', '|');
   }
 
   public static boolean isAbsoluteUrlLinkable(String ref) {

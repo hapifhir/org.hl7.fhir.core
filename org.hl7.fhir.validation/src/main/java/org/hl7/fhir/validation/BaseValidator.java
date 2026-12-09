@@ -45,6 +45,7 @@ import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.service.utils.ValidationLevel;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -199,7 +200,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
   protected ValidatorSession session;
   protected ContextUtilities cu;
 
-  public BaseValidator(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, ValidatorSession session) {
+  public BaseValidator(IWorkerContext context, @Nonnull ValidatorSettings settings, @Nullable XVerExtensionManager xverManager, ValidatorSession session) {
     super();
     this.context = context;
     cu = new ContextUtilities(context);
@@ -207,13 +208,21 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     if (this.session == null) {
       this.session = new ValidatorSession();
     }
-    this.xverManager = xverManager;
-    if (this.xverManager == null) {
+    if (xverManager == null) {
       this.xverManager = XVerExtensionManagerFactory.createExtensionManager(context);
+    } else {
+      this.xverManager = xverManager;
     }
     this.settings = settings;
     policyAdvisor = new BasePolicyAdvisorForFullValidation(ReferenceValidationPolicy.CHECK_VALID, null);
     urlRegex = URI_REGEX_XVER.replace("$$", CommaSeparatedStringBuilder.join("|", context.getResourceNames()));
+    urlPattern = compileUrlRegex(urlRegex);
+  }
+
+  @SuppressWarnings("checkstyle:patternUsage")
+  //Regex sourced from URI_REGEX_XVER template; constructed at initialization from known resource names
+  private static Pattern compileUrlRegex(String regex) {
+    return Pattern.compile(regex);
   }
 
   public BaseValidator(BaseValidator parent) {
@@ -228,6 +237,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     this.messagesToRemove = parent.messagesToRemove;
     this.statusWarnings = parent.statusWarnings;
     this.urlRegex = parent.urlRegex;
+    this.urlPattern = parent.urlPattern;
     this.settings = parent.settings;
     this.fetcher = parent.fetcher;
     this.policyAdvisor = parent.policyAdvisor;
@@ -273,6 +283,8 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
   private Map<String, ValidationControl> validationControl = new HashMap<>();
 
   protected String urlRegex;
+  // urlRegex, compiled once: it's checked for every bundle entry and reference
+  protected Pattern urlPattern;
 
   protected boolean isSuppressedValidationMessage(String path, String theMessage, Object... theMessageArguments) {
     if (policyAdvisor == null) {
@@ -1111,7 +1123,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
         boolean ok = context.hasResource(Resource.class, ref);
         @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //Regex sourced from URI_REGEX_XVER configured at initialization; known FHIR resource name alternation
-        boolean refMatchesUrl = ref.matches(urlRegex);
+        boolean refMatchesUrl = urlPattern.matcher(ref).matches();
         if (!ok && refMatchesUrl) {
           String tt = extractResourceType(ref);
           ok = cu.isCanonicalResource(tt);
@@ -1145,7 +1157,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       String u = null;
       @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //Regex sourced from URI_REGEX_XVER configured at initialization; known FHIR resource name alternation
-      boolean fullUrlMatchesUrl = fullUrl != null && fullUrl.matches(urlRegex);
+      boolean fullUrlMatchesUrl = fullUrl != null && urlPattern.matcher(fullUrl).matches();
       if (fullUrlMatchesUrl && fullUrl.endsWith(type + "/" + id)) {
         u = fullUrl.substring(0, fullUrl.length() - (type + "/" + id).length()) + ref;
       }
@@ -1344,6 +1356,14 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       element.setUserData(UserDataNames.VALIDATION_FRAGMENT_INDEX_ID, session.getSessionId());
     }
     List<FragmentMatch> res = index.get(fragment);
+    if (res == null) {
+      // as a browser looks for it: as written, and then percent-decoded (generated hrefs are escaped, so #a%20b is
+      // the anchor "a b")
+      String decoded = Utilities.percentDecode(fragment);
+      if (!decoded.equals(fragment)) {
+        res = index.get(decoded);
+      }
+    }
     return res == null ? new ArrayList<FragmentMatch>() : res;
   }
 
@@ -1447,7 +1467,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     } else {
       @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //Regex sourced from URI_REGEX_XVER configured at initialization; known FHIR resource name alternation
-      boolean fullUrlIsRestful = fullUrl.matches(urlRegex);
+      boolean fullUrlIsRestful = urlPattern.matcher(fullUrl).matches();
       if (!fullUrlIsRestful) {
         // the bundle resolution rules only define how to resolve a relative reference against a RESTful fullUrl (or, in a
         // batch/transaction, against the base of the server it is sent to, which we don't know). So it can't be resolved here

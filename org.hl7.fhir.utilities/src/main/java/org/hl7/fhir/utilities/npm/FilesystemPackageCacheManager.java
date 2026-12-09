@@ -99,6 +99,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
   private final List<NpmPackage> temporaryPackages = new ArrayList<>();
 
   private boolean suppressErrors;
+  private boolean allowDuplicateNames;
 
   @Setter
   @Getter
@@ -313,6 +314,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
   }
 
   private NpmPackage loadPackageInfo(String path) throws IOException {
+    checkDuplicateNamesMarker(path);
     return minimalMemory ? NpmPackage.fromFolderMinimal(path, false) : NpmPackage.fromFolder(path, false);
   }
 
@@ -493,6 +495,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
     if (!fp.exists()) {
       throw new FHIRException("Package '" + id + "  found in folder " + folder + ", but does not contain a package.json file in /package");
     }
+    checkDuplicateNamesMarker(f.getAbsolutePath());
     return NpmPackage.fromFolder(f.getAbsolutePath());
   }
 
@@ -647,7 +650,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
       String tempDir = Utilities.generateUniqueRandomUUIDPath(cacheFolder.getAbsolutePath());
 
-      NpmPackage extractedNpm = NpmPackage.extractFromTgz(packageTgzInputStream, sourceDesc, tempDir, minimalMemory);
+      NpmPackage extractedNpm = NpmPackage.extractFromTgz(packageTgzInputStream, sourceDesc, tempDir, minimalMemory, allowDuplicateNames);
 
       log.info("");
       log.info("Installing " + stripAlias(actualId) + "#" + version);
@@ -1064,6 +1067,34 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
   public void setSuppressErrors(boolean suppressErrors) {
     this.suppressErrors = suppressErrors;
+  }
+
+  public boolean isAllowDuplicateNames() {
+    return allowDuplicateNames;
+  }
+
+  /**
+   * A package that was installed leniently (by a cache manager with allowDuplicateNames), and had files skipped, has
+   * a marker that says so ({@link NpmPackage#DUPLICATE_NAMES_MARKER}). Only a lenient cache manager may use it: for
+   * any other, it's the package the tgz is - one that is refused
+   */
+  private void checkDuplicateNamesMarker(String path) throws IOException {
+    File marker = ManagedFileAccess.file(Utilities.path(path, NpmPackage.DUPLICATE_NAMES_MARKER));
+    if (!allowDuplicateNames && marker.exists()) {
+      throw new IOException("Refusing to load the package at "+path+" - it has more than one file of the same name ("
+        + FileUtilities.fileToString(marker).trim().replace("\n", ", ") + "). It was installed by a tool that "
+        + "takes such packages anyway (the XIG), which skipped all but the first. Delete it from the package cache to load it here");
+    }
+  }
+
+  /**
+   * If true, a package with more than one file of the same name is installed anyway, keeping the first (see
+   * {@link NpmPackage#readTgz(InputStream, String, long, boolean, NpmPackage.TgzEntryHandler)}). For the XIG only: the
+   * package is in the cache, but with a marker ({@link NpmPackage#DUPLICATE_NAMES_MARKER}), and a cache manager that
+   * isn't lenient refuses to load it
+   */
+  public void setAllowDuplicateNames(boolean allowDuplicateNames) {
+    this.allowDuplicateNames = allowDuplicateNames;
   }
 
   public static IPackageProvider getPackageProvider() {

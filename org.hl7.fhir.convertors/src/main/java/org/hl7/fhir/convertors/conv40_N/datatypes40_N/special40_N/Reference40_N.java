@@ -87,6 +87,37 @@ public class Reference40_N {
     return tgt;
   }
 
+  /**
+   * R4 Reference to R6 canonical, for an element that's a Reference in R4 and a canonical in R6: as
+   * {@link #convertReferenceToCanonical(org.hl7.fhir.r4.model.Reference)}, and if the Reference has more than a
+   * canonical can hold (an id or extensions on reference or display, a type, an identifier), the whole Reference is
+   * kept as well, in the extension url (the element's 4.0 cross-version extension), for
+   * {@link #convertCanonicalToReference(org.hl7.fhir.model.core.CanonicalType, String)}
+   */
+  public static org.hl7.fhir.model.core.CanonicalType convertReferenceToCanonical(org.hl7.fhir.r4.model.Reference src, String url) {
+    org.hl7.fhir.model.core.CanonicalType tgt = convertReferenceToCanonical(src);
+    if (tgt != null && referenceHasMore(src))
+      tgt.addExtension(url, convertReference(src));
+    return tgt;
+  }
+
+  private static boolean referenceHasMore(org.hl7.fhir.r4.model.Reference src) {
+    return src.getReferenceElement_().hasId() || src.getReferenceElement_().hasExtension()
+      || src.getDisplayElement().hasId() || src.getDisplayElement().hasExtension()
+      || src.hasType() || src.hasIdentifier();
+  }
+
+  /**
+   * The reverse of {@link #convertReferenceToCanonical(org.hl7.fhir.r4.model.Reference, String)}: the Reference kept
+   * in the extension url if there is one, otherwise the Reference the canonical makes
+   */
+  public static org.hl7.fhir.r4.model.Reference convertCanonicalToReference(org.hl7.fhir.model.core.CanonicalType src, String url) {
+    if (src == null) return null;
+    if (src.hasExtension(url) && src.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.model.core.Reference)
+      return convertReference((org.hl7.fhir.model.core.Reference) src.getExtensionByUrl(url).getValue());
+    return convertCanonicalToReference(src);
+  }
+
   public static org.hl7.fhir.r4.model.Reference convertReferenceToCanonical(org.hl7.fhir.model.core.CanonicalType src) {
     if (src == null) return null;
     org.hl7.fhir.r4.model.Reference tgt = new org.hl7.fhir.r4.model.Reference();

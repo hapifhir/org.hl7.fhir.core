@@ -10,7 +10,6 @@ import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
-import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.hl7.fhir.utilities.logging.ILoggingService;
@@ -201,12 +200,36 @@ public class TerminologyClientContext {
     return cached;
   }
 
+  /**
+   * The key a resource is listed by in the server's cache (see getCached()): its versioned url (url|version, or just
+   * the url when it has no version). The same whichever way it was sent - as a tx-resource, or as an operation's
+   * value set - since the server keeps both
+   */
+  public static String cacheKey(CanonicalResource cr) {
+    return cr.getVUrl();
+  }
+
   public boolean alreadyCached(CanonicalResource cr) {
-    return cached.contains(cr.getVUrl());
+    return cached.contains(cacheKey(cr));
   }
 
   public void addToCache(CanonicalResource cr) {
-    cached.add(cr.getVUrl());
+    cached.add(cacheKey(cr));
+  }
+
+  /**
+   * Whether the server's cache has this value set (sent as an operation's value set, or as a tx-resource: the
+   * server keeps both), so that it can be named by its url instead of being sent again
+   */
+  public boolean isValueSetCached(ValueSet vs) {
+    return usingCache() && vs != null && vs.getUrl() != null && cached.contains(cacheKey(vs));
+  }
+
+  /** A value set sent as an operation's value set: the server's cache has it now (see isValueSetCached) */
+  public void valueSetCached(ValueSet vs) {
+    if (usingCache() && vs != null && vs.getUrl() != null) {
+      cached.add(cacheKey(vs));
+    }
   }
 
   public String getAddress() {
@@ -456,30 +479,22 @@ public class TerminologyClientContext {
   }
 
   /**
-   * true if the server's TerminologyCapabilities lists the code system (and version, if there is
-   * one), and doesn't say its content is anything other than complete or fragment. An R4 server
-   * says what the content is in the cross-version extension
+   * @deprecated use supportsSystem: this no longer looks at TerminologyCapabilities.codeSystem.content
    */
+  @Deprecated
   public boolean listsWithContent(String canonical) throws IOException {
-    org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs = findSystemDeclaration(canonical);
-    if (tccs == null) {
-      return false;
-    }
-    String content = tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
-
-    /*
-    There's a couple of problems with this code here:
-
-    * some servers do not return a value for content. if we assume that no content means no service, then we
-      ignore what servers have  - this proved to be a problem when I tried it (Nov 2026).
-    * fragment. The whole question of what to do when the server has a fragment (what fragment?) is
-      basically broken; there's ongoing discussion amongst the terminology community about what to do in
-      that case (and what to do about their versions). For now, if the server has a fragment, we don't send ours.
-      We will re-evaluate this when the community has some resolution to these issues.
-     */
-    return content == null || Utilities.existsInList(content, "complete", "fragment");
+    return supportsSystem(canonical);
   }
 
+  /**
+   * true if the server's TerminologyCapabilities lists the code system (and version, if system has
+   * one: system may be a canonical with a |version; for SNOMED CT, an edition matches the versions
+   * of it). In the tx ecosystem, listing a code system (version) there says the server supports it -
+   * it can $validate-code against it - whatever TerminologyCapabilities.codeSystem.content says:
+   * servers list stubs for code systems they hold in their own tables (e.g. SNOMED CT, with
+   * content = not-present), and don't list code systems they can't validate against (Dec 2026,
+   * agreed with Ontoserver). So the content isn't looked at here
+   */
   public boolean supportsSystem(String system) throws IOException {
     return findSystemDeclaration(system) != null;
   }

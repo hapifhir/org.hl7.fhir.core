@@ -20,6 +20,7 @@ import org.hl7.fhir.services.testing.CompareUtilities;
 import org.hl7.fhir.standalone.terminology.subsumption.SubsumptionException;
 import org.hl7.fhir.standalone.terminology.subsumption.SubsumptionOutcome;
 import org.hl7.fhir.standalone.terminology.subsumption.TerminologySubsumptionTester;
+import org.hl7.fhir.utilities.i18n.AcceptLanguageHeader;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.UUIDUtilities;
 import org.hl7.fhir.utilities.Utilities;
@@ -115,6 +116,12 @@ private static TxTestData testData;
     }
 
     ValidationEngine engine = new ValidationEngine(this.baseEngine);
+    // the stored-expansion tests reuse a url and version for value sets whose content differs, and a cached answer
+    // for one would be given for another: each of them is a question for the engine, not for its cache. The other
+    // suites go through the cache, as a real request does
+    if ("stored-expansion".equals(setup.getSuite().asString("name"))) {
+      engine.getContext().setCachingAllowed(false);
+    }
     for (String s : setup.getSuite().forceArray("setup").asStrings()) {
       Resource res = loadResource(s);
       engine.seeResource(res);
@@ -273,6 +280,12 @@ private static TxTestData testData;
       pathB = "codeB";
     }
 
+    OperationOutcome modifiers = TxServiceTestHelper.checkParameterModifiers(engine.getContext(), p);
+    if (modifiers != null) {
+      checkOutcome(id, engine, responses, modifiers);
+      return;
+    }
+
     String actual;
     boolean error = false;
     try {
@@ -322,6 +335,11 @@ private static TxTestData testData;
 
   private void expand(String id, ValidationEngine engine, Resource req, TxTestResponses responses, String resp2, String lang) throws IOException {
     org.hl7.fhir.model.core.Parameters p = ( org.hl7.fhir.model.core.Parameters) req;
+    OperationOutcome modifiers = TxServiceTestHelper.checkParameterModifiers(engine.getContext(), p);
+    if (modifiers != null) {
+      checkOutcome(id, engine, responses, modifiers);
+      return;
+    }
     ValueSet vs = null;
     if (p.hasParameter("valueSetVersion")) {      
       vs = engine.getContext().fetchResource(ValueSet.class, p.getParameterValue("url").primitiveValue(), VersionResolutionRules.defaultRule(), p.getParameterValue("valueSetVersion").primitiveValue());
@@ -347,15 +365,18 @@ private static TxTestData testData;
     }
     boolean hierarchical = p.hasParameter("excludeNested") ? p.getParameterBool("excludeNested") == false : true;
     Assertions.assertNotNull(vs);
-    if (lang != null && !p.hasParameter("displayLanguage")) {
-      p.addParameter("displayLanguage", new CodeType(lang));
+    // the test's Accept-Language header: a server leaves out the entries it can't read
+    String headerLang = AcceptLanguageHeader.readableEntries(lang);
+    if (headerLang != null && !p.hasParameter("displayLanguage")) {
+      p.addParameter("displayLanguage", new CodeType(headerLang));
     }
     ValueSetExpansionOutcome vse = engine.getContext().expandVS(new ExpansionOptions( false, hierarchical, 0, false, null), vs,p, true);
     Expected exp = expected(responses, vse.getValueset() == null);
     String resp = exp.resp;
     String fp = exp.fp;
     JsonObject ext = exp.ext;
-    if (resp.contains("\"ValueSet\"")) {
+    // by its resourceType: an OperationOutcome can have "ValueSet" in it too (an issue's location)
+    if ("ValueSet".equals(org.hl7.fhir.utilities.json.parser.JsonParser.parseObject(resp).asString("resourceType"))) {
       if (vse.getValueset() == null) {
         if (resp2 != null) {
           OperationOutcome oo = makeOperationOutcome(vse);
@@ -400,6 +421,20 @@ private static TxTestData testData;
       }
       Assertions.assertNull(diff);
     }
+  }
+
+  /** The request was refused (by the tester, as a server's operation layer would): compare the outcome */
+  private void checkOutcome(String id, ValidationEngine engine, TxTestResponses responses, OperationOutcome oo) throws IOException {
+    TxTesterSorters.sortOperationOutcome(oo);
+    TxTesterScrubbers.scrubOperationOutcome(oo, false);
+    String ooj = new JsonParser(engine.getContext().getModelContext()).setOutputStyle(OutputStyle.PRETTY).composeString(oo);
+    Expected exp = expected(responses, true);
+    String diff = new CompareUtilities(modes(), exp.ext, vars()).checkJsonSrcIsSame(id, exp.resp, ooj);
+    if (diff != null) {
+      FileUtilities.createDirectory(FileUtilities.getDirectoryForFile(exp.fp));
+      FileUtilities.stringToFile(ooj, exp.fp);
+    }
+    Assertions.assertNull(diff, diff);
   }
 
   private static @Nonnull OperationOutcome makeOperationOutcome(ValueSetExpansionOutcome vse) {

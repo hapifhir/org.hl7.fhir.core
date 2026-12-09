@@ -41,19 +41,17 @@ public class MimeType {
   private String source;
   private String base;
   private Map<String, String> params = new HashMap<String, String>();
+  private boolean unterminatedQuote;
 
   public MimeType(String s) {
     source = s;
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
-    String[] split = s.split("\\;");
-    for (String ss : split) {
+    for (String ss : splitParameters(s)) {
       String p = ss.trim();
       if (base == null)
         base = p;
-      else
-        params.put(p.substring(0, p.indexOf("=")), p.substring(p.indexOf("=")+1));
+      else if (p.contains("="))
+        params.put(p.substring(0, p.indexOf("=")).trim(), unquote(p.substring(p.indexOf("=")+1).trim()));
     }
     if ("xml".equals(base))
       base = "application/fhir+xml";
@@ -61,6 +59,67 @@ public class MimeType {
       base = "application/fhir+json";
     if ("ttl".equals(base))
       base = "application/fhir+ttl";
+  }
+
+  /**
+   * The parts of a mime type between the ';'s - but not a ';' in a quoted-string (a parameter value can be
+   * "a;b"). A quoted-string that isn't closed makes the mime type invalid (see isValid)
+   */
+  private List<String> splitParameters(String s) {
+    boolean[] unterminated = new boolean[1];
+    List<String> result = splitOutsideQuotes(s, ';', unterminated);
+    if (unterminated[0]) {
+      unterminatedQuote = true;
+    }
+    return result;
+  }
+
+  /**
+   * The parts of s between the separators, but not a separator in a quoted-string (with \\ escapes in it). unterminated[0]
+   * is set if the last quoted-string isn't closed
+   */
+  private static List<String> splitOutsideQuotes(String s, char separator, boolean[] unterminated) {
+    List<String> result = new ArrayList<>();
+    StringBuilder b = new StringBuilder();
+    boolean quoted = false;
+    for (int i = 0; i < s.length(); i++) {
+      char c = s.charAt(i);
+      if (quoted && c == '\\' && i < s.length() - 1) {
+        b.append(c);
+        i++;
+        c = s.charAt(i);
+      } else if (c == '"') {
+        quoted = !quoted;
+      } else if (c == separator && !quoted) {
+        result.add(b.toString());
+        b.setLength(0);
+        continue;
+      }
+      b.append(c);
+    }
+    result.add(b.toString());
+    unterminated[0] = quoted;
+    return result;
+  }
+
+  /**
+   * A parameter value as RFC 9110 has it: a token, or a quoted-string (which a value with
+   * characters like ':' or '/' in it - a URL - has to be), with its quotes and escapes removed
+   */
+  private static String unquote(String v) {
+    if (v.length() < 2 || !v.startsWith("\"") || !v.endsWith("\"")) {
+      return v;
+    }
+    StringBuilder b = new StringBuilder();
+    for (int i = 1; i < v.length() - 1; i++) {
+      char c = v.charAt(i);
+      if (c == '\\' && i < v.length() - 2) {
+        i++;
+        c = v.charAt(i);
+      }
+      b.append(c);
+    }
+    return b.toString();
   }
 
   public String main() {
@@ -94,17 +153,18 @@ public class MimeType {
   }
 
   public boolean isValid() {
-    return (Utilities.existsInList(main(), "application", "audio", "font", "example", "image", "message", "model", "multipart", "text", "video") || main().startsWith("x-")) && !Utilities.noString(sub());
+    return !unterminatedQuote && (Utilities.existsInList(main(), "application", "audio", "font", "example", "image", "message", "model", "multipart", "text", "video") || main().startsWith("x-")) && !Utilities.noString(sub());
   }
 
   public static List<MimeType> parseList(String listString) {
     List<MimeType> result = new ArrayList<MimeType>();
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
-    String[] mimeTypes = listString.split("\\,");
-    for (String mimeType : mimeTypes)
+    // not a comma in a quoted parameter value (text/plain; x="a,b", text/html is two types)
+    for (String mimeType : splitOutsideQuotes(listString, ',', new boolean[1])) {
+      if (!mimeType.trim().isEmpty()) { // "a, b," is two types, not three
         result.add(new MimeType(mimeType));
+      }
+    }
     return result;
   }
 

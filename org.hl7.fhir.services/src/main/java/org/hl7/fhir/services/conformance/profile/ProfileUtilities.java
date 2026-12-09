@@ -79,6 +79,7 @@ import org.hl7.fhir.utilities.xml.SchematronWriter.SchematronType;
 import org.hl7.fhir.utilities.xml.SchematronWriter.Section;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 
+import javax.annotation.Nullable;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.*;
@@ -418,6 +419,7 @@ public class ProfileUtilities {
   private boolean newSlicingProcessing;
   private String defWebRoot;
   private boolean autoFixSliceNames;
+  @Nullable
   private XVerExtensionManager xver;
   private boolean wantFixDifferentialFirstElementType;
   private Set<String> masterSourceFileNames;
@@ -1590,11 +1592,11 @@ public class ProfileUtilities {
 
 
   private boolean isCompatibleType(String base, StructureDefinition sdt) {
-    StructureDefinition sdb = context.fetchTypeDefinition(base);
+    StructureDefinition sdb = context.fetchTypeDefinitionRaw(base);
     if (sdb.getType().equals(sdt.getType())) {
       return true;
     }
-    StructureDefinition sd = context.fetchTypeDefinition(sdt.getType());
+    StructureDefinition sd = context.fetchTypeDefinitionRaw(sdt.getType());
     while (sd != null) {
       if (sd.getType().equals(sdb.getType())) {
         return true;
@@ -2033,7 +2035,9 @@ public class ProfileUtilities {
       return null;
     }
     Set<String> res = new HashSet<>();
-    StructureDefinition sd = context == null ? null : context.fetchTypeDefinition(type);
+    // only the type definition's own extensions are read, so it doesn't need a snapshot: the type may be the one
+    // whose snapshot is being generated (core #2895)
+    StructureDefinition sd = context == null ? null : context.fetchTypeDefinitionRaw(type);
     if (sd != null && sd.hasExtension(ExtensionDefinitions.EXT_TYPE_CHARACTERISTICS)) {
       for (Extension ext : sd.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_CHARACTERISTICS)) {
         if (ext.hasValue()) {
@@ -3766,9 +3770,9 @@ public class ProfileUtilities {
         matchType = true;
       }
       if (!matchType) {
-        StructureDefinition sdt = context.fetchTypeDefinition(tt);
+        StructureDefinition sdt = context.fetchTypeDefinitionRaw(tt);
         if (sdt != null && (sdt.getAbstract() || sdt.getKind() == StructureDefinitionKind.LOGICAL)) {
-          StructureDefinition sdb = context.fetchTypeDefinition(t);
+          StructureDefinition sdb = context.fetchTypeDefinitionRaw(t);
           while (sdb != null && !matchType) {
             matchType = sdb.getType().equals(sdt.getType());
             sdb = findProfile(sdb.getBaseDefinitionElement(), sdb);
@@ -3889,7 +3893,8 @@ public class ProfileUtilities {
       if (Utilities.existsInList(code, "Coding", "CodeableConcept", "Quantity", "uri", "string", "code", "CodeableReference")) {
         return true;
       }
-      StructureDefinition sd = context.fetchTypeDefinition(code);
+      // as getTypeCharacteristics, only the type definition's own extensions are read: no snapshot (core #2895)
+      StructureDefinition sd = context.fetchTypeDefinitionRaw(code);
       if (sd != null && sd.hasExtension(ExtensionDefinitions.EXT_BINDING_STYLE)) {
         return true;
       }
@@ -4127,7 +4132,7 @@ public class ProfileUtilities {
   }
 
   private boolean isDataType(String value) {
-    StructureDefinition sd = context.fetchTypeDefinition(value);
+    StructureDefinition sd = context.fetchTypeDefinitionRaw(value);
     if (sd == null) // might be running before all SDs are available
       return Utilities.existsInList(value, "Address", "Age", "Annotation", "Attachment", "CodeableConcept", "Coding", "ContactPoint", "Count", "Distance", "Duration", "HumanName", "Identifier", "Money", "Period", "Quantity", "Range", "Ratio", "Reference", "SampledData", "Signature", "Timing", 
             "ContactDetail", "Contributor", "DataRequirement", "Expression", "ParameterDefinition", "RelatedArtifact", "TriggerDefinition", "UsageContext");
@@ -4136,7 +4141,7 @@ public class ProfileUtilities {
   }
 
   private boolean isConstrainedDataType(String value) {
-    StructureDefinition sd = context.fetchTypeDefinition(value);
+    StructureDefinition sd = context.fetchTypeDefinitionRaw(value);
     if (sd == null) // might be running before all SDs are available
       return Utilities.existsInList(value, "SimpleQuantity", "MoneyQuantity");
     else 
@@ -4144,7 +4149,7 @@ public class ProfileUtilities {
   }
 
   private String baseType(String value) {
-    StructureDefinition sd = context.fetchTypeDefinition(value);
+    StructureDefinition sd = context.fetchTypeDefinitionRaw(value);
     if (sd != null) // might be running before all SDs are available
       return sd.getTypeName();
     if (Utilities.existsInList(value, "SimpleQuantity", "MoneyQuantity"))
@@ -4154,7 +4159,7 @@ public class ProfileUtilities {
 
 
   protected boolean isPrimitive(String value) {
-    StructureDefinition sd = context.fetchTypeDefinition(value);
+    StructureDefinition sd = context.fetchTypeDefinitionRaw(value);
     if (sd == null) // might be running before all SDs are available
       return Utilities.existsInList(value, "base64Binary", "boolean", "canonical", "code", "date", "dateTime", "decimal", "id", "instant", "integer", "integer64", "markdown", "oid", "positiveInt", "string", "time", "unsignedInt", "uri", "url", "uuid");
     else 
@@ -5050,7 +5055,7 @@ public class ProfileUtilities {
   private org.hl7.fhir.services.elementmodel.Element createExampleElement(StructureDefinition profile, ElementDefinition ed, ExampleValueAccessor accessor) throws FHIRException {
     DataType v = accessor.getExampleValue(ed);
     if (v != null) {
-      return new ObjectConverter(context).convert(new Property(context, ed, profile), v);
+      return new ObjectConverter(context, this).convert(new Property(context, ed, profile), v);
     } else {
       org.hl7.fhir.services.elementmodel.Element res = new org.hl7.fhir.services.elementmodel.Element(tail(ed.getPath()), new Property(context, ed, profile));
       boolean hasValue = false;
@@ -5358,7 +5363,7 @@ public class ProfileUtilities {
     return base;
   }
 
-  public ProfileUtilities setXver(XVerExtensionManager xver) {
+  public ProfileUtilities setXver(@Nullable XVerExtensionManager xver) {
     this.xver = xver;
     return this;
   }

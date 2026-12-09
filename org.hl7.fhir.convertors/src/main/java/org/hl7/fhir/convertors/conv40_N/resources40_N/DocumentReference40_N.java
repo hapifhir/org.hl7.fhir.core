@@ -333,7 +333,9 @@ public class DocumentReference40_N {
     }
     // if the R4 code doesn't make the same concept again, the concept goes in a 5.0 extension
     org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.DocumentReference.DocumentRelationshipType> plain = tgt.copy();
-    plain.getExtension().clear();
+    // (with the code's id and extensions, which are the concept's: they don't need the concept kept. The R4
+    // Enumeration.copy() leaves the id out)
+    plain.setId(tgt.getId());
     CodeableConcept40_N.keepCodeableConcept(src, tgt, plain.hasValue() ? convertDocumentRelationshipType(plain) : null, RELATES_TO_CODE_URL);
     return tgt;
   }

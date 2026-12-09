@@ -71,6 +71,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
+import javax.annotation.Nullable;
+
 /**
  * This implements a two level cache. 
  *  - a temporary cache for remembering previous local operations
@@ -221,7 +223,7 @@ public class TerminologyCache {
   private static final String TEMP_FILE_EXTENSION = ".tmp";
   private static final String CAPABILITY_STATEMENT_TITLE = ".capabilityStatement";
   private static final String TERMINOLOGY_CAPABILITIES_TITLE = ".terminologyCapabilities";
-  private static final String FIXED_CACHE_VERSION = "4"; // last change: change the way tx.fhir.org handles expansions
+  private static final String FIXED_CACHE_VERSION = "5"; // last change: expansions are cached by their expansion parameters (count etc.)
 
   /**
    * Minimum interval between persistent saves of a single NamedCache. Writes within this
@@ -596,7 +598,7 @@ public class TerminologyCache {
     if (verFile.exists()) {
       String ver = FileUtilities.fileToString(verFile);
       if (!ver.equals(FIXED_CACHE_VERSION)) {
-        log.info("Terminology Cache Version has changed from 1 to "+FIXED_CACHE_VERSION+", so clearing txCache");
+        log.info("Terminology Cache Version has changed from "+ver+" to "+FIXED_CACHE_VERSION+", so clearing txCache");
         clear();
       }
       FileUtilities.stringToFile(FIXED_CACHE_VERSION, verFile);
@@ -851,8 +853,8 @@ public class TerminologyCache {
       } else if (vs != null && vs.hasUrl()) {
           ct.request = "{\"code\" : "+json.composeString(code, "codeableConcept")+", \"url\": \""+Utilities.escapeJson(vs.getUrl())
             +"\""+(options == null ? "" : ", "+options.toJson())+pathJS+", \"profile\": "+expJS+"}\r\n";
-      } else if (options.getVsAsUrl()) {
-        ct.request = "{\"code\" : "+json.composeString(code, "code")+", \"valueSet\" :"+extracted(json, vs)+(options == null ? "" : ", "+options.toJson())+pathJS+", \"profile\": "+expJS+"}";
+      } else if (options != null && options.getVsAsUrl()) {
+        ct.request = "{\"code\" : "+json.composeString(code, "code")+", \"valueSet\" :"+extracted(json, vs)+", "+options.toJson()+pathJS+", \"profile\": "+expJS+"}";
       } else {
         ValueSet vsc = getVSEssense(vs);
         ct.request = "{\"code\" : "+json.composeString(code, "code")+", \"valueSet\" :"+(vsc == null ? "null" : extracted(json, vsc))+(options == null ? "" : ", "+options.toJson())+pathJS+", \"profile\": "+expJS+"}";
@@ -942,7 +944,7 @@ public class TerminologyCache {
     }
   }
 
-  public ValueSet getVSEssense(ValueSet vs) {
+  public @Nullable ValueSet getVSEssense(ValueSet vs) {
     if (vs == null)
       return null;
     ValueSet vsc = new ValueSet();
@@ -955,16 +957,26 @@ public class TerminologyCache {
   }
 
   public CacheToken generateExpandToken(ValueSet vs, ExpansionOptions options) {
+    return generateExpandToken(vs, options, null);
+  }
+
+  /**
+   * The key for an expansion: the value set (its url and version, or its content), and what the expansion was asked
+   * for - hierarchical, the language, and the expansion parameters (count, offset, displayLanguage, system-version,
+   * activeOnly...), which change what the expansion is. Without the parameters, an expansion made with one count (or
+   * one system-version) would be the answer for another
+   */
+  public CacheToken generateExpandToken(ValueSet vs, ExpansionOptions options, Parameters parameters) {
     CacheToken ct = new CacheToken();
     nameCacheToken(vs, ct);
     if (vs.hasUrl() && vs.hasVersion()) {
-      ct.request = "{\"hierarchical\" : "+(options.isHierarchical() ? "true" : "false")+(options.hasLanguage() ?  ", \"language\": \""+options.getLanguage()+"\"" : "")+", \"url\": \""+Utilities.escapeJson(vs.getUrl())+"\", \"version\": \""+Utilities.escapeJson(vs.getVersion())+"\"}\r\n";
+      ct.request = "{\"hierarchical\" : "+(options.isHierarchical() ? "true" : "false")+(options.hasLanguage() ?  ", \"language\": \""+options.getLanguage()+"\"" : "")+", \"url\": \""+Utilities.escapeJson(vs.getUrl())+"\", \"version\": \""+Utilities.escapeJson(vs.getVersion())+"\""+expandParameters(parameters)+"}\r\n";
     } else {
       ValueSet vsc = getVSEssense(vs);
       JsonParser json = new JsonParser();
       json.setOutputStyle(OutputStyle.PRETTY);
       try {
-        ct.request = "{\"hierarchical\" : "+(options.isHierarchical() ? "true" : "false")+(options.hasLanguage() ?  ", \"language\": \""+options.getLanguage()+"\"" : "")+", \"valueSet\" :"+extracted(json, vsc)+"}\r\n";
+        ct.request = "{\"hierarchical\" : "+(options.isHierarchical() ? "true" : "false")+(options.hasLanguage() ?  ", \"language\": \""+options.getLanguage()+"\"" : "")+", \"valueSet\" :"+extracted(json, vsc)+expandParameters(parameters)+"}\r\n";
       } catch (IOException e) {
         throw new Error(e);
       }
@@ -974,10 +986,29 @@ public class TerminologyCache {
   }
   
   public CacheToken generateExpandToken(String url, ExpansionOptions options) {
+    return generateExpandToken(url, options, null);
+  }
+
+  /** see {@link #generateExpandToken(ValueSet, ExpansionOptions, Parameters)} */
+  public CacheToken generateExpandToken(String url, ExpansionOptions options, Parameters parameters) {
     CacheToken ct = new CacheToken();
-    ct.request = "{\"hierarchical\" : "+(options.isHierarchical() ? "true" : "false")+(options.hasLanguage() ?  ", \"language\": \""+options.getLanguage()+"\"" : "")+", \"url\": \""+Utilities.escapeJson(url)+"\"}\r\n";
+    ct.request = "{\"hierarchical\" : "+(options.isHierarchical() ? "true" : "false")+(options.hasLanguage() ?  ", \"language\": \""+options.getLanguage()+"\"" : "")+", \"url\": \""+Utilities.escapeJson(url)+"\""+expandParameters(parameters)+"}\r\n";
     ct.key = String.valueOf(hashJson(ct.request));
     return ct;
+  }
+
+  /** the expansion parameters, as part of an expansion's key (nothing if there are none, so those keys are as they were) */
+  private String expandParameters(Parameters parameters) {
+    if (parameters == null || !parameters.hasParameter()) {
+      return "";
+    }
+    try {
+      JsonParser json = new JsonParser();
+      json.setOutputStyle(OutputStyle.PRETTY);
+      return ", \"parameters\" : " + json.composeString(parameters);
+    } catch (IOException e) {
+      throw new Error(e);
+    }
   }
 
   public void nameCacheToken(ValueSet vs, CacheToken ct) {

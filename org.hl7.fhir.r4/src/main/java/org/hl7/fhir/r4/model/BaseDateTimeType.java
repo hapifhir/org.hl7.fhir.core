@@ -990,7 +990,8 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
     return getTimeZone() != null;
   }
 
-  public static Integer compareTimes(BaseDateTimeType left, BaseDateTimeType right, Integer def) {
+  @Nullable
+  public static Integer compareTimes(BaseDateTimeType left, BaseDateTimeType right, @Nullable Integer def) {
     if (left.getYear() < right.getYear()) {
       return -1;
     } else if (left.getYear() > right.getYear()) {
