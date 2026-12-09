@@ -116,6 +116,17 @@ public class FilesystemPackageManagerTests {
   }
 
   @Test
+  void testCacheFolderThatIsAFile() throws IOException {
+    // what the cache is given exists, but isn't a folder: said so, rather than failing at the first use of the cache
+    File base = ManagedFileAccess.fromPath(Files.createTempDirectory("fpcm-notAFolder"));
+    File aFile = new File(base, "a-file");
+    Files.writeString(aFile.toPath(), "not a folder");
+
+    IOException e = assertThrows(IOException.class, () -> new FilesystemPackageCacheManager.Builder().withCacheFolder(aFile.getAbsolutePath()).build());
+    assertThat(e.getMessage()).contains(aFile.getAbsolutePath()).contains("isn't a folder");
+  }
+
+  @Test
   void testCorruptPackageCleanup() throws IOException {
     File cacheDirectory = ManagedFileAccess.fromPath(Files.createTempDirectory("fpcm-multithreadingTest"));
 

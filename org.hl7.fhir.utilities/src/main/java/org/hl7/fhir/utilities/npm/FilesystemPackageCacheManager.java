@@ -239,8 +239,10 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
       if (!(cacheFolder.exists())) {
         FileUtilities.createDirectory(cacheFolder.getAbsolutePath());
+        checkCacheFolderUsable(true);
         createIniFile();
       } else {
+        checkCacheFolderUsable(false);
         if (!iniFileExists()) {
           createIniFile();
         }
@@ -253,6 +255,26 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
       }
       return null;
     });
+  }
+
+  /**
+   * The cache folder has to be a folder that can be listed. Creating it fails silently (File.mkdirs()), and a folder
+   * that can't be read lists as null, so without this the first use of the cache failed with a NullPointerException
+   * instead of saying what's wrong (e.g. the system cache, /var/lib/.fhir/packages, which the user may not be allowed
+   * to create)
+   *
+   * @param created whether the folder has just been created (or that was tried)
+   * @throws IOException saying which folder, and what's wrong with it
+   */
+  private void checkCacheFolderUsable(boolean created) throws IOException {
+    if (!cacheFolder.isDirectory()) {
+      throw new IOException(created
+          ? "The package cache folder "+cacheFolder.getAbsolutePath()+" doesn't exist, and couldn't be created (does this user have permission to create it?)"
+          : "The package cache folder "+cacheFolder.getAbsolutePath()+" isn't a folder");
+    }
+    if (cacheFolder.list() == null) {
+      throw new IOException("The package cache folder "+cacheFolder.getAbsolutePath()+" can't be read by this user");
+    }
   }
 
   /*
