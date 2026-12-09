@@ -270,14 +270,15 @@ class TerminologyClientManagerRoutingTest {
   }
 
   @Test
-  void testCandidateWhoseTerminologyCapabilitiesSaysContentNotPresentIsSearched() throws IOException {
+  void testCandidateWhoseTerminologyCapabilitiesSaysContentNotPresentIsUsedWithoutSearching() throws IOException {
+    // listing a code system in TerminologyCapabilities says the server supports it, whatever
+    // content it reports (e.g. a stub for a code system it holds in its own tables)
     listedNotPresent.put(X, systems(CS_C));
-    listedNotPresent.put(Y, systems(CS_C));
     hosted.put(Y, systems(CS_C));
     TestManager mgr = makeManager();
     TerminologyClientContext tc = mgr.chooseServer(null, systems(CS_C), false);
-    assertEquals(Y, tc.getAddress());
-    assertTrue(searches.stream().anyMatch(q -> q.startsWith(X+"|")), "X should have been searched: "+searches);
+    assertEquals(X, tc.getAddress());
+    assertEquals(0, searches.size(), "the TerminologyCapabilities is enough: "+searches);
   }
 
   private static ValueSet valueSetOnA(boolean requireSupplement) {

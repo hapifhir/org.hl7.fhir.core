@@ -75,6 +75,8 @@ public class JsonCreatorDirect implements JsonCreator {
 
   private Writer writer;
   private boolean pretty;
+  // RFC 8785 (JCS) string escaping, for canonical JSON (see JsonCreatorCanonical)
+  private boolean canonicalEscaping;
   private boolean comments;
   private boolean named;
   private int indent;
@@ -228,11 +230,53 @@ public class JsonCreatorDirect implements JsonCreator {
     setValued(true);
   }
 
+  /**
+   * Escape strings as RFC 8785 (JSON Canonicalization Scheme) has them: only ", \ and the
+   * control characters, with the short forms where JSON has them. Everything else -
+   * non-ASCII characters, Unicode whitespace like U+00A0 - is written as it is, which a
+   * signature over canonical JSON depends on.
+   */
+  public JsonCreatorDirect setCanonicalEscaping(boolean canonicalEscaping) {
+    this.canonicalEscaping = canonicalEscaping;
+    return this;
+  }
+
+  public static String escapeJsonCanonical(String value) {
+    if (value == null) {
+      return "";
+    }
+    StringBuilder b = null;
+    for (int i = 0; i < value.length(); i++) {
+      char c = value.charAt(i);
+      String e;
+      switch (c) {
+        case '"': e = "\\\""; break;
+        case '\\': e = "\\\\"; break;
+        case '\b': e = "\\b"; break;
+        case '\f': e = "\\f"; break;
+        case '\n': e = "\\n"; break;
+        case '\r': e = "\\r"; break;
+        case '\t': e = "\\t"; break;
+        default: e = c < 0x20 ? String.format("\\u%04x", (int) c) : null;
+      }
+      if (e != null) {
+        if (b == null) {
+          b = new StringBuilder(value.length() + 16);
+          b.append(value, 0, i);
+        }
+        b.append(e);
+      } else if (b != null) {
+        b.append(c);
+      }
+    }
+    return b == null ? value : b.toString();
+  }
+
   @Override
   public void name(String name) throws IOException {
     checkState();
     append("\"");
-    append(name);
+    append(canonicalEscaping ? escapeJsonCanonical(name) : name);
     append("\"");
     named = true;
   }
@@ -241,7 +285,7 @@ public class JsonCreatorDirect implements JsonCreator {
   public void value(String value) throws IOException {
     checkState();
     append("\"");
-    append(Utilities.escapeJson(value));
+    append(canonicalEscaping ? escapeJsonCanonical(value) : Utilities.escapeJson(value));
     append("\"");
     setValued(true);
   }

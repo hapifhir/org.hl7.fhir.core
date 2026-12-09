@@ -25,6 +25,10 @@ v: {
   "resourceType" : "OperationOutcome",
   "issue" : [{
     "extension" : [{
+      "url" : "http://hl7.org/fhir/4.0/StructureDefinition/extension-OperationOutcome.issue.location",
+      "valueString" : "Coding.code"
+    },
+    {
       "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
       "valueUrl" : "https://tx.fhir.de/fhir"
     }],
@@ -41,6 +45,10 @@ v: {
   },
   {
     "extension" : [{
+      "url" : "http://hl7.org/fhir/4.0/StructureDefinition/extension-OperationOutcome.issue.location",
+      "valueString" : "Coding.code"
+    },
+    {
       "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
       "valueUrl" : "https://tx.fhir.de/fhir"
     }],

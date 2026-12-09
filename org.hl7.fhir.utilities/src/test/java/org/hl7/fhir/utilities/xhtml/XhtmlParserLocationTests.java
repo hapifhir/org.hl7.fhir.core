@@ -53,7 +53,7 @@ class XhtmlParserLocationTests {
       Arguments.of("<div>\r\n  <p>line one\r\nline two\nline three\r\n</p>\r\n  <a href=\"x.html#y\" title=\"a &lt; b\">link</a>\r\n</div>",
         "document@?;div@1:2;text@1:5 [\r\n  ];p@2:5;text@2:6 [line one\r\nline two\nline three\r\n];text@5:2 [\r\n  ];a@6:5 href=[x.html#y] title=[a < b];text@6:39 [link];text@6:44 [\r\n];"),
       Arguments.of("<div><img src=unquoted alt=x/><input checked value=v/></div>",
-        "document@?;div@1:2;img@1:7 src=[unquoted alt=x];input@1:32 checked=[null] value=[v];"),
+        "document@?;div@1:2;img@1:7 src=[unquoted] alt=[x];input@1:32 checked=[null] value=[v];"),
       Arguments.of("<div data-long-attribute-name.with:chars_and-dashes=\"v\"><span>&#x41;&#66;&nbsp;tail</span></div>",
         "document@?;div@1:2 data-long-attribute-name.with:chars_and-dashes=[v];span@1:58;text@1:62 [AB\u00a0tail];"),
       Arguments.of("<div><p>unterminated <b>bold</p> after</div>",

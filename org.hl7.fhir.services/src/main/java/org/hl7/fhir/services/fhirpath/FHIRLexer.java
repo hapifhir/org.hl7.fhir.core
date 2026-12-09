@@ -124,10 +124,13 @@ public class FHIRLexer {
       return true;
 
     if ((current.charAt(0) >= 'A' && current.charAt(0) <= 'Z') || (current.charAt(0) >= 'a' && current.charAt(0) <= 'z')) {
-      for (int i = 1; i < current.length(); i++) 
-        if (!( (current.charAt(1) >= 'A' && current.charAt(1) <= 'Z') || (current.charAt(1) >= 'a' && current.charAt(1) <= 'z') ||
-            (current.charAt(1) >= '0' && current.charAt(1) <= '9')))
+      // the same characters next() reads into a name
+      for (int i = 1; i < current.length(); i++) {
+        char ch = current.charAt(i);
+        if (!((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_')) {
           return false;
+        }
+      }
       return true;
     }
     return false;
@@ -308,9 +311,9 @@ public class FHIRLexer {
         }
         int start = cursor+2;
         while (cursor < source.length() - 1 && (cursor < start || !"*/".equals(source.substring(cursor, cursor+2)))) { 
+          // checkChar moves the location on (a column, or to the next line)
           last13 = currentLocation.checkChar(source.charAt(cursor), last13);
           cursor++;        
-          currentLocation.incColumn();
         }
         if (cursor >= source.length() -1) {
           throw error("Unfinished comment");

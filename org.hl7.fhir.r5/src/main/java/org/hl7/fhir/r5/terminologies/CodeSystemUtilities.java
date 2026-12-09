@@ -986,6 +986,9 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     }
     supplements = toMerge;
     ret.setUserData(UserDataNames.CS_SUPPLEMENT_LIST, all);
+    // the code system as loaded, before anything was merged into it: what it has in it can be looked at (and
+    // what was found cached) there, rather than in each new merged copy
+    ret.setUserData(UserDataNames.CS_SUPPLEMENT_BASE, cs.hasUserData(UserDataNames.CS_SUPPLEMENT_BASE) ? cs.getUserData(UserDataNames.CS_SUPPLEMENT_BASE) : cs);
     // readers (ValueSetValidator.resolveCodeSystem, ValueSetExpander) split this on "," alone, so the
     // separator must be a bare comma: the default ", " left every supplement after the first with a
     // leading space, and so never matched the url it was required by (useSupplement)

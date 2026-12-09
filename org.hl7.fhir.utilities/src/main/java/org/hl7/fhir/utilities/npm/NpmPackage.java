@@ -417,6 +417,7 @@ public class NpmPackage {
   public static final long DEFAULT_MAX_LOAD_SIZE = 1536L * 1024 * 1024;
   private static long defaultMaxLoadSize = DEFAULT_MAX_LOAD_SIZE; // 0 = no limit
   private long maxLoadSize = defaultMaxLoadSize;
+  private boolean allowDuplicateNames;
 
   /**
    * Constructor
@@ -594,11 +595,39 @@ public class NpmPackage {
     return res;
   }
 
+  /**
+   * Load a package, taking it even if it has more than one file of the same name (keeping the first, except in the
+   * examples folder, where the last is kept, as it is when not lenient) - see
+   * {@link #readTgz(InputStream, String, long, boolean, TgzEntryHandler)}. For the XIG only
+   */
+  public static NpmPackage fromPackageAllowingDuplicateNames(InputStream tgz, String desc) throws IOException {
+    NpmPackage res = new NpmPackage();
+    res.allowDuplicateNames = true;
+    res.readStream(tgz, desc, false);
+    return res;
+  }
+
   public static NpmPackage extractFromTgz(InputStream tgz, String desc, String tempDir, boolean minimal) throws IOException {
+    return extractFromTgz(tgz, desc, tempDir, minimal, false);
+  }
+
+  /**
+   * The file, beside the package folder in an extracted package, that says that the package was extracted leniently
+   * (allowDuplicateNames) and that files were skipped: a reader that isn't lenient must not use it (see
+   * {@link FilesystemPackageCacheManager}). It lists the names that were skipped
+   */
+  public static final String DUPLICATE_NAMES_MARKER = "duplicate-names-skipped.txt";
+
+  /**
+   * see {@link #readTgz(InputStream, String, long, boolean, TgzEntryHandler)} for allowDuplicateNames. If files were
+   * skipped, the names are written to {@link #DUPLICATE_NAMES_MARKER} in tempDir
+   */
+  public static NpmPackage extractFromTgz(InputStream tgz, String desc, String tempDir, boolean minimal, boolean allowDuplicateNames) throws IOException {
     FileUtilities.createDirectory(tempDir);
+    List<String> skipped = new ArrayList<>();
 
     // no instance yet, so only the default limit applies here
-    long size = readTgz(tgz, desc, defaultMaxLoadSize, new TgzEntryHandler() {
+    long size = readTgz(tgz, desc, defaultMaxLoadSize, allowDuplicateNames, new TgzEntryHandler() {
       @Override
       public void folder(String name) throws IOException {
         if (!Utilities.noString(name)) {
@@ -614,7 +643,15 @@ public class NpmPackage {
           content.transferTo(dst);
         }
       }
+
+      @Override
+      public void skipped(String name) {
+        skipped.add(name);
+      }
     });
+    if (!skipped.isEmpty()) {
+      FileUtilities.stringToFile(String.join("\n", skipped) + "\n", Utilities.path(tempDir, DUPLICATE_NAMES_MARKER));
+    }
     try {
       NpmPackage npm = NpmPackage.fromFolderMinimal(tempDir);
       npm.setSize((int) Math.min(size, Integer.MAX_VALUE));
@@ -668,7 +705,7 @@ public class NpmPackage {
 
   public void readStream(InputStream tgz, String desc, boolean progress) throws IOException {
     NpmPackageReadLogger readLogger = new NpmPackageReadLogger(progress);
-    readTgz(tgz, desc, maxLoadSize, new TgzEntryHandler() {
+    readTgz(tgz, desc, maxLoadSize, allowDuplicateNames, new TgzEntryHandler() {
       private boolean haveLoggedDotSlashPrefixWarning = false;
 
       @Override
@@ -776,6 +813,14 @@ public class NpmPackage {
      * what has been decompressed past the limit. Content doesn't need to be closed, and can't be read once this returns
      */
     void file(String name, InputStream content) throws IOException;
+
+    /**
+     * a file that was skipped: a second file of a name that a reader that isn't lenient would refuse (see
+     * readTgz's allowDuplicateNames)
+     */
+    default void skipped(String name) throws IOException {
+      // nothing
+    }
   }
 
   /**
@@ -786,6 +831,19 @@ public class NpmPackage {
    * @return how many bytes the files decompressed to
    */
   public static long readTgz(InputStream tgz, String desc, long maxLoadSize, TgzEntryHandler handler) throws IOException {
+    return readTgz(tgz, desc, maxLoadSize, false, handler);
+  }
+
+  /**
+   * As {@link #readTgz(InputStream, String, long, TgzEntryHandler)}, but if allowDuplicateNames is true, a repeat of a
+   * name that {@link #checkDuplicateName} would refuse is skipped instead of refused, so the first file of the name is
+   * the one the handler gets; it's logged, and the handler is told about it ({@link TgzEntryHandler#skipped}). A
+   * repeat that is allowed anyway (in the examples folder) is handed on, as when not lenient, so the last is the one used.
+   * This is for tools that survey everything published (the XIG), where taking a broken package as best we can
+   * matters more than refusing it. Other readers should refuse. A skipped file still counts towards maxLoadSize: it's
+   * decompressed to get past it
+   */
+  public static long readTgz(InputStream tgz, String desc, long maxLoadSize, boolean allowDuplicateNames, TgzEntryHandler handler) throws IOException {
     GzipCompressorInputStream gzipIn;
     try {
       gzipIn = new GzipCompressorInputStream(tgz);
@@ -802,7 +860,14 @@ public class NpmPackage {
         if (entry.isDirectory()) {
           handler.folder(name);
         } else {
-          checkDuplicateName(names, name, desc);
+          NameCheck check = checkName(names, name, desc, allowDuplicateNames);
+          if (check == NameCheck.SKIP_REFUSED) {
+            loadedSize[0] = loadedSize[0] + Math.max(0, entry.getSize());
+            checkLoadedSize(loadedSize[0], maxLoadSize, desc);
+            log.warn("Package "+(desc == null ? "" : desc+" ")+"has more than one file named "+name+" (or names that are the same file to some systems); ignoring all but the first");
+            handler.skipped(name);
+            continue;
+          }
           handler.file(name, new FilterInputStream(tarIn) {
             @Override
             public int read() throws IOException {
@@ -846,16 +911,39 @@ public class NpmPackage {
    * file system that ignores case, they're one file, and the package cache refuses a name whose case doesn't match
    */
   public static void checkDuplicateName(Map<String, String> names, String name, String desc) throws IOException {
+    checkName(names, name, desc, false);
+  }
+
+  /** what readTgz does with a file: hand it on, or skip it (a repeat of a name that would be refused, when lenient) */
+  private enum NameCheck { ACCEPT, SKIP_REFUSED }
+
+  /**
+   * Adds name to names (keyed by {@link #entryNameKey}), and says what to do with the file. Not lenient: ACCEPT, or an
+   * IOException for a name that {@link #checkDuplicateName} refuses. Lenient: ACCEPT for the first file of a name, and
+   * for a repeat that is allowed (the examples folder), as when not lenient, so that the last is the one that is used
+   * either way; SKIP_REFUSED for a repeat that would have been refused, so the first of those is the one that is used
+   */
+  private static NameCheck checkName(Map<String, String> names, String name, String desc, boolean lenient) throws IOException {
     String key = entryNameKey(name);
     String earlier = names.putIfAbsent(key, name);
-    if (earlier != null && isInExampleFolder(key) && normalisedEntryName(earlier).equals(normalisedEntryName(name))) {
-      return;
+    if (earlier == null) {
+      return NameCheck.ACCEPT;
     }
-    if (earlier != null) {
-      throw new IOException("Refusing to load the package "+(desc == null ? "" : desc+" ")+"- "+(earlier.equals(name)
-        ? "it has more than one file named "+name
-        : "it has files named "+earlier+" and "+name+", which are the same file to some systems"));
+    boolean allowed = isAllowedDuplicate(key, earlier, name);
+    if (allowed) {
+      // (an allowed repeat is handed on, lenient or not: the last is the one that is used, the same either way)
+      return NameCheck.ACCEPT;
     }
+    if (lenient) {
+      return NameCheck.SKIP_REFUSED;
+    }
+    throw new IOException("Refusing to load the package "+(desc == null ? "" : desc+" ")+"- "+(earlier.equals(name)
+      ? "it has more than one file named "+name
+      : "it has files named "+earlier+" and "+name+", which are the same file to some systems"));
+  }
+
+  private static boolean isAllowedDuplicate(String key, String earlier, String name) {
+    return isInExampleFolder(key) && normalisedEntryName(earlier).equals(normalisedEntryName(name));
   }
 
   /** whether a file (its entryNameKey) is in one of the example folders, or a folder in one */

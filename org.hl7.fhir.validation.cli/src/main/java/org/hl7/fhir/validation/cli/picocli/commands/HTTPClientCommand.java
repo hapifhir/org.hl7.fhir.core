@@ -283,6 +283,9 @@ public class HTTPClientCommand implements Callable<Integer> {
     if (instanceValidatorOptions.doImplicitFHIRPathStringConversion) {
       uriBuilder.addParameter(ParamNames.DO_IMPLICIT_FHIR_PATH_STRING_CONVERSION, "true");
     }
+    if (instanceValidatorOptions.fhirPathTypesCaseInsensitive) {
+      uriBuilder.addParameter(ParamNames.FHIR_PATH_TYPES_CASE_INSENSITIVE, "true");
+    }
     if (instanceValidatorOptions.allowDoubleQuotesInFHIRPath) {
       uriBuilder.addParameter(ParamNames.ALLOW_DOUBLE_QUOTES_IN_FHIR_PATH, "true");
     }

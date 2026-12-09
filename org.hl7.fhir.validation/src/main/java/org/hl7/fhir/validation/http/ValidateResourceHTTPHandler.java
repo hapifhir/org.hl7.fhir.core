@@ -177,6 +177,9 @@ class ValidateResourceHTTPHandler extends BaseHTTPHandler implements HttpHandler
         case ParamNames.DO_IMPLICIT_FHIR_PATH_STRING_CONVERSION:
           params.setDoImplicitFHIRPathStringConversion(Boolean.parseBoolean(pair.getValue()));
           break;
+        case ParamNames.FHIR_PATH_TYPES_CASE_INSENSITIVE:
+          params.setFhirPathTypesCaseInsensitive(Boolean.parseBoolean(pair.getValue()));
+          break;
         case ParamNames.ALLOW_DOUBLE_QUOTES_IN_FHIR_PATH:
           params.setAllowDoubleQuotesInFHIRPath(Boolean.parseBoolean(pair.getValue()));
           break;

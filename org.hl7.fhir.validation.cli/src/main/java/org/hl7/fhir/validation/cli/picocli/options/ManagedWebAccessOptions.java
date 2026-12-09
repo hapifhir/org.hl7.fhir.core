@@ -3,6 +3,7 @@ package org.hl7.fhir.validation.cli.picocli.options;
 import lombok.AllArgsConstructor;
 import lombok.With;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
+import org.hl7.fhir.validation.service.utils.Common;
 import picocli.CommandLine;
 
 @AllArgsConstructor
@@ -30,6 +31,7 @@ public class ManagedWebAccessOptions {
    */
   public void applyOptions() {
     ManagedWebAccess.loadFromFHIRSettings();
+    ManagedWebAccess.setUserAgent(Common.getValidatorUserAgent());
     if (noHttpAccess) {
       ManagedWebAccess.setAccessPolicy(ManagedWebAccess.WebAccessPolicy.PROHIBITED);
     }

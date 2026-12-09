@@ -150,6 +150,46 @@ public class HierarchicalTableGenerator {
   public static final int CONTINUE_SLICE = 5;
   private static final String BACKGROUND_ALT_COLOR = "#F7F7F7";
   public static boolean ACTIVE_TABLES = false;
+  /**
+   * Whether the output must have no inline scripts or event handlers. Off by default: tables (and copy buttons) use inline
+   * scripts and event handlers, as they always have. The IG publisher turns it on: its pages can't have inline scripts or
+   * event handlers (their content security policy refuses them), so they get data- attributes instead (data-fhir-ht-table
+   * and data-fhir-ht-filters, data-fhir-ht-col-toggles, data-fhir-table-init, and data-fhir-action for what a click or
+   * typing does), and its own script (fhir-publisher-scripts.js) acts on those
+   */
+  public static boolean NO_INLINE_SCRIPTS = false;
+
+  /**
+   * Make an element do something when it's clicked, typed in or loaded: the event handler attribute (event, e.g. onClick)
+   * with inlineJs, or, with NO_INLINE_SCRIPTS, data-fhir-* attributes, which fhir-publisher-scripts.js acts on.
+   * dataAttributes are pairs: the name (after data-fhir-) and the value
+   */
+  public static void scriptHook(XhtmlNode node, String event, String inlineJs, String... dataAttributes) {
+    if (NO_INLINE_SCRIPTS) {
+      for (int i = 0; i + 1 < dataAttributes.length; i += 2) {
+        node.setAttribute("data-fhir-" + dataAttributes[i], dataAttributes[i + 1]);
+      }
+    } else {
+      node.setAttribute(event, inlineJs);
+    }
+  }
+
+  /**
+   * A JavaScript string literal (in single quotes) for the value: anything but an ASCII letter or digit, a space or one of
+   * -_.:/#[]= is written as \\uXXXX, so the literal can't be ended early by a quote, a backslash or a line break, and can't
+   * end a script element (no </script>) or an attribute
+   */
+  public static String jsString(String value) {
+    StringBuilder b = new StringBuilder("'");
+    for (char c : value.toCharArray()) {
+      if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || " -_.:/#[]=".indexOf(c) >= 0) {
+        b.append(c);
+      } else {
+        b.append(String.format("\\u%04X", (int) c));
+      }
+    }
+    return b.append("'").toString();
+  }
   public static String uuid = UUIDUtilities.makeUuidLC();
   private static Set<String> KNOWN_ROLES = Set.of("binding", "constraint", "obligation");;
 
@@ -1133,8 +1173,8 @@ public class HierarchicalTableGenerator {
     
     for (String s : Utilities.sorted(checkboxes.keySet())) {
       String id = "cb"+mid+"-"+checkboxes.get(s);
-      js += "document.getElementById('"+id+"').checked = 'false' != localStorage.getItem('ht-table-states-"+checkboxes.get(s)+"');\n";
-      js += "filterDesc(document.getElementById('"+mid+"'), '"+checkboxes.get(s)+"', document.getElementById('cb"+mid+"-"+checkboxes.get(s)+"').checked, document.getElementById('pp"+mid+"'));\n";
+      js += "document.getElementById("+jsString(id)+").checked = 'false' != localStorage.getItem("+jsString("ht-table-states-"+checkboxes.get(s))+");\n";
+      js += "filterDesc(document.getElementById("+jsString(mid)+"), "+jsString(checkboxes.get(s))+", document.getElementById("+jsString(id)+").checked, document.getElementById("+jsString("pp"+mid)+"));\n";
     }
 
     return js;
@@ -1204,7 +1244,7 @@ public class HierarchicalTableGenerator {
         XhtmlNode img = a.addTag("img");
         img.setAttribute("alt", "doco").style("background-color: inherit").setAttribute("src", model.getDocoImg());
         if (model.isActive()) {
-          img.setAttribute("onLoad", "fhirTableInit(this)");
+          scriptHook(img, "onLoad", "fhirTableInit(this)", "table-init", "true"); // fhir-publisher-scripts.js calls fhirTableInit for it
         }
       }
     }
@@ -1239,7 +1279,12 @@ public class HierarchicalTableGenerator {
       a.addText(" "+i18n.formatPhrase(RenderingI18nContext.SD_DOCO));
     }
     if (model.active && script) {
-      table.addTag("script").setAttribute("type", "text/javascript").tx(treeFilterJS(model.getId(), checkboxes));      
+      if (NO_INLINE_SCRIPTS) {
+        table.setAttribute("data-fhir-ht-table", model.getId());
+        table.setAttribute("data-fhir-ht-filters", String.join(" ", Utilities.sorted(checkboxes.values())));
+      } else {
+        table.addTag("script").setAttribute("type", "text/javascript").tx(treeFilterJS(model.getId(), checkboxes));
+      }
     }
     if (model.active && !model.getColumnToggles().isEmpty()) {
       return addColumnToggles(model, table);
@@ -1256,6 +1301,9 @@ public class HierarchicalTableGenerator {
     XhtmlNode div = new XhtmlNode(NodeType.Element, "div");
     XhtmlNode fs = div.addTag("fieldset");
     fs.setAttribute("id", "ct"+model.getId());
+    if (NO_INLINE_SCRIPTS) {
+      fs.setAttribute("data-fhir-ht-col-toggles", "true");
+    }
     fs.style("border: none; padding: 0; margin: 0 0 4px 0; font-size: 11px; font-family: verdana");
     XhtmlNode lg = fs.addTag("legend");
     lg.style("float: left; padding: 0 6px 0 0; font-weight: bold");
@@ -1267,11 +1315,13 @@ public class HierarchicalTableGenerator {
       input.setAttribute("type", "checkbox");
       input.setAttribute("checked", "checked");
       input.setAttribute("data-col-toggle", ct.getKey());
-      input.setAttribute("onClick", "htColToggle(this)");
+      scriptHook(input, "onClick", "htColToggle(this)", "action", "ht-col-toggle");
       lbl.tx(" "+ct.getLabel());
     }
     div.addChildNode(table);
-    div.addTag("script").setAttribute("type", "text/javascript").tx(columnToggleJS(model.getId()));
+    if (!NO_INLINE_SCRIPTS) {
+      div.addTag("script").setAttribute("type", "text/javascript").tx(columnToggleJS(model.getId()));
+    }
     return div;
   }
 
@@ -1289,7 +1339,7 @@ public class HierarchicalTableGenerator {
     b.append("    htColApply(k, cb.checked);\n");
     b.append("  };\n");
     b.append("}\n");
-    b.append("document.querySelectorAll('#ct"+mid+" input[data-col-toggle]').forEach(function(cb) {\n");
+    b.append("document.querySelectorAll("+jsString("#ct"+mid+" input[data-col-toggle]")+").forEach(function(cb) {\n");
     b.append("  var k = cb.getAttribute('data-col-toggle');\n");
     b.append("  var s = null;\n");
     b.append("  try { s = localStorage.getItem('ht-col-'+k); } catch (e) { }\n");
@@ -1483,7 +1533,7 @@ public class HierarchicalTableGenerator {
           throw new Error("Unrecognized indent level: " + indents.get(indents.size()-1));
         }
         if (table.isActive() && hasChildren) {
-          img.setAttribute("onClick", "tableRowAction(this)");
+          scriptHook(img, "onClick", "tableRowAction(this)", "action", "ht-row");
         }
       }
     }
@@ -1602,7 +1652,7 @@ public class HierarchicalTableGenerator {
       XhtmlNode input = span.input("filter",  "filter","text", null, 10);
       input.style("border: 1px #F0F0F0 solid; background-color: rgb(254, 254, 231);");
       input.setAttribute("aria-label", "Filter");
-      input.setAttribute("onInput", "filterTree(document.getElementById('"+mid+"'), event.target.value)");
+      scriptHook(input, "onInput", "filterTree(document.getElementById("+jsString(mid)+"), event.target.value)", "action", "ht-filter", "table", mid);
       if (checkboxes != null) {
         span.tx(" ");
         // a real button, so the filter panel can be opened from the keyboard (Tab to it, Enter or Space);
@@ -1614,7 +1664,7 @@ public class HierarchicalTableGenerator {
         btn.setAttribute("title", "Filters");
         btn.setAttribute("aria-controls", "pp"+mid);
         btn.style("background: none; border: 0; padding: 0; margin: 0; cursor: pointer");
-        btn.setAttribute("onClick", "showPanel(this, document.getElementById('"+mid+"'), document.getElementById('pp"+mid+"'))");
+        scriptHook(btn, "onClick", "showPanel(this, document.getElementById("+jsString(mid)+"), document.getElementById("+jsString("pp"+mid)+"))", "action", "ht-filter-panel", "table", mid);
         btn.img("tree-filter.png", ""); // decorative: the button carries the name
         XhtmlNode popupPanel = span.div();
         popupPanel.attribute("id", "pp"+mid);
@@ -1628,7 +1678,8 @@ public class HierarchicalTableGenerator {
           input = lbl.input(v, v, "checkbox", null, 1);
           input.setAttribute("id", "cb"+mid+"-"+checkboxes.get(s));
           input.setAttribute("checked", "true");
-          input.setAttribute("onClick", "filterDesc(document.getElementById('"+mid+"'), '"+v+"',event.target.checked, document.getElementById('pp"+mid+"'))");
+          scriptHook(input, "onClick", "filterDesc(document.getElementById("+jsString(mid)+"), "+jsString(v)+",event.target.checked, document.getElementById("+jsString("pp"+mid)+"))",
+              "action", "ht-filter-desc", "table", mid, "value", v);
           popupPanel.br();
         }
       }

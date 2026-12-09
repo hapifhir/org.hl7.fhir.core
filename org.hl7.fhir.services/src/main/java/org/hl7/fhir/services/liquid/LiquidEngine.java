@@ -2069,8 +2069,11 @@ public class LiquidEngine implements IHostApplicationServices {
       }
       for (String an : node.getAttributes().keySet()) {
         String cnt = node.getAttributes().get(an);
+        // in a URL, the values put in are escaped, but not what's around them: that's what the author wrote, and the
+        // validator has to see it as written (so not attribute(), which would escape the whole URL)
+        boolean url = XhtmlNode.isUrlAttribute(an);
         for (String n : vars.keySet()) {
-          cnt = cnt.replace(n, vars.get(n));
+          cnt = cnt.replace(n, url ? Utilities.escapeUrlChars(vars.get(n)) : vars.get(n));
         }
         if (!cnt.equals(node.getAttributes().get(an))) {
           node.getAttributes().put(an, cnt);

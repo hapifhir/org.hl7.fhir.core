@@ -397,8 +397,19 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       if (externalHostServices != null) {
         return setParentsBase(externalHostServices.resolveReference(engine, c.getAppContext(), url, identifier, refContext));
       } else if (fetcher != null) {
+        // through the fetch cache of the validation, like the reference validation - invariants such as 
+        // 'http://.../ConceptMap/x'.resolve() may resolve the same URL many times. Like there, only
+        // resources that were found are kept
+        Element cached = fetchCache.get(url);
+        if (cached != null) {
+          return cached;
+        }
         try {
-          return setParents(fetcher.fetch(InstanceValidator.this, c.getAppContext(), url));
+          Element fetched = setParents(fetcher.fetch(InstanceValidator.this, c.getAppContext(), url));
+          if (fetched != null) {
+            fetchCache.put(url, fetched);
+          }
+          return fetched;
         } catch (IOException e) {
           throw new FHIRException(e);
         }
@@ -663,6 +674,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     setAllowDoubleQuotesInFHIRPath(parameters.isAllowDoubleQuotesInFHIRPath());
     setNoUnicodeBiDiControlChars(parameters.isNoUnicodeBiDiControlChars());
     setDoImplicitFHIRPathStringConversion(parameters.isDoImplicitFHIRPathStringConversion());
+    setFhirPathTypesCaseInsensitive(parameters.isFhirPathTypesCaseInsensitive());
     setJurisdiction(CodeSystemUtilities.readCoding(parameters.getJurisdiction()));
     getSettings().getUsageContexts().clear(); // should be empty - the settings are fresh - but this method is public
     for (String usage : parameters.getUsages()) {
@@ -786,6 +798,18 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
   public void setDoImplicitFHIRPathStringConversion(boolean doImplicitFHIRPathStringConversion) {
     fpe.setDoImplicitStringConversion(doImplicitFHIRPathStringConversion);
+  }
+
+  /**
+   * Whether FHIR type names in FHIRPath is, as and ofType match whatever their case (String is FHIR.string): see
+   * FHIRPathEngine.setFhirPathTypesCaseInsensitive. Strongly discouraged - other FHIRPath engines won't do this
+   */
+  public boolean isFhirPathTypesCaseInsensitive() {
+    return fpe.isFhirPathTypesCaseInsensitive();
+  }
+
+  public void setFhirPathTypesCaseInsensitive(boolean fhirPathTypesCaseInsensitive) {
+    fpe.setFhirPathTypesCaseInsensitive(fhirPathTypesCaseInsensitive);
   }
 
   private boolean allowUnknownExtension(String url) {
@@ -3717,20 +3741,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
       if (type.equals("markdown") && htmlInMarkdownCheck != HtmlInMarkdownCheck.NONE) {
         if (!(path.endsWith(".comment") && parentNode.getElement().hasChild("path") && parentNode.getElement().getNamedChildValue("path").endsWith(".text.div"))) {
-          String processed = MarkDownProcessor.preProcess(elementValue);
-          if (!elementValue.equals(processed)) {
-            int i = 0;
-            while (i < elementValue.length() && elementValue.charAt(i) == processed.charAt(i)) {
-              i++;
-            }
-            if (i < elementValue.length()-1 ) {
-              if (!warningOrError(htmlInMarkdownCheck == HtmlInMarkdownCheck.ERROR, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML, elementValue.subSequence(i, i+2))) {
-                ok = (htmlInMarkdownCheck != HtmlInMarkdownCheck.ERROR) && ok;
-              }
-            } else {
-              if (!warningOrError(htmlInMarkdownCheck == HtmlInMarkdownCheck.ERROR, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML, elementValue)) {
-                ok = (htmlInMarkdownCheck != HtmlInMarkdownCheck.ERROR) && ok;
-              }
+          // only html as the markdown's own rules read it: preProcess() also escapes text that a browser would read as a
+          // tag but CommonMark doesn't (e.g. SMART scopes, <patient|user|system>/Observation.rs), and that's shown as text
+          String html = MarkDownProcessor.firstHtml(elementValue);
+          if (html != null) {
+            html = html.trim();
+            if (!warningOrError(htmlInMarkdownCheck == HtmlInMarkdownCheck.ERROR, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML, html.length() > 2 ? html.substring(0, 2) : html)) {
+              ok = (htmlInMarkdownCheck != HtmlInMarkdownCheck.ERROR) && ok;
             }
           }
         }
@@ -4391,7 +4408,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
   private boolean checkReferences(ValidationContext valContext, List<ValidationMessage> errors, Element e, String path, String xpath, XhtmlNode node, Element resource) {
     boolean ok = true;
-    if (node.getNodeType() == NodeType.Element && "a".equals(node.getName()) && node.getAttribute("href") != null) {
+    // area.href is a link just as a.href is: a browser follows it (and runs a javascript: one) when it's clicked
+    if (node.getNodeType() == NodeType.Element && Utilities.existsInList(node.getName(), "a", "area") && node.getAttribute("href") != null) {
       String href = node.getAttribute("href");
       if (rule(errors, "2024-07-20", IssueType.INVALID, e.line(), e.col(), path, !Utilities.noString(href), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_EMPTY_HREF, xpath, Utilities.stripEoln(node.allText()))) {
         if (href.startsWith("#") && !href.equals("#")) {
@@ -4617,6 +4635,24 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
   /**
+   * R5 and earlier: CapabilityStatement.format is xml | json | ttl | a mime type, but it binds to mimetypes, which
+   * can't include xml, json or ttl. Those three are exempt from the mimetypes binding there, and only there: anywhere
+   * else bound to mimetypes (Attachment.contentType, say), 'json' isn't a mime type. Any other binding on
+   * CapabilityStatement.format (a profile's narrower one, or an additional binding) still applies to them
+   */
+  private boolean isFormatShortcut(ElementDefinition elementContext, String value, String vsRef) {
+    if (VersionUtilities.isR6Plus(context.getFHIRVersion()) || !Utilities.existsInList(value, "xml", "json", "ttl") || vsRef == null) {
+      return false;
+    }
+    String url = vsRef.contains("|") ? vsRef.substring(0, vsRef.indexOf("|")) : vsRef;
+    if (!"http://hl7.org/fhir/ValueSet/mimetypes".equals(url)) {
+      return false;
+    }
+    String elementPath = elementContext.getBase().hasPath() ? elementContext.getBase().getPath() : elementContext.getPath();
+    return "CapabilityStatement.format".equals(elementPath);
+  }
+
+  /**
    * Check a primitive value against one binding: either the element's own binding, or one of its
    * additional bindings.
    *
@@ -4637,6 +4673,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       String system, BooleanHolder bh) {
     boolean ok = true;
     if (strength == null) {
+      return null;
+    }
+    if (isFormatShortcut(elementContext, value, vsRef)) {
       return null;
     }
     ValidationResult vr = null;
@@ -6155,6 +6194,24 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
   public ResolvedReference localResolve(String ref, NodeStack stack, List<ValidationMessage> errors, String path, Element rootResource, Element groupingResource, Element source, BooleanHolder bh) {
+    if ("#/".equals(ref)) {
+      // the Bundle the resource is an entry in - only for a signing Provenance's target (see the signatures page):
+      // Provenance.target, in a Provenance that is itself the resource of an entry of the Bundle. Anywhere else (a
+      // contained resource, another element), '#/' doesn't resolve
+      Element provenance = source == null ? null : source.getParentForValidator();
+      Element entry = provenance == null ? null : provenance.getParentForValidator();
+      Element bundle = entry == null ? null : entry.getParentForValidator();
+      if ("target".equals(source == null ? null : source.getName()) && provenance != null && "Provenance".equals(provenance.fhirType())
+          && provenance.getSpecial() == SpecialElement.BUNDLE_ENTRY && bundle != null && bundle.getProperty().isResource() && "Bundle".equals(bundle.fhirType())) {
+        ResolvedReference rr = new ResolvedReference();
+        rr.setResource(bundle);
+        rr.setFocus(bundle);
+        rr.setExternal(false);
+        rr.setStack(new NodeStack(context, bundle, bundle.fhirType(), validationLanguage));
+        return rr;
+      }
+      return null;
+    }
     if (ref.startsWith("#")) {
       // work back through the parent list, tracking the stack as we go 
       // really, there should only be one level for this (contained resources cannot contain
@@ -7331,7 +7388,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         return new ImplementationGuideValidator(this).validateImplementationGuide(valContext, errors, element, stack) && ok;
       } else if ("http://hl7.org/fhir/uv/sql-on-fhir/StructureDefinition/ViewDefinition".equals(element.getProperty().getStructure().getUrl())) {
         if (element.getNativeObject() != null && element.getNativeObject() instanceof JsonObject) {
-          JsonObject json = (JsonObject) element.getNativeObject();
+          // the check writes user data into the JSON, and copies of an element share it (e.g. the copies
+          // that ValidationEngine.fetch() returns), so it works on its own copy
+          JsonObject json = ((JsonObject) element.getNativeObject()).deepCopy();
           Validator sqlv = new Validator(context, fpe, new ArrayList<>(), TrueFalseOrUnknown.UNKNOWN, TrueFalseOrUnknown.UNKNOWN, TrueFalseOrUnknown.UNKNOWN);
           sqlv.checkViewDefinition(stack.getLiteralPath(), json);
           errors.addAll(sqlv.getIssues());
@@ -8622,7 +8681,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           if (ei.isAdditionalSlice() && ei.getDefinition() != null) {
             if (ei.getDefinition().getSlicing().getRules().equals(ElementDefinition.SlicingRules.OPEN) ||
                 ei.getDefinition().getSlicing().getRules().equals(ElementDefinition.SlicingRules.OPENATEND) && true /* TODO: replace "true" with condition to check that this element is at "end" */) {
-              if (!ignoreSlicingHint(ei.getDefinition(), profile)) { 
+              if (!ignoreSlicingHint(ei.getDefinition(), profile) && !isGenericExtensionInExtensionDefinition(ei, profile)) { 
                 slicingHint(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, ei.line(), ei.col(), ei.getPath(), false, isProfile(slicer) || isCritical(ei.getSliceInfo()), 
                     context.formatMessage(I18nConstants.THIS_ELEMENT_DOES_NOT_MATCH_ANY_KNOWN_SLICE_,
                         profile == null ? "" : "defined in the profile " + profile.getVersionedUrl()),
@@ -8735,6 +8794,44 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   private boolean ignoreSlicingHint(ElementDefinition definition, StructureDefinition profile) {
     if (profile.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/") && "Observation.code.coding".equals(definition.getPath())) {
       return true;
+    }
+    return false;
+  }
+
+  /**
+   * An extension that is allowed anywhere (context Element or Extension) can appear inside a complex
+   * extension without being one of its named slices. When we're validating against the extension
+   * definition itself (not a profile on it), it isn't useful to tell the user it doesn't match a slice:
+   * whether the extension is allowed there is checked separately, when the extension itself is validated.
+   */
+  private boolean isGenericExtensionInExtensionDefinition(ElementInfo ei, StructureDefinition profile) {
+    if (profile == null || !"Extension".equals(profile.getType()) || profile.getDerivation() != TypeDerivationRule.CONSTRAINT
+        || !"http://hl7.org/fhir/StructureDefinition/Extension".equals(profile.getBaseDefinitionNoVersion())) {
+      return false;
+    }
+    Element e = ei.getElement();
+    if (e == null || !"Extension".equals(e.fhirType())) {
+      return false;
+    }
+    String url = e.getNamedChildValue("url", false);
+    if (url == null || !Utilities.isAbsoluteUrl(url)) {
+      return false;
+    }
+    String u = url.contains("|") ? url.substring(0, url.indexOf("|")) : url;
+    StructureDefinition ex = getExtensionDefinition(profile, u);
+    if (ex == null) {
+      return false;
+    }
+    for (StructureDefinitionContextComponent ctxt : ex.getContextList()) {
+      if (ctxt.getType() == ExtensionContextType.ELEMENT && ctxt.hasExpression()) {
+        String en = ctxt.getExpression();
+        if (en.contains("#")) {
+          en = en.substring(en.indexOf("#")+1);
+        }
+        if (Utilities.existsInList(en, "Element", "Extension")) {
+          return true;
+        }
+      }
     }
     return false;
   }

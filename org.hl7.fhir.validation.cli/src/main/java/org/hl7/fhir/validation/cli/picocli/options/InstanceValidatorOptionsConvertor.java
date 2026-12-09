@@ -60,6 +60,7 @@ public class InstanceValidatorOptionsConvertor {
     instanceValidatorParameters.setNoExperimentalContent(options.noExperimentalContent);
     instanceValidatorParameters.setShowTerminologyRouting(options.showTerminologyRouting);
     instanceValidatorParameters.setDoImplicitFHIRPathStringConversion(options.doImplicitFHIRPathStringConversion);
+    instanceValidatorParameters.setFhirPathTypesCaseInsensitive(options.fhirPathTypesCaseInsensitive);
     instanceValidatorParameters.setAllowDoubleQuotesInFHIRPath(options.allowDoubleQuotesInFHIRPath);
 
     // Enum fields - null check then setter

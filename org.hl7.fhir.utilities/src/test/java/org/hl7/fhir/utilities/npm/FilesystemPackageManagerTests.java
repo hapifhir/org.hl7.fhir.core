@@ -207,6 +207,40 @@ public class FilesystemPackageManagerTests {
   }
 
   /**
+   * A package with two files of the same name, installed by a lenient cache manager (the XIG), is in the cache with a
+   * marker: a cache manager that isn't lenient refuses to load it, and a lenient one loads it
+   */
+  @Test
+  void testLenientInstallIsRefusedByOthers() throws IOException {
+    String pcmPath = ManagedFileAccess.fromPath(Files.createTempDirectory("fpcm-duplicateNames")).getAbsolutePath();
+    byte[] packageJson = "{\"name\":\"example.dup\",\"version\":\"1.0.0\",\"fhirVersions\":[\"4.0.1\"],\"dependencies\":{}}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    java.io.ByteArrayOutputStream tgz = new java.io.ByteArrayOutputStream();
+    try (org.apache.commons.compress.archivers.tar.TarArchiveOutputStream tar = new org.apache.commons.compress.archivers.tar.TarArchiveOutputStream(
+        new org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream(tgz), "UTF-8")) {
+      for (String name : new String[] {"package/package.json", "package/Patient-a.json", "package/Patient-a.json"}) {
+        byte[] content = name.endsWith("package.json") ? packageJson : "{\"resourceType\":\"Patient\",\"id\":\"a\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        org.apache.commons.compress.archivers.tar.TarArchiveEntry entry = new org.apache.commons.compress.archivers.tar.TarArchiveEntry(name);
+        entry.setSize(content.length);
+        tar.putArchiveEntry(entry);
+        tar.write(content);
+        tar.closeArchiveEntry();
+      }
+    }
+
+    FilesystemPackageCacheManager strict = new FilesystemPackageCacheManager.Builder().withCacheFolder(pcmPath).build();
+    assertThrows(IOException.class, () -> strict.addPackageToCache("example.dup", "1.0.0", new java.io.ByteArrayInputStream(tgz.toByteArray()), "test"));
+
+    FilesystemPackageCacheManager lenient = new FilesystemPackageCacheManager.Builder().withCacheFolder(pcmPath).build();
+    lenient.setAllowDuplicateNames(true);
+    lenient.addPackageToCache("example.dup", "1.0.0", new java.io.ByteArrayInputStream(tgz.toByteArray()), "test");
+    assertTrue(ManagedFileAccess.file(org.hl7.fhir.utilities.Utilities.path(pcmPath, "example.dup#1.0.0", NpmPackage.DUPLICATE_NAMES_MARKER)).exists());
+    assertNotNull(lenient.loadPackageFromCacheOnly("example.dup", "1.0.0"));
+
+    IOException thrown = assertThrows(IOException.class, () -> strict.loadPackageFromCacheOnly("example.dup", "1.0.0"));
+    assertTrue(thrown.getMessage().contains("package/Patient-a.json"), thrown.getMessage());
+  }
+
+  /**
     We repeat the same tests multiple times here, in order to catch very rare edge cases.
    */
   public static Stream<Arguments> packageCacheMultiThreadTestParams() {

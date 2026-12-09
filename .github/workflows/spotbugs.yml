@@ -2,9 +2,6 @@
 # any issue matches the threshold and maxRank set there. Real bugs should be fixed, and false positives
 # suppressed with @SuppressFBWarnings(value = "...", justification = "...") on the narrowest element possible.
 #
-# The analysis includes the custom RegexUsageDetector from the org.hl7.fhir.spotbugs module, which reports regex
-# calls (REGEX_* bug types) so that every regular expression is reviewed before it's merged.
-#
 # See the SpotBugs section of README.md for how to run this locally and list every issue.
 
 name: SpotBugs

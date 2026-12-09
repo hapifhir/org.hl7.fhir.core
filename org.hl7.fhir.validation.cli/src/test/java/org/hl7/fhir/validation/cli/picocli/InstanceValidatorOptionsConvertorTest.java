@@ -228,6 +228,12 @@ public class InstanceValidatorOptionsConvertorTest {
       ),
 
       Arguments.arguments(
+        "fhirPathTypesCaseInsensitive flag",
+        new InstanceValidatorOptions().withFhirPathTypesCaseInsensitive(true),
+        new InstanceValidatorParameters().setFhirPathTypesCaseInsensitive(true)
+      ),
+
+      Arguments.arguments(
         "allowDoubleQuotesInFHIRPath flag",
         new InstanceValidatorOptions().withAllowDoubleQuotesInFHIRPath(true),
         new InstanceValidatorParameters().setAllowDoubleQuotesInFHIRPath(true)

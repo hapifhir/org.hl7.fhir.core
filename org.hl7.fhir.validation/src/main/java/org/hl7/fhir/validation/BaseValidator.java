@@ -1344,6 +1344,14 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       element.setUserData(UserDataNames.VALIDATION_FRAGMENT_INDEX_ID, session.getSessionId());
     }
     List<FragmentMatch> res = index.get(fragment);
+    if (res == null) {
+      // as a browser looks for it: as written, and then percent-decoded (generated hrefs are escaped, so #a%20b is
+      // the anchor "a b")
+      String decoded = Utilities.percentDecode(fragment);
+      if (!decoded.equals(fragment)) {
+        res = index.get(decoded);
+      }
+    }
     return res == null ? new ArrayList<FragmentMatch>() : res;
   }
 

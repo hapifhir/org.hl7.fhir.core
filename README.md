@@ -212,6 +212,18 @@ private static final Pattern YEAR = Pattern.compile("^\\d{4}$");
 
 > **Note:** As with the build commands above, PowerShell users need to escape each `-D` with a backtick.
 
+### Using Claude Code
+
+This repository includes shared Claude Code configuration: [CLAUDE.md](CLAUDE.md) and the [.claude/](.claude/) folder ([review skills](.claude/skills/), a [reviewer agent](.claude/agents/fhir-core-reviewer.md), and [path-specific rules](.claude/rules/)). It's picked up automatically when you run `claude` in the repo, and by the Claude Code desktop app, web app and IDE extensions. Other AI coding tools may read only CLAUDE.md, if they read it at all.
+
+The setup assumes you have:
+
+- the GitHub CLI (`gh`) installed and logged in. The review skills use it to read PRs and search code.
+- Node.js/`npx`, for the [regex safety check](.claude/skills/regex/) (`safe-regex2`).
+- ideally, local checkouts of fhir-ig-publisher, fhir-test-cases, kindling and validator-wrapper (and hapi-fhir if you have it), so the reviewing agents can check for downstream use. Claude asks before searching hapi-fhir, because it's very large. The checkouts can be anywhere, because Claude finds them by git remote. Without them, the reviewing agents use `gh search code`, which is slower and less complete.
+
+The review skills ask which model to use and recommend Opus. The reviewer agent always runs at high effort, so reviews use a fair amount of your usage. See [.claude/README.md](.claude/README.md) for the skills, the optional permission settings, and how to use [/pre-pr-review](.claude/skills/pre-pr-review/SKILL.md) before opening a PR.
+
 ## Releases
 
 The built binary for the FHIR command-line validator is released through [GitHub releases][Link-GithubReleases] and can be downloaded directly [here][Link-GithubZipRelease]. For instructions on using this validator visit the [FHIR Validator Confluence page][Link-ConfluenceValidator].
