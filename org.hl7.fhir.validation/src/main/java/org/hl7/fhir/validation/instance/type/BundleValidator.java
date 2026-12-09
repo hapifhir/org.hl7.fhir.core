@@ -1107,8 +1107,6 @@ public class BundleValidator extends BaseValidator {
         } else {
           String d = null;
           if (!org.hl7.fhir.utilities.Base64.isBase64(data)) {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //single literal character split
             String[] dataParts = data.split("\\.", -1);
             if (dataParts.length == 3) {
               d = data;
@@ -1133,8 +1131,6 @@ public class BundleValidator extends BaseValidator {
 
   private boolean validateSignatureJose(List<ValidationMessage> errors, Element bundle, NodeStack stack, Element provenance, Element signature, List<Element> excludedElements, String d) {
     boolean ok = true;
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     // -1: keep trailing empty parts (hdr.. is three parts, the last two empty), so that what's checked is what's there
     String[] parts = d.split("\\.", -1);
     if (parts.length != 3) {
