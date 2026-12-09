@@ -688,7 +688,7 @@ public class CompliesWithChecker {
     if (!tr.hasTargetProfile()) {
       // any target is allowed in this profile
       String anyTarget = "http://hl7.org/fhir/StructureDefinition/Resource";
-      if (!allowed.contains(anyTarget)) {
+      if (allowed.stream().noneMatch(a -> sameCanonical(anyTarget, a))) {
         messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_BAD_TARGET, anyTarget, tr.getWorkingCode(), CommaSeparatedStringBuilder.join(", ", allowed)), IssueSeverity.ERROR));
       }
     } else {
@@ -699,7 +699,7 @@ public class CompliesWithChecker {
         StructureDefinition sd = context.fetchResourceRaw(StructureDefinition.class, ct.getValue(), ExtensionUtilities.getVersionResolutionRules(ct));
         List<String> unknown = new ArrayList<>();
         if (sd == null) {
-          messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_TARGET_UNKNOWN, ct.getValue(), ct.getValue()), IssueSeverity.WARNING));
+          messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_TARGET_NOT_FOUND, ct.getValue()), IssueSeverity.WARNING));
         } else if (!conformsTo(sd, allowed, new HashSet<>(), unknown)) {
           if (unknown.isEmpty()) {
             messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_BAD_TARGET, ct.getValue(), tr.getWorkingCode(), CommaSeparatedStringBuilder.join(", ", allowed)), IssueSeverity.ERROR));
