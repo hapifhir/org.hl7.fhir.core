@@ -95,13 +95,36 @@ class RegexUsageDetectorTest {
   }
 
   @Test
+  void lambdasAndMethodReferencesAreReported(SpotBugsRunner spotbugs) {
+    BugCollection bugs = analyze(spotbugs, FIXTURES + "LambdaFixture");
+
+    assertThat(regexBugLocations(bugs, RegexUsageDetector.REGEX_EXPLICIT_PATTERN_USAGE))
+      .containsExactly(
+        "explicitPatternInLambda",
+        "field:STATIC_FIELD_METHOD_REFERENCE",
+        "methodReferenceInLambda",
+        "patternCompileReference",
+        "patternMatchesReference");
+    assertThat(regexBugLocations(bugs, RegexUsageDetector.REGEX_IMPLICIT_STRING_USAGE))
+      .containsExactly(
+        "<init>",
+        "field:STATIC_FIELD_LAMBDA",
+        "nestedLambda",
+        "staticMethodWithLambda",
+        "stringMatchesReference",
+        "stringSplitReference");
+    assertThat(regexBugLocations(bugs, RegexUsageDetector.REGEX_UTILS_USAGE))
+      .containsExactly("regexUtilsInLambda", "regexUtilsReference");
+  }
+
+  @Test
   void suppressionsOnFieldsMethodsAndLambdasAreHonoured(SpotBugsRunner spotbugs) {
     BugCollection bugs = analyze(spotbugs, FIXTURES + "SuppressedFixture");
 
     assertThat(regexBugLocations(bugs, RegexUsageDetector.REGEX_EXPLICIT_PATTERN_USAGE))
       .containsExactly("field:UNSUPPRESSED_FIELD_PATTERN");
     assertThat(regexBugLocations(bugs, RegexUsageDetector.REGEX_IMPLICIT_STRING_USAGE))
-      .containsExactly("lambda$overloadedWithLambda$1", "suppressedWithWrongType", "unsuppressedMethodWithLambda");
+      .containsExactly("lambda$overloadedWithLambda$3", "suppressedWithWrongType", "unsuppressedMethodWithLambda");
   }
 
   @Test
