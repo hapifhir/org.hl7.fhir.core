@@ -27,6 +27,7 @@ import java.io.UnsupportedEncodingException;
 public class LiquidRenderer extends ResourceRenderer implements ILiquidRenderingSupport {
 
   private String liquidTemplate;
+  private RenderingContext noPrefixContext;
 
   private class LiquidRendererContext {
     private RenderingStatus status;
@@ -73,8 +74,7 @@ public class LiquidRenderer extends ResourceRenderer implements ILiquidRendering
     String html = null;
     try {
       engine.setIncludeResolver(new LiquidRendererIncludeResolver(context));
-      // the template output is prefixed as a whole below, so data types rendered into it must not be prefixed already
-      engine.setRenderingSupport(context.getUniqueLocalPrefix() == null ? this : new LiquidRenderer(context.withUniqueLocalPrefix(null), liquidTemplate));
+      engine.setRenderingSupport(this);
       LiquidDocument doc = engine.parse(liquidTemplate, "template");
       html = engine.evaluate(doc, r.getBase(), new LiquidRendererContext(status, r));
       xn = new XhtmlParser().parseFragment(html);
@@ -145,7 +145,19 @@ public class LiquidRenderer extends ResourceRenderer implements ILiquidRendering
         return base.toString(); 
       }
       XhtmlNode x = new XhtmlNode(NodeType.Element, "div"); 
-      renderDataType(ctxt.status, x, r);
+      RenderingContext prefixedContext = context;
+      if (context.getUniqueLocalPrefix() != null) {
+        // the template output is prefixed as a whole, so data types rendered into it must not be prefixed already
+        if (noPrefixContext == null) {
+          noPrefixContext = context.withUniqueLocalPrefix(null);
+        }
+        context = noPrefixContext;
+      }
+      try {
+        renderDataType(ctxt.status, x, r);
+      } finally {
+        context = prefixedContext;
+      }
       String res = new XhtmlComposer(true).compose(x);
       res = res.substring(5);
       if (res.length() < 6) {
