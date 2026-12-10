@@ -719,29 +719,6 @@
                     <skipUpdateLicense>true</skipUpdateLicense>
                 </configuration>
             </plugin>
-
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>animal-sniffer-maven-plugin</artifactId>
-                <version>1.24</version>
-                <configuration>
-                    <signature>
-                        <groupId>com.toasttab.android</groupId>
-                        <artifactId>gummy-bears-api-34</artifactId>
-                        <version>0.12.0</version>
-                    </signature>
-                    <failOnError>false</failOnError>
-                </configuration>
-                <executions>
-                    <execution>
-                        <id>check-android-34-compliance</id>
-                        <phase>test</phase>
-                        <goals>
-                            <goal>check</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
             <plugin>
                 <groupId>com.github.spotbugs</groupId>
                 <artifactId>spotbugs-maven-plugin</artifactId>
@@ -1038,6 +1015,39 @@
                             <execution>
                                 <id>spotbugs-check</id>
                                 <phase>compile</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Checks main classes against the Android API 34 signature (gummy-bears).
+                 Run with: mvn install -P ANIMAL_SNIFFER
+                 The check is bound to the test phase. It only reports violations and doesn't
+                 fail the build (failOnError is false). -->
+            <id>ANIMAL_SNIFFER</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>animal-sniffer-maven-plugin</artifactId>
+                        <version>1.24</version>
+                        <configuration>
+                            <signature>
+                                <groupId>com.toasttab.android</groupId>
+                                <artifactId>gummy-bears-api-34</artifactId>
+                                <version>0.12.0</version>
+                            </signature>
+                            <failOnError>false</failOnError>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>check-android-34-compliance</id>
+                                <phase>test</phase>
                                 <goals>
                                     <goal>check</goal>
                                 </goals>
