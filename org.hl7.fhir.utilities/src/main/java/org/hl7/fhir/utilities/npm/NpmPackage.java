@@ -30,35 +30,6 @@ package org.hl7.fhir.utilities.npm;
  */
 
 
-
-import java.io.*;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.CodingErrorAction;
-import java.nio.charset.StandardCharsets;
-import java.text.Normalizer;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.zip.Deflater;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
-
-import javax.annotation.Nonnull;
-
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
@@ -68,9 +39,11 @@ import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream;
 import org.apache.commons.compress.compressors.gzip.GzipParameters;
 import org.apache.commons.lang3.Validate;
-
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.utilities.ByteProvider;
+import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.HTTPResult;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
@@ -82,6 +55,21 @@ import org.hl7.fhir.utilities.json.model.JsonProperty;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.npm.PackageGenerator.PackageType;
 import org.hl7.fhir.utilities.regex.RegexUtils;
+
+import javax.annotation.Nonnull;
+import java.io.*;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.zip.Deflater;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 /**
  * info and loader for a package 
@@ -430,6 +418,7 @@ public class NpmPackage {
   public static final long DEFAULT_MAX_LOAD_SIZE = 1536L * 1024 * 1024;
   private static long defaultMaxLoadSize = DEFAULT_MAX_LOAD_SIZE; // 0 = no limit
   private long maxLoadSize = defaultMaxLoadSize;
+  private boolean allowDuplicateNames;
 
   /**
    * Constructor
@@ -607,53 +596,66 @@ public class NpmPackage {
     return res;
   }
 
+  /**
+   * Load a package, taking it even if it has more than one file of the same name (keeping the first, except in the
+   * examples folder, where the last is kept, as it is when not lenient) - see
+   * {@link #readTgz(InputStream, String, long, boolean, TgzEntryHandler)}. For the XIG only
+   */
+  public static NpmPackage fromPackageAllowingDuplicateNames(InputStream tgz, String desc) throws IOException {
+    NpmPackage res = new NpmPackage();
+    res.allowDuplicateNames = true;
+    res.readStream(tgz, desc, false);
+    return res;
+  }
+
   public static NpmPackage extractFromTgz(InputStream tgz, String desc, String tempDir, boolean minimal) throws IOException {
+    return extractFromTgz(tgz, desc, tempDir, minimal, false);
+  }
+
+  /**
+   * The file, beside the package folder in an extracted package, that says that the package was extracted leniently
+   * (allowDuplicateNames) and that files were skipped: a reader that isn't lenient must not use it (see
+   * {@link FilesystemPackageCacheManager}). It lists the names that were skipped
+   */
+  public static final String DUPLICATE_NAMES_MARKER = "duplicate-names-skipped.txt";
+
+  /**
+   * see {@link #readTgz(InputStream, String, long, boolean, TgzEntryHandler)} for allowDuplicateNames. If files were
+   * skipped, the names are written to {@link #DUPLICATE_NAMES_MARKER} in tempDir
+   */
+  public static NpmPackage extractFromTgz(InputStream tgz, String desc, String tempDir, boolean minimal, boolean allowDuplicateNames) throws IOException {
     FileUtilities.createDirectory(tempDir);
+    List<String> skipped = new ArrayList<>();
 
-    int size = 0;
-    
-    GzipCompressorInputStream gzipIn;
-    try {
-      gzipIn = new GzipCompressorInputStream(tgz);
-    } catch (Exception e) {
-      throw new IOException("Error reading "+(desc == null ? "package" : desc)+": "+e.getMessage(), e);      
-    }
-    try (TarArchiveInputStream tarIn = getTarArchiveInputStream(gzipIn)) {
-      TarArchiveEntry entry;
-      Map<String, String> names = new HashMap<>();
-
-      while ((entry = tarIn.getNextEntry()) != null) {
-        String n = getEntryName(entry);
-        checkEntryPath(n);
-        if (!entry.isDirectory()) {
-          checkDuplicateName(names, n, desc);
-        }
-        if (entry.isDirectory()) {
-          if (!Utilities.noString(n)) {
-            String dir = n.substring(0, n.length()-1);
-            FileUtilities.createDirectory(Utilities.path(tempDir, dir));
-          }
-        } else {
-          int count;
-          byte[] data = new byte[BUFFER_SIZE];
-          String filename = Utilities.path(tempDir, n);
-          String folder = FileUtilities.getDirectoryForFile(filename);
-          FileUtilities.createDirectory(folder);
-          FileOutputStream fos = ManagedFileAccess.outStream(filename);
-          try (BufferedOutputStream dst = new BufferedOutputStream(fos, BUFFER_SIZE)) {
-            while ((count = tarIn.read(data, 0, BUFFER_SIZE)) != -1) {
-              dst.write(data, 0, count);
-              size = size + count;
-              checkLoadedSize(size, defaultMaxLoadSize, desc); // no instance yet, so only the default limit applies here
-            }
-          }
-          fos.close();
+    // no instance yet, so only the default limit applies here
+    long size = readTgz(tgz, desc, defaultMaxLoadSize, allowDuplicateNames, new TgzEntryHandler() {
+      @Override
+      public void folder(String name) throws IOException {
+        if (!Utilities.noString(name)) {
+          FileUtilities.createDirectory(Utilities.path(tempDir, name.substring(0, name.length()-1)));
         }
       }
-    } 
+
+      @Override
+      public void file(String name, InputStream content) throws IOException {
+        String filename = Utilities.path(tempDir, name);
+        FileUtilities.createDirectory(FileUtilities.getDirectoryForFile(filename));
+        try (OutputStream dst = new BufferedOutputStream(ManagedFileAccess.outStream(filename), BUFFER_SIZE)) {
+          content.transferTo(dst);
+        }
+      }
+
+      @Override
+      public void skipped(String name) {
+        skipped.add(name);
+      }
+    });
+    if (!skipped.isEmpty()) {
+      FileUtilities.stringToFile(String.join("\n", skipped) + "\n", Utilities.path(tempDir, DUPLICATE_NAMES_MARKER));
+    }
     try {
       NpmPackage npm = NpmPackage.fromFolderMinimal(tempDir);
-      npm.setSize(size);
+      npm.setSize((int) Math.min(size, Integer.MAX_VALUE));
       if (!minimal) {
         npm.checkIndexed(desc);
       }
@@ -703,58 +705,35 @@ public class NpmPackage {
   }
 
   public void readStream(InputStream tgz, String desc, boolean progress) throws IOException {
-    GzipCompressorInputStream gzipIn;
-    try {
-      gzipIn = new GzipCompressorInputStream(tgz);
-    } catch (Exception e) {
-      throw new IOException("Error reading "+(desc == null ? "package" : desc)+": "+e.getMessage(), e);      
-    }
+    NpmPackageReadLogger readLogger = new NpmPackageReadLogger(progress);
+    readTgz(tgz, desc, maxLoadSize, allowDuplicateNames, new TgzEntryHandler() {
+      private boolean haveLoggedDotSlashPrefixWarning = false;
 
-    boolean haveLoggedDotSlashPrefixWarning = false;
-    long loadedSize = 0;
-
-    try (TarArchiveInputStream tarIn = getTarArchiveInputStream(gzipIn)) {
-      TarArchiveEntry entry;
-      NpmPackageReadLogger readLogger = new NpmPackageReadLogger(progress);
-      Map<String, String> names = new HashMap<>();
-      while ((entry = tarIn.getNextEntry()) != null) {
-        String entryName = getEntryName(entry);
-        checkEntryPath(entryName);
-        if (!entry.isDirectory()) {
-          checkDuplicateName(names, entryName, desc);
+      @Override
+      public void folder(String name) {
+        String dir = name.substring(0, name.length()-1);
+        // If resource paths in the TGZ file are prefixed with "./", be tolerant
+        // and strip that
+        if (dir.startsWith("./")) {
+          if (!haveLoggedDotSlashPrefixWarning) {
+            log.warn("The NPM file contains resource paths that are prefixed with \"./\". This is invalid and should be corrected in the source package.");
+            haveLoggedDotSlashPrefixWarning = true;
+          }
+          dir = dir.substring(2);
         }
-        if (entry.isDirectory()) {
-          String dir = entryName.substring(0, entryName.length()-1);
-          // If resource paths in the TGZ file are prefixed with "./", be tolerant
-          // and strip that
-          if (dir.startsWith("./")) {
-            if (!haveLoggedDotSlashPrefixWarning) {
-              log.warn("The NPM file contains resource paths that are prefixed with \"./\". This is invalid and should be corrected in the source package.");
-              haveLoggedDotSlashPrefixWarning = true;
-            }
-            dir = dir.substring(2);
-          }
-          if (dir.startsWith("package/")) {
-            dir = dir.substring(8);
-          }
-          folders.put(dir, new NpmPackageFolder(dir));
-        } else {
-          int count;
-          byte[] data = new byte[BUFFER_SIZE];
-          ByteArrayOutputStream fos = new ByteArrayOutputStream();
-          try (BufferedOutputStream dest = new BufferedOutputStream(fos, BUFFER_SIZE)) {
-            while ((count = tarIn.read(data, 0, BUFFER_SIZE)) != -1) {
-              dest.write(data, 0, count);
-              loadedSize = loadedSize + count;
-              checkLoadedSize(loadedSize, maxLoadSize, desc);
-            }
-          }
-          fos.close();
-          loadFile(entryName, fos.toByteArray());
+        if (dir.startsWith("package/")) {
+          dir = dir.substring(8);
         }
-        readLogger.entry(entryName);
+        folders.put(dir, new NpmPackageFolder(dir));
+        readLogger.entry(name);
       }
-    } 
+
+      @Override
+      public void file(String name, InputStream content) throws IOException {
+        loadFile(name, content.readAllBytes());
+        readLogger.entry(name);
+      }
+    });
     NpmPackageFolder packageFolder = folders.get("package");
     Validate.notNull(packageFolder, "Package folder not found in NPM file");
     byte[] packageJsonBytes = packageFolder.fetchFile("package.json");
@@ -780,6 +759,11 @@ public class NpmPackage {
    * package.json). FHIRsmith (library/package-names.js) normalises the same way.
    */
   public static String entryNameKey(String name) {
+    return normalisedEntryName(name).toLowerCase(Locale.ROOT);
+  }
+
+  /** entryNameKey, but keeping the case */
+  private static String normalisedEntryName(String name) {
     String n = Normalizer.normalize(name, Normalizer.Form.NFC).replace('\\', '/');
     StringBuilder b = new StringBuilder();
     for (String s : pathSegments(n)) {
@@ -790,7 +774,7 @@ public class NpmPackage {
         b.append(s);
       }
     }
-    return b.toString().toLowerCase(Locale.ROOT);
+    return b.toString();
   }
 
   /**
@@ -820,14 +804,157 @@ public class NpmPackage {
     return res;
   }
 
-  /** Refuses a file whose name (see {@link #entryNameKey}) is already in names, which is keyed by entryNameKey */
-  public static void checkDuplicateName(Map<String, String> names, String name, String desc) throws IOException {
-    String earlier = names.putIfAbsent(entryNameKey(name), name);
-    if (earlier != null) {
-      throw new IOException("Refusing to load the package "+(desc == null ? "" : desc+" ")+"- "+(earlier.equals(name)
-        ? "it has more than one file named "+name
-        : "it has files named "+earlier+" and "+name+", which are the same file to some systems"));
+  /** What {@link #readTgz} hands the entries of a package to, in the order they are in the package */
+  public interface TgzEntryHandler {
+    /** a folder entry: the name ends with '/' */
+    void folder(String name) throws IOException;
+
+    /**
+     * a file entry. Reading content takes the file's bytes from the package, and throws an IOException if that takes
+     * what has been decompressed past the limit. Content doesn't need to be closed, and can't be read once this returns
+     */
+    void file(String name, InputStream content) throws IOException;
+
+    /**
+     * a file that was skipped: a second file of a name that a reader that isn't lenient would refuse (see
+     * readTgz's allowDuplicateNames)
+     */
+    default void skipped(String name) throws IOException {
+      // nothing
     }
+  }
+
+  /**
+   * Reads a package (a tgz), entry by entry. This is where all the readers of packages refuse what they refuse: a
+   * name with a .. segment ({@link #checkEntryPath}), two files of the same name ({@link #checkDuplicateName}), and
+   * more than maxLoadSize decompressed ({@link #checkLoadedSize}; 0 = no limit)
+   *
+   * @return how many bytes the files decompressed to
+   */
+  public static long readTgz(InputStream tgz, String desc, long maxLoadSize, TgzEntryHandler handler) throws IOException {
+    return readTgz(tgz, desc, maxLoadSize, false, handler);
+  }
+
+  /**
+   * As {@link #readTgz(InputStream, String, long, TgzEntryHandler)}, but if allowDuplicateNames is true, a repeat of a
+   * name that {@link #checkDuplicateName} would refuse is skipped instead of refused, so the first file of the name is
+   * the one the handler gets; it's logged, and the handler is told about it ({@link TgzEntryHandler#skipped}). A
+   * repeat that is allowed anyway (in the examples folder) is handed on, as when not lenient, so the last is the one used.
+   * This is for tools that survey everything published (the XIG), where taking a broken package as best we can
+   * matters more than refusing it. Other readers should refuse. A skipped file still counts towards maxLoadSize: it's
+   * decompressed to get past it
+   */
+  public static long readTgz(InputStream tgz, String desc, long maxLoadSize, boolean allowDuplicateNames, TgzEntryHandler handler) throws IOException {
+    GzipCompressorInputStream gzipIn;
+    try {
+      gzipIn = new GzipCompressorInputStream(tgz);
+    } catch (Exception e) {
+      throw new IOException("Error reading "+(desc == null ? "package" : desc)+": "+e.getMessage(), e);
+    }
+    Map<String, String> names = new HashMap<>();
+    long[] loadedSize = {0};
+    try (TarArchiveInputStream tarIn = getTarArchiveInputStream(gzipIn)) {
+      TarArchiveEntry entry;
+      while ((entry = tarIn.getNextEntry()) != null) {
+        String name = getEntryName(entry);
+        checkEntryPath(name);
+        if (entry.isDirectory()) {
+          handler.folder(name);
+        } else {
+          NameCheck check = checkName(names, name, desc, allowDuplicateNames);
+          if (check == NameCheck.SKIP_REFUSED) {
+            loadedSize[0] = loadedSize[0] + Math.max(0, entry.getSize());
+            checkLoadedSize(loadedSize[0], maxLoadSize, desc);
+            log.warn("Package "+(desc == null ? "" : desc+" ")+"has more than one file named "+name+" (or names that are the same file to some systems); ignoring all but the first");
+            handler.skipped(name);
+            continue;
+          }
+          handler.file(name, new FilterInputStream(tarIn) {
+            @Override
+            public int read() throws IOException {
+              int b = super.read();
+              if (b != -1) {
+                count(1);
+              }
+              return b;
+            }
+
+            @Override
+            public int read(byte[] buf, int off, int len) throws IOException {
+              int n = super.read(buf, off, len);
+              if (n > 0) {
+                count(n);
+              }
+              return n;
+            }
+
+            private void count(int n) throws IOException {
+              loadedSize[0] = loadedSize[0] + n;
+              checkLoadedSize(loadedSize[0], maxLoadSize, desc);
+            }
+
+            @Override
+            public void close() {
+              // the tar stream carries on to the next entry
+            }
+          });
+        }
+      }
+    }
+    return loadedSize[0];
+  }
+
+  /**
+   * Refuses a file whose name (see {@link #entryNameKey}) is already in names, which is keyed by entryNameKey. Except
+   * two examples (in {@link #EXAMPLE_FOLDERS}) of exactly the same name - case and all: which of them a reader ends up
+   * with doesn't matter, and published packages have them (de.basisprofil.r4#0.9.13 has two
+   * package/examples/Example-observation-bmi.json). Names that differ in case are still refused there: unpacked onto a
+   * file system that ignores case, they're one file, and the package cache refuses a name whose case doesn't match
+   */
+  public static void checkDuplicateName(Map<String, String> names, String name, String desc) throws IOException {
+    checkName(names, name, desc, false);
+  }
+
+  /** what readTgz does with a file: hand it on, or skip it (a repeat of a name that would be refused, when lenient) */
+  private enum NameCheck { ACCEPT, SKIP_REFUSED }
+
+  /**
+   * Adds name to names (keyed by {@link #entryNameKey}), and says what to do with the file. Not lenient: ACCEPT, or an
+   * IOException for a name that {@link #checkDuplicateName} refuses. Lenient: ACCEPT for the first file of a name, and
+   * for a repeat that is allowed (the examples folder), as when not lenient, so that the last is the one that is used
+   * either way; SKIP_REFUSED for a repeat that would have been refused, so the first of those is the one that is used
+   */
+  private static NameCheck checkName(Map<String, String> names, String name, String desc, boolean lenient) throws IOException {
+    String key = entryNameKey(name);
+    String earlier = names.putIfAbsent(key, name);
+    if (earlier == null) {
+      return NameCheck.ACCEPT;
+    }
+    boolean allowed = isAllowedDuplicate(key, earlier, name);
+    if (allowed) {
+      // (an allowed repeat is handed on, lenient or not: the last is the one that is used, the same either way)
+      return NameCheck.ACCEPT;
+    }
+    if (lenient) {
+      return NameCheck.SKIP_REFUSED;
+    }
+    throw new IOException("Refusing to load the package "+(desc == null ? "" : desc+" ")+"- "+(earlier.equals(name)
+      ? "it has more than one file named "+name
+      : "it has files named "+earlier+" and "+name+", which are the same file to some systems"));
+  }
+
+  private static boolean isAllowedDuplicate(String key, String earlier, String name) {
+    return isInExampleFolder(key) && normalisedEntryName(earlier).equals(normalisedEntryName(name));
+  }
+
+  /** whether a file (its entryNameKey) is in one of the example folders, or a folder in one */
+  private static boolean isInExampleFolder(String key) {
+    for (String f : EXAMPLE_FOLDERS) {
+      if (key.startsWith("package/" + f + "/")) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Refuses a package once what has been decompressed passes maxLoadSize (0 = no limit) */

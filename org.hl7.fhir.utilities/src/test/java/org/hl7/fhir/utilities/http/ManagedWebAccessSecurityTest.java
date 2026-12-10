@@ -16,6 +16,7 @@ public class ManagedWebAccessSecurityTest {
   void cleanup() {
     // Reset to default state after each test
     ManagedWebAccess.loadFromFHIRSettings();
+    ManagedWebAccess.setUserAgent(null);
   }
 
   /**

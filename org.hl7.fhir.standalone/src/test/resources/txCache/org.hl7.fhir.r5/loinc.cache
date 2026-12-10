@@ -38,6 +38,32 @@
       }]
     }]
   }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
 }}####
 e: {
   "class" : "UNKNOWN",
@@ -48,8 +74,8 @@ e: {
   "title" : "Timing of harm assessment [AHRQ]",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:4aef4c47-78b8-4ece-b176-d684df46d5fc",
-    "timestamp" : "2026-11-20T10:52:02.568Z",
+    "identifier" : "urn:uuid:290538f2-7f79-4e35-95a2-11a48cb5d9e3",
+    "timestamp" : "2026-12-06T05:04:17.754Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -129,6 +155,32 @@ e: {
       }]
     }]
   }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
 }}####
 e: {
   "class" : "UNKNOWN",
@@ -140,10 +192,10 @@ e: {
   "name" : "LOINCAnswerListLL715_4",
   "status" : "active",
   "experimental" : false,
-  "date" : "2026-11-20T10:52:02.802Z",
+  "date" : "2026-12-06T05:04:18.168Z",
   "expansion" : {
-    "identifier" : "urn:uuid:9268d74e-10ea-4ff9-85d1-33bd9f91a16a",
-    "timestamp" : "2026-11-20T10:52:02.802Z",
+    "identifier" : "urn:uuid:cd32f150-92a0-46e0-b952-631f86ac2148",
+    "timestamp" : "2026-12-06T05:04:18.180Z",
     "total" : 8,
     "offset" : 0,
     "parameter" : [{
@@ -251,6 +303,32 @@ e: {
       }]
     }]
   }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
 }}####
 e: {
   "class" : "UNKNOWN",
@@ -260,8 +338,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:8c0ef840-d6fb-436f-8fe5-0e5a0d06b5d5",
-    "timestamp" : "2026-11-20T10:52:04.007Z",
+    "identifier" : "urn:uuid:3155f78f-4729-49f5-a6e7-9d8a351bf97e",
+    "timestamp" : "2026-12-06T05:04:19.385Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -342,7 +420,7 @@ v: {
   "error" : "Unknown code 'LP43571-6' in the CodeSystem 'http://loinc.org' version '2.83'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP43571-6 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP43571-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LP43571-6\" not found in http://loinc.org|2.83: undefined",
+  "diagnostics" : "0ms tx-op\n7ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP43571-6 (\"undefined\")]\"\n10ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP43571-6\"\n11ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n12ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n12ms http://loinc.org/vs|2.83: Code \"LP43571-6\" not found in http://loinc.org|2.83: undefined",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -381,6 +459,32 @@ v: {
       }]
     }]
   }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
 }}####
 e: {
   "class" : "UNKNOWN",
@@ -390,8 +494,8 @@ e: {
   "url" : "http://hl7.org/fhir/ValueSet/example-intensional-inc-1",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:098a4548-a6db-458b-916b-4a2025e44684",
-    "timestamp" : "2026-11-20T10:52:05.926Z",
+    "identifier" : "urn:uuid:3d21c5e7-79f7-4edf-b910-4310568cad16",
+    "timestamp" : "2026-12-06T05:04:21.415Z",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -451,6 +555,32 @@ e: {
       }]
     }]
   }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
 }}####
 e: {
   "class" : "UNKNOWN",
@@ -465,8 +595,8 @@ e: {
   "name" : "GCS Verbal Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:b7b405ab-282b-43ab-926f-f38a9cb527dd",
-    "timestamp" : "2026-11-20T10:52:08.816Z",
+    "identifier" : "urn:uuid:dc75ecaa-0b6a-4513-8cb2-c5388d13b1c2",
+    "timestamp" : "2026-12-06T05:04:23.942Z",
     "total" : 5,
     "offset" : 0,
     "parameter" : [{
@@ -550,6 +680,32 @@ e: {
       }]
     }]
   }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
 }}####
 e: {
   "class" : "UNKNOWN",
@@ -564,8 +720,8 @@ e: {
   "name" : "GCS Motor Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:7856811f-4122-4748-bda8-6a8888a4006d",
-    "timestamp" : "2026-11-20T10:52:09.045Z",
+    "identifier" : "urn:uuid:8d13dd1b-5cbf-4a52-92f6-729a28e7e987",
+    "timestamp" : "2026-12-06T05:04:24.155Z",
     "total" : 6,
     "offset" : 0,
     "parameter" : [{
@@ -646,6 +802,32 @@ e: {
       }]
     }]
   }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
 }}####
 e: {
   "class" : "UNKNOWN",
@@ -660,8 +842,8 @@ e: {
   "name" : "GCS Eye Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:ca8f7ac4-b8ca-411e-a570-285ab2ff6557",
-    "timestamp" : "2026-11-20T10:52:09.270Z",
+    "identifier" : "urn:uuid:b323de93-8722-47fb-8c42-4906955681b8",
+    "timestamp" : "2026-12-06T05:04:24.368Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -741,6 +923,32 @@ e: {
       }]
     }]
   }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
 }}####
 e: {
   "class" : "UNKNOWN",
@@ -750,8 +958,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:aa39c1c0-969e-4b7e-876b-2643ef2c319f",
-    "timestamp" : "2026-11-20T10:52:09.543Z",
+    "identifier" : "urn:uuid:d87ee7a8-c748-4041-932d-9b8665661066",
+    "timestamp" : "2026-12-06T05:04:24.582Z",
     "total" : 6,
     "offset" : 0,
     "parameter" : [{
@@ -837,6 +1045,32 @@ e: {
       }]
     }]
   }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
 }}####
 e: {
   "class" : "UNKNOWN",
@@ -846,8 +1080,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:04f6e920-1865-4214-a953-1b665d126f74",
-    "timestamp" : "2026-11-20T10:52:09.766Z",
+    "identifier" : "urn:uuid:ac603582-4b9c-4a2d-8852-e34021d5ccb4",
+    "timestamp" : "2026-12-06T05:04:24.795Z",
     "total" : 5,
     "offset" : 0,
     "parameter" : [{
@@ -924,6 +1158,32 @@ e: {
       }]
     }]
   }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
 }}####
 e: {
   "class" : "UNKNOWN",
@@ -933,8 +1193,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:e958b723-8d1d-4d6b-99c7-d8a87fb9d99c",
-    "timestamp" : "2026-11-20T10:52:09.996Z",
+    "identifier" : "urn:uuid:8c0e01bc-547c-4835-af7d-a9f7d05a952b",
+    "timestamp" : "2026-12-06T05:04:25.007Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -994,7 +1254,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#64297-5 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#64297-5\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"64297-5\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#64297-5 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#64297-5\"\n2ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n2ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n2ms http://loinc.org/vs|2.83: Code \"64297-5\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1013,14 +1273,40 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8716-3 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8716-3\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8716-3\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8716-3 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8716-3\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n2ms http://loinc.org/vs|2.83: Code \"8716-3\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
 
 }
 -------------------------------------------------------------------------------------
-{"hierarchical" : true, "url": "http://hl7.org/fhir/test/ValueSet/vs-exclude-loinc", "version": "1.0.0"}####
+{"hierarchical" : true, "url": "http://hl7.org/fhir/test/ValueSet/vs-exclude-loinc", "version": "1.0.0", "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : false
+  },
+  {
+    "name" : "incomplete-ok",
+    "valueBoolean" : true
+  }]
+}}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -1033,8 +1319,8 @@ e: {
   "experimental" : false,
   "date" : "2026-11-10",
   "expansion" : {
-    "identifier" : "urn:uuid:01e0a030-dbe0-42cb-95ea-a858878b70a5",
-    "timestamp" : "2026-11-20T15:20:51.767Z",
+    "identifier" : "urn:uuid:1efc32e0-d158-406a-9b64-8fb32cf99b94",
+    "timestamp" : "2026-12-08T21:04:12.768Z",
     "total" : 100,
     "offset" : 0,
     "parameter" : [{

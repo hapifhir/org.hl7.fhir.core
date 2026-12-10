@@ -64,20 +64,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icd10-da",
-    "version" : [{
-      "isDefault" : true
-    }],
-    "content" : "supplement"
-  },
-  {
-    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icpc2E-DK",
-    "version" : [{
-      "isDefault" : true
-    }],
-    "content" : "supplement"
-  },
-  {
     "uri" : "http://hl7.org/fhir/account-aggregate",
     "version" : [{
       "isDefault" : true
@@ -358,13 +344,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.org/fhir/biologicallyderived-product-property-type-codes",
-    "version" : [{
-      "isDefault" : true
-    }],
-    "content" : "example"
-  },
-  {
     "uri" : "http://hl7.org/fhir/biologicallyderived-product-status",
     "version" : [{
       "isDefault" : true
@@ -391,13 +370,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "http://hl7.org/fhir/bundle-type-de",
-    "version" : [{
-      "isDefault" : true
-    }],
-    "content" : "supplement"
   },
   {
     "uri" : "http://hl7.org/fhir/capability-statement-kind",
@@ -645,13 +617,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.org/fhir/CodeSystem/example-supplement",
-    "version" : [{
-      "isDefault" : true
-    }],
-    "content" : "supplement"
-  },
-  {
     "uri" : "http://hl7.org/fhir/CodeSystem/fhirpath-types",
     "version" : [{
       "isDefault" : true
@@ -778,13 +743,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.org/fhir/CodeSystem/summary",
-    "version" : [{
-      "isDefault" : true
-    }],
-    "content" : "not-present"
-  },
-  {
     "uri" : "http://hl7.org/fhir/CodeSystem/task-code",
     "version" : [{
       "isDefault" : true
@@ -818,13 +776,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "http://hl7.org/fhir/color-rgb",
-    "version" : [{
-      "isDefault" : true
-    }],
-    "content" : "not-present"
   },
   {
     "uri" : "http://hl7.org/fhir/combined-dose-form",
@@ -3086,13 +3037,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://hl7.org/fhir/test/CodeSystem/glp-base-da",
-    "version" : [{
-      "isDefault" : true
-    }],
-    "content" : "supplement"
-  },
-  {
     "uri" : "http://hl7.org/fhir/testscript-scope-conformance-codes",
     "version" : [{
       "isDefault" : true
@@ -3892,13 +3836,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/color-rgb",
-    "version" : [{
-      "isDefault" : true
-    }],
-    "content" : "not-present"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/common-tags",
@@ -5660,13 +5597,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/time-period-ranges",
-    "version" : [{
-      "isDefault" : true
-    }],
-    "content" : "not-present"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/timing-abbreviation",
@@ -10060,13 +9990,6 @@
       "isDefault" : true
     }],
     "content" : "complete"
-  },
-  {
-    "uri" : "https://terminology.dhp.uz/fhir/CodeSystem/loinc-supplement-uz",
-    "version" : [{
-      "isDefault" : true
-    }],
-    "content" : "supplement"
   },
   {
     "uri" : "https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/cdcnhsn.html",

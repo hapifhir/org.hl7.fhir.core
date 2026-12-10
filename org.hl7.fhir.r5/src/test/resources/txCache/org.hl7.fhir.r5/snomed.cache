@@ -19,8 +19,8 @@ e: {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:0b956b68-6b82-4a94-aa80-5b0681826096",
-    "timestamp" : "2026-11-20T10:51:48.422Z",
+    "identifier" : "urn:uuid:564d9fe7-cd20-4daf-9be4-50b2e0285df7",
+    "timestamp" : "2026-12-06T05:04:42.954Z",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -79,8 +79,8 @@ e: {
       "url" : "http://hl7.org/fhir/StructureDefinition/valueset-unclosed",
       "valueBoolean" : true
     }],
-    "identifier" : "urn:uuid:109af4eb-aec2-49ef-b5d7-cc1cdef0c4de",
-    "timestamp" : "2026-11-20T10:51:48.699Z",
+    "identifier" : "urn:uuid:fa1163dc-7817-419c-a804-9cf1adac63df",
+    "timestamp" : "2026-12-06T05:04:43.214Z",
     "total" : 3,
     "offset" : 0,
     "parameter" : [{
@@ -143,17 +143,17 @@ e: {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:9add0730-668f-41be-b456-d77dec5b4088",
-    "timestamp" : "2026-11-20T12:51:50+02:00",
+    "identifier" : "urn:uuid:72e75b66-51af-4182-980e-51696868c360",
+    "timestamp" : "2026-12-06T07:04:44+02:00",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
       "name" : "used-codesystem",
-      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20260530"
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
     },
     {
       "name" : "version",
-      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20260530"
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
     },
     {
       "name" : "excludeNested",
@@ -199,17 +199,17 @@ e: {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:bdc1244e-547f-4139-bc9b-26dfc594f099",
-    "timestamp" : "2026-11-20T12:51:51+02:00",
+    "identifier" : "urn:uuid:b284d734-a9ff-493a-bbaa-da583ffcf07c",
+    "timestamp" : "2026-12-06T07:04:45+02:00",
     "total" : 3,
     "offset" : 0,
     "parameter" : [{
       "name" : "used-codesystem",
-      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20260530"
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
     },
     {
       "name" : "version",
-      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20260530"
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
     },
     {
       "name" : "excludeNested",
@@ -269,8 +269,8 @@ e: {
       "url" : "http://hl7.org/fhir/StructureDefinition/valueset-unclosed",
       "valueBoolean" : true
     }],
-    "identifier" : "urn:uuid:148653c5-e1fc-4176-9750-b3d6ab4e7b05",
-    "timestamp" : "2026-11-20T10:51:51.486Z",
+    "identifier" : "urn:uuid:4f45e9a1-0d7f-4100-8e12-d59ec0ed0f7b",
+    "timestamp" : "2026-12-06T05:04:45.489Z",
     "total" : 21,
     "offset" : 0,
     "parameter" : [{
@@ -425,17 +425,17 @@ e: {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:e42b424b-bfbb-4887-9890-2a8e4f1924b7",
-    "timestamp" : "2026-11-20T12:51:51+02:00",
+    "identifier" : "urn:uuid:afa789a8-d3ed-476f-966e-85deec71754f",
+    "timestamp" : "2026-12-06T07:04:45+02:00",
     "total" : 19,
     "offset" : 0,
     "parameter" : [{
       "name" : "used-codesystem",
-      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20260530"
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
     },
     {
       "name" : "version",
-      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20260530"
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
     },
     {
       "name" : "excludeNested",
@@ -549,7 +549,33 @@ e: {
   "error" : ""
 }
 -------------------------------------------------------------------------------------
-{"hierarchical" : true, "url": "http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi", "version": "1.0.0"}####
+{"hierarchical" : true, "url": "http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi", "version": "1.0.0", "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : false
+  },
+  {
+    "name" : "incomplete-ok",
+    "valueBoolean" : true
+  }]
+}}####
 e: {
   "source" : term.tehik.ee,
   "valueSet" : {
@@ -561,17 +587,17 @@ e: {
   "status" : "active",
   "experimental" : false,
   "expansion" : {
-    "identifier" : "urn:uuid:6366bfe8-0584-4a0b-9f6d-2a9ab57a9e06",
-    "timestamp" : "2026-11-20T23:18:45+02:00",
+    "identifier" : "urn:uuid:a2a70edc-13d8-4a07-a657-308001fe32a1",
+    "timestamp" : "2026-12-08T23:04:39+02:00",
     "total" : 32,
     "offset" : 0,
     "parameter" : [{
       "name" : "used-codesystem",
-      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20260530"
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
     },
     {
       "name" : "version",
-      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20260530"
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
     },
     {
       "name" : "excludeNested",

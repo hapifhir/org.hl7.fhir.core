@@ -233,9 +233,6 @@ public class HTTPClientCommand implements Callable<Integer> {
     if (instanceValidatorOptions.htmlInMarkdownCheck != null) {
       uriBuilder.addParameter(ParamNames.HTML_IN_MARKDOWN_CHECK, instanceValidatorOptions.htmlInMarkdownCheck);
     }
-    if (instanceValidatorOptions.checkDisplay != null) {
-      uriBuilder.addParameter(ParamNames.CHECK_DISPLAY, instanceValidatorOptions.checkDisplay);
-    }
     if (instanceValidatorOptions.resourceIdRule != null) {
       uriBuilder.addParameter(ParamNames.RESOURCE_ID_RULE, instanceValidatorOptions.resourceIdRule);
     }
@@ -285,6 +282,9 @@ public class HTTPClientCommand implements Callable<Integer> {
     }
     if (instanceValidatorOptions.doImplicitFHIRPathStringConversion) {
       uriBuilder.addParameter(ParamNames.DO_IMPLICIT_FHIR_PATH_STRING_CONVERSION, "true");
+    }
+    if (instanceValidatorOptions.fhirPathTypesCaseInsensitive) {
+      uriBuilder.addParameter(ParamNames.FHIR_PATH_TYPES_CASE_INSENSITIVE, "true");
     }
     if (instanceValidatorOptions.allowDoubleQuotesInFHIRPath) {
       uriBuilder.addParameter(ParamNames.ALLOW_DOUBLE_QUOTES_IN_FHIR_PATH, "true");

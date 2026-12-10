@@ -119,8 +119,10 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public abstract class BaseWorkerContext extends I18nBase implements IWorkerContext, IWorkerContextManager, IOIDServices {
   private static boolean allowedToIterateTerminologyResources;
-  private long definitionsVersion = 0;
-  private Map<String, Object> analyses = new HashMap();
+  // changed only while holding lock, with the analyses (so a store that checks it can't miss a change); volatile, so
+  // that getDefinitionsVersion() sees the current value without taking the lock
+  private volatile long definitionsVersion = 0;
+  private Map<String, Object> analyses = new HashMap(); // only used while holding lock
 
   @Getter
   protected final IModelContext modelContext;
@@ -762,7 +764,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
     // This should never happen
-    throw new Error(formatMessage(I18nConstants.DELIMITED_VERSIONS_HAVE_EXACT_MATCH_FOR_DELIMITER____VS_, delimiter, newParts, oldParts));
+    throw new Error(formatMessage(I18nConstants.DELIMITED_VERSIONS_HAVE_EXACT_MATCH_FOR_DELIMITER____VS_, delimiter, Arrays.toString(newParts), Arrays.toString(oldParts)));
   }
 
   protected <T extends CanonicalResource> void seeMetadataResource(T r, Map<String, T> map, List<T> list, boolean addId) throws FHIRException {
@@ -842,9 +844,51 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return cs;
   }
 
+  /**
+   * A supplement can have the url of the code system it supplements. If that's what resolving the url found (it's
+   * the latest version, or it shares the version asked for), it isn't the code system: the code system is the one
+   * with that url that isn't a supplement - the version asked for, or the latest. If there's no such code system,
+   * the supplement is returned, and the caller reports that the code system (version) isn't known
+   */
+  private CodeSystem notASupplement(CodeSystem cs, String system, String version) {
+    if (cs == null || !cs.hasSupplements() || system == null || !system.equals(cs.getUrl())) {
+      return cs;
+    }
+    List<CodeSystem> candidates = new ArrayList<>();
+    for (CodeSystem c : fetchResourceVersions(CodeSystem.class, system)) {
+      if (!c.hasSupplements() && system.equals(c.getUrl()) && (version == null || versionIsFor(version, c.getVersion()))) {
+        candidates.add(c);
+      }
+    }
+    if (candidates.isEmpty()) {
+      return cs;
+    }
+    if (candidates.size() > 1) {
+      Collections.sort(candidates, new MetadataResourceVersionComparator<CodeSystem>(candidates));
+    }
+    return candidates.get(candidates.size() - 1);
+  }
+
+  private boolean versionIsFor(String version, String candidate) {
+    if (candidate == null) {
+      return false;
+    }
+    if (version.equals(candidate)) {
+      return true;
+    }
+    if (VersionUtilities.isSemVerWithWildcards(version) && VersionUtilities.isSemVer(candidate, true)) {
+      try {
+        return VersionUtilities.versionMatches(version, candidate);
+      } catch (Exception e) {
+        return false;
+      }
+    }
+    return false;
+  }
+
   @Override
   public CodeSystem fetchSupplementedCodeSystem(String system, VersionResolutionRules rules) {
-    CodeSystem cs = fetchCodeSystem(system, rules);
+    CodeSystem cs = notASupplement(fetchCodeSystem(system, rules), system, null);
     if (cs != null) {
       List<CodeSystem> supplements = codeSystems.getSupplements(cs);
       if (supplements.size() > 0) {
@@ -856,7 +900,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   @Override
   public CodeSystem fetchSupplementedCodeSystem(String system, VersionResolutionRules rules, String version, List<String> specifiedSupplements, Resource sourceOfReference) {
-    CodeSystem cs = fetchCodeSystem(system, rules, version, sourceOfReference);
+    CodeSystem cs = notASupplement(fetchCodeSystem(system, rules, version, sourceOfReference), system, version);
     if (cs != null) {
       List<CodeSystem> supplements = new ArrayList<>(codeSystems.getSupplements(cs));
       // getSupplements prefers supplements from the code system's own package, and only looks in other packages
@@ -1025,18 +1069,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         res.getValueset().setUserData(UserDataNames.VS_EXPANSION_SOURCE, tc.getHost());
       }
     } catch (Exception e) {
-      TerminologyServiceErrorClass errorClass = TerminologyServiceErrorClass.UNKNOWN;
-      if (TerminologyClientContext.isCacheGone(e)) {
-        // the server lost the cache twice running: that's about the server, not the value set
-        errorClass = TerminologyServiceErrorClass.SERVER_ERROR;
-      } else if (isServerUnavailable(e)) {
-        errorClass = TerminologyServiceErrorClass.SERVER_ERROR;
-      } else if (e instanceof EFhirClientException) {
-        EFhirClientException fhirClientException = (EFhirClientException) e;
-        if (fhirClientException.hasServerErrors()) {
-          errorClass = OperationOutcomeUtilities.getTerminologyErrorClass(((EFhirClientException) e).getServerErrors().get(0));
-        }
-      }
+      TerminologyServiceErrorClass errorClass = classifyExpansionFailure(e);
       res = new ValueSetExpansionOutcome(e.getMessage() == null ? e.getClass().getName() : e.getMessage(), errorClass, true);
       if (txLog != null) {
         res.setTxLink(txLog == null ? null : txLog.getLastId());
@@ -1076,7 +1109,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     p.setParameter("_limit", new IntegerType("10000"));
     p.setParameter("_incomplete", new BooleanType("true"));
 
-    CacheToken cacheToken = txCache.generateExpandToken(url, options);
+    CacheToken cacheToken = txCache.generateExpandToken(url, options, p);
     ValueSetExpansionOutcome res;
     if (options.isCacheOk()) {
       res = txCache.getExpansion(cacheToken);
@@ -1109,7 +1142,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     } catch (Exception e) {
       boolean registryFailed = tc == null && terminologyClientManager.lookupFailed(url);
-      TerminologyServiceErrorClass errorClass = isServerUnavailable(e) || registryFailed ? TerminologyServiceErrorClass.SERVER_ERROR : TerminologyServiceErrorClass.UNKNOWN;
+      // no server to ask: there's no terminology service (NOSERVICE), the registry couldn't be reached (SERVER_ERROR), or
+      // the registry answered that no server has the value set (RESOURCE_UNSUPPORTED) - an answer, kept as one
+      TerminologyServiceErrorClass errorClass = registryFailed ? TerminologyServiceErrorClass.SERVER_ERROR
+        : tc == null ? (terminologyClientManager.hasClient() ? TerminologyServiceErrorClass.RESOURCE_UNSUPPORTED : TerminologyServiceErrorClass.NOSERVICE)
+        : classifyExpansionFailure(e);
       res = new ValueSetExpansionOutcome((e.getMessage() == null ? e.getClass().getName() : e.getMessage()), errorClass, allErrors, true).setTxLink(txLog == null ? null : txLog.getLastId());
     }
     txCache.cacheExpansion(cacheToken, res, TerminologyCache.PERMANENT);
@@ -1133,32 +1170,23 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (p == null) {
       p = new Parameters();
     }
+    // the request's parameters win, as far as they can (see ExpansionParameterRules): a repeating one is added, and
+    // any other replaces the context's value (for a url|version parameter, its value for the same url)
     for (ParametersParameterComponent pp : pIn.getParameterList()) {
-      if (Utilities.existsInList(pp.getName(), "designation", "filterProperty", "useSupplement", "property", "tx-resource")) {
-        // these parameters are additive
-        p.getParameterList().add(pp.copy(Base.COPY_NOTHING));
+      ParametersParameterComponent existing = null;
+      if (ExpansionParameterRules.cardinality(pp.getName()) != ExpansionParameterRules.Cardinality.REPEATING) {
+        String v = pp.hasValue() ? pp.getValue().primitiveValue() : null;
+        for (ParametersParameterComponent t : p.getParameterList()) {
+          if (ExpansionParameterRules.replaces(pp.getName(), v, t.getName(), t.hasValue() ? t.getValue().primitiveValue() : null)) {
+            existing = t;
+            break;
+          }
+        }
+      }
+      if (existing != null) {
+        existing.setValue(pp.getValue());
       } else {
-        ParametersParameterComponent existing = null;
-        if (Utilities.existsInList(pp.getName(), "system-version", "check-system-version", "force-system-version",
-          "default-valueset-version", "check-valueset-version", "force-valueset-version") && pp.hasValue() && pp.getValue().isPrimitive()) {
-          String url = pp.getValue().primitiveValue();
-          if (url.contains("|")) {
-            url = url.substring(0, url.indexOf("|") + 1);
-          }
-          for (ParametersParameterComponent t : p.getParameterList()) {
-            if (pp.getName().equals(t.getName()) && t.hasValue() && t.getValue().isPrimitive() && t.getValue().primitiveValue().startsWith(url)) {
-              existing = t;
-              break;
-            }
-          }
-        } else {
-          existing = p.getParameter(pp.getName());
-        }
-        if (existing != null) {
-          existing.setValue(pp.getValue());
-        } else {
-          p.getParameterList().add(pp.copy(Base.COPY_NOTHING));
-        }
+        p.getParameterList().add(pp.copy(Base.COPY_NOTHING));
       }
     }
     p.setParameter("_limit", new IntegerType("10000"));
@@ -1166,10 +1194,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (options.hasLanguage()) {
       p.setParameter("displayLanguage", new CodeType(options.getLanguage()));
     }
-    if (vs.hasExpansion()) {
-      return new ValueSetExpansionOutcome(vs.copy(Base.COPY_NOTHING));
-    }
+    // a value set's own (stored) expansion is used by the expander, when its compose can't be expanded, and only if
+    // it can answer the request (see ValueSetProcessBase.storedExpansionIsTheAnswer, StoredExpansionChecker)
     if (!vs.hasUrl()) {
+      if (vs.hasExpansion()) {
+        return new ValueSetExpansionOutcome(vs.copy(Base.COPY_NOTHING));
+      }
       throw new Error(formatMessage(I18nConstants.NO_VALUE_SET_IN_URL));
     }
     for (ConceptSetComponent inc : vs.getCompose().getIncludeList()) {
@@ -1192,7 +1222,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       p.setParameter("incomplete-ok", true);
     }
 
-    CacheToken cacheToken = txCache.generateExpandToken(vs, options);
+    CacheToken cacheToken = txCache.generateExpandToken(vs, options, p);
     Parameters sent = p;
     cacheToken.setDependencies(() -> findExpansionDependencies(vs, sent));
     ValueSetExpansionOutcome res;
@@ -1285,7 +1315,20 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           return tc.getClient().expandValueset(null, fp);
         }
         addDependentResources(null, tc, fp, fvs);
-        return tc.getClient().expandValueset(fvs, fp);
+        if (tc.isValueSetCached(fvs)) {
+          // the server's cache has it from an earlier request (an $expand or a $validate-code sent
+          // it), so it goes by its url: a big value set sent again with every expansion is an upload
+          // the server doesn't need, and one it may refuse (FHIRsmith: cacheResendMaxConcepts)
+          fp.setParameter("url", new UriType(fvs.getUrl()));
+          if (fvs.hasVersion()) {
+            fp.setParameter("valueSetVersion", new StringType(fvs.getVersion()));
+          }
+          return tc.getClient().expandValueset(null, fp);
+        }
+        ValueSet expanded = tc.getClient().expandValueset(fvs, fp);
+        // the server keeps the value set an operation names in the cache, as well as the tx-resources
+        tc.valueSetCached(fvs);
+        return expanded;
       });
       if (result != null) {
         if (!result.hasUrl()) {
@@ -1297,7 +1340,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
       res = new ValueSetExpansionOutcome(result).setTxLink(txLog == null ? null : txLog.getLastId());
     } catch (Exception e) {
-      TerminologyServiceErrorClass errorClass = isServerUnavailable(e) ? TerminologyServiceErrorClass.SERVER_ERROR : res == null ? TerminologyServiceErrorClass.UNKNOWN : res.getErrorClass();
+      TerminologyServiceErrorClass errorClass = classifyExpansionFailure(e);
+      if (errorClass == TerminologyServiceErrorClass.UNKNOWN && res != null) {
+        // the server answered without saying what kind of error it was, so the local failure's class stands
+        errorClass = res.getErrorClass();
+      }
       if (res != null && !res.isFromServer()) {
         res = new ValueSetExpansionOutcome(res.getError() + " (and " + e.getMessage() + ")", errorClass, false);
       } else {
@@ -1578,8 +1625,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   /**
    * Did the $expand fail because the server couldn't be reached just then, rather than with an answer from it? That's
    * no response at all (a timeout or a network error), or a 408, 429, 502, 503 or 504. Those get SERVER_ERROR, which
-   * TerminologyCache.store() keeps for this run only (#2524). Anything else the server returned, a 500 included, is
-   * its answer, and is cached for later runs as before.
+   * TerminologyCache.store() keeps for this run only (#2524). See classifyExpansionFailure for how the other
+   * failures are classed.
    */
   public static boolean isServerUnavailable(Throwable e) {
     boolean noResponse = false;
@@ -1593,6 +1640,47 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
     return noResponse;
+  }
+
+  /**
+   * The error class of an $expand that threw instead of returning an expansion. Only an answer from the server about
+   * the request is cached for later runs; the other classes are kept for this run only by TerminologyCache.store()
+   * (see isTransientFailure there), so the request is made again next run:
+   * <ul>
+   *   <li>no response (a timeout or a network error), a 408, 429, 502, 503 or 504, or a server that lost its cache
+   *   twice running: SERVER_ERROR</li>
+   *   <li>a 401, 403 or 407: NOSERVICE - we may not use the server (or the proxy to it), which says nothing about the
+   *   value set</li>
+   *   <li>a 500 or any other 5xx: INTERNAL_ERROR - the server failed rather than answering</li>
+   *   <li>no response status and no OperationOutcome: INTERNAL_ERROR - the request failed on this side</li>
+   * </ul>
+   * Any other response is the server's answer: the class its OperationOutcome gives (SERVER_ERROR if the issue is
+   * transient, lock-error, timeout or throttled - see OperationOutcomeUtilities.getTerminologyErrorClass), otherwise
+   * UNKNOWN.
+   */
+  public static TerminologyServiceErrorClass classifyExpansionFailure(Throwable e) {
+    if (TerminologyClientContext.isCacheGone(e) || isServerUnavailable(e)) {
+      return TerminologyServiceErrorClass.SERVER_ERROR;
+    }
+    for (Throwable t = e; t != null; t = t.getCause()) {
+      if (t instanceof EFhirClientException) {
+        EFhirClientException fe = (EFhirClientException) t;
+        int code = fe.getCode();
+        if (code == 401 || code == 403 || code == 407) {
+          return TerminologyServiceErrorClass.NOSERVICE;
+        }
+        if (code >= 500) {
+          return TerminologyServiceErrorClass.INTERNAL_ERROR;
+        }
+        if (fe.hasServerErrors()) {
+          return OperationOutcomeUtilities.getTerminologyErrorClass(fe.getServerErrors().get(0));
+        }
+        if (code > 0) {
+          return TerminologyServiceErrorClass.UNKNOWN;
+        }
+      }
+    }
+    return TerminologyServiceErrorClass.INTERNAL_ERROR;
   }
 
 //  private boolean hasTooCostlyExpansion(ValueSet valueset) {
@@ -1640,6 +1728,22 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
 
+  /**
+   * When the local check of a code in a batch fails, the code gets the answer validateCode() gives for it, so that
+   * the answer is the same whether the code is checked alone or in a batch (#2851). If that fails too, the code
+   * still gets an answer - an error - and the rest of the batch carries on
+   */
+  private ValidationResult batchFallback(ValidationOptions options, Coding coding, ValueSet vs, Exception localFailure) {
+    try {
+      return validateCode(options, "Coding", coding, vs, null);
+    } catch (Exception e) {
+      String msg = e.getMessage() != null ? e.getMessage() : localFailure.getMessage() != null ? localFailure.getMessage() : e.getClass().getName();
+      ValidationResult res = new ValidationResult(IssueSeverity.ERROR, msg, null).setErrorClass(TerminologyServiceErrorClass.UNKNOWN);
+      res.setDiagnostics("Local Error: " + localFailure.getMessage() + ". Then: " + e.getMessage());
+      return res;
+    }
+  }
+
   @Override
   public void validateCodeBatch(ValidationOptions options, List<? extends CodingValidationRequest> codes, ValueSet vs, boolean notUsed) {
     if (options == null) {
@@ -1664,15 +1768,25 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (options.isUseClient()) {
       for (CodingValidationRequest t : codes) {
         if (!t.hasResult()) {
+          boolean toServer = options.isUseServer() && terminologyClientManager.hasClient();
           try {
             ValueSetValidator vsc = constructValueSetCheckerSimple(options, vs);
-            vsc.setThrowToServer(options.isUseServer() && terminologyClientManager.hasClient());
+            vsc.setThrowToServer(toServer);
             ValidationResult res = vsc.validateCode("Coding", t.getCoding());
             if (txCache != null) {
               txCache.cacheValidation(t.getCacheToken(), res, TerminologyCache.TRANSIENT);
             }
             t.setResult(res);
+          } catch (VSCheckerException e) {
+            // with a server to ask, the code is left for the server batch, as validateCode() does; without
+            // one, the local error is the answer (#2851)
+            if (!toServer) {
+              t.setResult(batchFallback(options, t.getCoding(), vs, e));
+            }
           } catch (Exception e) {
+            // anything else - a TerminologyServiceProtectionException (e.g. a required supplement that isn't
+            // there), or a local failure - gets the same answer validateCode() gives for the code (#2851)
+            t.setResult(batchFallback(options, t.getCoding(), vs, e));
           }
         }
       }
@@ -2385,7 +2499,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   private void updateUnsupportedCodeSystems(ValidationResult res, Coding code, String codeKey) {
-    if (res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED && !code.hasVersion() && fetchCodeSystem(codeKey, ExtensionUtilities.getVersionResolutionRules(code.getSystemElement())) == null) {
+    // a code with no system has no key: recording that (null) would make every later code with no system - e.g. a
+    // code element whose system is inferred from the value set - look like it's from an unsupported code system (#2773)
+    if (res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED && code.hasSystem() && !code.hasVersion() && fetchCodeSystem(codeKey, ExtensionUtilities.getVersionResolutionRules(code.getSystemElement())) == null) {
       unsupportedCodeSystems.add(codeKey);
     }
   }
@@ -2424,6 +2540,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     Set<String> unknownSystems = new HashSet<>();
 
     List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
+    TerminologyServiceErrorClass type = null;
 
     String localError = null;
     String localWarning = null;
@@ -2448,6 +2565,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         if (e.getIssues() != null) {
           issues.addAll(e.getIssues());
         }
+        type = e.getType();
       } catch (TerminologyOperationContext.TerminologyServiceProtectionException e) {
         OperationOutcomeIssueComponent iss = new OperationOutcomeIssueComponent(getModelContext(), org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.ERROR, e.getType());
         iss.getDetails().setText(e.getMessage());
@@ -2465,6 +2583,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (localError != null && !terminologyClientManager.hasClient()) {
       if (unknownSystems.size() > 0) {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, issues).setUnknownSystems(unknownSystems);
+      } else if (type == TerminologyServiceErrorClass.INTERNAL_ERROR) {
+        // as for a Coding: the request was refused (a value set that can't be used, say)
+        return new ValidationResult(IssueSeverity.FATAL, localError, TerminologyServiceErrorClass.INTERNAL_ERROR, issues);
       } else {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.UNKNOWN, issues);
       }
@@ -2649,7 +2770,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    */
   protected void addServerValidationParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext terminologyClientContext, ValueSet vs, Parameters pin, ValidationOptions options, Set<String> systems) {
     if (vs != null) {
-      if (terminologyClientContext != null && terminologyClientContext.isTxCaching() && terminologyClientContext.getCacheId() != null && vs.getUrl() != null && terminologyClientContext.getCached().contains(vs.getUrl() + "|" + vs.getVersion())) {
+      if (terminologyClientContext != null && terminologyClientContext.isValueSetCached(vs)) {
         pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
         if (vs.hasVersion()) {
           pin.addParameter().setName("valueSetVersion").setValue(new StringType(vs.getVersion()));
@@ -2662,8 +2783,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           vs.setExpansion(null);
         }
         pin.addParameter().setName("valueSet").setResource(vs);
-        if (vs.getUrl() != null) {
-          terminologyClientContext.getCached().add(vs.getUrl() + "|" + vs.getVersion());
+        if (terminologyClientContext != null) {
+          terminologyClientContext.valueSetCached(vs);
         }
       }
       addDependentResources(opCtxt, terminologyClientContext, pin, vs);
@@ -2687,10 +2808,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     for (ParametersParameterComponent pp : expansionParameters.get().getParameterList()) {
       if ("defaultDisplayLanguage".equals(pp.getName())) {
         defLang = pp.getValue().primitiveValue();
-      } else if (!pin.hasParameter(pp.getName()) || isMultiInstanceParameter(pp.getName())) {
-        pin.addParameter(pp);
-      } else if ("displayLanguage".equals(pp.getName())) {
+      } else if ("displayLanguage".equals(pp.getName()) && pin.hasParameter("displayLanguage")) {
         pin.setParameter(pp);
+      } else if (!requestHasInstead(pin, pp)) {
+        pin.addParameter(pp);
       }
     }
     if (defLang != null && !pin.hasParameter("displayLanguage")) {
@@ -2703,12 +2824,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     pin.addParameter("diagnostics", true);
   }
 
-  private static final Set<String> MULTI_INSTANCE_PARAMETERS = new HashSet<>(Arrays.asList(
-    "useSupplement", "force-system-version", "property", "filterProperty", "exclude-system", "system-version",
-    "check-system-version", "default-valueset-version", "check-valueset-version", "force-valueset-version", "tx-resource"));
-
-  private boolean isMultiInstanceParameter(String name) {
-    return MULTI_INSTANCE_PARAMETERS.contains(name);
+  /**
+   * whether the request already has a parameter that takes the place of the context's one: the same one, if it can only
+   * appear once, or the one for the same url (system-version and the like). A repeating parameter never does: they add
+   * up (see ExpansionParameterRules)
+   */
+  private static boolean requestHasInstead(Parameters pin, ParametersParameterComponent pp) {
+    String v = pp.hasValue() ? pp.getValue().primitiveValue() : null;
+    for (ParametersParameterComponent t : pin.getParameterList()) {
+      if (ExpansionParameterRules.replaces(t.getName(), t.hasValue() ? t.getValue().primitiveValue() : null, pp.getName(), v)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private void addDependentResources(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, ValueSet vs) {
@@ -2751,7 +2879,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   public void addDependentCodeSystem(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, String sys, Resource src, Element element) {
     CodeSystem cs = fetchResource(CodeSystem.class, sys, ExtensionUtilities.getVersionResolutionRules(element), null, src);
-    if (cs != null && !hasCanonicalResource(pin, "tx-resource", cs.getVUrl()) && (cs.getContent() == CodeSystemContentMode.COMPLETE || cs.getContent() == CodeSystemContentMode.FRAGMENT)) {
+    if (cs != null && !hasCanonicalResource(pin, "tx-resource", cs.getVUrl()) && (cs.getContent() == CodeSystemContentMode.COMPLETE || cs.getContent() == CodeSystemContentMode.FRAGMENT)
+      && !serverHasPackagedCopy(tc, cs)) {
       checkAddToParams(tc, pin, cs);
     }
     for (CodeSystem supp : codeSystems.getSupplements(cs)) {
@@ -2789,6 +2918,34 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
   }
 
+  /**
+   * true if the code system came from a loaded package (not from the IG being built, or the files being
+   * validated: those are always sent, as they may differ from what the server has), and the server lists
+   * that version of it in its TerminologyCapabilities, with any content but example there (so a code system
+   * the server lists as not-present or supplement isn't sent either: the server is taken to support it. One
+   * it lists as example is sent: ours is complete or a fragment, which addDependentCodeSystem checks, and
+   * that's better than the server's example). Then the server has the same code system already, and sending it
+   * is only cost: the IG publisher sent the full ICD-10-CM (28 MB, from fhir.tx.support) to tx.fhir.org,
+   * which has it, and that took the server 2 seconds to take in, each run (2026-11-20)
+   */
+  private boolean serverHasPackagedCopy(TerminologyClientContext tc, CodeSystem cs) {
+    if (tc == null || !cs.hasVersion() || cs.getSourcePackage() == null || !cs.getSourcePackage().isFromNpmPackage()) {
+      return false;
+    }
+    try {
+      TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs = tc.findSystemDeclaration(cs.getVUrl());
+      if (tccs == null) {
+        return false;
+      }
+      // an R4 server says what the content is in the cross-version extension
+      String content = tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
+      return !"example".equals(content);
+    } catch (Exception e) {
+      // not known: send it
+      return false;
+    }
+  }
+
   private String getFixedVersion(String sys, Parameters pin) {
     for (ParametersParameterComponent p : pin.getParameterList()) {
       if (Utilities.existsInList(p.getName(), "system-version", "force-system-version", "default-system-version")) {
@@ -2801,6 +2958,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   private boolean checkAddToParams(TerminologyClientContext tc, Parameters pin, CanonicalResource cr) {
+    if (cr instanceof CodeSystem && cr.hasUserData(UserDataNames.tx_from_server)) {
+      // a code system read from a terminology server (findTxResource) isn't the IG's or the user's: the server has
+      // it already, and tx.fhir.org refuses a tx-resource for a code system it supports itself (#2937)
+      logger.logDebugMessage(ILoggingService.LogCategory.CONTEXT, "not sent, from " + cr.getUserString(UserDataNames.tx_from_server) + ": " + cr.getVUrl());
+      return false;
+    }
     boolean cache = false;
     boolean addToParams = false;
     if (tc.usingCache()) {
@@ -2912,7 +3075,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
             } else if (it == IssueType.NOTFOUND) {
               err = TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED;
             } else if (it == IssueType.NOTSUPPORTED) {
-              err = TerminologyServiceErrorClass.VALUESET_UNSUPPORTED;
+              err = TerminologyServiceErrorClass.RESOURCE_UNSUPPORTED;
             } else {
               err = null;
             }
@@ -4087,6 +4250,20 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return structureDefinition;
   }
 
+  @Override
+  public StructureDefinition fetchTypeDefinitionRaw(String typeName) {
+    if (Utilities.isAbsoluteUrl(typeName)) {
+      StructureDefinition res = fetchResourceRaw(StructureDefinition.class, typeName, VersionResolutionRules.defaultRule());
+      if (res != null) {
+        return res;
+      }
+    }
+    // thread safety: as fetchTypeDefinition
+    synchronized (lock) {
+      return typeManager.fetchTypeDefinition(typeName);
+    }
+  }
+
   void generateSnapshot(StructureDefinition structureDefinition, String breadcrumb) {
     if (structureDefinition != null && !structureDefinition.isGeneratedSnapshot()) {
       if (structureDefinition.isGeneratingSnapshot()) {
@@ -4518,6 +4695,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
         scs.getCs().setWebPath(web);
         scs.getCs().setUserData(UserDataNames.render_external_link, scs.getServer()); // so we can render it differently
+        scs.getCs().setUserData(UserDataNames.tx_from_server, scs.getServer()); // so it isn't sent back to a server as a tx-resource
       }
       if (scs == null) {
         return null;
@@ -4807,8 +4985,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   private void definitionsChanged() {
-    definitionsVersion++;
     synchronized (lock) {
+      definitionsVersion++;
       analyses.clear();
       cachedResourceNames = null;
       cachedResourceNameSet = null;
@@ -4816,8 +4994,17 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void storeAnalysis(Class className, Object analysis) {
-    if (definitionsVersion >= 0) {
-      synchronized (lock) {
+    synchronized (lock) {
+      analyses.put(className.getName(), analysis);
+    }
+  }
+
+  @Override
+  public void storeAnalysis(Class className, Object analysis, long startingDefinitionsVersion) {
+    synchronized (lock) {
+      // checked and stored together, holding the lock that a change takes: a change either happened before this (and the
+      // version differs), or comes after (and clears it)
+      if (definitionsVersion == startingDefinitionsVersion) {
         analyses.put(className.getName(), analysis);
       }
     }

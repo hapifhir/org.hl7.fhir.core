@@ -15,7 +15,9 @@ import org.hl7.fhir.services.terminology.ITerminologyClientManager;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.ToolingClientLogger;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.utilities.UserDataNames;
+import org.hl7.fhir.utilities.CanonicalPair;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
@@ -168,6 +170,13 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   // Only ever added to, so a concurrent lookup of the same canonical can't clear a failure
   private Set<String> failedLookups = ConcurrentHashMap.newKeySet();
 
+  // hosts (with the usage, if there is one: see unknownHostKey) that the registry said, when it
+  // found no server for a code system on them, no server hosts any code system on at all
+  // (unknown-host: see 'Unknown Hosts' in the tx ecosystem IG). The registry isn't asked about
+  // any other code system on them in this run. Not persisted: like any other resolution that
+  // found nothing, it's asked again next run
+  private Set<String> unknownHosts = ConcurrentHashMap.newKeySet();
+
   // Set once by shutdown(). A manager must release its hold on each server context
   // exactly once, or the holder count those contexts keep goes wrong and a shared
   // cache is closed while another manager is still using it - so repeat shutdowns
@@ -197,6 +206,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     serverList.addAll(other.serverList);
     serverMap.putAll(other.serverMap);
     resMap.putAll(other.resMap);
+    unknownHosts.addAll(other.unknownHosts);
     useEcosystem = other.useEcosystem;
     ecosystemfailCount = other.ecosystemfailCount;
     monitorServiceURL = other.monitorServiceURL;
@@ -222,6 +232,10 @@ public class TerminologyClientManager implements ITerminologyClientManager {
    * operation must agree, or the routing is meaningless.
    */
   public TerminologyClientContext chooseServer(ValueSet vs, Set<String> systems, boolean expand, String language) throws TerminologyServiceException {
+    return chooseServerInt(vs, withRequiredSupplements(vs, systems), expand, language);
+  }
+
+  private TerminologyClientContext chooseServerInt(ValueSet vs, Set<String> systems, boolean expand, String language) throws TerminologyServiceException {
     if (serverList.isEmpty()) {
       return null;
     }
@@ -247,7 +261,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       if (Utilities.existsInList(uri, "http://snomed.info/sct") && systems.size() > 1) {
         Set<String> sct = new HashSet<>();
         sct.add("http://snomed.info/sct");
-        return chooseServer(vs, sct, expand, language);
+        return chooseServerInt(vs, sct, expand, language);
       }
       if (Utilities.existsInList(uri, "http://unitsofmeasure.org", "http://loinc.org", "http://snomed.info/sct",
         "http://www.nlm.nih.gov/research/umls/rxnorm", "http://hl7.org/fhir/sid/cvx", "urn:ietf:bcp:13", "urn:ietf:bcp:47",
@@ -330,6 +344,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     if (serverList.isEmpty() || systems.isEmpty() || systems.contains(UNRESOLVED_VALUESET)) {
       return null;
     }
+    systems = withRequiredSupplements(vs, systems);
     if (systems.size() == 1 || !useEcosystem) {
       return chooseServer(vs, systems, expand);
     }
@@ -346,6 +361,35 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       log(vs, null, systems, choices, "No single server handles all the systems");
     }
     return agreed;
+  }
+
+  /**
+   * The supplements a value set requires (valueset-supplement) are routed as if they were code systems
+   * in their own right: the server that does the operation has to know them, so a server that is
+   * authoritative for the code system, but doesn't know the supplement, is the wrong choice (e.g. a
+   * value set from the Canadian server that includes v3 ActCode, and requires the Infoway fr-CA
+   * supplement to it, has to go to the Canadian server, not to tx.fhir.org). The registry resolves a
+   * supplement url (and version) the same way it does a code system url.
+   *
+   * Returns a new set if anything is added - the caller's set is not changed (it may be immutable)
+   */
+  private Set<String> withRequiredSupplements(ValueSet vs, Set<String> systems) {
+    if (vs == null) {
+      return systems;
+    }
+    Set<String> res = null;
+    for (Extension ext : vs.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
+      if (ext.hasValue() && ext.getValue().isPrimitive() && !Utilities.noString(ext.getValue().primitiveValue())) {
+        String supp = ext.getValue().primitiveValue();
+        if (!systems.contains(supp)) {
+          if (res == null) {
+            res = new HashSet<>(systems);
+          }
+          res.add(supp);
+        }
+      }
+    }
+    return res == null ? systems : res;
   }
 
   private TerminologyClientContext findAuthoritativeServer(ValueSet vs, Set<String> systems, boolean expand, List<ServerOptionList> choices) {
@@ -587,6 +631,73 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     return language;
   }
 
+  /**
+   * The host of an http: or https: code system url (any version after '|' ignored), as the
+   * registry gives it in unknown-host: lower case, with the port if it isn't the scheme's
+   * default. null for anything else (urn:oid:, urn:uuid: ...)
+   */
+  public static String hostOf(String url) {
+    if (url == null) {
+      return null;
+    }
+    String base = url.contains("|") ? url.substring(0, url.indexOf("|")) : url;
+    String lower = base.toLowerCase(Locale.ROOT);
+    boolean https = lower.startsWith("https://");
+    if (!https && !lower.startsWith("http://")) {
+      return null;
+    }
+    try {
+      URI uri = new URI(base);
+      String host = uri.getHost();
+      if (host == null || host.isEmpty()) {
+        return null;
+      }
+      host = host.toLowerCase(Locale.ROOT);
+      int port = uri.getPort();
+      if (port > 0 && port != (https ? 443 : 80)) {
+        host = host + ":" + port;
+      }
+      return host;
+    } catch (URISyntaxException e) {
+      return null;
+    }
+  }
+
+  /**
+   * What an unknown host is remembered under: the registry's answer depends on the usage
+   * as well as the host (the FHIR version is fixed for a manager)
+   */
+  private String unknownHostKey(String url) {
+    String host = hostOf(url);
+    return host == null ? null : usage == null ? host : host + "|" + usage;
+  }
+
+  /** Whether the registry has said, in this run, that it knows of no code system on url's host */
+  private boolean isUnknownHost(String url) {
+    String hostKey = unknownHostKey(url);
+    return hostKey != null && unknownHosts.contains(hostKey);
+  }
+
+  /**
+   * The search for a canonical (url|version) on a server: by url, and by version if there is one. The url is
+   * what's before the first '|' (a url can't have a '|' in it; a version could)
+   */
+  static String searchCriteria(String canonical) {
+    CanonicalPair cp = CanonicalPair.of(canonical);
+    return "?_format=json&url="+Utilities.URLEncode(cp.getUrl())+(cp.hasVersion() ? "&version="+Utilities.URLEncode(cp.getVersion()) : "");
+  }
+
+  /**
+   * When a resolution of url found nothing, remember it if the registry said that it knows
+   * of no code system on url's host at all
+   */
+  private void seeUnknownHost(String url, JsonObject json) {
+    String host = hostOf(url);
+    if (host != null && json.has("unknown-host") && host.equals(json.asString("unknown-host"))) {
+      unknownHosts.add(unknownHostKey(url));
+    }
+  }
+
   private ServerOptionList decideWhichServer(String url, String language) {
     if (IGNORE_TX_REGISTRY || !useEcosystem) {
       return new ServerOptionList(url, getMasterClient().getAddress());
@@ -608,6 +719,12 @@ public class TerminologyClientManager implements ITerminologyClientManager {
         }
       }
     }
+    if (isUnknownHost(url)) {
+      // the registry has said it knows of no code system on this host
+      ServerOptionList ret = new ServerOptionList(url);
+      ret.language = language;
+      return ret;
+    }
     String request = Utilities.pathURL(monitorServiceURL, "resolve?fhirVersion="+factory.getVersion()+"&url="+Utilities.URLEncode(url));
     if (usage != null) {
       request = request + "&usage="+usage;
@@ -624,6 +741,9 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       }
       for (JsonObject item : json.getJsonObjects("candidates")) {
         ret.candidates.add(item.asString("url"));
+      }
+      if (ret.authoritative.isEmpty() && ret.candidates.isEmpty()) {
+        seeUnknownHost(url, json);
       }
       return ret;
     } catch (Exception e) {
@@ -656,8 +776,8 @@ public class TerminologyClientManager implements ITerminologyClientManager {
 
   /**
    * Whether a candidate server has the content of a code system (canonical may have a version).
-   * What its TerminologyCapabilities says comes first: if it lists the code system, and doesn't say
-   * the content is anything other than complete or fragment, that's enough. Otherwise its CodeSystem
+   * What its TerminologyCapabilities says comes first: if it lists the code system, that's enough,
+   * whatever content it reports (listing it says the server supports it). Otherwise its CodeSystem
    * resources are searched for, and one with complete or fragment content is needed.
    *
    * Only candidates are checked (see actuallySupportsAll): a server that provides services for a
@@ -674,7 +794,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     }
     try {
       var client = findClientContext(server, null, false);
-      if (client.listsWithContent(canonical)) {
+      if (client.supportsSystem(canonical)) {
         serverSupportMap.put(key, true);
         return true;
       }
@@ -1029,13 +1149,21 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       }
       client.seeUse(canonical, TerminologyClientContext.TerminologyClientContextUseType.readVS);
       final TerminologyClientContext tcc = client;
-      String criteria = canonical.contains("|") ? 
-          "?_format=json&url="+Utilities.URLEncode(canonical.substring(0, canonical.lastIndexOf("|")))+"&version="+Utilities.URLEncode(canonical.substring(canonical.lastIndexOf("|")+1)): 
-            "?_format=json&url="+Utilities.URLEncode(canonical);
+      String criteria = searchCriteria(canonical);
       request = Utilities.pathURL(client.getAddress(), "ValueSet"+ criteria);
       Bundle bnd = tcc.send(again -> tcc.getClient().search("ValueSet", criteria));
+      // only a value set with the url asked for is an answer: a server may return others too
+      // (one that left matches the url found ...1267.39 for ...1267.3), and the url decides the
+      // order they are sorted in below, so the wrong one can win
+      String vsUrl = CanonicalPair.of(canonical).getUrl();
+      List<ValueSet> vslist = new ArrayList<>();
+      for (BundleEntryComponent be : bnd.getEntryList()) {
+        if (be.hasResource() && be.getResource() instanceof ValueSet && vsUrl.equals(((ValueSet) be.getResource()).getUrl())) {
+          vslist.add((ValueSet) be.getResource());
+        }
+      }
       String rid = null;
-      if (bnd.getEntryList().size() == 0) {
+      if (vslist.isEmpty()) {
         if (isImplicit) {
           // couldn't find it, but can we expand on it? 
           Parameters p= new Parameters();
@@ -1054,22 +1182,9 @@ public class TerminologyClientManager implements ITerminologyClientManager {
         } else {
           return null;
         }
-      } else if (bnd.getEntryList().size() > 1) {
-        List<ValueSet> vslist = new ArrayList<>();
-        for (BundleEntryComponent be : bnd.getEntryList()) {
-          if (be.hasResource() && be.getResource() instanceof ValueSet) {
-            vslist.add((ValueSet) be.getResource());
-          }
-        }
-        if (vslist.isEmpty()) {
-          return null;
-        }
+      } else {
         Collections.sort(vslist, new ValueSetUtilities.ValueSetSorter());
         rid = vslist.get(vslist.size()-1).getIdBase();
-      } else {
-        if (bnd.getEntryFirstRep().hasResource() && bnd.getEntryFirstRep().getResource() instanceof ValueSet) {
-          rid = bnd.getEntryFirstRep().getResource().getIdBase();
-        }
       }
       if (rid == null) {
         return null;
@@ -1094,6 +1209,9 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       }
       return null;
     }
+    if (isUnknownHost(canonical)) {
+      return null; // the registry has said it knows of no code system on this host
+    }
     String request = Utilities.pathURL(monitorServiceURL, "resolve?fhirVersion="+factory.getVersion()+"&url="+Utilities.URLEncode(canonical));
     if (usage != null) {
       request = request + "&usage="+usage;
@@ -1112,6 +1230,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
         }
       }
       if (server == null) {
+        seeUnknownHost(canonical, json);
         return null;
       }
       if (server.contains("://tx.fhir.org")) {
@@ -1132,9 +1251,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       }
       client.seeUse(canonical, TerminologyClientContext.TerminologyClientContextUseType.readCS);
       final TerminologyClientContext tcc = client;
-      String criteria = canonical.contains("|") ? 
-          "?_format=json&url="+Utilities.URLEncode(canonical.substring(0, canonical.lastIndexOf("|")))+(canonical.contains("|") ? "&version="+Utilities.URLEncode(canonical.substring(canonical.lastIndexOf("|")+1)) : "") : 
-            "?_format=json&url="+Utilities.URLEncode(canonical);
+      String criteria = searchCriteria(canonical);
       request = Utilities.pathURL(client.getAddress(), "CodeSystem"+ criteria);
       Bundle bnd = tcc.send(again -> tcc.getClient().search("CodeSystem", criteria));
       String rid = null;
@@ -1174,6 +1291,23 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       logger.logDebugMessage(ILoggingService.LogCategory.TX, ExceptionUtils.getStackTrace(e));
       failedLookups.add(canonical);
       return null;
+    }
+  }
+
+  /**
+   * Whether the ecosystem registry knows of a server for this canonical (a code system or a supplement,
+   * with or without a version). false if the ecosystem isn't in use, or the registry couldn't be asked
+   * (then nothing is known about it)
+   */
+  public boolean isKnownToEcosystem(String url) {
+    if (serverList.isEmpty() || !useEcosystem || IGNORE_TX_REGISTRY || Utilities.noString(url)) {
+      return false;
+    }
+    try {
+      ServerOptionList ol = findServerForSystem(url, null);
+      return !ol.fallback && !isUnresolved(ol);
+    } catch (TerminologyServiceException e) {
+      return false;
     }
   }
 

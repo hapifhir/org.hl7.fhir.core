@@ -46,6 +46,10 @@ import org.hl7.fhir.utilities.validation.ValidationOptions;
  *   <li><b>sameSubject([other])</b> - whether the focus resource has the same subject (or patient) as other, or
  *   without other, as the document's Composition: see {@link #sameSubject}. Empty when other is given but is
  *   empty: only when other isn't given at all is the Composition used.</li>
+ *   <li><b>isKnown()</b> - the input is sections. Whether each is known: its emptyReason is missing, or is
+ *   nil known (list-empty-reason#nilknown). Any other emptyReason is not known. See {@link #isKnown}.</li>
+ *   <li><b>hasData()</b> - the input is sections. Whether each has its data: it has an emptyReason, or else it
+ *   has entries. See {@link #hasData}.</li>
  *   <li><b>hasCoding(system, code [, version])</b> - the input is Codings or CodeableConcepts. Whether any coding
  *   in them matches: a parameter that is a string must match the coding's system, code or version precisely; a
  *   parameter that is empty, or the version when it isn't given, is ignored. True or false, or empty when the input
@@ -81,9 +85,20 @@ class DocumentFunctions {
   private final FHIRPathEngine engine;
   private final IWorkerContext worker;
 
+  // the run's limits: check is called in every loop, checkNow before each call to the host or the terminology server
+  // (the work these functions do grows with the size of the document times the size of the focus)
+  private final Runnable check;
+  private final Runnable checkNow;
+
   DocumentFunctions(FHIRPathEngine engine) {
+    this(engine, () -> {}, () -> {});
+  }
+
+  DocumentFunctions(FHIRPathEngine engine, Runnable check, Runnable checkNow) {
     this.engine = engine;
     this.worker = engine.getWorker();
+    this.check = check;
+    this.checkNow = checkNow;
   }
 
   /** min and max: min a non-negative integer, max an integer no less than min, or '*' */
@@ -241,10 +256,12 @@ class DocumentFunctions {
   List<Base> section(List<Base> focus, String system, String code, Bounds bounds) {
     List<Base> result = new ArrayList<>();
     for (Base item : focus) {
+      check.run();
       Base comp = composition(item);
       if (comp != null) {
         List<Base> found = new ArrayList<>();
         for (Base s : allSections(comp, new ArrayList<>())) {
+          check.run();
           if (hasCoding(single(s, "code"), system, code)) {
             found.add(s);
           }
@@ -260,10 +277,12 @@ class DocumentFunctions {
   List<Base> entry(Object appInfo, Base root, Base focusResource, List<Base> focus, String system, String code, Bounds bounds) {
     List<Base> result = new ArrayList<>();
     for (Base item : focus) {
+      check.run();
       List<Base> entries = sectionEntries(appInfo, root, focusResource, item);
       if (entries != null) {
         List<Base> found = new ArrayList<>();
         for (Base r : entries) {
+          check.run();
           if (hasCode(r, system, code)) {
             found.add(r);
           }
@@ -283,6 +302,7 @@ class DocumentFunctions {
     }
     ValueSet vs = null;
     for (Base item : focus) {
+      check.run();
       List<Base> entries = sectionEntries(appInfo, root, focusResource, item);
       if (entries != null) {
         if (vs == null && !entries.isEmpty()) {
@@ -290,6 +310,7 @@ class DocumentFunctions {
         }
         List<Base> found = new ArrayList<>();
         for (Base r : entries) {
+          check.run();
           if (inValueSet(options, fn, url, vs, r)) {
             found.add(r);
           }
@@ -305,6 +326,7 @@ class DocumentFunctions {
   List<Base> resources(Base root, Base focusResource, List<Base> focus, String system, String code, String type) {
     List<Base> result = new ArrayList<>();
     for (Base r : documentResources(root, focusResource, focus, type)) {
+      check.run();
       if (hasCode(r, system, code)) {
         result.add(r);
       }
@@ -321,6 +343,7 @@ class DocumentFunctions {
     if (!candidates.isEmpty()) {
       ValueSet vs = findValueSet(appInfo, fn, url);
       for (Base r : candidates) {
+        check.run();
         if (inValueSet(options, fn, url, vs, r)) {
           result.add(r);
         }
@@ -336,11 +359,33 @@ class DocumentFunctions {
    * one), or, without other, if the evaluation isn't on a document (a Bundle of type document with a Composition).
    * Otherwise true when the references are identical strings - when both have one; else when both have an identifier,
    * when the identifiers' system and value are identical; otherwise false. Exact matching, without resolving: outside
-   * the document, the context might treat two different references differently
+   * the document, the context might treat two different references differently.
+   * <p>
+   * On a section of a Composition, it is the section's focus that is checked: true when the section has no focus;
+   * otherwise whether the focus is the same as the subject of other - or, without other, of the section's
+   * Composition - compared as above (empty when that has no subject, or more than one)
    */
   Boolean sameSubject(Base root, Base focusResource, List<Base> focus, List<Base> other) {
     if (focus.size() != 1 || focus.get(0) == null) {
       return null;
+    }
+    // a section: its focus, if it has one, against the Composition's subject (or other's)
+    Base comp = sectionComposition(root, focusResource, focus.get(0));
+    if (comp != null) {
+      Base sectionFocus = single(focus.get(0), "focus");
+      if (sectionFocus == null) {
+        return true;
+      }
+      Base target;
+      if (other != null) {
+        if (other.size() != 1) {
+          return null;
+        }
+        target = subjectOf(other.get(0));
+      } else {
+        target = subjectOf(comp);
+      }
+      return target == null ? null : sameReference(sectionFocus, target);
     }
     Base o;
     if (other != null) {
@@ -357,6 +402,14 @@ class DocumentFunctions {
     if (a == null || b == null) {
       return null;
     }
+    return sameReference(a, b);
+  }
+
+  /**
+   * whether two references are to the same thing: identical reference strings, when both have one; else, when both
+   * have an identifier, the same system and value; otherwise false
+   */
+  private boolean sameReference(Base a, Base b) {
     String refA = primitive(a, "reference");
     String refB = primitive(b, "reference");
     if (!isEmpty(refA) && !isEmpty(refB)) {
@@ -371,6 +424,52 @@ class DocumentFunctions {
     return false;
   }
 
+  private static final String LIST_EMPTY_REASON = "http://terminology.hl7.org/CodeSystem/list-empty-reason";
+
+  /**
+   * isKnown(): the input is sections. A section is known when its emptyReason is missing, or is nil known
+   * (http://terminology.hl7.org/CodeSystem/list-empty-reason#nilknown). Any other emptyReason - not asked, withheld,
+   * unavailable, closed, one with only text - is not known, and an item that isn't a section of a Composition is not
+   * known. Empty when the input is empty; otherwise true when every item is known
+   */
+  Boolean isKnown(Base root, Base focusResource, List<Base> focus) {
+    if (focus.isEmpty()) {
+      return null;
+    }
+    for (Base item : focus) {
+      check.run();
+      if (sectionComposition(root, focusResource, item) == null) {
+        return false;
+      }
+      Base reason = single(item, "emptyReason");
+      if (reason != null && !hasCoding(reason, LIST_EMPTY_REASON, "nilknown")) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * hasData(): the input is sections. A section has its data when it has an emptyReason (it says why it is
+   * empty), or else when it has entries; an item that isn't a section of a Composition doesn't. Empty when the input
+   * is empty; otherwise true when every item has its data
+   */
+  Boolean hasData(Base root, Base focusResource, List<Base> focus) {
+    if (focus.isEmpty()) {
+      return null;
+    }
+    for (Base item : focus) {
+      check.run();
+      if (sectionComposition(root, focusResource, item) == null) {
+        return false;
+      }
+      if (single(item, "emptyReason") == null && children(item, "entry").isEmpty()) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   /**
    * hasCoding(system, code [, version]): whether any Coding in the focus - Codings, and the codings of CodeableConcepts;
    * anything else is passed over - matches. A parameter that is a string must match the Coding's system, code or
@@ -383,6 +482,7 @@ class DocumentFunctions {
       return null;
     }
     for (Base item : focus) {
+      check.run();
       if (item == null) {
         continue;
       }
@@ -392,6 +492,7 @@ class DocumentFunctions {
         }
       } else if ("CodeableConcept".equals(item.fhirType())) {
         for (Base c : children(item, "coding")) {
+          check.run();
           if (codingMatches(c, system, code, version)) {
             return true;
           }
@@ -439,6 +540,7 @@ class DocumentFunctions {
     }
     if ("Bundle".equals(item.fhirType())) {
       for (Base e : children(item, "entry")) {
+        check.run();
         Base r = single(e, "resource");
         if (r != null && "Composition".equals(r.fhirType())) {
           return r;
@@ -451,10 +553,44 @@ class DocumentFunctions {
   /** all the sections, nested ones after their parent */
   private List<Base> allSections(Base parent, List<Base> list) {
     for (Base s : children(parent, "section")) {
+      check.run();
       list.add(s);
       allSections(s, list);
     }
     return list;
+  }
+
+  /**
+   * the Composition an item is a section of (at any depth): one in the document the evaluation is on, or the
+   * Composition it is on - null when the item isn't a section of one
+   */
+  private Base sectionComposition(Base root, Base focusResource, Base item) {
+    if (item == null || item.isResource() || item.isPrimitive()) {
+      return null;
+    }
+    Base bundle = document(root, focusResource);
+    if (bundle != null) {
+      for (Base e : children(bundle, "entry")) {
+        check.run();
+        Base r = single(e, "resource");
+        if (r != null && "Composition".equals(r.fhirType()) && containsSection(r, item)) {
+          return r;
+        }
+      }
+    }
+    Base r = root != null && "Composition".equals(root.fhirType()) ? root : focusResource;
+    return r != null && "Composition".equals(r.fhirType()) && containsSection(r, item) ? r : null;
+  }
+
+  /** the fullUrl of the document entry that has the resource - null if none does */
+  private String fullUrl(Base bundle, Base resource) {
+    for (Base e : children(bundle, "entry")) {
+      check.run();
+      if (single(e, "resource") == resource) {
+        return primitive(e, "fullUrl");
+      }
+    }
+    return null;
   }
 
   /** the document the evaluation is on */
@@ -473,9 +609,11 @@ class DocumentFunctions {
     List<Base> result = new ArrayList<>();
     Set<Base> seen = Collections.newSetFromMap(new IdentityHashMap<>());
     for (Base item : focus) {
+      check.run();
       Base bundle = item != null && "Bundle".equals(item.fhirType()) ? item : document(root, focusResource);
       if (bundle != null && seen.add(bundle)) {
         for (Base e : children(bundle, "entry")) {
+          check.run();
           Base r = single(e, "resource");
           if (r != null && (type == null || type.equals(r.fhirType()))) {
             result.add(r);
@@ -498,26 +636,11 @@ class DocumentFunctions {
       return null;
     }
     Base bundle = document(root, focusResource);
-    Base comp = null;
-    String compFullUrl = null;
-    if (bundle != null) {
-      for (Base e : children(bundle, "entry")) {
-        Base r = single(e, "resource");
-        if (r != null && "Composition".equals(r.fhirType()) && containsSection(r, section)) {
-          comp = r;
-          compFullUrl = primitive(e, "fullUrl");
-          break;
-        }
-      }
-    }
-    if (comp == null) {
-      Base r = root != null && "Composition".equals(root.fhirType()) ? root : focusResource;
-      if (r != null && "Composition".equals(r.fhirType()) && containsSection(r, section)) {
-        comp = r;
-      }
-    }
+    Base comp = sectionComposition(root, focusResource, section);
+    String compFullUrl = bundle != null && comp != null ? fullUrl(bundle, comp) : null;
     List<Base> result = new ArrayList<>();
     for (Base ref : children(section, "entry")) {
+      check.run();
       String reference = primitive(ref, "reference");
       if (reference == null || reference.isEmpty()) {
         continue;
@@ -527,6 +650,7 @@ class DocumentFunctions {
         if (comp != null) {
           String id = reference.substring(1);
           for (Base c : children(comp, "contained")) {
+            check.run();
             if (id.equals(c.getIdBase())) {
               res = c;
               break;
@@ -537,6 +661,7 @@ class DocumentFunctions {
         res = inBundle(bundle, reference, comp, compFullUrl);
       } else if (engine.getHostServices() != null) {
         try {
+          checkNow.run();
           res = engine.getHostServices().resolveReference(engine, appInfo, reference, null, ref);
         } catch (Exception e) {
           res = null;
@@ -577,6 +702,7 @@ class DocumentFunctions {
 
     private BundleIndex(Base bundle) {
       for (Base e : children(bundle, "entry")) {
+        check.run();
         String fu = primitive(e, "fullUrl");
         add(byFullUrl, fu, e);
         Base r = single(e, "resource");
@@ -704,6 +830,7 @@ class DocumentFunctions {
     List<Base> result = new ArrayList<>();
     for (String name : CODE_ELEMENTS) {
       for (Base v : children(resource, name)) {
+        check.run();
         if ("CodeableConcept".equals(v.fhirType())) {
           result.add(v);
         } else if ("CodeableReference".equals(v.fhirType())) {
@@ -719,6 +846,7 @@ class DocumentFunctions {
 
   private boolean hasCode(Base resource, String system, String code) {
     for (Base cc : codes(resource)) {
+      check.run();
       if (hasCoding(cc, system, code)) {
         return true;
       }
@@ -732,6 +860,7 @@ class DocumentFunctions {
       return false;
     }
     for (Base c : children(concept, "coding")) {
+      check.run();
       if (codingMatches(c, system, code, null)) {
         return true;
       }
@@ -740,6 +869,7 @@ class DocumentFunctions {
   }
 
   private ValueSet findValueSet(Object appInfo, String fn, String url) {
+    checkNow.run();
     ValueSet vs = engine.getHostServices() != null ? engine.getHostServices().resolveValueSet(engine, appInfo, url) : worker.findTxResource(ValueSet.class, url, VersionResolutionRules.defaultRule());
     if (vs == null) {
       throw error(I18nConstants.FHIRPATH_DOC_VALUESET_UNKNOWN, fn, url);
@@ -750,10 +880,12 @@ class DocumentFunctions {
   /** whether any coding of the resource's code is in the value set */
   private boolean inValueSet(ValidationOptions options, String fn, String url, ValueSet vs, Base resource) {
     for (Base cc : codes(resource)) {
+      check.run();
       if (children(cc, "coding").isEmpty()) {
         continue;
       }
       CodeableConcept concept = TypeConvertor.castToCodeableConcept(cc);
+      checkNow.run();
       ValidationResult vr = worker.validateCode(options, concept, vs);
       if (vr.isOk()) {
         return true;

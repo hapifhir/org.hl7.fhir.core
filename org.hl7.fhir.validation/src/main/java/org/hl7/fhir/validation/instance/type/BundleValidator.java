@@ -1,33 +1,18 @@
 package org.hl7.fhir.validation.instance.type;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.security.PublicKey;
-import java.security.Signature;
-import java.security.cert.CertificateException;
-import java.security.cert.CertificateFactory;
-import java.security.cert.X509Certificate;
-import java.security.interfaces.ECPublicKey;
-import java.security.interfaces.RSAPublicKey;
-import java.text.ParseException;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import javax.xml.parsers.ParserConfigurationException;
-
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSVerifier;
+import com.nimbusds.jose.crypto.ECDSAVerifier;
+import com.nimbusds.jose.crypto.MACVerifier;
+import com.nimbusds.jose.crypto.RSASSAVerifier;
+import com.nimbusds.jose.jwk.Curve;
+import com.nimbusds.jose.jwk.ECKey;
+import com.nimbusds.jose.JWSObject;
+import com.nimbusds.jose.jwk.JWK;
+import com.nimbusds.jose.jwk.OctetKeyPair;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.util.Base64URL;
+import com.nimbusds.jwt.SignedJWT;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
@@ -35,6 +20,8 @@ import org.apache.xml.security.c14n.CanonicalizationException;
 import org.apache.xml.security.c14n.InvalidCanonicalizerException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.ValidationInformation;
+import org.hl7.fhir.model.core.Enumerations.FHIRVersion;
+import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.VersionResolutionRules;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
@@ -42,9 +29,7 @@ import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ElementModelUtilities;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.elementmodel.ParserBase;
-import org.hl7.fhir.model.core.Enumerations.FHIRVersion;
 import org.hl7.fhir.services.terminology.ValidationResult;
-import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.services.testing.CompareUtilities;
 import org.hl7.fhir.services.validation.BundleValidationRule;
 import org.hl7.fhir.utilities.*;
@@ -58,28 +43,33 @@ import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.hl7.fhir.validation.BaseValidator;
 import org.hl7.fhir.validation.instance.InstanceValidator;
 import org.hl7.fhir.validation.instance.ResourcePercentageLogger;
-import org.hl7.fhir.validation.instance.utils.BundleIndex;
-import org.hl7.fhir.validation.instance.utils.CertificateScanner;
+import org.hl7.fhir.validation.instance.utils.*;
 import org.hl7.fhir.validation.instance.utils.CertificateScanner.CertificateResult;
-import org.hl7.fhir.validation.instance.utils.DigitalSignatureSupport;
 import org.hl7.fhir.validation.instance.utils.DigitalSignatureSupport.DigitalSignatureWrapper;
-import org.hl7.fhir.validation.instance.utils.EntrySummary;
-import org.hl7.fhir.validation.instance.utils.NodeStack;
-import org.hl7.fhir.validation.instance.utils.ValidationContext;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
 
-import com.nimbusds.jose.JOSEException;
-import com.nimbusds.jose.JWSVerifier;
-import com.nimbusds.jose.crypto.ECDSAVerifier;
-import com.nimbusds.jose.crypto.MACVerifier;
-import com.nimbusds.jose.crypto.RSASSAVerifier;
-import com.nimbusds.jose.jwk.Curve;
-import com.nimbusds.jose.jwk.ECKey;
-import com.nimbusds.jose.jwk.JWK;
-import com.nimbusds.jose.jwk.RSAKey;
-import com.nimbusds.jose.util.Base64URL;
-import com.nimbusds.jwt.SignedJWT;
+import javax.xml.parsers.ParserConfigurationException;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyFactory;
+import java.security.PublicKey;
+import java.security.spec.X509EncodedKeySpec;
+import java.security.Signature;
+import java.security.cert.CertificateException;
+import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
+import java.security.interfaces.ECPublicKey;
+import java.security.interfaces.RSAPublicKey;
+import java.text.ParseException;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.*;
 
 @Slf4j
 public class BundleValidator extends BaseValidator {
@@ -191,26 +181,26 @@ public class BundleValidator extends BaseValidator {
         if (Utilities.isAbsoluteUrl(fullUrl)) {
           @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
           //Regex sourced from URI_REGEX_XVER template; constructed at initialization from known resource names
-          boolean fullUrlMatchesRegex = fullUrl.matches(urlRegex);
+          boolean fullUrlMatchesRegex = urlPattern.matcher(fullUrl).matches();
           if (rtype != null && fullUrlMatchesRegex) {
-            if (rule(errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY, PATH_ARG), id != null, I18nConstants.BUNDLE_ENTRY_URL_MATCHES_NO_ID, fullUrl)) {
-              ok = rule(errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY, PATH_ARG), fullUrl.endsWith("/" + rtype + "/" + id), I18nConstants.BUNDLE_ENTRY_URL_MATCHES_TYPE_ID, fullUrl, rtype, id) && ok;
+            if (rule(errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), id != null, I18nConstants.BUNDLE_ENTRY_URL_MATCHES_NO_ID, fullUrl)) {
+              ok = rule(errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), fullUrl.endsWith("/" + rtype + "/" + id), I18nConstants.BUNDLE_ENTRY_URL_MATCHES_TYPE_ID, fullUrl, rtype, id) && ok;
             } else {
               ok = false;
             }
           }
         } else {
           ok = false;
-          rule(errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY, PATH_ARG), false, I18nConstants.BUNDLE_ENTRY_URL_ABSOLUTE, fullUrl);
+          rule(errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), false, I18nConstants.BUNDLE_ENTRY_URL_ABSOLUTE, fullUrl);
         }
       }
       if (url != null) {
         @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //Regex sourced from URI_REGEX_XVER template; constructed at initialization from known resource names
-        boolean urlMatchesRegex = url.matches(urlRegex);
+        boolean urlMatchesRegex = urlPattern.matcher(url).matches();
         if (!(!url.equals(fullUrl) || (urlMatchesRegex && url.endsWith("/" + id))) && !isV3orV2Url(url))
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY, PATH_ARG), false, I18nConstants.BUNDLE_BUNDLE_ENTRY_MISMATCHIDURL, url, fullUrl, id) && ok;
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY, PATH_ARG), !url.equals(fullUrl) || serverBase == null || (url.equals(Utilities.pathURL(serverBase, entry.getNamedChild(RESOURCE, false).fhirType(), id))), I18nConstants.BUNDLE_BUNDLE_ENTRY_CANONICAL, url, fullUrl) && ok;
+          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), false, I18nConstants.BUNDLE_BUNDLE_ENTRY_MISMATCHIDURL, url, fullUrl, id) && ok;
+        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), !url.equals(fullUrl) || serverBase == null || (url.equals(Utilities.pathURL(serverBase, entry.getNamedChild(RESOURCE, false).fhirType(), id))), I18nConstants.BUNDLE_BUNDLE_ENTRY_CANONICAL, url, fullUrl) && ok;
       }
 
       if (!VersionUtilities.isR2Ver(context.getFHIRVersion())) {
@@ -245,18 +235,35 @@ public class BundleValidator extends BaseValidator {
     }
     // this is the R5 signature approach. hasChild is always false in R6+, so we don't need to specifically test for R6
     if (bundle.hasChild("signature")) {
-      ok = validateSignature(errors, bundle, null, bundle.getNamedChild("signature"), stack) && ok;
+      ok = validateSignature(errors, bundle, null, null, bundle.getNamedChild("signature"), stack) && ok;
     }
     // this is the R6 signature approach
     // it can be preadopted in R5-, so we don't check the version here
     List<Element> signatureProvenances = new ArrayList<>();
     ElementModelUtilities.findSignatures(bundle, signatureProvenances);
+    // what each signature covers leaves out the entries holding signing Provenances - the whole
+    // entry, so that adding a signature doesn't change what the others signed
+    List<Element> signingEntries = signingEntries(bundle, signatureProvenances);
     for (Element resource : signatureProvenances) {
       for (Element sig : resource.getChildrenByName("signature")) {
-        if (sig.hasChild("data") && ("application/jose".equals(sig.getNamedChildValue("sigFormat")) || "application/pkcs7-signature".equals(sig.getNamedChildValue("sigFormat")))) {
-          ok = validateSignature(errors, bundle, signatureProvenances, sig, stack) && ok;
+        if (isCheckableSignature(sig)) {
+          ok = validateSignature(errors, bundle, resource, signingEntries, sig, stack) && ok;
         }
       }
+    }
+    // say what the signatures don't cover: the entries left out of what they sign. Nothing in those entries (fullUrl,
+    // request, the Provenance's own claims) is verified by them, whether the Provenance has a signature or not
+    List<Element> entryList = bundle.getChildrenByName("entry");
+    for (Element entry : signingEntries) {
+      Element provenance = entry.getNamedChild("resource", false);
+      boolean signed = false;
+      for (Element sig : provenance.getChildrenByName("signature")) {
+        signed = signed || isCheckableSignature(sig);
+      }
+      String fullUrl = entry.getNamedChildValue("fullUrl");
+      String id = fullUrl != null ? "'" + fullUrl + "'" : "#" + entryList.indexOf(entry) + " (Provenance/" + provenance.getIdBase() + ")";
+      hint(errors, "2026-12-07", IssueType.INFORMATIONAL, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY + '[' + entryList.indexOf(entry) + ']'), false,
+          signed ? I18nConstants.BUNDLE_SIGNATURE_ENTRY_NOT_COVERED : I18nConstants.BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_UNSIGNED, id);
     }
     return ok;
   }
@@ -779,6 +786,11 @@ public class BundleValidator extends BaseValidator {
 
     for (EntrySummary e : entryList) {
       Element entry = e.getEntry();
+      if (ElementModelUtilities.isSigningProvenance(e.getResource())) {
+        // a signature: its target is the Bundle itself ('#/'), not something the Composition links to (what the
+        // signatures don't cover in it is reported where they're checked)
+        continue;
+      }
       if (isMessage) {
         warning(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY + '[' + e.getIndex() + ']'), visited.contains(e),
             entryMessage(e, I18nConstants.BUNDLE_BUNDLE_ENTRY_ORPHAN_MESSAGE, I18nConstants.BUNDLE_BUNDLE_ENTRY_ORPHAN_MESSAGE_NO_FU), entryMessageArgs(e));
@@ -829,6 +841,16 @@ public class BundleValidator extends BaseValidator {
         }
       }
     }    
+  }
+
+  /** a signature the validator checks: it has data, in a format the validator knows */
+  private static boolean isCheckableSignature(Element sig) {
+    return sig.hasChild("data") && Utilities.existsInList(sig.getNamedChildValue("sigFormat"), "application/jose", "application/pkcs7-signature");
+  }
+
+  /** an exception's message for a validation message: its class, if it has no message of its own */
+  private static String exceptionText(Exception e) {
+    return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
   }
 
   private boolean isExpectedToBeReverse(String fhirType) {
@@ -1020,7 +1042,29 @@ public class BundleValidator extends BaseValidator {
     return dom;
   }
 
-  private boolean validateSignature(List<ValidationMessage> errors, Element bundle, List<Element> signatureProvenances, Element signature, NodeStack stack) throws FHIRException {
+  /**
+   * The Bundle entries whose resources are the given signing Provenances
+   */
+  private List<Element> signingEntries(Element bundle, List<Element> signatureProvenances) {
+    List<Element> res = new ArrayList<>();
+    for (Element entry : bundle.getChildrenByName("entry")) {
+      Element resource = entry.getNamedChild("resource", false);
+      if (resource != null) {
+        for (Element p : signatureProvenances) {
+          if (p == resource) {
+            res.add(entry);
+          }
+        }
+      }
+    }
+    return res;
+  }
+
+  /**
+   * @param provenance the signing Provenance the signature is in (null for the R5 Bundle.signature): its targets say what was signed
+   * @param signatureProvenances the entries holding signing Provenances, which the signed form of the Bundle leaves out (null for the R5 Bundle.signature)
+   */
+  private boolean validateSignature(List<ValidationMessage> errors, Element bundle, Element provenance, List<Element> signatureProvenances, Element signature, NodeStack stack) throws FHIRException {
     boolean ok = true;
     String sigFormat = signature.getNamedChildValue("sigFormat");
     if (Utilities.noString(sigFormat)) {
@@ -1067,7 +1111,7 @@ public class BundleValidator extends BaseValidator {
           }
           if (d != null) {
             hint(errors, null, IssueType.INFORMATIONAL, stack, false, "Signature Verification is a work in progress. Feedback welcome at https://chat.fhir.org/#narrow/channel/179247-Security-and-Privacy/topic/Signature/with/524324965");                
-            ok = validateSignatureDigSig(errors, bundle, stack, signature, signatureProvenances, d) && ok;
+            ok = validateSignatureDigSig(errors, bundle, stack, provenance, signature, signatureProvenances, d) && ok;
           }
         }
       } else if ("application/jose".equals(sigFormat)) {
@@ -1079,7 +1123,7 @@ public class BundleValidator extends BaseValidator {
           if (!org.hl7.fhir.utilities.Base64.isBase64(data)) {
             @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
             //single literal character split
-            String[] dataParts = data.split("\\.");
+            String[] dataParts = data.split("\\.", -1);
             if (dataParts.length == 3) {
               d = data;
               ok = rule(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CHECKED_DATA_B64) && ok;
@@ -1091,7 +1135,7 @@ public class BundleValidator extends BaseValidator {
           }
           if (d != null) {
             hint(errors, null, IssueType.INFORMATIONAL, stack, false, "Signature Verification is a work in progress. Feedback welcome at https://chat.fhir.org/#narrow/channel/179247-Security-and-Privacy/topic/Signature/with/524324965");                
-            ok = validateSignatureJose(errors, bundle, stack, signature, signatureProvenances, d) && ok;
+            ok = validateSignatureJose(errors, bundle, stack, provenance, signature, signatureProvenances, d) && ok;
           }
         }
       } else {
@@ -1101,11 +1145,15 @@ public class BundleValidator extends BaseValidator {
     return ok;
   }
 
-  private boolean validateSignatureJose(List<ValidationMessage> errors, Element bundle, NodeStack stack, Element signature, List<Element> excludedElements, String d) {
+  private boolean validateSignatureJose(List<ValidationMessage> errors, Element bundle, NodeStack stack, Element provenance, Element signature, List<Element> excludedElements, String d) {
     boolean ok = true;
     @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //single literal character split
-    String[] parts = d.split("\\.");
+    // -1: keep trailing empty parts (hdr.. is three parts, the last two empty), so that what's checked is what's there
+    String[] parts = d.split("\\.", -1);
+    if (parts.length != 3) {
+      return rule(errors, "2026-12-07", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_JWS_PARTS, parts.length);
+    }
     JsonObject header = parseJsonOrError(errors, stack, Base64.decodeBase64(parts[0]), I18nConstants.BUNDLE_SIGNATURE_HEADER_PARSE);
     String canon = null;
     String kid = null;
@@ -1114,6 +1162,23 @@ public class BundleValidator extends BaseValidator {
     if (header == null) {
       ok = false;
     } else {
+      // a critical header parameter the validator doesn't process means the signature can't be checked (RFC 7515 4.1.11):
+      // say so, rather than reporting that the signature didn't verify. b64 (RFC 7797) is processed, as Nimbus does
+      if (header.has("crit")) {
+        for (String c : critParams(header)) {
+          if (!isProcessedCritParam(c)) {
+            ok = false;
+            rule(errors, "2026-12-07", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_CRIT_UNKNOWN, c);
+          }
+        }
+        if (!ok) {
+          return false;
+        }
+      }
+      if ("EdDSA".equals(header.asString(DigitalSignatureSupport.JWT_HEADER_ALG))) {
+        // RFC 9864: the polymorphic EdDSA is deprecated for the fully-specified Ed25519 (or Ed448)
+        hint(errors, "2026-12-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.BUNDLE_SIGNATURE_ALG_EDDSA);
+      }
       // we have several concerns here. The first is that we want to find 3 things in the signature:
       // * the time of the signature
       // * the certificate it was signed with 
@@ -1281,11 +1346,12 @@ public class BundleValidator extends BaseValidator {
       
         byte[] toVerify = null;
         try {
-          toVerify = makeSignableBundle(bundle, canon, excludedElements, xml, jsonXml);
+          toVerify = makeSignablePayload(bundle, provenance, canon, excludedElements, xml, jsonXml);
         } catch (Exception e) {
           if (settings.isDebug()) {
             e.printStackTrace();
           }
+          return rule(errors, "2026-12-06", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_ERROR, exceptionText(e)) && ok;
         }
 
         // finally, we get to verifying the signature
@@ -1444,6 +1510,80 @@ public class BundleValidator extends BaseValidator {
     return null;
   }
 
+  /**
+   * What a signature in a signing Provenance covers: each of the Provenance's targets - "#/" the
+   * Bundle (without the entries holding signing Provenances), "#" the Provenance itself without
+   * its signatures, anything else the resource of the entry with that fullUrl (a counter-signature:
+   * typically another signing Provenance, signatures and all) - in canonical form, and when there
+   * is more than one target, as a JSON array of them in target order. (Several targets are only
+   * defined for JSON.)
+   */
+  private byte[] makeSignablePayload(Element bundle, Element provenance, String canon, List<Element> excludedElements, boolean xml, boolean jsonXml) throws IOException, InvalidCanonicalizerException, CanonicalizationException, ParserConfigurationException, SAXException {
+    List<String> targets = new ArrayList<>();
+    if (provenance != null) {
+      for (Element t : provenance.getChildrenByName("target")) {
+        String ref = t.getNamedChildValue("reference");
+        if (ref == null) {
+          throw new FHIRException(context.formatMessage(I18nConstants.BUNDLE_SIGNATURE_TARGET_NO_REFERENCE, targets.size() + 1));
+        }
+        targets.add(ref);
+      }
+    }
+    if (targets.size() <= 1) {
+      return makeSignableBundle(bundle, canon, excludedElements, xml, jsonXml);
+    }
+    if (xml) {
+      throw new FHIRException(context.formatMessage(I18nConstants.BUNDLE_SIGNATURE_MULTIPLE_TARGETS_XML));
+    }
+    ByteArrayOutputStream ba = new ByteArrayOutputStream();
+    ba.write('[');
+    boolean first = true;
+    for (String ref : targets) {
+      if (!first) {
+        ba.write(',');
+      }
+      first = false;
+      if ("#/".equals(ref)) {
+        ba.write(makeSignableBundle(bundle, canon, excludedElements, false, jsonXml));
+      } else if ("#".equals(ref)) {
+        ba.write(composeCanonicalJson(provenance, provenance.getChildrenByName("signature"), jsonXml));
+      } else {
+        Element target = null;
+        int count = 0;
+        for (Element entry : bundle.getChildrenByName("entry")) {
+          if (ref.equals(entry.getNamedChildValue("fullUrl")) && entry.hasChild("resource")) {
+            target = entry.getNamedChild("resource", false);
+            count++;
+          }
+        }
+        if (target == null) {
+          throw new FHIRException(context.formatMessage(I18nConstants.BUNDLE_SIGNATURE_TARGET_NOT_FOUND, ref));
+        }
+        if (count > 1) {
+          throw new FHIRException(context.formatMessage(I18nConstants.BUNDLE_SIGNATURE_TARGET_AMBIGUOUS, ref, count));
+        }
+        ba.write(composeCanonicalJson(target, null, jsonXml));
+      }
+    }
+    ba.write(']');
+    return ba.toByteArray();
+  }
+
+  /** A resource in canonical JSON, leaving out the given elements */
+  private byte[] composeCanonicalJson(Element resource, List<Element> ignore, boolean jsonXml) throws IOException {
+    ByteArrayOutputStream ba = new ByteArrayOutputStream();
+    ParserBase p = Manager.makeParser(context, FhirFormat.JSON);
+    p.getElementsToIgnore().clear();
+    if (ignore != null) {
+      p.getElementsToIgnore().addAll(ignore);
+    }
+    if (p instanceof org.hl7.fhir.services.elementmodel.JsonParser) {
+      ((org.hl7.fhir.services.elementmodel.JsonParser) p).setCanonicalizeXhtml(jsonXml);
+    }
+    p.compose(resource, ba, OutputStyle.CANONICAL, null);
+    return ba.toByteArray();
+  }
+
   private byte[] makeSignableBundle(Element bundle, String canon, List<Element> excludedElements, boolean xml, boolean jsonXml) throws IOException, InvalidCanonicalizerException, CanonicalizationException, ParserConfigurationException, SAXException {
     byte[] toSign;
     ByteArrayOutputStream ba = new ByteArrayOutputStream();
@@ -1479,6 +1619,9 @@ public class BundleValidator extends BaseValidator {
       jwk = new ECKey.Builder(Curve.forECParameterSpec(
           ((ECPublicKey) publicKey).getParams()), (ECPublicKey) publicKey)
           .build();
+    } else if (isEd25519(publicKey)) {
+      byte[] spki = publicKey.getEncoded();
+      jwk = new OctetKeyPair.Builder(Curve.Ed25519, Base64URL.encode(Arrays.copyOfRange(spki, ED25519_SPKI_PREFIX.length, spki.length))).build();
     } else {
         throw new IllegalArgumentException("Unsupported key type: " + publicKey.getAlgorithm());
     }
@@ -1503,6 +1646,8 @@ public class BundleValidator extends BaseValidator {
     case "oct":
       verifier = new MACVerifier(key.toOctetSequenceKey());
       break;
+    case "OKP":
+      return verifyEd25519(jwtString, key.toOctetKeyPair());
     default:
       throw new IllegalArgumentException("Unsupported key type: " + keyType);
     }
@@ -1511,7 +1656,72 @@ public class BundleValidator extends BaseValidator {
     return signedJWT.verify(verifier);
   }
 
-  private boolean validateSignatureDigSig(List<ValidationMessage> errors, Element bundle, NodeStack stack, Element signature, List<Element> signatureProvenances, String d) {
+  // the DER prefix of an Ed25519 public key's SubjectPublicKeyInfo (RFC 8410); the 32 bytes of the key follow it
+  private static final byte[] ED25519_SPKI_PREFIX = { 0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00 };
+
+  private boolean isEd25519(PublicKey publicKey) {
+    byte[] spki = publicKey.getEncoded();
+    return spki != null && spki.length == ED25519_SPKI_PREFIX.length + 32
+        && Arrays.equals(Arrays.copyOf(spki, ED25519_SPKI_PREFIX.length), ED25519_SPKI_PREFIX);
+  }
+
+  /**
+   * An Ed25519 JWS signature (alg 'Ed25519', RFC 9864, or the deprecated 'EdDSA'), checked with the
+   * JDK's own Ed25519 (Nimbus's needs Google Tink)
+   */
+  private boolean verifyEd25519(String jwsString, OctetKeyPair key) throws ParseException, JOSEException {
+    if (!Curve.Ed25519.equals(key.getCurve())) {
+      throw new IllegalArgumentException("Unsupported OKP curve: " + key.getCurve());
+    }
+    JWSObject jws = JWSObject.parse(jwsString);
+    String alg = jws.getHeader().getAlgorithm().getName();
+    if (!"Ed25519".equals(alg) && !"EdDSA".equals(alg)) {
+      throw new IllegalArgumentException("The algorithm " + alg + " is not one an Ed25519 key signs with");
+    }
+    // as Nimbus's verifiers do: a critical header parameter the validator hasn't been told it can defer is a failure (the
+    // caller has already reported any)
+    if (jws.getHeader().getCriticalParams() != null) {
+      for (String c : jws.getHeader().getCriticalParams()) {
+        if (!isProcessedCritParam(c)) {
+          return false;
+        }
+      }
+    }
+    try {
+      PublicKey publicKey = KeyFactory.getInstance("Ed25519").generatePublic(new X509EncodedKeySpec(concat(ED25519_SPKI_PREFIX, key.getDecodedX())));
+      Signature verifier = Signature.getInstance("Ed25519");
+      verifier.initVerify(publicKey);
+      verifier.update(jws.getSigningInput());
+      return verifier.verify(jws.getSignature().decode());
+    } catch (java.security.GeneralSecurityException e) {
+      throw new JOSEException(e.getMessage(), e);
+    }
+  }
+
+  /** b64 (RFC 7797), which the JWS libraries process themselves, and the header parameters the validator is set to defer */
+  private boolean isProcessedCritParam(String c) {
+    return "b64".equals(c) || (settings.getJwtHeaderList() != null && settings.getJwtHeaderList().contains(c));
+  }
+
+  private static List<String> critParams(JsonObject header) {
+    List<String> res = new ArrayList<>();
+    if (header.hasArray("crit")) {
+      for (String s : header.getStrings("crit")) {
+        res.add(s);
+      }
+    } else {
+      res.add(header.asString("crit")); // not an array: treated as one name, so it isn't silently ignored
+    }
+    return res;
+  }
+
+  private static byte[] concat(byte[] a, byte[] b) {
+    byte[] res = Arrays.copyOf(a, a.length + b.length);
+    System.arraycopy(b, 0, res, a.length, b.length);
+    return res;
+  }
+
+  private boolean validateSignatureDigSig(List<ValidationMessage> errors, Element bundle, NodeStack stack, Element provenance, Element signature, List<Element> signatureProvenances, String d) {
     boolean ok = true;
     Document dom = null;
     try {
@@ -1676,9 +1886,9 @@ public class BundleValidator extends BaseValidator {
       
         byte[] toSign = null;
         try {
-          toSign = makeSignableBundle(bundle, canon, signatureProvenances, xml, false);
+          toSign = makeSignablePayload(bundle, provenance, canon, signatureProvenances, xml, false);
         } catch (Exception e) {
-          // nothing - this won't happen
+          return rule(errors, "2026-12-06", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_ERROR, exceptionText(e)) && ok;
         }
 
         String signatureValueText = dsig.getDigSigSigValue();

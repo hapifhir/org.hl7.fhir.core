@@ -2,7 +2,9 @@ package org.hl7.fhir.r5.terminologies.utilities;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -17,6 +19,7 @@ import org.hl7.fhir.r5.model.BooleanType;
 import org.hl7.fhir.r5.model.CanonicalResource;
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.DataType;
+import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.r5.model.Enumerations.PublicationStatus;
 import org.hl7.fhir.r5.model.OperationOutcome.IssueType;
 import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
@@ -27,6 +30,7 @@ import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.UriType;
 import org.hl7.fhir.r5.model.UrlType;
 import org.hl7.fhir.r5.model.ValueSet;
+import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionComponent;
 
 import org.hl7.fhir.r5.terminologies.expansion.OperationIsTooCostly;
@@ -113,6 +117,9 @@ public class ValueSetProcessBase {
   protected List<String> requiredSupplements = new ArrayList<>();
   protected List<String> usedSupplements = new ArrayList<>();
   protected List<String> allErrors = new ArrayList<>();
+  // the supplements found with the url of a code system the operation looked up (see noteSupplementsWithCodeSystemUrl)
+  protected Set<String> sameUrlSupplements = new LinkedHashSet<>();
+  private Set<String> sameUrlSupplementsChecked = new LinkedHashSet<>();
   @Getter @Setter private CanonicalResource externalSource;
 
   protected ValueSetProcessBase(BaseWorkerContext context, TerminologyOperationContext opContext) {
@@ -333,11 +340,162 @@ public class ValueSetProcessBase {
     }
   }
 
+  /**
+   * The concept a code names in a code system that isn't case sensitive, whatever the case the code
+   * is written in (or null: the code system is case sensitive, or has no such code). A value set may
+   * list a code, or name it in a filter, in another case than the code system has it, and a code
+   * may be validated in another case: they are the same code (see the case suite in the tx ecosystem
+   * tests, and FHIRsmith #434)
+   */
+  protected CodeSystem.ConceptDefinitionComponent findCodeAnyCase(CodeSystem cs, String code) {
+    if (cs == null || code == null || cs.getCaseSensitive()) {
+      return null;
+    }
+    return findCodeAnyCase(cs.getConcept(), code);
+  }
+
+  private CodeSystem.ConceptDefinitionComponent findCodeAnyCase(List<CodeSystem.ConceptDefinitionComponent> list, String code) {
+    for (CodeSystem.ConceptDefinitionComponent cd : list) {
+      if (code.equalsIgnoreCase(cd.getCode())) {
+        return cd;
+      }
+      CodeSystem.ConceptDefinitionComponent res = findCodeAnyCase(cd.getConcept(), code);
+      if (res != null) {
+        return res;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The code as the code system has it, if the code system isn't case sensitive and has it in
+   * another case; otherwise the code as given
+   */
+  protected String codeSystemForm(CodeSystem cs, String code) {
+    CodeSystem.ConceptDefinitionComponent cd = findCodeAnyCase(cs, code);
+    return cd == null ? code : cd.getCode();
+  }
+
   protected FHIRException failWithIssue(IssueType type, OpIssueCode code, String path, String msgId, Object... params) {
     String msg = context.formatMessage(msgId, params);
     List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
     issues.addAll(makeIssue(IssueSeverity.ERROR, type, path, msg,  code, null, msgId));
     throw new VSCheckerException(msg, issues, TerminologyServiceErrorClass.PROCESSING);
+  }
+
+  /**
+   * As failWithIssue, but for an error in the request itself (e.g. two different versions given
+   * for the same code system): the operation fails as a whole - a server returns a 4xx with an
+   * OperationOutcome - rather than reporting the code as not valid
+   */
+  protected FHIRException failWithRequestIssue(IssueType type, OpIssueCode code, String path, String msgId, Object... params) {
+    String msg = context.formatMessage(msgId, params);
+    List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
+    issues.addAll(makeIssue(IssueSeverity.ERROR, type, path, msg,  code, null, msgId));
+    throw new VSCheckerException(msg, issues, TerminologyServiceErrorClass.INTERNAL_ERROR);
+  }
+
+  /**
+   * A value set with implicit rules that aren't understood, or a modifier extension anywhere in it, can't be used:
+   * the request is refused (a 4xx), with an issue that says where they are (see ModifierExtensionFinder)
+   */
+  protected void checkValueSetModifiers(ValueSet vs) {
+    checkValueSetModifiers(vs, false);
+  }
+
+  /**
+   * As checkValueSetModifiers(ValueSet), but when the compose isn't used (the stored expansion is the answer - see
+   * storedExpansionIsTheAnswer - or the value set is an expansion already made), a modifier extension in the
+   * compose doesn't matter: only one elsewhere does
+   */
+  protected void checkValueSetModifiers(ValueSet vs, boolean composeNotUsed) {
+    if (vs != null) {
+      // implicit rules apply to all of it, whether the compose is used or not
+      String rules = ModifierExtensionFinder.unknownImplicitRules(vs);
+      if (rules != null) {
+        throw failWithRequestIssue(IssueType.BUSINESSRULE, OpIssueCode.VSProcessing, "ValueSet.implicitRules", I18nConstants.VALUESET_IMPLICIT_RULES_UNKNOWN, vs.getVersionedUrl(), rules);
+      }
+      ModifierExtensionFinder.Found f = ModifierExtensionFinder.find(vs);
+      if (f != null && composeNotUsed && vs.hasCompose()) {
+        // (rare: a copy without the compose, to look at the rest)
+        ValueSet rest = vs.copy();
+        rest.setCompose(null);
+        f = ModifierExtensionFinder.find(rest);
+      }
+      if (f != null) {
+        throw failWithRequestIssue(IssueType.BUSINESSRULE, OpIssueCode.VSProcessing, f.getPath(), I18nConstants.VALUESET_MODIFIER_EXTENSION_UNKNOWN, vs.getVersionedUrl(), f.getPath(), f.getUrls());
+      }
+    }
+  }
+
+  /** Whether the value set's compose has a modifier extension in it (none are understood, so the compose can't be used) */
+  protected boolean composeHasModifier(ValueSet vs) {
+    if (!vs.hasCompose() || ModifierExtensionFinder.find(vs) == null) {
+      return false;
+    }
+    ValueSet compose = new ValueSet();
+    compose.setCompose(vs.getCompose());
+    return ModifierExtensionFinder.find(compose) != null;
+  }
+
+  /**
+   * Whether a value set's stored expansion (ValueSet.expansion) is what the value set has in it - for expanding it,
+   * and for checking a code is in it. The compose overrides the stored expansion: a stored expansion may have been
+   * made from other code system versions, or just be wrong, and there's no telling without expanding the compose.
+   * So it's used only when the compose can't be: there isn't one, it has a modifier extension (none are
+   * understood), or a code system it includes isn't available (not here, and there's no terminology server to ask)
+   * (#2664). Whether it can answer a particular request is then StoredExpansionChecker's question
+   */
+  protected boolean storedExpansionIsTheAnswer(ValueSet vs, boolean noServer) {
+    if (!vs.hasExpansion()) {
+      return false;
+    }
+    if (!vs.hasCompose() || composeHasModifier(vs)) {
+      return true;
+    }
+    List<ConceptSetComponent> all = new ArrayList<>(vs.getCompose().getInclude());
+    all.addAll(vs.getCompose().getExclude());
+    for (ConceptSetComponent inc : all) {
+      if (inc.hasSystem()) {
+        CodeSystem cs = context.fetchCodeSystem(inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), inc.getVersion());
+        boolean local = cs != null && (cs.getContent() == CodeSystemContentMode.COMPLETE || cs.getContent() == CodeSystemContentMode.FRAGMENT);
+        if (!local && noServer) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
+   * As checkValueSetModifiers, for a code system: each supplement merged into it is checked as itself (the
+   * issue names the supplement, and the path is in the supplement), and then the code system
+   */
+  @SuppressWarnings("unchecked")
+  protected void checkCodeSystemModifiers(CodeSystem cs) {
+    if (cs == null) {
+      return;
+    }
+    if (cs.hasUserData(UserDataNames.CS_SUPPLEMENT_LIST)) {
+      for (CodeSystem supplement : (List<CodeSystem>) cs.getUserData(UserDataNames.CS_SUPPLEMENT_LIST)) {
+        checkOneCodeSystemModifiers(supplement);
+      }
+    }
+    // a code system with supplements merged in is a new copy each time (CodeSystemUtilities.mergeSupplements):
+    // look at the code system it was made from, and the supplements, each of which caches what was found in it.
+    // What the merge adds comes from the supplements, so the copy has nothing in it that they don't
+    checkOneCodeSystemModifiers(cs.hasUserData(UserDataNames.CS_SUPPLEMENT_BASE) ? (CodeSystem) cs.getUserData(UserDataNames.CS_SUPPLEMENT_BASE) : cs);
+  }
+
+  private void checkOneCodeSystemModifiers(CodeSystem cs) {
+    String rules = ModifierExtensionFinder.unknownImplicitRules(cs);
+    if (rules != null) {
+      throw failWithRequestIssue(IssueType.BUSINESSRULE, null, "CodeSystem.implicitRules", I18nConstants.CODESYSTEM_IMPLICIT_RULES_UNKNOWN, cs.getVersionedUrl(), rules);
+    }
+    ModifierExtensionFinder.Found f = ModifierExtensionFinder.find(cs);
+    if (f != null) {
+      throw failWithRequestIssue(IssueType.BUSINESSRULE, null, f.getPath(), I18nConstants.CODESYSTEM_MODIFIER_EXTENSION_UNKNOWN, cs.getVersionedUrl(), f.getPath(), f.getUrls());
+    }
   }
 
   protected FHIRException fail(String msgId, Object... params) {
@@ -397,6 +555,76 @@ public class ValueSetProcessBase {
     }
   }
 
+
+  /**
+   * A supplement needs a canonical url of its own. One with the url of the code system it
+   * supplements claims, with url|version, to be a version of that code system - which it isn't.
+   * Such supplements are found in published packages, so they aren't rejected, but whenever an
+   * operation looks up the code system they have the url of, it says so (see sameUrlSupplementIssues),
+   * and their version is not treated as a version of the code system
+   */
+  public static boolean isSupplementWithCodeSystemUrl(CodeSystem cs) {
+    if (cs == null || !cs.hasUrl() || !cs.hasSupplements()) {
+      return false;
+    }
+    String supplements = cs.getSupplements();
+    int i = supplements.indexOf('|');
+    if (i > -1) {
+      supplements = supplements.substring(0, i);
+    }
+    return supplements.equals(cs.getUrl());
+  }
+
+  /**
+   * Note any supplements that have the url of the code system the operation is looking up
+   * (see isSupplementWithCodeSystemUrl)
+   */
+  protected void noteSupplementsWithCodeSystemUrl(String url) {
+    if (url == null) {
+      return;
+    }
+    int i = url.indexOf('|'); // a system may come with a version (url|version)
+    if (i > -1) {
+      url = url.substring(0, i);
+    }
+    if (!sameUrlSupplementsChecked.add(url)) {
+      return;
+    }
+    for (CodeSystem cs : context.fetchResourceVersions(CodeSystem.class, url)) {
+      if (isSupplementWithCodeSystemUrl(cs)) {
+        sameUrlSupplements.add(cs.getVersionedUrl());
+      }
+    }
+  }
+
+  /**
+   * The warnings for the supplements noted by noteSupplementsWithCodeSystemUrl
+   */
+  protected List<OperationOutcomeIssueComponent> sameUrlSupplementIssues() {
+    List<OperationOutcomeIssueComponent> res = new ArrayList<>();
+    for (String vurl : sameUrlSupplements) {
+      res.addAll(makeIssue(IssueSeverity.WARNING, IssueType.INVALID, null, context.formatMessage(I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL, vurl), OpIssueCode.VersionError, null, I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL));
+    }
+    return res;
+  }
+
+  /**
+   * Add the warnings for the supplements noted by noteSupplementsWithCodeSystemUrl to the issues
+   * (once - they may already be there)
+   */
+  protected void addSameUrlSupplementIssues(List<OperationOutcomeIssueComponent> issues) {
+    for (OperationOutcomeIssueComponent iss : sameUrlSupplementIssues()) {
+      boolean found = false;
+      for (OperationOutcomeIssueComponent t : issues) {
+        if (iss.getDetails().getText().equals(t.getDetails().getText())) {
+          found = true;
+        }
+      }
+      if (!found) {
+        issues.add(iss);
+      }
+    }
+  }
 
   protected void seeUsedSupplement(String s) {
     usedSupplements.add(s);

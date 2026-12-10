@@ -1,29 +1,24 @@
 package org.hl7.fhir.validation.instance.type;
 
-import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
-
 import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.utilities.CodeSystemUtilities;
+import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
+import org.hl7.fhir.model.utilities.TerminologyUtilities;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ElementModelUtilities;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.Kind;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.utilities.CodeSystemUtilities;
-import org.hl7.fhir.model.utilities.TerminologyUtilities;
 import org.hl7.fhir.services.terminology.*;
 import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
-import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
-import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
-import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+import org.hl7.fhir.utilities.ExpansionParameterRules;
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -31,19 +26,15 @@ import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.validation.BaseValidator;
-import org.hl7.fhir.validation.codesystem.BCP47Checker;
-import org.hl7.fhir.validation.codesystem.CPTChecker;
-import org.hl7.fhir.validation.codesystem.CodeSystemBasedChecker;
-import org.hl7.fhir.validation.codesystem.CodeSystemChecker;
-import org.hl7.fhir.validation.codesystem.CodeSystemChecker.StringWithFlag;
-import org.hl7.fhir.validation.codesystem.GeneralCodeSystemChecker;
-import org.hl7.fhir.validation.codesystem.LoincChecker;
-import org.hl7.fhir.validation.codesystem.RxNormChecker;
-import org.hl7.fhir.validation.codesystem.SnomedCTChecker;
-import org.hl7.fhir.validation.codesystem.UcumChecker;
+import org.hl7.fhir.validation.codesystem.*;
 import org.hl7.fhir.validation.instance.InstanceValidator;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.instance.utils.ValidationContext;
+
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 @Slf4j
 public class ValueSetValidator extends BaseValidator {
@@ -103,7 +94,6 @@ public class ValueSetValidator extends BaseValidator {
     private EnumSet<PropertyOperation> ops;
     private List<String> codeList = new ArrayList<>();
     private boolean change;
-    private boolean active;
 
     protected PropertyValidationRules(PropertyFilterType type, CodeValidationRule codeValidation, PropertyOperation... ops) {
       super();
@@ -148,13 +138,6 @@ public class ValueSetValidator extends BaseValidator {
       this.change = change;
       return this;
     }
-    public boolean isActive() {
-      return active;
-    }
-    public PropertyValidationRules setActive(boolean active) {
-      this.active = active;
-      return this;
-    }
 
   }
 
@@ -163,6 +146,11 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   private static final int VALIDATION_BATCH_SIZE = 300;
+  // the expansion of a value set's compose, to compare with its stated expansion, has at least this many codes
+  private static final int DEFAULT_EXPANSION_COUNT = 1000;
+  // the most codes of a stated expansion that are checked one at a time (in batches) when the compose's
+  // expansion is incomplete (SNOMED CT, too costly); the rest are reported as undetermined
+  private static final int MAX_MEMBERSHIP_CHECKS = 1000;
 
 
   private CodeSystemChecker getSystemValidator(String system, List<ValidationMessage> errors) {
@@ -287,6 +275,7 @@ public class ValueSetValidator extends BaseValidator {
 
   private boolean validateValueSetCompose(ValidationContext valContext, List<ValidationMessage> errors, Element compose, NodeStack stack, String vsid, boolean retired, Element vsSrc, List<ParameterDeclaration> parameters, ValueSet vs) {
     boolean ok = true;
+    checkComposeExpansionParameters(errors, compose, stack);
     List<Element> includes = compose.getChildrenByName("include");
     int ci = 0;
     for (Element include : includes) {
@@ -300,6 +289,40 @@ public class ValueSetValidator extends BaseValidator {
       ce++;
     }    
     return ok;
+  }
+
+  /**
+   * expansion parameters declared in the value set itself (valueset-expansion-parameter extension on compose).
+   * Parameters that only change how the codes are presented (language, display, properties) are fine, but
+   * parameters that change which codes are in the value set mean that the value set has a different
+   * membership for any system that doesn't process the extension
+   */
+  private void checkComposeExpansionParameters(List<ValidationMessage> errors, Element compose, NodeStack stack) {
+    int i = 0;
+    for (Element ext : compose.getChildrenByName("extension")) {
+      if (isExpansionParameterExtension(ext)) {
+        String name = getSubExtensionValue(ext, "name");
+        if (name != null) {
+          warning(errors, "2026-12-04", IssueType.BUSINESSRULE, stack.push(ext, i, null, null), !(expansionParameterAffectsMembership(name) || PAGING_EXPANSION_PARAMETERS.contains(name)),
+            I18nConstants.VALUESET_COMPOSE_PARAMETER_AFFECTS_MEMBERSHIP, name);
+        }
+      }
+      i++;
+    }
+  }
+
+  private boolean isExpansionParameterExtension(Element ext) {
+    return Utilities.existsInList(ext.getNamedChildValue("url"), ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, ExtensionDefinitions.EXT_VS_EXP_PARAM_OLD);
+  }
+
+  private String getSubExtensionValue(Element ext, String url) {
+    for (Element sub : ext.getChildrenByName("extension")) {
+      if (url.equals(sub.getNamedChildValue("url"))) {
+        Element v = sub.getNamedChild("value", false);
+        return v == null ? null : v.primitiveValue();
+      }
+    }
+    return null;
   }
 
   private boolean validateValueSetInclude(ValidationContext valContext, List<ValidationMessage> errors, Element include, NodeStack stack, String vsid, boolean retired,  Element vsSrc, List<ParameterDeclaration> parameters, ValueSet vss) {
@@ -524,7 +547,7 @@ public class ValueSetValidator extends BaseValidator {
       String version, List<VSCodingValidationRequest> batch, NodeStack baseStack, ValueSet vss) {
     if (batch.size() > 0) {
       SystemSupportInformation txInfo = context.getTxSupportInfo(system, version);
-      if (warning(errors, "2025-07-07", IssueType.NOTSUPPORTED, baseStack,  txInfo.getTestVersion() != null && VersionUtilities.isThisOrLater(TerminologyClientContext.TX_BATCH_VERSION, txInfo.getTestVersion(), VersionUtilities.VersionPrecision.MINOR), I18nConstants.VALUESET_TXVER_BATCH_NOT_SUPPORTED, (txInfo.getTestVersion() == null ? "Not Known" : txInfo.getTestVersion()), system+(version == null ? "" : "|"+version), txInfo.getServer())) {
+      if (checkTxBatchSupport(errors, baseStack, txInfo, system+(version == null ? "" : "|"+version))) {
         long t = System.currentTimeMillis();
         log.debug("  : Validate "+batch.size()+" codes from "+system+" for "+vsid);
         context.validateCodeBatch(txOptions(baseStack, vss), batch, null);
@@ -683,16 +706,7 @@ public class ValueSetValidator extends BaseValidator {
           } else {
             ok = rule(errors, "2024-03-09", IssueType.INVALID, stack, expr == null, I18nConstants.VALUESET_BAD_FILTER_EXPR_AND_VALUE) && ok;
             
-            if (rules.isActive()) {
-              StringWithFlag msg = csChecker.checkFilterValue(system, version, property, op, value, rules, ValidationOptions.defaults());
-              if (msg == null) {
-                // nothing
-              } else if (msg.isFail()) {
-                warning(errors, "2025-06-16", IssueType.INVALID, stack, msg == null, I18nConstants.VALUESET_BAD_FILTER_VALUE_CANT_CHECK, property, value, msg.getMsg());
-              } else {
-                ok = rule(errors, "2025-06-16", IssueType.INVALID, stack, msg == null, I18nConstants.VALUESET_BAD_FILTER_VALUE_INVALID, property, value, msg.getMsg()) && ok;                
-              }
-            } else if ("exists".equals(op)) {
+            if ("exists".equals(op)) {
               ok = checkFilterValue(errors, stack, system, version, ok, property, op, value,  new PropertyValidationRules(PropertyFilterType.Boolean, null)) && ok;
             } else if ("regex".equals(op)) {
               String err = null;
@@ -897,31 +911,412 @@ public class ValueSetValidator extends BaseValidator {
       }
     }
 
-    // if we can produce a valid value set from the compose, we expand it, and compare the members
-    if (vs != null) {
-      // safe to hack it here, because we're otherwise finished with it
-      // and making sure this is not cached
-      vs.setUrl("urn:uuid:"+UUID.randomUUID().toString().toLowerCase());
-      vs.setVersion(null);
-      vs.setExpansion(null);
-      ValueSetExpansionOutcome vse = context.expandVS(vs, true, false);
-      if (vse.isOk() && vse.getValueset() != null) {
-        Set<String> missing = new HashSet<>();
-        for (ValueSet.ValueSetExpansionContainsComponent ccs : vse.getValueset().getExpansion().getContainsList()) {
-          if (keys.contains(ccs.getSystem()+"#"+ccs.getCode())) {
-            keys.remove(ccs.getSystem()+"#"+ccs.getCode());
-          } else if (keys.contains(ccs.getSystem()+"|"+ccs.getVersion()+"#"+ccs.getCode())) {
-            keys.remove(ccs.getSystem()+"|"+ccs.getVersion()+"#"+ccs.getCode());
-          } else {
-            missing.add(ccs.getSystem()+"|"+ccs.getVersion()+"#"+ccs.getCode());
-          }
-        }
-        warningPlural(errors, "2026-03-27", IssueType.INVALID, stack, missing.isEmpty(), missing.size(), I18nConstants.VALUESET_EXPANSION_MISSING, showCodeList(missing));
-        warningPlural(errors, "2026-03-27", IssueType.INVALID, stack, keys.isEmpty(), keys.size(), I18nConstants.VALUESET_EXPANSION_EXTRA, showCodeList(keys));
-
-      }
+    // if there's a compose, and we can produce a valid value set from it, we expand it, and compare the members.
+    // (no compose, nothing to compare the expansion with)
+    if (vs != null && vsSrc.hasChild("compose")) {
+      checkExpansionAgainstCompose(errors, expansion, stack, vsSrc, vs, parameters, keys, count.intValue(), versionedSystems, unversionedSystems);
     }
     return ok;
+  }
+
+  /**
+   * parameters that change which codes are in an expansion. Any other parameter only changes how the codes are
+   * presented, or is about the mechanics of the request, or isn't known - and a server that echoes a parameter
+   * that isn't known here doesn't make the expansions incomparable. (Paging is dealt with separately)
+   */
+  private static final Set<String> MEMBERSHIP_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
+    "activeOnly", "excludeNotForUI", "excludePostCoordinated", "versionsMatch", "filter", "date", "exclude-system",
+    "system-version", "check-system-version", "force-system-version",
+    "default-valueset-version", "check-valueset-version", "force-valueset-version",
+    // which version is used when none is named; which version of the value set; and (R5) the context the expansion is for
+    "default-to-latest-version", "valueSetVersion", "context", "contextDirection"));
+
+  // paging. These do change membership (of the page), and are dealt with separately when cross-checking
+  private static final Set<String> PAGING_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList("count", "offset"));
+
+  // boolean parameters that default to false, so false is the same as absent
+  private static final Set<String> FALSE_DEFAULT_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
+    "activeOnly", "excludeNotForUI", "excludePostCoordinated", "versionsMatch", "default-to-latest-version"));
+
+  // parameters that say which version of a code system to use: system|version
+  private static final Set<String> VERSION_EXPANSION_PARAMETERS = new HashSet<>(Arrays.asList(
+    "system-version", "check-system-version", "force-system-version"));
+
+  private static final List<String> USED_PARAMETERS = Arrays.asList("used-codesystem", "used-valueset", "used-supplement");
+
+  private boolean expansionParameterAffectsMembership(String name) {
+    return MEMBERSHIP_EXPANSION_PARAMETERS.contains(name);
+  }
+
+  /**
+   * the parameters a server reports about what it did (as opposed to the parameters of the request, which it echoes)
+   */
+  private boolean isExpansionResultParameter(String name) {
+    return name.startsWith("used-") || name.startsWith("warning-") || "version".equals(name);
+  }
+
+  /**
+   * A url for the value set's compose, to expand it and check codes against it: made from the compose itself (a
+   * name-based UUID), so that the same compose has the same url every time. What the terminology cache keeps is
+   * keyed on the url (a code validated against the value set), and a new url every run would add entries that are
+   * never used again. Two value sets with the same compose share the answers, as they should: the compose (and the
+   * expansion parameters it declares) decides what's in them
+   */
+  private String composeUrl(ValueSet vs) {
+    ValueSet c = new ValueSet();
+    c.setCompose(vs.getCompose());
+    String json;
+    try {
+      json = new org.hl7.fhir.model.core.formats.JsonParser(context.getModelContext()).composeString(c);
+    } catch (Exception e) {
+      return "urn:uuid:"+UUID.randomUUID().toString().toLowerCase();
+    }
+    return "urn:uuid:"+UUID.nameUUIDFromBytes(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString().toLowerCase();
+  }
+
+  private void checkExpansionAgainstCompose(List<ValidationMessage> errors, Element expansion, NodeStack stack, Element vsSrc, ValueSet vs,
+                                            List<Element> parameters, Set<String> keys, int count, Set<String> versionedSystems, Set<String> unversionedSystems) {
+    // safe to hack it here, because we're otherwise finished with it. With no version, the expansion is cached by
+    // its compose, not its url; the url is the compose's own (composeUrl), for checking codes against it
+    String tempUrl = composeUrl(vs);
+    vs.setUrl(tempUrl);
+    vs.setVersion(null);
+    vs.setExpansion(null);
+    ValueSetExpansionOutcome vse;
+    try {
+      // at least as many codes as the stated expansion has (and one more, so that more shows): the default limit
+      // (1000) made a bigger expansion look incomplete, and every code past it was then checked one by one
+      vse = context.expandVS(vs, true, false, Math.max(count + 1, DEFAULT_EXPANSION_COUNT));
+    } catch (Exception e) {
+      warning(errors, "2026-12-04", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_NOT_CHECKED, e.getMessage());
+      return;
+    }
+    if (!vse.isOk() || vse.getValueset() == null) {
+      warning(errors, "2026-12-04", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_NOT_CHECKED, vse.getError() == null ? "?" : vse.getError());
+      return;
+    }
+    ValueSet.ValueSetExpansionComponent exp = vse.getValueset().getExpansion();
+
+    // 1. the versions of things used: stated in the expansion vs used by the validator's expansion
+    Map<String, Map<String, Set<String>>> statedUsed = new HashMap<>();
+    for (Element parameter : parameters) {
+      String name = parameter.getNamedChildValue("name");
+      Element v = parameter.getNamedChild("value", false);
+      addUsed(statedUsed, name, v == null ? null : v.primitiveValue(), null);
+    }
+    // the code systems the parameters state a version for; the others only have the versions in the contains
+    Set<String> paramCodeSystems = new HashSet<>(statedUsed.getOrDefault("used-codesystem", new HashMap<>()).keySet());
+    for (String s : versionedSystems) {
+      addUsed(statedUsed, "used-codesystem", s, null);
+    }
+    Map<String, Map<String, Set<String>>> ourUsed = new HashMap<>();
+    for (ValueSet.ValueSetExpansionParameterComponent p : exp.getParameterList()) {
+      addUsed(ourUsed, p.getName(), p.hasValue() ? p.getValue().primitiveValue() : null, tempUrl);
+    }
+    boolean versionsDiffer = false;
+    for (String kind : USED_PARAMETERS) {
+      Map<String, Set<String>> stated = statedUsed.getOrDefault(kind, new HashMap<>());
+      Map<String, Set<String>> ours = ourUsed.getOrDefault(kind, new HashMap<>());
+      for (String url : Utilities.sorted(ours.keySet())) {
+        Set<String> ov = ours.get(url);
+        Set<String> sv = stated.get(url);
+        if (sv == null || sv.isEmpty()) {
+          // if it's an unversioned system in the contains, that's already been reported (VALUESET_EXPANSION_PARAMETER_SYSTEM_NEEDED),
+          // and an expansion without any parameters has been told so already (VALUESET_EXPANSION_PARAMETER_NOT_FOUND)
+          if (!ov.isEmpty() && !parameters.isEmpty() && !("used-codesystem".equals(kind) && unversionedSystems.contains(url))) {
+            warning(errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_USED_VERSION_MISSING, kind, url, CommaSeparatedStringBuilder.join(", ", Utilities.sorted(ov)));
+          }
+        } else if (!ov.isEmpty() && !sv.equals(ov)) {
+          if ("used-codesystem".equals(kind) && !paramCodeSystems.contains(url)) {
+            warning(errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_CONTAINS_VERSION_DIFFERENT, url,
+              CommaSeparatedStringBuilder.join(", ", Utilities.sorted(sv)), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(ov)));
+          } else {
+            warning(errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_USED_VERSION_DIFFERENT, kind, url,
+              CommaSeparatedStringBuilder.join(", ", Utilities.sorted(sv)), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(ov)));
+          }
+          if (!"used-supplement".equals(kind)) {
+            versionsDiffer = true;
+          }
+        }
+      }
+      if (!ours.isEmpty()) { // if our expansion doesn't report this kind at all, we can't say it wasn't used
+        for (String url : Utilities.sorted(stated.keySet())) {
+          if (!ours.containsKey(url)) {
+            warning(errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_USED_NOT_USED, kind, url,
+              stated.get(url).isEmpty() ? "?" : CommaSeparatedStringBuilder.join(", ", Utilities.sorted(stated.get(url))));
+          }
+        }
+      }
+    }
+    if (versionsDiffer) {
+      // already reported. A difference in the parameters (a system-version, typically) would only say why, and the
+      // differences in content would just be noise
+      return;
+    }
+
+    // 2. the parameters that control membership: the ones in the value set + the context, vs the ones stated in the expansion.
+    // A version parameter (system-version etc) for a code system that neither expansion has codes from doesn't apply
+    // (the context's system-version for SNOMED CT, on a value set of LOINC codes)
+    Set<String> systems = new HashSet<>(unversionedSystems);
+    for (String s : versionedSystems) {
+      systems.add(s.substring(0, s.indexOf("|")));
+    }
+    collectSystems(exp.getContainsList(), systems);
+    Map<String, Set<String>> ourParams = new TreeMap<>();
+    for (Element compose : vsSrc.getChildrenByName("compose")) {
+      for (Element ext : compose.getChildrenByName("extension")) {
+        if (isExpansionParameterExtension(ext)) {
+          addComparableParameter(ourParams, systems, getSubExtensionValue(ext, "name"), getSubExtensionValue(ext, "value"));
+        }
+      }
+    }
+    Parameters cp = context.getExpansionParameters();
+    if (cp != null) {
+      // the context's parameters win over the value set's, as far as they can (see ExpansionParameterRules)
+      for (Parameters.ParametersParameterComponent p : cp.getParameterList()) {
+        String v = p.hasValue() ? p.getValue().primitiveValue() : null;
+        if (p.getName() != null && ourParams.containsKey(p.getName())) {
+          ourParams.get(p.getName()).removeIf(ov -> ExpansionParameterRules.replaces(p.getName(), v, p.getName(), ov));
+          if (ourParams.get(p.getName()).isEmpty()) {
+            ourParams.remove(p.getName());
+          }
+        }
+      }
+      for (Parameters.ParametersParameterComponent p : cp.getParameterList()) {
+        addComparableParameter(ourParams, systems, p.getName(), p.hasValue() ? p.getValue().primitiveValue() : null);
+      }
+    }
+    Map<String, Set<String>> statedParams = new TreeMap<>();
+    for (Element parameter : parameters) {
+      Element v = parameter.getNamedChild("value", false);
+      addComparableParameter(statedParams, systems, parameter.getNamedChildValue("name"), v == null ? null : v.primitiveValue());
+    }
+    if (!statedParams.equals(ourParams)) {
+      warning(errors, "2026-12-04", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_PARAMS_DIFFERENT, describeParameters(statedParams), describeParameters(ourParams));
+      return;
+    }
+
+    // 3. our expansion might be incomplete (typically SNOMED CT, where the server won't return everything).
+    // The codes it does have are still members, so missing codes can still be reported, but a code in the
+    // provided expansion that we didn't see might just be in the part we didn't get
+    AtomicInteger ourCount = new AtomicInteger();
+    Set<String> ourKeys = new HashSet<>();
+    collectKeys(exp.getContainsList(), ourKeys, ourCount);
+    // offset = 0 is not a page - servers often report it for a complete expansion
+    boolean ourIncomplete = (exp.hasTotal() && exp.getTotal() > ourCount.intValue()) || (exp.hasOffset() && exp.getOffset() > 0) || isUnclosed(exp);
+
+    // 4. if the expansion is a page, codes that aren't in it are presumed to be on another page.
+    // Servers routinely echo offset = 0 and count = (some big number) on a complete expansion, so neither
+    // being present means paging by itself: it's a page if it doesn't start at the beginning, if the total
+    // says there's more, or (no total) if it's filled the count it was asked for
+    // an unclosed expansion doesn't claim to list everything, so it's treated the same way
+    boolean paged = intValue(expansion.getNamedChildValue("offset")) > 0 || intValue(getParameterValue(parameters, "offset")) > 0 || isUnclosed(expansion);
+    String total = expansion.getNamedChildValue("total");
+    if (total != null && Utilities.isInteger(total)) {
+      if (Integer.parseInt(total) > count) {
+        paged = true;
+      }
+    } else {
+      int countParam = intValue(getParameterValue(parameters, "count"));
+      if (countParam > 0 && count >= countParam) {
+        paged = true;
+      }
+    }
+
+    Set<String> missing = new HashSet<>();
+    Set<String> extra = new HashSet<>(keys);
+    for (String k : ourKeys) {
+      if (!extra.remove(k)) {
+        missing.add(k);
+      }
+    }
+    if (!paged) {
+      warningPlural(errors, "2026-03-27", IssueType.INVALID, stack, missing.isEmpty(), missing.size(), I18nConstants.VALUESET_EXPANSION_MISSING, showCodeList(missing));
+    }
+    if (ourIncomplete && !extra.isEmpty()) {
+      // the codes we didn't see might be in the part of the expansion we didn't get. Ask the terminology service
+      // about them directly: the ones that are members are fine, the ones that are definitely not are extra, and
+      // the ones it can't say about are reported with a note that our expansion is incomplete
+      Set<String> undetermined = new HashSet<>();
+      checkMembership(stack, vs, extra, undetermined);
+      warningPlural(errors, "2026-12-04", IssueType.INVALID, stack, undetermined.isEmpty(), undetermined.size(), I18nConstants.VALUESET_EXPANSION_EXTRA_INCOMPLETE, showCodeList(undetermined));
+    }
+    warningPlural(errors, "2026-03-27", IssueType.INVALID, stack, extra.isEmpty(), extra.size(), I18nConstants.VALUESET_EXPANSION_EXTRA, showCodeList(extra));
+  }
+
+  /**
+   * check the membership of the codes in extra (system#code) in the value set directly. On return, extra holds
+   * only the codes that are definitely not in the value set, and undetermined the codes that couldn't be checked.
+   * One code is validated on its own; more than one is validated in batches
+   */
+  private void checkMembership(NodeStack stack, ValueSet vs, Set<String> extra, Set<String> undetermined) {
+    if (noTerminologyChecks) {
+      undetermined.addAll(extra);
+      extra.clear();
+      return;
+    }
+    List<String> keys = Utilities.sorted(extra);
+    extra.clear();
+    if (keys.size() > MAX_MEMBERSHIP_CHECKS) {
+      undetermined.addAll(keys.subList(MAX_MEMBERSHIP_CHECKS, keys.size()));
+      keys = keys.subList(0, MAX_MEMBERSHIP_CHECKS);
+    }
+    ValidationOptions options = txOptions(stack, vs);
+    Set<String> done = new HashSet<>();
+    try {
+      if (keys.size() == 1) {
+        String key = keys.get(0);
+        classifyMembership(key, context.validateCode(options, codingForKey(key), vs), extra, undetermined);
+        done.add(key);
+      } else {
+        for (int i = 0; i < keys.size(); i += VALIDATION_BATCH_SIZE) {
+          List<CodingValidationRequest> batch = new ArrayList<>();
+          for (String key : keys.subList(i, Math.min(i + VALIDATION_BATCH_SIZE, keys.size()))) {
+            batch.add(new CodingValidationRequest(codingForKey(key)));
+          }
+          context.validateCodeBatch(options, batch, vs);
+          for (CodingValidationRequest cv : batch) {
+            String key = cv.getCoding().getSystem()+"#"+cv.getCoding().getCode();
+            classifyMembership(key, cv.getResult(), extra, undetermined);
+            done.add(key);
+          }
+        }
+      }
+    } catch (Exception e) {
+      // no terminology service, or it failed: anything not yet classified can't be determined
+      for (String key : keys) {
+        if (!done.contains(key)) {
+          undetermined.add(key);
+        }
+      }
+    }
+  }
+
+  private Coding codingForKey(String key) {
+    int i = key.indexOf("#");
+    return new Coding(key.substring(0, i), key.substring(i+1), null);
+  }
+
+  private void classifyMembership(String key, ValidationResult vr, Set<String> extra, Set<String> undetermined) {
+    if (vr == null) {
+      undetermined.add(key);
+    } else if (vr.isOk() && vr.getCode() != null) {
+      // it's a member - nothing to report
+    } else if (!vr.isOk() && vr.getErrorClass() == null && (vr.getUnknownSystems() == null || vr.getUnknownSystems().isEmpty())) {
+      extra.add(key);
+    } else {
+      // e.g. no terminology service, unknown code system, or an unknown code in a fragment
+      undetermined.add(key);
+    }
+  }
+
+  private void collectSystems(List<ValueSet.ValueSetExpansionContainsComponent> list, Set<String> systems) {
+    for (ValueSet.ValueSetExpansionContainsComponent ccs : list) {
+      if (ccs.hasSystem()) {
+        systems.add(ccs.getSystem());
+      }
+      collectSystems(ccs.getContainsList(), systems);
+    }
+  }
+
+  private void collectKeys(List<ValueSet.ValueSetExpansionContainsComponent> list, Set<String> keys, AtomicInteger count) {
+    for (ValueSet.ValueSetExpansionContainsComponent ccs : list) {
+      if (ccs.hasCode()) {
+        count.incrementAndGet();
+        keys.add(ccs.getSystem()+"#"+ccs.getCode());
+      }
+      collectKeys(ccs.getContainsList(), keys, count);
+    }
+  }
+
+  private String getParameterValue(List<Element> parameters, String name) {
+    for (Element parameter : parameters) {
+      if (name.equals(parameter.getNamedChildValue("name"))) {
+        Element v = parameter.getNamedChild("value", false);
+        return v == null ? null : v.primitiveValue();
+      }
+    }
+    return null;
+  }
+
+  /**
+   * whether an expansion says it doesn't list all the codes (valueset-unclosed, or too costly)
+   */
+  private boolean isUnclosed(Element expansion) {
+    for (Element ext : expansion.getChildrenByName("extension")) {
+      if (isUnclosedExtension(ext.getNamedChildValue("url"), ext.getNamedChild("value", false) == null ? null : ext.getNamedChild("value", false).primitiveValue())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private boolean isUnclosed(ValueSet.ValueSetExpansionComponent exp) {
+    for (Extension ext : exp.getExtension()) {
+      if (isUnclosedExtension(ext.getUrl(), ext.hasValue() ? ext.getValue().primitiveValue() : null)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private boolean isUnclosedExtension(String url, String value) {
+    if (ExtensionDefinitions.EXT_UNCLOSED.equals(url)) {
+      return !"false".equals(value);
+    }
+    return ExtensionDefinitions.EXT_EXP_TOOCOSTLY.equals(url);
+  }
+
+  private int intValue(String s) {
+    return s != null && Utilities.isInteger(s) ? Integer.parseInt(s) : 0;
+  }
+
+  private void addUsed(Map<String, Map<String, Set<String>>> used, String name, String value, String ignoreUrl) {
+    if (name == null || value == null) {
+      return;
+    }
+    String kind = "version".equals(name) ? "used-codesystem" : name; // R4 used 'version' for this
+    if (!USED_PARAMETERS.contains(kind)) {
+      return;
+    }
+    String url = value.contains("|") ? value.substring(0, value.indexOf("|")) : value;
+    String version = value.contains("|") ? value.substring(value.indexOf("|")+1) : null;
+    if (url.equals(ignoreUrl)) {
+      return;
+    }
+    Set<String> versions = used.computeIfAbsent(kind, k -> new HashMap<>()).computeIfAbsent(url, k -> new HashSet<>());
+    if (!Utilities.noString(version)) {
+      versions.add(version);
+    }
+  }
+
+  private void addComparableParameter(Map<String, Set<String>> params, Set<String> systems, String name, String value) {
+    if (name == null || value == null) {
+      return;
+    }
+    if (VERSION_EXPANSION_PARAMETERS.contains(name) && value.contains("|") && !systems.contains(value.substring(0, value.indexOf("|")))) {
+      return;
+    }
+    if (!expansionParameterAffectsMembership(name) || PAGING_EXPANSION_PARAMETERS.contains(name) || isExpansionResultParameter(name)) {
+      return;
+    }
+    if (FALSE_DEFAULT_EXPANSION_PARAMETERS.contains(name) && "false".equals(value)) {
+      return;
+    }
+    params.computeIfAbsent(name, k -> new TreeSet<>()).add(value);
+  }
+
+  private String describeParameters(Map<String, Set<String>> params) {
+    if (params.isEmpty()) {
+      return "(none)";
+    }
+    CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
+    for (String n : params.keySet()) {
+      for (String v : params.get(n)) {
+        b.append(n+"="+v);
+      }
+    }
+    return b.toString();
   }
 
   private String showCodeList(Set<String> set) {
@@ -1004,10 +1399,11 @@ public class ValueSetValidator extends BaseValidator {
     if (system != null) {
       if (version == null) {
         unversionedSystems.add(system);
-        keys.add(system+"#"+code);
       } else {
         versionedSystems.add(system+"|"+version);
-        keys.add(system+"|"+version+"#"+code);
+      }
+      if (code != null) {
+        keys.add(system+"#"+code);
       }
     }
 

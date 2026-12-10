@@ -562,6 +562,8 @@ public class FHIRPathEngine {
     }
     result.setProximal(proximal);
     if (proximal) {
+      // the operators apply to the whole expression so far, not to an indexer on it (name[0].family = 'x')
+      focus = result;
       while (lexer.isOp()) {
         focus.setOperation(ExpressionNode.Operation.fromCode(lexer.getCurrent()));
         focus.setOpStart(lexer.getCurrentStartLocation());
@@ -1964,7 +1966,7 @@ public class FHIRPathEngine {
     }
     case Extension: {
       checkParamTypes(exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, "string"));
-      return new TypeDetails(CollectionStatus.SINGLETON, "Extension");
+      return new TypeDetails(CollectionStatus.ORDERED, "Extension");
     }
     case Custom: {
       return hostServices.checkFunction(context.appInfo, exp.getName(), paramTypes);

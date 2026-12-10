@@ -1,13 +1,12 @@
 package org.hl7.fhir.validation.instance.utils;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.validation.instance.utils.Base64Util;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class UrlUtil {
   public static String checkValidUrl(String value, IWorkerContext context) {
@@ -45,7 +44,7 @@ public class UrlUtil {
       Set<Character> invalidChars = new HashSet<>();
       int c = 0;
       for (char ch : value.toCharArray()) {
-        if (!(Character.isDigit(ch) || Character.isAlphabetic(ch) || Utilities.existsInList(ch, ';', '?', ':', '@', '&', '=', '+', '$', '.', ',', '/', '%', '-', '_', '~', '#', '[', ']', '!', '\'', '(', ')', '*', '|' ))) {
+        if (!Utilities.isValidUrlChar(ch)) { // the same list escapeUrlChars uses
           c++;
           invalidChars.add(ch);
         }

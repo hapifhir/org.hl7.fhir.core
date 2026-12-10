@@ -1,6 +1,5 @@
 package org.hl7.fhir.services.renderers.spreadsheets;
 
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -27,7 +26,6 @@ import java.util.Enumeration;
 import java.util.List;
 
 
-@Slf4j
 public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadsheetGenerator {
   private XmlParser xml = new XmlParser(context.getModelContext());
   private JsonParser json = new JsonParser(context.getModelContext());
@@ -50,7 +48,7 @@ public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadshee
 
   public StructureDefinitionSpreadsheetGenerator renderStructureDefinition(StructureDefinition sd, boolean forMultiple) throws Exception {
     if (sd == null) {
-      log.warn("no structure!");
+      throw new IllegalArgumentException("no structure!");
     }
     if (!sd.hasSnapshot()) {
       throw new DefinitionException(context.formatMessage(I18nConstants.NEEDS_A_SNAPSHOT));
@@ -190,6 +188,7 @@ public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadshee
 
   private String itemList(List l) {
     StringBuilder s = new StringBuilder();
+    boolean first = true;
     for (int i =0; i< l.size(); i++) {
       Object o = l.get(i);
       String val = "";
@@ -229,9 +228,12 @@ public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadshee
         val = val.substring(val.indexOf("[")+1);
         val = val.substring(0, val.indexOf("]"));
       }
-      s = s.append(val);
-      if (i == 0)
+      // one item a line (a newline went after the first item only, so the rest ran together)
+      if (!first) {
         s.append("\n");
+      }
+      first = false;
+      s.append(val);
     }
     return s.toString();
   }

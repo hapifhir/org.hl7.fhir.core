@@ -41,7 +41,7 @@ public class InstanceValidatorOptions {
 
   // Boolean flags
   @CommandLine.Option(names = {"-assumeValidRestReferences"},
-    description = "If present, assume that URLs that reference resources follow the RESTful URI pattern and it is safe to infer the type from the URL",
+    description = "If present, assume that URLs that reference resources follow the RESTful URI pattern and it is safe to infer the type from the URL. This does not affect whether references are resolved - see -check-references",
     arity = "0")
   @With
   public boolean assumeValidRestReferences = false;
@@ -135,6 +135,12 @@ public class InstanceValidatorOptions {
     arity = "0")
   @With
   public boolean doImplicitFHIRPathStringConversion = false;
+
+  @CommandLine.Option(names = {"-fhirpath-types-case-insensitive"},
+    description = "Type names in FHIRPath is, as and ofType match FHIR types whatever their case (String is FHIR.string). Strongly discouraged: FHIRPath type names are case sensitive, and other FHIRPath engines won't do this",
+    arity = "0")
+  @With
+  public boolean fhirPathTypesCaseInsensitive = false;
 
   @CommandLine.Option(names = {"-allow-double-quotes-in-fhirpath"},
     description = "Support legacy FHIRPath statements that include double quotes: \"\"",
@@ -240,16 +246,14 @@ public class InstanceValidatorOptions {
   @With
   public Long validationTimeout = 0L;
 
-  // Created by claude-sonnet-4-6
+  /**
+   * @deprecated -check-display never had any effect. It's still accepted (and hidden from the help) so that
+   * existing command lines don't fail, but it's ignored with a warning, and will be removed
+   */
+  @Deprecated
   @CommandLine.Option(names = {"-check-display"},
-    description = """
-      How to validate the display text on coded elements (Coding, CodeableConcept).
-                 * Ignore (default): display text is not checked
-                 * Check: display must exactly match the code system's canonical text
-                 * CheckCase: match ignoring case differences
-                 * CheckSpace: match ignoring whitespace differences
-                 * CheckCaseAndSpace: match ignoring both case and whitespace differences
-    """,
+    description = "Deprecated, and ignored: this never had any effect",
+    hidden = true,
     arity = "1")
   @With
   public String checkDisplay = null;

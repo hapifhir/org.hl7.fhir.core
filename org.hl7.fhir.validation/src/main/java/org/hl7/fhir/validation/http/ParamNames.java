@@ -19,6 +19,11 @@ public final class ParamNames  {
   public static final String LEVEL = "level";
   public static final String BEST_PRACTICE_LEVEL = "bestPractice";
   public static final String HTML_IN_MARKDOWN_CHECK = "htmlInMarkdown";
+  /**
+   * @deprecated never had any effect. Accepted and ignored (with a warning in the server log) so existing
+   * clients don't start getting a 400. Will be removed
+   */
+  @Deprecated
   public static final String CHECK_DISPLAY = "checkDisplay";
   public static final String RESOURCE_ID_RULE = "resourceIdRule";
   public static final String ASSUME_VALID_REST_REFERENCES = "assumeValidRestReferences";
@@ -36,6 +41,7 @@ public final class ParamNames  {
   public static final String NO_EXPERIMENTAL_CONTENT = "noExperimentalContent";
   public static final String SHOW_TERMINOLOGY_ROUTING = "txRouting";
   public static final String DO_IMPLICIT_FHIR_PATH_STRING_CONVERSION = "implicitFhirpathStringConversions";
+  public static final String FHIR_PATH_TYPES_CASE_INSENSITIVE = "fhirpathTypesCaseInsensitive";
   public static final String ALLOW_DOUBLE_QUOTES_IN_FHIR_PATH = "allowDoubleQuotesInFhirpath";
   public static final String MAX_VALIDATION_MESSAGES = "maxValidationMessages";
   public static final String VALIDATION_TIMEOUT = "validationTimeout";

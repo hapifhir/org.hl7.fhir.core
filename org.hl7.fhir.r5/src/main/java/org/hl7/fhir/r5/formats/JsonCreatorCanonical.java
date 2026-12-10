@@ -122,7 +122,7 @@ public class JsonCreatorCanonical implements JsonCreator {
   
   public JsonCreatorCanonical(OutputStreamWriter osw) {
     stack = new Stack<JsonCreatorCanonical.JsonCanObject>();
-    jj = new JsonCreatorDirect(osw, false, false);
+    jj = new JsonCreatorDirect(osw, false, false).setCanonicalEscaping(true);
     name = null;
   }
 

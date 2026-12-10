@@ -144,4 +144,32 @@ public class Utilities43_N {
     return tgt;
   }
 
+
+  /**
+   * Whether an R4B primitive can hold a value (set as a string): an enumeration can only hold the codes its enum knows
+   */
+  public static boolean canHoldR4B(org.hl7.fhir.r4b.model.PrimitiveType<?> tgt, String value) {
+    if (!(tgt instanceof org.hl7.fhir.r4b.model.Enumeration) || value == null || value.isEmpty())
+      return true;
+    try {
+      ((org.hl7.fhir.r4b.model.Enumeration<?>) tgt).getEnumFactory().fromCode(value);
+      return true;
+    } catch (IllegalArgumentException | FHIRException e) {
+      return false;
+    }
+  }
+
+  /**
+   * Whether an R6 primitive can hold a value (set as a string): see canHoldR4B
+   */
+  public static boolean canHoldR6(org.hl7.fhir.model.core.PrimitiveType<?> tgt, String value) {
+    if (!(tgt instanceof org.hl7.fhir.model.core.Enumeration) || value == null || value.isEmpty())
+      return true;
+    try {
+      ((org.hl7.fhir.model.core.Enumeration<?>) tgt).getEnumFactory().fromCode(value);
+      return true;
+    } catch (IllegalArgumentException | FHIRException e) {
+      return false;
+    }
+  }
 }

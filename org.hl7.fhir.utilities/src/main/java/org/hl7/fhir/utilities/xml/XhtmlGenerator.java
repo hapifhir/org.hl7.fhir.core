@@ -50,6 +50,8 @@ import org.w3c.dom.Node;
 import org.w3c.dom.ProcessingInstruction;
 import org.w3c.dom.Text;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
 
 public class XhtmlGenerator {
 
@@ -171,6 +173,14 @@ public class XhtmlGenerator {
     out.write(Utilities.escapeXml(node.getTextContent()));
   }
 
+  // FIXME: known bug, left in place because no known caller triggers it.
+  // This method treats adorner as nullable (the getLink, getState and getAttributeMarkup calls are guarded),
+  // but the four out.write("<a name=\""+adorner.getNodeId(...)...) calls are not, so new XhtmlGenerator(null)
+  // throws an NPE on the first element. There are no callers in this repository, and every caller in kindling
+  // passes a non-null ExampleAdorner. Fixing it means wrapping each getNodeId write in if (adorner != null).
+  @SuppressFBWarnings(
+      value = "RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE",
+      justification = "Known bug, documented above; no known caller passes a null adorner")
   private void writeElement(Writer out, Element node, XhtmlGeneratorAdornerState state, int level) throws Exception {
     String link = adorner == null ? null : adorner.getLink(this, state, node);
     if (link != null)

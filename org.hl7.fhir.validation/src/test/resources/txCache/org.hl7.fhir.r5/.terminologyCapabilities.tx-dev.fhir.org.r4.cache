@@ -99,28 +99,6 @@
   {
     "extension" : [{
       "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "supplement"
-    }],
-    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icd10-da",
-    "version" : [{
-      "value" : "2026-06-16",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "supplement"
-    }],
-    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icpc2E-DK",
-    "version" : [{
-      "value" : "4.4.20260629",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
       "valueCode" : "complete"
     }],
     "uri" : "http://hl7.org/fhir/abstract-types",
@@ -539,17 +517,6 @@
   {
     "extension" : [{
       "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "supplement"
-    }],
-    "uri" : "http://hl7.org/fhir/CodeSystem/example-supplement",
-    "version" : [{
-      "value" : "4.0.1",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
       "valueCode" : "complete"
     }],
     "uri" : "http://hl7.org/fhir/CodeSystem/medication-statement-status",
@@ -597,17 +564,6 @@
       "valueCode" : "complete"
     }],
     "uri" : "http://hl7.org/fhir/CodeSystem/status",
-    "version" : [{
-      "value" : "4.0.1",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "not-present"
-    }],
-    "uri" : "http://hl7.org/fhir/CodeSystem/summary",
     "version" : [{
       "value" : "4.0.1",
       "isDefault" : true
@@ -3015,17 +2971,6 @@
   {
     "extension" : [{
       "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "supplement"
-    }],
-    "uri" : "http://hl7.org/fhir/test/CodeSystem/glp-base-da",
-    "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
       "valueCode" : "complete"
     }],
     "uri" : "http://hl7.org/fhir/transaction-mode",
@@ -3085,7 +3030,7 @@
     }],
     "uri" : "http://hl7.org/fhir/us/core/CodeSystem/careplan-category",
     "version" : [{
-      "value" : "9.0.0",
+      "value" : "10.0.0-ballot",
       "isDefault" : true
     }]
   },
@@ -3096,7 +3041,7 @@
     }],
     "uri" : "http://hl7.org/fhir/us/core/CodeSystem/condition-category",
     "version" : [{
-      "value" : "9.0.0",
+      "value" : "10.0.0-ballot",
       "isDefault" : true
     }]
   },
@@ -3107,7 +3052,7 @@
     }],
     "uri" : "http://hl7.org/fhir/us/core/CodeSystem/us-core-category",
     "version" : [{
-      "value" : "9.0.0",
+      "value" : "10.0.0-ballot",
       "isDefault" : true
     }]
   },
@@ -3118,7 +3063,7 @@
     }],
     "uri" : "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category",
     "version" : [{
-      "value" : "9.0.0",
+      "value" : "10.0.0-ballot",
       "isDefault" : true
     }]
   },
@@ -3703,9 +3648,6 @@
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/appointment-cancellation-reason",
     "version" : [{
-      "value" : "4.0.1"
-    },
-    {
       "value" : "2.1.1",
       "isDefault" : true
     }]
@@ -4257,17 +4199,6 @@
       "valueCode" : "complete"
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/color-names",
-    "version" : [{
-      "value" : "20260630",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "not-present"
-    }],
-    "uri" : "http://terminology.hl7.org/CodeSystem/color-rgb",
     "version" : [{
       "value" : "20260630",
       "isDefault" : true
@@ -6968,9 +6899,6 @@
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/program",
     "version" : [{
-      "value" : "4.0.1"
-    },
-    {
       "value" : "1.0.1",
       "isDefault" : true
     }]
@@ -7319,9 +7247,6 @@
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/service-category",
     "version" : [{
-      "value" : "4.0.1"
-    },
-    {
       "value" : "1.1.1",
       "isDefault" : true
     }]
@@ -7372,9 +7297,6 @@
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/service-type",
     "version" : [{
-      "value" : "4.0.1"
-    },
-    {
       "value" : "1.1.1",
       "isDefault" : true
     }]
@@ -7671,17 +7593,6 @@
     },
     {
       "value" : "1.0.1",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "not-present"
-    }],
-    "uri" : "http://terminology.hl7.org/CodeSystem/time-period-ranges",
-    "version" : [{
-      "value" : "1.0.0",
       "isDefault" : true
     }]
   },
@@ -16463,7 +16374,7 @@
     }],
     "uri" : "http://www.nlm.nih.gov/research/umls/rxnorm",
     "version" : [{
-      "value" : "??",
+      "value" : "11022026",
       "isDefault" : true
     }]
   },
@@ -16497,17 +16408,6 @@
     "uri" : "https://fhir-terminology.ohdsi.org",
     "version" : [{
       "value" : "20240716",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "supplement"
-    }],
-    "uri" : "https://terminology.dhp.uz/fhir/CodeSystem/loinc-supplement-uz",
-    "version" : [{
-      "value" : "2.82",
       "isDefault" : true
     }]
   },

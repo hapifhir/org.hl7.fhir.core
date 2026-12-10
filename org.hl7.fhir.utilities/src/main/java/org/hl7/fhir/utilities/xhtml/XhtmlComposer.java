@@ -250,7 +250,7 @@ public class XhtmlComposer {
         } else if (c == '>') {
           dst.append("&gt;");
         } else if (c == '\r') {
-          dst.append("#xD;");
+          dst.append("&#xD;");
         } else {
           dst.append(c);
         }
@@ -322,11 +322,11 @@ public class XhtmlComposer {
         else if (c == '&')
           b.append("&amp;");
         else if (c == '\t')
-          b.append("#x9;");
+          b.append("&#x9;");
         else if (c == '\n')
-          b.append("#xA;");
+          b.append("&#xA;");
         else if (c == '\r')
-          b.append("#xD;");
+          b.append("&#xD;");
         else
           b.append(c);
       } else {
@@ -350,10 +350,15 @@ public class XhtmlComposer {
   }
 
   private void writeComment(String indent, XhtmlNode node, boolean noPrettyOverride) throws IOException {
+    // as for elements: no indent unless pretty, or every parse + compose adds whitespace before a comment
+    if (!pretty || noPrettyOverride)
+      indent = "";
     dst.append(indent + "<!-- " + node.getContent().trim() + " -->" + (pretty && !noPrettyOverride ? "\r\n" : ""));
   }
 
   private void writeCData(String indent, XhtmlNode node, boolean noPrettyOverride) throws IOException {
+    if (!pretty || noPrettyOverride)
+      indent = "";
     dst.append(indent + "<![CDATA[" + node.getContent() + "]]>" + (pretty && !noPrettyOverride ? "\r\n" : ""));
   }
 

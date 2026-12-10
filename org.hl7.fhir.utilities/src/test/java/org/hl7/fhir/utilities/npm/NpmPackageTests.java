@@ -1,25 +1,29 @@
 package org.hl7.fhir.utilities.npm;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertNotNull;import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
+import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
+import org.apache.commons.compress.archivers.tar.TarUtils;
+import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream;
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.io.output.ByteArrayOutputStream;
+import org.hl7.fhir.utilities.tests.ResourceLoaderTests;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
-import java.io.ByteArrayInputStream;import java.io.IOException;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;import java.nio.file.Files;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.compress.archivers.tar.TarArchiveEntry;import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream;import org.apache.commons.io.IOUtils;
-import org.apache.commons.io.output.ByteArrayOutputStream;import org.hl7.fhir.utilities.tests.ResourceLoaderTests;
-import org.apache.commons.compress.archivers.tar.TarUtils;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.*;
 
 class NpmPackageTests implements ResourceLoaderTests {
   @Test
@@ -183,6 +187,131 @@ class NpmPackageTests implements ResourceLoaderTests {
     }
     thrown = Assertions.assertThrows(IOException.class, () -> NpmPackage.fromZip(new ByteArrayInputStream(zipBytes.toByteArray()), false, "test"));
     assertTrue(thrown.getMessage().contains("which are the same file to some systems"), thrown.getMessage());
+  }
+
+  /** The XIG takes packages with duplicate names anyway, keeping the first file of the name */
+  @Test
+  void testDuplicateNamesAllowed(@TempDir Path tempDir) throws IOException {
+    byte[] exact = buildTgz("UTF-8", "package/package.json", "{\"name\":\"other\",\"version\":\"9.9.9\"}".getBytes(StandardCharsets.UTF_8));
+    NpmPackage npm = NpmPackage.fromPackageAllowingDuplicateNames(new ByteArrayInputStream(exact), "test");
+    assertEquals("test", npm.name());
+
+    // a name that differs in case, with other content: skipped, so the package doesn't have it at all
+    byte[] variant = buildTgz("UTF-8", "./package/Package.JSON", "{\"name\":\"other\",\"version\":\"9.9.9\"}".getBytes(StandardCharsets.UTF_8));
+    npm = NpmPackage.fromPackageAllowingDuplicateNames(new ByteArrayInputStream(variant), "test");
+    assertEquals("test", npm.name());
+    assertFalse(npm.hasFile("package", "Package.JSON"));
+
+    // extracting to disk, as the package cache does: the names skipped are in the marker beside the package folder
+    String folder = tempDir.resolve("x").toString();
+    npm = NpmPackage.extractFromTgz(new ByteArrayInputStream(exact), "test", folder, true, true);
+    assertEquals("test", npm.name());
+    assertEquals("package/package.json\n", new String(Files.readAllBytes(tempDir.resolve("x").resolve(NpmPackage.DUPLICATE_NAMES_MARKER)), StandardCharsets.UTF_8));
+  }
+
+  /**
+   * Two examples of the same name (which is allowed): the last is the one used, lenient or not, loaded or extracted, so
+   * that a lenient (XIG) install leaves the same package in the shared cache as any other. No marker is written
+   */
+  @Test
+  void testDuplicateExamplesAllowedLastWinsEitherWay(@TempDir Path tempDir) throws IOException {
+    byte[] tgz = tgzOf("package/examples/x.json", patient("a"), "package/examples/x.json", patient("b"));
+    NpmPackage lenient = NpmPackage.fromPackageAllowingDuplicateNames(new ByteArrayInputStream(tgz), "test");
+    assertTrue(new String(lenient.load("examples", "x.json").readAllBytes(), StandardCharsets.UTF_8).contains("\"b\""));
+    NpmPackage strict = NpmPackage.fromPackage(new ByteArrayInputStream(tgz), "test");
+    assertTrue(new String(strict.load("examples", "x.json").readAllBytes(), StandardCharsets.UTF_8).contains("\"b\""));
+    NpmPackage.extractFromTgz(new ByteArrayInputStream(tgz), "test", tempDir.resolve("lenient").toString(), true, true);
+    NpmPackage.extractFromTgz(new ByteArrayInputStream(tgz), "test", tempDir.resolve("strict").toString(), true, false);
+    Path lx = tempDir.resolve("lenient").resolve("package").resolve("examples").resolve("x.json");
+    Path sx = tempDir.resolve("strict").resolve("package").resolve("examples").resolve("x.json");
+    assertTrue(new String(Files.readAllBytes(lx), StandardCharsets.UTF_8).contains("\"b\""));
+    assertArrayEquals(Files.readAllBytes(sx), Files.readAllBytes(lx));
+    assertFalse(Files.exists(tempDir.resolve("lenient").resolve(NpmPackage.DUPLICATE_NAMES_MARKER)));
+  }
+
+  /** A skipped file is still decompressed (to get past it), so it counts towards the size limit */
+  @Test
+  void testSkippedDuplicatesCountTowardsTheLimit() throws IOException {
+    byte[] big = new byte[1000];
+    Arrays.fill(big, (byte) 'x');
+    byte[] tgz = tgzOf("package/a.txt", big, "package/a.txt", big);
+    NpmPackage.TgzEntryHandler none = new NpmPackage.TgzEntryHandler() {
+      @Override
+      public void folder(String name) {
+        // nothing
+      }
+
+      @Override
+      public void file(String name, InputStream content) throws IOException {
+        content.transferTo(OutputStream.nullOutputStream());
+      }
+    };
+    long limit = PACKAGE_JSON.length + 1500;
+    IOException thrown = Assertions.assertThrows(IOException.class, () -> NpmPackage.readTgz(new ByteArrayInputStream(tgz), "test", limit, true, none));
+    assertTrue(thrown.getMessage().contains("exceeds the limit"), thrown.getMessage());
+  }
+
+  /** Lenient or not, a name with a .. segment is refused */
+  @Test
+  void testDotDotRefusedWhenLenient(@TempDir Path tempDir) throws IOException {
+    byte[] tgz = buildTgz("UTF-8", "package/../evil.json", PACKAGE_JSON);
+    IOException thrown = Assertions.assertThrows(IOException.class, () -> NpmPackage.fromPackageAllowingDuplicateNames(new ByteArrayInputStream(tgz), "test"));
+    assertEquals("Entry with an illegal name: package/../evil.json", thrown.getMessage());
+    thrown = Assertions.assertThrows(IOException.class, () -> NpmPackage.extractFromTgz(new ByteArrayInputStream(tgz), "test", tempDir.resolve("x").toString(), true, true));
+    assertEquals("Entry with an illegal name: package/../evil.json", thrown.getMessage());
+  }
+
+  /** a package (with package.json) with these files, in this order: name, content, name, content... */
+  private static byte[] tgzOf(Object... files) throws IOException {
+    ByteArrayOutputStream tar = new ByteArrayOutputStream();
+    try (TarArchiveOutputStream tarOut = new TarArchiveOutputStream(new GzipCompressorOutputStream(tar), "UTF-8")) {
+      addTarEntry(tarOut, "package/package.json", PACKAGE_JSON);
+      for (int i = 0; i < files.length; i += 2) {
+        addTarEntry(tarOut, (String) files[i], (byte[]) files[i + 1]);
+      }
+    }
+    return tar.toByteArray();
+  }
+
+  /**
+   * Two examples of the same name are fine (published packages have them): only the example folders are let off, and
+   * only for exactly the same name - not one that differs in case, which is the same file to some file systems
+   */
+  @Test
+  void testDuplicateExamplesAreFine(@TempDir Path tempDir) throws IOException {
+    for (String[] names : new String[][] {
+        {"package/examples/Example-observation-bmi.json", "package/examples/Example-observation-bmi.json"},
+        {"package/example/x.json", "./package//example/x.json"},
+        {"package/examples/sub/x.json", "package/examples/sub/x.json"}}) {
+      java.io.ByteArrayOutputStream tar = new java.io.ByteArrayOutputStream();
+      try (TarArchiveOutputStream tarOut = new TarArchiveOutputStream(new GzipCompressorOutputStream(tar), "UTF-8")) {
+        addTarEntry(tarOut, "package/package.json", PACKAGE_JSON);
+        addTarEntry(tarOut, names[0], "{\"resourceType\":\"Observation\",\"id\":\"a\"}".getBytes(StandardCharsets.UTF_8));
+        addTarEntry(tarOut, names[1], "{\"resourceType\":\"Observation\",\"id\":\"b\"}".getBytes(StandardCharsets.UTF_8));
+      }
+      byte[] tgz = tar.toByteArray();
+      NpmPackage.fromPackage(new ByteArrayInputStream(tgz));
+      NpmPackage.extractFromTgz(new ByteArrayInputStream(tgz), "test", tempDir.resolve("x" + names[1].length()).toString(), true);
+    }
+    // but not names that differ in case
+    java.io.ByteArrayOutputStream cased = new java.io.ByteArrayOutputStream();
+    try (TarArchiveOutputStream tarOut = new TarArchiveOutputStream(new GzipCompressorOutputStream(cased), "UTF-8")) {
+      addTarEntry(tarOut, "package/package.json", PACKAGE_JSON);
+      addTarEntry(tarOut, "package/examples/x.json", PACKAGE_JSON);
+      addTarEntry(tarOut, "package/Examples/X.json", PACKAGE_JSON);
+    }
+    IOException casedThrown = Assertions.assertThrows(IOException.class, () -> NpmPackage.fromPackage(new ByteArrayInputStream(cased.toByteArray())));
+    assertTrue(casedThrown.getMessage().contains("which are the same file to some systems"), casedThrown.getMessage());
+    // nor in a folder that only starts with the name of one
+    java.io.ByteArrayOutputStream tar = new java.io.ByteArrayOutputStream();
+    try (TarArchiveOutputStream tarOut = new TarArchiveOutputStream(new GzipCompressorOutputStream(tar), "UTF-8")) {
+      addTarEntry(tarOut, "package/package.json", PACKAGE_JSON);
+      addTarEntry(tarOut, "package/examples2/x.json", PACKAGE_JSON);
+      addTarEntry(tarOut, "package/examples2/x.json", PACKAGE_JSON);
+    }
+    byte[] tgz = tar.toByteArray();
+    IOException thrown = Assertions.assertThrows(IOException.class, () -> NpmPackage.fromPackage(new ByteArrayInputStream(tgz)));
+    assertTrue(thrown.getMessage().contains("more than one file named package/examples2/x.json"), thrown.getMessage());
   }
 
   /** A name with a .. segment (/ or \\ separated) is refused by every reader; .. elsewhere in a name is fine */

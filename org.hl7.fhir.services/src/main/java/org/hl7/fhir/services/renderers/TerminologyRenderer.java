@@ -19,6 +19,7 @@ import org.hl7.fhir.utilities.CanonicalPair;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
+import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 import java.io.IOException;
@@ -340,7 +341,8 @@ public abstract class TerminologyRenderer extends ResourceRenderer {
 
   protected void clipboard(XhtmlNode x, String img, String title, String source) {
     XhtmlNode span = x.span("cursor: pointer", formatPhrase(RenderingContext.TERM_REND_COPY, title));
-    span.attribute("onClick", "navigator.clipboard.writeText('"+Utilities.escapeJson(source)+"');");
+    // with HierarchicalTableGenerator.NO_INLINE_SCRIPTS (no event handlers), fhir-publisher-scripts.js copies the text
+    HierarchicalTableGenerator.scriptHook(span, "onClick", "navigator.clipboard.writeText("+HierarchicalTableGenerator.jsString(source)+");", "action", "copy", "text", source);
     span.img(img, "btn").setAttribute("width", "24px").setAttribute("height", "16px");
   }
   

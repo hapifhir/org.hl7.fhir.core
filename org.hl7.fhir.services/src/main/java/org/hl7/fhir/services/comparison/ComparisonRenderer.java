@@ -120,14 +120,14 @@ public class ComparisonRenderer implements IHostApplicationServices {
   private void dumpBinaries() throws IOException {
     if (contextLeft != null && contextLeft.getBinaryKeysAsSet() != null) {
       for (String k : contextLeft.getBinaryKeysAsSet()) {
-        if (!Utilities.isProhibitedBinaryFile(k)) {
+        if (Utilities.isRenderingSupportFile(k)) {
           FileUtilities.bytesToFile(contextLeft.getBinaryForKey(k), Utilities.path(folder, k));
         }
       }
     }
     if (contextRight != null && contextRight.getBinaryKeysAsSet() != null) {
       for (String k : contextRight.getBinaryKeysAsSet()) {
-        if (!Utilities.isProhibitedBinaryFile(k)) {
+        if (Utilities.isRenderingSupportFile(k)) {
           FileUtilities.bytesToFile(contextRight.getBinaryForKey(k), Utilities.path(folder, k));
         }
       }
@@ -291,6 +291,9 @@ public class ComparisonRenderer implements IHostApplicationServices {
 
   private String processTemplate(String template, String name, Map<String, Base> vars) {
     LiquidEngine engine = new LiquidEngine(contextRight, this);
+    // the templates are the publication package's, and the big values (the comparison tables) are built here, not by
+    // the template: comparing two large value sets (e.g. all of LOINC) makes tables far bigger than content should
+    engine.setMaxStringLength(0);
     LiquidEngine.LiquidDocument doc = engine.parse(template, name+".template");
     return engine.evaluate(doc, Tuple.fromMap(FhirPublication.R5, vars), vars);
   }

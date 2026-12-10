@@ -309,7 +309,7 @@ public class TypeDetails {
     if (url.startsWith("http://hl7.org/fhir/StructureDefinition/")) {
       String code = url.substring(40);
       if (Utilities.existsInList(code, "string",  "boolean", "integer", "decimal", "dateTime", "time", "Quantity"))
-        return FP_NS+"System.."+Utilities.capitalize(code);
+        return FP_NS+"System."+Utilities.capitalize(code);
     }
     return null;
   }

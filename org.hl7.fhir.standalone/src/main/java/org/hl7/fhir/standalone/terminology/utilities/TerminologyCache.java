@@ -53,6 +53,8 @@ import org.hl7.fhir.utilities.json.model.JsonProperty;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 
+import javax.annotation.Nullable;
+
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -218,7 +220,7 @@ public class TerminologyCache {
   private static final String TEMP_FILE_EXTENSION = ".tmp";
   private static final String CAPABILITY_STATEMENT_TITLE = ".capabilityStatement";
   private static final String TERMINOLOGY_CAPABILITIES_TITLE = ".terminologyCapabilities";
-  private static final String FIXED_CACHE_VERSION = "4"; // last change: change the way tx.fhir.org handles expansions
+  private static final String FIXED_CACHE_VERSION = "5"; // last change: expansions are cached by their expansion parameters (count etc.)
 
   /**
    * Minimum interval between persistent saves of a single NamedCache. Writes within this
@@ -674,7 +676,7 @@ public class TerminologyCache {
     if (verFile.exists()) {
       String ver = FileUtilities.fileToString(verFile);
       if (!ver.equals(FIXED_CACHE_VERSION)) {
-        log.info("Terminology Cache Version has changed from 1 to "+FIXED_CACHE_VERSION+", so clearing txCache");
+        log.info("Terminology Cache Version has changed from "+ver+" to "+FIXED_CACHE_VERSION+", so clearing txCache");
         clear();
       }
       FileUtilities.stringToFile(FIXED_CACHE_VERSION, verFile);
@@ -808,7 +810,7 @@ public class TerminologyCache {
       cancelFlush(nc);
     }
     if (folder != null) {
-      FileUtilities.clearDirectory(folder);
+      deleteCacheFiles();
     }
     caches.clear();
     vsCache.clear();
@@ -818,6 +820,55 @@ public class TerminologyCache {
     dependents.clear();
   }
   
+  /**
+   * Deletes the files the cache keeps in its folder, and nothing else: the folder is chosen by the user (e.g. in an
+   * IG, or by -tx-cache), so other things may be kept in it, and it mustn't be emptied
+   */
+  private void deleteCacheFiles() throws IOException {
+    String[] names = ManagedFileAccess.file(folder).list();
+    if (names == null) {
+      return;
+    }
+    for (String fn : names) {
+      if (isCacheFile(fn)) {
+        java.nio.file.Path p = ManagedFileAccess.file(Utilities.path(folder, fn)).toPath();
+        if (!java.nio.file.Files.isDirectory(p, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+          java.nio.file.Files.deleteIfExists(p);
+        }
+      }
+    }
+  }
+
+  /** whether a file in the folder is one the cache writes */
+  static boolean isCacheFile(String fn) {
+    return fn.endsWith(CACHE_FILE_EXTENSION) || fn.endsWith(NONCE_FILE_EXTENSION)
+        || (fn.endsWith(TEMP_FILE_EXTENSION) && fn.contains(CACHE_FILE_EXTENSION+"."))
+        || Utilities.existsInList(fn, "version.ctl", "servers.ini", "vs-externals.json", "cs-externals.json")
+        || isExternalFile(fn);
+  }
+
+  /**
+   * the external value sets and code systems the cache keeps: vs-{uuid}.json and cs-{uuid}.json, the uuid
+   * lower case (see UUIDUtilities.makeUuidLC). Nothing else that happens to start vs- or cs-. Checked by hand, not
+   * with a regex
+   */
+  static boolean isExternalFile(String fn) {
+    if (fn.length() != 3 + 36 + 5 || !(fn.startsWith("vs-") || fn.startsWith("cs-")) || !fn.endsWith(".json")) {
+      return false;
+    }
+    for (int i = 0; i < 36; i++) {
+      char c = fn.charAt(3 + i);
+      if (i == 8 || i == 13 || i == 18 || i == 23) {
+        if (c != '-') {
+          return false;
+        }
+      } else if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   public boolean hasCapabilityStatement(String address) {
     return capabilityStatementCache.containsKey(address);
   }
@@ -895,8 +946,8 @@ public class TerminologyCache {
       } else  if (vs != null && vs.hasUrl()) {
           ct.setRequest("{\"code\" : "+json.composeString(code, "codeableConcept")+", \"url\": \""+Utilities.escapeJson(vs.getUrl())
             +"\""+(options == null ? "" : ", "+options.toJson())+pathJS+", \"profile\": "+expJS+"}\r\n");
-      } else if (options.getVsAsUrl()) {
-        ct.setRequest("{\"code\" : "+json.composeString(code, "code")+", \"valueSet\" :"+extracted(json, vs)+(options == null ? "" : ", "+options.toJson())+pathJS+", \"profile\": "+expJS+"}");
+      } else if (options != null && options.getVsAsUrl()) {
+        ct.setRequest("{\"code\" : "+json.composeString(code, "code")+", \"valueSet\" :"+extracted(json, vs)+", "+options.toJson()+pathJS+", \"profile\": "+expJS+"}");
       } else {
         ValueSet vsc = getVSEssense(vs);
         ct.setRequest("{\"code\" : "+json.composeString(code, "code")+", \"valueSet\" :"+(vsc == null ? "null" : extracted(json, vsc))+(options == null ? "" : ", "+options.toJson())+pathJS+", \"profile\": "+expJS+"}");
@@ -986,7 +1037,7 @@ public class TerminologyCache {
     }
   }
 
-  public ValueSet getVSEssense(ValueSet vs) {
+  public @Nullable ValueSet getVSEssense(ValueSet vs) {
     if (vs == null)
       return null;
     ValueSet vsc = new ValueSet(vs.getModelContext());
@@ -999,16 +1050,26 @@ public class TerminologyCache {
   }
 
   public CacheToken generateExpandToken(ValueSet vs, ExpansionOptions options) {
+    return generateExpandToken(vs, options, null);
+  }
+
+  /**
+   * The key for an expansion: the value set (its url and version, or its content), and what the expansion was asked
+   * for - hierarchical, the language, and the expansion parameters (count, offset, displayLanguage, system-version,
+   * activeOnly...), which change what the expansion is. Without the parameters, an expansion made with one count (or
+   * one system-version) would be the answer for another
+   */
+  public CacheToken generateExpandToken(ValueSet vs, ExpansionOptions options, Parameters parameters) {
     CacheToken ct = new CacheToken();
     nameCacheToken(vs, ct);
     if (vs.hasUrl() && vs.hasVersion()) {
-      ct.setRequest("{\"hierarchical\" : "+(options.isHierarchical() ? "true" : "false")+(options.hasLanguage() ?  ", \"language\": \""+options.getLanguage()+"\"" : "")+", \"url\": \""+Utilities.escapeJson(vs.getUrl())+"\", \"version\": \""+Utilities.escapeJson(vs.getVersion())+"\"}\r\n");
+      ct.setRequest("{\"hierarchical\" : "+(options.isHierarchical() ? "true" : "false")+(options.hasLanguage() ?  ", \"language\": \""+options.getLanguage()+"\"" : "")+", \"url\": \""+Utilities.escapeJson(vs.getUrl())+"\", \"version\": \""+Utilities.escapeJson(vs.getVersion())+"\""+expandParameters(parameters)+"}\r\n");
     } else {
       ValueSet vsc = getVSEssense(vs);
       JsonParser json = new JsonParser(context.getModelContext());
       json.setOutputStyle(OutputStyle.PRETTY);
       try {
-        ct.setRequest("{\"hierarchical\" : "+(options.isHierarchical() ? "true" : "false")+(options.hasLanguage() ?  ", \"language\": \""+options.getLanguage()+"\"" : "")+", \"valueSet\" :"+extracted(json, vsc)+"}\r\n");
+        ct.setRequest("{\"hierarchical\" : "+(options.isHierarchical() ? "true" : "false")+(options.hasLanguage() ?  ", \"language\": \""+options.getLanguage()+"\"" : "")+", \"valueSet\" :"+extracted(json, vsc)+expandParameters(parameters)+"}\r\n");
       } catch (IOException e) {
         throw new Error(e);
       }
@@ -1018,10 +1079,29 @@ public class TerminologyCache {
   }
   
   public CacheToken generateExpandToken(String url, ExpansionOptions options) {
+    return generateExpandToken(url, options, null);
+  }
+
+  /** see {@link #generateExpandToken(ValueSet, ExpansionOptions, Parameters)} */
+  public CacheToken generateExpandToken(String url, ExpansionOptions options, Parameters parameters) {
     CacheToken ct = new CacheToken();
-    ct.setRequest("{\"hierarchical\" : "+(options.isHierarchical() ? "true" : "false")+(options.hasLanguage() ?  ", \"language\": \""+options.getLanguage()+"\"" : "")+", \"url\": \""+Utilities.escapeJson(url)+"\"}\r\n");
+    ct.setRequest("{\"hierarchical\" : "+(options.isHierarchical() ? "true" : "false")+(options.hasLanguage() ?  ", \"language\": \""+options.getLanguage()+"\"" : "")+", \"url\": \""+Utilities.escapeJson(url)+"\""+expandParameters(parameters)+"}\r\n");
     ct.setKey(String.valueOf(hashJson(ct.getRequest())));
     return ct;
+  }
+
+  /** the expansion parameters, as part of an expansion's key (nothing if there are none, so those keys are as they were) */
+  private String expandParameters(Parameters parameters) {
+    if (parameters == null || !parameters.hasParameter()) {
+      return "";
+    }
+    try {
+      JsonParser json = new JsonParser(context.getModelContext());
+      json.setOutputStyle(OutputStyle.PRETTY);
+      return ", \"parameters\" : " + json.composeString(parameters);
+    } catch (IOException e) {
+      throw new Error(e);
+    }
   }
 
   public void nameCacheToken(ValueSet vs, CacheToken ct) {
@@ -1107,7 +1187,8 @@ public class TerminologyCache {
 
     // Two kinds of result describe the state of the terminology server rather than the content
     // being validated, and so must not outlive this session:
-    //  - SERVER_ERROR / NOSERVICE: the server could not be reached this time. Written to disk,
+    //  - SERVER_ERROR / NOSERVICE / INTERNAL_ERROR: the server could not be reached, could not be
+    //    used, or failed (on its side or ours) this time, rather than answering. Written to disk,
     //    a single timeout becomes permanent for every later run and every later version of the
     //    validator, with no recovery short of deleting the cache directory by hand (see #2524).
     //  - CODESYSTEM_UNSUPPORTED: the server does not have that code system. Load it and the
@@ -1163,15 +1244,18 @@ public class TerminologyCache {
   }
 
   /**
-   * Is this a failure to reach the terminology server, rather than an answer about the content?
+   * Is this a failure to get an answer from the terminology server, rather than an answer about the content?
    *
    * Deliberately not {@link TerminologyServiceErrorClass#isInfrastructure()}, which also covers
-   * VALUESET_UNSUPPORTED: that describes the request the server was asked to answer, and is
-   * reproducible, where these two describe the connection at one moment in time.
+   * RESOURCE_UNSUPPORTED: that describes the request the server was asked to answer, and is
+   * reproducible, where these describe the server (or this side) at one moment in time. INTERNAL_ERROR
+   * is a server that failed rather than answered (a 500), or a request that failed on this side; even
+   * where it is reproducible, it is likely to be fixed, so it is asked again next run.
    */
   private boolean isTransientFailure(CacheEntry e) {
     TerminologyServiceErrorClass ec = errorClassOf(e);
-    return ec == TerminologyServiceErrorClass.SERVER_ERROR || ec == TerminologyServiceErrorClass.NOSERVICE;
+    return ec == TerminologyServiceErrorClass.SERVER_ERROR || ec == TerminologyServiceErrorClass.NOSERVICE
+      || ec == TerminologyServiceErrorClass.INTERNAL_ERROR;
   }
 
   /**
@@ -2152,7 +2236,7 @@ public class TerminologyCache {
     String error = loadJS(o.get("error"));
     ce.dependencies = readDependencies(o);
     if (e == 'e') {
-      TerminologyServiceErrorClass errorClass = o.has("class") ? TerminologyServiceErrorClass.valueOf(o.get("class").getAsString()) : TerminologyServiceErrorClass.UNKNOWN;
+      TerminologyServiceErrorClass errorClass = o.has("class") ? TerminologyServiceErrorClass.fromName(o.get("class").getAsString()) : TerminologyServiceErrorClass.UNKNOWN;
       if (o.has("valueSet")) {
         ce.e = new ValueSetExpansionOutcome((ValueSet) new JsonParser(context.getModelContext()).parse(o.getAsJsonObject("valueSet")), error, errorClass, o.has("from-server"));
         if (o.has("source")) {
@@ -2190,7 +2274,7 @@ public class TerminologyCache {
       OperationOutcome oo = o.has("issues") ? (OperationOutcome) new JsonParser(context.getModelContext()).parse(o.getAsJsonObject("issues")) : null;
       Parameters p = o.has("parameters") ? (Parameters) new JsonParser(context.getModelContext()).parse(o.getAsJsonObject("parameters")) : null;
       t = loadJS(o.get("class")); 
-      TerminologyServiceErrorClass errorClass = t == null ? null : TerminologyServiceErrorClass.valueOf(t) ;
+      TerminologyServiceErrorClass errorClass = t == null ? null : TerminologyServiceErrorClass.fromName(t) ;
       ce.v = new ValidationResult(severity, error, system, version, new CodeSystem.ConceptDefinitionComponent().setDisplay(display).setDefinition(definition).setCode(code), display, null).setErrorClass(errorClass);
       ce.v.setUnknownSystems(CommaSeparatedStringBuilder.toSet(unknownSystems));
       ce.v.setServer(server);
