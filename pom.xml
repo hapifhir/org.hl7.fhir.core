@@ -1059,6 +1059,37 @@
             </build>
         </profile>
         <profile>
+            <!-- Source code standards, applied with Spotless. Run with:
+                   mvn spotless:apply -P SPOTLESS   (changes files)
+                   mvn spotless:check -P SPOTLESS   (reports without changing files)
+                 Spotless isn't bound to a build phase, so other goals run with this profile do nothing extra.
+                 The version is pinned here because the version inherited from hapi-fhir doesn't support
+                 lineEndings PRESERVE. combine.self="override" drops the formatting steps hapi-fhir configures.
+                 Generated code is excluded, because the next generator run would overwrite any changes. Fix
+                 those files in their generator instead (see .claude/rules/generated-code.md). -->
+            <id>SPOTLESS</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.diffplug.spotless</groupId>
+                        <artifactId>spotless-maven-plugin</artifactId>
+                        <version>2.46.1</version>
+                        <configuration combine.self="override">
+                            <!-- Keeps each file's line endings. Files that mix CRLF and LF are still normalized. -->
+                            <lineEndings>PRESERVE</lineEndings>
+                            <java>
+                                <includes>
+                                    <include>src/main/java/**/*.java</include>
+                                    <include>src/test/java/**/*.java</include>
+                                </includes>
+                                <removeUnusedImports/>
+                            </java>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
             <id>LICENSE_CHECK</id>
             <build>
                 <plugins>

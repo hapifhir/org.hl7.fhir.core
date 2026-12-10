@@ -221,6 +221,28 @@ If a constant is combined with other input, for example by concatenation, the ca
 
 > **Note:** As with the build commands above, PowerShell users need to escape each `-D` with a backtick.
 
+### Spotless
+
+The `SPOTLESS` profile applies source code standards with the [Spotless Maven plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven). It currently only removes unused imports. Spotless isn't bound to a build phase, so it only runs when you call one of its goals.
+
+To apply the standards to the whole project, or to a single module:
+```
+mvn spotless:apply -P SPOTLESS
+mvn spotless:apply -P SPOTLESS -pl org.hl7.fhir.r4
+```
+
+To report files that don't meet the standards, without changing them:
+```
+mvn spotless:check -P SPOTLESS
+```
+
+Generated code is excluded, because the next generator run would overwrite any changes. Fix generated files in their generator instead. See [.claude/rules/generated-code.md](.claude/rules/generated-code.md) for which files are generated.
+
+The profile keeps each file's line endings, but Spotless normalizes files that mix CRLF and LF, and some files in this project do. After `spotless:apply`, put back the files whose only change is their line endings:
+```
+git diff --name-only | while read -r f; do git diff --quiet --ignore-cr-at-eol -- "$f" && git checkout -- "$f"; done
+```
+
 ### Using Claude Code
 
 This repository includes shared Claude Code configuration: [CLAUDE.md](CLAUDE.md) and the [.claude/](.claude/) folder ([review skills](.claude/skills/), a [reviewer agent](.claude/agents/fhir-core-reviewer.md), and [path-specific rules](.claude/rules/)). It's picked up automatically when you run `claude` in the repo, and by the Claude Code desktop app, web app and IDE extensions. Other AI coding tools may read only CLAUDE.md, if they read it at all.
