@@ -15,8 +15,8 @@ public class Requirements50_N {
   public static final String IMPORTS_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.imports";
   // read only: R5 files written by earlier versions of this convertor carry the actor key in this extension
   public static final String ACTOR_KEY_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.actor.key";
-  // the actor key is written in the tools extension: the validator doesn't accept cross-version extensions for 6.0,
-  // so in an R4, R4B or R5 IG the 6.0 extension is an error on every actor of a published Requirements
+  // the actor key is written in the tools extension, which the IG Publisher also uses: the validator rejects the 6.0
+  // extension ("invalid Version '6.0'"), on every actor of a Requirements published in an R4, R4B or R5 IG (HL7/fhir-ig-publisher#1519)
   public static final String TOOLS_ACTOR_KEY_EXTENSION_URL = ExtensionDefinitions.EXT_REQUIREMENTS_ACTOR_KEY;
   public static final String STATEMENT_ACTOR_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.statement.actor";
   public static final String STATEMENT_PARTOF_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.statement.partOf";
