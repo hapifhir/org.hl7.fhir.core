@@ -234,7 +234,6 @@ public class MarkDownProcessor {
    * @param source
    * @return
    */
-  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "non-overlapping character classes, safe; non-overlapping alternation, safe")
   public static String preProcess(String source) {
     // Escape (prepend \ to) every < that isn't escaped already and that starts a tag as a browser reads one: '<' or '</',
     // an ASCII letter, then anything but whitespace, / and > (<a:b, <x_y and <x.y are tags), ended by whitespace, / or >
