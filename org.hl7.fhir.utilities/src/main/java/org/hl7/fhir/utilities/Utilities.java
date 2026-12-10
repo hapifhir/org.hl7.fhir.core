@@ -141,7 +141,7 @@ public class Utilities {
     }
   }
 
-  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "bounded character class, safe")
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
   public static boolean isValidId(String id) {
     return id.matches(RegexConstants.ID_REGEX);
   }

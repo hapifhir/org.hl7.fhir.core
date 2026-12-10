@@ -94,7 +94,7 @@ public abstract class FormatUtilities {
     return new String(encodeBase64);
   }
 
-  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "bounded character class, safe")
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
   public static boolean isValidId(String tail) {
     //bounded character class, safe
     boolean isValid = tail.matches(RegexConstants.ID_REGEX);

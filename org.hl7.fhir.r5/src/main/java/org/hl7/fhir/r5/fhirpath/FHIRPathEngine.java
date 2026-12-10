@@ -6686,7 +6686,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
    * If the input collection is empty, the result is empty.
    * If the input collection contains more than one item, an error is signalled.
    */
-  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "non-overlapping alternation with bounded optional groups, safe")
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
   private List<Base> funcToDateTime(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() > 1) {

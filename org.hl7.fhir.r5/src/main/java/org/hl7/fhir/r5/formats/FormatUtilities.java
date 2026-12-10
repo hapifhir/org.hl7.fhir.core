@@ -109,7 +109,7 @@ public abstract class FormatUtilities {
     return new String(encodeBase64);
   }
   
-	@SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, bounded character class, safe")
+	@SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
 	public static boolean isValidId(String tail) {
 	  if (tail == null) {
 	    return false;

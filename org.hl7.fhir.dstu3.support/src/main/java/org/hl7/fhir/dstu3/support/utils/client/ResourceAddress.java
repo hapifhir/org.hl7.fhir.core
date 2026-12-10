@@ -231,7 +231,7 @@ public class ResourceAddress {
 	 * For now, assume this type of location header structure.
 	 * Generalize later: http://hl7connect.healthintersections.com.au/svc/fhir/318/_history/1
 	 */
-	@SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "bounded groups, end-anchored, safe")
+	@SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
 	public static ResourceVersionedIdentifier parseCreateLocation(String locationResponseHeader) {
 		//bounded groups, end-anchored, safe
 		Pattern pattern = Pattern.compile(RegexConstants.ID_WITH_HISTORY_REGEX);
