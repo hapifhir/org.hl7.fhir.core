@@ -210,6 +210,15 @@ private static final Pattern YEAR = Pattern.compile("^\\d{4}$");
 - A call in a lambda body is reported against the method that contains the lambda, so the suppression goes on that method. If the method is overloaded, the finding stays on the synthetic lambda method and needs a class-level suppression.
 - Suppressions on local variables have no effect, because local variable annotations aren't kept in class files. Put them on the enclosing method instead.
 
+Regular expressions used in more than one place belong in `org.hl7.fhir.utilities.regex.RegexConstants`. Review each constant there, and record the review in a comment above it, such as `//bounded quantifiers throughout, no nested repetition, safe`. A call site that uses only a `RegexConstants` constant can then use this standard justification:
+```java
+@SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
+public static boolean isValidId(String tail) {
+  return tail.matches(RegexConstants.ID_REGEX);
+}
+```
+If a constant is combined with other input, for example by concatenation, the call site needs its own review and its own justification.
+
 > **Note:** As with the build commands above, PowerShell users need to escape each `-D` with a backtick.
 
 ### Using Claude Code

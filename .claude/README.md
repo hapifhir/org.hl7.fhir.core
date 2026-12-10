@@ -13,7 +13,7 @@ This directory holds shared [Claude Code](https://code.claude.com/docs) configur
 | `skills/hl7-large-code-review/` | Full review of someone else's large PR: SpotBugs diff, a 3-way parallel review, verification, and three report files. | `/hl7-large-code-review <PR#> <branch> [output-dir]`, or ask "review PR <n>" and accept the offer. |
 | `skills/hl7-code-review/` | Entry point when you ask Claude to review a PR. It offers `/hl7-large-code-review`, and summarises txCache and test-resource changes (and can mark them as viewed on GitHub). | Ask "review PR <n>" or "review the txCache changes in PR <n>". |
 | `skills/spotbugs-diff/` | Runs SpotBugs on two commits in temporary worktrees and lists the new issues, using `scripts/spotbugs_diff.py`. | `/spotbugs-diff [<base> <head>]`. |
-| `skills/regex/` | ReDoS and correctness checks for regexes (OWASP/OpenSSF guidance, `npx safe-regex2`). | Loads when a regex is involved. Needs Node/npx for `safe-regex2`. |
+| `skills/regex/` | ReDoS and correctness checks for regexes (OWASP/OpenSSF guidance, `npx safe-regex2`), and the rules for suppressing `RegexUsageDetector` findings. | Loads when a regex is involved. Needs Node/npx for `safe-regex2`. |
 
 ## Before opening a PR
 
