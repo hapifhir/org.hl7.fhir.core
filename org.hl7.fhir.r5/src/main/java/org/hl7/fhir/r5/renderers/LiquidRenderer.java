@@ -108,9 +108,10 @@ public class LiquidRenderer extends ResourceRenderer implements ILiquidRendering
       if ("a".equals(node.getName()) && node.hasAttribute("name")) {
         node.setAttribute("name", context.prefixAnchor(node.getAttribute("name")));
       }
-      if (node.hasAttribute("headers")) {
+      String headers = node.getAttribute("headers");
+      if (headers != null) {
         StringBuilder b = new StringBuilder();
-        for (String id : node.getAttribute("headers").trim().split("\\s+")) {
+        for (String id : headers.trim().split("\\s+")) {
           if (!id.isEmpty()) {
             b.append(b.length() == 0 ? "" : " ").append(context.prefixAnchor(id));
           }
