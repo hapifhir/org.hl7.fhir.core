@@ -13,8 +13,10 @@ public class Requirements50_N {
   // reference + key (flattened to the canonical in R5, with the key as an extension on it).
   // statement.actor is also new in R6 and is carried as an extension on the statement in R5
   public static final String IMPORTS_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.imports";
+  // read only: R5 files written by earlier versions of this convertor carry the actor key in this extension
   public static final String ACTOR_KEY_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.actor.key";
-  // older IG Publisher versions (and R5 files based on them) carry the actor key in the tools extension instead
+  // the actor key is written in the tools extension: the validator doesn't accept cross-version extensions for 6.0,
+  // so in an R4, R4B or R5 IG the 6.0 extension is an error on every actor of a published Requirements
   public static final String TOOLS_ACTOR_KEY_EXTENSION_URL = ExtensionDefinitions.EXT_REQUIREMENTS_ACTOR_KEY;
   public static final String STATEMENT_ACTOR_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.statement.actor";
   public static final String STATEMENT_PARTOF_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.statement.partOf";
@@ -140,7 +142,7 @@ public class Requirements50_N {
       if (t.hasReference())
         c.setValue(t.getReference());
       if (t.hasKey())
-        c.addExtension(ACTOR_KEY_EXTENSION_URL, new org.hl7.fhir.r5.model.IdType(t.getKey()));
+        c.addExtension(TOOLS_ACTOR_KEY_EXTENSION_URL, new org.hl7.fhir.r5.model.IdType(t.getKey()));
       tgt.getActor().add(c);
     }
     for (org.hl7.fhir.model.core.Requirements.RequirementsStatementComponent t : src.getStatementList())
