@@ -1572,6 +1572,7 @@ public class BaseWorkerContextTests {
     // the local expansion comes to nothing, so the server is asked
     Mockito.doReturn(expectedExpansionResult).when(valueSetExpanderSimple).expand(eq(vs), any());
     Mockito.doReturn(valueSetExpanderSimple).when(context).constructValueSetExpanderSimple(any());
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(eq(vs), any(), any(Parameters.class));
     return vs;
   }
 
