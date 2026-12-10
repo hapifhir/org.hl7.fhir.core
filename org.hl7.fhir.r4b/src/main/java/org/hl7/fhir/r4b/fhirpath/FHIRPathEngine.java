@@ -7250,7 +7250,6 @@ public class FHIRPathEngine {
     return result;
   }
 
-  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "non-overlapping alternation with bounded optional groups, safe")
   private List<Base> funcIsDate(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() != 1) {
