@@ -73,7 +73,7 @@ jobs:
       #   modify them (or add more) to build your code if your project, please refer to the EXAMPLE below for guidance.
 
       - run: |
-          mvn install -DskipTests -pl ${{ matrix.module }}
+          mvn --batch-mode install -DskipTests -pl ${{ matrix.module }}
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@a4e1a019f5e24960714ff6296aee04b736cbc3cf # v3.29.6

@@ -33,6 +33,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Build modules
-        run: mvn clean install -DskipTests
+        run: mvn --batch-mode clean install -DskipTests
       - name: Check dependency licenses
-        run: mvn -PLICENSE_CHECK license:aggregate-add-third-party
+        run: mvn --batch-mode -PLICENSE_CHECK license:aggregate-add-third-party
