@@ -13,10 +13,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 
 import java.util.Objects;
+import java.util.Set;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.context.SimpleWorkerContext;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
+import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r5.model.CodeableConcept;
@@ -28,6 +30,7 @@ import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.r5.terminologies.client.TerminologyClientManager;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext.TerminologyServiceProtectionException;
+import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
 import org.hl7.fhir.r5.utils.validation.ValidationContextCarrier;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -192,6 +195,23 @@ class ValueSetValidatorSupplementTest {
     assertTrue(res.isOk());
   }
 
+  /**
+   * A code from the supplemented code system itself, with no server to ask, gets the same answer it gets when the value
+   * set requires no supplement: its code system isn't supported, so it can't be checked. It isn't failed because of the
+   * supplement
+   */
+  @Test
+  void codeFromSupplementedSystemGetsUnknownSystemAnswerWithoutAServer() throws Exception {
+    ValidationResult withSupplement = validateWithoutAServer(true);
+    ValidationResult withoutSupplement = validateWithoutAServer(false);
+    assertEquals(TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, withSupplement.getErrorClass());
+    assertEquals(Set.of(SUPPLEMENTED_URL), withSupplement.getUnknownSystems());
+    assertEquals(withoutSupplement.getErrorClass(), withSupplement.getErrorClass());
+    assertEquals(withoutSupplement.getSeverity(), withSupplement.getSeverity());
+    assertEquals(withoutSupplement.getUnknownSystems(), withSupplement.getUnknownSystems());
+    assertTrue(withSupplement.getIssues().isEmpty());
+  }
+
   /** A supplement that isn't there is still reported when no server may be asked. */
   @Test
   void missingSupplementIsStillReportedWithoutAServer() throws Exception {
@@ -216,6 +236,20 @@ class ValueSetValidatorSupplementTest {
     ValidationResult res = assertDoesNotThrow(() -> vsv.validateCode(new Coding(SUPPLEMENTED_URL, "x", null)));
     assertTrue(res.isOk());
     assertEquals(SUPPLEMENT_URL, sentToServer().getExtensionString(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED));
+  }
+
+  // through the context, with the options ConceptMapValidator checks codes with
+  private ValidationResult validateWithoutAServer(boolean requireSupplement) throws Exception {
+    SimpleWorkerContext ctxt = contextWithSupplement(SUPPLEMENTED_URL);
+    ctxt.setExpansionParameters(new Parameters());
+    ValueSet vs = new ValueSet();
+    vs.setUrl("http://example.org/fhir/ValueSet/test4");
+    vs.setStatus(PublicationStatus.ACTIVE);
+    if (requireSupplement) {
+      vs.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType(SUPPLEMENT_URL));
+    }
+    vs.getCompose().addInclude().setSystem(SUPPLEMENTED_URL);
+    return ctxt.validateCode(new ValidationOptions().withCheckValueSetOnly().withNoServer(), new Coding(SUPPLEMENTED_URL, "x", null), vs);
   }
 
   private void assertSupplementMissing(Executable validation) {
