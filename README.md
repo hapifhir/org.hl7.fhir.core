@@ -228,7 +228,7 @@ This repository includes shared Claude Code configuration: [CLAUDE.md](CLAUDE.md
 The setup assumes you have:
 
 - the GitHub CLI (`gh`) installed and logged in. The review skills use it to read PRs and search code.
-- Node.js/`npx`, for the [regex safety check](.claude/skills/regex/) (`safe-regex2`).
+- [recheck](https://makenowjust-labs.github.io/recheck/), for the [regex safety check](.claude/skills/regex/). On any OS, run `gh release download v5.0.0-beta.2 --repo makenowjust-labs/recheck --pattern recheck.jar --dir "$HOME/.recheck"`. It runs on the Java 17 that the build already needs. The skill also uses a native `recheck` binary if one is on your `PATH`.
 - ideally, local checkouts of fhir-ig-publisher, fhir-test-cases, kindling and validator-wrapper (and hapi-fhir if you have it), so the reviewing agents can check for downstream use. Claude asks before searching hapi-fhir, because it's very large. The checkouts can be anywhere, because Claude finds them by git remote. Without them, the reviewing agents use `gh search code`, which is slower and less complete.
 
 The review skills ask which model to use and recommend Opus. The reviewer agent always runs at high effort, so reviews use a fair amount of your usage. See [.claude/README.md](.claude/README.md) for the skills, the optional permission settings, and how to use [/pre-pr-review](.claude/skills/pre-pr-review/SKILL.md) before opening a PR.
