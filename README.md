@@ -189,6 +189,36 @@ mvn compile spotbugs:spotbugs -pl org.hl7.fhir.r5 -Dspotbugs.threshold=Low -Dspo
 mvn spotbugs:gui -pl org.hl7.fhir.r5
 ```
 
+#### Regex usage detector
+
+The `org.hl7.fhir.spotbugs` module contains a custom SpotBugs detector, `RegexUsageDetector`, which the `SPOTBUGS` profile loads into every analysis. It reports calls that compile a regular expression, so that each regular expression in main sources is reviewed for correctness and for catastrophic backtracking. The module is a build-time tool and isn't deployed.
+
+| Bug type | Reported calls |
+|---|---|
+| `REGEX_EXPLICIT_PATTERN_USAGE` | `Pattern.compile` and `Pattern.matches` |
+| `REGEX_IMPLICIT_STRING_USAGE` | `String.matches`, `String.replaceAll`, `String.replaceFirst` and `String.split` |
+| `REGEX_UTILS_USAGE` | Apache Commons `RegExUtils` and `org.hl7.fhir.utilities.regex.RegexUtils` |
+
+`String.split` isn't reported when its argument is a constant that the JDK splits without compiling a pattern. That's a single character that isn't one of `.$|()[{^?*+\`, such as `","`, or a backslash followed by a character that isn't a letter or digit, such as `"\\."`.
+
+Once a regular expression has been reviewed, suppress the finding on the narrowest element possible, with a justification that says why the regular expression is safe:
+```java
+@SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored, fixed-width, safe")
+private static final Pattern YEAR = Pattern.compile("^\\d{4}$");
+```
+- A call in a static field initializer is reported against that field, so the suppression goes on the field.
+- A call in a lambda body is reported against the method that contains the lambda, so the suppression goes on that method. If the method is overloaded, the finding stays on the synthetic lambda method and needs a class-level suppression.
+- Suppressions on local variables have no effect, because local variable annotations aren't kept in class files. Put them on the enclosing method instead.
+
+Regular expressions used in more than one place belong in `org.hl7.fhir.utilities.regex.RegexConstants`. Review each constant there, and record the review in a comment above it, such as `//bounded quantifiers throughout, no nested repetition, safe`. A call site that uses only a `RegexConstants` constant can then use this standard justification:
+```java
+@SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
+public static boolean isValidId(String tail) {
+  return tail.matches(RegexConstants.ID_REGEX);
+}
+```
+If a constant is combined with other input, for example by concatenation, the call site needs its own review and its own justification.
+
 > **Note:** As with the build commands above, PowerShell users need to escape each `-D` with a backtick.
 
 ### Using Claude Code

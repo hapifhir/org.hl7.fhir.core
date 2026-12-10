@@ -31,6 +31,7 @@ package org.hl7.fhir.dstu3.support.utils;
 
 
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.text.ParseException;
@@ -1300,12 +1301,8 @@ public class NarrativeGenerator {
     if (defn != null) {
       String displayHint = ExtensionUtilities.getDisplayHint(defn);
       if (!Utilities.noString(displayHint)) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] list = displayHint.split(";");
         for (String item : list) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] parts = item.split(":");
           if (parts.length != 2)
             throw new DefinitionException("error reading display hint: '"+displayHint+"'");
@@ -2502,8 +2499,6 @@ public class NarrativeGenerator {
     boolean firstVersion = true;
     for (ValueSetExpansionParameterComponent p : expansion.getParameter()) {
       if (p.getName().equals("version")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] parts = ((PrimitiveType) p.getValue()).asStringValue().split("\\|");
         if (parts.length == 2)
           versions.put(parts[0], parts[1]);
@@ -2528,8 +2523,6 @@ public class NarrativeGenerator {
             if (!s.equals("http://snomed.info/sct"))
               b.append(describeSystem(s)+" version "+versions.get(s));
             else {
-              @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-              //single literal character split
               String[] snomedParts = versions.get(s).split("\\/");
               if (snomedParts.length >= 5) {
                 String m = describeModule(snomedParts[4]);
@@ -2734,11 +2727,11 @@ public class NarrativeGenerator {
 	  }
   }
 
+	@SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "fixed-width, safe")
 	private void smartAddText(XhtmlNode p, String text) {
 	  if (text == null)
 	    return;
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //fixed-width, safe
     String[] lines = text.split("\\r\\n");
     for (int i = 0; i < lines.length; i++) {
@@ -3550,8 +3543,6 @@ public class NarrativeGenerator {
 	      String link = text.substring(text.indexOf("[[[")+3, text.indexOf("]]]"));
 	      String right = text.substring(text.indexOf("]]]")+3);
 	      String url = link;
-	      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = link.split("\\#");
 	      StructureDefinition p = context.fetchResource(StructureDefinition.class, parts[0]);
 	      if (p == null)

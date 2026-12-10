@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -110,8 +111,6 @@ public class OIDUtilities {
             // Skip header line
             isHeaderProcessed = true;
           } else {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //single literal character split
             String[] parts = line.split(",");
             if (parts.length >= 4) {
               OIDInfo info = new OIDInfo(parts[0].trim(), Integer.parseInt(parts[1].trim()), parts[2].trim(), parts[3].trim());
@@ -185,8 +184,7 @@ public class OIDUtilities {
     return id.substring(0, id.indexOf("."));
   }
 
-  @SuppressWarnings("checkstyle:regexUtilsUsage")
-  //non-overlapping alternation, safe
+  @SuppressFBWarnings(value = "REGEX_UTILS_USAGE", justification = "non-overlapping alternation, safe")
   public static boolean isValidOID(String oid) {
     // First arc must be a single digit 0, 1, or 2 per OID spec
     if (oid.length() < 2 || oid.charAt(0) < '0' || oid.charAt(0) > '2' || oid.charAt(1) != '.') {

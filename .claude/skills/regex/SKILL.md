@@ -41,3 +41,13 @@ In particular, the logic in java-checks/src/main/java/org/sonar/java/checks/rege
 - Prefer the existing `org.hl7.fhir.utilities.regex.RegexTimeout` helper when evaluating a regex that comes from user content, such as a CodeSystem or profile. Check whether the timeout applies per call, and how many times the regex is evaluated per input.
 - `String.split(regex)` drops trailing empty strings. Use `split(regex, -1)` when an empty last field matters.
 - `matches()` anchors the whole string; `find()` doesn't. Check which one the code needs.
+
+## SpotBugs regex usage detector
+
+SpotBugs reports every call that compiles a regex (`REGEX_EXPLICIT_PATTERN_USAGE`, `REGEX_IMPLICIT_STRING_USAGE`, `REGEX_UTILS_USAGE`), and the SpotBugs workflow fails on any that aren't suppressed. Read the "Regex usage detector" section of `README.md` for where a suppression goes and for the `RegexConstants` convention.
+
+When adding or reviewing a suppression:
+- Review the regex with this skill first. The justification must say why that regex is safe, and must match the regex the call actually uses.
+- Put the suppression on the narrowest element that works. Suppressions on local variables have no effect.
+- Prefer an existing `RegexConstants` constant to a new inline regex. The standard `RegexConstants` justification is only valid if the pattern is purely that constant, and if the constant has a review comment in `RegexConstants`.
+- Remove suppressions that no longer cover a regex call.

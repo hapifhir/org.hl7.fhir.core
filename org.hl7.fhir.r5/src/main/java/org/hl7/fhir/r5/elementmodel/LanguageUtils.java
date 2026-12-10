@@ -1,5 +1,6 @@
 package org.hl7.fhir.r5.elementmodel;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -718,16 +719,14 @@ public class LanguageUtils {
     return list.list;
   }
 
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored segments, safe")
   private void generateTranslations(Element e, String lang, TranslationUnitCollection list, String path) {
     String npath = pathForElement(path, e);
     String elementPath = e.getProperty().getDefinition().getBase().getPath();
     if (e.getName().equals("extension")) {
       String url = e.getChildValue("url");
-      @SuppressWarnings("checkstyle:patternUsage")
       //anchored segments, safe
       Matcher m = Pattern.compile(INTERVERSION_PATTERN).matcher(url);
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: Matcher.matches() on m which has been independently reviewed
       boolean matched = m.matches();
       if (matched) {
         elementPath = m.group(1);

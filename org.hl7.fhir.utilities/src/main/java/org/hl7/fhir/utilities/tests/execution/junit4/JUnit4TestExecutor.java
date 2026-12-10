@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.tests.execution.junit4;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -55,19 +56,17 @@ public class JUnit4TestExecutor extends ModuleTestExecutor {
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "caller-provided test class name filter; TODO this is limited to CLI execution on a local machine, but we should also limit runtime of any regex matching here.")
   public CliTestSummary executeTests(Logger log, String classNameFilter) {
 
     JUnitCore junit = new JUnitCore();
 
     junit.addListener(new JUnit4RunListener(log));
 
-    @SuppressWarnings("checkstyle:patternUsage")
     //caller-provided test class name filter
     //TODO this is limited to CLI execution on a local machine, but we should also limit runtime of any regex matching here.
     Pattern pattern = classNameFilter != null ? Pattern.compile(classNameFilter) : null;
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //False positive: not using String.matches
     List<Class<?>> classes = classNames.stream()
       .filter(className -> pattern == null ? true : pattern.matcher(className).matches())
       .map(className -> {

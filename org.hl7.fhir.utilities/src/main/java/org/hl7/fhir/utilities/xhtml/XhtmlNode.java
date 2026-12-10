@@ -33,6 +33,7 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -322,10 +323,10 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     return addText(content);
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public void addTextWithLineBreaks(String content) {
     if (content != null) {
       boolean first = true;
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //simple character class split; safe
       String[] contentLines = content.split("\\r?\\n");
       for (String line : contentLines) {
@@ -1103,8 +1104,8 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     namedParamValues = null;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private boolean passesTest(String test) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] p = test.split("\\s+");
     if (p.length != 3) {
@@ -1191,8 +1192,6 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
       return false;
     String classValue = getAttribute("class");
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] classNames = classValue.split(" ");
     return Arrays.asList(classNames).contains(name);
   }
@@ -1267,11 +1266,11 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     return this;
   }
   
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public XhtmlNode txOrCode(boolean code, String cnt) {
     if (code) {
       XhtmlNode c = code();
       boolean first = true;
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //simple character class split; safe
       String[] cntLines = cnt.split("\\r?\\n");
       for (String line : cntLines) {

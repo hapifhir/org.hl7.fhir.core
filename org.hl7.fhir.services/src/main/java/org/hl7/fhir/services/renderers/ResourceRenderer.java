@@ -1,5 +1,6 @@
 package org.hl7.fhir.services.renderers;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -507,6 +508,7 @@ public abstract class ResourceRenderer extends DataRenderer {
     return null;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known Constants.LOCAL_REF_REGEX; anchored segments, safe")
   private boolean isLocalReference(String url) {
     if (url == null) {
       return false;
@@ -515,7 +517,6 @@ public abstract class ResourceRenderer extends DataRenderer {
       url = url.substring(0, url.indexOf("/_hist"));
     }
     
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regex sourced from known Constants.LOCAL_REF_REGEX; anchored segments, safe
     boolean urlMatchesLocal = url.matches(Constants.LOCAL_REF_REGEX);
     if (urlMatchesLocal) {

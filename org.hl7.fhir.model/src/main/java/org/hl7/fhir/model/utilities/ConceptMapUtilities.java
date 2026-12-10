@@ -717,8 +717,6 @@ public class ConceptMapUtilities {
   public static List<MappingTriple> getBySource(ConceptMap map, Coding c) {
     List<MappingTriple> list = new ArrayList<>();
     for (ConceptMapGroupComponent g : map.getGroupList()) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean sourceMatches = CanonicalType.matches(g.getSource(), c.getSystem(), c.getVersion());
       if (sourceMatches) {
         for (SourceElementComponent e : g.getElementList()) {
@@ -740,8 +738,6 @@ public class ConceptMapUtilities {
   public static List<MappingTriple> getByTarget(ConceptMap map, Coding c) {
     List<MappingTriple> list = new ArrayList<>();
     for (ConceptMapGroupComponent g : map.getGroupList()) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean targetMatches = CanonicalType.matches(g.getTarget(), c.getSystem(), c.getVersion());
       if (targetMatches) {
         for (SourceElementComponent e : g.getElementList()) {

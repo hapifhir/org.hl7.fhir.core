@@ -30,6 +30,7 @@ package org.hl7.fhir.utilities.i18n;
  */
 
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.utilities.filesystem.CSFileInputStream;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.w3c.dom.Document;
@@ -55,8 +56,8 @@ public class Translations {
    * 
    * @param lang
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public void setLang(String lang) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] langParts = lang.split("[.;]");
     this.lang = langParts;
@@ -110,8 +111,8 @@ public class Translations {
    * @param defaultMsg - string to use if the message is not defined or a language match is not found (if null, then will default to the english message)
    * @return the message
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public String getMessage(String id, String lang, String defaultMsg) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] langParts = lang.split("[.;]");
     return getMessage(id, langParts, defaultMsg);

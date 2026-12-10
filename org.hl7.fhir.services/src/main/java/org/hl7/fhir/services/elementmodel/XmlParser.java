@@ -424,8 +424,6 @@ public class XmlParser extends ParserBase {
           else {
             String[] vl = {av};
             if (property.isList() && av.contains(" ")) {
-              @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-              //single literal character split
               String[] avParts = av.split(" ");
               vl = avParts;
             }

@@ -1,5 +1,6 @@
 package org.hl7.fhir.services.liquid;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.PathEngineException;
 import org.hl7.fhir.services.context.IWorkerContext;
@@ -566,6 +567,7 @@ public class LiquidEngine implements IHostApplicationServices {
     private String statement;
     private List<LiquidExpressionNode> compiled = new ArrayList<>();
 
+    @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from Liquid expression parameter; user-supplied at runtime, Pattern.quote() applied; simple character class split; safe")
     @Override
     public List<String> evaluate(Base resource, LiquidEngineContext ctxt) throws FHIRException {
       if (compiled.size() == 0) {
@@ -671,7 +673,6 @@ public class LiquidEngine implements IHostApplicationServices {
           t = List.of(singleString(t).replace(liquifySingle(ctxt, engine.evaluate(ctxt, resource, resource, resource, i.expression)), ""));
           break;
         case REMOVE_FIRST: {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
           //Regex sourced from Liquid expression parameter; user-supplied at runtime, Pattern.quote() applied
           String removeFirstResult = singleString(t).replaceFirst(Pattern.quote(liquifySingle(ctxt, engine.evaluate(ctxt, resource, resource, resource, i.expression))), "");
           t = List.of(removeFirstResult);
@@ -734,7 +735,6 @@ public class LiquidEngine implements IHostApplicationServices {
           break;
         }
         case SPLIT: {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
           //Regex sourced from Liquid expression parameter; user-supplied at runtime, Pattern.quote() applied
           List<String> splitResult = new ArrayList<>(Arrays.asList(singleString(t).split(
             Pattern.quote(liquifySingle(ctxt, engine.evaluate(ctxt, resource, resource, resource, i.expression))))));
@@ -745,8 +745,6 @@ public class LiquidEngine implements IHostApplicationServices {
           t = List.of(singleString(t).strip());
           break;
         case STRIP_HTML: {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //simple character class match; safe
           String stripped = stripHtml(singleString(t));
           t = List.of(stripped);
           break;
@@ -771,7 +769,6 @@ public class LiquidEngine implements IHostApplicationServices {
           String ellipsis = i.expression2 != null
             ? liquifySingle(ctxt, engine.evaluate(ctxt, resource, resource, resource, i.expression2))
             : "...";
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
           //simple character class split; safe
           String[] parts = singleString(t).split("\\s+");
           if (parts.length > words) {
@@ -1203,6 +1200,7 @@ public class LiquidEngine implements IHostApplicationServices {
       }
     }
 
+    @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, fixed-width, safe; fixed-width, safe")
     private ZonedDateTime parseArbitraryDateTime(String dateTimeString) throws FHIRException {
       String s = dateTimeString == null ? "" : dateTimeString.trim();
 
@@ -1214,14 +1212,12 @@ public class LiquidEngine implements IHostApplicationServices {
 
       // Epoch handling: seconds (10 digits) or milliseconds (13 digits)
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, fixed-width, safe
         boolean isEpochMillis = s.matches("^-?\\d{13}$");
         if (isEpochMillis) {
           long ms = Long.parseLong(s);
           return ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(ms), localZone);
         }
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, fixed-width, safe
         boolean isEpochSeconds = s.matches("^-?\\d{10}$");
         if (isEpochSeconds) {
@@ -1274,19 +1270,16 @@ public class LiquidEngine implements IHostApplicationServices {
 
       // XSD partial date types: gYear (yyyy), gYearMonth (yyyy-MM), date (yyyy-MM-dd)
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //fixed-width, safe
         boolean isGYear = s.matches("-?\\d{4}");
         if (isGYear) {
           return LocalDateTime.of(Integer.parseInt(s), 1, 1, 0, 0).atZone(localZone);
         }
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //fixed-width, safe
         boolean isGYearMonth = s.matches("-?\\d{4}-\\d{2}");
         if (isGYearMonth) {
           return java.time.YearMonth.parse(s).atDay(1).atStartOfDay(localZone);
         }
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //fixed-width, safe
         boolean isDate = s.matches("-?\\d{4}-\\d{2}-\\d{2}");
         if (isDate) {

@@ -43,6 +43,7 @@ Renderers, convertors, generated code and txCache:
 
 General:
 - For any new or changed regex, use the `regex` skill (ReDoS and anchoring). Check `split(regex)` for trailing empty strings (`split(x, -1)`).
+- For any new or changed `@SuppressFBWarnings` with a `REGEX_*` type, check that the justification is accurate for the regex actually used, that the suppression is on the narrowest element, and that a "reviewed in RegexConstants" justification only covers a pure `RegexConstants` constant. See "Regex usage detector" in `README.md`.
 - Null handling on optional FHIR elements (`getValue()` on an absent element).
 - New behaviour that has no test. Tests added to only one per-version copy.
 

@@ -1,5 +1,6 @@
 package org.hl7.fhir.r5.renderers; 
  
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -208,8 +209,6 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       } 
       boolean found = false; 
       for (T t : this) { 
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean tMatchesItem = t.matches(item);
         if (tMatchesItem) {
           found = true; 
@@ -2758,8 +2757,6 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
  
               ref = context.getPkp() == null ? null : context.getPkp().getLinkForProfile(profile, p.getValue()); 
               if (ref != null) { 
-                @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-                //single literal character split
                 String[] parts = ref.split("\\|");
                 if (parts[0].startsWith("http:") || parts[0].startsWith("https:")) { 
                   if (p.hasExtension(ExtensionDefinitions.EXT_PROFILE_ELEMENT)) { 
@@ -2947,8 +2944,6 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
         left.getPieces().add(gen.new Piece(ref, "\u00A0\u00A0" + s, !hasDef ? null : gt(element.getDefinitionElement()))); 
       if (element.hasSliceName()) { 
         left.getPieces().add(gen.new Piece("br")); 
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String indent = StringUtils.repeat('\u00A0', 1+2*(element.getPath().split("\\.").length));
         left.getPieces().add(gen.new Piece(null, indent + "("+element.getSliceName() + ")", null)); 
       } 
@@ -5693,6 +5688,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
     return compareString(newValue, value, null, name, parent, oldValue, null, mode, false, false, true); 
   } 
  
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private String encodeValue(DataType value, String elementName) throws FHIRException, IOException { 
     if (value == null || value.isEmpty()) { 
       return null; 
@@ -5717,7 +5713,6 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       parser.setOutputStyle(OutputStyle.PRETTY); 
       parser.compose(bs, value, null); 
     } 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = bs.toString().split("\\r?\\n");
     StringBuilder b = new StringBuilder(); 

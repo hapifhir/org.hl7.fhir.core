@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.special;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -1428,8 +1429,7 @@ public class TxTester implements ITerminologyRequestIdProvider {
     return new URI(server).getHost();
   }
 
-  @SuppressWarnings("checkstyle:patternUsage")
-  //a fixed literal reviewed here; never user input
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "a fixed literal reviewed here; never user input")
   private static final Pattern FOLDER_NAME = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]*");
 
   /**
@@ -1442,8 +1442,6 @@ public class TxTester implements ITerminologyRequestIdProvider {
    *
    * @return what is wrong with the name, or null if it is fine
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //False positive: Matcher.matches() on pattern which has been independently reviewed
   public static String checkFolderName(String name) {
     if (Utilities.noString(name)) {
       return "No name provided";

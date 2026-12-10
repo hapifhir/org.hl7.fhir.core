@@ -55,6 +55,7 @@ package org.hl7.fhir.utilities;
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Set;
@@ -83,8 +84,7 @@ public class Inflector {
         protected final Pattern expressionPattern;
         protected final String replacement;
 
-        @SuppressWarnings("checkstyle:patternUsage")
-        //Regexes sourced from known expression; reviewed in initialize()
+        @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regexes sourced from known expression; reviewed in initialize()")
         protected Rule( String expression,
                         String replacement ) {
             this.expression = expression;
@@ -99,8 +99,6 @@ public class Inflector {
          * @param input the input string
          * @return the modified string if this rule applied, or null if the input was not modified by this rule
          */
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.replaceAll
         protected String apply( String input ) {
             Matcher matcher = this.expressionPattern.matcher(input);
             if (!matcher.find()) return null;
@@ -357,8 +355,7 @@ public class Inflector {
      * @param delimiterChars optional characters that are used to delimit word boundaries (beyond capitalization)
      * @return a lower-cased version of the input, with separate words delimited by the underscore character.
      */
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //non-overlapping character classes, safe
+    @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "non-overlapping character classes, safe")
     public String underscore( String camelCaseWord,
                               char... delimiterChars ) {
         if (camelCaseWord == null) return null;
@@ -407,26 +404,24 @@ public class Inflector {
      * @return the humanized string
      * @see #titleCase(String, String[])
      */
+    @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, safe; Regexes sourced from humanize callers; no external callers pass tokens; simple pattern, safe; replace all adjacent underscores with a single space")
     public String humanize( String lowerCaseAndUnderscoredWords,
                             String... removableTokens ) {
         if (lowerCaseAndUnderscoredWords == null) return null;
         String result = lowerCaseAndUnderscoredWords.trim();
         if (result.length() == 0) return "";
         // Remove a trailing "_id" token
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, safe
         String withoutId = result.replaceAll("_id$", "");
         result = withoutId;
         // Remove all of the tokens that should be removed
         if (removableTokens != null) {
             for (String removableToken : removableTokens) {
-                @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
                 //Regexes sourced from humanize callers; no external callers pass tokens
                 String withoutToken = result.replaceAll(removableToken, "");
                 result = withoutToken;
             }
         }
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //simple pattern, safe
         String spaced = result.replaceAll("_+", " "); // replace all adjacent underscores with a single space
         result = spaced;
@@ -549,10 +544,10 @@ public class Inflector {
      * @param groupNumberToUppercase
      * @return the input string with the appropriate characters converted to upper-case
      */
+    @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regexes sourced from known callers; reviewed in camelCase, titleCase")
     protected static String replaceAllWithUppercase( String input,
                                                      String regex,
                                                      int groupNumberToUppercase ) {
-        @SuppressWarnings("checkstyle:patternUsage")
         //Regexes sourced from known callers; reviewed in camelCase, titleCase
         Pattern underscoreAndDotPattern = Pattern.compile(regex);
         Matcher matcher = underscoreAndDotPattern.matcher(input);

@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.type;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.model.core.ImplementationGuide;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.services.elementmodel.Element;
@@ -75,6 +76,7 @@ public class ImplementationGuideValidator extends BaseValidator {
     return ok;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from FilesystemPackageCacheManager.PACKAGE_REGEX; anchored, bounded segments, safe; Regex sourced from FilesystemPackageCacheManager.PACKAGE_VERSION_REGEX; anchored, bounded segments, safe")
   private boolean checkDependency(List<ValidationMessage> errors, Element ig, NodeStack stack, Element dependency, List<String> fhirVersionList) {
     boolean ok = true;
     String uri = dependency.getNamedChildValue("uri");
@@ -92,7 +94,6 @@ public class ImplementationGuideValidator extends BaseValidator {
       }
     }
     ok = rule(errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), uri == null || uri.contains("/ImplementationGuide/"), I18nConstants.IG_DEPENDENCY_DIRECT, uri) && ok;
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regex sourced from FilesystemPackageCacheManager.PACKAGE_REGEX; anchored, bounded segments, safe
     boolean validPackageId = packageId == null || packageId.matches(FilesystemPackageCacheManager.PACKAGE_REGEX);
     ok = rule(errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), validPackageId, I18nConstants.IG_DEPENDENCY_INVALID_PACKAGEID, packageId) && ok;
@@ -114,7 +115,6 @@ public class ImplementationGuideValidator extends BaseValidator {
       }
       if (ok && warning(errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), packageId != null, I18nConstants.IG_DEPENDENCY_NO_PACKAGE) &&
           warning(errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), version != null, I18nConstants.IG_DEPENDENCY_NO_VERSION)) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //Regex sourced from FilesystemPackageCacheManager.PACKAGE_VERSION_REGEX; anchored, bounded segments, safe
         boolean validPackageVersion = (packageId+"#"+version).matches(FilesystemPackageCacheManager.PACKAGE_VERSION_REGEX);
         ok = rule(errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), validPackageVersion, I18nConstants.IG_DEPENDENCY_INVALID_PACKAGE_VERSION, version) && ok;

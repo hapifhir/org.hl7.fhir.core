@@ -1,5 +1,6 @@
 package org.hl7.fhir.support.server;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -53,6 +54,7 @@ public class CmdLineApp {
     new CmdLineApp().execute();
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private void execute() throws IOException {
     System.out.print("Loading...");
     NpmPackage npm = new FilesystemPackageCacheManager.Builder().build().loadPackage("hl7.fhir.r4.core");
@@ -65,7 +67,6 @@ public class CmdLineApp {
     do {
       System.out.print("> ");
       String cmd = reader.readLine();
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //simple character class split; safe
       String[] p = cmd.split("\\s+");
       try {

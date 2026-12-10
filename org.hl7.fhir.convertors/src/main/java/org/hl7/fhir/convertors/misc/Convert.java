@@ -4,6 +4,7 @@ package org.hl7.fhir.convertors.misc;
 
 
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
@@ -150,8 +151,8 @@ public class Convert {
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, fixed-width UUID pattern, safe")
   public boolean isGuid(String r) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //anchored, fixed-width UUID pattern, safe
     boolean isGuid = r.matches("[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}");
     return isGuid;
@@ -298,8 +299,6 @@ public class Convert {
         c.setUse(ContactPointUse.OLD);
     }
     if (e.getAttribute("value") != null) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] url = e.getAttribute("value").split(":");
       if (url.length == 1) {
         c.setValue(url[0].trim());

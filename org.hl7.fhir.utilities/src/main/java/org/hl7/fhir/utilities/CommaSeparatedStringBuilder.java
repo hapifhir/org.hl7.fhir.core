@@ -196,8 +196,6 @@ public class CommaSeparatedStringBuilder {
     Set<String> res = new HashSet<>();
     if (!Utilities.noString(sourcesString)) {
 
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] sources = sourcesString.split("\\,");
       for (String source : sources) {
         res.add(source.trim());

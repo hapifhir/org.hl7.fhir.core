@@ -567,8 +567,6 @@ public class ProfilePathProcessor {
     if (id == null) {
       return null;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = id.split("\\.");
     for (int i = parts.length - 2; i >= 0; i--) {
       if (parts[i].contains(":")) {
@@ -1301,11 +1299,7 @@ public class ProfilePathProcessor {
   }
 
   private boolean pathsMatch(String path1, String path2) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p1 = path1.split("\\.");
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p2 = path2.split("\\.");
     if (p1.length != p2.length) {
       return false;
@@ -1941,7 +1935,6 @@ public class ProfilePathProcessor {
    * data type that was introduced by the derived profile, and it was built from the unsliced element, which might
    * itself be in the snapshot of the data type (or data type profile)
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
   private SliceTemplate findElementById(StructureDefinition sd, String id, int depth) {
     if (sd == null || !sd.hasSnapshot() || depth > 10) {
       return null;
@@ -1976,7 +1969,6 @@ public class ProfilePathProcessor {
     return null;
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
   private String unslicedId(String id) {
     StringBuilder b = new StringBuilder();
     for (String p : id.split("\\.")) { //single literal character split
