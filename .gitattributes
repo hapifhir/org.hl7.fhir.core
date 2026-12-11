@@ -1,0 +1,3 @@
+# Java sources use LF line endings in the repository and in every working copy.
+# The SPOTLESS profile in pom.xml applies the same standard.
+*.java text eol=lf
