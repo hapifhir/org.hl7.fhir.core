@@ -240,6 +240,18 @@ public class ValidationEngineTests {
   }
 
   @Test
+  @DisplayName("The parameters can say whether display issues are warnings, for one validation; otherwise the engine's setting applies")
+  void displayWarningsFromTheParameters() throws Exception {
+    ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
+    ve.setDisplayWarnings(false);
+    Assertions.assertFalse(ve.getValidator(FhirFormat.JSON, new InstanceValidatorParameters()).getSettings().isDisplayWarningMode());
+    Assertions.assertTrue(ve.getValidator(FhirFormat.JSON, new InstanceValidatorParameters().setDisplayWarnings(true)).getSettings().isDisplayWarningMode());
+    ve.setDisplayWarnings(true);
+    Assertions.assertTrue(ve.getValidator(FhirFormat.JSON, new InstanceValidatorParameters()).getSettings().isDisplayWarningMode());
+    Assertions.assertFalse(ve.getValidator(FhirFormat.JSON, new InstanceValidatorParameters().setDisplayWarnings(false)).getSettings().isDisplayWarningMode());
+  }
+
+  @Test
   public void test430Xml() throws Exception {
     if (!TestUtilities.silent)
       System.out.println("TestCurrentXml: Validate patient-example.xml in Current version");

@@ -240,10 +240,21 @@ public class BundleValidator extends BaseValidator {
     // what each signature covers leaves out the entries holding signing Provenances - the whole
     // entry, so that adding a signature doesn't change what the others signed
     List<Element> signingEntries = signingEntries(bundle, signatureProvenances);
+    // For discussion (not in the specification): a patient notes section (LOINC 51855-5) in a document's
+    // Composition is left out of what the signatures sign, so that the patient can add notes to a signed
+    // document without breaking its signatures
+    List<Element> excluded = new ArrayList<>(signingEntries);
+    if (!signatureProvenances.isEmpty()) {
+      List<Element> notes = patientNotesSections(bundle);
+      if (!notes.isEmpty()) {
+        excluded.addAll(notes);
+        hint(errors, "2026-12-09", IssueType.INFORMATIONAL, stack.getLiteralPath(), false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_EXCLUDED, notes.size());
+      }
+    }
     for (Element resource : signatureProvenances) {
       for (Element sig : resource.getChildrenByName("signature")) {
         if (isCheckableSignature(sig)) {
-          ok = validateSignature(errors, bundle, resource, signingEntries, sig, stack) && ok;
+          ok = validateSignature(errors, bundle, resource, excluded, sig, stack) && ok;
         }
       }
     }
@@ -265,6 +276,40 @@ public class BundleValidator extends BaseValidator {
   }
 
 
+
+  private static final String PATIENT_NOTES_CODE = "51855-5";
+
+  /** The patient notes sections (LOINC 51855-5), at any depth, in a document Bundle's Composition (its first entry) */
+  private List<Element> patientNotesSections(Element bundle) {
+    List<Element> res = new ArrayList<>();
+    if (!"document".equals(bundle.getNamedChildValue("type"))) {
+      return res;
+    }
+    List<Element> entries = bundle.getChildrenByName("entry");
+    Element entry = entries.isEmpty() ? null : entries.get(0);
+    Element comp = entry == null ? null : entry.getNamedChild("resource", false);
+    if (comp != null && "Composition".equals(comp.fhirType())) {
+      findPatientNotes(comp, res);
+    }
+    return res;
+  }
+
+  private void findPatientNotes(Element parent, List<Element> res) {
+    for (Element section : parent.getChildrenByName("section")) {
+      boolean notes = false;
+      Element code = section.getNamedChild("code");
+      if (code != null) {
+        for (Element coding : code.getChildrenByName("coding")) {
+          notes = notes || ("http://loinc.org".equals(coding.getNamedChildValue("system")) && PATIENT_NOTES_CODE.equals(coding.getNamedChildValue("code")));
+        }
+      }
+      if (notes) {
+        res.add(section);
+      } else {
+        findPatientNotes(section, res);
+      }
+    }
+  }
 
   private boolean validateLink(List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack, String type, List<Element> entries) {
     switch (type) {
@@ -1050,7 +1095,7 @@ public class BundleValidator extends BaseValidator {
 
   /**
    * @param provenance the signing Provenance the signature is in (null for the R5 Bundle.signature): its targets say what was signed
-   * @param signatureProvenances the entries holding signing Provenances, which the signed form of the Bundle leaves out (null for the R5 Bundle.signature)
+   * @param signatureProvenances what the signed form of the Bundle leaves out: the entries holding signing Provenances, and any patient notes sections (null for the R5 Bundle.signature)
    */
   private boolean validateSignature(List<ValidationMessage> errors, Element bundle, Element provenance, List<Element> signatureProvenances, Element signature, NodeStack stack) throws FHIRException {
     boolean ok = true;
@@ -1129,6 +1174,31 @@ public class BundleValidator extends BaseValidator {
     return ok;
   }
 
+  /**
+   * When there's no Signature.who, the signer is the signing Provenance's agent.who (R6): the identifier of
+   * the agent that the certificate names, if there is one, else of the first agent that has one
+   */
+  private String provenanceAgentWho(Element provenance, Set<String> cnlist) {
+    if (provenance == null) {
+      return null;
+    }
+    String first = null;
+    for (Element agent : provenance.getChildren("agent")) {
+      Element w = agent.getNamedChild("who");
+      Element id = w == null ? null : w.getNamedChild("identifier");
+      String v = id == null ? null : id.getNamedChildValue("value");
+      if (v != null) {
+        if (cnlist.contains(v)) {
+          return v;
+        }
+        if (first == null) {
+          first = v;
+        }
+      }
+    }
+    return first;
+  }
+
   private boolean validateSignatureJose(List<ValidationMessage> errors, Element bundle, NodeStack stack, Element provenance, Element signature, List<Element> excludedElements, String d) {
     boolean ok = true;
     // -1: keep trailing empty parts (hdr.. is three parts, the last two empty), so that what's checked is what's there
@@ -1191,10 +1261,17 @@ public class BundleValidator extends BaseValidator {
         warning(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_NO_SIG_TIME); 
       } 
       if (when == null) {
-        rule(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN);        
+        // a signature in a Provenance needn't repeat the Provenance's time (R6 says it shouldn't): occurredDateTime is checked below
+        if (provenance == null) {
+          rule(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN);
+        }
       } else if (sigT != null) {
         Instant sigTime = parseSignatureInstant(errors, stack, sigT, I18nConstants.BUNDLE_SIGNATURE_SIG_TIME_INVALID);
         ok = sigTime != null && checkTimesAgree(errors, stack, sigTime, sigT, when.primitiveValue(), I18nConstants.BUNDLE_SIGNATURE_HEADER_WHEN_MISMATCH) && ok;
+      }
+      if (sigT != null) {
+        // the time in the signature also agrees with the Provenance's own (R6 says not to repeat it in Signature.when)
+        ok = checkOccurredAgrees(errors, stack, provenance, sigT) && ok;
       }
 
       // 2. canonicalisation
@@ -1306,6 +1383,9 @@ public class BundleValidator extends BaseValidator {
         Element id = who == null ? null : who.getNamedChild("identifier");
         String idv = id == null ? null : id.getNamedChildValue("value");
         Set<String> cnlist = DigitalSignatureSupport.getNamesFromCertificate(cert, settings.isDebug());
+        if (idv == null && who == null) {
+          idv = provenanceAgentWho(provenance, cnlist);
+        }
         if (idv != null) {
           whoMatches = cnlist.contains(idv);
           hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, whoMatches, I18nConstants.BUNDLE_SIGNATURE_WHO_MISMATCH, idv, CommaSeparatedStringBuilder.joinWrapped(",", "'", "'", cnlist));
@@ -1464,6 +1544,35 @@ public class BundleValidator extends BaseValidator {
     }
     return rule(errors, "2025-06-13", IssueType.BUSINESSRULE, stack, agreeWithin(sigTime, whenTime, SIGNATURE_TIME_TOLERANCE_SECONDS), mismatchMsgId, sigT, when);
   }
+
+  /**
+   * Cross check the time in the signature against the Provenance's occurredDateTime, which is
+   * what the signature's properties are checked against whether or not Signature.when is there
+   * (signatures.html). occurredDateTime is a dateTime, so it may be less precise than an instant
+   * (a date alone): then it can't be compared, which is a warning. An occurredPeriod, or no
+   * occurred[x], isn't compared.
+   */
+  private boolean checkOccurredAgrees(List<ValidationMessage> errors, NodeStack stack, Element provenance, String sigT) {
+    Element occurred = provenance == null ? null : provenance.getNamedChild("occurred", false);
+    if (occurred == null || !"dateTime".equals(occurred.fhirType())) {
+      return true;
+    }
+    Instant sigTime;
+    Instant occurredTime;
+    try {
+      sigTime = OffsetDateTime.parse(sigT).toInstant();
+    } catch (DateTimeParseException e) {
+      return true; // already reported
+    }
+    try {
+      occurredTime = OffsetDateTime.parse(occurred.primitiveValue()).toInstant();
+    } catch (DateTimeParseException e) {
+      warning(errors, "2026-12-09", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_OCCURRED_INVALID, occurred.primitiveValue());
+      return true;
+    }
+    return rule(errors, "2026-12-09", IssueType.BUSINESSRULE, stack, agreeWithin(sigTime, occurredTime, SIGNATURE_TIME_TOLERANCE_SECONDS), I18nConstants.BUNDLE_SIGNATURE_OCCURRED_MISMATCH, sigT, occurred.primitiveValue());
+  }
+
   public String certificateToPEMSingleLine(X509Certificate cert) throws Exception {
     byte[] encoded = cert.getEncoded();
     String base64 = java.util.Base64.getEncoder().encodeToString(encoded);
@@ -1512,7 +1621,7 @@ public class BundleValidator extends BaseValidator {
       }
     }
     if (targets.size() <= 1) {
-      return makeSignableBundle(bundle, canon, excludedElements, xml, jsonXml);
+      return makeSignableBundle(bundle, canon, excludedElements, xml, jsonXml, provenance == null);
     }
     if (xml) {
       throw new FHIRException(context.formatMessage(I18nConstants.BUNDLE_SIGNATURE_MULTIPLE_TARGETS_XML));
@@ -1526,9 +1635,9 @@ public class BundleValidator extends BaseValidator {
       }
       first = false;
       if ("#/".equals(ref)) {
-        ba.write(makeSignableBundle(bundle, canon, excludedElements, false, jsonXml));
+        ba.write(makeSignableBundle(bundle, canon, excludedElements, false, jsonXml, false));
       } else if ("#".equals(ref)) {
-        ba.write(composeCanonicalJson(provenance, provenance.getChildrenByName("signature"), jsonXml));
+        ba.write(composeCanonicalJson(provenance, digitalSignatures(provenance), jsonXml));
       } else {
         Element target = null;
         int count = 0;
@@ -1552,6 +1661,23 @@ public class BundleValidator extends BaseValidator {
   }
 
   /** A resource in canonical JSON, leaving out the given elements */
+  /**
+   * The signatures '#' leaves out of the Provenance it signs: the digital ones, by their sigFormat.
+   * Any other (an image of a handwritten signature, say) is a representation of the signature, and
+   * is signed (signatures.html, Signing Bundles)
+   */
+  private List<Element> digitalSignatures(Element provenance) {
+    List<Element> res = new ArrayList<>();
+    for (Element sig : provenance.getChildrenByName("signature")) {
+      String fmt = sig.getNamedChildValue("sigFormat");
+      if (fmt != null && Utilities.existsInList(fmt.contains(";") ? fmt.substring(0, fmt.indexOf(";")).trim().toLowerCase() : fmt.trim().toLowerCase(),
+          "application/jose", "application/jose+json", "application/pkcs7-signature", "application/xmldsig+xml")) {
+        res.add(sig);
+      }
+    }
+    return res;
+  }
+
   private byte[] composeCanonicalJson(Element resource, List<Element> ignore, boolean jsonXml) throws IOException {
     ByteArrayOutputStream ba = new ByteArrayOutputStream();
     ParserBase p = Manager.makeParser(context, FhirFormat.JSON);
@@ -1566,17 +1692,27 @@ public class BundleValidator extends BaseValidator {
     return ba.toByteArray();
   }
 
-  private byte[] makeSignableBundle(Element bundle, String canon, List<Element> excludedElements, boolean xml, boolean jsonXml) throws IOException, InvalidCanonicalizerException, CanonicalizationException, ParserConfigurationException, SAXException {
+  /**
+   * The Bundle as it is signed. bundleSignature: the signature being checked is Bundle.signature
+   * (R4/R5), which can't sign itself, so it is left out. A signature in a Provenance ('#/') signs
+   * the Bundle.signature of an R4/R5 document along with the rest of it (an image of the author's
+   * signature, say): #document leaves out only Bundle.id and Bundle.meta
+   */
+  private byte[] makeSignableBundle(Element bundle, String canon, List<Element> excludedElements, boolean xml, boolean jsonXml, boolean bundleSignature) throws IOException, InvalidCanonicalizerException, CanonicalizationException, ParserConfigurationException, SAXException {
     byte[] toSign;
     ByteArrayOutputStream ba = new ByteArrayOutputStream();
     // 1. signed with signature data
     ParserBase p = Manager.makeParser(context, xml ? FhirFormat.XML :  FhirFormat.JSON);
     String root = bundle.getPath();
+    List<String> filter = new ArrayList<>();
     if (canon.endsWith("#document")) {
-      p.setCanonicalFilter(root+".id", root+".meta", root+".signature");
-    } else {
-      p.setCanonicalFilter(root+".signature");
+      filter.add(root+".id");
+      filter.add(root+".meta");
     }
+    if (bundleSignature) {
+      filter.add(root+".signature");
+    }
+    p.setCanonicalFilter(filter.toArray(new String[0]));
     if (excludedElements != null) {
       p.getElementsToIgnore().clear();
       p.getElementsToIgnore().addAll(excludedElements);
@@ -1740,9 +1876,14 @@ public class BundleValidator extends BaseValidator {
         ok = instant != null && ok;
       }
       if (when == null) {
-        rule(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN);        
+        if (provenance == null) {
+          rule(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN);
+        }
       } else if (instant != null) { 
         ok = checkTimesAgree(errors, stack, instant, sigT, when.primitiveValue(), I18nConstants.BUNDLE_SIGNATURE_DIGSIG_WHEN_MISMATCH) && ok;                            
+      }
+      if (instant != null) {
+        ok = checkOccurredAgrees(errors, stack, provenance, sigT) && ok;
       }
 
       // 2. canonicalisation
@@ -1834,6 +1975,9 @@ public class BundleValidator extends BaseValidator {
         Element id = who == null ? null : who.getNamedChild("identifier");
         idv = id == null ? null : id.getNamedChildValue("value");
         Set<String> cnlist = DigitalSignatureSupport.getNamesFromCertificate(cert, settings.isDebug());
+        if (idv == null && who == null) {
+          idv = provenanceAgentWho(provenance, cnlist);
+        }
         if (idv != null) {
           whoMatches = cnlist.contains(idv);
           hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, whoMatches, I18nConstants.BUNDLE_SIGNATURE_WHO_MISMATCH, idv, CommaSeparatedStringBuilder.joinWrapped(",", "'", "'", cnlist));
