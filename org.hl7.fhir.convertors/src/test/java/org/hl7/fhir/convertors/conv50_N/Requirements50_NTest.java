@@ -32,13 +32,33 @@ class Requirements50_NTest {
   }
 
   @Test
-  @DisplayName("Requirements.actor key R5 -> R6 -> R5 is written with the 6.0 extension")
+  @DisplayName("Requirements.actor key R5 -> R6 -> R5 is written with the tools requirements-actorkey extension")
   void testActorKeyRoundTrip50_N() throws IOException {
     org.hl7.fhir.r5.model.Requirements back = (org.hl7.fhir.r5.model.Requirements) VersionConvertorFactory_50_N.convertResource(load());
 
+    // the validator rejects the 6.0 extension in R4, R4B and R5 ("invalid Version '6.0'"), so it is never written:
+    // actor[0] has the key in the 6.0 extension in the fixture, actor[1] in the tools extension, actor[2] has no key
     Assertions.assertEquals(3, back.getActor().size());
-    Assertions.assertEquals("client", back.getActor().get(0).getExtensionByUrl(Requirements50_N.ACTOR_KEY_EXTENSION_URL).getValue().primitiveValue());
-    Assertions.assertEquals("server", back.getActor().get(1).getExtensionByUrl(Requirements50_N.ACTOR_KEY_EXTENSION_URL).getValue().primitiveValue());
-    Assertions.assertFalse(back.getActor().get(2).hasExtension(Requirements50_N.ACTOR_KEY_EXTENSION_URL));
+    Assertions.assertEquals("client", back.getActor().get(0).getExtensionByUrl(Requirements50_N.TOOLS_ACTOR_KEY_EXTENSION_URL).getValue().primitiveValue());
+    Assertions.assertEquals("server", back.getActor().get(1).getExtensionByUrl(Requirements50_N.TOOLS_ACTOR_KEY_EXTENSION_URL).getValue().primitiveValue());
+    for (org.hl7.fhir.r5.model.CanonicalType actor : back.getActor()) {
+      Assertions.assertFalse(actor.hasExtension(Requirements50_N.ACTOR_KEY_EXTENSION_URL));
+    }
+    Assertions.assertEquals(1, back.getActor().get(0).getExtension().size());
+    Assertions.assertEquals(1, back.getActor().get(1).getExtension().size());
+    Assertions.assertFalse(back.getActor().get(2).hasExtension());
+  }
+
+  @Test
+  @DisplayName("Requirements.actor key written by R6 -> R5 is read again by R5 -> R6")
+  void testActorKeyWrittenIsRead50_N() throws IOException {
+    org.hl7.fhir.model.core.Requirements r6 = load();
+    org.hl7.fhir.model.core.Requirements again = (org.hl7.fhir.model.core.Requirements) VersionConvertorFactory_50_N.convertResource(
+      (org.hl7.fhir.r5.model.Requirements) VersionConvertorFactory_50_N.convertResource(r6));
+
+    Assertions.assertEquals(3, again.getActorList().size());
+    Assertions.assertEquals("client", again.getActorList().get(0).getKey());
+    Assertions.assertEquals("server", again.getActorList().get(1).getKey());
+    Assertions.assertFalse(again.getActorList().get(2).hasKey());
   }
 }
