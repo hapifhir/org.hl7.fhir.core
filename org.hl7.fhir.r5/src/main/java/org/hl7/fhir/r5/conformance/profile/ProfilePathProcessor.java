@@ -1665,7 +1665,7 @@ public class ProfilePathProcessor {
       if (!closed && isLastOfSliceGroup(baseMatches, baseIndex)) {
         String group = sliceGroup(baseItem.getSliceName());
         while (diffpos < diffMatches.size() && isNewResliceOf(diffMatches.get(diffpos), group, baseMatches)) {
-          outcome = processNewSlice(diffMatches.get(diffpos), currentBase, currentBasePath, cursors, mapHelper);
+          processNewSlice(diffMatches.get(diffpos), currentBase, currentBasePath, cursors, mapHelper);
           diffpos++;
         }
       }
@@ -1684,11 +1684,8 @@ public class ProfilePathProcessor {
           if (baseItem.getSliceName().equals(diffItem.getSliceName()))
             throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants.NAMED_ITEMS_ARE_OUT_OF_ORDER_IN_THE_SLICE));
 
-        outcome = processNewSlice(diffItem, currentBase, currentBasePath, cursors, mapHelper);
+        processNewSlice(diffItem, currentBase, currentBasePath, cursors, mapHelper);
         diffpos++;
-      }
-      if (outcome.hasContentReference() && outcome.hasType()) {
-        outcome.getType().clear();
       }
     }
     cursors.baseCursor++;
@@ -1697,9 +1694,9 @@ public class ProfilePathProcessor {
   /**
    * Builds a new slice from the differential and adds it, with its children, to the result. A reslice (phone/work) is
    * built from its parent slice (phone), which must already be in the result; any other new slice is built from what
-   * the inherited slices were built from (see findSliceTemplate). Returns the new slice
+   * the inherited slices were built from (see findSliceTemplate)
    */
-  private ElementDefinition processNewSlice(ElementDefinition diffItem, ElementDefinition currentBase, String currentBasePath, ProfilePathProcessorState cursors, MappingAssistant mapHelper) {
+  private void processNewSlice(ElementDefinition diffItem, ElementDefinition currentBase, String currentBasePath, ProfilePathProcessorState cursors, MappingAssistant mapHelper) {
     String id = diffItem.getId();
     String lid = profileUtilities.tail(id);
     ElementDefinition template = currentBase;
@@ -1769,7 +1766,10 @@ public class ProfilePathProcessor {
     // more than one profile: any of them may apply, so nothing is merged (marked 'none' below)
     markTypeProfileConstraints(outcome, template, typeProfileStatus);
     cursors.diffCursor = getDifferential().getElement().indexOf(diffItem) + 1;        
-    if ((!outcome.getType().isEmpty()) && (/*outcome.getType().get(0).getCode().equals("Extension") || */getDifferential().getElement().size() > cursors.diffCursor) && outcome.getPath().contains(".")/* && isDataType(outcome.getType())*/) {  // don't want to do this for the root, since that's base, and we're already processing it
+    // a new slice of a content reference has no type unless the differential states one. The differential can walk into it
+    // either way, as it can in the profile that introduced the slicing, if the element that it refers to is found
+    ProfileUtilities.ElementDefinitionResolution contentReferenceTarget = findContentReferenceTarget(sliceTemplate, currentBase);
+    if ((!outcome.getType().isEmpty() || contentReferenceTarget != null) && (/*outcome.getType().get(0).getCode().equals("Extension") || */getDifferential().getElement().size() > cursors.diffCursor) && outcome.getPath().contains(".")/* && isDataType(outcome.getType())*/) {  // don't want to do this for the root, since that's base, and we're already processing it
       if (!profileUtilities.baseWalksInto(cursors.base.getElement(), cursors.baseCursor)) {
         if (getDifferential().getElement().size() > cursors.diffCursor && profileUtilities.pathStartsWith(getDifferential().getElement().get(cursors.diffCursor).getPath(), diffItem.getPath() + ".")) {
           if (outcome.getType().size() > 1)
@@ -1777,8 +1777,7 @@ public class ProfilePathProcessor {
               if (!t.getCode().equals("Reference"))
                 throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants._HAS_CHILDREN__AND_MULTIPLE_TYPES__IN_PROFILE_, diffItem.getPath(), getDifferential().getElement().get(cursors.diffCursor).getPath(), ProfileUtilities.typeCode(outcome.getType()), getProfileName()));
             }
-          ElementDefinition.TypeRefComponent t = outcome.getType().get(0);
-          if (Utilities.existsInList(t.getCode(), "Base", "Element", "BackboneElement")) {
+          if (outcome.getType().isEmpty() || Utilities.existsInList(outcome.getType().get(0).getCode(), "Base", "Element", "BackboneElement")) {
             // the children come from the same place as the slice itself (see findSliceTemplate), if that's the same structure.
             // If the template is a content reference, the children are those of the element it refers to
             StructureDefinition childSource = cursors.baseSource;
@@ -1788,18 +1787,18 @@ public class ProfilePathProcessor {
             String contextPathTarget = contextPathSource;
             boolean viaContentReference = false;
             if (sliceTemplate != null && sliceTemplate.ed.getPath().equals(currentBase.getPath())) {
-              List<ElementDefinition> tl = sliceTemplate.sd.getSnapshot().getElement();
-              int ti = tl.indexOf(sliceTemplate.ed);
-              boolean hasChildren = ti + 1 < tl.size() && tl.get(ti + 1).getPath().startsWith(sliceTemplate.ed.getPath() + ".");
-              if (!hasChildren && sliceTemplate.ed.hasContentReference()) {
-                ProfileUtilities.ElementDefinitionResolution target = profileUtilities.getElementById(sliceTemplate.sd, tl, sliceTemplate.ed.getContentReferenceElement());
-                if (target != null) {
-                  childSource = target.getSource();
-                  childBase = target.getSource().getSnapshot();
-                  childParent = target.getElement();
-                  contextPathSource = target.getElement().getPath();
+              if (!hasChildren(sliceTemplate) && sliceTemplate.ed.hasContentReference()) {
+                if (contentReferenceTarget != null) {
+                  childSource = contentReferenceTarget.getSource();
+                  childBase = contentReferenceTarget.getSource().getSnapshot();
+                  childParent = contentReferenceTarget.getElement();
+                  contextPathSource = contentReferenceTarget.getElement().getPath();
                   contextPathTarget = currentBase.getPath();
                   viaContentReference = true;
+                  // the slice is expanded, so it takes the type and the invariants of the element it refers to in place of the
+                  // content reference, like a slice in the profile that introduced the slicing
+                  // (see processSimplePathWithOneMatchingElementInDifferential)
+                  profileUtilities.replaceFromContentReference(outcome, contentReferenceTarget.getElement());
                 }
               } else {
                 childSource = sliceTemplate.sd;
@@ -1857,7 +1856,30 @@ public class ProfilePathProcessor {
         }
       }
     }
-    return outcome;
+    // if the slice is still a content reference, it can't have the type that the differential states for it (eld-5)
+    if (outcome.hasContentReference() && outcome.hasType()) {
+      outcome.getType().clear();
+    }
+  }
+
+  /**
+   * The element that a new slice refers to, if the element that the slice is built from (see findSliceTemplate) is a
+   * content reference with no children of its own. Returns null if it isn't, or if that element can't be found
+   */
+  private ProfileUtilities.ElementDefinitionResolution findContentReferenceTarget(SliceTemplate sliceTemplate, ElementDefinition currentBase) {
+    if (sliceTemplate == null || !sliceTemplate.ed.getPath().equals(currentBase.getPath()) || !sliceTemplate.ed.hasContentReference() || hasChildren(sliceTemplate)) {
+      return null;
+    }
+    return profileUtilities.getElementById(sliceTemplate.sd, sliceTemplate.sd.getSnapshot().getElement(), sliceTemplate.ed.getContentReferenceElement());
+  }
+
+  /**
+   * True if the element has children in the snapshot that it comes from
+   */
+  private boolean hasChildren(SliceTemplate sliceTemplate) {
+    List<ElementDefinition> list = sliceTemplate.sd.getSnapshot().getElement();
+    int index = list.indexOf(sliceTemplate.ed);
+    return index + 1 < list.size() && list.get(index + 1).getPath().startsWith(sliceTemplate.ed.getPath() + ".");
   }
 
   /**
