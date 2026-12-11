@@ -143,16 +143,36 @@ public class TerminologyClientNR3 implements ITerminologyClientN {
 
   @Override
   public Parameters batchValidateCS(Parameters pin) throws FHIRException {
-    org.hl7.fhir.dstu3.model.Parameters p2 = (org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_N.convertResource(pin);
-    p2 = client.operateType(org.hl7.fhir.dstu3.model.CodeSystem.class, "batch-validate-code", p2);
-    return (Parameters) VersionConvertorFactory_30_N.convertResource(p2);
+    try {
+      org.hl7.fhir.dstu3.model.Parameters p2 = (org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_N.convertResource(pin);
+      p2 = client.operateType(org.hl7.fhir.dstu3.model.CodeSystem.class, "batch-validate-code", p2);
+      return (Parameters) VersionConvertorFactory_30_N.convertResource(p2);
+    } catch (EFhirClientException e) {
+      // as for the other versions: callers see the status code and the server's OperationOutcome whatever the version
+      if (e.getServerErrors().size() == 1) {
+        OperationOutcome op = (OperationOutcome) VersionConvertorFactory_30_N.convertResource(e.getServerErrors().get(0));
+        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), op, e);
+      } else {
+        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e);
+      }
+    }
   }
 
   @Override
   public Parameters batchValidateVS(Parameters pin) throws FHIRException {
-    org.hl7.fhir.dstu3.model.Parameters p2 = (org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_N.convertResource(pin);
-    p2 = client.operateType(org.hl7.fhir.dstu3.model.ValueSet.class, "batch-validate-code", p2);
-    return (Parameters) VersionConvertorFactory_30_N.convertResource(p2);
+    try {
+      org.hl7.fhir.dstu3.model.Parameters p2 = (org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_N.convertResource(pin);
+      p2 = client.operateType(org.hl7.fhir.dstu3.model.ValueSet.class, "batch-validate-code", p2);
+      return (Parameters) VersionConvertorFactory_30_N.convertResource(p2);
+    } catch (EFhirClientException e) {
+      // as for the other versions: callers see the status code and the server's OperationOutcome whatever the version
+      if (e.getServerErrors().size() == 1) {
+        OperationOutcome op = (OperationOutcome) VersionConvertorFactory_30_N.convertResource(e.getServerErrors().get(0));
+        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), op, e);
+      } else {
+        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e);
+      }
+    }
   }
 
   @Override
