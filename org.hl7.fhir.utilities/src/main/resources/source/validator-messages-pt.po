@@ -362,6 +362,11 @@ msgstr "Os pacotes SearchSet devem ter modos de pesquisa nas entradas"
 msgid "No types could be determined from the search string, so the types can''t be checked"
 msgstr "Não foi possível determinar nenhum tipo a partir da cadeia de pesquisa, pelo que os tipos não podem ser verificados"
 
+# BUNDLE_SIGNATURE_ALG_EDDSA
+#: BUNDLE_SIGNATURE_ALG_EDDSA
+msgid "The signature''s algorithm is ''EdDSA'', which RFC 9864 deprecates: ''Ed25519'' (or ''Ed448'') says which curve the key is on"
+msgstr ""
+
 # BUNDLE_SIGNATURE_CANON_DIFF
 #: BUNDLE_SIGNATURE_CANON_DIFF
 msgid "The canonicalization in the digital signature is {0} which doesn't match the value {1} found in the targetFormat"
@@ -385,6 +390,11 @@ msgstr ""
 # BUNDLE_SIGNATURE_CHECKED_DATA_B64
 #: BUNDLE_SIGNATURE_CHECKED_DATA_B64
 msgid "The signature data is not valid base64 content, but it looks like native application/jose, so it will be checked anyway"
+msgstr ""
+
+# BUNDLE_SIGNATURE_CRIT_UNKNOWN
+#: BUNDLE_SIGNATURE_CRIT_UNKNOWN
+msgid "The signature''s header has the critical parameter ''{0}'', which the validator doesn''t process, so the signature can''t be checked"
 msgstr ""
 
 # BUNDLE_SIGNATURE_DIGSIG_INVALID
@@ -474,6 +484,16 @@ msgctxt "BUNDLE_SIGNATURE_DIGSIG_X509_ERROR"
 msgid "Unable to parse X509 Certificate: {0}"
 msgstr ""
 
+# BUNDLE_SIGNATURE_ENTRY_NOT_COVERED
+#: BUNDLE_SIGNATURE_ENTRY_NOT_COVERED
+msgid "The entry {0} holds a Provenance that signs the Bundle. Signatures leave out the whole of such entries (so that adding a signature doesn''t change what the others signed), so nothing in this entry is covered by the signatures on the Bundle"
+msgstr ""
+
+# BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_UNSIGNED
+#: BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_UNSIGNED
+msgid "The entry {0} holds a Provenance that targets the Bundle (''#/'') but has no signature that can be checked. Signatures leave out the whole of such entries, so nothing in this entry is covered by the signatures on the Bundle, and it signs nothing itself"
+msgstr ""
+
 # BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND
 #: BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND
 msgid "Didn''t find a matching certificate for the ''kid'' {0} in the header, so can''t verify the signature"
@@ -515,6 +535,16 @@ msgctxt "BUNDLE_SIGNATURE_HEADER_X509_ERROR"
 msgid "Unable to parse X509 Certificate: {0}"
 msgstr ""
 
+# BUNDLE_SIGNATURE_JWS_PARTS
+#: BUNDLE_SIGNATURE_JWS_PARTS
+msgid "The signature data is not a JWS in compact form (header.payload.signature): it has {0} parts, so it can''t be checked"
+msgstr ""
+
+# BUNDLE_SIGNATURE_MULTIPLE_TARGETS_XML
+#: BUNDLE_SIGNATURE_MULTIPLE_TARGETS_XML
+msgid "A signature with more than one target (a counter-signature) is only defined for JSON"
+msgstr ""
+
 # BUNDLE_SIGNATURE_NOT_CHECKED_DATA
 #: BUNDLE_SIGNATURE_NOT_CHECKED_DATA
 msgid "There is no actual signature data, so the {0} signature cannot be checked"
@@ -548,6 +578,11 @@ msgstr ""
 # BUNDLE_SIGNATURE_PAYLOAD_CANON_DEFAULT
 #: BUNDLE_SIGNATURE_PAYLOAD_CANON_DEFAULT
 msgid "No canonicalization found, so using {0}"
+msgstr ""
+
+# BUNDLE_SIGNATURE_PAYLOAD_ERROR
+#: BUNDLE_SIGNATURE_PAYLOAD_ERROR
+msgid "Unable to work out what the signature covers: {0}"
 msgstr ""
 
 # BUNDLE_SIGNATURE_PAYLOAD_INVALID
@@ -661,6 +696,21 @@ msgstr ""
 msgid "The time in the signature ''{0}'' is not a valid instant, so it cannot be compared with Signature.when"
 msgstr ""
 
+# BUNDLE_SIGNATURE_TARGET_AMBIGUOUS
+#: BUNDLE_SIGNATURE_TARGET_AMBIGUOUS
+msgid "The signature''s target ''{0}'' is the fullUrl of {1} entries in the Bundle, so what it signed can''t be known"
+msgstr ""
+
+# BUNDLE_SIGNATURE_TARGET_NOT_FOUND
+#: BUNDLE_SIGNATURE_TARGET_NOT_FOUND
+msgid "The signature''s target ''{0}'' is not an entry in the Bundle"
+msgstr ""
+
+# BUNDLE_SIGNATURE_TARGET_NO_REFERENCE
+#: BUNDLE_SIGNATURE_TARGET_NO_REFERENCE
+msgid "Target {0} of the signing Provenance has no reference, so what the signature covers can''t be worked out"
+msgstr ""
+
 # BUNDLE_SIGNATURE_WHEN_INVALID
 #: BUNDLE_SIGNATURE_WHEN_INVALID
 msgid "Signature.when ''{0}'' is not a valid instant, so it cannot be compared with the time in the signature"
@@ -673,7 +723,7 @@ msgstr ""
 
 # BUNDLE_SIGNATURE_WHO_NOT_IN_CERT
 #: BUNDLE_SIGNATURE_WHO_NOT_IN_CERT
-msgid "The Signature.who value is not found in the digital signature"
+msgid "Signature.who can''t be checked against the signature, because the signature has no certificate saying who the signer is"
 msgstr ""
 
 # BUNDLE_SIGNATURE_WHO_NO_INFO
@@ -929,9 +979,19 @@ msgstr ""
 msgid "The cache ''{0}'' was never issued by this server for this endpoint: this server has no record of it. Caches are created with $cache-control?mode=start, and a cache-id is only valid on the server and endpoint that issued it"
 msgstr ""
 
+# CACHE_LOGIN_FOR_MORE
+#: CACHE_LOGIN_FOR_MORE
+msgid "A client that is logged in (with an API token) may hold {0} concepts in one cache: see {1}"
+msgstr ""
+
 # CACHE_REQUEST_TOO_BIG
 #: CACHE_REQUEST_TOO_BIG
 msgid "This request''s resources hold {0} concepts, more than this server allows in one cache ({1}, cacheMaxConcepts), so no cache can hold them"
+msgstr ""
+
+# CACHE_RESOURCE_RESENT
+#: CACHE_RESOURCE_RESENT
+msgid "The cache ''{2}'' already has {0}, which holds {1} concepts: once a cache has a resource with more than {3} concepts (cacheResendMaxConcepts), it is not to be sent again. Leave it out of the request (the server uses the cache''s copy), or start a new cache"
 msgstr ""
 
 # CACHE_START_TOO_BIG
@@ -1250,6 +1310,16 @@ msgstr "A designação ''{0}'' não tem qualquer utilização nem língua, pelo 
 msgid "The code ''{0}'' has already been defined"
 msgstr "O código ''{0}'' já foi definido"
 
+# CODESYSTEM_IMPLICIT_RULES_UNKNOWN
+#: CODESYSTEM_IMPLICIT_RULES_UNKNOWN
+msgid "The code system {0} can''t be processed: it has implicit rules that aren''t understood ({1})"
+msgstr ""
+
+# CODESYSTEM_MODIFIER_EXTENSION_UNKNOWN
+#: CODESYSTEM_MODIFIER_EXTENSION_UNKNOWN
+msgid "The code system {0} can''t be processed: {1} has a modifier extension that isn''t understood ({2})"
+msgstr ""
+
 # CODESYSTEM_NOT_CONTAINED
 #: CODESYSTEM_NOT_CONTAINED
 #, fuzzy
@@ -1435,9 +1505,19 @@ msgstr "A maioria dos sistemas de códigos definidos nos IGs HL7 terá de passar
 msgid "The operation ''{1}'' took too long to process (>{0}sec) (at {2})"
 msgstr "A operação ''{1}'' demorou demasiado tempo a ser processada (>{0}seg) (em {2})"
 
+# CODESYSTEM_TOO_LARGE_TO_ITERATE
+#: CODESYSTEM_TOO_LARGE_TO_ITERATE
+msgid "The code system ''{0}'' is too large to iterate"
+msgstr ""
+
 # CODESYSTEM_VERSION_NEEDED
 #: CODESYSTEM_VERSION_NEEDED
 msgid "The code system ''{0}'' says that a version must be specified when it is referenced (versionNeeded = true), but this coding has no version"
+msgstr ""
+
+# CODESYSTEM_VERSION_NOT_USABLE
+#: CODESYSTEM_VERSION_NOT_USABLE
+msgid "{0} (known, but its content is {1}, so it can''t be used)"
 msgstr ""
 
 # CODE_CASE_DIFFERENCE
@@ -1587,6 +1667,16 @@ msgstr "O sistema de códigos-alvo {0} só é suportado no servidor de terminolo
 msgid "The Target Code System {0} is not fully defined and populated, and no targetScope is specified, so the target code checking will not be performed"
 msgstr "O sistema de código-alvo {0} não está totalmente definido e preenchido e não é especificado nenhum targetScope, pelo que a verificação do código-alvo não será efectuada"
 
+# CONCEPTMAP_IMPLICIT_RULES_UNKNOWN
+#: CONCEPTMAP_IMPLICIT_RULES_UNKNOWN
+msgid "The concept map {0} can''t be processed: it has implicit rules that aren''t understood ({1})"
+msgstr ""
+
+# CONCEPTMAP_MODIFIER_EXTENSION_UNKNOWN
+#: CONCEPTMAP_MODIFIER_EXTENSION_UNKNOWN
+msgid "The concept map {0} can''t be processed: {1} has a modifier extension that isn''t understood ({2})"
+msgstr ""
+
 # CONCEPTMAP_QUALITY_EQUIVALENT_SOURCES
 #: CONCEPTMAP_QUALITY_EQUIVALENT_SOURCES
 msgid "The codes {0} and {1} are both mapped to {2} as ''equivalent'', which means that they have the same meaning"
@@ -1665,6 +1755,11 @@ msgstr "Os mapas conceptuais publicados DEVERIAM estar em conformidade com o per
 #, fuzzy
 msgid "Concept maps published by HL7 SHALL conform to the ShareableConceptMap profile, which says that the element ConceptMap.{0} is mandatory, but it is not present"
 msgstr "Os mapas conceptuais publicados pelo HL7 DEVERÃO estar em conformidade com o perfil ShareableConceptMap, que diz que o elemento ConceptMap.{0} é obrigatório, mas não está presente"
+
+# CONCEPTMAP_TARGET_NO_RELATIONSHIP
+#: CONCEPTMAP_TARGET_NO_RELATIONSHIP
+msgid "ConceptMap ''{0}'' target for code ''{1}'' has no relationship (R5 requires ConceptMap.group.element.target.relationship)"
+msgstr ""
 
 # CONCEPTMAP_VS_CONCEPT_CODE_UNKNOWN_SYSTEM
 #: CONCEPTMAP_VS_CONCEPT_CODE_UNKNOWN_SYSTEM
@@ -1853,6 +1948,11 @@ msgstr "Valor de id duplicado ''{0}''"
 #, fuzzy
 msgid "The JSON property ''{0}'' is a duplicate and will be ignored"
 msgstr "A propriedade JSON ''{0}'' é um duplicado e será ignorada"
+
+# DUPLICATE_JSON_PROPERTY_REJECTED
+#: DUPLICATE_JSON_PROPERTY_REJECTED
+msgid "The JSON property ''{0}'' is a duplicate, so the content can''t be accepted"
+msgstr ""
 
 # Delimited_versions_have_exact_match_for_delimiter____vs_
 #: Delimited_versions_have_exact_match_for_delimiter____vs_
@@ -3132,6 +3232,11 @@ msgstr "DisplayLanguage inválido: ''{0}''"
 msgid "Invalid ECL expression: ''{0}'': ({1})"
 msgstr ""
 
+# INVALID_JSON
+#: INVALID_JSON
+msgid "Invalid JSON: {0}"
+msgstr ""
+
 # INVALID_REGEX
 #: INVALID_REGEX
 msgid "The regex ''{0}'' is not valid: {1}"
@@ -3476,11 +3581,16 @@ msgstr "Nenhum dos códigos fornecidos é utilizável para comparação - é nec
 msgid "The code provided ({0}) does not match the code specified in the measure report ({1})"
 msgstr "O código fornecido ({0}) não corresponde ao código especificado no relatório da medida ({1})"
 
+# MEASURE_MR_GRP_NO_WRONG_ID
+#: MEASURE_MR_GRP_NO_WRONG_ID
+msgid "The id provided ({0}) does not match the id of the measure group ({1}), which has no linkId"
+msgstr ""
+
 # MEASURE_MR_GRP_NO_WRONG_LINKID
 #: MEASURE_MR_GRP_NO_WRONG_LINKID
 #, fuzzy
-msgid "The linkId provided ({0}) does not match the code specified in the measure report ({1})"
-msgstr "O linkId fornecido ({0}) não corresponde ao código especificado no relatório de medida ({1})"
+msgid "The linkId provided ({0}) does not match the linkId of the measure group ({1})"
+msgstr "!!O linkId fornecido ({0}) não corresponde ao código especificado no relatório de medida ({1})"
 
 # MEASURE_MR_GRP_POP_CODE_MISMATCH
 #: MEASURE_MR_GRP_POP_CODE_MISMATCH
@@ -3811,6 +3921,11 @@ msgstr "As medidas publicadas DEVERIAM estar em conformidade com o perfil Sharea
 msgid "Measures published by HL7 SHALL conform to the ShareableMeasure profile, which says that the element Measure.{0} is mandatory, but it is not present"
 msgstr "As medidas publicadas pelo HL7 DEVERÃO estar em conformidade com o perfil ShareableMeasure, que diz que o elemento Measure.{0} é obrigatório, mas não está presente"
 
+# MIMETYPE_INVALID
+#: MIMETYPE_INVALID
+msgid "The code ''{0}'' isn''t a valid media type (RFC 9110 section 8.3.1): the error is at character {1}"
+msgstr ""
+
 # MSG_DEPENDS_ON_DEPRECATED
 #: MSG_DEPENDS_ON_DEPRECATED
 #, fuzzy
@@ -4007,6 +4122,13 @@ msgstr ""
 msgid "No code provided for CodeSystem ''{0}'' version ''{1}''"
 msgstr ""
 
+# NO_KNOWN_DISPLAY
+#: NO_KNOWN_DISPLAY
+msgid "Wrong Display Name ''{4}'' for {1}#{2}. There is no known display for this code (for the language(s) ''{5}''), only the designation {3}"
+msgid_plural "Wrong Display Name ''{4}'' for {1}#{2}. There is no known display for this code (for the language(s) ''{5}''), only {0} designations: {3}"
+msgstr[0] ""
+msgstr[1] ""
+
 # NO_VALID_DISPLAY_AT_ALL
 #: NO_VALID_DISPLAY_AT_ALL
 #, fuzzy
@@ -4120,7 +4242,7 @@ msgstr "O tipo de nó {0} não é permitido"
 
 # None_of_the_provided_codes_are_in_the_value_set
 #: None_of_the_provided_codes_are_in_the_value_set
-msgid "The provided code {2} was not found in the value set ''{1}''"
+msgid "The provided code {2} is not in the value set ''{1}''"
 msgid_plural "None of the provided codes [{2}] are in the value set ''{1}''"
 msgstr[0] ""
 msgstr[1] ""
@@ -4333,6 +4455,16 @@ msgstr "O objeto deve ter algum conteúdo"
 #, fuzzy
 msgid "FHIR Version mismatch in package {0}: version is {2} but must be {1} (path: {3})"
 msgstr "FHIR Incompatibilidade de versões no pacote {0}: a versão é {2} mas deve ser {1} (caminho: {3})"
+
+# PARAMETERS_IMPLICIT_RULES_UNKNOWN
+#: PARAMETERS_IMPLICIT_RULES_UNKNOWN
+msgid "The request can''t be processed: the Parameters resource has implicit rules that aren''t understood ({0})"
+msgstr ""
+
+# PARAMETERS_MODIFIER_EXTENSION_UNKNOWN
+#: PARAMETERS_MODIFIER_EXTENSION_UNKNOWN
+msgid "The request can''t be processed: the parameter {0} at {1} has a modifier extension that isn''t understood ({2})"
+msgstr ""
 
 # PARAMETERS_STD_NO_RESOURCE
 #: PARAMETERS_STD_NO_RESOURCE
@@ -5506,7 +5638,7 @@ msgstr ""
 
 # SCT_MEDICATION_STATEMENT_WRONG
 #: SCT_MEDICATION_STATEMENT_WRONG
-msgid "The SNOMED CT code {0} is not a medicinal product (its semantic tag is ''{1}''). A MedicationStatement may say there are no known medications (787481004), but otherwise its medication should be a medicinal product"
+msgid "The SNOMED CT code {0} is not defined as a medicinal product (its semantic tag is ''{1}''). A MedicationStatement may say there are no known medications (787481004), but otherwise its medication should be a medicinal product"
 msgstr ""
 
 # SCT_MEDICATION_SUBSTANCE
@@ -5516,7 +5648,7 @@ msgstr ""
 
 # SCT_MEDICATION_WRONG
 #: SCT_MEDICATION_WRONG
-msgid "The SNOMED CT code {0} is not a medicinal product (its semantic tag is ''{1}''), so it is not a medication"
+msgid "The SNOMED CT code {0} is not defined as a medicinal product (its semantic tag is ''{1}''), so it is probably not suitable for use as a medication"
 msgstr ""
 
 # SCT_OBSERVATION_CODE_FINDING
@@ -6764,12 +6896,12 @@ msgstr ""
 
 # SYSTEM_VERSION_MULTIPLE_DEFAULT
 #: SYSTEM_VERSION_MULTIPLE_DEFAULT
-msgid "Multiple default versions found for system {0}: ''{1}'', ''{2}'');"
+msgid "Multiple default versions found for system {0}: ''{1}'', ''{2}''"
 msgstr ""
 
 # SYSTEM_VERSION_MULTIPLE_OVERRIDE
 #: SYSTEM_VERSION_MULTIPLE_OVERRIDE
-msgid "Multiple version overrides found for system {0}: ''{1}'', ''{2}'');"
+msgid "Multiple version overrides found for system {0}: ''{1}'', ''{2}''"
 msgstr ""
 
 # Same_id_on_multiple_elements__in_
@@ -6892,7 +7024,7 @@ msgstr "!!Foram encontrados vários alvos correspondentes para o atributo HTML i
 # TEXT_LINK_DATA_NOT_FOUND
 #: TEXT_LINK_DATA_NOT_FOUND
 #, fuzzy
-msgid "The target of the textLink data reference ''{0}'' was not found in the resource"
+msgid "The target of the textLink data reference ''{0}'' is not in the resource"
 msgstr "!!O destino do atributo HTML idref ''{0}'' não foi encontrado no recurso"
 
 # TEXT_LINK_NO_DATA
@@ -6907,7 +7039,7 @@ msgstr ""
 
 # TEXT_LINK_NO_ID
 #: TEXT_LINK_NO_ID
-msgid "The html id ''{0}'' was not found in the xhtml"
+msgid "The html id ''{0}'' is not in the xhtml"
 msgstr ""
 
 # TEXT_LINK_SELECTOR_INVALID
@@ -6956,11 +7088,41 @@ msgid_plural "This CodeableConcept has the codes {1} and {2}, but the ConceptMap
 msgstr[0] ""
 msgstr[1] ""
 
+# TX_BATCH_VALIDATE_ENTRY_PARAMETERS_REQUIRED
+#: TX_BATCH_VALIDATE_ENTRY_PARAMETERS_REQUIRED
+msgid "Each validation entry must carry a Parameters resource"
+msgstr ""
+
+# TX_BATCH_VALIDATE_PARAMETERS_REQUIRED
+#: TX_BATCH_VALIDATE_PARAMETERS_REQUIRED
+msgid "$batch-validate-code requires a Parameters resource body"
+msgstr ""
+
 # TX_GENERAL_CC_ERROR_MESSAGE
 #: TX_GENERAL_CC_ERROR_MESSAGE
 #, fuzzy
 msgid "No valid coding was found for the value set ''{0}''"
 msgstr "Não foi encontrada nenhuma codificação válida para o conjunto de valores ''{0}''"
+
+# TX_NO_VERSION
+#: TX_NO_VERSION
+msgid "(no version)"
+msgstr ""
+
+# TX_PARAM_CACHE_ID_WITHDRAWN
+#: TX_PARAM_CACHE_ID_WITHDRAWN
+msgid "The parameter ''cache-id'' is no longer supported: start a cache with $cache-control (mode=start), and send the cache-id it returns in the HTTP header ''X-Cache-Id''"
+msgstr ""
+
+# TX_PARAM_INVALID_VALUE
+#: TX_PARAM_INVALID_VALUE
+msgid "The parameter ''{0}'' has the value {1} as a {2}, which isn''t valid: a {2} is a JSON {3}"
+msgstr ""
+
+# TX_PARAM_MULTIPLE_VALUES
+#: TX_PARAM_MULTIPLE_VALUES
+msgid "Parameter ''{0}'' must have at most one value[x], resource, or part"
+msgstr ""
 
 # TX_PARAM_NOT_SUPPORTED
 #: TX_PARAM_NOT_SUPPORTED
@@ -6982,6 +7144,26 @@ msgstr ""
 msgid "The parameter ''profile'' is only supported as an inline Parameters resource, not the value ''{0}''"
 msgstr ""
 
+# TX_PARAM_VERSION_RULE_INVALID
+#: TX_PARAM_VERSION_RULE_INVALID
+msgid "The value ''{1}'' of the parameter ''{0}'' isn''t valid: it must be the url of a {2}, then ''|'', then the version"
+msgstr ""
+
+# TX_PARAM_WRONG_TYPE
+#: TX_PARAM_WRONG_TYPE
+msgid "The parameter ''{0}'' has {1}, but its value must be {2}"
+msgstr ""
+
+# TX_SEARCH_PARAMS_NOT_OBJECT
+#: TX_SEARCH_PARAMS_NOT_OBJECT
+msgid "Search parameters must be an object"
+msgstr ""
+
+# TX_SEARCH_PARAM_NOT_PRIMITIVE
+#: TX_SEARCH_PARAM_NOT_PRIMITIVE
+msgid "Search parameter ''{0}'' must have a primitive value"
+msgstr ""
+
 # TX_SERVER_BATCH_RESPONSE_MISMATCH
 #: TX_SERVER_BATCH_RESPONSE_MISMATCH
 msgid "The terminology server {0} returned a batch validation result for ''{2}'' at position {1}, but the code at that position was ''{3}'', so the results cannot be matched to the codes"
@@ -6997,6 +7179,11 @@ msgstr ""
 #, fuzzy
 msgid "The server return null from a batch validation request"
 msgstr "O servidor devolve um valor nulo de um pedido de validação de lote"
+
+# TX_SPECIAL_CODE_SYSTEM_SENT
+#: TX_SPECIAL_CODE_SYSTEM_SENT
+msgid "This server supports the code system {0} itself, so it is not to be sent (as a tx-resource): leave it out, and the server uses its own. Only a user who is logged in, with the role ''{1}'', may send it. If you believe you really need to, consult the server''s administrator ({2})"
+msgstr ""
 
 # TYPE_CHECKS_PATTERN_CC
 #: TYPE_CHECKS_PATTERN_CC
@@ -7532,7 +7719,7 @@ msgstr "Não foi possível confirmar se as codificações fornecidas estão no c
 # Terminology_TX_Confirm_2_CC
 #: Terminology_TX_Confirm_2_CC
 #, fuzzy
-msgid "Could not confirm that the codings provided are in the value set {0} and a coding SHALL come from this value set unless it has no suitable code (the validator cannot judge what is suitable) (class = {1})"
+msgid "Could not confirm that the codings provided are in the value set {0} and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (class = {1})"
 msgstr "!!Não foi possível confirmar que as codificações fornecidas pertencem ao conjunto de valores {0} e que uma codificação deve provir deste conjunto de valores, exceto se não tiver um código adequado (o validador não pode avaliar o que é adequado) (class = {1})"
 
 # Terminology_TX_Confirm_3_CC
@@ -7544,13 +7731,13 @@ msgstr "Não foi possível confirmar que as codificações fornecidas pertencem 
 # Terminology_TX_Confirm_4a
 #: Terminology_TX_Confirm_4a
 #, fuzzy
-msgid "The code provided ({2}) was not found in the value set {0}, and a code from this value set is required: {1}"
-msgstr "O código fornecido ({2}) não foi encontrado no conjunto de valores {0} e é necessário um código deste conjunto de valores: {1}"
+msgid "The code provided ({2}) is not in the value set {0}, and a code from this value set is required: {1}"
+msgstr "!!O código fornecido ({2}) não foi encontrado no conjunto de valores {0} e é necessário um código deste conjunto de valores: {1}"
 
 # Terminology_TX_Confirm_5
 #: Terminology_TX_Confirm_5
 #, fuzzy
-msgid "The code provided ({1}) is not in the value set {0}, and a code SHALL come from this value set unless it has no suitable code (the validator cannot judge what is suitable)"
+msgid "The code provided ({1}) is not in the value set {0}, and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable)"
 msgstr "!!O código fornecido ({1}) não faz parte do conjunto de valores {0}, e um código deve provir deste conjunto de valores, a menos que não tenha um código adequado (o validador não pode avaliar o que é adequado)"
 
 # Terminology_TX_Confirm_6
@@ -7604,20 +7791,20 @@ msgstr "O código fornecido não se encontra no conjunto de valores máximo {0} 
 # Terminology_TX_NoValid_12
 #: Terminology_TX_NoValid_12
 #, fuzzy
-msgid "The Coding provided ({2}) was not found in the value set {0}, and a code is required from this value set. {1}"
-msgstr "A codificação fornecida ({2}) não foi encontrada no conjunto de valores {0} e é necessário um código deste conjunto de valores. {1}"
+msgid "The Coding provided ({2}) is not in the value set {0}, and a code is required from this value set. {1}"
+msgstr "!!A codificação fornecida ({2}) não foi encontrada no conjunto de valores {0} e é necessário um código deste conjunto de valores. {1}"
 
 # Terminology_TX_NoValid_13
 #: Terminology_TX_NoValid_13
 #, fuzzy
-msgid "The Coding provided ({2}) was not found in the value set {0}, and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable). {1}"
+msgid "The Coding provided ({2}) is not in the value set {0}, and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable). {1}"
 msgstr "!!A codificação fornecida ({2}) não foi encontrada no conjunto de valores {0}, e um código deve provir deste conjunto de valores, exceto se não tiver um código adequado (note-se que o validador não pode avaliar o que é adequado). {1}"
 
 # Terminology_TX_NoValid_14
 #: Terminology_TX_NoValid_14
 #, fuzzy
-msgid "The Coding provided ({2}) was not found in the value set {0}, and a code is recommended to come from this value set. {1}"
-msgstr "A codificação fornecida ({2}) não foi encontrada no conjunto de valores {0} e recomenda-se que um código provenha deste conjunto de valores. {1}"
+msgid "The Coding provided ({2}) is not in the value set {0}, and a code is recommended to come from this value set. {1}"
+msgstr "!!A codificação fornecida ({2}) não foi encontrada no conjunto de valores {0} e recomenda-se que um código provenha deste conjunto de valores. {1}"
 
 # Terminology_TX_NoValid_15
 #: Terminology_TX_NoValid_15
@@ -7628,20 +7815,20 @@ msgstr "O valor fornecido (''{0}'') não pôde ser validado na ausência de um s
 # Terminology_TX_NoValid_16
 #: Terminology_TX_NoValid_16
 #, fuzzy
-msgid "The value provided (''{0}'') was not found in the value set {1}, and a code is required from this value set {2}"
-msgstr "O valor fornecido (''{0}'') não foi encontrado no conjunto de valores {1} e é necessário um código deste conjunto de valores {2}"
+msgid "The value provided (''{0}'') is not in the value set {1}, and a code is required from this value set {2}"
+msgstr "!!O valor fornecido (''{0}'') não foi encontrado no conjunto de valores {1} e é necessário um código deste conjunto de valores {2}"
 
 # Terminology_TX_NoValid_17
 #: Terminology_TX_NoValid_17
 #, fuzzy
-msgid "The value provided (''{0}'') was not found in the value set {1}, and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) {2}"
+msgid "The value provided (''{0}'') is not in the value set {1}, and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) {2}"
 msgstr "!!O valor fornecido (''{0}'') não foi encontrado no conjunto de valores {1}, e um código deve provir deste conjunto de valores, a menos que não tenha um código adequado (note-se que o validador não pode julgar o que é adequado) {2}"
 
 # Terminology_TX_NoValid_18
 #: Terminology_TX_NoValid_18
 #, fuzzy
-msgid "The value provided (''{0}'') was not found in the value set {1}, and a code is recommended to come from this value set{2}"
-msgstr "O valor fornecido (''{0}'') não foi encontrado no conjunto de valores {1}, e recomenda-se que um código provenha deste conjunto de valores{2}"
+msgid "The value provided (''{0}'') is not in the value set {1}, and a code is recommended to come from this value set{2}"
+msgstr "!!O valor fornecido (''{0}'') não foi encontrado no conjunto de valores {1}, e recomenda-se que um código provenha deste conjunto de valores{2}"
 
 # Terminology_TX_NoValid_1_CC
 #: Terminology_TX_NoValid_1_CC
@@ -7664,20 +7851,20 @@ msgstr "Nenhuma das codificações fornecidas faz parte do conjunto de valores {
 # Terminology_TX_NoValid_4
 #: Terminology_TX_NoValid_4
 #, fuzzy
-msgid "The Coding provided ({2}) was not found in the value set {0}, and a code is required from this value set {1}"
-msgstr "A codificação fornecida ({2}) não foi encontrada no conjunto de valores {0} e é necessário um código deste conjunto de valores {1}"
+msgid "The Coding provided ({2}) is not in the value set {0}, and a code is required from this value set {1}"
+msgstr "!!A codificação fornecida ({2}) não foi encontrada no conjunto de valores {0} e é necessário um código deste conjunto de valores {1}"
 
 # Terminology_TX_NoValid_5
 #: Terminology_TX_NoValid_5
 #, fuzzy
-msgid "The Coding provided ({2}) was not found in the value set {0}, and a code SHALL come from this value set unless it has no suitable code (the validator cannot judge what is suitable) {1}"
+msgid "The Coding provided ({2}) is not in the value set {0}, and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) {1}"
 msgstr "!!A codificação fornecida ({2}) não foi encontrada no conjunto de valores {0}, e um código deve provir deste conjunto de valores, exceto se não tiver um código adequado (o validador não pode avaliar o que é adequado) {1}"
 
 # Terminology_TX_NoValid_6
 #: Terminology_TX_NoValid_6
 #, fuzzy
-msgid "The Coding provided ({2}) was not found in the value set {0}, and a code is recommended to come from this value set {1}"
-msgstr "A codificação fornecida ({2}) não foi encontrada no conjunto de valores {0} e recomenda-se que um código provenha deste conjunto de valores {1}"
+msgid "The Coding provided ({2}) is not in the value set {0}, and a code is recommended to come from this value set {1}"
+msgstr "!!A codificação fornecida ({2}) não foi encontrada no conjunto de valores {0} e recomenda-se que um código provenha deste conjunto de valores {1}"
 
 # Terminology_TX_NoValid_7
 #: Terminology_TX_NoValid_7
@@ -8204,6 +8391,11 @@ msgstr ""
 msgid "Unknown Code ''{0}'' in the CodeSystem ''{1}'' version ''{2}'' - note that the code system is labeled as a fragment, so the code may be valid in some other fragment"
 msgstr "Código desconhecido ''{0}'' no CodeSystem ''{1}'' versão ''{2}'' - note-se que o sistema de códigos é rotulado como um fragmento, pelo que o código pode ser válido noutro fragmento"
 
+# UNKNOWN_CODE_IN_FRAGMENT_NO_VERSION
+#: UNKNOWN_CODE_IN_FRAGMENT_NO_VERSION
+msgid "Unknown Code ''{0}'' in the CodeSystem ''{1}'' - note that the code system is labeled as a fragment, so the code may be valid in some other fragment"
+msgstr ""
+
 # UNRECOGNISED_PROPERTY_TYPE
 #: UNRECOGNISED_PROPERTY_TYPE
 #, fuzzy
@@ -8232,6 +8424,11 @@ msgstr "Não suportado: não foram encontradas propriedades com valores no tipo 
 #, fuzzy
 msgid "Unsupported property {3} on type {2} for pattern for discriminator ({0}) for slice {1}"
 msgstr "Propriedade não suportada {3} no tipo {2} para padrão para discriminador ({0}) para fatia {1}"
+
+# UPLOAD_NEEDS_CACHE
+#: UPLOAD_NEEDS_CACHE
+msgid "This request sends {0} MB with no client side cache (no X-Cache-Id header): without one, a request may send at most {1} MB (uncachedMaxBodyMB). Start a cache with $cache-control, and send each resource once (a current FHIR validator or IG Publisher does this)"
+msgstr ""
 
 # Unable_to_connect_to_terminology_server
 #: Unable_to_connect_to_terminology_server
@@ -8967,6 +9164,11 @@ msgctxt "VALUESET_CODE_CONCEPT_HINT_VER"
 msgid "{3}. Note that the display in the ValueSet does not have to match; this check exists to help check that it''s not accidentally the wrong code"
 msgstr ""
 
+# VALUESET_COMPOSE_PARAMETER_AFFECTS_MEMBERSHIP
+#: VALUESET_COMPOSE_PARAMETER_AFFECTS_MEMBERSHIP
+msgid "The value set contains the expansion parameter ''{0}'', which can change which codes are in the value set; systems that don''t process this parameter will see a different set of codes"
+msgstr ""
+
 # VALUESET_CONCEPT_DISPLAY_PRESENCE_MIXED
 #: VALUESET_CONCEPT_DISPLAY_PRESENCE_MIXED
 #, fuzzy
@@ -8996,10 +9198,22 @@ msgstr "Exemplo Sistema ''{0}'' especificado, pelo que os Conceitos e Filtros n�
 msgid "Only {1} codes from the code system ''{0}'' can be listed in an expansion (by agreement with its publisher), so this expansion doesn''t list all the codes asked for"
 msgstr ""
 
+# VALUESET_EXPANSION_CONTAINS_VERSION_DIFFERENT
+#: VALUESET_EXPANSION_CONTAINS_VERSION_DIFFERENT
+msgid "The codes in the expansion from ''{0}'' are from version {1}, but the validator''s expansion of the compose used version {2}"
+msgstr ""
+
 # VALUESET_EXPANSION_EXTRA
 #: VALUESET_EXPANSION_EXTRA
-msgid "The expansion provided has an extra code {1} that is not in the expansion using default expansion parameters"
-msgid_plural "The expansion provided is has {0} extra codes ({1}) that are not in the expansion using default expansion parameters"
+msgid "The expansion provided has an extra code {1} that is not in the validator''s expansion of the compose"
+msgid_plural "The expansion provided has {0} extra codes ({1}) that are not in the validator''s expansion of the compose"
+msgstr[0] ""
+msgstr[1] ""
+
+# VALUESET_EXPANSION_EXTRA_INCOMPLETE
+#: VALUESET_EXPANSION_EXTRA_INCOMPLETE
+msgid "The expansion provided has the code {1} that was not found in the validator''s expansion of the compose (note that the validator''s expansion is incomplete, so the code might still be in the value set)"
+msgid_plural "The expansion provided has {0} codes ({1}) that were not found in the validator''s expansion of the compose (note that the validator''s expansion is incomplete, so the codes might still be in the value set)"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -9025,10 +9239,15 @@ msgstr ""
 
 # VALUESET_EXPANSION_MISSING
 #: VALUESET_EXPANSION_MISSING
-msgid "The expansion provided is missing the code {1} that is in the expansion using default expansion parameters"
-msgid_plural "The expansion provided is missing {0} codes ({1}) that are in the expansion using default expansion parameters"
+msgid "The expansion provided is missing the code {1} that is in the validator''s expansion of the compose"
+msgid_plural "The expansion provided is missing {0} codes ({1}) that are in the validator''s expansion of the compose"
 msgstr[0] ""
 msgstr[1] ""
+
+# VALUESET_EXPANSION_NOT_CHECKED
+#: VALUESET_EXPANSION_NOT_CHECKED
+msgid "The expansion can''t be checked against the compose, because the validator was unable to expand the compose: {0}"
+msgstr ""
 
 # VALUESET_EXPANSION_NO_IDENTIFIER
 #: VALUESET_EXPANSION_NO_IDENTIFIER
@@ -9055,9 +9274,34 @@ msgstr ""
 msgid "Because the expansion uses system ''{0}'' without a version, it should list the system using the expansion parameter ''used-codesystem''"
 msgstr ""
 
+# VALUESET_EXPANSION_PARAMS_DIFFERENT
+#: VALUESET_EXPANSION_PARAMS_DIFFERENT
+msgid "The expansion can''t be checked against the compose, because it was made with different parameters (expansion: {0}; validator: {1})"
+msgstr ""
+
 # VALUESET_EXPANSION_PROPERTY_NO_DEFN
 #: VALUESET_EXPANSION_PROPERTY_NO_DEFN
 msgid "Found a (sub)property ''{0}'' but it has no definition in ValueSet.expansion.property"
+msgstr ""
+
+# VALUESET_EXPANSION_USED_NOT_USED
+#: VALUESET_EXPANSION_USED_NOT_USED
+msgid "The expansion parameter ''{0}'' says that the expansion used ''{1}'' (version {2}), but the validator''s expansion of the compose didn''t use it"
+msgstr ""
+
+# VALUESET_EXPANSION_USED_VERSION_DIFFERENT
+#: VALUESET_EXPANSION_USED_VERSION_DIFFERENT
+msgid "The expansion parameter ''{0}'' says that the expansion used ''{1}'' version {2}, but the validator''s expansion of the compose used version {3}"
+msgstr ""
+
+# VALUESET_EXPANSION_USED_VERSION_MISSING
+#: VALUESET_EXPANSION_USED_VERSION_MISSING
+msgid "The expansion doesn''t say which version of ''{1}'' it used (expansion parameter ''{0}''); the validator''s expansion of the compose used version {2}"
+msgstr ""
+
+# VALUESET_IMPLICIT_RULES_UNKNOWN
+#: VALUESET_IMPLICIT_RULES_UNKNOWN
+msgid "The value set {0} can''t be processed: it has implicit rules that aren''t understood ({1})"
 msgstr ""
 
 # VALUESET_IMPORT_UNION_INTERSECTION
@@ -9194,9 +9438,19 @@ msgstr ""
 msgid "The value set include has too many concepts to validate ({0}, more than the limit of {1}), so each individual code has not been checked"
 msgstr "!!O conjunto de valores include tem demasiados códigos para validar ({0}), pelo que cada código individual não foi verificado"
 
+# VALUESET_INVALID_FILTER_UNKNOWN_CODE
+#: VALUESET_INVALID_FILTER_UNKNOWN_CODE
+msgid "The value set include filter ''{0} {1} {2}'' refers to a code that is not in the code system ''{3}''"
+msgstr ""
+
 # VALUESET_INVALID_FOR_VALIDATION
 #: VALUESET_INVALID_FOR_VALIDATION
 msgid "The value set ''{0}'' is not valid: {1}"
+msgstr ""
+
+# VALUESET_INVALID_INCLUDE_UNKNOWN_CODE
+#: VALUESET_INVALID_INCLUDE_UNKNOWN_CODE
+msgid "The value set includes the code ''{0}'', which is not in the code system ''{1}''"
 msgstr ""
 
 # VALUESET_MODIFIER_EXTENSION_UNKNOWN
@@ -9307,6 +9561,26 @@ msgstr "Os conjuntos de valores publicados DEVERÃO estar em conformidade com o 
 msgid "Value sets published by HL7 SHALL conform to the ShareableValueSet profile, which says that the element ValueSet.{0} is mandatory, but it is not present"
 msgstr "Os conjuntos de valores publicados pelo HL7 DEVERÃO estar em conformidade com o perfil ShareableValueSet, que diz que o elemento ValueSet.{0} é obrigatório, mas não está presente"
 
+# VALUESET_STORED_EXPANSION_MISSING
+#: VALUESET_STORED_EXPANSION_MISSING
+msgid "The value set {0} has a stored expansion with no {1} ''{2}'', which this request asks for, so the stored expansion can''t be used for it"
+msgstr ""
+
+# VALUESET_STORED_EXPANSION_PARAMETER
+#: VALUESET_STORED_EXPANSION_PARAMETER
+msgid "The value set {0} has a stored expansion made with {1} = ''{2}'', but this request has {1} = ''{3}'', so the stored expansion can''t be used for it"
+msgstr ""
+
+# VALUESET_STORED_EXPANSION_PARTIAL
+#: VALUESET_STORED_EXPANSION_PARTIAL
+msgid "The value set {0} has a stored expansion that is only part of its expansion ({1}), so the stored expansion can''t be used for this request"
+msgstr ""
+
+# VALUESET_STORED_EXPANSION_VERSION
+#: VALUESET_STORED_EXPANSION_VERSION
+msgid "The value set {0} has a stored expansion made with version {1} of {2}, but this request asks for version {3} ({4}), so the stored expansion can''t be used for it"
+msgstr ""
+
 # VALUESET_SUPPLEMENT_MISSING
 #: VALUESET_SUPPLEMENT_MISSING
 msgid "Required supplement not found: {1}"
@@ -9352,6 +9626,16 @@ msgstr "O conjunto de valores ''{0}'' {2} demorou demasiado tempo a processar (>
 msgid "The terminology server {2} used for the CodeSystem {1} does not support batch validation (tx version {0}), so the codes have not been validated"
 msgstr ""
 
+# VALUESET_TXVER_BATCH_NO_SERVER
+#: VALUESET_TXVER_BATCH_NO_SERVER
+msgid "The codes from the CodeSystem {0} have not been validated because no terminology server is known to support it"
+msgstr ""
+
+# VALUESET_TXVER_BATCH_NO_SERVICE
+#: VALUESET_TXVER_BATCH_NO_SERVICE
+msgid "The codes from the CodeSystem {0} have not been validated because there is no terminology service"
+msgstr ""
+
 # VALUESET_UNC_SYSTEM_WARNING
 #: VALUESET_UNC_SYSTEM_WARNING
 #, fuzzy
@@ -9389,6 +9673,11 @@ msgstr ""
 # VALUESET_VALUE_MISMATCH_DEFAULT
 #: VALUESET_VALUE_MISMATCH_DEFAULT
 msgid "The code system ''{0}'' version ''{1}'' for the versionless include in the ValueSet include is different to the one in the value (''{3}'')"
+msgstr ""
+
+# VALUESET_VCL_INVALID
+#: VALUESET_VCL_INVALID
+msgid "The implicit VCL value set ''{0}'' is not valid VCL: {1}"
 msgstr ""
 
 # VALUESET_VERSION_CHECK
@@ -9875,11 +10164,21 @@ msgstr ""
 msgid "Found block structures inside a paragraph/text element {0} at {1}: {2}"
 msgstr ""
 
+# XHTML_XHTML_BROWSER_READS_DIFFERENTLY
+#: XHTML_XHTML_BROWSER_READS_DIFFERENTLY
+msgid "The XHTML has ''{0}'', which a browser reads differently from an XML parser"
+msgstr ""
+
 # XHTML_XHTML_DOCTYPE_ILLEGAL
 #: XHTML_XHTML_DOCTYPE_ILLEGAL
 #, fuzzy
 msgid "Malformed XHTML: Found a DocType declaration, and these are not allowed (XXE security vulnerability protection)"
 msgstr "XHTML malformado: Encontrada uma declaração DocType, que não é permitida (proteção contra vulnerabilidades de segurança XXE)"
+
+# XHTML_XHTML_DUPLICATE_ATTRIBUTE
+#: XHTML_XHTML_DUPLICATE_ATTRIBUTE
+msgid "The attribute {0} is repeated in the XHTML (a browser uses the first one)"
+msgstr ""
 
 # XHTML_XHTML_DUPLICATE_IDS
 #: XHTML_XHTML_DUPLICATE_IDS
@@ -9903,6 +10202,11 @@ msgstr "Nome de elemento inválido no XHTML (''{0}'')"
 #, fuzzy
 msgid "Invalid entity in the XHTML (''{0}'')"
 msgstr "Entidade inválida no XHTML (''{0}'')"
+
+# XHTML_XHTML_ILLEGAL_CHARACTER
+#: XHTML_XHTML_ILLEGAL_CHARACTER
+msgid "The XHTML contains a character that isn''t allowed ({0})"
+msgstr ""
 
 # XHTML_XHTML_ILLEGAL_CHILDREN
 #: XHTML_XHTML_ILLEGAL_CHILDREN
