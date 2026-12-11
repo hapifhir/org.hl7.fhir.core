@@ -24,6 +24,7 @@ import org.hl7.fhir.services.renderers.StructureDefinitionRenderer;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.KnownLinkType;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
+import org.hl7.fhir.services.renderers.utils.RenderingContext.ILiquidTemplateProvider;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.ITypeParser;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.ResourceRendererMode;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.StructureDefinitionRendererMode;
@@ -159,6 +160,25 @@ public class NarrativeGenerationTests {
     }
   }
 
+  public static class TestTemplateProvider implements ILiquidTemplateProvider {
+
+    private final String template;
+
+    public TestTemplateProvider(String template) {
+      this.template = template;
+    }
+
+    @Override
+    public String findTemplate(RenderingContext rcontext, org.hl7.fhir.model.core.DomainResource r) {
+      return template;
+    }
+
+    @Override
+    public String findTemplate(RenderingContext rcontext, String resourceName) {
+      return null;
+    }
+  }
+
   public static final String WINDOWS = "WINDOWS";
 
   private static final String HEADER = "<html lang=\"en\"><head>"+
@@ -184,6 +204,7 @@ public class NarrativeGenerationTests {
     private boolean track;
     private String register;
     private String prefix;
+    private String template; // template="[file]": render the resource with this liquid template
     private boolean igRules; // rules="ig": render as the IG publisher does (GenerationRules.IG_PUBLISHER)
     private String qmode; // questionnaire rendering mode (tree, form, links, logic, defns)
     private boolean genSnapshot; // snapshot="generate": generate the snapshot of the StructureDefinition before rendering, as the IG publisher does
@@ -202,6 +223,10 @@ public class NarrativeGenerationTests {
         register = null;
       }
       prefix = test.getAttribute("prefix");
+      template = test.getAttribute("template");
+      if ("".equals(template)) {
+        template = null;
+      }
       igRules = "ig".equals(test.getAttribute("rules"));
       qmode = test.getAttribute("qmode");
       genSnapshot = "generate".equals(test.getAttribute("snapshot"));
@@ -328,6 +353,9 @@ public class NarrativeGenerationTests {
     }
     if (test.prefix != null) {
       rc.setUniqueLocalPrefix(test.prefix);
+    }
+    if (test.template != null) {
+      rc.setTemplateProvider(new TestTemplateProvider(FileUtilities.streamToString(TestingUtilities.loadTestResourceStream("r6", "narrative", test.template))));
     }
     
     Resource source;
