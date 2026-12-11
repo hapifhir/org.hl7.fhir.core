@@ -31,6 +31,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.mockito.internal.verification.VerificationModeFactory.times;
+import okhttp3.mockwebserver.SocketPolicy;
+
+
+import javax.annotation.Nonnull;
 
 public class ManagedHTTPClientTest {
 
@@ -248,6 +252,40 @@ public class ManagedHTTPClientTest {
     return urls;
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"http://metadata.google.internal/token", "https://METADATA.amazonaws.com/token"})
+  void blockedHostIsRejectedEvenWhenAuthProviderTrustsIt(String url) throws IOException {
+    // An auth provider that would allow anything - http, private networks - must still not reach
+    // a cloud metadata host: the blocked-host list applies whichever branch checks the scheme.
+    IHTTPAuthenticationProvider permissive = mock(IHTTPAuthenticationProvider.class);
+    when(permissive.canProvideHeaders(any())).thenReturn(true);
+    when(permissive.isProtocolAllowed(any())).thenReturn(true);
+    when(permissive.isPrivateNetworkAllowed(any())).thenReturn(true);
+    when(permissive.getHeaders(any())).thenReturn(Map.of());
+
+    ManagedHTTPClient httpClient = ManagedHTTPClient.builder().authProvider(permissive).build();
+
+    assertThatThrownBy(() -> httpClient.get(url))
+      .isInstanceOf(IOException.class)
+      .hasMessageContaining("explicitly blocked host");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {301, 302, 307, 308})
+  void redirectIsReturnedNotFollowedWhenDisabled(int redirectCode) throws IOException {
+    server.enqueue(new MockResponse()
+      .setResponseCode(redirectCode)
+      .addHeader("Location", server.url("elsewhere").url().toString()));
+    server.enqueue(new MockResponse().setResponseCode(200).setBody("Followed"));
+
+    ManagedHTTPClient httpClient = ManagedHTTPClient.builder().followRedirects(false).ssrfProtectionEnabled(false).build();
+
+    HTTPResult res = httpClient.post(server.url("start").url().toString(), "text/plain", "secret".getBytes(), null);
+
+    assertThat(res.getCode()).isEqualTo(redirectCode);
+    assertThat(server.getRequestCount()).isEqualTo(1);
+  }
+
   @Nested
   class Retries {
 
@@ -290,6 +328,46 @@ public class ManagedHTTPClientTest {
       HTTPResult res = httpClient.get(server.url("resource").url().toString(), "application/json");
 
       assertThat(res.getCode()).isEqualTo(500);
+      assertThat(server.getRequestCount()).isEqualTo(1);
+    }
+
+    @Test
+    void zeroRetriesSendsRequestOnceOnTransportFailure() throws IOException {
+      // DISCONNECT_AFTER_REQUEST so the server records the request before dropping the socket.
+      // Two are queued so that a second attempt would be recorded rather than block.
+      server.enqueue(new MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST));
+      server.enqueue(new MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST));
+
+      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().retries(0).ssrfProtectionEnabled(false).build();
+
+      assertThrows(IOException.class, () ->
+        httpClient.post(server.url("resource").url().toString(), "text/plain", "body".getBytes(), null));
+      assertThat(server.getRequestCount()).isEqualTo(1);
+    }
+
+    @Test
+    void exhaustedRetriesOnTransportFailureMakeNoExtraAttempt() throws IOException {
+      server.enqueue(new MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST));
+      server.enqueue(new MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST));
+      server.enqueue(new MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST));
+
+      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().retries(1).ssrfProtectionEnabled(false).build();
+
+      assertThrows(IOException.class, () -> httpClient.get(server.url("resource").url().toString(), null));
+      assertThat(server.getRequestCount()).isEqualTo(2);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {401, 403})
+    void authFailureIsNotRetried(int code) throws IOException {
+      server.enqueue(new MockResponse().setResponseCode(code));
+      server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys"));
+
+      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().ssrfProtectionEnabled(false).build();
+
+      HTTPResult res = httpClient.get(server.url("resource").url().toString(), "application/json");
+
+      assertThat(res.getCode()).isEqualTo(code);
       assertThat(server.getRequestCount()).isEqualTo(1);
     }
 
@@ -533,7 +611,7 @@ public class ManagedHTTPClientTest {
         // blocksRedirectFromPublicUrlToNonPublicAddress. The non-canonical branch of the literal-IP
         // check does not call throwExceptionIfNonPublicAddress, so the redirect target is still
         // genuinely checked.
-        mocked.when(() -> ManagedWebAccessUtils.throwExceptionIfNotAllowedScheme(URI.create(initialUrl)))
+        mocked.when(() -> ManagedWebAccessUtils.throwExceptionForNotAllowedSchemesAndHosts(URI.create(initialUrl)))
           .thenAnswer(invocation -> null);
         mocked.when(() -> ManagedWebAccessUtils.throwExceptionIfNonPublicAddress(any(InetAddress.class), anyString()))
           .thenAnswer(invocation -> null);
@@ -587,7 +665,7 @@ public class ManagedHTTPClientTest {
         // initial hop's checks are already faked out below to isolate the redirect target as the
         // thing under test, fake past its scheme too - matched by exact URI so the (real, https)
         // redirect target's own scheme check is unaffected.
-        mocked.when(() -> ManagedWebAccessUtils.throwExceptionIfNotAllowedScheme(URI.create(initialUrl)))
+        mocked.when(() -> ManagedWebAccessUtils.throwExceptionForNotAllowedSchemesAndHosts(URI.create(initialUrl)))
           .thenAnswer(invocation -> null);
         mocked.when(() -> ManagedWebAccessUtils.throwExceptionIfNonPublicAddress(any(InetAddress.class), anyString()))
           .thenAnswer(invocation -> {

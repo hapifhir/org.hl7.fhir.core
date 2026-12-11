@@ -3,11 +3,14 @@ package org.hl7.fhir.utilities.settings;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.MalformedURLException;
+import java.net.URI;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
@@ -271,6 +274,14 @@ public class FhirSettings {
   /**
    * Normalizes settings after deserialization to ensure required fields have safe defaults.
    * This prevents NPEs when switch statements expect non-null values.
+   * <p/>
+   * An unusable {@code oauth_client_credentials} entry is logged here but left as it is, and
+   * fails closed at the point of use: every request to that server fails with an
+   * {@link IOException} naming the problem, rather than going out unauthenticated. Throwing here
+   * instead would propagate to {@link #getInstance()}, which substitutes an empty
+   * {@link FhirSettingsPOJO} - so one incomplete server entry would silently discard the whole
+   * settings file for the life of the JVM, taking npm paths, api keys, proxy configuration and
+   * every other server's credentials with it.
    */
   private static void normalizeSettings(FhirSettingsPOJO settings) {
     if (settings == null || settings.getServers() == null) {
@@ -284,6 +295,44 @@ public class FhirSettings {
       if (server.getAuthenticationType() == null) {
         server.setAuthenticationType("none");
       }
+      if ("oauth_client_credentials".equals(server.getAuthenticationType())) {
+        try {
+          checkValidity(server.getOauthClientCredentials());
+        } catch (IllegalArgumentException e) {
+          log.error("Server entry for {} has authenticationType 'oauth_client_credentials' but {}."
+            + " Requests to this server will fail; the rest of the settings are unaffected.",
+            server.getUrl() != null ? server.getUrl() : "(unknown)", e.getMessage());
+        }
+      }
+    }
+  }
+
+  /**
+   * Checks that a server's {@code oauthClientCredentials} can be used to request a token.
+   *
+   * @throws IllegalArgumentException describing the first missing or unusable field, phrased to
+   *   follow the name of the server or configuration it belongs to
+   */
+  public static void checkValidity(OAuthClientCredentialsPOJO credentials) throws IllegalArgumentException {
+    if (credentials == null) {
+      throw new IllegalArgumentException("is missing its oauthClientCredentials");
+    }
+    if (StringUtils.isBlank(credentials.getClientId())) {
+      throw new IllegalArgumentException("is missing required field: clientId");
+    }
+    if (StringUtils.isBlank(credentials.getClientSecret())) {
+      throw new IllegalArgumentException("is missing required field: clientSecret");
+    }
+    if (StringUtils.isBlank(credentials.getTokenEndpoint())) {
+      throw new IllegalArgumentException("is missing required field: tokenEndpoint");
+    }
+    if (!StringUtils.startsWithIgnoreCase(credentials.getTokenEndpoint(), "https://")) {
+      throw new IllegalArgumentException("has a tokenEndpoint that does not use https");
+    }
+    try {
+      URI.create(credentials.getTokenEndpoint()).toURL();
+    } catch (IllegalArgumentException | MalformedURLException e) {
+      throw new IllegalArgumentException("has a malformed tokenEndpoint");
     }
   }
 
