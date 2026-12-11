@@ -221,6 +221,28 @@ If a constant is combined with other input, for example by concatenation, the ca
 
 > **Note:** As with the build commands above, PowerShell users need to escape each `-D` with a backtick.
 
+### Spotless
+
+The `SPOTLESS` profile applies source code standards with the [Spotless Maven plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven). It currently only enforces LF line endings in `.java` files. Spotless isn't bound to a build phase, so it only runs when you call one of its goals.
+
+To apply the standards to the whole project, or to a single module:
+```
+mvn spotless:apply -P SPOTLESS
+mvn spotless:apply -P SPOTLESS -pl org.hl7.fhir.r4
+```
+
+To report files that don't meet the standards, without changing them:
+```
+mvn spotless:check -P SPOTLESS
+```
+
+`org.hl7.fhir.core.generator` isn't a module of the root pom, so run Spotless for it separately. This also covers its templates in `configuration/` and `add-ons-config*/`:
+```
+mvn -f org.hl7.fhir.core.generator/pom.xml spotless:apply -P SPOTLESS
+```
+
+Generated code is included. The code generators write LF line endings, so regenerating doesn't undo the standard.
+
 ### Using Claude Code
 
 This repository includes shared Claude Code configuration: [CLAUDE.md](CLAUDE.md) and the [.claude/](.claude/) folder ([review skills](.claude/skills/), a [reviewer agent](.claude/agents/fhir-core-reviewer.md), and [path-specific rules](.claude/rules/)). It's picked up automatically when you run `claude` in the repo, and by the Claude Code desktop app, web app and IDE extensions. Other AI coding tools may read only CLAUDE.md, if they read it at all.

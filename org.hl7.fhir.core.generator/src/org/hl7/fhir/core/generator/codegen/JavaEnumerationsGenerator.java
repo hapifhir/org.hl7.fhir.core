@@ -60,19 +60,19 @@ public class JavaEnumerationsGenerator extends JavaBaseGenerator {
   
 	public void generate() throws Exception {		
 		write(startVMarkValue());
-		write("package org.hl7.fhir."+jid+".core;\r\n");
+		write("package org.hl7.fhir."+jid+".core;\n");
     startMark(version, genDate);
-    write("\r\n");
-    write("import org.hl7.fhir.instance.model.api.*;\r\n");
-    write("import org.hl7.fhir.exceptions.FHIRException;\r\n");
-    write("import org.hl7.fhir.utilities.Utilities;\r\n");
-    write("import org.hl7.fhir.model.*;\r\n");
-    write("\r\n");
+    write("\n");
+    write("import org.hl7.fhir.instance.model.api.*;\n");
+    write("import org.hl7.fhir.exceptions.FHIRException;\n");
+    write("import org.hl7.fhir.utilities.Utilities;\n");
+    write("import org.hl7.fhir.model.*;\n");
+    write("\n");
 
-    write(generatedAnnotationValue()+"\r\n");
-    write("public class Enumerations {\r\n");
-    write("\r\n");
-    write("// In here: \r\n");
+    write(generatedAnnotationValue()+"\n");
+    write("public class Enumerations {\n");
+    write("\n");
+    write("// In here: \n");
 		
     Map<String, ValueSet> enums = scanForEnums();
     List<String> names = new ArrayList<String>();
@@ -86,17 +86,17 @@ public class JavaEnumerationsGenerator extends JavaBaseGenerator {
       } else {
         write("?null?");        
       }
-      write("\r\n");
+      write("\n");
     }
-    write("\r\n");
-    write("\r\n");
+    write("\n");
+    write("\n");
     for (String n : names) {
       ValueSet vs = enums.get(n);
       generateEnum(n, (ValueSet) vs.getUserData(UserDataNames.EXPANSION));
 		}
-		write("\r\n");
-		write("}\r\n");
-		write("\r\n");
+		write("\n");
+		write("}\n");
+		write("\n");
 		flush();
 	}
 
@@ -117,7 +117,7 @@ public class JavaEnumerationsGenerator extends JavaBaseGenerator {
     String url = vs.getUrl();
     CommaSeparatedStringBuilder el = new CommaSeparatedStringBuilder();
 
-		write("    public enum "+name+" {\r\n");
+		write("    public enum "+name+" {\n");
 		int l = vs.getExpansion().getContains().size();
 		int i = 0;
 		for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContains()) {
@@ -126,151 +126,151 @@ public class JavaEnumerationsGenerator extends JavaBaseGenerator {
 	      cc = makeConst(cc);
 	      el.append(cc);
 
-	      write("        /**\r\n");
-	      write("         * "+sanitizeComment(definitions.getCodeDefinition(c.getSystem(), c.getCode()))+"\r\n");
-	      write("         */\r\n");      
-				write("        "+cc.toUpperCase()+", \r\n");
+	      write("        /**\n");
+	      write("         * "+sanitizeComment(definitions.getCodeDefinition(c.getSystem(), c.getCode()))+"\n");
+	      write("         */\n");      
+				write("        "+cc.toUpperCase()+", \n");
 			}
-    write("        /**\r\n");
-    write("         * added to help the parsers\r\n");
-    write("         */\r\n");      
-    write("        NULL;\r\n");
+    write("        /**\n");
+    write("         * added to help the parsers\n");
+    write("         */\n");      
+    write("        NULL;\n");
     el.append("NULL");
 
 
-		write("        public static "+name+" fromCode(String codeString) throws FHIRException {\r\n");
-		write("            if (codeString == null || \"\".equals(codeString))\r\n");
-		write("                return null;\r\n");
+		write("        public static "+name+" fromCode(String codeString) throws FHIRException {\n");
+		write("            if (codeString == null || \"\".equals(codeString))\n");
+		write("                return null;\n");
     for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContains()) {
 				String cc = Utilities.camelCase(c.getCode());
 				cc = makeConst(cc);
-				write("        if (\""+escapeJavaString(c.getCode())+"\".equals(codeString))\r\n");
-				write("          return "+cc+";\r\n");
+				write("        if (\""+escapeJavaString(c.getCode())+"\".equals(codeString))\n");
+				write("          return "+cc+";\n");
 			}
-		write("        throw new FHIRException(\"Unknown "+escapeJavaString(name)+" code '\"+codeString+\"'\");\r\n");
-		write("        }\r\n");	
+		write("        throw new FHIRException(\"Unknown "+escapeJavaString(name)+" code '\"+codeString+\"'\");\n");
+		write("        }\n");	
 
-    write("        public static boolean isValidCode(String codeString) {\r\n");
-    write("            if (codeString == null || \"\".equals(codeString))\r\n");
-    write("                return false;\r\n");
+    write("        public static boolean isValidCode(String codeString) {\n");
+    write("            if (codeString == null || \"\".equals(codeString))\n");
+    write("                return false;\n");
     write("          return Utilities.existsInList(codeString");
     for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContains()) {
         write(", \""+escapeJavaString(c.getCode())+"\"");
     }
-    write(");\r\n");
-    write("        }\r\n"); 
+    write(");\n");
+    write("        }\n"); 
 
-		write("        public String toCode() {\r\n");
-		write("          switch (this) {\r\n");
+		write("        public String toCode() {\n");
+		write("          switch (this) {\n");
     for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContains()) {
 				String cc = Utilities.camelCase(c.getCode());
 	      cc = makeConst(cc);
-        write("            case "+cc+": return \""+escapeJavaString(c.getCode())+"\";\r\n");
+        write("            case "+cc+": return \""+escapeJavaString(c.getCode())+"\";\n");
 			}
-    write("            case NULL: return null;\r\n");
-		write("            default: return \"?\";\r\n");
-		write("          }\r\n"); 
-		write("        }\r\n"); 
+    write("            case NULL: return null;\n");
+		write("            default: return \"?\";\n");
+		write("          }\n"); 
+		write("        }\n"); 
 
-    write("        public String getSystem() {\r\n");
-    write("          switch (this) {\r\n");
+    write("        public String getSystem() {\n");
+    write("          switch (this) {\n");
     for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContains()) {
       String cc = Utilities.camelCase(c.getCode());
       cc = makeConst(cc);
-      write("            case "+cc+": return \""+escapeJavaString(c.getSystem())+"\";\r\n");
+      write("            case "+cc+": return \""+escapeJavaString(c.getSystem())+"\";\n");
     }
-    write("            case NULL: return null;\r\n");
-    write("            default: return \"?\";\r\n");
-    write("          }\r\n"); 
-    write("        }\r\n"); 
+    write("            case NULL: return null;\n");
+    write("            default: return \"?\";\n");
+    write("          }\n"); 
+    write("        }\n"); 
 
-    write("        public String getDefinition() {\r\n");
-    write("          switch (this) {\r\n");
+    write("        public String getDefinition() {\n");
+    write("          switch (this) {\n");
     for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContains()) {
 	      String cc = Utilities.camelCase(c.getCode());
 	      cc = makeConst(cc);
-	      write("            case "+cc+": return \""+escapeJavaString(definitions.getCodeDefinition(c.getSystem(), c.getCode()))+"\";\r\n");
+	      write("            case "+cc+": return \""+escapeJavaString(definitions.getCodeDefinition(c.getSystem(), c.getCode()))+"\";\n");
 			}
-    write("            case NULL: return null;\r\n");
-    write("            default: return \"?\";\r\n");
-    write("          }\r\n"); 
-    write("        }\r\n"); 
+    write("            case NULL: return null;\n");
+    write("            default: return \"?\";\n");
+    write("          }\n"); 
+    write("        }\n"); 
 
-    write("        public String getDisplay() {\r\n");
-    write("          switch (this) {\r\n");
+    write("        public String getDisplay() {\n");
+    write("          switch (this) {\n");
     for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContains()) {
 	      String cc = Utilities.camelCase(c.getCode());
 	      cc = makeConst(cc);
-	      write("            case "+cc+": return \""+escapeJavaString(Utilities.noString(c.getDisplay()) ? c.getCode() : c.getDisplay())+"\";\r\n");
+	      write("            case "+cc+": return \""+escapeJavaString(Utilities.noString(c.getDisplay()) ? c.getCode() : c.getDisplay())+"\";\n");
 			}
-    write("            case NULL: return null;\r\n");
-    write("            default: return \"?\";\r\n");
-    write("          }\r\n"); 
-    write("        }\r\n"); 
+    write("            case NULL: return null;\n");
+    write("            default: return \"?\";\n");
+    write("          }\n"); 
+    write("        }\n"); 
 
     if (config.getAdornments().containsKey(name)) {
-      write("// manual code from configuration.txt:\r\n");
-      write(config.getAdornments().get(name)+"\r\n");
-      write("// end addition\r\n");
+      write("// manual code from configuration.txt:\n");
+      write(config.getAdornments().get(name)+"\n");
+      write("// end addition\n");
     }
 
-		write("    }\r\n");
-		write("\r\n");
+		write("    }\n");
+		write("\n");
 
 		
-		write("  public static class "+name+"EnumFactory implements EnumFactory<"+name+"> {\r\n");
-		write("    private final IModelContext modelContext;\r\n");
-		write("    public "+name+"EnumFactory(IModelContext modelContext) {\r\n");
-		write("      this.modelContext = modelContext;\r\n");
-		write("    }\r\n");
-		write("    public "+name+"EnumFactory() {\r\n");
-		write("      this(null);\r\n");
-		write("    }\r\n");
-		write("    public "+name+" fromCode(String codeString) throws IllegalArgumentException {\r\n");
+		write("  public static class "+name+"EnumFactory implements EnumFactory<"+name+"> {\n");
+		write("    private final IModelContext modelContext;\n");
+		write("    public "+name+"EnumFactory(IModelContext modelContext) {\n");
+		write("      this.modelContext = modelContext;\n");
+		write("    }\n");
+		write("    public "+name+"EnumFactory() {\n");
+		write("      this(null);\n");
+		write("    }\n");
+		write("    public "+name+" fromCode(String codeString) throws IllegalArgumentException {\n");
 		
-		write("      if (codeString == null || \"\".equals(codeString))\r\n");
-    write("            if (codeString == null || \"\".equals(codeString))\r\n");
-    write("                return null;\r\n");
+		write("      if (codeString == null || \"\".equals(codeString))\n");
+    write("            if (codeString == null || \"\".equals(codeString))\n");
+    write("                return null;\n");
     for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContains()) {
 	      String cc = Utilities.camelCase(c.getCode());
 	      cc = makeConst(cc);
-	      write("        if (\""+escapeJavaString(c.getCode())+"\".equals(codeString))\r\n");
-	      write("          return "+name+"."+cc+";\r\n");
+	      write("        if (\""+escapeJavaString(c.getCode())+"\".equals(codeString))\n");
+	      write("          return "+name+"."+cc+";\n");
 			}
-    write("        throw new IllegalArgumentException(\"Unknown "+escapeJavaString(name)+" code '\"+codeString+\"'\");\r\n");
-    write("        }\r\n"); 
-    write("\r\n");
-    write("        public Enumeration<"+name+"> fromType(PrimitiveType<?> code) throws FHIRException {\r\n");
-    write("          if (code == null)\r\n");
-    write("            return null;\r\n");
-    write("          if (code.isEmpty())\r\n");
-    write("            return new Enumeration<"+name+">(modelContext, this, "+name+".NULL, code);\r\n");
-    write("          String codeString = ((PrimitiveType) code).asStringValue();\r\n");
-    write("          if (codeString == null || \"\".equals(codeString))\r\n");
-    write("            return new Enumeration<"+name+">(modelContext, this, "+name+".NULL, code);\r\n");
+    write("        throw new IllegalArgumentException(\"Unknown "+escapeJavaString(name)+" code '\"+codeString+\"'\");\n");
+    write("        }\n"); 
+    write("\n");
+    write("        public Enumeration<"+name+"> fromType(PrimitiveType<?> code) throws FHIRException {\n");
+    write("          if (code == null)\n");
+    write("            return null;\n");
+    write("          if (code.isEmpty())\n");
+    write("            return new Enumeration<"+name+">(modelContext, this, "+name+".NULL, code);\n");
+    write("          String codeString = ((PrimitiveType) code).asStringValue();\n");
+    write("          if (codeString == null || \"\".equals(codeString))\n");
+    write("            return new Enumeration<"+name+">(modelContext, this, "+name+".NULL, code);\n");
     for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContains()) {
       String cc = Utilities.camelCase(c.getCode());
       cc = makeConst(cc);
-      write("        if (\""+escapeJavaString(c.getCode())+"\".equals(codeString))\r\n");
-      write("          return new Enumeration<"+name+">(modelContext, this, "+name+"."+cc+", code);\r\n");
+      write("        if (\""+escapeJavaString(c.getCode())+"\".equals(codeString))\n");
+      write("          return new Enumeration<"+name+">(modelContext, this, "+name+"."+cc+", code);\n");
     }   
-    write("        throw new FHIRException(\"Unknown "+escapeJavaString(name)+" code '\"+codeString+\"'\");\r\n");
-    write("        }\r\n"); 
-    write("    public String toCode("+name+" code) {\r\n");
+    write("        throw new FHIRException(\"Unknown "+escapeJavaString(name)+" code '\"+codeString+\"'\");\n");
+    write("        }\n"); 
+    write("    public String toCode("+name+" code) {\n");
     for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContains()) {
 	      String cc = Utilities.camelCase(c.getCode());
 	      cc = makeConst(cc);
-	      write("      if (code == "+name+"."+cc+")\r\n        return \""+escapeJavaString(c.getCode())+"\";\r\n");
+	      write("      if (code == "+name+"."+cc+")\n        return \""+escapeJavaString(c.getCode())+"\";\n");
     }
-    write("      return \"?\";\r\n"); 
-    write("      }\r\n");
+    write("      return \"?\";\n"); 
+    write("      }\n");
     
-    write("    public String toSystem("+name+" code) {\r\n");
-    write("      return code.getSystem();\r\n");
-    write("      }\r\n"); 
+    write("    public String toSystem("+name+" code) {\n");
+    write("      return code.getSystem();\n");
+    write("      }\n"); 
 
-    write("    }\r\n"); 
-    write("\r\n");
+    write("    }\n"); 
+    write("\n");
 	}
 
 }

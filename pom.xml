@@ -1069,6 +1069,39 @@
             </build>
         </profile>
         <profile>
+            <!-- Source code standards, applied with Spotless. Run with:
+                   mvn spotless:apply -P SPOTLESS   (changes files)
+                   mvn spotless:check -P SPOTLESS   (reports without changing files)
+                 org.hl7.fhir.core.generator isn't a module of this pom, so run it there separately:
+                   mvn -f org.hl7.fhir.core.generator/pom.xml spotless:apply -P SPOTLESS
+                 Spotless isn't bound to a build phase, so other goals run with this profile do nothing extra.
+                 The only standard applied is LF line endings in .java files. This includes generated code:
+                 the generators write LF too. combine.self="override" drops the formatting steps hapi-fhir
+                 configures. -->
+            <id>SPOTLESS</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.diffplug.spotless</groupId>
+                        <artifactId>spotless-maven-plugin</artifactId>
+                        <!-- Pinned so the profile doesn't change when the hapi-fhir parent changes its Spotless version. -->
+                        <version>2.46.1</version>
+                        <configuration combine.self="override">
+                            <lineEndings>UNIX</lineEndings>
+                            <java>
+                                <!-- configuration/ and add-ons-config*/ hold the core generator's templates. -->
+                                <includes>
+                                    <include>src/**/*.java</include>
+                                    <include>configuration/**/*.java</include>
+                                    <include>add-ons-config*/**/*.java</include>
+                                </includes>
+                            </java>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
             <id>LICENSE_CHECK</id>
             <build>
                 <plugins>

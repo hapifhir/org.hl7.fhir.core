@@ -22,15 +22,23 @@ public class Configuration {
   private Map<String, String> adornments = new HashMap<>();
   
   public Configuration(String path) throws FileNotFoundException, IOException {
-    license = FileUtilities.fileToString(Utilities.path(path, "license.txt"));
+    license = readTemplateAndNormalizeLineEndings(Utilities.path(path, "license.txt"));
     ini = new IniFile(Utilities.path(path, "configuration.ini"));
     for (File jfn : ManagedFileAccess.file(path).listFiles()) {
       if (jfn.getName().endsWith(".java")) {
-        adornments.put(FileUtilities.changeFileExt(jfn.getName(), ""), FileUtilities.fileToString(jfn));
+        adornments.put(FileUtilities.changeFileExt(jfn.getName(), ""), readTemplateAndNormalizeLineEndings(jfn.getAbsolutePath()));
       }
     }
   }
   
+
+  /**
+   * Reads a template with LF line endings, because templates are copied into the generated code as they
+   * are and the generated code uses LF. CRLF and lone CR line endings both become LF.
+   */
+  private static String readTemplateAndNormalizeLineEndings(String path) throws IOException {
+    return FileUtilities.fileToString(path).replace("\r\n", "\n").replace('\r', '\n');
+  }
 
   public String getLicense() {
     return license;

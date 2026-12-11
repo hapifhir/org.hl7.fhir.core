@@ -63,7 +63,7 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 ////      elem.getTypes().get(0);
 ////    }
 //		
-//		write("package org.hl7.fhir.r5.patterns;\r\n");
+//		write("package org.hl7.fhir.r5.patterns;\n");
 //    startMark(version, genDate);
 //    if (clss != JavaGenClass.Constraint) {
 //      boolean l = true; // hasList(root);
@@ -73,23 +73,23 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 //      boolean e = hasSharedEnums(root);
 //      if (l || h || d || e) {
 //        if (l)
-//          write("import java.util.*;\r\n");
+//          write("import java.util.*;\n");
 //        if (h) {
-//          write("import org.hl7.fhir.utilities.xhtml.NodeType;\r\n");
-//          write("import org.hl7.fhir.utilities.xhtml.XhtmlNode;\r\n");
+//          write("import org.hl7.fhir.utilities.xhtml.NodeType;\n");
+//          write("import org.hl7.fhir.utilities.xhtml.XhtmlNode;\n");
 //        }
-//        write("\r\n");
+//        write("\n");
 //        if (d)
-//          write("import java.math.*;\r\n");
+//          write("import java.math.*;\n");
 //        if (s)
-//          write("import org.hl7.fhir.utilities.Utilities;\r\n");
+//          write("import org.hl7.fhir.utilities.Utilities;\n");
 //        if (e)
-//          write("import org.hl7.fhir.r5.model.Enumerations.*;\r\n");
+//          write("import org.hl7.fhir.r5.model.Enumerations.*;\n");
 //      }
 //    }
-//    write("import org.hl7.fhir.r5.model.*;\r\n");
-//    write("import org.hl7.fhir.r5.model.Enumeration;\r\n");
-//    write("import org.hl7.fhir.exceptions.FHIRException;\r\n");
+//    write("import org.hl7.fhir.r5.model.*;\n");
+//    write("import org.hl7.fhir.r5.model.Enumeration;\n");
+//    write("import org.hl7.fhir.exceptions.FHIRException;\n");
 //    
 //    classname = upFirst(name);
 //		String supertype = root.typeCode();
@@ -97,19 +97,19 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 //		if (template != null)
 //		  supertype = template.getName();
 //		  
-//    write("\r\n");
+//    write("\n");
 //		write("public class "+name+patternName+"Impl extends PatternBaseImpl implements "+patternName+" ");
 //		  
-//		write("{\r\n");
-//		write("\r\n");
+//		write("{\n");
+//		write("\n");
 //      
-//		write("  private "+name+" wrapped;\r\n");
-//    write("\r\n");
-//    write("  public "+name+patternName+"Impl("+name+" wrapped) {\r\n");
-//    write("    super(wrapped);\r\n");
-//    write("    this.wrapped = wrapped;\r\n");
-//    write("  }\r\n");
-//    write("\r\n");
+//		write("  private "+name+" wrapped;\n");
+//    write("\n");
+//    write("  public "+name+patternName+"Impl("+name+" wrapped) {\n");
+//    write("    super(wrapped);\n");
+//    write("    this.wrapped = wrapped;\n");
+//    write("  }\n");
+//    write("\n");
 //		  
 //		  
 //		if (clss != JavaGenClass.Constraint) {
@@ -130,13 +130,13 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 //			
 //			generateFhirType(name);
 //		} else {
-//      write("    private static final long serialVersionUID = "+inheritedHash+"L;\r\n\r\n");
+//      write("    private static final long serialVersionUID = "+inheritedHash+"L;\n\n");
 //		}
 //
 //
-//		write("\r\n");
-//		write("}\r\n");
-//		write("\r\n");
+//		write("\n");
+//		write("}\n");
+//		write("\n");
 //		flush();
 //	}
 //
@@ -152,7 +152,7 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 //  }
 //
 //  private void generateFhirType(String name) throws IOException {
-//    write("  public String fhirType() {\r\n     return \""+name+"\";\r\n}\r\n\r\n");
+//    write("  public String fhirType() {\n     return \""+name+"\";\n}\n\n");
 //  }
 //
 //  private String cleanSpName(String code) {
@@ -204,9 +204,9 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 //  }
 //
 //  private void generateConstructor(String className, List<ElementDefn> params, String indent) throws IOException {
-//    write(indent+"/**\r\n");
-//    write(indent+" * Constructor\r\n");
-//    write(indent+" */\r\n");
+//    write(indent+"/**\n");
+//    write(indent+" * Constructor\n");
+//    write(indent+" */\n");
 //    write(indent+"  public "+className+"(");
 //    boolean first = true;
 //    for (ElementDefn e : params) {
@@ -217,13 +217,13 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 //      String en = getElementName(e.getName(), true);
 //      write(tn +" "+en);
 //    }
-//    write(") {\r\n");
-//    write(indent+"    super();\r\n");
+//    write(") {\n");
+//    write(indent+"    super();\n");
 //    for (ElementDefn e : params) {
 //      String en = getElementName(e.getName(), true);
-//      write(indent+"    this."+en+" = "+en+";\r\n");      
+//      write(indent+"    this."+en+" = "+en+";\n");      
 //    }
-//    write(indent+"  }\r\n\r\n");
+//    write(indent+"  }\n\n");
 //  }
 //
 //  private String upFirst(String name) {
@@ -303,19 +303,19 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 //  private void generateType(ElementDefn e, JavaGenClass clss, ElementDefn impl, String resName) throws Exception {
 //		String tn = typeNames.get(e);
 //
-//    write("    public class "+tn+"Impl extends PatternBaseImpl implements EventPerformerComponent {\r\n");
-//    write("      private Element wrapped;\r\n");
-//    write("\r\n");
-//    write("       public "+tn+"Impl(Element wrapped) {\r\n");
-//    write("         super(wrapped);\r\n");
-//    write("         this.wrapped = wrapped;\r\n");
-//    write("       }\r\n");
-//    write("\r\n");
+//    write("    public class "+tn+"Impl extends PatternBaseImpl implements EventPerformerComponent {\n");
+//    write("      private Element wrapped;\n");
+//    write("\n");
+//    write("       public "+tn+"Impl(Element wrapped) {\n");
+//    write("         super(wrapped);\n");
+//    write("         this.wrapped = wrapped;\n");
+//    write("       }\n");
+//    write("\n");
 //		for (ElementDefn c : e.getElements()) {
 //			generateAccessors(e, c, resolveTarget(e, c, impl), "        ", tn, resName);
 //		}
-//    write("  }\r\n");
-//		write("\r\n");
+//    write("  }\n");
+//		write("\n");
 //
 //	}
 //
@@ -543,18 +543,18 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 //		String cvtE = Utilities.noString(cvtB) ? "" : ")";
 //		
 //		String simpleType = getSimpleType(tn);
-//    write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Min() {\r\n");
+//    write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Min() {\n");
 //    if (impl == null)
-//      write(indent+"  return 0;\r\n");
+//      write(indent+"  return 0;\n");
 //    else
-//      write(indent+"  return "+impl.getMinCardinality()+";\r\n");
-//    write(indent+"}\r\n\r\n");
-//    write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Max() {\r\n");
+//      write(indent+"  return "+impl.getMinCardinality()+";\n");
+//    write(indent+"}\n\n");
+//    write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Max() {\n");
 //    if (impl == null)
-//      write(indent+"  return 0;\r\n");
+//      write(indent+"  return 0;\n");
 //    else
-//      write(indent+"  return "+impl.getMaxCardinality()+";\r\n");
-//    write(indent+"}\r\n\r\n");
+//      write(indent+"  return "+impl.getMaxCardinality()+";\n");
+//    write(indent+"}\n\n");
 //		if (e.unbounded()) {
 //		  /*
 //		   * getXXX()for repeatable type
@@ -565,110 +565,110 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 //		  } else {
 //		    listGenericType = tn;
 //		  }
-//		  write(indent+"public List<"+listGenericType+"> get"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException {\r\n");
+//		  write(indent+"public List<"+listGenericType+"> get"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException {\n");
 //		  if (impl == null)
-//	      write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
+//	      write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
 //		  else if (impl.unbounded())
-//        write(indent+"  return wrapped.get"+getTitle(getElementName(impl.getName(), false))+"();\r\n");
+//        write(indent+"  return wrapped.get"+getTitle(getElementName(impl.getName(), false))+"();\n");
 //		  else {
-//        write(indent+"  ArrayList<"+listGenericType+"> list = new ArrayList<"+listGenericType+">();\r\n");
-//        write(indent+"  list.add("+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"()"+cvtE+");\r\n");
-//        write(indent+"  return list;\r\n");
+//        write(indent+"  ArrayList<"+listGenericType+"> list = new ArrayList<"+listGenericType+">();\n");
+//        write(indent+"  list.add("+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"()"+cvtE+");\n");
+//        write(indent+"  return list;\n");
 //		  }
-//      write(indent+"}\r\n\r\n");
+//      write(indent+"}\n\n");
 //
 //		  /*
 //		   * setXXX(List<foo>) for repeating type
 //		   */
-//		  write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + ") throws FHIRException {\r\n\r\n");
+//		  write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + ") throws FHIRException {\n\n");
 //      if (impl == null)
-//        write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
+//        write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
 //      else {
 //        if (impl.unbounded())
-//          write(indent+"  wrapped.set"+getTitle(getElementName(impl.getName(), false))+"("+cvtR+"the" + getTitle(getElementName(e.getName(), false)) + ""+cvtE+");\r\n");
+//          write(indent+"  wrapped.set"+getTitle(getElementName(impl.getName(), false))+"("+cvtR+"the" + getTitle(getElementName(e.getName(), false)) + ""+cvtE+");\n");
 //        else
-//          write(indent+"  wrapped.set"+getTitle(getElementName(impl.getName(), false))+"("+cvtR+"the" + getTitle(getElementName(e.getName(), false)) + ".get(0)"+cvtE+");\r\n");
-//        write(indent+"  return this;\r\n\r\n");
+//          write(indent+"  wrapped.set"+getTitle(getElementName(impl.getName(), false))+"("+cvtR+"the" + getTitle(getElementName(e.getName(), false)) + ".get(0)"+cvtE+");\n");
+//        write(indent+"  return this;\n\n");
 //      }
-//      write(indent+"}\r\n\r\n");
+//      write(indent+"}\n\n");
 //
 //		  /*
 //		   * hasXXX() for repeatable type
 //		   */
-//		  write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"() {\r\n");
+//		  write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"() {\n");
 //      if (impl == null)
-//        write(indent+"  return false;\r\n");
+//        write(indent+"  return false;\n");
 //      else
-//        write(indent+"  return wrapped.has"+getTitle(getElementName(impl.getName(), false))+"();\r\n");
-//      write(indent+"}\r\n\r\n");
+//        write(indent+"  return wrapped.has"+getTitle(getElementName(impl.getName(), false))+"();\n");
+//      write(indent+"}\n\n");
 //
-//		  write("\r\n");
+//		  write("\n");
 //		  if (e.getTypes().size() == 1 && (definitions.getPrimitives().containsKey(e.typeCode()) || e.typeCode().equals("xml:lang") || e.typeCode().startsWith("canonical("))) {
 //		    /*
 //		     * addXXXElement() for repeatable primitive
 //		     */
-//		    write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"Element() throws FHIRException {\r\n");
-//        write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
-//	      write(indent+"}\r\n\r\n");
-//		    write("\r\n");
+//		    write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"Element() throws FHIRException {\n");
+//        write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
+//	      write(indent+"}\n\n");
+//		    write("\n");
 //
 //		    /*
 //		     * addXXX(foo) for repeatable primitive
 //		     */
-//		    write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) throws FHIRException {\r\n");
-//        write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
-//	      write(indent+"}\r\n\r\n");
-//		    write("\r\n");
+//		    write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) throws FHIRException {\n");
+//        write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
+//	      write(indent+"}\n\n");
+//		    write("\n");
 //
 //		    /*
 //		     * hasXXX(foo) for repeatable primitive
 //		     */
-//		    write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) {\r\n");
+//		    write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) {\n");
 //		    if (impl == null)
-//		      write(indent+"  return false;\r\n");
+//		      write(indent+"  return false;\n");
 //		    else
-//		      write(indent+"  return wrapped.has"+getTitle(getElementName(impl.getName(), false))+"(value);\r\n");
-//	      write(indent+"}\r\n\r\n");
-//		    write("\r\n");
+//		      write(indent+"  return wrapped.has"+getTitle(getElementName(impl.getName(), false))+"(value);\n");
+//	      write(indent+"}\n\n");
+//		    write("\n");
 //		  } else {
 //		    if (!definitions.getBaseResources().containsKey(tn)) {
 //		      /*
 //		       * addXXX() for repeatable composite
 //		       */
-//		      write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException {\r\n");
-//	        write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
-//		      write(indent+"}\r\n\r\n");
-//		      write("\r\n");
+//		      write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException {\n");
+//	        write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
+//		      write(indent+"}\n\n");
+//		      write("\n");
 //
 //		      /*
 //		       * addXXX(foo) for repeatable composite
 //		       */
-//		      write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) throws FHIRException {\r\n");
-//	        write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
-//		      write(indent+"}\r\n\r\n");
-//		      write("\r\n");
+//		      write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) throws FHIRException {\n");
+//	        write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
+//		      write(indent+"}\n\n");
+//		      write("\n");
 //		    } else {
 //		      /*
 //		       * addXXX(foo) for repeatable composite
 //		       */
-//		      write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) throws FHIRException {\r\n");
-//	        write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
-//		      write(indent+"}\r\n\r\n");
-//		      write("\r\n");          
+//		      write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) throws FHIRException {\n");
+//	        write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
+//		      write(indent+"}\n\n");
+//		      write("\n");          
 //		    }
 //
 //		    /*
 //		     * getXXXFirstRep() for repeatable element
 //		     */
 //		    if (!"DomainResource".equals(className)) {
-//		      write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"FirstRep() throws FHIRException {\r\n\r\n");
+//		      write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"FirstRep() throws FHIRException {\n\n");
 //	        if (impl == null)
-//	          write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
+//	          write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
 //	        else if (impl.unbounded())
-//  		      write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"FirstRep()"+cvtE+";\r\n");
+//  		      write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"FirstRep()"+cvtE+";\n");
 //	        else 
-//            write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"()"+cvtE+";\r\n");
-//		      write(indent+"}\r\n\r\n");
+//            write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"()"+cvtE+";\n");
+//		      write(indent+"}\n\n");
 //		    }
 //		  }
 //		} else {
@@ -677,61 +677,61 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 //          /*
 //           * Reference#getReferenceElement is defined differently in BaseReference.java?
 //           */
-//          write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element_() throws FHIRException {\r\n");
+//          write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element_() throws FHIRException {\n");
 //          if (impl == null)
-//            write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
+//            write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
 //          else if (impl.unbounded())
-//            write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"ElementFirstRep()"+cvtE+";\r\n");
+//            write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"ElementFirstRep()"+cvtE+";\n");
 //          else
-//            write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"Element_()"+cvtE+";\r\n");
-//          write(indent+"}\r\n\r\n");
+//            write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"Element_()"+cvtE+";\n");
+//          write(indent+"}\n\n");
 //        } else { 
-//          write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element() throws FHIRException {\r\n");
+//          write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element() throws FHIRException {\n");
 //          if (impl == null)
-//            write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
+//            write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
 //          else if (impl.unbounded())
-//            write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"ElementFirstRep()"+cvtE+";\r\n");
+//            write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"ElementFirstRep()"+cvtE+";\n");
 //          else
-//            write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"Element()"+cvtE+";\r\n");
-//          write(indent+"}\r\n\r\n");
+//            write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"Element()"+cvtE+";\n");
+//          write(indent+"}\n\n");
 //        }
-//        write("\r\n");
+//        write("\n");
 //
-//        write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"Element() {\r\n");
+//        write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"Element() {\n");
 //        if (impl == null)
-//          write(indent+"  return false;\r\n");
+//          write(indent+"  return false;\n");
 //        else
-//          write(indent+"  return wrapped.has"+getTitle(getElementName(impl.getName(), false))+"Element();\r\n");
-//        write(indent+"}\r\n\r\n");
-//        write("\r\n");
-//        write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"() {\r\n");
+//          write(indent+"  return wrapped.has"+getTitle(getElementName(impl.getName(), false))+"Element();\n");
+//        write(indent+"}\n\n");
+//        write("\n");
+//        write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"() {\n");
 //        if (impl == null)
-//          write(indent+"  return false;\r\n");
+//          write(indent+"  return false;\n");
 //        else
-//          write(indent+"  return wrapped.has"+getTitle(getElementName(impl.getName(), false))+"();\r\n");
-//        write(indent+"}\r\n\r\n");
-//        write("\r\n");
-//        write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"Element("+tn+" value) throws FHIRException {\r\n");
+//          write(indent+"  return wrapped.has"+getTitle(getElementName(impl.getName(), false))+"();\n");
+//        write(indent+"}\n\n");
+//        write("\n");
+//        write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"Element("+tn+" value) throws FHIRException {\n");
 //        if (impl == null)
-//          write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
+//          write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
 //        else {
 //          if (impl.unbounded()) {
-//            write(indent+"  wrapped.set"+getTitle(getElementName(impl.getName(), false))+"Element(value);\r\n");
+//            write(indent+"  wrapped.set"+getTitle(getElementName(impl.getName(), false))+"Element(value);\n");
 //          } else {
-//            write(indent+"  wrapped.set"+getTitle(getElementName(impl.getName(), false))+"Element(value);\r\n");            
+//            write(indent+"  wrapped.set"+getTitle(getElementName(impl.getName(), false))+"Element(value);\n");            
 //          }
-//          write(indent+"  return this;\r\n\r\n");
+//          write(indent+"  return this;\n\n");
 //        }
-//        write(indent+"}\r\n\r\n");
-//        write("\r\n");
-//        write(indent+"public "+simpleType+" get"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException {\r\n");
+//        write(indent+"}\n\n");
+//        write("\n");
+//        write(indent+"public "+simpleType+" get"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException {\n");
 //        if (impl == null)
-//          write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
+//          write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
 //        else if (impl.unbounded())
-//          write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"FirstRep()"+cvtE+";\r\n");
+//          write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"FirstRep()"+cvtE+";\n");
 //        else
-//          write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"()"+cvtE+";\r\n");
-//        write(indent+"}\r\n\r\n");
+//          write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+"()"+cvtE+";\n");
+//        write(indent+"}\n\n");
 //	      generateSetter(e, indent, className, tn, simpleType, impl, resName, cvtR, cvtE);
 //
 //	      // BigDecimal sugar methods 
@@ -741,52 +741,52 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 //	      }
 //
 //      } else {
-//        write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException {\r\n");
+//        write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException {\n");
 //        if (impl == null)
-//          write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
+//          write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
 //        else if (impl.unbounded())
-//          write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+(isPrimitive(impl.typeCode()) ? "Element" : "")+"FirstRep()"+cvtE+";\r\n");
+//          write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+(isPrimitive(impl.typeCode()) ? "Element" : "")+"FirstRep()"+cvtE+";\n");
 //        else
-//          write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+(isPrimitive(impl.typeCode()) ? "Element" : "")+"()"+cvtE+";\r\n");
-//        write(indent+"}\r\n\r\n");
+//          write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+(isPrimitive(impl.typeCode()) ? "Element" : "")+"()"+cvtE+";\n");
+//        write(indent+"}\n\n");
 //        if (e.getTypes().size() > 1 && (tn.equals("Type") || !tn.endsWith(".Type"))) {
 //          for (TypeRef t : e.getTypes()) {
 //            String ttn = getTypename(t);
 //            TypeRef ti = impl == null ? null : getTypeFromImplementation(impl, t);
-//            write(indent+"public "+ttn+" get"+getTitle(getElementName(e.getName(), false))+ttn+"() throws FHIRException {\r\n");
+//            write(indent+"public "+ttn+" get"+getTitle(getElementName(e.getName(), false))+ttn+"() throws FHIRException {\n");
 //            if (impl == null)
-//              write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
+//              write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
 //            else if (ti == null)
-//              write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' does not support the type '"+ttn+"' for the resource '"+resName+"'\");\r\n");
+//              write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' does not support the type '"+ttn+"' for the resource '"+resName+"'\");\n");
 //            else
-//              write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+ttn+"()"+cvtE+";\r\n");
-//            write(indent+"}\r\n\r\n");
-//            write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+ttn+"() { \r\n");
+//              write(indent+"  return "+cvtB+"wrapped.get"+getTitle(getElementName(impl.getName(), false))+ttn+"()"+cvtE+";\n");
+//            write(indent+"}\n\n");
+//            write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+ttn+"() { \n");
 //            if (impl == null || ti == null)
-//              write(indent+"  return false;\r\n");
+//              write(indent+"  return false;\n");
 //            else
-//              write(indent+"  return wrapped.has"+getTitle(getElementName(impl.getName(), false))+ttn+"(); // tt2\r\n");
-//            write(indent+"}\r\n\r\n");
+//              write(indent+"  return wrapped.has"+getTitle(getElementName(impl.getName(), false))+ttn+"(); // tt2\n");
+//            write(indent+"}\n\n");
 //          }
 //        }
-//        write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"() {\r\n");
+//        write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"() {\n");
 //        if (impl == null)
-//          write(indent+"  return false;\r\n");
+//          write(indent+"  return false;\n");
 //        else
-//          write(indent+"  return wrapped.has"+getTitle(getElementName(impl.getName(), false))+"();\r\n");
-//        write(indent+"}\r\n\r\n");
-//        write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+tn+" value) throws FHIRException {\r\n");     if (impl == null)
-//          write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
+//          write(indent+"  return wrapped.has"+getTitle(getElementName(impl.getName(), false))+"();\n");
+//        write(indent+"}\n\n");
+//        write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+tn+" value) throws FHIRException {\n");     if (impl == null)
+//          write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
 //        else {
 //          if (impl.unbounded()) {
-//            write(indent+"  wrapped.get"+getTitle(getElementName(impl.getName(), false))+"().clear();\r\n");
-//            write(indent+"  if (value != null)\r\n");
-//            write(indent+"    wrapped.get"+getTitle(getElementName(impl.getName(), false))+"().add(value);\r\n");
+//            write(indent+"  wrapped.get"+getTitle(getElementName(impl.getName(), false))+"().clear();\n");
+//            write(indent+"  if (value != null)\n");
+//            write(indent+"    wrapped.get"+getTitle(getElementName(impl.getName(), false))+"().add(value);\n");
 //          } else
-//            write(indent+"  wrapped.set"+getTitle(getElementName(impl.getName(), false))+"(value);\r\n");
-//          write(indent+"  return this;\r\n\r\n");
+//            write(indent+"  wrapped.set"+getTitle(getElementName(impl.getName(), false))+"(value);\n");
+//          write(indent+"  return this;\n\n");
 //        }
-//        write(indent+"}\r\n\r\n");
+//        write(indent+"}\n\n");
 //        if (e.getTypes().size() == 1 && e.typeCode().startsWith("Reference(")) {
 //          List<String> params = e.getTypes().get(0).getParams();
 //          String rn = params.size() == 1 ? params.get(0) : "Resource";
@@ -829,20 +829,20 @@ public class JavaPatternImplGenerator extends JavaBaseGenerator {
 //  }
 //
 //  private void generateSetter(ElementDefn e, String indent, String className, String tn, String simpleType, ElementDefn impl, String resName, String cvtR, String cvtE) throws IOException {
-//    write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) throws FHIRException {\r\n");
+//    write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) throws FHIRException {\n");
 //    if (impl == null)
-//      write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\r\n");
+//      write(indent+"  throw new FHIRException(\"The pattern property '"+e.getName()+"' is not supported in '"+resName+"'\");\n");
 //    else {
 //      if (impl.unbounded()) {
-//        write(indent+"  wrapped.get"+getTitle(getElementName(impl.getName(), false))+"().clear();\r\n");
-//        write(indent+"  if (value != null)\r\n");
-//        write(indent+"    wrapped.set"+getTitle(getElementName(impl.getName(), false))+"("+cvtR+"value"+cvtE+");\r\n");
+//        write(indent+"  wrapped.get"+getTitle(getElementName(impl.getName(), false))+"().clear();\n");
+//        write(indent+"  if (value != null)\n");
+//        write(indent+"    wrapped.set"+getTitle(getElementName(impl.getName(), false))+"("+cvtR+"value"+cvtE+");\n");
 //      } else {
-//        write(indent+"  wrapped.set"+getTitle(getElementName(impl.getName(), false))+"("+cvtR+"value"+cvtE+");\r\n");
+//        write(indent+"  wrapped.set"+getTitle(getElementName(impl.getName(), false))+"("+cvtR+"value"+cvtE+");\n");
 //      }
-//      write(indent+"  return this;\r\n\r\n");
+//      write(indent+"  return this;\n\n");
 //    }
-//    write("}\r\n\r\n");
+//    write("}\n\n");
 //  }
 //
 //  private boolean isString(String tn) {

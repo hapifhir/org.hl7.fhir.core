@@ -74,7 +74,7 @@ public class JavaTypeGenerator extends JavaBaseGenerator {
     for (StructureDefinition sd : definitions.getStructures().getSortedList()) {
       if (sd.getKind() == StructureDefinitionKind.RESOURCE && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.getAbstract()) {
         String tn = resourceTypeName(sd);
-        if (first) { first = false; } else {  b.append(",\r\n    "); }
+        if (first) { first = false; } else {  b.append(",\n    "); }
         b.append(tn);
       }
     }
@@ -86,8 +86,8 @@ public class JavaTypeGenerator extends JavaBaseGenerator {
     StringBuilder b = new StringBuilder();
     for (StructureDefinition sd : definitions.getStructures().getSortedList()) {
       if (sd.getKind() == StructureDefinitionKind.RESOURCE && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.getAbstract()) {
-        b.append("    case "+resourceTypeName(sd)+":\r\n");
-        b.append("      return \""+resourceTypeName(sd).toLowerCase()+"\";\r\n");
+        b.append("    case "+resourceTypeName(sd)+":\n");
+        b.append("      return \""+resourceTypeName(sd).toLowerCase()+"\";\n");
       }
     }
     
@@ -98,8 +98,8 @@ public class JavaTypeGenerator extends JavaBaseGenerator {
     StringBuilder b = new StringBuilder();
     for (StructureDefinition sd : definitions.getStructures().getSortedList()) {
       if (sd.getKind() == StructureDefinitionKind.RESOURCE && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.getAbstract()) {
-        b.append("    if (\""+resourceTypeName(sd)+"\".equals(code))\r\n");
-        b.append("      return "+resourceTypeName(sd)+";\r\n");
+        b.append("    if (\""+resourceTypeName(sd)+"\".equals(code))\n");
+        b.append("      return "+resourceTypeName(sd)+";\n");
       }
     }
     return b.toString();
