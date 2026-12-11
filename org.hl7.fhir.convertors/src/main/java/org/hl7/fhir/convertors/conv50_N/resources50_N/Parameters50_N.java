@@ -35,8 +35,7 @@ public class Parameters50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     if (src.hasResource())
       tgt.setResource(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertResource(src.getResource()));
     for (org.hl7.fhir.r5.model.Parameters.ParametersParameterComponent t : src.getPart())
@@ -51,8 +50,7 @@ public class Parameters50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     if (src.hasResource())
       tgt.setResource(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertResource(src.getResource()));
     for (org.hl7.fhir.model.core.Parameters.ParametersParameterComponent t : src.getPartList())

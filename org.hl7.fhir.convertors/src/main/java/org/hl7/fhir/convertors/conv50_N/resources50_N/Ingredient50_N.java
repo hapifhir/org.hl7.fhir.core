@@ -15,8 +15,9 @@ public class Ingredient50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
     if (src.hasIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getIdentifier()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "identifier", tgt.getExtension());
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.r5.model.Reference t : src.getFor())
       tgt.getForList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasRole())
@@ -41,10 +42,11 @@ public class Ingredient50_N {
       return null;
     org.hl7.fhir.r5.model.Ingredient tgt = new org.hl7.fhir.r5.model.Ingredient();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
-    for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
-      tgt.setIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
+    if (src.hasIdentifier())
+      tgt.setIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getIdentifierList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "identifier", tgt.getExtension()); // R6 allows more than one
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.model.core.Reference t : src.getForList())
       tgt.getFor().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasRole())
@@ -70,7 +72,7 @@ public class Ingredient50_N {
     org.hl7.fhir.model.core.Ingredient.IngredientManufacturerComponent tgt = new org.hl7.fhir.model.core.Ingredient.IngredientManufacturerComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasRole())
-      tgt.setRoleElement(convertIngredientManufacturerRole(src.getRoleElement()));
+      tgt.setRoleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getRoleElement(), convertIngredientManufacturerRole(src.getRoleElement()), src.fhirType(), "role"));
     if (src.hasManufacturer())
       tgt.setManufacturer(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getManufacturer()));
     return tgt;
@@ -82,7 +84,7 @@ public class Ingredient50_N {
     org.hl7.fhir.r5.model.Ingredient.IngredientManufacturerComponent tgt = new org.hl7.fhir.r5.model.Ingredient.IngredientManufacturerComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasRole())
-      tgt.setRoleElement(convertIngredientManufacturerRole(src.getRoleElement()));
+      tgt.setRoleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getRoleElement(), convertIngredientManufacturerRole(src.getRoleElement()), src.fhirType(), "role"));
     if (src.hasManufacturer())
       tgt.setManufacturer(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getManufacturer()));
     return tgt;
@@ -117,12 +119,10 @@ public class Ingredient50_N {
       return null;
     org.hl7.fhir.model.core.Ingredient.IngredientSubstanceStrengthComponent tgt = new org.hl7.fhir.model.core.Ingredient.IngredientSubstanceStrengthComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasPresentation())
-      tgt.setPresentation(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getPresentation()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "presentation", tgt, tgt.getExtension());
     if (src.hasTextPresentation())
       tgt.setTextPresentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTextPresentationElement()));
-    if (src.hasConcentration())
-      tgt.setConcentration(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getConcentration()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "concentration", tgt, tgt.getExtension());
     if (src.hasTextConcentration())
       tgt.setTextConcentrationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTextConcentrationElement()));
     if (src.hasBasis())
@@ -141,12 +141,10 @@ public class Ingredient50_N {
       return null;
     org.hl7.fhir.r5.model.Ingredient.IngredientSubstanceStrengthComponent tgt = new org.hl7.fhir.r5.model.Ingredient.IngredientSubstanceStrengthComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasPresentation())
-      tgt.setPresentation(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getPresentation()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "presentation", tgt, tgt.getExtension());
     if (src.hasTextPresentation())
       tgt.setTextPresentationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTextPresentationElement()));
-    if (src.hasConcentration())
-      tgt.setConcentration(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getConcentration()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "concentration", tgt, tgt.getExtension());
     if (src.hasTextConcentration())
       tgt.setTextConcentrationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTextConcentrationElement()));
     if (src.hasBasis())
@@ -167,8 +165,7 @@ public class Ingredient50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasSubstance())
       tgt.setSubstance(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getSubstance()));
-    if (src.hasStrength())
-      tgt.setStrength(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getStrength()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "strength", tgt, tgt.getExtension());
     if (src.hasMeasurementPoint())
       tgt.setMeasurementPointElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getMeasurementPointElement()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCountry())
@@ -183,8 +180,7 @@ public class Ingredient50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasSubstance())
       tgt.setSubstance(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getSubstance()));
-    if (src.hasStrength())
-      tgt.setStrength(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getStrength()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "strength", tgt, tgt.getExtension());
     if (src.hasMeasurementPoint())
       tgt.setMeasurementPointElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getMeasurementPointElement()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCountryList())

@@ -32,7 +32,7 @@ public class Observation50_N {
     for (org.hl7.fhir.r5.model.Reference t : src.getPartOf())
       tgt.getPartOfList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertObservationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertObservationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExtension(STATUS_REASON_EXTENSION_URL))
       tgt.setStatusReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(STATUS_REASON_EXTENSION_URL).getValue()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCategory())
@@ -47,14 +47,12 @@ public class Observation50_N {
       tgt.setOrganizerElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean((org.hl7.fhir.r5.model.BooleanType) src.getExtensionByUrl(ORGANIZER_EXTENSION_URL).getValue()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasEffective())
-      tgt.setEffective(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEffective()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "effective", tgt, tgt.getExtension());
     if (src.hasIssued())
       tgt.setIssuedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Instant50_N.convertInstant(src.getIssuedElement()));
     for (org.hl7.fhir.r5.model.Reference t : src.getPerformer())
       tgt.getPerformerList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     if (src.hasDataAbsentReason())
       tgt.setDataAbsentReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getDataAbsentReason()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getInterpretation())
@@ -83,6 +81,9 @@ public class Observation50_N {
       tgt.getDerivedFromList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.r5.model.Observation.ObservationComponentComponent t : src.getComponent())
       tgt.getComponentList().add(convertObservationComponentComponent(t));
+    // R6 elements that R5 couldn't give back were kept whole on the way to R5
+    for (String name : new String[] {"bodyStructure"})
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, name, tgt.getExtension());
     return tgt;
   }
 
@@ -102,7 +103,7 @@ public class Observation50_N {
     for (org.hl7.fhir.model.core.Reference t : src.getPartOfList())
       tgt.getPartOf().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertObservationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertObservationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasStatusReason())
       tgt.addExtension(STATUS_REASON_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatusReason()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCategoryList())
@@ -117,14 +118,12 @@ public class Observation50_N {
       tgt.addExtension(ORGANIZER_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getOrganizerElement()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasEffective())
-      tgt.setEffective(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getEffective()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "effective", tgt, tgt.getExtension());
     if (src.hasIssued())
       tgt.setIssuedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Instant50_N.convertInstant(src.getIssuedElement()));
     for (org.hl7.fhir.model.core.Reference t : src.getPerformerList())
       tgt.getPerformer().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     if (src.hasDataAbsentReason())
       tgt.setDataAbsentReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getDataAbsentReason()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getInterpretationList())
@@ -153,6 +152,14 @@ public class Observation50_N {
       tgt.getDerivedFrom().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.model.core.Observation.ObservationComponentComponent t : src.getComponentList())
       tgt.getComponent().add(convertObservationComponentComponent(t));
+    // elements R6 holds more of than R5 (other types, codes, structure): those the R5 resource doesn't give back are
+    // also kept whole
+    String[] kept = new String[] {"bodyStructure"};
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasAnyValue(src, kept)) {
+      org.hl7.fhir.model.core.Observation again = convertObservation(tgt);
+      for (String name : kept)
+        org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, again, name, tgt.getExtension());
+    }
     return tgt;
   }
 
@@ -164,7 +171,7 @@ public class Observation50_N {
     if (src.hasObservation())
       tgt.setObservation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getObservation()));
     if (src.hasType())
-      tgt.setTypeElement(convertTriggeredBytype(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertTriggeredBytype(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasReason())
       tgt.setReasonElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getReasonElement()));
     return tgt;
@@ -178,7 +185,7 @@ public class Observation50_N {
     if (src.hasObservation())
       tgt.setObservation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getObservation()));
     if (src.hasType())
-      tgt.setTypeElement(convertTriggeredBytype(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertTriggeredBytype(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasReason())
       tgt.setReasonElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getReasonElement()));
     return tgt;
@@ -235,8 +242,7 @@ public class Observation50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     if (src.hasDataAbsentReason())
       tgt.setDataAbsentReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getDataAbsentReason()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getInterpretation())
@@ -253,8 +259,7 @@ public class Observation50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     if (src.hasDataAbsentReason())
       tgt.setDataAbsentReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getDataAbsentReason()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getInterpretationList())

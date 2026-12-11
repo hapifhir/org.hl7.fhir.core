@@ -8,6 +8,9 @@ import org.hl7.fhir.exceptions.FHIRException;
 
 public class Provenance50_N {
 
+  // R5 authorization is a CodeableReference, R6's a CodeableConcept: when one has more than a concept, all are kept whole
+  public static final String AUTHORIZATION_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-Provenance.authorization";
+
   // Provenance.why is new in R6 - carried in R5 as a cross-version extension
   public static final String WHY_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Provenance.why";
 
@@ -18,16 +21,15 @@ public class Provenance50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, WHY_EXTENSION_URL);
     for (org.hl7.fhir.r5.model.Reference t : src.getTarget())
       tgt.getTargetList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
-    if (src.hasOccurred())
-      tgt.setOccurred(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurred()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "occurred", tgt, tgt.getExtension());
     if (src.hasRecorded())
       tgt.setRecordedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Instant50_N.convertInstant(src.getRecordedElement()));
     for (org.hl7.fhir.r5.model.UriType t : src.getPolicy())
       tgt.getPolicyList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(t));
     if (src.hasLocation())
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getLocation()));
-    for (org.hl7.fhir.r5.model.CodeableReference t : src.getAuthorization())
-      tgt.getAuthorizationList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToCC(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowListToR6(src.getAuthorization(), tgt.getAuthorizationList(), (org.hl7.fhir.r5.model.CodeableReference t) -> t.hasReference() ? null : org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToCC(t),
+      (org.hl7.fhir.model.core.CodeableConcept t) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t), tgt.getExtension(), AUTHORIZATION_EXTENSION_URL);
     if (src.hasExtension(WHY_EXTENSION_URL))
       tgt.setWhy(src.getExtensionByUrl(WHY_EXTENSION_URL).getValue().primitiveValue());
     if (src.hasActivity())
@@ -54,16 +56,14 @@ public class Provenance50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
     for (org.hl7.fhir.model.core.Reference t : src.getTargetList())
       tgt.getTarget().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
-    if (src.hasOccurred())
-      tgt.setOccurred(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurred()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "occurred", tgt, tgt.getExtension());
     if (src.hasRecorded())
       tgt.setRecordedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Instant50_N.convertInstant(src.getRecordedElement()));
     for (org.hl7.fhir.model.core.UriType t : src.getPolicyList())
       tgt.getPolicy().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(t));
     if (src.hasLocation())
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getLocation()));
-    for (org.hl7.fhir.model.core.CodeableConcept t : src.getAuthorizationList())
-      tgt.getAuthorization().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenListToR5(src.getAuthorizationList(), tgt.getAuthorization(), (org.hl7.fhir.model.core.CodeableConcept t) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t), src.getExtension(), tgt.getExtension(), AUTHORIZATION_EXTENSION_URL);
     if (src.hasWhy())
       tgt.addExtension(WHY_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getWhyElement()));
     if (src.hasActivity())
@@ -121,7 +121,7 @@ public class Provenance50_N {
     org.hl7.fhir.model.core.Provenance.ProvenanceEntityComponent tgt = new org.hl7.fhir.model.core.Provenance.ProvenanceEntityComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasRole())
-      tgt.setRoleElement(convertProvenanceEntityRole(src.getRoleElement()));
+      tgt.setRoleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getRoleElement(), convertProvenanceEntityRole(src.getRoleElement()), src.fhirType(), "role"));
     if (src.hasWhat())
       tgt.setWhat(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getWhat()));
     for (org.hl7.fhir.r5.model.Provenance.ProvenanceAgentComponent t : src.getAgent())
@@ -135,7 +135,7 @@ public class Provenance50_N {
     org.hl7.fhir.r5.model.Provenance.ProvenanceEntityComponent tgt = new org.hl7.fhir.r5.model.Provenance.ProvenanceEntityComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasRole())
-      tgt.setRoleElement(convertProvenanceEntityRole(src.getRoleElement()));
+      tgt.setRoleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getRoleElement(), convertProvenanceEntityRole(src.getRoleElement()), src.fhirType(), "role"));
     if (src.hasWhat())
       tgt.setWhat(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getWhat()));
     for (org.hl7.fhir.model.core.Provenance.ProvenanceAgentComponent t : src.getAgentList())

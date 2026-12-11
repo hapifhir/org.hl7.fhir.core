@@ -10,11 +10,53 @@ import org.hl7.fhir.r5.model.Condition;
 
 public class Condition50_N {
 
+  public static final String PARTICIPANT_TYPE = "http://terminology.hl7.org/CodeSystem/provenance-participant-type";
+  public static final String BODY_STRUCTURE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Condition.bodyStructure";
+  public static final String PARTICIPANT_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-Condition.participant";
+
+  // the participants the way back makes for an R6 recorder and asserter
+  private static java.util.List<Condition.ConditionParticipantComponent> participantsFor(org.hl7.fhir.model.core.Reference recorder, org.hl7.fhir.model.core.Reference asserter) throws FHIRException {
+    java.util.List<Condition.ConditionParticipantComponent> res = new java.util.ArrayList<>();
+    if (recorder != null) {
+      Condition.ConditionParticipantComponent t = new Condition.ConditionParticipantComponent();
+      t.getFunction().addCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "author", "Author");
+      t.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(recorder));
+      res.add(t);
+    }
+    if (asserter != null) {
+      Condition.ConditionParticipantComponent t = new Condition.ConditionParticipantComponent();
+      t.getFunction().addCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "informant", "Informant");
+      t.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(asserter));
+      res.add(t);
+    }
+    return res;
+  }
+
+  // the first participant with an actor whose function has one of the codes
+  private static Condition.ConditionParticipantComponent firstParticipant(java.util.List<Condition.ConditionParticipantComponent> participants, String... codes) {
+    for (Condition.ConditionParticipantComponent p : participants)
+      if (p.hasActor())
+        for (org.hl7.fhir.r5.model.Coding c : p.getFunction().getCoding())
+          if ("http://terminology.hl7.org/CodeSystem/provenance-participant-type".equals(c.getSystem()) && org.hl7.fhir.utilities.Utilities.existsInList(c.getCode(), codes))
+            return p;
+    return null;
+  }
+
+  private static boolean sameParticipants(java.util.List<Condition.ConditionParticipantComponent> a, java.util.List<Condition.ConditionParticipantComponent> b) {
+    if (a.size() != b.size())
+      return false;
+    for (int i = 0; i < a.size(); i++)
+      if (!a.get(i).equalsDeep(b.get(i)))
+        return false;
+    return true;
+  }
+
+
   public static org.hl7.fhir.model.core.Condition convertCondition(org.hl7.fhir.r5.model.Condition src) throws FHIRException {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Condition tgt = new org.hl7.fhir.model.core.Condition();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, BODY_STRUCTURE_EXTENSION_URL);
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasClinicalStatus())
@@ -29,22 +71,30 @@ public class Condition50_N {
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getBodySite())
       tgt.getBodyStructureList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
+    for (org.hl7.fhir.r5.model.Extension ext : src.getExtension())
+      if (BODY_STRUCTURE_EXTENSION_URL.equals(ext.getUrl()) && ext.getValue() instanceof org.hl7.fhir.r5.model.CodeableReference)
+        tgt.getBodyStructureList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference((org.hl7.fhir.r5.model.CodeableReference) ext.getValue()));
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOnset())
-      tgt.setOnset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOnset()));
-    if (src.hasAbatement())
-      tgt.setAbatement(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAbatement()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "onset", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "abatement", tgt, tgt.getExtension());
     if (src.hasRecordedDate())
       tgt.setRecordedDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedDateElement()));
-    for (Condition.ConditionParticipantComponent t : src.getParticipant()) {
-      if (t.getFunction().hasCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "author"))
-        tgt.setRecorder(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t.getActor()));
-      else if (t.getFunction().hasCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "attester"))
-        tgt.setAsserter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t.getActor()));
-    }
+    // R6 has recorder and asserter where R5 has participant: the recorder is the actor of the first author participant,
+    // and the asserter that of the first informant or attester one. When the participants are more than the way back makes from those
+    // two, all of them are also kept, in order, in 5.0 cross-version extensions, so the way back is exact
+    java.util.List<Condition.ConditionParticipantComponent> participants = src.getParticipant();
+    Condition.ConditionParticipantComponent recorder = firstParticipant(participants, "author");
+    Condition.ConditionParticipantComponent asserter = firstParticipant(participants, "informant", "attester");
+    if (recorder != null)
+      tgt.setRecorder(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(recorder.getActor()));
+    if (asserter != null)
+      tgt.setAsserter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(asserter.getActor()));
+    if (!sameParticipants(participants, participantsFor(tgt.hasRecorder() ? tgt.getRecorder() : null, tgt.hasAsserter() ? tgt.getAsserter() : null)))
+      for (Condition.ConditionParticipantComponent p : participants)
+        tgt.getExtensionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionDatatype50_N.convertR5ElementToExtension(PARTICIPANT_EXTENSION_URL, p));
     for (org.hl7.fhir.r5.model.Condition.ConditionStageComponent t : src.getStage())
       tgt.getStageList().add(convertConditionStageComponent(t));
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getEvidence())
@@ -58,7 +108,7 @@ public class Condition50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.Condition tgt = new org.hl7.fhir.r5.model.Condition();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, PARTICIPANT_EXTENSION_URL);
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasClinicalStatus())
@@ -71,28 +121,30 @@ public class Condition50_N {
       tgt.setSeverity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSeverity()));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
+    // R6 bodyStructure is CodeableReference, R5 bodySite CodeableConcept: when every value is a plain concept they are
+    // R5's bodySite; otherwise all of them go in 6.0 extensions (all, to keep their order)
+    boolean concepts = true;
     for (org.hl7.fhir.model.core.CodeableReference t : src.getBodyStructureList())
-      tgt.getBodySite().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToCC(t));
+      concepts = concepts && t.hasConcept() && !t.hasReference() && !t.hasId() && !t.hasExtension();
+    for (org.hl7.fhir.model.core.CodeableReference t : src.getBodyStructureList())
+      if (concepts)
+        tgt.getBodySite().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToCC(t));
+      else
+        tgt.addExtension(BODY_STRUCTURE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOnset())
-      tgt.setOnset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOnset()));
-    if (src.hasAbatement())
-      tgt.setAbatement(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAbatement()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "onset", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "abatement", tgt, tgt.getExtension());
     if (src.hasRecordedDate())
       tgt.setRecordedDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedDateElement()));
-    if (src.hasRecorder()) {
-      Condition.ConditionParticipantComponent t = tgt.addParticipant();
-      t.getFunction().addCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "author", "Author");
-      t.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getRecorder()));
-    }
-    if (src.hasAsserter()) {
-      Condition.ConditionParticipantComponent t = tgt.addParticipant();
-      t.getFunction().addCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "attester", "Attester");
-      t.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getRecorder()));
-    }
+    if (src.getExtensionList().stream().anyMatch(e -> PARTICIPANT_EXTENSION_URL.equals(e.getUrl()))) {
+      for (org.hl7.fhir.model.core.Extension ext : src.getExtensionList())
+        if (PARTICIPANT_EXTENSION_URL.equals(ext.getUrl()))
+          org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionDatatype50_N.populateR5Element(ext, tgt.addParticipant());
+    } else
+      tgt.getParticipant().addAll(participantsFor(src.hasRecorder() ? src.getRecorder() : null, src.hasAsserter() ? src.getAsserter() : null));
     for (org.hl7.fhir.model.core.Condition.ConditionStageComponent t : src.getStageList())
       tgt.getStage().add(convertConditionStageComponent(t));
     for (org.hl7.fhir.model.core.CodeableReference t : src.getEvidenceList())

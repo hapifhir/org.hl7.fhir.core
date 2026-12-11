@@ -28,7 +28,7 @@ public class MedicationDispense50_N {
     for (org.hl7.fhir.r5.model.Reference t : src.getPartOf())
       tgt.getPartOfList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertMedicationDispenseStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertMedicationDispenseStatusCodes(src.getStatusElement()), "MedicationDispense", "status"));
     if (src.hasNotPerformedReason())
       tgt.setNotPerformedReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getNotPerformedReason()));
     if (src.hasStatusChanged())
@@ -73,17 +73,19 @@ public class MedicationDispense50_N {
     for (org.hl7.fhir.r5.model.Dosage t : src.getDosageInstruction()) {
       DosageDetails.DosageDetailsStepComponent dd = tgt.getDosageInstruction().getStepFirstRep();
       dd.addComponent(Dosage50_N.convertDosage(t));
-      MarkdownType instructions = MarkDown50_N.convertStringToMarkDown(t.getPatientInstructionElement());
-      if (instructions != null) {
-        tgt.getDosageInstruction().setRenderedInstructionElement(instructions);
-      }
     }
+    // R5 renders the whole instruction on the resource, R6 in the DosageDetails (a dosage's patientInstruction is
+    // the dosage's own, and stays there)
+    if (src.hasRenderedDosageInstruction())
+      tgt.getDosageInstruction().setRenderedInstructionElement(MarkDown50_N.convertMarkDown(src.getRenderedDosageInstructionElement()));
     if (src.hasExtension(DOSE_ADMINISTRATION_AID_EXTENSION_URL))
       tgt.setDoseAdministrationAid(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(DOSE_ADMINISTRATION_AID_EXTENSION_URL).getValue()));
     if (src.hasSubstitution())
       tgt.setSubstitution(convertMedicationDispenseSubstitutionComponent(src.getSubstitution()));
     for (org.hl7.fhir.r5.model.Reference t : src.getEventHistory())
       tgt.getEventHistoryList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    // an R6 dosageInstruction the R5 dosages don't give back (steps, safety...) was kept whole on the way to R5
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, "dosageInstruction", tgt.getExtension());
     return tgt;
   }
 
@@ -99,7 +101,7 @@ public class MedicationDispense50_N {
     for (org.hl7.fhir.model.core.Reference t : src.getPartOfList())
       tgt.getPartOf().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertMedicationDispenseStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertMedicationDispenseStatusCodes(src.getStatusElement()), "MedicationDispense", "status"));
     if (src.hasNotPerformedReason())
       tgt.setNotPerformedReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getNotPerformedReason()));
     if (src.hasStatusChanged())
@@ -142,15 +144,11 @@ public class MedicationDispense50_N {
       tgt.getNote().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
 
     if (src.hasDosageInstruction()) {
-      org.hl7.fhir.r5.model.StringType instructions = MarkDown50_N.convertMarkDownToString(src.getDosageInstruction().getRenderedInstructionElement());
+      if (src.getDosageInstruction().hasRenderedInstruction())
+        tgt.setRenderedDosageInstructionElement(MarkDown50_N.convertMarkDown(src.getDosageInstruction().getRenderedInstructionElement()));
       for (DosageDetails.DosageDetailsStepComponent t : src.getDosageInstruction().getStepList()) {
         for (org.hl7.fhir.model.core.Dosage tt : t.getComponentList()) {
-          org.hl7.fhir.r5.model.Dosage d = Dosage50_N.convertDosage((org.hl7.fhir.model.core.Dosage) tt);
-          if (instructions != null) {
-            d.setPatientInstructionElement(instructions);
-            instructions = null;
-          }
-          tgt.addDosageInstruction(d);
+          tgt.addDosageInstruction(Dosage50_N.convertDosage((org.hl7.fhir.model.core.Dosage) tt));
         }
       }
     }
@@ -160,6 +158,10 @@ public class MedicationDispense50_N {
       tgt.setSubstitution(convertMedicationDispenseSubstitutionComponent(src.getSubstitution()));
     for (org.hl7.fhir.model.core.Reference t : src.getEventHistoryList())
       tgt.getEventHistory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    // R6 dosageInstruction is one DosageDetails (steps of dosages, safety), R5 has a list of dosages: when those don't give it back, it
+    // is also kept whole
+    if (src.hasDosageInstruction())
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, convertMedicationDispense(tgt), "dosageInstruction", tgt.getExtension());
     return tgt;
   }
 

@@ -8,6 +8,9 @@ import org.hl7.fhir.exceptions.FHIRException;
 
 public class SpecimenDefinition50_N {
 
+  // R5 subject[x] is a CodeableConcept or Reference, R6 has only subjectReference: a concept is kept in this extension
+  public static final String SUBJECT_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-SpecimenDefinition.subject";
+
   // typeTested.container.device and container.additive.quantity are new in R6 - carried in R5
   // as cross-version extensions. container.type, cap and description were removed in R6 -
   // carried in R6 as cross-version extensions
@@ -26,10 +29,10 @@ public class SpecimenDefinition50_N {
       tgt.setUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getUrlElement()));
     if (src.hasIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getIdentifier()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "identifier", tgt.getExtension());
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -39,11 +42,13 @@ public class SpecimenDefinition50_N {
     for (org.hl7.fhir.r5.model.UriType t : src.getDerivedFromUri())
       tgt.getDerivedFromUriList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(t));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasSubjectReference())
       tgt.setSubjectReference(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubjectReference()));
+    else if (src.hasSubjectCodeableConcept())
+      tgt.addExtension(SUBJECT_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSubjectCodeableConcept()));
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
     if (src.hasPublisher())
@@ -85,15 +90,15 @@ public class SpecimenDefinition50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.SpecimenDefinition tgt = new org.hl7.fhir.r5.model.SpecimenDefinition();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, SUBJECT_EXTENSION_URL);
     if (src.hasUrl())
       tgt.setUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getUrlElement()));
-    for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
-      tgt.setIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
+    if (src.hasIdentifier())
+      tgt.setIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getIdentifierList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "identifier", tgt.getExtension()); // R6 allows more than one
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -103,11 +108,13 @@ public class SpecimenDefinition50_N {
     for (org.hl7.fhir.model.core.UriType t : src.getDerivedFromUriList())
       tgt.getDerivedFromUri().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(t));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasSubjectReference())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubjectReference()));
+    else if (src.hasExtension(SUBJECT_EXTENSION_URL))
+      tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) src.getExtensionByUrl(SUBJECT_EXTENSION_URL).getValue()));
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
     if (src.hasPublisher())
@@ -155,7 +162,7 @@ public class SpecimenDefinition50_N {
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasPreference())
-      tgt.setPreferenceElement(convertSpecimenContainedPreference(src.getPreferenceElement()));
+      tgt.setPreferenceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getPreferenceElement(), convertSpecimenContainedPreference(src.getPreferenceElement()), src.fhirType(), "preference"));
     if (src.hasContainer())
       tgt.setContainer(convertSpecimenDefinitionTypeTestedContainerComponent(src.getContainer()));
     if (src.hasRequirement())
@@ -183,7 +190,7 @@ public class SpecimenDefinition50_N {
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasPreference())
-      tgt.setPreferenceElement(convertSpecimenContainedPreference(src.getPreferenceElement()));
+      tgt.setPreferenceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getPreferenceElement(), convertSpecimenContainedPreference(src.getPreferenceElement()), src.fhirType(), "preference"));
     if (src.hasContainer())
       tgt.setContainer(convertSpecimenDefinitionTypeTestedContainerComponent(src.getContainer()));
     if (src.hasRequirement())
@@ -214,8 +221,7 @@ public class SpecimenDefinition50_N {
       tgt.addExtension(CONTAINER_DESCRIPTION_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDescriptionElement()));
     if (src.hasExtension(CONTAINER_DEVICE_EXTENSION_URL))
       tgt.setDevice(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getExtensionByUrl(CONTAINER_DEVICE_EXTENSION_URL).getValue()));
-    if (src.hasMinimumVolume())
-      tgt.setMinimumVolume(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getMinimumVolume()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "minimumVolume", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.SpecimenDefinition.SpecimenDefinitionTypeTestedContainerAdditiveComponent t : src.getAdditive())
       tgt.getAdditiveList().add(convertSpecimenDefinitionTypeTestedContainerAdditiveComponent(t));
     if (src.hasPreparation())
@@ -236,8 +242,7 @@ public class SpecimenDefinition50_N {
       tgt.setDescription(src.getExtensionByUrl(CONTAINER_DESCRIPTION_EXTENSION_URL).getValue().primitiveValue());
     if (src.hasDevice())
       tgt.addExtension(CONTAINER_DEVICE_EXTENSION_URL, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDevice()));
-    if (src.hasMinimumVolume())
-      tgt.setMinimumVolume(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getMinimumVolume()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "minimumVolume", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.SpecimenDefinition.SpecimenDefinitionTypeTestedContainerAdditiveComponent t : src.getAdditiveList())
       tgt.getAdditive().add(convertSpecimenDefinitionTypeTestedContainerAdditiveComponent(t));
     if (src.hasPreparation())

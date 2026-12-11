@@ -14,9 +14,9 @@ public class Address50_N {
     org.hl7.fhir.model.core.Address tgt = new org.hl7.fhir.model.core.Address();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasUse())
-      tgt.setUseElement(convertAddressUse(src.getUseElement()));
+      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getUseElement(), convertAddressUse(src.getUseElement()), src.fhirType(), "use"));
     if (src.hasType())
-      tgt.setTypeElement(convertAddressType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertAddressType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasText())
       tgt.setTextElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTextElement()));
     for (org.hl7.fhir.r5.model.StringType t : src.getLine())
@@ -42,9 +42,9 @@ public class Address50_N {
     org.hl7.fhir.r5.model.Address tgt = new org.hl7.fhir.r5.model.Address();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasUse())
-      tgt.setUseElement(convertAddressUse(src.getUseElement()));
+      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getUseElement(), convertAddressUse(src.getUseElement()), src.fhirType(), "use"));
     if (src.hasType())
-      tgt.setTypeElement(convertAddressType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertAddressType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasText())
       tgt.setTextElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTextElement()));
     for (org.hl7.fhir.model.core.StringType t : src.getLineList())

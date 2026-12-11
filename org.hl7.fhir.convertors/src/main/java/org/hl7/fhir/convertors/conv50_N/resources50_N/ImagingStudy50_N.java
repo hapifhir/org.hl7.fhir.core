@@ -10,6 +10,11 @@ import org.hl7.fhir.r5.model.CodeableReference;
 
 public class ImagingStudy50_N {
 
+  // R5 series.instance.sopClass is a Coding, R6's an oid: a Coding that is more than the oid is kept whole
+  public static final String SOP_CLASS_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ImagingStudy.series.instance.sopClass";
+
+  public static final String PROCEDURE_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ImagingStudy.procedure";
+
   // series.instance.numberOfFrames is new in R6 - carried in R5 as a cross-version extension.
   // series.laterality was removed in R6 - carried in R6 as a cross-version extension
   public static final String NUMBER_OF_FRAMES_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-ImagingStudy.series.instance.numberOfFrames";
@@ -23,7 +28,7 @@ public class ImagingStudy50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertImagingStudyStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertImagingStudyStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getModality())
       tgt.getModalityList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasSubject())
@@ -34,8 +39,16 @@ public class ImagingStudy50_N {
       tgt.setStartedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getStartedElement()));
     for (org.hl7.fhir.r5.model.Reference t : src.getBasedOn())
       tgt.getBasedOnList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
+    // R5 procedure is CodeableReference, R6's Reference: when every value is a plain reference they are R6's;
+    // otherwise all of them go in 5.0 extensions (all, to keep their order)
+    boolean references = true;
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getProcedure())
-      tgt.getProcedureList().add(CodeableReference50_N.convertCodeableReferenceToRef(t));
+      references = references && t.hasReference() && !t.hasConcept() && !t.hasId() && !t.hasExtension();
+    for (org.hl7.fhir.r5.model.CodeableReference t : src.getProcedure())
+      if (references)
+        tgt.getProcedureList().add(CodeableReference50_N.convertCodeableReferenceToRef(t));
+      else
+        tgt.addExtension(PROCEDURE_EXTENSION_URL, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(t));
     if (src.hasReferrer())
       tgt.setReferrer(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getReferrer()));
     for (org.hl7.fhir.r5.model.Reference t : src.getEndpoint())
@@ -61,11 +74,11 @@ public class ImagingStudy50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.ImagingStudy tgt = new org.hl7.fhir.r5.model.ImagingStudy();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, PROCEDURE_EXTENSION_URL);
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertImagingStudyStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertImagingStudyStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getModalityList())
       tgt.getModality().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasSubject())
@@ -78,6 +91,9 @@ public class ImagingStudy50_N {
       tgt.getBasedOn().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.model.core.Reference t : src.getProcedureList())
       tgt.getProcedure().add(CodeableReference50_N.convertCodeableReference(t));
+    for (org.hl7.fhir.model.core.Extension ext : src.getExtensionList())
+      if (PROCEDURE_EXTENSION_URL.equals(ext.getUrl()) && ext.getValue() instanceof org.hl7.fhir.model.core.CodeableReference)
+        tgt.getProcedure().add(CodeableReference50_N.convertCodeableReference((org.hl7.fhir.model.core.CodeableReference) ext.getValue()));
     if (src.hasReferrer())
       tgt.setReferrer(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getReferrer()));
     for (org.hl7.fhir.model.core.Reference t : src.getEndpointList())
@@ -120,6 +136,7 @@ public class ImagingStudy50_N {
       tgt.getEndpointList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasBodySite())
       tgt.getBodySiteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getBodySite()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "bodySite", tgt.getExtension());
     for (org.hl7.fhir.r5.model.Reference t : src.getSpecimen())
       tgt.getSpecimenList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStarted())
@@ -150,8 +167,9 @@ public class ImagingStudy50_N {
       tgt.setNumberOfInstancesElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getNumberOfInstancesElement()));
     for (org.hl7.fhir.model.core.Reference t : src.getEndpointList())
       tgt.getEndpoint().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
-    for (org.hl7.fhir.model.core.CodeableReference t : src.getBodySiteList())
-      tgt.setBodySite(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
+    if (src.hasBodySite())
+      tgt.setBodySite(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getBodySiteList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "bodySite", tgt.getExtension()); // R6 allows more than one
     for (org.hl7.fhir.model.core.Reference t : src.getSpecimenList())
       tgt.getSpecimen().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStarted())
@@ -195,7 +213,8 @@ public class ImagingStudy50_N {
     if (src.hasUid())
       tgt.setUidElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getUidElement()));
     if (src.hasSopClass())
-      tgt.setSopClassElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Oid50_N.convertOidFromCoding(src.getSopClass()));
+      tgt.setSopClassElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowToR6(src.getSopClass(), (org.hl7.fhir.r5.model.Coding c) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Oid50_N.convertOidFromCoding(c),
+        (org.hl7.fhir.model.core.OidType c) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Oid50_N.convertOidToCoding(c), tgt.getExtension(), SOP_CLASS_EXTENSION_URL));
     if (src.hasNumber())
       tgt.setNumberElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getNumberElement()));
     if (src.hasExtension(NUMBER_OF_FRAMES_EXTENSION_URL))
@@ -212,8 +231,7 @@ public class ImagingStudy50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasUid())
       tgt.setUidElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getUidElement()));
-    if (src.hasSopClass())
-      tgt.setSopClass(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Oid50_N.convertOidToCoding(src.getSopClassElement()));
+    tgt.setSopClass(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getSopClassElement(), (org.hl7.fhir.model.core.OidType c) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Oid50_N.convertOidToCoding(c), src.getExtension(), tgt.getExtension(), SOP_CLASS_EXTENSION_URL));
     if (src.hasNumber())
       tgt.setNumberElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getNumberElement()));
     if (src.hasNumberOfFrames())

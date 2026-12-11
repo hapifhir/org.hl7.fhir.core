@@ -19,19 +19,18 @@ public class CoverageEligibilityRequest50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFinancialResourceStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFinancialResourceStatusCodes(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExtension(STATUS_REASON_EXTENSION_URL))
       tgt.setStatusReason(src.getExtensionByUrl(STATUS_REASON_EXTENSION_URL).getValue().primitiveValue());
     if (src.hasPriority())
       tgt.setPriority(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getPriority()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.CoverageEligibilityRequest.EligibilityRequestPurpose> t : src.getPurpose())
-      tgt.getPurposeList().add(convertEligibilityRequestPurpose(t));
+      tgt.getPurposeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertEligibilityRequestPurpose(t), src.fhirType(), "purpose"));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     for (org.hl7.fhir.r5.model.CoverageEligibilityRequest.CoverageEligibilityRequestEventComponent t : src.getEvent())
       tgt.getEventList().add(convertCoverageEligibilityRequestEventComponent(t));
-    if (src.hasServiced())
-      tgt.setServiced(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getServiced()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "serviced", tgt, tgt.getExtension());
     if (src.hasCreated())
       tgt.setCreatedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getCreatedElement()));
     if (src.hasEnterer())
@@ -59,19 +58,18 @@ public class CoverageEligibilityRequest50_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFinancialResourceStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFinancialResourceStatusCodes(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasStatusReason())
       tgt.addExtension(STATUS_REASON_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getStatusReasonElement()));
     if (src.hasPriority())
       tgt.setPriority(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getPriority()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.CoverageEligibilityRequest.EligibilityRequestPurpose> t : src.getPurposeList())
-      tgt.getPurpose().add(convertEligibilityRequestPurpose(t));
+      tgt.getPurpose().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertEligibilityRequestPurpose(t), src.fhirType(), "purpose"));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     for (org.hl7.fhir.model.core.CoverageEligibilityRequest.CoverageEligibilityRequestEventComponent t : src.getEventList())
       tgt.getEvent().add(convertCoverageEligibilityRequestEventComponent(t));
-    if (src.hasServiced())
-      tgt.setServiced(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getServiced()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "serviced", tgt, tgt.getExtension());
     if (src.hasCreated())
       tgt.setCreatedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getCreatedElement()));
     if (src.hasEnterer())
@@ -98,8 +96,7 @@ public class CoverageEligibilityRequest50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasWhen())
-      tgt.setWhen(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getWhen()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "when", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -110,8 +107,7 @@ public class CoverageEligibilityRequest50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasWhen())
-      tgt.setWhen(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getWhen()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "when", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -231,11 +227,9 @@ public class CoverageEligibilityRequest50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.CoverageEligibilityRequest.DiagnosisComponent tgt = new org.hl7.fhir.model.core.CoverageEligibilityRequest.DiagnosisComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasDiagnosisReference())
-      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getDiagnosisReference()));
-    else if (src.hasDiagnosisCodeableConcept())
-      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getDiagnosisCodeableConcept()));
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, "http://hl7.org/fhir/6.0/StructureDefinition/extension-CoverageEligibilityRequest.item.diagnosis.diagnosis");
+    if (src.hasDiagnosis() || src.hasExtension("http://hl7.org/fhir/6.0/StructureDefinition/extension-CoverageEligibilityRequest.item.diagnosis.diagnosis"))
+      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertChoiceToCodeableReference(src.getDiagnosis(), src, "http://hl7.org/fhir/6.0/StructureDefinition/extension-CoverageEligibilityRequest.item.diagnosis.diagnosis"));
     return tgt;
   }
 
@@ -245,7 +239,7 @@ public class CoverageEligibilityRequest50_N {
     org.hl7.fhir.r5.model.CoverageEligibilityRequest.DiagnosisComponent tgt = new org.hl7.fhir.r5.model.CoverageEligibilityRequest.DiagnosisComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasDiagnosis())
-      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getDiagnosis()));
+      tgt.setDiagnosis(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToChoice(src.getDiagnosis(), tgt, "http://hl7.org/fhir/6.0/StructureDefinition/extension-CoverageEligibilityRequest.item.diagnosis.diagnosis"));
     return tgt;
   }
 

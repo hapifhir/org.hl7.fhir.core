@@ -20,7 +20,7 @@ public class Location50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertLocationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertLocationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasOperationalStatus())
       tgt.setOperationalStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(src.getOperationalStatus()));
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(CODE_EXTENSION_URL))
@@ -32,7 +32,7 @@ public class Location50_N {
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDescriptionElement()));
     if (src.hasMode())
-      tgt.setModeElement(convertLocationMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getModeElement(), convertLocationMode(src.getModeElement()), src.fhirType(), "mode"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getType())
       tgt.getTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.r5.model.ExtendedContactDetail t : src.getContact())
@@ -49,8 +49,8 @@ public class Location50_N {
       tgt.setPartOf(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPartOf()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCharacteristic())
       tgt.getCharacteristicList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
-    for (Availability t : src.getHoursOfOperation())
-      tgt.setHoursOfOperation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Availability50_N.convertAvailability(t));
+    // a list in R5, one in R6: the first is R6's, the rest are kept in 5.0 extensions
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.listToChoiceR6(src, src.getExtension(), "hoursOfOperation", tgt, tgt.getExtension(), v -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Availability50_N.convertAvailability((org.hl7.fhir.r5.model.Availability) v));
     for (org.hl7.fhir.r5.model.VirtualServiceDetail t : src.getVirtualService())
       tgt.getVirtualServiceList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.VirtualServiceDetail50_N.convertVirtualServiceDetail(t));
     for (org.hl7.fhir.r5.model.Reference t : src.getEndpoint())
@@ -66,7 +66,7 @@ public class Location50_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertLocationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertLocationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasOperationalStatus())
       tgt.setOperationalStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(src.getOperationalStatus()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCodeList())
@@ -78,7 +78,7 @@ public class Location50_N {
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getDescriptionElement()));
     if (src.hasMode())
-      tgt.setModeElement(convertLocationMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getModeElement(), convertLocationMode(src.getModeElement()), src.fhirType(), "mode"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getTypeList())
       tgt.getType().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.model.core.ExtendedContactDetail t : src.getContactList())
@@ -95,8 +95,7 @@ public class Location50_N {
       tgt.setPartOf(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPartOf()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCharacteristicList())
       tgt.getCharacteristic().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
-    if (src.hasHoursOfOperation())
-      tgt.getHoursOfOperation().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Availability50_N.convertAvailability(src.getHoursOfOperation()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToListR5(src, src.getExtension(), "hoursOfOperation", tgt, tgt.getExtension(), v -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Availability50_N.convertAvailability((org.hl7.fhir.model.core.Availability) v));
     for (org.hl7.fhir.model.core.VirtualServiceDetail t : src.getVirtualServiceList())
       tgt.getVirtualService().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.VirtualServiceDetail50_N.convertVirtualServiceDetail(t));
     for (org.hl7.fhir.model.core.Reference t : src.getEndpointList())
