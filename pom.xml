@@ -1072,11 +1072,12 @@
             <!-- Source code standards, applied with Spotless. Run with:
                    mvn spotless:apply -P SPOTLESS   (changes files)
                    mvn spotless:check -P SPOTLESS   (reports without changing files)
+                 org.hl7.fhir.core.generator isn't a module of this pom, so run it there separately:
+                   mvn -f org.hl7.fhir.core.generator/pom.xml spotless:apply -P SPOTLESS
                  Spotless isn't bound to a build phase, so other goals run with this profile do nothing extra.
-                 The version is pinned here because the version inherited from hapi-fhir doesn't support
-                 lineEndings PRESERVE. combine.self="override" drops the formatting steps hapi-fhir configures.
-                 Generated code is excluded, because the next generator run would overwrite any changes. Fix
-                 those files in their generator instead (see .claude/rules/generated-code.md). -->
+                 The only standard applied is LF line endings in .java files. This includes generated code:
+                 the generators write LF too. combine.self="override" drops the formatting steps hapi-fhir
+                 configures. -->
             <id>SPOTLESS</id>
             <build>
                 <plugins>
@@ -1085,14 +1086,14 @@
                         <artifactId>spotless-maven-plugin</artifactId>
                         <version>2.46.1</version>
                         <configuration combine.self="override">
-                            <!-- Keeps each file's line endings. Files that mix CRLF and LF are still normalized. -->
-                            <lineEndings>PRESERVE</lineEndings>
+                            <lineEndings>UNIX</lineEndings>
                             <java>
+                                <!-- configuration/ and add-ons-config*/ hold the core generator's templates. -->
                                 <includes>
-                                    <include>src/main/java/**/*.java</include>
-                                    <include>src/test/java/**/*.java</include>
+                                    <include>src/**/*.java</include>
+                                    <include>configuration/**/*.java</include>
+                                    <include>add-ons-config*/**/*.java</include>
                                 </includes>
-                                <removeUnusedImports/>
                             </java>
                         </configuration>
                     </plugin>

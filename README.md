@@ -223,7 +223,7 @@ If a constant is combined with other input, for example by concatenation, the ca
 
 ### Spotless
 
-The `SPOTLESS` profile applies source code standards with the [Spotless Maven plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven). It currently only removes unused imports. Spotless isn't bound to a build phase, so it only runs when you call one of its goals.
+The `SPOTLESS` profile applies source code standards with the [Spotless Maven plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven). It currently only enforces LF line endings in `.java` files. Spotless isn't bound to a build phase, so it only runs when you call one of its goals.
 
 To apply the standards to the whole project, or to a single module:
 ```
@@ -236,12 +236,12 @@ To report files that don't meet the standards, without changing them:
 mvn spotless:check -P SPOTLESS
 ```
 
-Generated code is excluded, because the next generator run would overwrite any changes. Fix generated files in their generator instead. See [.claude/rules/generated-code.md](.claude/rules/generated-code.md) for which files are generated.
+`org.hl7.fhir.core.generator` isn't a module of the root pom, so run Spotless for it separately. This also covers its templates in `configuration/` and `add-ons-config*/`:
+```
+mvn -f org.hl7.fhir.core.generator/pom.xml spotless:apply -P SPOTLESS
+```
 
-The profile keeps each file's line endings, but Spotless normalizes files that mix CRLF and LF, and some files in this project do. After `spotless:apply`, put back the files whose only change is their line endings:
-```
-git diff --name-only | while read -r f; do git diff --quiet --ignore-cr-at-eol -- "$f" && git checkout -- "$f"; done
-```
+Generated code is included. The code generators write LF line endings, so regenerating doesn't undo the standard.
 
 ### Using Claude Code
 

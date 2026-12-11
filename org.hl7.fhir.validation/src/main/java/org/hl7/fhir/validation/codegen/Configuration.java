@@ -1,7 +1,6 @@
 package org.hl7.fhir.validation.codegen;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.HashMap;
@@ -36,16 +35,24 @@ public class Configuration {
     return "r6".equals(targetVersion);
   }
   
-  public Configuration(String path) throws FileNotFoundException, IOException {
-    license = FileUtilities.fileToString(Utilities.path(path, "license.txt"));
+  public Configuration(String path) throws IOException {
+    license = readTemplateAndNormalizeLineEndings(Utilities.path(path, "license.txt"));
     ini = new IniFile(Utilities.path(path, "configuration.ini"));
     for (File jfn : ManagedFileAccess.file(path).listFiles()) {
       if (jfn.getName().endsWith(".java")) {
-        adornments.put(FileUtilities.changeFileExt(jfn.getName(), ""), FileUtilities.fileToString(jfn));
+        adornments.put(FileUtilities.changeFileExt(jfn.getName(), ""), readTemplateAndNormalizeLineEndings(jfn.getAbsolutePath()));
       }
     }
   }
   
+
+  /**
+   * Reads a template with LF line endings, whatever line endings the file has, because templates are
+   * copied into the generated code as they are and the generated code uses LF.
+   */
+  private static String readTemplateAndNormalizeLineEndings(String path) throws IOException {
+    return FileUtilities.fileToString(path).replace("\r\n", "\n");
+  }
 
   public String getLicense() {
     return license;

@@ -70,14 +70,14 @@ public class ConstraintJavaGenerator {
     File destFile = ManagedFileAccess.file(Utilities.path(folder, name+".java"));
     OutputStreamWriter dest = new OutputStreamWriter(ManagedFileAccess.outStream(destFile), "UTF-8");
     
-    dest.write("package "+packageName+";\r\n");
-    dest.write("\r\n");
-    dest.write("import org.hl7.fhir.r5.model.ProfilingWrapper;\r\n");
-    dest.write("\r\n");
-    dest.write("public class "+name+" {\r\n");
-    dest.write("\r\n");
+    dest.write("package "+packageName+";\n");
+    dest.write("\n");
+    dest.write("import org.hl7.fhir.r5.model.ProfilingWrapper;\n");
+    dest.write("\n");
+    dest.write("public class "+name+" {\n");
+    dest.write("\n");
     
-    dest.write("}\r\n");
+    dest.write("}\n");
     dest.flush();
     dest.close();
     return destFile.getAbsolutePath();
