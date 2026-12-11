@@ -47,11 +47,11 @@ public class Configuration {
   
 
   /**
-   * Reads a template with LF line endings, whatever line endings the file has, because templates are
-   * copied into the generated code as they are and the generated code uses LF.
+   * Reads a template with LF line endings, because templates are copied into the generated code as they
+   * are and the generated code uses LF. CRLF and lone CR line endings both become LF.
    */
   private static String readTemplateAndNormalizeLineEndings(String path) throws IOException {
-    return FileUtilities.fileToString(path).replace("\r\n", "\n");
+    return FileUtilities.fileToString(path).replace("\r\n", "\n").replace('\r', '\n');
   }
 
   public String getLicense() {
