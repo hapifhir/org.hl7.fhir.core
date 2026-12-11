@@ -6212,6 +6212,23 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       }
       return null;
     }
+    if ("#".equals(ref)) {
+      // a signing Provenance's target of '#' is the Provenance itself (it signs itself as well as the Bundle - see the
+      // signatures page): only for Provenance.target, in a Provenance that is the resource of an entry of a Bundle.
+      // Elsewhere, '#' is the container resource, as below
+      Element provenance = source == null ? null : source.getParentForValidator();
+      Element entry = provenance == null ? null : provenance.getParentForValidator();
+      Element bundle = entry == null ? null : entry.getParentForValidator();
+      if ("target".equals(source == null ? null : source.getName()) && provenance != null && "Provenance".equals(provenance.fhirType())
+          && provenance.getSpecial() == SpecialElement.BUNDLE_ENTRY && bundle != null && bundle.getProperty().isResource() && "Bundle".equals(bundle.fhirType())) {
+        ResolvedReference rr = new ResolvedReference();
+        rr.setResource(provenance);
+        rr.setFocus(provenance);
+        rr.setExternal(false);
+        rr.setStack(new NodeStack(context, provenance, provenance.fhirType(), validationLanguage));
+        return rr;
+      }
+    }
     if (ref.startsWith("#")) {
       // work back through the parent list, tracking the stack as we go 
       // really, there should only be one level for this (contained resources cannot contain
