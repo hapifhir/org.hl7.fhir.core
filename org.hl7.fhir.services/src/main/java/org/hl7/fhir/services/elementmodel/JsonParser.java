@@ -72,6 +72,8 @@ public class JsonParser extends ParserBase {
   private boolean elideElements;
 
   @Getter @Setter private boolean canonicalizeXhtml;
+  // canonical output writes decimals as they are in the resource (the JAdES proposal's json-lexical, for discussion)
+  @Getter @Setter private boolean lexicalNumbers;
 //  private boolean suppressResourceType;
 
   private Element baseElement;
@@ -804,7 +806,9 @@ public class JsonParser extends ParserBase {
     markedXhtml = false;
     OutputStreamWriter osw = new OutputStreamWriter(stream, "UTF-8");
     if (style == OutputStyle.CANONICAL) {
-      json = new JsonCreatorCanonical(osw);
+      JsonCreatorCanonical jc = new JsonCreatorCanonical(osw);
+      jc.setLexical(lexicalNumbers);
+      json = jc;
     } else if (style == OutputStyle.PRETTY) {
       json = new JsonCreatorDirect(osw, true, allowComments);
     } else {
@@ -1035,7 +1039,12 @@ public class JsonParser extends ParserBase {
       json.value(Integer.valueOf(item.getValue()));
     } else if (Utilities.existsInList(type, "decimal")) {
       try {
-        json.value(new BigDecimal(item.getValue()));
+        BigDecimal bd = new BigDecimal(item.getValue());
+        if (lexicalNumbers) {
+          json.valueNum(item.getValue().trim());
+        } else {
+          json.value(bd);
+        }
       } catch (Exception e) {
         throw new NumberFormatException(context.formatMessage(I18nConstants.ERROR_WRITING_NUMBER__TO_JSON, item.getValue()));
       }

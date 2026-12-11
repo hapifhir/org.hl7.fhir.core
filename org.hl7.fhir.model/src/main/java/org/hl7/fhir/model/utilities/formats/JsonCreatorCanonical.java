@@ -57,11 +57,19 @@ public class JsonCreatorCanonical implements JsonCreator {
     }
   }
 
+  // numbers given as text (valueNum) are written as given, not as RFC 8785 has them: the lexical-preserving
+  // canonicalization of the JAdES proposal (for discussion), where 1.10 stays 1.10
+  private boolean lexical;
+
+  public void setLexical(boolean lexical) {
+    this.lexical = lexical;
+  }
+
   private class JsonCanPresentedNumberValue extends JsonCanValue {
     private String value;
     private JsonCanPresentedNumberValue(String name, String value) {
       super(name);
-      this.value = canonicaliseDecimal(value);  
+      this.value = lexical ? value : canonicaliseDecimal(value);  
     }
     
   }

@@ -119,6 +119,13 @@ public class ManagedFileAccess {
    * Resolves each path to where it really is (see {@link #realPath}), or to its normalised absolute form if it can't
    * be resolved, then drops duplicates and paths inside other ones (see {@link #getUniquePaths})
    *
+   * <p>
+   * A folder can have more than one real name. On Windows, a mapped network drive (K:\ig) is also its share
+   * (\\server\share\ig): toRealPath() keeps the drive letter, but File.getCanonicalPath() gives the share (since Java
+   * 24 it asks the file system for the final name), so code that lists a folder by canonical paths then asks for files
+   * under the share. So the folder is allowed by its canonical name too, where that differs. It's the same folder, as
+   * the file system names it: this allows nothing new
+   *
    * @param paths the folders, absolute or relative to the current folder. Null entries are ignored
    * @return the real paths, with no duplicates and none inside another
    */
@@ -129,10 +136,28 @@ public class ManagedFileAccess {
         if (path != null) {
           java.nio.file.Path realPath = realPath(path);
           realPaths.add(realPath != null ? realPath.toString() : java.nio.file.Paths.get(path).toAbsolutePath().normalize().toString());
+          java.nio.file.Path canonicalPath = realPathOfCanonicalName(path);
+          if (canonicalPath != null) {
+            realPaths.add(canonicalPath.toString());
+          }
         }
       }
     }
     return getUniquePaths(realPaths);
+  }
+
+  /**
+   * The real path (see {@link #realPath}) of the name File.getCanonicalPath() gives an existing folder: that's what
+   * {@link #inAllowedPaths} makes of a path under the folder that was named that way. Null if the folder doesn't exist
+   * or can't be resolved
+   */
+  private static @Nullable java.nio.file.Path realPathOfCanonicalName(String path) {
+    try {
+      File f = new File(path);
+      return f.isDirectory() ? realPath(f.getCanonicalPath()) : null;
+    } catch (IOException | SecurityException e) {
+      return null;
+    }
   }
 
   protected static @Nonnull List<String> getUniquePaths(List<String> realPaths) {

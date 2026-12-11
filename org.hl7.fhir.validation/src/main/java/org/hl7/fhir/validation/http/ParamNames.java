@@ -26,6 +26,11 @@ public final class ParamNames  {
   @Deprecated
   public static final String CHECK_DISPLAY = "checkDisplay";
   public static final String RESOURCE_ID_RULE = "resourceIdRule";
+  /**
+   * true: a wrong display is a warning, not an error (as -display-issues-are-warnings does for the whole server); false:
+   * an error. When it's not given, the server's own setting applies
+   */
+  public static final String DISPLAY_WARNINGS = "displayWarnings";
   public static final String ASSUME_VALID_REST_REFERENCES = "assumeValidRestReferences";
   public static final String HINT_ABOUT_NON_MUST_SUPPORT = "hintAboutNonMustSupport";
   public static final String WANT_INVARIANTS_IN_MESSAGES = "wantInvariantsInMessages";

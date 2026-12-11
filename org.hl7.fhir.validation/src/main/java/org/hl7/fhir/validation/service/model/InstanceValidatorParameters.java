@@ -57,6 +57,7 @@ public class InstanceValidatorParameters {
     this.resourceIdRule = instanceValidatorParameters.resourceIdRule;
     this.maxValidationMessages = instanceValidatorParameters.getMaxValidationMessages();
     this.codeSystemValidationSizeLimit = instanceValidatorParameters.codeSystemValidationSizeLimit;
+    this.displayWarnings = instanceValidatorParameters.displayWarnings;
   }
 
   /**
@@ -320,6 +321,14 @@ public class InstanceValidatorParameters {
   @SerializedName("noExperimentalContent")
   private boolean noExperimentalContent;
 
+  /**
+   * Whether a wrong display is a warning rather than an error, for this validation; null (the default) leaves it to the
+   * ValidationEngine's own setting (-display-issues-are-warnings)
+   */
+  @JsonProperty("displayWarnings")
+  @SerializedName("displayWarnings")
+  private Boolean displayWarnings;
+
   @JsonProperty("showTerminologyRouting")
   @SerializedName("showTerminologyRouting")
   private boolean showTerminologyRouting = false;
@@ -331,6 +340,19 @@ public class InstanceValidatorParameters {
   @JsonProperty("profiles")
   @SerializedName("profiles")
   private List<String> profiles = new ArrayList<String>();
+
+  @SerializedName("displayWarnings")
+  @JsonProperty("displayWarnings")
+  public Boolean getDisplayWarnings() {
+    return displayWarnings;
+  }
+
+  @SerializedName("displayWarnings")
+  @JsonProperty("displayWarnings")
+  public InstanceValidatorParameters setDisplayWarnings(Boolean displayWarnings) {
+    this.displayWarnings = displayWarnings;
+    return this;
+  }
 
   @SerializedName("unknownCodeSystemsCauseErrors")
   @JsonProperty("unknownCodeSystemsCauseErrors")
@@ -742,12 +764,13 @@ public class InstanceValidatorParameters {
       && timeout == that.timeout
       && Objects.equals(resourceIdRule, that.resourceIdRule)
       && Objects.equals(maxValidationMessages, that.maxValidationMessages)
-      && codeSystemValidationSizeLimit == that.codeSystemValidationSizeLimit;
+      && codeSystemValidationSizeLimit == that.codeSystemValidationSizeLimit
+      && Objects.equals(displayWarnings, that.displayWarnings);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(assumeValidRestReferences, hintAboutNonMustSupport, htmlOutput, outputStyle, extensions, wantInvariantsInMessages, noInvariants, questionnaireMode, unknownCodeSystemsCauseErrors, level, bestPracticeLevel, forPublication, htmlInMarkdownCheck, noUnicodeBiDiControlChars, crumbTrails, showMessageIds, allowExampleUrls, showMessagesFromReferences, securityChecks, noExperimentalContent, showTerminologyRouting, expansionParameters, profiles, doImplicitFHIRPathStringConversion, fhirPathTypesCaseInsensitive, allowDoubleQuotesInFHIRPath, bundleValidationRules, jurisdiction, usages, launchContexts, timeout, resourceIdRule,maxValidationMessages, codeSystemValidationSizeLimit);
+    return Objects.hash(assumeValidRestReferences, hintAboutNonMustSupport, htmlOutput, outputStyle, extensions, wantInvariantsInMessages, noInvariants, questionnaireMode, unknownCodeSystemsCauseErrors, level, bestPracticeLevel, forPublication, htmlInMarkdownCheck, noUnicodeBiDiControlChars, crumbTrails, showMessageIds, allowExampleUrls, showMessagesFromReferences, securityChecks, noExperimentalContent, showTerminologyRouting, expansionParameters, profiles, doImplicitFHIRPathStringConversion, fhirPathTypesCaseInsensitive, allowDoubleQuotesInFHIRPath, bundleValidationRules, jurisdiction, usages, launchContexts, timeout, resourceIdRule,maxValidationMessages, codeSystemValidationSizeLimit, displayWarnings);
   }
 
   @Override
@@ -787,6 +810,7 @@ public class InstanceValidatorParameters {
       ", resourceIdRule=" + resourceIdRule +
       ", maxValidationMessages=" + maxValidationMessages +
       ", codeSystemValidationSizeLimit=" + codeSystemValidationSizeLimit +
+      ", displayWarnings=" + displayWarnings +
       '}';
   }
 }

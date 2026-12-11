@@ -1239,7 +1239,8 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
 
     validator.setValidationLanguage(language);
-    validator.getSettings().setDisplayWarningMode(isDisplayWarnings());
+    // the parameters can say, for this validation; otherwise the engine's setting
+    validator.getSettings().setDisplayWarningMode(instanceValidatorParameters.getDisplayWarnings() != null ? instanceValidatorParameters.getDisplayWarnings() : isDisplayWarnings());
     validator.getSettings().setRegistryAnswerCache(registryAnswerCache);
     if (language != null) {
       if (locale == null) {
