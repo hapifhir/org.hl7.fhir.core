@@ -1187,11 +1187,29 @@ public class ValueSetValidator extends ValueSetProcessBase {
           res = new ValidationResult(system, wv, null, null);
         }
       } else if ((res != null && !res.isOk())) {
-        String msg = context.formatMessagePlural(1, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_, valueset.getVersionedUrl(), "'"+code.toString()+"'");
-        res.addMessage(msg);
-        res.getIssues().addAll(makeIssue(IssueSeverity.ERROR, IssueType.CODEINVALID, path+".code", msg, OpIssueCode.NotInVS, null, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_ONE));
-        addInvalidValueSetIssues(res);
-        res.mineIssues(res.getIssues());
+        // the code isn't in the code system (the version of it that was used). But an include of a code system, or
+        // a version of it, that isn't known might have it: then whether it's in the value set can't be said, and
+        // that's what is reported, not that it isn't in the value set
+        ValidationProcessInfo vsInfo = new ValidationProcessInfo();
+        Boolean ok = codeInValueSet(path, system, wv, code.getVersion(), code.getCode(), code.getDisplay(), vsInfo);
+        if (ok == null && unknownSystems != null && !unknownSystems.isEmpty()) {
+          for (OperationOutcomeIssueComponent iss : vsInfo.getIssues()) {
+            if (!hasIssue(res.getIssues(), iss.getDetails().getText())) {
+              res.getIssues().add(iss);
+              if (iss.getSeverity() == OperationOutcome.IssueSeverity.ERROR) {
+                res.addMessage(iss.getDetails().getText());
+              }
+            }
+          }
+          res.setErrorClass(TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED);
+          res.mineIssues(res.getIssues());
+        } else {
+          String msg = context.formatMessagePlural(1, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_, valueset.getVersionedUrl(), "'"+code.toString()+"'");
+          res.addMessage(msg);
+          res.getIssues().addAll(makeIssue(IssueSeverity.ERROR, IssueType.CODEINVALID, path+".code", msg, OpIssueCode.NotInVS, null, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_ONE));
+          addInvalidValueSetIssues(res);
+          res.mineIssues(res.getIssues());
+        }
       }
     }
     if (res != null && res.isOk()) { // check that there aren't issues that should make it fail anyway
@@ -1283,8 +1301,11 @@ public class ValueSetValidator extends ValueSetProcessBase {
     if (valueset == null) {
       return null;
     }
+    // the includes of the value sets it imports count too: a version one of them names is a version the value set uses
+    List<ConceptSetComponent> includes = new ArrayList<>();
+    collectIncludes(valueset, includes, new HashSet<>());
     if (version != null) {
-      for (ConceptSetComponent inc : valueset.getCompose().getIncludeList()) {
+      for (ConceptSetComponent inc : includes) {
         if (version.equals(inc.getVersion())) {
           return version;
         }
@@ -1292,8 +1313,12 @@ public class ValueSetValidator extends ValueSetProcessBase {
     }
 
     String v = null;
+    boolean anyVersion = false;
     List<ConceptSetComponent> list = new ArrayList<>();
-    for (ConceptSetComponent inc : valueset.getCompose().getIncludeList()) {
+    for (ConceptSetComponent inc : includes) {
+      if (inc.hasSystem() && inc.getSystem().equals(system) && !inc.hasVersion()) {
+        anyVersion = true;
+      }
       if (inc.hasSystem() && inc.getSystem().equals(system) && inc.hasVersion()) {
         if (v == null || VersionUtilities.isThisOrLater(v, inc.getVersion(), VersionUtilities.VersionPrecision.PATCH)) {
           v = inc.getVersion();
@@ -1323,7 +1348,10 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
     }
     if (list.isEmpty()) {
-      return v;
+      // none of the versions the value set names has the code. If it also includes the code system
+      // without a version (any version), that include may: no version is implied, and the includes
+      // decide between them (they're a union)
+      return anyVersion ? null : v;
     } else {
       if (list.size() > 1) {
         list.sort((a, b) -> -VersionUtilities.compareVersionsGeneral(a.getVersion(), b.getVersion()));
@@ -1331,6 +1359,22 @@ public class ValueSetValidator extends ValueSetProcessBase {
       return list.get(0).getVersion();
     }
   }
+  private void collectIncludes(ValueSet vs, List<ConceptSetComponent> includes, Set<ValueSet> visited) {
+    if (vs == null || !visited.add(vs)) {
+      return;
+    }
+    for (ConceptSetComponent inc : vs.getCompose().getIncludeList()) {
+      includes.add(inc);
+      // the imported value sets are looked up here, not through getVs: that reports one that can't be found, when the
+      // code is checked against it
+      for (UriType uri : inc.getValueSetList()) {
+        collectIncludes(context.findTxResource(ValueSet.class, getCu().pinValueSet(uri.getValue(), expansionParameters),
+          ExtensionUtilities.getVersionResolutionRules(uri), null, valueset), includes, visited);
+      }
+    }
+  }
+
+
 
   private boolean hasDesignationValue(ConceptDefinitionComponent cd, String display) {
     for (ConceptDefinitionDesignationComponent d : cd.getDesignationList()) {
@@ -2188,11 +2232,30 @@ public class ValueSetValidator extends ValueSetProcessBase {
 
       int i = 0;
       int c = 0;
+      // what an include that can't be checked (its code system, or that version of it, isn't known) reports is
+      // held back: it's only why the code can't be found if no other include has it
+      List<OperationOutcomeIssueComponent> uncheckedIncludeIssues = new ArrayList<>();
+      Set<String> uncheckedIncludeSystems = new HashSet<>();
       for (ConceptSetComponent vsi : valueset.getCompose().getIncludeList()) {
-        if ((determinedVersion == null || determinedVersion.equals(vsi.getVersion())) && shouldUseThisVersion(vsi, vsi.getSystem(), version)) {
+        // an include with no version is any version of the code system, so it's considered whatever version was picked
+        if ((determinedVersion == null || !vsi.hasVersion() || determinedVersion.equals(vsi.getVersion())) && shouldUseThisVersion(vsi, vsi.getSystem(), version)) {
+          int issueCount = info.getIssues().size();
+          Set<String> unknownBefore = unknownSystems == null ? null : new HashSet<>(unknownSystems);
           Boolean ok = inComponent(path, vsi, i, system, version, instanceVersion, code, display,valueset.getCompose().getIncludeList().size() == 1, info, vspath + ".include[" + c + "]", info.getIssues(), false);
           i++;
           c++;
+          if (ok == null) {
+            List<OperationOutcomeIssueComponent> added = info.getIssues().subList(issueCount, info.getIssues().size());
+            uncheckedIncludeIssues.addAll(added);
+            added.clear();
+            if (unknownBefore != null) {
+              for (String us : unknownSystems) {
+                if (!unknownBefore.contains(us)) {
+                  uncheckedIncludeSystems.add(us);
+                }
+              }
+            }
+          }
           if (ok == null && result != null && result == false) {
             result = null;
           } else if (ok != null && ok) {
@@ -2214,6 +2277,12 @@ public class ValueSetValidator extends ValueSetProcessBase {
             result = false;
           }
         }
+      }
+      if (result == null || !result) {
+        info.getIssues().addAll(uncheckedIncludeIssues);
+      } else if (unknownSystems != null) {
+        // an include has the code: the unknown code systems of the includes that couldn't be checked didn't decide anything
+        unknownSystems.removeAll(uncheckedIncludeSystems);
       }
     } 
 
@@ -2373,13 +2442,18 @@ public class ValueSetValidator extends ValueSetProcessBase {
     if (result == null && valueset != null && system != null) {
       Set<String> impliedVersions = new HashSet<>();
       Set<Element> impliedElements = new HashSet<>();
+      boolean anyVersion = false;
       for (ConceptSetComponent inc : valueset.getCompose().getIncludeList()) {
         if (system.equals(inc.getSystem()) && inc.hasVersion()) {
           impliedVersions.add(inc.getVersion());
           impliedElements.add(inc);
+        } else if (system.equals(inc.getSystem())) {
+          anyVersion = true;
         }
       }
-      if (impliedVersions.size() == 1) {
+      // an include of the code system with no version is any version of it, so one version named
+      // by another include doesn't imply the version
+      if (impliedVersions.size() == 1 && !anyVersion) {
         result = impliedVersions.iterator().next();
         vssrc.setElement(impliedElements.iterator().next());
       }
@@ -2891,6 +2965,8 @@ public class ValueSetValidator extends ValueSetProcessBase {
     if (vs == null) {
       return false;
     } else {
+      // the imported value set's unknown code systems are this one's: they're what its answer was caused by
+      vs.setUnknownSystems(unknownSystems);
       Boolean ok = vs.codeInValueSet(path, system, version, instanceVersion, code, display, info);
       return ok;
     }

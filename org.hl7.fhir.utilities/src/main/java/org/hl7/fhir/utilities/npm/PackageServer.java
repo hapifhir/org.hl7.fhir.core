@@ -5,7 +5,6 @@ import org.hl7.fhir.utilities.http.HTTPAuthenticationMode;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -108,12 +107,13 @@ public class PackageServer {
     return null;
   }
 
-  @Nullable
   private static HTTPAuthenticationMode getModeFromPOJO(ServerDetailsPOJO pojo) {
-    if (pojo.getAuthenticationType().equalsIgnoreCase("basic")) return HTTPAuthenticationMode.BASIC;
-    if (pojo.getAuthenticationType().equalsIgnoreCase("token")) return HTTPAuthenticationMode.TOKEN;
-    if (pojo.getAuthenticationType().equalsIgnoreCase("apikey")) return HTTPAuthenticationMode.APIKEY;
-    return null;
+    String type = pojo.getAuthenticationType();
+    if (type == null) return HTTPAuthenticationMode.NONE;
+    if (type.equalsIgnoreCase("basic")) return HTTPAuthenticationMode.BASIC;
+    if (type.equalsIgnoreCase("token")) return HTTPAuthenticationMode.TOKEN;
+    if (type.equalsIgnoreCase("apikey")) return HTTPAuthenticationMode.APIKEY;
+    return HTTPAuthenticationMode.NONE;
   }
 
   public static List<PackageServer> getConfiguredServers() {

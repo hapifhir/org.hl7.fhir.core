@@ -3840,13 +3840,10 @@
       "code" : "http://snomed.info/sct/83821000000107/version/20261021"
     },
     {
-      "code" : "http://snomed.info/sct/731000124108/version/20240301"
+      "code" : "http://snomed.info/sct/731000124108/version/20250901"
     },
     {
       "code" : "http://snomed.info/sct/731000124108/version/20260901"
-    },
-    {
-      "code" : "http://snomed.info/sct/731000124108/version/20250901"
     },
     {
       "code" : "http://snomed.info/sct/11010000107/version/20261021"

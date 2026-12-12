@@ -16,6 +16,9 @@ import org.hl7.fhir.model.core.Extension;
 import org.hl7.fhir.model.core.MarkdownType;
 import org.hl7.fhir.model.core.PackageInformation;
 import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.model.core.ValueSet.ConceptReferenceComponent;
+import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.core.UriType;
 import org.hl7.fhir.model.core.UrlType;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
@@ -42,6 +45,10 @@ import org.hl7.fhir.utilities.VersionUtilities;
  * other way (e.g. HAPI) should call these methods itself.
  */
 public class PackageHackerRN {
+
+  private static final String DESIGNATION_USE = "http://hl7.org/fhir/ValueSet/designation-use";
+  private static final String SNOMED_CT = "http://snomed.info/sct";
+  private static final String ACCEPTABLE = "900000000000549004";
 
   private static final String SIMPLE_QUANTITY = "http://hl7.org/fhir/StructureDefinition/SimpleQuantity";
 
@@ -272,7 +279,30 @@ public class PackageHackerRN {
         fixSimpleQuantity(ed);
       }
     }
+    if (cr instanceof ValueSet && DESIGNATION_USE.equals(cr.getUrl())) {
+      fixDesignationUse((ValueSet) cr);
+    }
     return cr;
+  }
+
+  /**
+   * The terminology committee decided that a value set's expansion gives the code system's display, when it differs
+   * from the value set's display, as a designation with use SNOMED CT 900000000000549004 (Acceptable). Published versions
+   * of designation-use (R4, R4B, R5) only list 900000000000003001 and 900000000000013009, so the extensible binding on
+   * designation.use complains about it. Add it to the enumerated SNOMED CT include, if it's not already there
+   */
+  static void fixDesignationUse(ValueSet vs) {
+    for (ConceptSetComponent inc : vs.getCompose().getIncludeList()) {
+      if (SNOMED_CT.equals(inc.getSystem()) && !inc.hasVersion() && inc.hasConcept() && !inc.hasFilter() && !inc.hasValueSet()) {
+        for (ConceptReferenceComponent c : inc.getConceptList()) {
+          if (ACCEPTABLE.equals(c.getCode())) {
+            return;
+          }
+        }
+        inc.addConcept().setCode(ACCEPTABLE).setDisplay("Acceptable");
+        return;
+      }
+    }
   }
 
   /**

@@ -376,6 +376,34 @@ public class ValueSetExpander extends ValueSetProcessBase {
     return n;
   }
 
+  /**
+   * Where the value set gives its own display for a code it lists, that is the display in the expansion,
+   * and the code system's display - the one a Coding made from the expansion uses - is returned with it
+   * as a designation (use SNOMED CT 900000000000549004, acceptable). (Not when the value set's display is
+   * in another language: then it isn't standing in for the code system's display.)
+   */
+  private void addCodeSystemDisplay(ValueSetExpansionContainsComponent n, String vsDisplay, String csDisplay, String vsLang, String csLang) {
+    if (n == null || Utilities.noString(vsDisplay) || Utilities.noString(csDisplay) || vsDisplay.equals(csDisplay) || !vsDisplay.equals(n.getDisplay())) {
+      return;
+    }
+    String vl = Utilities.noString(vsLang) ? csLang : vsLang;
+    if (!Utilities.noString(vl) && !Utilities.noString(csLang) && !vl.equals(csLang)) {
+      return;
+    }
+    for (ConceptReferenceDesignationComponent d : n.getDesignationList()) {
+      if (d.hasUse() && "http://snomed.info/sct".equals(d.getUse().getSystem()) && "900000000000549004".equals(d.getUse().getCode()) && csDisplay.equals(d.getValue())) {
+        return; // already there (a code listed more than once)
+      }
+    }
+    ConceptReferenceDesignationComponent d = new ConceptReferenceDesignationComponent();
+    if (!Utilities.noString(csLang)) {
+      d.setLanguage(csLang);
+    }
+    d.setUse(new Coding().setSystem("http://snomed.info/sct").setCode("900000000000549004"));
+    d.setValue(csDisplay);
+    n.getDesignationList().add(0, d);
+  }
+
   private String findParamValue(List<ValueSetExpansionParameterComponent> list, String name) {
     for (ValueSetExpansionParameterComponent p : list) {
       if (name.equals(p.getName()) && p.hasValue()) {
@@ -2060,9 +2088,10 @@ public class ValueSetExpander extends ValueSetProcessBase {
               continue;
             }
             String vstatus = determineStatus(cs, def);
-            addCode(dwc, inc.getSystem(), cs.getVersion(), ecode, !Utilities.noString(c.getDisplay()) ? c.getDisplay() : def.getDisplay(), c.hasDisplay() ? vsSrc.getLanguage() : cs.getLanguage(),
+            ValueSetExpansionContainsComponent n = addCode(dwc, inc.getSystem(), cs.getVersion(), ecode, !Utilities.noString(c.getDisplay()) ? c.getDisplay() : def.getDisplay(), c.hasDisplay() ? vsSrc.getLanguage() : cs.getLanguage(),
               null, mergeDesignations(cs, def, convertDesignations(c.getDesignationList())), expParams, isAbstract, inactive, imports, noInactive, false,
               exp.getPropertyList(), makeCSProps(def.getDefinition(), def.getPropertyList()), cs, null, def.getExtension(), c.getExtension(), exp, vstatus);
+            addCodeSystemDisplay(n, c.getDisplay(), def.getDisplay(), vsSrc.getLanguage(), cs.getLanguage());
           }
         }
       }

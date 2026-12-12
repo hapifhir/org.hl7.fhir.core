@@ -134,8 +134,7 @@ public class ImplementationGuideValidator extends BaseValidator {
         }
         if (settings.isForPublication()) { 
           try {
-            PackageClient pc = new PackageClient(PackageServer.primaryServer(), registryAnswers());
-            List<PackageInfo> list = pc.getVersions(packageId);
+            List<PackageInfo> list = getVersionsFromServers(pcm, packageId);
             Collections.sort(list, new org.hl7.fhir.utilities.npm.PackageInfo.PackageInfoVersionSorter());
             String lver = pcm.getLatestVersion(packageId, true);
             String date = null;
@@ -155,6 +154,25 @@ public class ImplementationGuideValidator extends BaseValidator {
       warning(errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), version != null, I18nConstants.IG_DEPENDENCY_EXCEPTION, e.getMessage());
     }
     return ok;
+  }
+
+  /**
+   * The package's versions from the first of the package cache manager's servers (the ones configured
+   * in fhir-settings.json, then the defaults unless they're ignored) that answers.
+   */
+  private List<PackageInfo> getVersionsFromServers(FilesystemPackageCacheManager pcm, String packageId) throws IOException {
+    IOException last = null;
+    for (PackageServer server : pcm.getPackageServers()) {
+      try {
+        return new PackageClient(server, registryAnswers()).getVersions(packageId);
+      } catch (IOException e) {
+        last = e;
+      }
+    }
+    if (last != null) {
+      throw last;
+    }
+    return new ArrayList<>();
   }
 
   private @Nonnull String getVersionSuffix() {

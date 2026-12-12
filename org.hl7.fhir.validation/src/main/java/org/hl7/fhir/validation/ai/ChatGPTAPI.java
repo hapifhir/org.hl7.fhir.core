@@ -51,7 +51,7 @@ public class ChatGPTAPI extends AIAPI {
       }
 
       StringBuilder systemPrompt = new StringBuilder();
-      for (String s : config.forceArray("prompt").asStrings()) {
+      for (String s : config.forceArray("system-prompt").asStrings()) {
         systemPrompt.append(s);
         systemPrompt.append("\n");
       }

@@ -2709,6 +2709,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         ok = false;
       }
     }
+    if (ExtensionDefinitions.EXT_REGEX.equals(u) && element.hasChild("value", false)) {
+      // a regex in content: check it is portable, and not malicious, wherever the extension is (FHIRPath's rules for regexes are taken to apply to it too)
+      String regex = element.getNamedChild("value", false).primitiveValue();
+      if (regex != null) {
+        ok = checkRegex(errors, stack, regex) && ok;
+      }
+    }
     if (ex != null) {
       trackUsage(ex, valContext, element);
       // check internal definitions are coherent
@@ -8680,6 +8687,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
               warning(errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, stack, false, I18nConstants.VALIDATION_VAL_NAMED_EXTENSIONS_NO_CONTEXT, ei.getElement().getProperty().getStructure().getVersionedUrl());
             }
             ei.setDefinition(ei.getElement().getProperty().getStructure(), ei.getElement().getProperty().getDefinition());
+            // the named extension is validated against its own definition: that's a use of it (the IG publisher counts examples so)
+            trackUsage(ei.getElement().getProperty().getStructure(), valContext, ei.getElement());
           }
         }
       }        

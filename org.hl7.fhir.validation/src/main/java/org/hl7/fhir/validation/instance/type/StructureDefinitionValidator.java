@@ -918,7 +918,13 @@ public class StructureDefinitionValidator extends BaseValidator {
     List<Element> constraints = element.getChildrenByName("constraint");
     int cc = 0;
     for (Element invariant : constraints) {
-      ok = validateElementDefinitionInvariant(errors, invariant, stack.push(invariant, cc, null, null), invariantMap, elements, element, element.getNamedChildValue("path", false), rootPath, profileUrl, profileVersion, profileType, snapshot, base, sd) && ok;
+      NodeStack istack = stack.push(invariant, cc, null, null);
+      ok = validateElementDefinitionInvariant(errors, invariant, istack, invariantMap, elements, element, element.getNamedChildValue("path", false), rootPath, profileUrl, profileVersion, profileType, snapshot, base, sd) && ok;
+      // the regexes in the expression: in the differential, or in the snapshot when there isn't one (so each is checked once). Unlike the
+      // type checking, this needs no context, so it's done for a differential too
+      if (!snapshot || diffById == null || diffById.isEmpty()) {
+        ok = checkInvariantRegexes(errors, invariant, istack, profileUrl, profileVersion) && ok;
+      }
       cc++;
     }    
     if (snapshot) {
@@ -1199,6 +1205,22 @@ public class StructureDefinitionValidator extends BaseValidator {
     return rule(errors, "2026-10-16", IssueType.NOTFOUND, eStack, target.getSnapshot().getElementById(eid) != null, I18nConstants.CONTENT_REFERENCE_PROFILE_UNKNOWN_ELEMENT, reference, id, sd.getVersionedUrl(), eid, target.getVersionedUrl());
   }
 
+  /** the regexes in an invariant's expression (one this profile defines: one from elsewhere is checked where it comes from) */
+  private boolean checkInvariantRegexes(List<ValidationMessage> errors, Element invariant, NodeStack stack, String profileUrl, String profileVersion) {
+    String expression = invariant.getNamedChildValue("expression", false);
+    String source = invariant.getNamedChildValue("source", false);
+    if (Utilities.noString(expression) || !(Utilities.noString(source) || matchesCanonical(source, profileUrl, profileVersion))) {
+      return true;
+    }
+    ExpressionNode node;
+    try {
+      node = fpe.parse(expression);
+    } catch (Exception e) {
+      return true; // an expression that doesn't parse is reported where it's checked
+    }
+    return checkFHIRPathRegexes(errors, stack, node);
+  }
+
   private boolean validateElementDefinitionInvariant(List<ValidationMessage> errors, Element invariant, NodeStack stack, Map<String, SourcedInvariant> invariantMap, List<Element> elements, Element element, 
       String path, String rootPath, String profileUrl, String profileVersion, String profileType, boolean snapshot, StructureDefinition base, StructureDefinition sdThis) {
     boolean ok = true;
@@ -1236,17 +1258,18 @@ public class StructureDefinitionValidator extends BaseValidator {
         
                 List<IssueMessage> warnings = new ArrayList<>();
                 ValidationContext vc = new ValidationContext(invariant);
+                ExpressionNode node = fpe.parse(exp);
                 if (Utilities.existsInList(rootPath, context.getResourceNames())) {
-                  fpe.checkOnTypes(vc, "Resource", rootPath, types, fpe.parse(exp), warnings);
+                  fpe.checkOnTypes(vc, "Resource", rootPath, types, node, warnings);
                 } else {
                   StructureDefinition sd = context.fetchTypeDefinition(rootPath);
                   if (sd != null && sd.getKind() == StructureDefinitionKind.RESOURCE) {
-                    fpe.checkOnTypes(vc, "Resource", rootPath, types, fpe.parse(exp), warnings);
+                    fpe.checkOnTypes(vc, "Resource", rootPath, types, node, warnings);
                   } else if (sd != null && sd.getKind() == StructureDefinitionKind.LOGICAL) {
                     String tn = ExtensionUtilities.readStringExtension(sd, ExtensionDefinitions.EXT_LOGICAL_CONTAINER);
-                    fpe.checkOnTypes(vc, "Resource", tn == null ? rootPath : tn, types, fpe.parse(exp), warnings);
+                    fpe.checkOnTypes(vc, "Resource", tn == null ? rootPath : tn, types, node, warnings);
                   } else {
-                    fpe.checkOnTypes(vc, "Resource", "DomainResource", types, fpe.parse(exp), warnings);
+                    fpe.checkOnTypes(vc, "Resource", "DomainResource", types, node, warnings);
                   }
                 }
                 for (IssueMessage s : warnings) {
@@ -1381,7 +1404,9 @@ public class StructureDefinitionValidator extends BaseValidator {
         try {
           List<IssueMessage> warnings = new ArrayList<>();
           ValidationContext vc = new ValidationContext(invariant);
-          fpe.checkOnTypes(vc, "Resource", "DomainResource", types, fpe.parse(exp), warnings);
+          ExpressionNode node = fpe.parse(exp);
+          fpe.checkOnTypes(vc, "Resource", "DomainResource", types, node, warnings);
+          ok = checkFHIRPathRegexes(errors, stack, node) && ok;
           for (IssueMessage s : warnings) {
             warning(errors, "2023-07-27", IssueType.BUSINESSRULE, stack, s.getId(), false, s.getMessage());
           }

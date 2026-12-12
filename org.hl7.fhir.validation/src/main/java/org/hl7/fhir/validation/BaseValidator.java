@@ -19,6 +19,7 @@ import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.JsonParser;
+import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.terminology.ValidationContextCarrier.IValidationContextResourceLoader;
 import org.hl7.fhir.services.validation.IMessagingServices;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
@@ -30,6 +31,7 @@ import org.hl7.fhir.services.xver.XVerExtensionManager.XVerExtensionStatus;
 import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.regex.RegexChecker;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
@@ -649,6 +651,57 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
 
   protected boolean warning(List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, String id, boolean thePass, String msg, Object... theMessageArguments) {
     return warning(errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), id, thePass, msg, theMessageArguments);
+  }
+
+  /**
+   * Checks a regex from content - the regex extension, or the pattern of a FHIRPath matches(), matchesFull() or
+   * replaceMatches() - for features other regex engines reject, ignore or read differently (a warning: FHIRPath
+   * prescribes no dialect, and recommends PCRE), and for patterns that can backtrack catastrophically (an error: some
+   * engines treat them as malicious content). See RegexChecker
+   *
+   * @return false if the regex is malicious
+   */
+  protected boolean checkRegex(List<ValidationMessage> errors, NodeStack stack, String regex) {
+    boolean ok = true;
+    for (RegexChecker.RegexIssue issue : RegexChecker.check(regex)) {
+      if (issue.getKind() == RegexChecker.Kind.MALICIOUS) {
+        ok = rule(errors, "2026-12-12", IssueType.SECURITY, stack, false, I18nConstants.REGEX_MALICIOUS, regex, issue.getFeature()) && ok;
+      } else {
+        warning(errors, "2026-12-12", IssueType.BUSINESSRULE, stack, false, I18nConstants.REGEX_NOT_PORTABLE, regex, issue.getFeature(), issue.getEngines());
+      }
+    }
+    return ok;
+  }
+
+  /**
+   * Checks the regexes in a FHIRPath expression (checkRegex): the patterns of matches(), matchesFull() and
+   * replaceMatches() that are string literals (a pattern that is worked out when the expression runs can't be checked)
+   *
+   * @return false if any is malicious
+   */
+  protected boolean checkFHIRPathRegexes(List<ValidationMessage> errors, NodeStack stack, ExpressionNode node) {
+    boolean ok = true;
+    if (node == null) {
+      return ok;
+    }
+    if (node.getKind() == ExpressionNode.Kind.Function && (node.getFunction() == ExpressionNode.Function.Matches
+        || node.getFunction() == ExpressionNode.Function.MatchesFull || node.getFunction() == ExpressionNode.Function.ReplaceMatches)
+        && node.getParameters() != null && !node.getParameters().isEmpty()) {
+      ExpressionNode p = node.getParameters().get(0);
+      if (p.getKind() == ExpressionNode.Kind.Constant && p.getConstant() != null && "string".equals(p.getConstant().fhirType())
+          && p.getInner() == null && p.getOpNext() == null) {
+        ok = checkRegex(errors, stack, p.getConstant().primitiveValue()) && ok;
+      }
+    }
+    if (node.getParameters() != null) {
+      for (ExpressionNode p : node.getParameters()) {
+        ok = checkFHIRPathRegexes(errors, stack, p) && ok;
+      }
+    }
+    ok = checkFHIRPathRegexes(errors, stack, node.getInner()) && ok;
+    ok = checkFHIRPathRegexes(errors, stack, node.getGroup()) && ok;
+    ok = checkFHIRPathRegexes(errors, stack, node.getOpNext()) && ok;
+    return ok;
   }
 
   /**

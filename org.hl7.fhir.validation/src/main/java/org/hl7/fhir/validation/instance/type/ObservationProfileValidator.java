@@ -3,6 +3,7 @@ package org.hl7.fhir.validation.instance.type;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
@@ -134,7 +135,8 @@ public class ObservationProfileValidator extends BaseValidator {
     if (scale != null) {
       boolean any = false;
       for (String t : types) {
-        any = any || LoincObservationRules.scaleAllows(scale, t);
+        // for a document, a string or markdown value can be the text of the report (see ObservationValidator.checkLoincScale)
+        any = any || LoincObservationRules.scaleAllows(scale, t) || (scale == LoincObservationRules.Scale.DOCUMENT && Utilities.existsInList(t, "string", "markdown"));
       }
       if (!any) {
         String tl = CommaSeparatedStringBuilder.join(" or ", types);
@@ -149,7 +151,7 @@ public class ObservationProfileValidator extends BaseValidator {
           warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_NAR, desc, tl);
           break;
         default:
-          warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_DOC, desc);
+          warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_DOC, desc, tl);
         }
         return; // the wrong type of value: whatever else is wrong with it is beside the point
       }

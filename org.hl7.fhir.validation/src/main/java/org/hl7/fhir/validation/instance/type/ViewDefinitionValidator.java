@@ -582,6 +582,7 @@ public class ViewDefinitionValidator extends BaseValidator {
     ExpressionNode n = null;
     try {
       n = fpe.parse(expr);
+      checkFHIRPathRegexes(errors, stack, n);
     } catch (Exception e) {
       rule(errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), "");
     }

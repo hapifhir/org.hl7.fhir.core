@@ -137,7 +137,7 @@ public class DateTimeUtil {
     case 8:
     case 10:
       return v.substring(0, 10);
-    case 14: return v.substring(0, 17);
+    case 14: return v.substring(0, 19);
     case 17: return v;
     }
     throw new FHIRException("Unsupported Date precision for boundary operation: "+precision);
@@ -145,9 +145,9 @@ public class DateTimeUtil {
 
   private static Object applyTimePrecision(String v, int precision) {
     switch (precision) {
-    case 2: return v.substring(0, 3);
-    case 4: return v.substring(0, 6);
-    case 6: return v.substring(0, 9);
+    case 2: return v.substring(0, 2);
+    case 4: return v.substring(0, 5);
+    case 6: return v.substring(0, 8);
     case 9: return v;
     }
     throw new FHIRException("Unsupported Time precision for boundary operation: "+precision);

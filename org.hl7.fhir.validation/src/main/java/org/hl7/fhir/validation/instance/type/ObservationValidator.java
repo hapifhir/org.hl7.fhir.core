@@ -187,8 +187,22 @@ public class ObservationValidator extends BaseValidator {
     case NARRATIVE:
       return warning(errors, RULE_DATE, IssueType.BUSINESSRULE, value.line(), value.col(), path, false, I18nConstants.OBSERVATION_LOINC_SCALE_NAR, info.getDesc(), type);
     default:
-      return warning(errors, RULE_DATE, IssueType.BUSINESSRULE, value.line(), value.col(), path, false, I18nConstants.OBSERVATION_LOINC_SCALE_DOC, info.getDesc());
+      if (Utilities.existsInList(type, "string", "markdown")) {
+        // the value might be the text of the report: if so, fine, but a short single line isn't a report
+        hint(errors, RULE_DATE, IssueType.BUSINESSRULE, value.line(), value.col(), path, !isShortSingleLine(value.primitiveValue()), I18nConstants.OBSERVATION_LOINC_SCALE_DOC_SHORT, info.getDesc(), type);
+        return true;
+      }
+      return warning(errors, RULE_DATE, IssueType.BUSINESSRULE, value.line(), value.col(), path, false, I18nConstants.OBSERVATION_LOINC_SCALE_DOC, info.getDesc(), type);
     }
+  }
+
+  /** one line of text, shorter than 120 characters - not what the whole text of a report looks like */
+  private boolean isShortSingleLine(String text) {
+    if (text == null) {
+      return false;
+    }
+    String s = text.trim();
+    return s.length() < 120 && s.indexOf('\n') == -1 && s.indexOf('\r') == -1;
   }
 
 }

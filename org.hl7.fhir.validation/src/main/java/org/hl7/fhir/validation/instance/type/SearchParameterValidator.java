@@ -108,7 +108,9 @@ public class SearchParameterValidator extends BaseValidator {
     boolean ok = true;
     try {
       List<IssueMessage> warnings = new ArrayList<>();
-      fpe.checkOnTypes(null, "Resource", bases.size() == 1 ? bases.get(0) : "Resource", bases, fpe.parse(expression), warnings);
+      ExpressionNode node = fpe.parse(expression);
+      fpe.checkOnTypes(null, "Resource", bases.size() == 1 ? bases.get(0) : "Resource", bases, node, warnings);
+      ok = checkFHIRPathRegexes(errors, stack, node) && ok;
       for (IssueMessage m : warnings) {
         warning(errors, "2023-07-27", IssueType.BUSINESSRULE, stack, m.getId(), false, m.getMessage());
       }

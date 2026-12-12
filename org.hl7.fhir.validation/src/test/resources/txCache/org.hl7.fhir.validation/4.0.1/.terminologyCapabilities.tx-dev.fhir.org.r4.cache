@@ -2458,13 +2458,10 @@
       "value" : "http://snomed.info/sct/83821000000107/version/20261021"
     },
     {
-      "value" : "http://snomed.info/sct/731000124108/version/20240301"
+      "value" : "http://snomed.info/sct/731000124108/version/20250901"
     },
     {
       "value" : "http://snomed.info/sct/731000124108/version/20260901"
-    },
-    {
-      "value" : "http://snomed.info/sct/731000124108/version/20250901"
     },
     {
       "value" : "http://snomed.info/sct/11010000107/version/20261021"

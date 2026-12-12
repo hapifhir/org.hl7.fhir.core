@@ -282,7 +282,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     // in step - so look the url up instead of scanning. Scanning made each hl7.terminology package cost
     // O(resources already loaded), which is why the THO loads got slower the later they came: the vsac
     // packages ahead of them add ~70k ValueSets that can never match this url
-    if (cr.getPackageInfo() != null && cr.getPackageInfo().isTHO() && cr.getUrl() != null) {
+    if (isTHOPackage(cr.getPackageInfo()) && cr.getUrl() != null) {
       List<CachedCanonicalResource<T>> sameUrl = listForUrl.get(cr.getUrl());
       if (sameUrl != null) {
         List<CachedCanonicalResource<T>> toDrop = new ArrayList<>();

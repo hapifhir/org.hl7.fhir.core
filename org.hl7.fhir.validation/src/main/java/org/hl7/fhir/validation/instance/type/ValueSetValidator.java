@@ -177,6 +177,10 @@ public class ValueSetValidator extends BaseValidator {
   public class VSCodingValidationRequest extends CodingValidationRequest {
 
     private NodeStack stack;
+    private String display; // the display given for the code (not necessarily the one being checked)
+    private Element acceptable; // the designation that gives the code system's display, if there is one
+    private NodeStack acceptableStack;
+    private boolean displayOnly; // only checking whether the display is valid (the code is checked by another request)
 
     public VSCodingValidationRequest(NodeStack stack, Coding code) {
       super(code);
@@ -188,6 +192,10 @@ public class ValueSetValidator extends BaseValidator {
     }
 
   }
+
+  // a designation with this use gives the code system's display for a code, where the value set gives its own display
+  private static final String ACCEPTABLE_SYSTEM = "http://snomed.info/sct";
+  private static final String ACCEPTABLE_CODE = "900000000000549004";
 
   private FHIRPathEngine fpe;
 
@@ -558,7 +566,10 @@ public class ValueSetValidator extends BaseValidator {
           } else {
             warningOrError(!retired, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE_VER, system, version, cv.getCoding().getCode(), cv.getResult().getMessage());
           }
-          processConceptIssues(errors, cv.getStack().getElement(), cv.getStack(), system, version, cv.getResult(), cv.getCoding().getDisplay());
+          processConceptIssues(errors, cv.getStack().getElement(), cv.getStack(), system, version, cv.getResult(), cv.display, cv.acceptable, cv.acceptableStack);
+          if (cv.getResult().isOk()) {
+            checkAcceptableNotNeeded(errors, cv.getStack(), system, version, cv.getCoding().getCode(), cv.display, cv.acceptable, cv.getResult());
+          }
         }
       }
     }
@@ -568,10 +579,14 @@ public class ValueSetValidator extends BaseValidator {
     String code = concept.getChildValue("code");
     String display = concept.getChildValue("display");
     slv.checkConcept(code, display);
+    // where there's a designation giving the code system's display, that's what has to be right, not the display
+    Element acceptable = findAcceptableDesignation(concept);
+    NodeStack acceptableStack = acceptable == null ? null : stack.push(acceptable, concept.getChildrenByName("designation").indexOf(acceptable), null, null);
+    String checkDisplay = acceptable == null ? display : acceptable.getNamedChildValue("value");
 
     if (!noTerminologyChecks) {
       if (version == null) {
-        ValidationResult vv = context.validateCode(txOptions(stack, vs), new Coding(system, code, display), null);
+        ValidationResult vv = context.validateCode(txOptions(stack, vs), new Coding(system, code, checkDisplay), null);
         if (vv.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
           if (isExampleUrl(system)) {
             if (settings.isAllowExamples()) {
@@ -587,13 +602,16 @@ public class ValueSetValidator extends BaseValidator {
           boolean ok = vv.isOk();
           rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, ok, I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE, system, code, vv.getMessage());
           if (vv.hasIssues()) {
-            processConceptIssues(errors, concept, stack, system, version, vv, display);
+            processConceptIssues(errors, concept, stack, system, version, vv, display, acceptable, acceptableStack);
           } else if (vv.getMessage() != null) {
             hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, false, vv.getMessage());
           }
+          if (ok) {
+            checkAcceptableNotNeeded(errors, stack, system, version, code, display, acceptable, vv);
+          }
         }
       } else {
-        ValidationResult vv = context.validateCode(txOptions(stack, null), new Coding(system, code, display).setVersion(version), null);
+        ValidationResult vv = context.validateCode(txOptions(stack, null), new Coding(system, code, checkDisplay).setVersion(version), null);
         if (vv.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
           warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_UNC_SYSTEM_WARNING_VER, system+"#"+version, vv.getMessage());            
           return false;        
@@ -601,9 +619,12 @@ public class ValueSetValidator extends BaseValidator {
           boolean ok = vv.isOk();
           rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, ok, I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE_VER, system, version, code, vv.getMessage());
           if (vv.hasIssues()) {
-            processConceptIssues(errors, concept, stack, system, version, vv, display);
+            processConceptIssues(errors, concept, stack, system, version, vv, display, acceptable, acceptableStack);
           } else if (vv.getMessage() != null) {
             hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, false, vv.getMessage());
+          }
+          if (ok) {
+            checkAcceptableNotNeeded(errors, stack, system, version, code, display, acceptable, vv);
           }
         }
       }
@@ -611,10 +632,60 @@ public class ValueSetValidator extends BaseValidator {
     return true;
   }
 
-  private void processConceptIssues(List<ValidationMessage> errors, Element concept, NodeStack stack, String system, String version, ValidationResult vv, String display) {
+  private Element findAcceptableDesignation(Element concept) {
+    for (Element d : concept.getChildrenByName("designation")) {
+      Element use = d.getNamedChild("use");
+      if (use != null && ACCEPTABLE_SYSTEM.equals(use.getNamedChildValue("system")) && ACCEPTABLE_CODE.equals(use.getNamedChildValue("code"))) {
+        return d;
+      }
+    }
+    return null;
+  }
+
+  private boolean hasInvalidDisplay(ValidationResult vr) {
+    for (OperationOutcome.OperationOutcomeIssueComponent iss : vr.getIssues()) {
+      if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display")) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private String invalidDisplayMessage(ValidationResult vr) {
+    for (OperationOutcome.OperationOutcomeIssueComponent iss : vr.getIssues()) {
+      if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display")) {
+        return iss.getDetails().getText();
+      }
+    }
+    return vr.getMessage();
+  }
+
+  /**
+   * Where there's a designation giving the code system's display, and the display is already a valid display
+   * for the code, the designation isn't needed (a hint). vr is the result of checking the designation's value
+   */
+  private void checkAcceptableNotNeeded(List<ValidationMessage> errors, NodeStack stack, String system, String version, String code, String display, Element acceptable, ValidationResult vr) {
+    if (acceptable == null || Utilities.noString(display)) {
+      return;
+    }
+    boolean valid;
+    if (display.equals(acceptable.getNamedChildValue("value"))) {
+      valid = vr.isOk() && !hasInvalidDisplay(vr);
+    } else {
+      ValidationResult dvr = context.validateCode(txOptions(stack, null), new Coding(system, code, display).setVersion(version), null);
+      valid = dvr.isOk() && !hasInvalidDisplay(dvr);
+    }
+    hint(errors, "2026-12-11", IssueType.INFORMATIONAL, stack, !valid, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, display, system, code);
+  }
+
+  private void processConceptIssues(List<ValidationMessage> errors, Element concept, NodeStack stack, String system, String version, ValidationResult vv, String display, Element acceptable, NodeStack acceptableStack) {
     for (OperationOutcome.OperationOutcomeIssueComponent iss : vv.getIssues()) {
       if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-code")) {
         // already handled.
+      } else if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display") && acceptable != null) {
+        // the designation says what the code system's display is, and it's wrong
+        rule(errors, "2026-12-11", IssueType.BUSINESSRULE, acceptableStack, false, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID,
+          acceptable.getNamedChildValue("value"), system, concept.getChildValue("code"), iss.getDetails().getText());
       } else if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display")) {
         hint(errors, "2025-10-30", IssueType.INFORMATIONAL, stack, false,
           version == null ? I18nConstants.VALUESET_CODE_CONCEPT_HINT :  I18nConstants.VALUESET_CODE_CONCEPT_HINT_VER, display, system, version, iss.getDetails().getText());
@@ -629,12 +700,17 @@ public class ValueSetValidator extends BaseValidator {
     String code = concept.getChildValue("code");
     String display = concept.getChildValue("display");
     slv.checkConcept(code, display);
+    Element acceptable = findAcceptableDesignation(concept);
 
-    Coding c = new Coding(system, code, display);
+    Coding c = new Coding(system, code, acceptable == null ? display : acceptable.getNamedChildValue("value"));
     if (version != null) {
       c.setVersion(version);
     }
-    return new VSCodingValidationRequest(stack, c);
+    VSCodingValidationRequest req = new VSCodingValidationRequest(stack, c);
+    req.display = display;
+    req.acceptable = acceptable;
+    req.acceptableStack = acceptable == null ? null : stack.push(acceptable, concept.getChildrenByName("designation").indexOf(acceptable), null, null);
+    return req;
   }
 
   private boolean validateValueSetIncludeFilter(List<ValidationMessage> errors, Element filter, NodeStack stack, String system, String version, CodeSystem cs, CodeSystemChecker csChecker, List<ParameterDeclaration> params) {
@@ -678,6 +754,7 @@ public class ValueSetValidator extends BaseValidator {
                   ok = false;
                 }
                 if (node != null) {
+                  ok = checkFHIRPathRegexes(errors, estack, node) && ok;
                   Set<String> constants = new HashSet<>();
                   scanForConstants(constants, node);
                   for (String s : constants) {
@@ -874,13 +951,15 @@ public class ValueSetValidator extends BaseValidator {
     // if there's a date, it should be the same or after the vs date
 
     AtomicInteger count = new AtomicInteger();
+    List<VSCodingValidationRequest> displayChecks = new ArrayList<>();
     List<Element> containsList = expansion.getChildrenByName("contains");
     int cc = 0;
     for (Element contains : containsList) {
       ok = validateValueSetExpansionContains(valContext, errors, contains, stack.push(contains, cc, null, null),
-        versionedSystems, unversionedSystems, properties, keys, count) && ok;
+        versionedSystems, unversionedSystems, properties, keys, count, displayChecks) && ok;
       cc++;
     }
+    checkExpansionDisplays(errors, stack, displayChecks);
 
     // ok we have 3 lists now, all systems, systems that don't have versions, and all the properties
     String total = expansion.getNamedChildValue("total");
@@ -1390,7 +1469,8 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   private boolean validateValueSetExpansionContains(ValidationContext valContext, List<ValidationMessage> errors, Element contains, NodeStack stack,
-                                                    Set<String> versionedSystems, Set<String> unversionedSystems, Map<String, Set<String>> properties, Set<String> keys, AtomicInteger count) {
+                                                    Set<String> versionedSystems, Set<String> unversionedSystems, Map<String, Set<String>> properties, Set<String> keys, AtomicInteger count,
+                                                    List<VSCodingValidationRequest> displayChecks) {
     boolean ok = true;
     count.getAndAdd(1);
     String system = contains.getNamedChildValue("system");
@@ -1404,6 +1484,7 @@ public class ValueSetValidator extends BaseValidator {
       }
       if (code != null) {
         keys.add(system+"#"+code);
+        addExpansionDisplayChecks(contains, stack, system, version, code, displayChecks);
       }
     }
 
@@ -1418,10 +1499,76 @@ public class ValueSetValidator extends BaseValidator {
     cc = 0;
     for (Element containsChild : containsList) {
       ok = validateValueSetExpansionContains(valContext, errors, containsChild, stack.push(containsChild, cc, null, null),
-        versionedSystems, unversionedSystems, properties, keys, count) && ok;
+        versionedSystems, unversionedSystems, properties, keys, count, displayChecks) && ok;
       cc++;
     }
     return ok;
+  }
+
+  /**
+   * The display in an expansion has to be a valid display for the code, unless there's a designation giving the
+   * code system's display (where the value set gives its own display); then that designation has to be right
+   */
+  private void addExpansionDisplayChecks(Element contains, NodeStack stack, String system, String version, String code, List<VSCodingValidationRequest> displayChecks) {
+    String display = contains.getNamedChildValue("display");
+    Element acceptable = findAcceptableDesignation(contains);
+    String checkDisplay = acceptable == null ? display : acceptable.getNamedChildValue("value");
+    if (Utilities.noString(checkDisplay)) {
+      return;
+    }
+    VSCodingValidationRequest req = new VSCodingValidationRequest(stack, new Coding(system, code, checkDisplay).setVersion(version));
+    req.display = display;
+    req.acceptable = acceptable;
+    req.acceptableStack = acceptable == null ? null : stack.push(acceptable, contains.getChildrenByName("designation").indexOf(acceptable), null, null);
+    displayChecks.add(req);
+    if (acceptable != null && !Utilities.noString(display) && !display.equals(checkDisplay)) {
+      // is the display itself valid? then the designation isn't needed
+      VSCodingValidationRequest dreq = new VSCodingValidationRequest(stack, new Coding(system, code, display).setVersion(version));
+      dreq.display = display;
+      dreq.acceptable = acceptable;
+      dreq.displayOnly = true;
+      displayChecks.add(dreq);
+    }
+  }
+
+  private void checkExpansionDisplays(List<ValidationMessage> errors, NodeStack stack, List<VSCodingValidationRequest> displayChecks) {
+    if (noTerminologyChecks || displayChecks.isEmpty() || context.isNoTerminologyServer()) {
+      return;
+    }
+    List<VSCodingValidationRequest> checks = displayChecks.size() > MAX_MEMBERSHIP_CHECKS ? displayChecks.subList(0, MAX_MEMBERSHIP_CHECKS) : displayChecks;
+    ValidationOptions options = txOptions(stack, null);
+    try {
+      for (int i = 0; i < checks.size(); i += VALIDATION_BATCH_SIZE) {
+        List<CodingValidationRequest> batch = new ArrayList<>(checks.subList(i, Math.min(i + VALIDATION_BATCH_SIZE, checks.size())));
+        context.validateCodeBatch(options, batch, null);
+      }
+    } catch (Exception e) {
+      return; // no terminology service, or it failed: the displays can't be checked
+    }
+    for (VSCodingValidationRequest cv : checks) {
+      ValidationResult vr = cv.getResult();
+      if (vr == null) {
+        continue;
+      }
+      boolean badDisplay = hasInvalidDisplay(vr);
+      if (!badDisplay && !vr.isOk()) {
+        continue; // not a display problem (unknown code or code system): reported elsewhere, if at all
+      }
+      String system = cv.getCoding().getSystem();
+      String code = cv.getCoding().getCode();
+      if (cv.displayOnly) {
+        hint(errors, "2026-12-11", IssueType.INFORMATIONAL, cv.getStack(), badDisplay, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, cv.display, system, code);
+      } else if (cv.acceptable != null) {
+        rule(errors, "2026-12-11", IssueType.BUSINESSRULE, cv.acceptableStack, !badDisplay, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID,
+          cv.getCoding().getDisplay(), system, code, invalidDisplayMessage(vr));
+        if (!badDisplay && cv.getCoding().getDisplay().equals(cv.display)) {
+          hint(errors, "2026-12-11", IssueType.INFORMATIONAL, cv.getStack(), false, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, cv.display, system, code);
+        }
+      } else {
+        rule(errors, "2026-12-11", IssueType.BUSINESSRULE, cv.getStack(), !badDisplay, I18nConstants.VALUESET_EXPANSION_DISPLAY_INVALID,
+          cv.display, system, code, invalidDisplayMessage(vr));
+      }
+    }
   }
 
   private boolean validateValueSetExpansionContainsProperty(ValidationContext valContext, List<ValidationMessage> errors, Element property, NodeStack stack, Map<String, Set<String>> properties) {

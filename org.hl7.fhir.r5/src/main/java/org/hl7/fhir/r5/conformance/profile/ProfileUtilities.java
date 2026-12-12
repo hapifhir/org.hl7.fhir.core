@@ -3039,6 +3039,7 @@ public class ProfileUtilities {
     if (elist.size() == 2) {
       dest.getExtension().remove(elist.get(1));
     }
+    mergeTypeSpecifiers(dest, source, path, srcSD);
     updateExtensionsFromDefinition(dest, source, derivedSrc, srcSD);
 
     for (ElementDefinition ed : obligationProfileElements) {
@@ -3661,12 +3662,75 @@ public class ProfileUtilities {
     return extension;
   }
 
+  /**
+   * A type-specifier decides how an instance is read, and a profile can't change that, so a type-specifier in a
+   * differential doesn't override the base's (NON_OVERRIDING_ED_URLS). But a profile can constrain the type the base
+   * reads: for a condition the base has, the differential's type-specifier can name a profile derived from the base's
+   * type, which is then the type for that condition (the instance is read the same way, and the profile's rules apply
+   * too). Da Vinci CRD's CRDHooksRequest does this for CDSHooksRequest.context: for the order-sign hook, CRDOrderSignContext,
+   * a profile of CDSHookOrderSignContext that profiles draftOrders. Anything else is ignored, with a warning
+   */
+  private void mergeTypeSpecifiers(ElementDefinition dest, ElementDefinition source, String path, StructureDefinition srcSD) {
+    if (!source.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC) || !dest.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC)) {
+      return; // where the base has none, the differential's are added as any other extension is
+    }
+    for (Extension sext : source.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_SPEC)) {
+      String condition = ExtensionUtilities.readStringExtension(sext, "condition");
+      String type = ExtensionUtilities.readStringExtension(sext, "type");
+      Extension dext = null;
+      for (Extension t : dest.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_SPEC)) {
+        String c = ExtensionUtilities.readStringExtension(t, "condition");
+        if (condition != null && c != null && condition.trim().equals(c.trim())) {
+          dext = t;
+        }
+      }
+      if (dext == null) {
+        addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, path,
+          context.formatMessage(I18nConstants.SD_TYPE_SPEC_NO_BASE_CONDITION, condition, dest.getPath()), IssueSeverity.WARNING));
+        continue;
+      }
+      String baseType = ExtensionUtilities.readStringExtension(dext, "type");
+      if (type == null || type.equals(baseType)) {
+        continue;
+      }
+      StructureDefinition sd = context.fetchResource(StructureDefinition.class, type, IWorkerContext.VersionResolutionRules.defaultRule());
+      if (sd == null) {
+        addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, path,
+          context.formatMessage(I18nConstants.SD_TYPE_SPEC_UNKNOWN_TYPE, condition, dest.getPath(), type, baseType), IssueSeverity.WARNING));
+      } else if (!derivesFromType(sd, baseType)) {
+        addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, path,
+          context.formatMessage(I18nConstants.SD_TYPE_SPEC_NOT_DERIVED, condition, dest.getPath(), type, baseType), IssueSeverity.WARNING));
+      } else {
+        dext.getExtensionByUrl("type").setValue(sext.getExtensionByUrl("type").getValue());
+        markExtensionSource(dext, true, srcSD);
+      }
+    }
+  }
+
+  /** whether sd is the type url, or derives from it (by its baseDefinition chain) */
+  private boolean derivesFromType(StructureDefinition sd, String url) {
+    if (url == null) {
+      return false;
+    }
+    String u = url.contains("|") ? url.substring(0, url.indexOf("|")) : url;
+    Set<String> seen = new HashSet<>();
+    while (sd != null && seen.add(sd.getVersionedUrl())) {
+      if (u.equals(sd.getUrl()) || url.equals(sd.getVersionedUrl())) {
+        return true;
+      }
+      sd = sd.hasBaseDefinition() ? context.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), IWorkerContext.VersionResolutionRules.defaultRule()) : null;
+    }
+    return false;
+  }
+
   private void updateExtensionsFromDefinition(Element dest, Element source, StructureDefinition destSD, StructureDefinition srcSD) {
     dest.getExtension().removeIf(ext -> Utilities.existsInList(ext.getUrl(), NON_INHERITED_ED_URLS) || (Utilities.existsInList(ext.getUrl(), DEFAULT_INHERITED_ED_URLS) && source.hasExtension(ext.getUrl())));
 
     for (Extension ext : source.getExtension()) {
       if (!dest.hasExtension(ext.getUrl())) {
         dest.getExtension().add(markExtensionSource(ext.copy(), false, srcSD));
+      } else if (ExtensionDefinitions.EXT_TYPE_SPEC.equals(ext.getUrl())) {
+        // merged by mergeTypeSpecifiers
       } else if (Utilities.existsInList(ext.getUrl(), NON_OVERRIDING_ED_URLS)) {
         // do nothing
         for (Extension ex2 : dest.getExtensionsByUrl(ext.getUrl())) {
