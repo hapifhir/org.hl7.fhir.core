@@ -192,7 +192,29 @@ public class RegexChecker {
   /** whether the } at end closes a {n}, {n,} or {n,m} quantifier */
   private static boolean isQuantifierEnd(String r, int end) {
     int s = r.lastIndexOf('{', end);
-    return s >= 0 && r.substring(s + 1, end).matches("[0-9]+(,[0-9]*)?");
+    return s >= 0 && isQuantifierBody(r.substring(s + 1, end));
+  }
+
+  /** what is between the braces of a counted quantifier: digits, then optionally a comma and more digits (n, n, or n,m) */
+  private static boolean isQuantifierBody(String q) {
+    int i = 0;
+    while (i < q.length() && isDigit(q.charAt(i))) {
+      i++;
+    }
+    if (i == 0) {
+      return false;
+    }
+    if (i < q.length() && q.charAt(i) == ',') {
+      i++;
+      while (i < q.length() && isDigit(q.charAt(i))) {
+        i++;
+      }
+    }
+    return i == q.length();
+  }
+
+  private static boolean isDigit(char c) {
+    return c >= '0' && c <= '9';
   }
 
   // --- the parse tree, for the ReDoS analysis ---------------------------------------------------
@@ -438,7 +460,7 @@ public class RegexChecker {
         min = 0;
         unbounded = false;
         i++;
-      } else if (c == '{' && r.indexOf('}', i) > i && r.substring(i + 1, r.indexOf('}', i)).matches("[0-9]+(,[0-9]*)?")) {
+      } else if (c == '{' && r.indexOf('}', i) > i && isQuantifierBody(r.substring(i + 1, r.indexOf('}', i)))) {
         int e = r.indexOf('}', i);
         String q = r.substring(i + 1, e);
         int comma = q.indexOf(',');
