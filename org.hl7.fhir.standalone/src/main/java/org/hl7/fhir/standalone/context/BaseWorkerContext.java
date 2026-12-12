@@ -2741,9 +2741,51 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       addToParams = true;
     }
     if (addToParams) {
-      pin.addParameter().setName("tx-resource").setResource(cr);
+      pin.addParameter().setName("tx-resource").setResource(withoutUnusedExpansion(tc, cr));
     }
     return cache;
+  }
+
+  /**
+   * A value set sent as a tx-resource, without its expansion when the server won't use it: the
+   * server expands the compose, and uses an expansion it's sent only when there's no compose, or
+   * when a code system the compose includes isn't one it has. So the expansion is left out when
+   * there's a compose and the server lists every code system the compose names in its
+   * TerminologyCapabilities (whatever version: a version it hasn't got is resolved by the
+   * expansion parameters). When that isn't known, the value set is sent as it is. (The operation's
+   * own valueSet goes without its expansion whenever there's a compose: addServerValidationParameters.)
+   * VSAC value sets in IG packages carry their expansions: tx.fhir.org was sent 12 MB of them (RxNorm
+   * medication value sets) with every new cache, and expanded the compose anyway (2026-12)
+   */
+  private CanonicalResource withoutUnusedExpansion(TerminologyClientContext tc, CanonicalResource cr) {
+    if (!(cr instanceof ValueSet) || tc == null) {
+      return cr;
+    }
+    ValueSet vs = (ValueSet) cr;
+    if (!vs.hasCompose() || !vs.hasExpansion()) {
+      return cr;
+    }
+    try {
+      if (tc.getTxCapabilities() == null) {
+        return cr;
+      }
+      for (ConceptSetComponent inc : vs.getCompose().getIncludeList()) {
+        if (inc.hasSystem() && !tc.supportsSystem(inc.getSystem())) {
+          return cr;
+        }
+      }
+      for (ConceptSetComponent exc : vs.getCompose().getExcludeList()) {
+        if (exc.hasSystem() && !tc.supportsSystem(exc.getSystem())) {
+          return cr;
+        }
+      }
+    } catch (Exception e) {
+      // not known: send it as it is
+      return cr;
+    }
+    ValueSet copy = vs.copy(Base.COPY_NOTHING);
+    copy.setExpansion(null);
+    return copy;
   }
 
   private boolean hasCanonicalResource(Parameters pin, String name, String vUrl) {
