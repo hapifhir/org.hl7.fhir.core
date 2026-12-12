@@ -375,8 +375,6 @@ public boolean hasCoding(String system, String code) {
     for (Coding c : l.getCoding()) {
       boolean done = false;
       for (Coding t : r.getCoding()) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean codesMatch = t.matches(c);
         if (codesMatch) {
           handled.add(t);
@@ -406,8 +404,6 @@ public boolean hasCoding(String system, String code) {
     CodeableConcept res = new CodeableConcept();
     for (Coding c : l.getCoding()) {
       for (Coding t : r.getCoding()) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean codesMatch = t.matches(c);
         if (codesMatch) {
           res.getCoding().add(Coding.intersect(c, t));

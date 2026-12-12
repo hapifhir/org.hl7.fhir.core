@@ -4,6 +4,7 @@ package org.hl7.fhir.dstu3.support.utils.client;
 
 
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
@@ -230,14 +231,12 @@ public class ResourceAddress {
 	 * For now, assume this type of location header structure.
 	 * Generalize later: http://hl7connect.healthintersections.com.au/svc/fhir/318/_history/1
 	 */
+	@SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
 	public static ResourceVersionedIdentifier parseCreateLocation(String locationResponseHeader) {
-		@SuppressWarnings("checkstyle:patternUsage")
 		//bounded groups, end-anchored, safe
 		Pattern pattern = Pattern.compile(RegexConstants.ID_WITH_HISTORY_REGEX);
 		Matcher matcher = pattern.matcher(locationResponseHeader);
 		ResourceVersionedIdentifier parsedHeader = null;
-		@SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-		//False positive: Matcher.matches() on pattern which has been independently reviewed
 		boolean matches = matcher.matches();
 		if(matches){
 			String serviceRoot = matcher.group(1);

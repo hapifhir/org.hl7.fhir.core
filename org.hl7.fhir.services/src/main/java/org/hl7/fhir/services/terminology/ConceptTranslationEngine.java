@@ -36,8 +36,6 @@ public class ConceptTranslationEngine {
     Parameters p = new Parameters();
     boolean matched = false;
     for (ConceptMap.ConceptMapGroupComponent grp : cm.getGroupList()) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean sourceMatches = grp.getSourceElement().matches(coding.getSystem(), coding.getVersion());
       if (sourceMatches) {
         for (ConceptMap.SourceElementComponent src : grp.getElementList()) {

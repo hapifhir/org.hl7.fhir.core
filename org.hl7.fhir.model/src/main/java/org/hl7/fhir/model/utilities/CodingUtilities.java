@@ -74,14 +74,10 @@ public class CodingUtilities {
   public static boolean filterMatches(Coding c, String fmt) {
     try {
       if (fmt.contains("|")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from a ValueSet filter value - user-supplied at runtime
 
         boolean matches = RegexTimeout.matches("" + c.getSystem() + "|" + c.getVersion() + "#" + c.getCode(), fmt);
         return matches;
       } else {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from a ValueSet filter value - user-supplied at runtime
 
         boolean matches = RegexTimeout.matches("" + c.getSystem() + "#" + c.getCode(), fmt);
         return matches;

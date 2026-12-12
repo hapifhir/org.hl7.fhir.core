@@ -1,5 +1,6 @@
 package org.hl7.fhir.r5.fhirpath;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -2361,8 +2362,6 @@ public class FHIRPathEngine {
     } else if (!value.contains("T")) {
       date = value;
     } else {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] p = value.split("T");
       date = p[0];
       if (p.length > 1) {
@@ -2687,8 +2686,6 @@ public class FHIRPathEngine {
         return false;
       }
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] t = tn.split("\\.");
     if (t.length != 2) {
       return false;
@@ -5544,8 +5541,6 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       boolean found = false;
       for (Identifier id : sd.getIdentifier()) {
         if (id.getValue().startsWith("urn:hl7ii:")) {   
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] p = id.getValue().split("\\:");
           if (p.length == 4) {
             found = found || hasTemplateId(focus.get(0), p[2], p[3]);
@@ -6572,8 +6567,6 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       String f = convertToString(focus.get(0));
       if ((focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) && f != null) {
         try {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: RegexTimeout.matches is safe for user-supplied regular expressions
           String replaced = RegexTimeout.replaceAllWithLimit(f, regex, repl, context.getExecutionLimits().getMaxStringLength());
           if (replaced == null) {
             throw makeException(exp, I18nConstants.FHIRPATH_STRING_TOO_LONG, Integer.toString(context.getExecutionLimits().getMaxStringLength()));
@@ -6693,6 +6686,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
    * If the input collection is empty, the result is empty.
    * If the input collection contains more than one item, an error is signalled.
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
   private List<Base> funcToDateTime(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() > 1) {
@@ -6710,7 +6704,6 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     } else if (item instanceof StringType) {
       String s = convertToString(item);
 
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //non-overlapping alternation with bounded optional groups, safe
       boolean isMatch = s != null && s.matches(RegexConstants.DATE_TIME_REGEX);
       if (isMatch) {
@@ -7558,8 +7551,6 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         } else {
           boolean ok;
           try {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //False positive: RegexTimeout.matches is safe for user-supplied regular expressions
             boolean matched = RegexTimeout.matches(st, "(?s)" + sw, regexTimeoutMillis);
             ok = matched;
           } catch (TimeoutException e) {
@@ -7804,6 +7795,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     return result;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
   private List<Base> funcIsDateTime(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() != 1) {
@@ -7876,6 +7868,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     return result;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "non-overlapping alternation with bounded optional groups, safe")
   private List<Base> funcIsTime(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() != 1) {

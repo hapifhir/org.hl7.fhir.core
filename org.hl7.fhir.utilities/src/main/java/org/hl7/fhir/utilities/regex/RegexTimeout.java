@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.regex;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -23,8 +24,7 @@ import java.util.regex.Pattern;
  * {@link Pattern} is immutable and thread safe; a matcher is still created per call. Some of those
  * expressions don't need the regex engine at all - see {@link PrimitiveRegexes}.</p>
  */
-@SuppressWarnings({"checkstyle:patternUsage", "checkstyle:stringImplicitPatternUsage"})
-//Regex sourced from regex parameter; user-supplied at runtime, with timeout enforcement
+@SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regex sourced from regex parameter; user-supplied at runtime, with timeout enforcement")
 public final class RegexTimeout {
 
   private RegexTimeout() {

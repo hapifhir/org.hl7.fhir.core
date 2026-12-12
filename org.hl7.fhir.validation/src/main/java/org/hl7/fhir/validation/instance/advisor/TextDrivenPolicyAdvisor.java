@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.advisor;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.constants.ReferenceValidationPolicy;
 import org.hl7.fhir.utilities.Utilities;
@@ -24,9 +25,9 @@ public class TextDrivenPolicyAdvisor extends RulesDrivenPolicyAdvisor {
     load(source);
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public TextDrivenPolicyAdvisor(IValidationPolicyAdvisor base, String filename, String source) throws JsonException, IOException {
     super(base);
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines= source.split("\\R");
     for (String line : lines) {

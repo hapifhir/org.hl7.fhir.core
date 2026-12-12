@@ -18,8 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * if-chain wins. The rules are therefore declared in that order, and the key-specific rules check
  * whichever expression rules preceded them.
  */
-@SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-//False positive: .matches() occurs in FHIRPath expression string literals, not Java calls
 public class FHIRPathExpressionFixer {
 
   // --- expression rules, in original precedence order. First registration of an expression wins ----

@@ -927,8 +927,6 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     if (merged == null) {
       return false;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] mergedList = merged.split(",");
     for (String m : mergedList) {
       if (m.equals(supplement.getVersionedUrl()) || m.equals(supplement.getUrl()) || m.startsWith(supplement.getUrl() + "|")) {
@@ -1437,8 +1435,6 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     }
     for (String regex : getReservedCodeSpaces(cs)) {
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from the code system's codesystem-reservedCodeSpace extension
         boolean matches = RegexTimeout.matches(code, regex);
         if (matches) {
           return true;
@@ -1473,8 +1469,6 @@ public class CodeSystemUtilities extends TerminologyUtilities {
       Extension rcs = ext.getExtensionByUrl("reservedCodeSpace");
       if (rcs != null && rcs.hasValue() && !Utilities.noString(rcs.getValue().primitiveValue())) {
         try {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from the code system's codesystem-reservedCodeSpace extension
           boolean matches = RegexTimeout.matches(code, rcs.getValue().primitiveValue());
           if (matches) {
             Extension dd = ext.getExtensionByUrl("default-display");

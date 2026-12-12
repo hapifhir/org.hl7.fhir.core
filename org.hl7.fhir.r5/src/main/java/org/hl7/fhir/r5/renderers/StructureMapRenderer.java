@@ -1,5 +1,6 @@
 package org.hl7.fhir.r5.renderers;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.util.Collection;
@@ -826,10 +827,10 @@ public class StructureMapRenderer extends TerminologyRenderer {
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private void renderMultilineDoco(XhtmlNode x,String doco, int indent, Collection<String> tokens) {
     if (Utilities.noString(doco))
       return;
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = doco.split("\\r?\\n");
     for (String line : lines) {

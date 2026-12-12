@@ -471,8 +471,6 @@ public abstract class ResourceWrapper {
         return false;
       } else {
         for (int i = 0; i < children().size(); i++) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: not using String.matches
           boolean childMatches = children().get(i).matches(b.children().get(i));
           if (!childMatches) {
             return false;

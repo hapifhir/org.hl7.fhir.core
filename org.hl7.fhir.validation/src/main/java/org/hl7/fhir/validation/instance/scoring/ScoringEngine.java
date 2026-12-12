@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.scoring;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.fhir.ucum.UcumException;
 import org.fhir.ucum.UcumService;
@@ -25,11 +26,9 @@ import java.util.regex.Pattern;
 public class ScoringEngine {
 
   // compiled once: String.matches compiles the expression on every call
-  @SuppressWarnings("checkstyle:patternUsage")
-  //Regexes sourced from Constants.URI_REGEX/LOCAL_REF_REGEX; non-overlapping resource name alternation, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regexes sourced from Constants.URI_REGEX/LOCAL_REF_REGEX; non-overlapping resource name alternation, safe")
   private static final Pattern URI_FORMAT = Pattern.compile(Constants.URI_REGEX);
-  @SuppressWarnings("checkstyle:patternUsage")
-  //Regexes sourced from Constants.URI_REGEX/LOCAL_REF_REGEX; non-overlapping resource name alternation, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regexes sourced from Constants.URI_REGEX/LOCAL_REF_REGEX; non-overlapping resource name alternation, safe")
   private static final Pattern LOCAL_REF_FORMAT = Pattern.compile(Constants.LOCAL_REF_REGEX);
 
   private IWorkerContext context;
@@ -193,8 +192,6 @@ public class ScoringEngine {
         } else if (rule.startsWith("regex:")) {
           String regex = rule.substring(6);
           try {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //False positive: RegexTimeout.matches is the approved timeout wrapper
             boolean result = RegexTimeout.matches(element.primitiveValue(),regex);
             return result;
           } catch (TimeoutException e) {
@@ -426,8 +423,6 @@ public class ScoringEngine {
     }
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //Regexes sourced from Constants.URI_REGEX/LOCAL_REF_REGEX; non-overlapping resource name alternation, safe
   private boolean checkReferenceRule(String path, Element element, String rule, List<String> reasons) {
     String ref = element.getNamedChildValue("reference");
     switch (rule) {

@@ -677,11 +677,7 @@ public class SnapshotGenerationPreProcessor {
     }
     int i = 1; 
     while (i < list.size()) { 
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] pathCurrent = list.get(i).getPath().split("\\.");
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] pathLast = list.get(i-1).getPath().split("\\."); 
       int firstDiff = 0; // the first entry must be a match 
       while (firstDiff < pathCurrent.length && firstDiff < pathLast.length && pathCurrent[firstDiff].equals(pathLast[firstDiff])) { 

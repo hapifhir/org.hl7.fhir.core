@@ -46,8 +46,6 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
       super();
       this.id = id;
       this.path = path;
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] pathSegments = path.split("\\.");
       this.pathSegments = pathSegments;
       this.regex = regex;
@@ -114,8 +112,6 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
     }
   }
   
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //False positive: RegexTimeout.matches is the approved timeout wrapper
   boolean regexMatches(String specifier, @Nonnull String actual) throws TimeoutException {
     if (specifier == null) {
       return true;
@@ -139,12 +135,8 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
   
   @Override
   public boolean isSuppressMessageId(String path, String messageId, Object... theMessageArguments) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p = path.split("\\.");
     for (SuppressMessageRule rule : suppressMessageRules) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean isMatch = rule.matches(messageId, path, p, theMessageArguments);
       if (isMatch) {
         log.debug("Suppressed: " + messageId + " at path " + path + " with rule-path: " + rule.path);

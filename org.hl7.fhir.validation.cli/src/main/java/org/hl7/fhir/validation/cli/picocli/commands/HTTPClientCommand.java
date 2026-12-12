@@ -318,8 +318,6 @@ public class HTTPClientCommand implements Callable<Integer> {
     // compactProfiles - each entry is a comma-delimited list of profiles
     if (instanceValidatorOptions.compactProfiles != null) {
       for (String compactProfile : instanceValidatorOptions.compactProfiles) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] profileParts = compactProfile.split(",");
         for (String profile : profileParts) {
           String trimmed = profile.trim();
