@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
-class R4RenderingTestCases {
+class R4RenderingTests {
 
   @Test
   void test()  {

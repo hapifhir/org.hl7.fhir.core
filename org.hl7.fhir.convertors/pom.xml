@@ -138,6 +138,19 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- the rendering tests use MarkDownProcessor, which needs commonmark. utilities
+             declares it optional, so it does not arrive transitively -->
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-gfm-tables</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- JUnit Jupiter -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
