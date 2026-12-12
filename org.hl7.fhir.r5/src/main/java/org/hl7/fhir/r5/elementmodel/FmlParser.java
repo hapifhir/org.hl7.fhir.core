@@ -1,5 +1,6 @@
 package org.hl7.fhir.r5.elementmodel;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -182,6 +183,7 @@ public class FmlParser extends ParserBase {
     return result;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private void parseConceptMap(Element structureMap, FHIRLexer lexer) throws FHIRLexerException {
     lexer.token("conceptmap");
     Element map = structureMap.makeElement("contained");
@@ -232,7 +234,6 @@ public class FmlParser extends ParserBase {
       Element g = getGroupE(map, srcs, tgts);
       Element e = g.addElement("element");
       if (comments != null) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //simple character class split; safe
         String[] commentLines = comments.split("\\r\\n");
         for (String s : commentLines) {

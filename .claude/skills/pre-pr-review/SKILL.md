@@ -50,4 +50,4 @@ If the user fixes findings and commits, HEAD changes, so the review has to be ru
 
 ## 5. SpotBugs (only if requested)
 
-Use the `spotbugs-diff` skill to compare `$BASE` with `HEAD_SHA`. It takes about 30–40 minutes, so run it in the background while steps 2–3 run. Add the new-issue table to the report. Any new issue within the root `pom.xml` `spotbugs.threshold`/`spotbugs.maxRank` counts as a Med finding.
+Use the `spotbugs-diff` skill to compare `$BASE` with `HEAD_SHA`. It takes about 30–40 minutes, so run it in the background while steps 2–3 run. Add the new-issue table to the report. Any new issue within the root `pom.xml` `spotbugs.threshold`/`spotbugs.maxRank` counts as a Med finding. For a new `REGEX_*` issue, the fix is to review the regex with the `regex` skill and then add a justified `@SuppressFBWarnings` (see "Regex usage detector" in `README.md`). Don't propose rewriting the code unless the review finds a problem.

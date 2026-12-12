@@ -16,7 +16,7 @@ jobs:
        - task: Maven@4
          inputs:
            mavenPomFile: 'pom.xml'
-           options: '-DcheckForSnapshotDependencies'
+           options: '--batch-mode -DcheckForSnapshotDependencies'
            javaHomeOption: 'JDKVersion'
            jdkVersionOption: '1.17'
            jdkArchitectureOption: 'x64'
@@ -139,6 +139,7 @@ jobs:
         - task: Maven@4
           inputs:
             mavenPomFile: 'pom.xml'
+            options: '--batch-mode'
             mavenOptions: '-Xmx768m -Dmaven.resolver.transport=wagon'
             javaHomeOption: 'JDKVersion'
             jdkVersionOption: '1.17'

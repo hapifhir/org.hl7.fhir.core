@@ -38,6 +38,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.commonmark.Extension;
 import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.node.AbstractVisitor;
@@ -107,6 +108,7 @@ public class MarkDownProcessor {
    * @return
    */
   // todo: dialect dependency?
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public boolean isProbablyMarkdown(String content, boolean mdIfParagrapghs) {
     if (content == null) {
       return false;
@@ -114,7 +116,6 @@ public class MarkDownProcessor {
     if (mdIfParagrapghs && content.contains("\n")) {
       return true;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = content.split("\\r?\\n");
     for (String s : lines) {
@@ -162,6 +163,7 @@ public class MarkDownProcessor {
   }
 
 
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Pattern <[a-z]+:\\S+> is safe for use")
   private boolean hasLink(String s) {
     int left = -1;
     int mid = -1;
@@ -185,7 +187,6 @@ public class MarkDownProcessor {
     // Detect autolinks, which should start with a scheme, followed by a colon, followed by some content. Whitespace
     // is not allowed and for practical purposes, the scheme is considered to consist of lowercase ASCII characters
     // only.
-    @SuppressWarnings("checkstyle:patternUsage")
     // Pattern <[a-z]+:\S+> is safe for use
     Pattern autolinkPattern = Pattern.compile("<[a-z]+:\\S+>");
     Matcher autolinkMatcher = autolinkPattern.matcher(s);

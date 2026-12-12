@@ -425,8 +425,6 @@ public class QuestionnaireValidator extends BaseValidator {
     for (QuestionnaireItemAnswerOptionComponent ao : answerOptions) {
       if (ao.hasValue() && ao.getValue() instanceof Coding) {
         Coding c = ao.getValueCoding();
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean codingMatches = c.matches(value);
         if (codingMatches) {
           return true;
@@ -1194,8 +1192,6 @@ public class QuestionnaireValidator extends BaseValidator {
           String ef = ExtensionUtilities.readStringExtension(qItem, ExtensionDefinitions.EXT_ENTRY_FORMAT);
 
           try {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //False positive: RegexTimeout.matches is the approved timeout wrapper
             boolean vMatchesRegex = RegexTimeout.matches(v.primitiveValue(), regex);
             if (ef == null) {
               ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, vMatchesRegex, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_REGEX, v.primitiveValue(), regex) && ok;

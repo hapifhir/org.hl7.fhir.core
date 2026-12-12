@@ -1,5 +1,6 @@
 package org.hl7.fhir.r5.formats;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -108,11 +109,11 @@ public abstract class FormatUtilities {
     return new String(encodeBase64);
   }
   
+	@SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
 	public static boolean isValidId(String tail) {
 	  if (tail == null) {
 	    return false;
 	  }
-	  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
 	  //anchored, bounded character class, safe
 	  boolean valid = tail.matches(RegexConstants.ID_REGEX);
 	  return valid;

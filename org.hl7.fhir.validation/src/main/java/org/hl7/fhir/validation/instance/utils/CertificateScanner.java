@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.util.X509CertUtils;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.ByteArrayInputStream;
@@ -287,9 +288,9 @@ public class CertificateScanner {
     /**
      * Extract X509 certificates from PEM content using Nimbus utilities
      */
+    @SuppressFBWarnings(value = {"REGEX_EXPLICIT_PATTERN_USAGE", "REGEX_IMPLICIT_STRING_USAGE"}, justification = "anchored PEM block, character-class body; safe; simple character class replacement; safe; Remove whitespace")
     private List<X509Certificate> extractCertificatesFromPEM(String pemContent) {
         // Pattern to match certificate blocks
-        @SuppressWarnings("checkstyle:patternUsage")
         //anchored PEM block, character-class body; safe
         Pattern certPattern = Pattern.compile(
             "-----BEGIN CERTIFICATE-----\\s*([A-Za-z0-9+/\\s=]+)\\s*-----END CERTIFICATE-----",
@@ -300,7 +301,6 @@ public class CertificateScanner {
         Matcher matcher = certPattern.matcher(pemContent);
         
         while (matcher.find()) {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
             //simple character class replacement; safe
             String base64Cert = matcher.group(1).replaceAll("\\s", ""); // Remove whitespace
             
@@ -539,8 +539,8 @@ public class CertificateScanner {
     /**
      * Extract Common Name from Distinguished Name
      */
+    @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "fixed-width CN extraction, safe")
     private String extractCN(String dn) {
-        @SuppressWarnings("checkstyle:patternUsage")
         //fixed-width CN extraction, safe
         Pattern cnPattern = Pattern.compile("CN=([^,]+)");
         Matcher matcher = cnPattern.matcher(dn);

@@ -1145,6 +1145,7 @@ public class Turtle {
     return url;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, bounded optional group, safe")
   private TTLComplex parseComplex(Lexer lexer) throws FHIRFormatError {
     parseDepth++;
     try {
@@ -1208,7 +1209,6 @@ public class Turtle {
             // lang tag - skip it
             lexer.token("@");
             String lang = lexer.word();
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
             //anchored, bounded optional group, safe
             boolean validLang = lang.matches(LANG_REGEX);
             if (!validLang) {

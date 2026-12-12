@@ -125,7 +125,6 @@ public class StoredExpansionChecker {
 
   /** the first language in an Accept-Language style list, or null for none (or *) */
   private static String preferredLanguage(String v) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage") // single literal character splits don't compile a regex
     String first = v.split(",")[0].split(";")[0].trim();
     return Utilities.noString(first) || "*".equals(first) ? null : first;
   }
@@ -325,7 +324,6 @@ public class StoredExpansionChecker {
     if (req.displayLanguage != null) {
       List<String> storedLang = stored(exp, "displayLanguage");
       String lang = !storedLang.isEmpty() ? storedLang.get(0) : vs.hasLanguage() ? vs.getLanguage() : "";
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage") // single literal character splits don't compile a regex
       String first = lang.split(",")[0].split(";")[0].trim();
       String effective = Utilities.noString(first) ? "en" : first;
       if (!primary(effective).equals(primary(req.displayLanguage))) {

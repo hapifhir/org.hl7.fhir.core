@@ -29,6 +29,7 @@ package org.hl7.fhir.services.conformance;
 
  */
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.ImmutablePair;
@@ -609,8 +610,6 @@ public abstract class ShExGeneratorBase {
     String bd = null;
     if (sd.hasBaseDefinition()) {
       bd = sd.getBaseDefinitionNoVersion();
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] els = bd.split("/");
       bd = els[els.length - 1];
     }
@@ -739,8 +738,6 @@ public abstract class ShExGeneratorBase {
             String sdType = sd.getType();
             String cstype = constraint.getSource();
             if ((!cstype.isEmpty()) && (cstype.indexOf("/") != -1)) {
-              @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-              //single literal character split
               String[] els = cstype.split("/");
               cstype = els[els.length - 1];
             }
@@ -816,8 +813,6 @@ public abstract class ShExGeneratorBase {
             log.debug("\t\tWARNING: CONTEXT-OF-USE SKIPPED as it has 'http' in it, might be a URL, instead of '.' delimited string");
             continue;  // some erroneous context of use may use a URL; ignore them
           }
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] backRefs = toStore.split("\\.");
           toStore = "a [fhir:" + getClassName(backRefs[0]) + "]";
           for (int i = 1; i < backRefs.length; i++)
@@ -1123,6 +1118,7 @@ public abstract class ShExGeneratorBase {
     return translatedShEx;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "fixed-width literal strings; safe")
   private String commentUnmapped(String text) {
 
     String pre = "";
@@ -1133,7 +1129,6 @@ public abstract class ShExGeneratorBase {
       temp = text.replace("\n", token);
       while (temp.contains("SHEX_")) {
         pre += "\n# Unmapped construct found: " + StringUtils.substringBetween(temp, "SHEX_", "_SHEX");
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //fixed-width literal strings; safe
         String tempNext = temp.replaceFirst("SHEX_", " ").replaceFirst("_SHEX", " ");
         temp = tempNext;
@@ -1169,10 +1164,10 @@ public abstract class ShExGeneratorBase {
     return startOp + opNext + endOp;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "CALLER is a fixed-width literal string constant; safe")
   private String positionParts(String funCall, String mainTxt, String nextText, int depth, boolean complete){
     if (funCall.contains(CALLER)) {
       if (depth == 0) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //CALLER is a fixed-width literal string constant; safe
         String toReturn = funCall.replaceFirst(CALLER, mainTxt);
         toReturn = postProcessing(toReturn, nextText);
@@ -1181,7 +1176,6 @@ public abstract class ShExGeneratorBase {
       else{
         String mT = (mainTxt != null) ? mainTxt.trim() : "";
         String dR = (mT.startsWith(".") || mT.startsWith("{") || mT.startsWith("[")) ? "" : ".";
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //CALLER is a fixed-width literal string constant; safe
         String replacedCaller = funCall.replaceFirst(CALLER, Matcher.quoteReplacement(CALLER + dR + mT));
         return postProcessing(replacedCaller, nextText);
@@ -1225,10 +1219,10 @@ public abstract class ShExGeneratorBase {
     return postProcessing(mainTxt + fc,  nextText);
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "fixed-width, safe")
   private String postProcessing(String p, String q){
     String qp = q;
     if ((q != null)&&(q.trim().startsWith("XOR"))){
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //fixed-width, safe
       String[] xorParts = q.split("XOR");
       qp = xorParts[1];
@@ -1330,8 +1324,6 @@ public abstract class ShExGeneratorBase {
     if (text.length() <= max_col) {
       rval.add(text);
     } else {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] words = text.split(" ");
       int word_idx = 0;
       while(word_idx < words.length) {
@@ -1516,6 +1508,7 @@ public abstract class ShExGeneratorBase {
       return shortIdException.contains(sd.getName());
   }
 
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "simple character class match; safe")
   private void addImport(String typeDefn) {
       if ((typeDefn != null) && (!typeDefn.isEmpty())) {
   //        String importType = StringUtils.substringBetween(typeDefn, "<", ">");
@@ -1523,7 +1516,6 @@ public abstract class ShExGeneratorBase {
   //          (!imports.contains(importType)))
   //            imports.add(importType);
   //    }
-        @SuppressWarnings("checkstyle:patternUsage")
         //simple character class match; safe
         Pattern p = Pattern.compile("<([^\\s>/]+)");
         Matcher m = p.matcher(typeDefn);
@@ -1594,11 +1586,7 @@ public abstract class ShExGeneratorBase {
 
   private String getCanonicalShapeName(String canonical) {
     // Remove | version suffix -- not relevant/specified for ShEx
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] elements = canonical.split("/");
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] versionParts = elements[elements.length - 1].split("\\|");
     return versionParts[0];
   }
@@ -1809,6 +1797,7 @@ public abstract class ShExGeneratorBase {
    * @param oneOrMoreType
    * @return
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "ONE_OR_MORE_CHOICES is a literal string constant; safe")
   private String getOneOrMoreType(String oneOrMoreType) {
     if ((oneOrMoreType == null)||(oneOrMoreTypes.isEmpty()))
       return "";
@@ -1819,7 +1808,6 @@ public abstract class ShExGeneratorBase {
     String restriction = "";
     if (oneOrMoreType.contains(ONE_OR_MORE_CHOICES)) {
       oomType = oneOrMoreType.replace(ONE_OR_MORE_CHOICES, "_");
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //ONE_OR_MORE_CHOICES is a literal string constant; safe
       String[] choicesParts = oneOrMoreType.split(ONE_OR_MORE_CHOICES);
       origType = choicesParts[0];
@@ -1872,8 +1860,6 @@ public abstract class ShExGeneratorBase {
         String sdType = sd.getType();
         String cstype = constraint.getSource();
         if ((cstype != null) && (cstype.indexOf("/") != -1)) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] els = cstype.split("/");
           cstype = els[els.length - 1];
         }

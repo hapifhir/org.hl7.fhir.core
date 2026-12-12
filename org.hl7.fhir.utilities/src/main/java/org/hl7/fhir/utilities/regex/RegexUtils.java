@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.regex;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.regex.Pattern;
 
 public final class RegexUtils {
@@ -23,8 +24,7 @@ public final class RegexUtils {
    * @param maxEntries The maximum expected number of entries, or -1 to not check
    * @return true if the regex matches all entries
    */
-  @SuppressWarnings({"checkstyle:patternUsage", "checkstyle:regexUtilsUsage", "checkstyle:stringImplicitPatternUsage"})
-  // See apiNote
+  @SuppressFBWarnings(value = {"REGEX_EXPLICIT_PATTERN_USAGE", "REGEX_IMPLICIT_STRING_USAGE"}, justification = "See apiNote")
   public static boolean splitRegexMatch(final String string, final String splitRegex, String entryRegex, int minEntries, int maxEntries) {
     final String[] entries = string.split(splitRegex);
     if (minEntries >= 0 && entries.length < minEntries) {
@@ -36,8 +36,6 @@ public final class RegexUtils {
     Pattern pattern = Pattern.compile(entryRegex);
 
     for (String entry : entries) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean entryMatches = pattern.matcher(entry).matches();
       if (!entryMatches) {
         return false;

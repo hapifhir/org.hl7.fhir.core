@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.http.okhttpimpl;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import okhttp3.*;
 import okio.Buffer;
 import org.hl7.fhir.utilities.ToolingClientLogger;
@@ -23,12 +24,12 @@ public class LoggingInterceptor implements Interceptor{
       return this;
     }
 
+    @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "single literal character split")
     @Override
     public Response intercept(@Nonnull Interceptor.Chain chain) throws IOException {
       // Log Request
       Request request = chain.request();
       List<String> hdrs = new ArrayList<>();
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //single literal character split
       String[] headerLines = request.headers().toString().split("\\n");
 

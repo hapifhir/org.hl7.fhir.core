@@ -257,8 +257,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
         n.setDisplay(pref.getValue());
       }
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //False positive: not using String.matches
     boolean langMatches = langs != null && langs.matches(dispLang);
     if (!n.hasDisplay() && display != null && langs != null && (langMatches || Utilities.existsInList(langs.getSource(), "en", "en-US"))) {
       n.setDisplay(display);      
@@ -431,15 +429,11 @@ public class ValueSetExpander extends ValueSetProcessBase {
       return true;
     }
     for (Token t : designations) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean tokenMatchesUse = d.hasUse() && t.matches(d.getUse());
       if (tokenMatchesUse || t.matchesLang(d.getLanguage())) {
         return true;
       }
       for (Coding c : d.getAdditionalUseList()) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean tokenMatchesCoding = t.matches(c);
         if (tokenMatchesCoding) {
           return true;
@@ -1175,8 +1169,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
       focus.getExpansion().addParameter().setName(name).setValue(new CodeType(this.langs.toParameterValue()));
     }
     if ("designation".equals(name)) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       // a token: system|code, or a bare code, which matches a designation's language, or its use
       // code from any system (designation=es is the same as urn:ietf:bcp:47|es)
       String[] v = value.primitiveValue().split("\\|");
@@ -1830,8 +1822,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
         doServerIncludeCodes(inc, heirarchical, exp, imports, expParams, extensions, noInactive, valueSet.getExpansion().getPropertyList());
       } else {
         if (cs.hasUserData(UserDataNames.tx_known_supplements)) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] supplements = cs.getUserString(UserDataNames.tx_known_supplements).split("\\,");
           for (String s : supplements) {
             seeSupplement(s);
@@ -2019,8 +2009,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
       if (!existsInParams(exp.getParameterList(), "used-codesystem", u))
         exp.getParameterList().add(new ValueSetExpansionParameterComponent().setName("used-codesystem").setValue(u));
       if (cs.hasUserData(UserDataNames.tx_known_supplements)) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] supplements = cs.getUserString(UserDataNames.tx_known_supplements).split("\\,");
         for (String s : supplements) {
           u = new UriType(s);
@@ -2220,8 +2208,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
     } else if (("concept".equals(fc.getProperty()) || "code".equals(fc.getProperty())) && fc.getOp() == FilterOperator.IN) {
       // the listed codes (comma separated) - those the code system has
       dwc.setCanBeHierarchy(false);
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] listed = fc.getValue().split("\\,");
       for (String v : listed) {
         ConceptDefinitionComponent def = filterConcept(cs, v.trim());

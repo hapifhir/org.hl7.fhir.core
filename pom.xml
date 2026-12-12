@@ -61,6 +61,8 @@
         <opentelemetry-bom.version>1.68.0</opentelemetry-bom.version>
         <spotbugs.threshold>High</spotbugs.threshold>
         <spotbugs.maxRank>9</spotbugs.maxRank>
+        <!-- SpotBugs core version used by spotbugs-maven-plugin; org.hl7.fhir.spotbugs compiles its detectors against it -->
+        <spotbugs.version>4.10.4</spotbugs.version>
     </properties>
 
     <name>HL7 Core Artifacts</name>
@@ -71,6 +73,7 @@
     </organization>
 
     <modules>
+        <module>org.hl7.fhir.spotbugs</module>
         <module>org.hl7.fhir.utilities</module>
         <module>org.hl7.fhir.dstu2</module>
         <module>org.hl7.fhir.dstu2016may</module>
@@ -719,29 +722,6 @@
                     <skipUpdateLicense>true</skipUpdateLicense>
                 </configuration>
             </plugin>
-
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>animal-sniffer-maven-plugin</artifactId>
-                <version>1.24</version>
-                <configuration>
-                    <signature>
-                        <groupId>com.toasttab.android</groupId>
-                        <artifactId>gummy-bears-api-34</artifactId>
-                        <version>0.12.0</version>
-                    </signature>
-                    <failOnError>false</failOnError>
-                </configuration>
-                <executions>
-                    <execution>
-                        <id>check-android-34-compliance</id>
-                        <phase>test</phase>
-                        <goals>
-                            <goal>check</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
             <plugin>
                 <groupId>com.github.spotbugs</groupId>
                 <artifactId>spotbugs-maven-plugin</artifactId>
@@ -750,6 +730,14 @@
                     <threshold>${spotbugs.threshold}</threshold>
                     <maxRank>${spotbugs.maxRank}</maxRank>
                     <maxHeap>8192</maxHeap>
+                    <plugins>
+                        <!-- Custom detectors, such as RegexUsageDetector, built by the org.hl7.fhir.spotbugs module -->
+                        <plugin>
+                            <groupId>ca.uhn.hapi.fhir</groupId>
+                            <artifactId>org.hl7.fhir.spotbugs</artifactId>
+                            <version>${project.version}</version>
+                        </plugin>
+                    </plugins>
                 </configuration>
             </plugin>
         </plugins>
@@ -1038,6 +1026,39 @@
                             <execution>
                                 <id>spotbugs-check</id>
                                 <phase>compile</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Checks main classes against the Android API 34 signature (gummy-bears).
+                 Run with: mvn install -P ANIMAL_SNIFFER
+                 The check is bound to the test phase. It only reports violations and doesn't
+                 fail the build (failOnError is false). -->
+            <id>ANIMAL_SNIFFER</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>animal-sniffer-maven-plugin</artifactId>
+                        <version>1.24</version>
+                        <configuration>
+                            <signature>
+                                <groupId>com.toasttab.android</groupId>
+                                <artifactId>gummy-bears-api-34</artifactId>
+                                <version>0.12.0</version>
+                            </signature>
+                            <failOnError>false</failOnError>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>check-android-34-compliance</id>
+                                <phase>test</phase>
                                 <goals>
                                     <goal>check</goal>
                                 </goals>
