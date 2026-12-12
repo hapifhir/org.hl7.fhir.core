@@ -471,17 +471,24 @@ public class LanguageUtils {
     }
   }
 
+  /**
+   * Adds translated displays as language-specific designations and translates definitions identified by code@definition.
+   * When a translation unit has no language, the supplement language applies.
+   */
   public void fillSupplement(CodeSystem csSrc, CodeSystem csDst, List<TranslationUnit> list) {
     csDst.setUserData(UserDataNames.LANGUTILS_SOURCE_SUPPLEMENT, csSrc);
     csDst.setUserData(UserDataNames.LANGUTILS_SOURCE_TRANSLATIONS, list);
     for (TranslationUnit tu : list) {
+      if (Utilities.noString(tu.getTgtText())) {
+        continue;
+      }
       String code = tu.getId();
       String subCode = null;
       if (code.contains("@")) {
         subCode = code.substring(code.indexOf("@")+1);
         code = code.substring(0, code.indexOf("@"));
       }
-      ConceptDefinitionComponent cdSrc = CodeSystemUtilities.getCode(csSrc, tu.getId());
+      ConceptDefinitionComponent cdSrc = CodeSystemUtilities.getCode(csSrc, code);
       if (cdSrc == null) {
         addOrphanTranslation(csSrc, tu);
       } else {
@@ -490,11 +497,12 @@ public class LanguageUtils {
           cdDst = csDst.addConcept().setCode(cdSrc.getCode());
         }
         String tt = tu.getTgtText();
+        String lang = Utilities.noString(tu.getLanguage()) ? csDst.getLanguage() : tu.getLanguage();
         if (tt.startsWith("!!")) {
-          tt = tt.substring(3);
+          tt = tt.substring(2);
         }
         if (subCode == null) {
-          cdDst.setDisplay(tt);
+          cdDst.addDesignation().setLanguage(lang).setValue(tt);
         } else if ("definition".equals(subCode)) {
           cdDst.setDefinition(tt);
         } else {
@@ -502,7 +510,7 @@ public class LanguageUtils {
           for (ConceptDefinitionDesignationComponent d : cdSrc.getDesignation()) {
             if (d.hasUse() && subCode.equals(d.getUse().getCode())) {
               found = true;
-              cdDst.addDesignation().setUse(d.getUse()).setLanguage(tu.getLanguage()).setValue(tt); //.setUserData(SUPPLEMENT_SOURCE, tu);       
+              cdDst.addDesignation().setUse(d.getUse()).setLanguage(lang).setValue(tt);
               break;
             }
           }
