@@ -28,6 +28,7 @@ import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 public class LiquidRenderer extends ResourceRenderer implements ILiquidRenderingSupport {
 
   private String liquidTemplate;
+  private RenderingContext noPrefixContext;
 
   private class LiquidRendererContext {
     private RenderingStatus status;
@@ -80,6 +81,9 @@ public class LiquidRenderer extends ResourceRenderer implements ILiquidRendering
       xn = new XhtmlParser().parseFragment(html);
       if (!x.getName().equals("div"))
         throw new FHIRException("Error in template: Root element is not 'div'");
+      if (context.getUniqueLocalPrefix() != null) {
+        prefixLocalAnchors(xn);
+      }
     } catch (FHIRException | IOException e) {
       if (html == null) {
         xn = new XhtmlNode(NodeType.Element, "div");
@@ -94,6 +98,36 @@ public class LiquidRenderer extends ResourceRenderer implements ILiquidRendering
     }
     x.addChildNodes(xn.getChildNodes());
     status.setExtensions(true);
+  }
+
+  private void prefixLocalAnchors(XhtmlNode node) {
+    if (node.getNodeType() == NodeType.Element) {
+      if (node.hasAttribute("id")) {
+        node.setAttribute("id", context.prefixAnchor(node.getAttribute("id")));
+      }
+      if ("a".equals(node.getName()) && node.hasAttribute("name")) {
+        node.setAttribute("name", context.prefixAnchor(node.getAttribute("name")));
+      }
+      String headers = node.getAttribute("headers");
+      if (headers != null) {
+        StringBuilder b = new StringBuilder();
+        for (String id : headers.trim().split("\\s+")) {
+          if (!id.isEmpty()) {
+            b.append(b.length() == 0 ? "" : " ").append(context.prefixAnchor(id));
+          }
+        }
+        node.setAttribute("headers", b.toString());
+      }
+      String href = node.getAttribute("href");
+      if (href != null && href.length() > 1 && href.startsWith("#")) {
+        node.setAttribute("href", context.prefixLocalHref(href));
+      }
+    }
+    if (node.hasChildren()) {
+      for (XhtmlNode child : node.getChildNodes()) {
+        prefixLocalAnchors(child);
+      }
+    }
   }
 
   public RendererType getRendererType() {
@@ -113,7 +147,19 @@ public class LiquidRenderer extends ResourceRenderer implements ILiquidRendering
         return base.toString(); 
       }
       XhtmlNode x = new XhtmlNode(NodeType.Element, "div"); 
-      renderDataType(ctxt.status, x, r);
+      RenderingContext prefixedContext = context;
+      if (context.getUniqueLocalPrefix() != null) {
+        // the template output is prefixed as a whole, so data types rendered into it must not be prefixed already
+        if (noPrefixContext == null) {
+          noPrefixContext = context.withUniqueLocalPrefix(null);
+        }
+        context = noPrefixContext;
+      }
+      try {
+        renderDataType(ctxt.status, x, r);
+      } finally {
+        context = prefixedContext;
+      }
       String res = new XhtmlComposer(true).compose(x);
       res = res.substring(5);
       if (res.length() < 6) {
