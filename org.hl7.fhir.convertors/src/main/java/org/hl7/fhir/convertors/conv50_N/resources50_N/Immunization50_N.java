@@ -18,7 +18,7 @@ public class Immunization50_N {
     for (org.hl7.fhir.r5.model.Reference t : src.getBasedOn())
       tgt.getBasedOnList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertImmunizationStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertImmunizationStatusCodes(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasStatusReason())
       tgt.setStatusReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatusReason()));
     if (src.hasVaccineCode())
@@ -37,8 +37,7 @@ public class Immunization50_N {
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
     for (org.hl7.fhir.r5.model.Reference t : src.getSupportingInformation())
       tgt.getSupportingInformationList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasPrimarySource())
       tgt.setPrimarySourceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getPrimarySourceElement()));
     if (src.hasInformationSource())
@@ -82,7 +81,7 @@ public class Immunization50_N {
     for (org.hl7.fhir.model.core.Reference t : src.getBasedOnList())
       tgt.getBasedOn().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertImmunizationStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertImmunizationStatusCodes(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasStatusReason())
       tgt.setStatusReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatusReason()));
     if (src.hasVaccineCode())
@@ -101,8 +100,7 @@ public class Immunization50_N {
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
     for (org.hl7.fhir.model.core.Reference t : src.getSupportingInformationList())
       tgt.getSupportingInformation().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasPrimarySource())
       tgt.setPrimarySourceElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getPrimarySourceElement()));
     if (src.hasInformationSource())
@@ -223,10 +221,10 @@ public class Immunization50_N {
       tgt.setAuthority(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getAuthority()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getTargetDisease())
       tgt.getTargetDiseaseList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
-    if (src.hasDoseNumber())
-      tgt.setDoseNumber(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConceptFromString(src.getDoseNumberElement()));
-    if (src.hasSeriesDoses())
-      tgt.setSeriesDoses(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConceptFromString(src.getSeriesDosesElement()));
+    tgt.setDoseNumber(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR6(src.getDoseNumberElement(), (org.hl7.fhir.r5.model.StringType v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConceptFromString(v), src.getExtension(), tgt.getExtension(),
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "doseNumber")));
+    tgt.setSeriesDoses(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR6(src.getSeriesDosesElement(), (org.hl7.fhir.r5.model.StringType v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConceptFromString(v), src.getExtension(), tgt.getExtension(),
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "seriesDoses")));
     return tgt;
   }
 
@@ -241,10 +239,12 @@ public class Immunization50_N {
       tgt.setAuthority(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getAuthority()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getTargetDiseaseList())
       tgt.getTargetDisease().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
-    if (src.hasDoseNumber())
-      tgt.setDoseNumberElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConceptToString(src.getDoseNumber()));
-    if (src.hasSeriesDoses())
-      tgt.setSeriesDosesElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConceptToString(src.getSeriesDoses()));
+    // R6 doseNumber is a CodeableConcept, R5's a string: a concept that is more than its text is kept whole
+    tgt.setDoseNumberElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowToR5(src.getDoseNumber(), (org.hl7.fhir.model.core.CodeableConcept v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConceptToString(v),
+      (org.hl7.fhir.r5.model.StringType v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConceptFromString(v), tgt.getExtension(), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "doseNumber")));
+    // R6 seriesDoses is a CodeableConcept, R5's a string: a concept that is more than its text is kept whole
+    tgt.setSeriesDosesElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowToR5(src.getSeriesDoses(), (org.hl7.fhir.model.core.CodeableConcept v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConceptToString(v),
+      (org.hl7.fhir.r5.model.StringType v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConceptFromString(v), tgt.getExtension(), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "seriesDoses")));
     return tgt;
   }
 

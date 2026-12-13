@@ -14,7 +14,7 @@ public class HumanName50_N {
     org.hl7.fhir.model.core.HumanName tgt = new org.hl7.fhir.model.core.HumanName();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasUse())
-      tgt.setUseElement(convertNameUse(src.getUseElement()));
+      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getUseElement(), convertNameUse(src.getUseElement()), src.fhirType(), "use"));
     if (src.hasText())
       tgt.setTextElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTextElement()));
     if (src.hasFamily())
@@ -36,7 +36,7 @@ public class HumanName50_N {
     org.hl7.fhir.r5.model.HumanName tgt = new org.hl7.fhir.r5.model.HumanName();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasUse())
-      tgt.setUseElement(convertNameUse(src.getUseElement()));
+      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getUseElement(), convertNameUse(src.getUseElement()), src.fhirType(), "use"));
     if (src.hasText())
       tgt.setTextElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTextElement()));
     if (src.hasFamily())

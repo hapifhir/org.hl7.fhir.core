@@ -39,7 +39,7 @@ public class Composition50_N {
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(BASEDON_EXTENSION_URL))
       tgt.getBasedOnList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.r5.model.Reference) t.getValue()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCategory())
@@ -107,7 +107,7 @@ public class Composition50_N {
     for (org.hl7.fhir.model.core.Reference t : src.getBasedOnList())
       tgt.addExtension(BASEDON_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertCompositionStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCategoryList())
@@ -193,13 +193,9 @@ public class Composition50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Composition.CompositionRelatesToComponent tgt = new org.hl7.fhir.model.core.Composition.CompositionRelatesToComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.hasType()) {
-      org.hl7.fhir.model.core.CodeableConcept cc = new org.hl7.fhir.model.core.CodeableConcept();
-      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src.getTypeElement(), cc);
-      cc.addCoding("http://terminology.hl7.org/ValueSet/artifact-relationship-type", src.getType().toCode(), src.getType().getDisplay());
-      tgt.setType(cc);
-    }
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.targetUrl("Composition"));
+    if (src.hasTypeElement())
+      tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.typeToR6(src.getTypeElement(), "http://hl7.org/fhir/6.0/StructureDefinition/extension-Composition.relatesTo.type"));
     if (src.hasDocument())
       tgt.setTarget(Attachment50_N.convertAttachment(src.getDocument()));
     else if (src.hasResourceReference())
@@ -208,20 +204,22 @@ public class Composition50_N {
       tgt.setTarget(Canonical50_N.convertCanonical(src.getResourceElement()));
     else if (src.hasCitation())
       tgt.setTarget(MarkDown50_N.convertMarkDown(src.getCitationElement()));
+    if (src.hasExtension(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.targetUrl("Composition")))
+      tgt.setTarget(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getExtensionByUrl(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.targetUrl("Composition")).getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.keepR5(src, tgt, "http://hl7.org/fhir/5.0/StructureDefinition/extension-Composition.relatesTo", org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.targetUrl("Composition"));
     return tgt;
   }
 
   public static org.hl7.fhir.r5.model.RelatedArtifact convertCompositionRelatesToComponent(org.hl7.fhir.model.core.Composition.CompositionRelatesToComponent src) throws FHIRException {
     if (src == null)
       return null;
+    org.hl7.fhir.r5.model.RelatedArtifact kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.restoreR5(src, "http://hl7.org/fhir/5.0/StructureDefinition/extension-Composition.relatesTo");
+    if (kept != null)
+      return kept;
     org.hl7.fhir.r5.model.RelatedArtifact tgt = new org.hl7.fhir.r5.model.RelatedArtifact();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.hasType()) {
-      org.hl7.fhir.r5.model.Enumeration<RelatedArtifact.RelatedArtifactType> c = new org.hl7.fhir.r5.model.Enumeration<>(new org.hl7.fhir.r5.model.RelatedArtifact.RelatedArtifactTypeEnumFactory());
-      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src.getType(), c);
-      c.setValue(RelatedArtifact.RelatedArtifactType.fromCode(src.getType().getCodingFirstRep().getCode()));
-      tgt.setTypeElement(c);
-    }
+    if (src.hasType())
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.typeToR5(src.getType(), "http://hl7.org/fhir/6.0/StructureDefinition/extension-Composition.relatesTo.type"));
     if (src.hasTargetReference())
       tgt.setResourceReference(Reference50_N.convertReference(src.getTargetReference()));
     else if (src.hasTargetCanonicalType())
@@ -230,6 +228,8 @@ public class Composition50_N {
       tgt.setDocument(Attachment50_N.convertAttachment(src.getTargetAttachment()));
     else if (src.hasTargetMarkdownType())
       tgt.setCitationElement(MarkDown50_N.convertMarkDown(src.getTargetMarkdownType()));
+    else if (src.hasTarget()) // a uri: R5 has no place for it
+      tgt.addExtension(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.targetUrl("Composition"), ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTarget()));
     return tgt;
   }
 

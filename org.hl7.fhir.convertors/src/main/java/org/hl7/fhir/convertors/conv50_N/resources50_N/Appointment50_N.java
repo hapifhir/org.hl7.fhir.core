@@ -12,6 +12,10 @@ import org.hl7.fhir.r5.model.Coding;
 
 public class Appointment50_N {
 
+  // R5 monthlyTemplate dayOfWeek / nthWeekOfMonth are Codings, R6's codes: a Coding that is more than the code is kept whole
+  public static final String DAY_OF_WEEK_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-Appointment.recurrenceTemplate.monthlyTemplate.dayOfWeek";
+  public static final String NTH_WEEK_OF_MONTH_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-Appointment.recurrenceTemplate.monthlyTemplate.nthWeekOfMonth";
+
   public static org.hl7.fhir.model.core.Appointment convertAppointment(org.hl7.fhir.r5.model.Appointment src) throws FHIRException {
     if (src == null)
       return null;
@@ -20,7 +24,7 @@ public class Appointment50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertAppointmentStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertAppointmentStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasCancellationReason())
       tgt.setCancellationReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCancellationReason()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getClass_())
@@ -92,7 +96,7 @@ public class Appointment50_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertAppointmentStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertAppointmentStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasCancellationReason())
       tgt.setCancellationReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCancellationReason()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getClass_List())
@@ -170,7 +174,7 @@ public class Appointment50_N {
     if (src.hasRequired())
       tgt.setRequiredElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getRequiredElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertParticipationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertParticipationStatus(src.getStatusElement()), src.fhirType(), "status"));
     return tgt;
   }
 
@@ -188,7 +192,7 @@ public class Appointment50_N {
     if (src.hasRequired())
       tgt.setRequiredElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getRequiredElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertParticipationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertParticipationStatus(src.getStatusElement()), src.fhirType(), "status"));
     return tgt;
   }
 
@@ -276,9 +280,11 @@ public class Appointment50_N {
     if (src.hasDayOfMonth())
       tgt.setDayOfMonthElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getDayOfMonthElement()));
     if (src.hasNthWeekOfMonth())
-      tgt.setNthWeekOfMonthElement(convertWeekOfMonth(src.getNthWeekOfMonth()));
+      tgt.setNthWeekOfMonthElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowToR6(src.getNthWeekOfMonth(), (org.hl7.fhir.r5.model.Coding c) -> convertWeekOfMonth(c),
+        (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Appointment.WeekOfMonth> c) -> convertWeekOfMonth(c), tgt.getExtension(), NTH_WEEK_OF_MONTH_EXTENSION_URL));
     if (src.hasDayOfWeek())
-      tgt.setDayOfWeekElement(convertDaysOfWeek(src.getDayOfWeek()));
+      tgt.setDayOfWeekElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowToR6(src.getDayOfWeek(), (org.hl7.fhir.r5.model.Coding c) -> convertDaysOfWeek(c),
+        (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.DaysOfWeek> c) -> convertDaysOfWeek(c), tgt.getExtension(), DAY_OF_WEEK_EXTENSION_URL));
     if (src.hasMonthInterval())
       tgt.setMonthIntervalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getMonthIntervalElement()));
     return tgt;
@@ -292,10 +298,8 @@ public class Appointment50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasDayOfMonth())
       tgt.setDayOfMonthElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getDayOfMonthElement()));
-    if (src.hasNthWeekOfMonth())
-      tgt.setNthWeekOfMonth(convertWeekOfMonth(src.getNthWeekOfMonthElement()));
-    if (src.hasDayOfWeek())
-      tgt.setDayOfWeek(convertDaysOfWeek(src.getDayOfWeekElement()));
+    tgt.setNthWeekOfMonth(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getNthWeekOfMonthElement(), (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Appointment.WeekOfMonth> c) -> convertWeekOfMonth(c), src.getExtension(), tgt.getExtension(), NTH_WEEK_OF_MONTH_EXTENSION_URL));
+    tgt.setDayOfWeek(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getDayOfWeekElement(), (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.DaysOfWeek> c) -> convertDaysOfWeek(c), src.getExtension(), tgt.getExtension(), DAY_OF_WEEK_EXTENSION_URL));
     if (src.hasMonthInterval())
       tgt.setMonthIntervalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getMonthIntervalElement()));
     return tgt;

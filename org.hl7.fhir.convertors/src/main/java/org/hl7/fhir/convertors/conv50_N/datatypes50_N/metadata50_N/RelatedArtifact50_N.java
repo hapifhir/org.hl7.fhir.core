@@ -24,7 +24,7 @@ public class RelatedArtifact50_N {
     if (src.hasPublicationDate())
       tgt.addExtension(PUBLICATION_DATE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(src.getPublicationDateElement()));
     if (src.hasType())
-      tgt.setTypeElement(convertRelatedArtifactType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertRelatedArtifactType(src.getTypeElement()), "RelatedArtifact", "type"));
     if (src.hasLabel())
       tgt.setLabelElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getLabelElement()));
     if (src.hasDisplay())
@@ -52,7 +52,7 @@ public class RelatedArtifact50_N {
     if (src.hasExtension(PUBLICATION_DATE_EXTENSION_URL))
       tgt.setPublicationDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate((org.hl7.fhir.model.core.DateType) src.getExtensionByUrl(PUBLICATION_DATE_EXTENSION_URL).getValue()));
     if (src.hasType())
-      tgt.setTypeElement(convertRelatedArtifactType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertRelatedArtifactType(src.getTypeElement()), "RelatedArtifact", "type"));
     if (src.hasLabel())
       tgt.setLabelElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getLabelElement()));
     if (src.hasDisplay())

@@ -45,8 +45,7 @@ public class Timing50_N {
       return null;
     org.hl7.fhir.model.core.Timing.TimingRepeatComponent tgt = new org.hl7.fhir.model.core.Timing.TimingRepeatComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, START_OFFSET_EXTENSION_URL, END_OFFSET_EXTENSION_URL);
-    if (src.hasBounds())
-      tgt.setBounds(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getBounds()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "bounds", tgt, tgt.getExtension());
     if (src.hasCount())
       tgt.setCountElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getCountElement()));
     if (src.hasCountMax())
@@ -56,7 +55,7 @@ public class Timing50_N {
     if (src.hasDurationMax())
       tgt.setDurationMaxElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getDurationMaxElement()));
     if (src.hasDurationUnit())
-      tgt.setDurationUnitElement(convertUnitsOfTime(src.getDurationUnitElement()));
+      tgt.setDurationUnitElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getDurationUnitElement(), convertUnitsOfTime(src.getDurationUnitElement()), src.fhirType(), "durationUnit"));
     if (src.hasFrequency())
       tgt.setFrequencyElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getFrequencyElement()));
     if (src.hasFrequencyMax())
@@ -66,7 +65,7 @@ public class Timing50_N {
     if (src.hasPeriodMax())
       tgt.setPeriodMaxElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getPeriodMaxElement()));
     if (src.hasPeriodUnit())
-      tgt.setPeriodUnitElement(convertUnitsOfTime(src.getPeriodUnitElement()));
+      tgt.setPeriodUnitElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getPeriodUnitElement(), convertUnitsOfTime(src.getPeriodUnitElement()), src.fhirType(), "periodUnit"));
     if (src.hasExtension(START_OFFSET_EXTENSION_URL))
       tgt.setStartOffset(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity((org.hl7.fhir.r5.model.Quantity) src.getExtensionByUrl(START_OFFSET_EXTENSION_URL).getValue()));
     if (src.hasExtension(END_OFFSET_EXTENSION_URL))
@@ -76,7 +75,7 @@ public class Timing50_N {
     for (org.hl7.fhir.r5.model.TimeType t : src.getTimeOfDay())
       tgt.getTimeOfDayList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Time50_N.convertTime(t));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Timing.EventTiming> t : src.getWhen())
-      tgt.getWhenList().add(convertEventTiming(t));
+      tgt.getWhenList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertEventTiming(t), src.fhirType(), "when"));
     if (src.hasOffset())
       tgt.setOffsetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getOffsetElement()));
     return tgt;
@@ -87,8 +86,7 @@ public class Timing50_N {
       return null;
     org.hl7.fhir.r5.model.Timing.TimingRepeatComponent tgt = new org.hl7.fhir.r5.model.Timing.TimingRepeatComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.hasBounds())
-      tgt.setBounds(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getBounds()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "bounds", tgt, tgt.getExtension());
     if (src.hasCount())
       tgt.setCountElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getCountElement()));
     if (src.hasCountMax())
@@ -98,7 +96,7 @@ public class Timing50_N {
     if (src.hasDurationMax())
       tgt.setDurationMaxElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getDurationMaxElement()));
     if (src.hasDurationUnit())
-      tgt.setDurationUnitElement(convertUnitsOfTime(src.getDurationUnitElement()));
+      tgt.setDurationUnitElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getDurationUnitElement(), convertUnitsOfTime(src.getDurationUnitElement()), src.fhirType(), "durationUnit"));
     if (src.hasFrequency())
       tgt.setFrequencyElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getFrequencyElement()));
     if (src.hasFrequencyMax())
@@ -108,7 +106,7 @@ public class Timing50_N {
     if (src.hasPeriodMax())
       tgt.setPeriodMaxElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getPeriodMaxElement()));
     if (src.hasPeriodUnit())
-      tgt.setPeriodUnitElement(convertUnitsOfTime(src.getPeriodUnitElement()));
+      tgt.setPeriodUnitElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getPeriodUnitElement(), convertUnitsOfTime(src.getPeriodUnitElement()), src.fhirType(), "periodUnit"));
     if (src.hasStartOffset())
       tgt.addExtension(START_OFFSET_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getStartOffset()));
     if (src.hasEndOffset())
@@ -118,7 +116,7 @@ public class Timing50_N {
     for (org.hl7.fhir.model.core.TimeType t : src.getTimeOfDayList())
       tgt.getTimeOfDay().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Time50_N.convertTime(t));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Timing.EventTiming> t : src.getWhenList())
-      tgt.getWhen().add(convertEventTiming(t));
+      tgt.getWhen().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertEventTiming(t), src.fhirType(), "when"));
     if (src.hasOffset())
       tgt.setOffsetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getOffsetElement()));
     return tgt;

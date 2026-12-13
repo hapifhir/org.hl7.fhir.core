@@ -8,6 +8,26 @@ import org.hl7.fhir.exceptions.FHIRException;
 
 public class DeviceRequest50_N {
 
+  // R5 code (a CodeableReference) is R6 product[x] (a CodeableConcept, Reference or canonical): a code with both a concept
+  // and a reference is kept whole in the 5.0 extension, and a canonical product in the 6.0 one
+  public static final String CODE_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-DeviceRequest.code";
+  public static final String PRODUCT_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceRequest.product";
+
+  private static org.hl7.fhir.model.core.DataType productToR6(org.hl7.fhir.r5.model.CodeableReference cr) {
+    return cr.hasConcept() ? org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(cr.getConcept()) : cr.hasReference() ? org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(cr.getReference()) : null;
+  }
+
+  private static org.hl7.fhir.r5.model.CodeableReference productToR5(org.hl7.fhir.model.core.DataType v) {
+    org.hl7.fhir.r5.model.CodeableReference cr = new org.hl7.fhir.r5.model.CodeableReference();
+    if (v instanceof org.hl7.fhir.model.core.CodeableConcept)
+      cr.setConcept(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) v));
+    else if (v instanceof org.hl7.fhir.model.core.Reference)
+      cr.setReference(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference((org.hl7.fhir.model.core.Reference) v));
+    else
+      return null;
+    return cr;
+  }
+
   // DeviceRequest.location is new in R6 - carried in R5 as a cross-version extension
   public static final String LOCATION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-DeviceRequest.location";
 
@@ -15,7 +35,7 @@ public class DeviceRequest50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.DeviceRequest tgt = new org.hl7.fhir.model.core.DeviceRequest();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, LOCATION_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, LOCATION_EXTENSION_URL, PRODUCT_EXTENSION_URL);
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     for (org.hl7.fhir.r5.model.Reference t : src.getBasedOn())
@@ -25,19 +45,17 @@ public class DeviceRequest50_N {
     if (src.hasGroupIdentifier())
       tgt.setGroupIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getGroupIdentifier()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasIntent())
-      tgt.setIntentElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestIntent(src.getIntentElement()));
+      tgt.setIntentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getIntentElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestIntent(src.getIntentElement()), src.fhirType(), "intent"));
     if (src.hasPriority())
-      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()));
+      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getPriorityElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()), src.fhirType(), "priority"));
     if (src.hasDoNotPerform())
       tgt.setDoNotPerformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getDoNotPerformElement()));
-    if (src.hasCode()) { // R5 code (CodeableReference) became product[x] in R6
-      if (src.getCode().hasConcept())
-        tgt.setProduct(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode().getConcept()));
-      if (src.getCode().hasReference())
-        tgt.setProduct(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getCode().getReference()));
-    }
+    if (src.hasCode())
+      tgt.setProduct(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowToR6(src.getCode(), DeviceRequest50_N::productToR6, DeviceRequest50_N::productToR5, tgt.getExtension(), CODE_EXTENSION_URL));
+    else if (src.hasExtension(PRODUCT_EXTENSION_URL))
+      tgt.setProduct(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical((org.hl7.fhir.r5.model.CanonicalType) src.getExtensionByUrl(PRODUCT_EXTENSION_URL).getValue()));
     if (src.hasQuantity())
       tgt.setQuantityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getQuantityElement()));
     for (org.hl7.fhir.r5.model.DeviceRequest.DeviceRequestParameterComponent t : src.getParameter())
@@ -46,8 +64,7 @@ public class DeviceRequest50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasAuthoredOn())
       tgt.setAuthoredOnElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getAuthoredOnElement()));
     if (src.hasRequester())
@@ -87,18 +104,17 @@ public class DeviceRequest50_N {
     if (src.hasGroupIdentifier())
       tgt.setGroupIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getGroupIdentifier()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasIntent())
-      tgt.setIntentElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestIntent(src.getIntentElement()));
+      tgt.setIntentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getIntentElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestIntent(src.getIntentElement()), src.fhirType(), "intent"));
     if (src.hasPriority())
-      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()));
+      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getPriorityElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()), src.fhirType(), "priority"));
     if (src.hasDoNotPerform())
       tgt.setDoNotPerformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getDoNotPerformElement()));
-    if (src.hasProductCodeableConcept()) // R6 product[x] was the code CodeableReference in R5
-      tgt.getCode().setConcept(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getProductCodeableConcept()));
-    if (src.hasProductReference())
-      tgt.getCode().setReference(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getProductReference()));
-    // todo: a canonical product has no equivalent in the R5 code element
+    if (src.hasProductCanonicalType())
+      tgt.addExtension(PRODUCT_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getProductCanonicalType()));
+    else
+      tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getProduct(), DeviceRequest50_N::productToR5, src.getExtension(), tgt.getExtension(), CODE_EXTENSION_URL));
     if (src.hasQuantity())
       tgt.setQuantityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getQuantityElement()));
     for (org.hl7.fhir.model.core.DeviceRequest.DeviceRequestParameterComponent t : src.getParameterList())
@@ -107,8 +123,7 @@ public class DeviceRequest50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())
       tgt.setEncounter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getEncounter()));
-    if (src.hasOccurrence())
-      tgt.setOccurrence(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOccurrence()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "occurrence", tgt, tgt.getExtension());
     if (src.hasAuthoredOn())
       tgt.setAuthoredOnElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getAuthoredOnElement()));
     if (src.hasRequester())
@@ -141,8 +156,7 @@ public class DeviceRequest50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -153,8 +167,7 @@ public class DeviceRequest50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 

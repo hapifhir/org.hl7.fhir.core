@@ -29,8 +29,12 @@ public class DateTime50_N {
   }
 
 
+  /**
+   * Every instant is a dateTime: the value is kept whole (it was cut to the date, so the time was lost, and the way
+   * back failed, an instant can't be a date)
+   */
   public static org.hl7.fhir.model.core.DateTimeType convertInstantToDateTime(org.hl7.fhir.r5.model.InstantType src) {
-    org.hl7.fhir.model.core.DateTimeType tgt = src.hasValue() ? new org.hl7.fhir.model.core.DateTimeType(src.getValueAsString().substring(0, 10)) : new org.hl7.fhir.model.core.DateTimeType();
+    org.hl7.fhir.model.core.DateTimeType tgt = src.hasValue() ? new org.hl7.fhir.model.core.DateTimeType(src.getValueAsString()) : new org.hl7.fhir.model.core.DateTimeType();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     return tgt;
   }

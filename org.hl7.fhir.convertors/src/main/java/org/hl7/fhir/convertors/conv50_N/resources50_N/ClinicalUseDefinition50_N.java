@@ -24,11 +24,12 @@ public class ClinicalUseDefinition50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasType())
-      tgt.setTypeElement(convertClinicalUseDefinitionType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertClinicalUseDefinitionType(src.getTypeElement()), src.fhirType(), "type"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCategory())
       tgt.getCategoryList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
-    for (org.hl7.fhir.r5.model.Reference t : src.getSubject())
-      tgt.getSubjectList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
+    // R6 has CodeableReferences where R5 has References: when one is more than that, all are kept whole in R5
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenListToR6(src.getSubject(), tgt.getSubjectList(), (org.hl7.fhir.r5.model.Reference t) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t), src.getExtension(), tgt.getExtension(),
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "subject"));
     if (src.hasStatus())
       tgt.setStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatus()));
     if (src.hasUndesirableEffect())
@@ -56,11 +57,11 @@ public class ClinicalUseDefinition50_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasType())
-      tgt.setTypeElement(convertClinicalUseDefinitionType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertClinicalUseDefinitionType(src.getTypeElement()), src.fhirType(), "type"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCategoryList())
       tgt.getCategory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
-    for (org.hl7.fhir.model.core.CodeableReference t : src.getSubjectList())
-      tgt.getSubject().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToRef(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowListToR5(src.getSubjectList(), tgt.getSubject(), (org.hl7.fhir.model.core.CodeableReference t) -> t.hasReference() && !t.hasConcept() ? org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToRef(t) : null,
+      (org.hl7.fhir.r5.model.Reference t) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t), tgt.getExtension(), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "subject"));
     if (src.hasStatus())
       tgt.setStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getStatus()));
     if (src.hasUndesirableEffect())
@@ -125,12 +126,15 @@ public class ClinicalUseDefinition50_N {
       tgt.getComorbidityList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     if (src.hasIntendedEffect())
       tgt.getIntendedEffectList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getIntendedEffect()));
-    if (src.hasDuration())
-      tgt.setDuration(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDuration()));
+    // R5 has one intendedEffect, R6 a list: the rest are kept in 6.0 extensions
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "intendedEffect", tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "duration", tgt, tgt.getExtension());
     if (src.hasApplicability())
       tgt.setApplicability(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Expression50_N.convertExpression(src.getApplicability()));
     for (ClinicalUseDefinition.ClinicalUseDefinitionContraindicationOtherTherapyComponent t : src.getOtherTherapy())
       tgt.getOtherTherapyList().add(convertClinicalUseDefinitionIndicationOtherTherapyComponent(t));
+    // R5 indication.undesirableEffect are references, R6 has them inline
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.typeChangedToR6(src, src.getExtension(), "undesirableEffect", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -145,14 +149,15 @@ public class ClinicalUseDefinition50_N {
       tgt.setDiseaseStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getDiseaseStatus()));
     for (org.hl7.fhir.model.core.CodeableReference t : src.getComorbidityList())
       tgt.getComorbidity().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
-    for (org.hl7.fhir.model.core.CodeableReference t : src.getIntendedEffectList())
-      tgt.setIntendedEffect(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
-    if (src.hasDuration())
-      tgt.setDuration(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDuration()));
+    if (src.hasIntendedEffect())
+      tgt.setIntendedEffect(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getIntendedEffectList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "intendedEffect", tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "duration", tgt, tgt.getExtension());
     if (src.hasApplicability())
       tgt.setApplicability(org.hl7.fhir.convertors.conv50_N.datatypes50_N.metadata50_N.Expression50_N.convertExpression(src.getApplicability()));
     for (org.hl7.fhir.model.core.ClinicalUseDefinition.ClinicalUseDefinitionIndicationOtherTherapyComponent t : src.getOtherTherapyList())
       tgt.getOtherTherapy().add(convertClinicalUseDefinitionIndicationOtherTherapyComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.typeChangedToR5(src, src.getExtension(), "undesirableEffect", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -197,6 +202,8 @@ public class ClinicalUseDefinition50_N {
       tgt.getManagementList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) t.getValue()));
     for (ClinicalUseDefinition.ClinicalUseDefinitionContraindicationOtherTherapyComponent t : src.getOtherTherapy())
       tgt.getOtherTherapyList().add(convertClinicalUseDefinitionIndicationOtherTherapyComponent(t));
+    // R5 contraindication.indication are references, R6 has them inline: each is kept in the other's extensions
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.typeChangedToR6(src, src.getExtension(), "indication", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -217,6 +224,7 @@ public class ClinicalUseDefinition50_N {
       tgt.addExtension(CONTRAINDICATION_MANAGEMENT_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.model.core.ClinicalUseDefinition.ClinicalUseDefinitionIndicationOtherTherapyComponent t : src.getOtherTherapyList())
       tgt.getOtherTherapy().add(convertClinicalUseDefinitionIndicationOtherTherapyComponent(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.typeChangedToR5(src, src.getExtension(), "indication", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -265,8 +273,7 @@ public class ClinicalUseDefinition50_N {
       return null;
     org.hl7.fhir.model.core.ClinicalUseDefinition.ClinicalUseDefinitionInteractionInteractantComponent tgt = new org.hl7.fhir.model.core.ClinicalUseDefinition.ClinicalUseDefinitionInteractionInteractantComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, INTERACTANT_ROUTE_EXTENSION_URL);
-    if (src.hasItem())
-      tgt.setItem(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getItem()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "item", tgt, tgt.getExtension());
     if (src.hasExtension(INTERACTANT_ROUTE_EXTENSION_URL))
       tgt.setRoute(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(INTERACTANT_ROUTE_EXTENSION_URL).getValue()));
     return tgt;
@@ -277,8 +284,7 @@ public class ClinicalUseDefinition50_N {
       return null;
     org.hl7.fhir.r5.model.ClinicalUseDefinition.ClinicalUseDefinitionInteractionInteractantComponent tgt = new org.hl7.fhir.r5.model.ClinicalUseDefinition.ClinicalUseDefinitionInteractionInteractantComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasItem())
-      tgt.setItem(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getItem()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "item", tgt, tgt.getExtension());
     if (src.hasRoute())
       tgt.addExtension(INTERACTANT_ROUTE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRoute()));
     return tgt;
