@@ -187,7 +187,14 @@ class ValidateResourceHTTPHandler extends BaseHTTPHandler implements HttpHandler
           warnCheckDisplayIgnored();
           break;
         case ParamNames.DISPLAY_WARNINGS:
-          params.setDisplayWarnings(Boolean.parseBoolean(pair.getValue()));
+          // true or false only: anything else would quietly turn the server's own setting off
+          if ("true".equals(pair.getValue())) {
+            params.setDisplayWarnings(true);
+          } else if ("false".equals(pair.getValue())) {
+            params.setDisplayWarnings(false);
+          } else {
+            throwIllegalArgumentException(pair, null);
+          }
           break;
         case ParamNames.RESOURCE_ID_RULE:
           try {

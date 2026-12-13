@@ -87,6 +87,42 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
  */
 
 public class BaseValidator implements IValidationContextResourceLoader, IMessagingServices {
+
+  /*
+   * Open issues from the threading refactor (sorting the validator's fields into validation infrastructure, settings,
+   * session and instance). Remove each entry when it is resolved.
+   *
+   * - FHIRPathEngine.setLocation: StructureMapValidator.checkEvaluateExpression sets the location on the engine it
+   *   shares with the InstanceValidator and everything else that uses getFHIRPathEngine(), and nothing clears it.
+   *   It is state for one call, held on a shared engine: a later FHIRPath error from anywhere else reports the stale
+   *   StructureMap location, and it can't work with more than one thread. The location must be passed with the call
+   *   (or added to the exception by the caller) instead.
+   *
+   * Fields still to be sorted:
+   * - InstanceValidator.example ("this resource is an example"): still a field on the validator. The IG publisher sets
+   *   it for each resource, so it is not a setting.
+   * - InstanceValidator.validationLanguage: still a field on the validator. It overlaps the languages that
+   *   ValidatorSettings inherits from ValidationOptions, which the validator never sets; the stack's working language
+   *   takes precedence over it (see getValidationOptionsLanguage).
+   * - InstanceValidator.igs (getImplementationGuides()): still a field on the validator. Not decided whether it is a
+   *   setting or session content - it holds loaded ImplementationGuide resources.
+   *
+   * On ValidatorSettings, but not really a setting:
+   * - noCheckAggregation: the IG publisher sets it for each resource (examples that carry the
+   *   igpublisher-no-check-aggregation extension). It belongs with example, in the instance.
+   *
+   * Defects found and left as they were:
+   * - allowDoubleQuotesInFHIRPath: InstanceValidator.setAllowDoubleQuotesInFHIRPath updates the settings but never the
+   *   FHIRPath engine, which only gets the value in the constructor. ProfileValidator keeps a separate field of its own.
+   * - validationContext (below): this is instance state. InstanceValidator.startInner overwrites it for each profile
+   *   and never puts the previous value back when a nested validation returns, and the validators made from a parent
+   *   don't share it.
+   * - InstanceValidator.textsToCheck / textsToCheckKeys: not cleared in clearInternalState, so a validator that is
+   *   reused checks the texts of earlier resources again.
+   * - ValidatorSettings.warnOnDraftOrExperimental: never has any effect - the only place that reads it (in this class)
+   *   is behind "false &&".
+   */
+
   public final static String URI_REGEX_XVER = "((http|https):\\/\\/([A-Za-z0-9\\\\\\.\\:\\%\\$\\-_]*\\/)*?)?($$)\\/[A-Za-z0-9\\-\\.]{1,64}(\\/_history\\/[A-Za-z0-9\\-\\.]{1,64})?";
 
   /**
@@ -130,7 +166,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     }
   }
 
-
   public class TrackedLocationRelatedMessage {
     private Object location;
     private ValidationMessage vmsg;
@@ -144,23 +179,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     }
     public ValidationMessage getVmsg() {
       return vmsg;
-    }
-  }
-
-  public class ValidationControl {
-    private boolean allowed;
-    private IssueSeverity level;
-
-    public ValidationControl(boolean allowed, IssueSeverity level) {
-      super();
-      this.allowed = allowed;
-      this.level = level;
-    }
-    public boolean isAllowed() {
-      return allowed;
-    }
-    public IssueSeverity getLevel() {
-      return level;
     }
   }
 
@@ -181,14 +199,13 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
   protected final String LAST_UPDATED = "lastUpdated";
   protected final String VERSION_ID = "versionId";
 
-  protected BaseValidator parent;
-  protected IWorkerContext context;
+  protected BaseValidator parent; // code
+  protected IWorkerContext context; // code
   protected ValidationTimeTracker timeTracker = new ValidationTimeTracker();
-  protected XVerExtensionManager xverManager;
-  protected IValidatorResourceFetcher fetcher;
-  protected IValidationPolicyAdvisor policyAdvisor;
-  protected boolean noTerminologyChecks;
-  protected ValidatorSettings settings;
+  protected XVerExtensionManager xverManager; // code
+  protected IValidatorResourceFetcher fetcher; // code
+  protected IValidationPolicyAdvisor policyAdvisor; // code
+  protected ValidatorSettings settings; // code
   protected String validationContext;
 
   // these two related to removing warnings on extensible bindings in structures that have derivatives that replace their bindings
@@ -199,7 +216,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
   protected Set<String> statusWarnings = new HashSet<>();
 
   protected ValidatorSession session;
-  protected ContextUtilities cu;
+  protected ContextUtilities cu; // code
 
   public BaseValidator(IWorkerContext context, @Nonnull ValidatorSettings settings, @Nullable XVerExtensionManager xverManager, ValidatorSession session) {
     super();
@@ -241,7 +258,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     this.settings = parent.settings;
     this.fetcher = parent.fetcher;
     this.policyAdvisor = parent.policyAdvisor;
-    this.noTerminologyChecks = parent.noTerminologyChecks;
   }
 
   /**
@@ -270,17 +286,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
   private boolean doingHints() {
     return doingLevel(IssueSeverity.INFORMATION);
   }
-
-
-  /**
-   * Use to control what validation the validator performs.
-   * Using this, you can turn particular kinds of validation on and off
-   * In addition, you can override the error | warning | hint level and make it a different level
-   *
-   * There is no way to do this using the command line validator; it's a service that is only
-   * offered when the validator is hosted in some other process
-   */
-  private Map<String, ValidationControl> validationControl = new HashMap<>();
 
   protected String urlRegex;
   // urlRegex, compiled once: it's checked for every bundle entry and reference
@@ -478,10 +483,8 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       String message = context.formatMessage(theMessage, theMessageArguments);
       ValidationMessage vm = new ValidationMessage(Source.TerminologyEngine, type, line, col, path, message, IssueSeverity.ERROR).setMessageId(idForMessage(theMessage, message));
       vm.setRuleDate(ruleDate);
-      if (checkMsgId(theMessage, vm)) {
-        noteContext(vm);
-        errors.add(vm.setTxLink(txLink).setDiagnostics(diagnostics));
-      }
+      noteContext(vm);
+      errors.add(vm.setTxLink(txLink).setDiagnostics(diagnostics));
     }
     return thePass;
   }
@@ -654,33 +657,28 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
   /**
    * Checks a regex from content - the regex extension, or the pattern of a FHIRPath matches(), matchesFull() or
    * replaceMatches() - for features other regex engines reject, ignore or read differently (a warning: FHIRPath
-   * prescribes no dialect, and recommends PCRE), and for patterns that can backtrack catastrophically (an error: some
-   * engines treat them as malicious content). See RegexChecker
-   *
-   * @return false if the regex is malicious
+   * prescribes no dialect, and recommends PCRE), and for patterns that can backtrack catastrophically (some engines
+   * treat them as malicious content). Both are warnings: the check for backtracking is an approximation, and the
+   * regex is still a valid one. See RegexChecker
    */
-  protected boolean checkRegex(List<ValidationMessage> errors, NodeStack stack, String regex) {
-    boolean ok = true;
+  protected void checkRegex(List<ValidationMessage> errors, NodeStack stack, String regex) {
     for (RegexChecker.RegexIssue issue : RegexChecker.check(regex)) {
+      String feature = context.formatMessage(issue.getFeatureId(), issue.getFeatureArgs());
       if (issue.getKind() == RegexChecker.Kind.MALICIOUS) {
-        ok = rule(errors, "2026-12-12", IssueType.SECURITY, stack, false, I18nConstants.REGEX_MALICIOUS, regex, issue.getFeature()) && ok;
+        warning(errors, "2026-12-12", IssueType.SECURITY, stack, false, I18nConstants.REGEX_MALICIOUS, regex, feature);
       } else {
-        warning(errors, "2026-12-12", IssueType.BUSINESSRULE, stack, false, I18nConstants.REGEX_NOT_PORTABLE, regex, issue.getFeature(), issue.getEngines());
+        warning(errors, "2026-12-12", IssueType.BUSINESSRULE, stack, false, I18nConstants.REGEX_NOT_PORTABLE, regex, feature, context.formatMessage(issue.getEnginesId()));
       }
     }
-    return ok;
   }
 
   /**
    * Checks the regexes in a FHIRPath expression (checkRegex): the patterns of matches(), matchesFull() and
    * replaceMatches() that are string literals (a pattern that is worked out when the expression runs can't be checked)
-   *
-   * @return false if any is malicious
    */
-  protected boolean checkFHIRPathRegexes(List<ValidationMessage> errors, NodeStack stack, ExpressionNode node) {
-    boolean ok = true;
+  protected void checkFHIRPathRegexes(List<ValidationMessage> errors, NodeStack stack, ExpressionNode node) {
     if (node == null) {
-      return ok;
+      return;
     }
     if (node.getKind() == ExpressionNode.Kind.Function && (node.getFunction() == ExpressionNode.Function.Matches
         || node.getFunction() == ExpressionNode.Function.MatchesFull || node.getFunction() == ExpressionNode.Function.ReplaceMatches)
@@ -688,18 +686,17 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       ExpressionNode p = node.getParameters().get(0);
       if (p.getKind() == ExpressionNode.Kind.Constant && p.getConstant() != null && "string".equals(p.getConstant().fhirType())
           && p.getInner() == null && p.getOpNext() == null) {
-        ok = checkRegex(errors, stack, p.getConstant().primitiveValue()) && ok;
+        checkRegex(errors, stack, p.getConstant().primitiveValue());
       }
     }
     if (node.getParameters() != null) {
       for (ExpressionNode p : node.getParameters()) {
-        ok = checkFHIRPathRegexes(errors, stack, p) && ok;
+        checkFHIRPathRegexes(errors, stack, p);
       }
     }
-    ok = checkFHIRPathRegexes(errors, stack, node.getInner()) && ok;
-    ok = checkFHIRPathRegexes(errors, stack, node.getGroup()) && ok;
-    ok = checkFHIRPathRegexes(errors, stack, node.getOpNext()) && ok;
-    return ok;
+    checkFHIRPathRegexes(errors, stack, node.getInner());
+    checkFHIRPathRegexes(errors, stack, node.getGroup());
+    checkFHIRPathRegexes(errors, stack, node.getOpNext());
   }
 
   /**
@@ -748,7 +745,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
   protected ValidationMessage addValidationMessage(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, String msg, IssueSeverity theSeverity, Source theSource, String id) {
     ValidationMessage validationMessage = new ValidationMessage(theSource, type, line, col, path, msg, theSeverity).setMessageId(id);
     validationMessage.setRuleDate(ruleDate);
-    if (doingLevel(theSeverity) && !hasMessage(errors, validationMessage) && checkMsgId(id, validationMessage)) {
+    if (doingLevel(theSeverity) && !hasMessage(errors, validationMessage)) {
       noteContext(validationMessage);
       errors.add(validationMessage);
     }
@@ -764,17 +761,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     return false;
   }
 
-  public boolean checkMsgId(String id, ValidationMessage vm) {
-    if (id != null && validationControl.containsKey(id)) {
-      ValidationControl control = validationControl.get(id);
-      if (control.level != null) {
-        vm.setLevel(control.level);
-      }
-      return control.isAllowed();
-    }
-    return true;
-  }
-
   /**
    * Test a rule and add a {@link IssueSeverity#WARNING} validation message if the validation fails
    *
@@ -787,10 +773,8 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       String nmsg = context.formatMessage(msg, theMessageArguments);
       ValidationMessage vmsg = new ValidationMessage(Source.TerminologyEngine, type, line, col, path, nmsg, IssueSeverity.WARNING).setTxLink(txLink).setMessageId(idForMessage(msg, nmsg)).setDiagnostics(diagnostics);
       vmsg.setRuleDate(ruleDate);
-      if (checkMsgId(msg, vmsg)) {
-        noteContext(vmsg);
-        errors.add(vmsg);
-      }
+      noteContext(vmsg);
+      errors.add(vmsg);
     }
     return thePass;
 
@@ -836,10 +820,8 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       String nmsg = context.formatMessage(msg, theMessageArguments);
       ValidationMessage vmsg = new ValidationMessage(Source.TerminologyEngine, type, line, col, path, nmsg, IssueSeverity.WARNING).setTxLink(txLink).setDiagnostics(diagnostics).setMessageId(msg);
       vmsg.setRuleDate(ruleDate);
-      if (checkMsgId(msg, vmsg)) {
-        noteContext(vmsg);
-        errors.add(vmsg);
-      }
+      noteContext(vmsg);
+      errors.add(vmsg);
       trackedMessages.add(new TrackedLocationRelatedMessage(location, vmsg));
     }
     return thePass;
@@ -1040,11 +1022,9 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
   protected void addValidationMessage(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, String msg, String html, IssueSeverity theSeverity, String id) {
     ValidationMessage vm = new ValidationMessage(settings.getSource(), type, -1, -1, path, msg, html, theSeverity);
     vm.setRuleDate(ruleDate);
-    if (checkMsgId(id, vm)) {
-      if (doingLevel(theSeverity)) {
-        noteContext(vm);
-        errors.add(vm.setMessageId(id));
-      }
+    if (doingLevel(theSeverity)) {
+      noteContext(vm);
+      errors.add(vm.setMessageId(id));
     }
   }
 
@@ -1628,10 +1608,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       }
     }
     return true;
-  }
-
-  public Map<String, ValidationControl> getValidationControl() {
-    return validationControl;
   }
 
   public XVerExtensionStatus xverStatus(String url) {

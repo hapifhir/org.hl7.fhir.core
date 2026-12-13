@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.http;
 
+import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
 
 import java.net.URL;
@@ -12,6 +13,7 @@ import java.util.Map;
  * performing a URL prefix match against an iterable collection of {@link ServerDetailsPOJO} objects. The information
  * for the first matching entry will be used.
  */
+@Slf4j
 public class ServerDetailsPOJOHTTPAuthProvider implements IHTTPAuthenticationProvider {
 
   private final Iterable<ServerDetailsPOJO> servers;
@@ -77,18 +79,27 @@ public class ServerDetailsPOJOHTTPAuthProvider implements IHTTPAuthenticationPro
     return headers;
   }
 
+  /**
+   * The authentication mode the server details ask for: basic, token or apikey (in any case). No type, or none, is
+   * no authentication. So is a type that isn't known, with a warning in the log: requests to that server go without
+   * credentials
+   */
   public static HTTPAuthenticationMode getHTTPAuthenticationMode(ServerDetailsPOJO serverDetails) {
-
-    if (serverDetails == null) {
+    String type = serverDetails == null ? null : serverDetails.getAuthenticationType();
+    if (type == null || type.equalsIgnoreCase("none")) {
       return HTTPAuthenticationMode.NONE;
     }
-
-    return switch (serverDetails.getAuthenticationType()) {
-      case "basic" -> HTTPAuthenticationMode.BASIC;
-      case "token" -> HTTPAuthenticationMode.TOKEN;
-      case "apikey" -> HTTPAuthenticationMode.APIKEY;
-      default -> HTTPAuthenticationMode.NONE;
-    };
+    if (type.equalsIgnoreCase("basic")) {
+      return HTTPAuthenticationMode.BASIC;
+    }
+    if (type.equalsIgnoreCase("token")) {
+      return HTTPAuthenticationMode.TOKEN;
+    }
+    if (type.equalsIgnoreCase("apikey")) {
+      return HTTPAuthenticationMode.APIKEY;
+    }
+    log.warn("The server details for {} have an unknown authentication type '{}': no authentication will be used", serverDetails.getUrl(), type);
+    return HTTPAuthenticationMode.NONE;
   }
 
   /**

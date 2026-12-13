@@ -252,10 +252,17 @@ public class BundleValidator extends BaseValidator {
         hint(errors, "2026-12-09", IssueType.INFORMATIONAL, stack.getLiteralPath(), false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_EXCLUDED, notes.size());
       }
     }
+    boolean jades = false; // signatures of the JAdES proposal were checked, and others
+    boolean others = false;
     for (Element resource : signatureProvenances) {
       for (Element sig : resource.getChildrenByName("signature")) {
         if (isCheckableSignature(sig)) {
           ok = validateSignature(errors, bundle, resource, excluded, sig, stack) && ok;
+          if (SIG_FORMAT_JADES.equals(signatureFormat(sig))) {
+            jades = true;
+          } else {
+            others = true;
+          }
         }
       }
     }
@@ -268,10 +275,17 @@ public class BundleValidator extends BaseValidator {
       for (Element sig : provenance.getChildrenByName("signature")) {
         signed = signed || isCheckableSignature(sig);
       }
+      // the signatures of the JAdES proposal only leave out the entries that hold a digital signature (digitallySigning):
+      // an entry with none is part of what they signed
+      boolean signedByJades = jades && digitalSignatures(provenance).isEmpty();
+      if (signedByJades && !others) {
+        continue; // every signature that was checked covers it
+      }
       String fullUrl = entry.getNamedChildValue("fullUrl");
       String id = fullUrl != null ? "'" + fullUrl + "'" : "#" + entryList.indexOf(entry) + " (Provenance/" + provenance.getIdBase() + ")";
       hint(errors, "2026-12-07", IssueType.INFORMATIONAL, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY + '[' + entryList.indexOf(entry) + ']'), false,
-          signed ? I18nConstants.BUNDLE_SIGNATURE_ENTRY_NOT_COVERED : I18nConstants.BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_UNSIGNED, id);
+          signedByJades ? I18nConstants.BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_SOME
+            : signed ? I18nConstants.BUNDLE_SIGNATURE_ENTRY_NOT_COVERED : I18nConstants.BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_UNSIGNED, id);
     }
     return ok;
   }
@@ -879,7 +893,22 @@ public class BundleValidator extends BaseValidator {
 
   /** a signature the validator checks: it has data, in a format the validator knows */
   private static boolean isCheckableSignature(Element sig) {
-    return sig.hasChild("data") && Utilities.existsInList(sig.getNamedChildValue("sigFormat"), "application/jose", "application/jose+json", "application/pkcs7-signature");
+    return sig.hasChild("data") && Utilities.existsInList(signatureFormat(sig), "application/jose", SIG_FORMAT_JADES, "application/pkcs7-signature");
+  }
+
+  /** a JWS in JSON serialization: the JAdES proposal (for discussion) */
+  private static final String SIG_FORMAT_JADES = "application/jose+json";
+
+  /** a signature's format: its sigFormat as a mime type, without parameters and in lower case (null if it has none) */
+  private static String signatureFormat(Element sig) {
+    String fmt = sig.getNamedChildValue("sigFormat");
+    if (Utilities.noString(fmt)) {
+      return null;
+    }
+    if (fmt.contains(";")) {
+      fmt = fmt.substring(0, fmt.indexOf(';'));
+    }
+    return fmt.trim().toLowerCase(java.util.Locale.ROOT);
   }
 
   /** an exception's message for a validation message: its class, if it has no message of its own */
@@ -1100,7 +1129,7 @@ public class BundleValidator extends BaseValidator {
    */
   private boolean validateSignature(List<ValidationMessage> errors, Element bundle, Element provenance, List<Element> signatureProvenances, Element signature, NodeStack stack) throws FHIRException {
     boolean ok = true;
-    String sigFormat = signature.getNamedChildValue("sigFormat");
+    String sigFormat = signatureFormat(signature);
     if (Utilities.noString(sigFormat)) {
       hint(errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, !signature.hasChild("data"), 
           I18nConstants.BUNDLE_SIGNATURE_NO_SIG_FORMAT); 
@@ -1142,7 +1171,7 @@ public class BundleValidator extends BaseValidator {
             d = new String(Base64.decodeBase64(data));
           }
           if (d != null) {
-            hint(errors, null, IssueType.INFORMATIONAL, stack, false, "Signature Verification is a work in progress. Feedback welcome at https://chat.fhir.org/#narrow/channel/179247-Security-and-Privacy/topic/Signature/with/524324965");                
+            hint(errors, null, IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WORK_IN_PROGRESS);                
             ok = validateSignatureDigSig(errors, bundle, stack, provenance, signature, signatureProvenances, d) && ok;
           }
         }
@@ -1164,11 +1193,11 @@ public class BundleValidator extends BaseValidator {
             d = new String(Base64.decodeBase64(data));
           }
           if (d != null) {
-            hint(errors, null, IssueType.INFORMATIONAL, stack, false, "Signature Verification is a work in progress. Feedback welcome at https://chat.fhir.org/#narrow/channel/179247-Security-and-Privacy/topic/Signature/with/524324965");                
+            hint(errors, null, IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WORK_IN_PROGRESS);                
             ok = validateSignatureJose(errors, bundle, stack, provenance, signature, signatureProvenances, d, null) && ok;
           }
         }
-      } else if ("application/jose+json".equals(sigFormat)) {
+      } else if (SIG_FORMAT_JADES.equals(sigFormat)) {
         // Josh Mandel's JAdES proposal (for discussion): a JWS in JSON serialization (flattened), detached
         String data = signature.getNamedChildValue("data");
         if (data == null) {
@@ -1182,9 +1211,9 @@ public class BundleValidator extends BaseValidator {
           } else if (jws.has("signatures")) {
             ok = rule(errors, "2026-12-10", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_JADES_GENERAL) && ok;
           } else if (!jws.hasString("protected") || !jws.hasString("signature")) {
-            ok = rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_JADES_INVALID, "it needs a protected header and a signature") && ok;
+            ok = rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_JADES_INCOMPLETE) && ok;
           } else {
-            hint(errors, null, IssueType.INFORMATIONAL, stack, false, "Signature Verification is a work in progress. Feedback welcome at https://chat.fhir.org/#narrow/channel/179247-Security-and-Privacy/topic/Signature/with/524324965");
+            hint(errors, null, IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WORK_IN_PROGRESS);
             String compact = jws.asString("protected") + "." + (jws.hasString("payload") ? jws.asString("payload") : "") + "." + jws.asString("signature");
             JsonObject unprotected = jws.has("header") && jws.get("header").isJsonObject() ? jws.getJsonObject("header") : new JsonObject();
             ok = validateSignatureJose(errors, bundle, stack, provenance, signature, digitallySigning(signatureProvenances), compact, unprotected) && ok;
@@ -1623,6 +1652,9 @@ public class BundleValidator extends BaseValidator {
     } catch (DateTimeParseException e) {
       return true; // already reported
     }
+    if (occurred.primitiveValue() == null) {
+      return true; // no value (extensions only): nothing to compare
+    }
     try {
       occurredTime = OffsetDateTime.parse(occurred.primitiveValue()).toInstant();
     } catch (DateTimeParseException e) {
@@ -1646,7 +1678,7 @@ public class BundleValidator extends BaseValidator {
   private boolean checkUnsignedProperties(List<ValidationMessage> errors, NodeStack stack, JsonObject unprotected, String signatureValue) {
     boolean ok = true;
     if (!unprotected.get("etsiU").isJsonArray()) {
-      return rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_ETSIU_INVALID, "etsiU is not an array");
+      return rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_ETSIU_NOT_ARRAY);
     }
     for (JsonElement item : unprotected.getJsonArray("etsiU")) {
       JsonObject el = null;
@@ -1660,7 +1692,7 @@ public class BundleValidator extends BaseValidator {
         el = null;
       }
       if (el == null) {
-        ok = rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_ETSIU_INVALID, "an item is not a JSON object") && ok;
+        ok = rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_ETSIU_ITEM_INVALID) && ok;
         continue;
       }
       for (String name : el.getNames()) {
@@ -1676,13 +1708,13 @@ public class BundleValidator extends BaseValidator {
 
   private boolean checkCounterSignature(List<ValidationMessage> errors, NodeStack stack, JsonObject cs, String signatureValue) {
     if (!cs.hasString("protected") || !cs.hasString("signature")) {
-      return rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, "it needs a protected header and a signature");
+      return rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INCOMPLETE);
     }
     JsonObject header;
     try {
       header = JsonParser.parseObject(Base64.decodeBase64(cs.asString("protected")));
     } catch (Exception e) {
-      return rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, e.getMessage());
+      return rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, exceptionText(e));
     }
     String purpose = getPurposeDesc(header) != null ? getPurposeDesc(header) : getPurpose(header);
     String kid = header.asString("kid");
@@ -1701,7 +1733,7 @@ public class BundleValidator extends BaseValidator {
         }
       }
     } catch (Exception e) {
-      return rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, e.getMessage());
+      return rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, exceptionText(e));
     }
     if (jwk == null) {
       warning(errors, "2026-12-10", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_NO_KEY, kid == null ? "?" : kid);
@@ -1716,7 +1748,7 @@ public class BundleValidator extends BaseValidator {
       }
       return rule(errors, "2026-12-10", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_FAIL, purpose == null ? "" : purpose, signer == null ? "" : signer);
     } catch (Exception e) {
-      return rule(errors, "2026-12-10", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, e.getMessage());
+      return rule(errors, "2026-12-10", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, exceptionText(e));
     }
   }
 
@@ -1801,7 +1833,6 @@ public class BundleValidator extends BaseValidator {
     return ba.toByteArray();
   }
 
-  /** A resource in canonical JSON, leaving out the given elements */
   /**
    * The signatures '#' leaves out of the Provenance it signs: the digital ones, by their sigFormat.
    * Any other (an image of a handwritten signature, say) is a representation of the signature, and
@@ -1810,9 +1841,7 @@ public class BundleValidator extends BaseValidator {
   private List<Element> digitalSignatures(Element provenance) {
     List<Element> res = new ArrayList<>();
     for (Element sig : provenance.getChildrenByName("signature")) {
-      String fmt = sig.getNamedChildValue("sigFormat");
-      if (fmt != null && Utilities.existsInList(fmt.contains(";") ? fmt.substring(0, fmt.indexOf(";")).trim().toLowerCase() : fmt.trim().toLowerCase(),
-          "application/jose", "application/jose+json", "application/pkcs7-signature", "application/xmldsig+xml")) {
+      if (Utilities.existsInList(signatureFormat(sig), "application/jose", SIG_FORMAT_JADES, "application/pkcs7-signature", "application/xmldsig+xml")) {
         res.add(sig);
       }
     }
@@ -1826,6 +1855,7 @@ public class BundleValidator extends BaseValidator {
     return canon != null && canon.startsWith(CANON_JSON_LEXICAL);
   }
 
+  /** A resource in canonical JSON, leaving out the given elements */
   private byte[] composeCanonicalJson(Element resource, List<Element> ignore, boolean jsonXml, boolean lexical) throws IOException {
     ByteArrayOutputStream ba = new ByteArrayOutputStream();
     ParserBase p = Manager.makeParser(context, FhirFormat.JSON);
@@ -1961,6 +1991,9 @@ public class BundleValidator extends BaseValidator {
       verifier.initVerify(publicKey);
       verifier.update(jws.getSigningInput());
       return verifier.verify(jws.getSignature().decode());
+    } catch (java.security.SignatureException e) {
+      // not a signature this key could have made (not a point on the curve, say): it doesn't verify
+      return false;
     } catch (java.security.GeneralSecurityException e) {
       throw new JOSEException(e.getMessage(), e);
     }

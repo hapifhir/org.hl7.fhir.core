@@ -2,6 +2,7 @@ package org.hl7.fhir.utilities.npm;
 
 import lombok.Getter;
 import org.hl7.fhir.utilities.http.HTTPAuthenticationMode;
+import org.hl7.fhir.utilities.http.ServerDetailsPOJOHTTPAuthProvider;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
 
@@ -69,7 +70,7 @@ public class PackageServer {
 
   public static PackageServer getPackageServerFromPOJO(ServerDetailsPOJO pojo) {
     return new PackageServer(pojo.getUrl())
-      .withAuthenticationMode(getModeFromPOJO(pojo))
+      .withAuthenticationMode(ServerDetailsPOJOHTTPAuthProvider.getHTTPAuthenticationMode(pojo))
       .withServerType(
         getPackageServerType(pojo.getType())
       )
@@ -105,15 +106,6 @@ public class PackageServer {
       return PackageServerType.NPM;
     }
     return null;
-  }
-
-  private static HTTPAuthenticationMode getModeFromPOJO(ServerDetailsPOJO pojo) {
-    String type = pojo.getAuthenticationType();
-    if (type == null) return HTTPAuthenticationMode.NONE;
-    if (type.equalsIgnoreCase("basic")) return HTTPAuthenticationMode.BASIC;
-    if (type.equalsIgnoreCase("token")) return HTTPAuthenticationMode.TOKEN;
-    if (type.equalsIgnoreCase("apikey")) return HTTPAuthenticationMode.APIKEY;
-    return HTTPAuthenticationMode.NONE;
   }
 
   public static List<PackageServer> getConfiguredServers() {

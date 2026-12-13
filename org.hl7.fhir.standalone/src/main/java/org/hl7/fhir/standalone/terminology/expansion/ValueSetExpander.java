@@ -389,7 +389,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
       return;
     }
     for (ConceptReferenceDesignationComponent d : n.getDesignationList()) {
-      if (d.hasUse() && "http://snomed.info/sct".equals(d.getUse().getSystem()) && "900000000000549004".equals(d.getUse().getCode()) && csDisplay.equals(d.getValue())) {
+      if (ValueSetUtilities.isCodeSystemDisplay(d) && csDisplay.equals(d.getValue())) {
         return; // already there (a code listed more than once)
       }
     }
@@ -397,7 +397,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     if (!Utilities.noString(csLang)) {
       d.setLanguage(csLang);
     }
-    d.setUse(new Coding().setSystem("http://snomed.info/sct").setCode("900000000000549004"));
+    d.setUse(ValueSetUtilities.codeSystemDisplayUse());
     d.setValue(csDisplay);
     n.getDesignationList().add(0, d);
   }

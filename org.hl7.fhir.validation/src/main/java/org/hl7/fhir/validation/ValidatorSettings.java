@@ -6,11 +6,18 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.UsageContext;
+import org.hl7.fhir.services.validation.BundleValidationRule;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
+import org.hl7.fhir.services.validation.constants.IdStatus;
 import org.hl7.fhir.utilities.npm.RegistryAnswerCache;
 import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
+import org.hl7.fhir.validation.instance.InstanceValidator.MatchetypeStatus;
+import org.hl7.fhir.validation.instance.ValidationTimeout;
+import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
 import org.hl7.fhir.validation.instance.utils.DigitalSignatureSupport;
+import org.hl7.fhir.validation.service.model.HtmlInMarkdownCheck;
+import org.hl7.fhir.validation.service.utils.QuestionnaireMode;
 import org.hl7.fhir.validation.service.utils.ValidationLevel;
 
 public class ValidatorSettings extends ValidationOptions {
@@ -23,7 +30,8 @@ public class ValidatorSettings extends ValidationOptions {
   private Source source; // @configuration
   private ValidationLevel level = ValidationLevel.HINTS; // @configuration
   private Coding jurisdiction; // @configuration
-  private boolean allowExamples; // @configuration
+  /** whether example.org / acme.com URLs are acceptable in references, extension URLs and the like */
+  private boolean allowExamplesInReferences; // @configuration
   private boolean forPublication; // @configuration
   private boolean debug; // @configuration
   private boolean warnOnDraftOrExperimental; // @configuration 
@@ -53,6 +61,55 @@ public class ValidatorSettings extends ValidationOptions {
    */
   @Getter @Setter private int codeSystemValidationSizeLimit = DEFAULT_CODESYSTEM_VALIDATION_SIZE_LIMIT; // @configuration
 
+  // settings that used to be fields on InstanceValidator / BaseValidator. The validator's own getters and setters delegate here
+  @Getter @Setter private boolean anyExtensionsAllowed; // @configuration
+  @Getter @Setter private boolean errorForUnknownProfiles; // @configuration
+  @Getter @Setter private boolean noInvariantChecks; // @configuration
+  @Getter @Setter private boolean wantInvariantInMessage; // @configuration
+  @Getter @Setter private boolean hintAboutNonMustSupport; // @configuration
+  @Getter @Setter private boolean showMessagesFromReferences; // @configuration
+  @Getter @Setter private boolean noCheckAggregation; // @configuration
+  @Getter @Setter private boolean wantCheckSnapshotUnchanged; // @configuration
+  @Getter @Setter private boolean noUnicodeBiDiControlChars; // @configuration
+  @Getter @Setter private HtmlInMarkdownCheck htmlInMarkdownCheck; // @configuration
+  @Getter @Setter private boolean allowComments; // @configuration
+  @Getter @Setter private boolean allowDoubleQuotesInFHIRPath; // @configuration
+  @Getter @Setter private IdStatus resourceIdRule; // @configuration
+  @Getter @Setter private boolean allowXsiLocation; // @configuration
+  /** used during the build process to keep the overall volume of messages down */
+  @Getter @Setter private boolean suppressLoincSnomedMessages; // @configuration
+  /** validation time out; null means no time out */
+  @Getter @Setter private ValidationTimeout timeout; // @configuration
+  @Getter @Setter private boolean noBindingMsgSuppressed; // @configuration
+  @Getter @Setter private boolean noExtensibleWarnings; // @configuration
+  @Getter @Setter private boolean noTerminologyChecks; // @configuration
+  @Getter @Setter private boolean securityChecks; // @configuration
+  @Getter @Setter private QuestionnaireMode questionnaireMode; // @configuration
+  @Getter @Setter private boolean logProgress; // @configuration
+  @Getter @Setter private boolean testMode; // @configuration
+  @Getter @Setter private boolean unknownCodeSystemsCauseErrors; // @configuration
+  @Getter @Setter private boolean noExperimentalContent; // @configuration
+  @Getter @Setter private String aiService; // @configuration
+  @Getter @Setter private MatchetypeStatus matchetypeStatus = MatchetypeStatus.Disallowed; // @configuration
+
+  /**
+   * FHIRPath engine settings. The InstanceValidator configures its engine from these when it is created;
+   * after that, change them through the validator's own setters, which update the engine as well
+   */
+  @Getter @Setter private boolean doImplicitFHIRPathStringConversion; // @configuration
+  /** FHIR type names in FHIRPath is, as and ofType match whatever their case. Strongly discouraged - other FHIRPath engines won't do this */
+  @Getter @Setter private boolean fhirPathTypesCaseInsensitive; // @configuration
+  @Getter @Setter private boolean crumbTrails; // @configuration
+  /** the most messages a validation may produce before it is stopped; null means no limit */
+  @Getter @Setter private ValidatorMaxMessages maxMessages; // @configuration
+  /** the folder the AI code/text checks (see aiService) cache their answers in */
+  @Getter @Setter private String cacheFolder; // @configuration
+  /** extensions with a URL that starts with one of these are allowed even though their definition is not known */
+  @Getter private List<String> extensionDomains = new ArrayList<String>(); // @configuration
+  @Getter private List<BundleValidationRule> bundleValidationRules = new ArrayList<>(); // @configuration
+  /** when set, a Bundle entry whose fullUrl is the canonical URL of its resource must have a fullUrl of [serverBase]/[type]/[id] */
+  @Getter @Setter private String serverBase; // @configuration
+
   @Getter private Set<String> jwtHeaderList = buildJadesHeaders();
 
   /**
@@ -81,11 +138,11 @@ public class ValidatorSettings extends ValidationOptions {
   public void setJurisdiction(Coding jurisdiction) {
     this.jurisdiction = jurisdiction;
   }
-  public boolean isAllowExamples() {
-    return allowExamples;
+  public boolean isAllowExamplesInReferences() {
+    return allowExamplesInReferences;
   }
-  public void setAllowExamples(boolean allowExamples) {
-    this.allowExamples = allowExamples;
+  public void setAllowExamplesInReferences(boolean allowExamplesInReferences) {
+    this.allowExamplesInReferences = allowExamplesInReferences;
   }
   public boolean isAssumeValidRestReferences() {
     return assumeValidRestReferences;

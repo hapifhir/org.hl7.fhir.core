@@ -447,7 +447,15 @@ public class QuestionnaireDisplayFinder implements IPackageVisitorProcessor {
     FileUtilities.stringToFile(b.toString(), output);
   }
 
+  /**
+   * a quoted cell. The content comes from public servers, so a cell that a spreadsheet would read as a formula (one
+   * starting with =, +, - or @) gets a leading apostrophe, which makes it text
+   */
   private String csv(String s) {
-    return "\"" + Utilities.escapeCSV(s) + "\"";
+    String cell = Utilities.escapeCSV(s);
+    if (cell != null && !cell.isEmpty() && "=+-@".indexOf(cell.charAt(0)) >= 0) {
+      cell = "'" + cell;
+    }
+    return "\"" + cell + "\"";
   }
 }

@@ -102,13 +102,6 @@
             <artifactId>commons-io</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- compile, not test: ManagedWebAccess (utilities) needs guava at runtime, and a test scope here
-             would override the compile scope it otherwise gets through hapi-fhir-base -->
-        <dependency>
-            <groupId>com.google.guava</groupId>
-            <artifactId>guava</artifactId>
-        </dependency>
-
         <!-- JUnit: the terminology service tests are JUnit 4 (Parameterized), run via vintage -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

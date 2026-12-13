@@ -588,7 +588,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   }
 
   private static boolean isTHOPackage(PackageInformation packageInfo) {
-    return packageInfo != null && packageInfo.getId() != null && packageInfo.getId().startsWith("hl7.terminology");
+    return packageInfo != null && packageInfo.isTHO();
   }
 
   private boolean thoProvides(String url) {

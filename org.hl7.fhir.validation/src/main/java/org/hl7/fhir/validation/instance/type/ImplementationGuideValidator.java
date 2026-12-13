@@ -158,19 +158,15 @@ public class ImplementationGuideValidator extends BaseValidator {
 
   /**
    * The package's versions from the first of the package cache manager's servers (the ones configured
-   * in fhir-settings.json, then the defaults unless they're ignored) that answers.
+   * in fhir-settings.json, then the defaults unless they're ignored) that has any. A server that doesn't know the
+   * package, or can't be reached, has none (PackageClient.getVersions logs why, and returns an empty list)
    */
   private List<PackageInfo> getVersionsFromServers(FilesystemPackageCacheManager pcm, String packageId) throws IOException {
-    IOException last = null;
     for (PackageServer server : pcm.getPackageServers()) {
-      try {
-        return new PackageClient(server, registryAnswers()).getVersions(packageId);
-      } catch (IOException e) {
-        last = e;
+      List<PackageInfo> versions = new PackageClient(server, registryAnswers()).getVersions(packageId);
+      if (!versions.isEmpty()) {
+        return versions;
       }
-    }
-    if (last != null) {
-      throw last;
     }
     return new ArrayList<>();
   }

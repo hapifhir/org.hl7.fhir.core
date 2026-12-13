@@ -3670,11 +3670,15 @@ public class ProfileUtilities {
 
   /**
    * A type-specifier decides how an instance is read, and a profile can't change that, so a type-specifier in a
-   * differential doesn't override the base's (NON_OVERRIDING_ED_URLS). But a profile can constrain the type the base
-   * reads: for a condition the base has, the differential's type-specifier can name a profile derived from the base's
-   * type, which is then the type for that condition (the instance is read the same way, and the profile's rules apply
-   * too). Da Vinci CRD's CRDHooksRequest does this for CDSHooksRequest.context: for the order-sign hook, CRDOrderSignContext,
-   * a profile of CDSHookOrderSignContext that profiles draftOrders. Anything else is ignored, with a warning
+   * differential doesn't override the base's (NON_OVERRIDING_ED_URLS). But a profile can narrow the type the base
+   * reads: for a condition the base has, the differential's type-specifier can name a type derived from the base's
+   * type - a profile of it, or a specialization of it (anything whose baseDefinition chain reaches it) - which is then
+   * the type for that condition. Da Vinci CRD's CRDHooksRequest does this for CDSHooksRequest.context: for the
+   * order-sign hook, CRDOrderSignContext, a profile of CDSHookOrderSignContext that profiles draftOrders.
+   * <p>
+   * Where the base has type-specifiers, anything else in the differential - a condition the base doesn't have, a type
+   * that can't be found or isn't derived from the base's - is ignored, with a warning. Where the base has none, this
+   * does nothing: the differential's type-specifiers are added to the snapshot, as any other extension is
    */
   private void mergeTypeSpecifiers(ElementDefinition dest, ElementDefinition source, String path, StructureDefinition srcSD) {
     if (!source.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC) || !dest.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC)) {
@@ -3713,7 +3717,7 @@ public class ProfileUtilities {
     }
   }
 
-  /** whether sd is the type url, or derives from it (by its baseDefinition chain) */
+  /** whether sd is the type url, or derives from it (by its baseDefinition chain: as a profile or as a specialization) */
   private boolean derivesFromType(StructureDefinition sd, String url) {
     if (url == null) {
       return false;

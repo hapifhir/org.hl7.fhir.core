@@ -7,6 +7,7 @@ import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.model.utilities.TerminologyUtilities;
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ElementModelUtilities;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
@@ -195,8 +196,8 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   // a designation with this use gives the code system's display for a code, where the value set gives its own display
-  private static final String ACCEPTABLE_SYSTEM = "http://snomed.info/sct";
-  private static final String ACCEPTABLE_CODE = "900000000000549004";
+  private static final String ACCEPTABLE_SYSTEM = ValueSetUtilities.CS_DISPLAY_USE_SYSTEM;
+  private static final String ACCEPTABLE_CODE = ValueSetUtilities.CS_DISPLAY_USE_CODE;
 
   private FHIRPathEngine fpe;
 
@@ -480,7 +481,7 @@ public class ValueSetValidator extends BaseValidator {
       }
       if (policyAdvisor.policyForSpecialValidation((IResourceValidator) parent, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_SYSTEM_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
 
-        if (!noTerminologyChecks && validateConcepts) {
+        if (!settings.isNoTerminologyChecks() && validateConcepts) {
           boolean systemOk = true;
           int cc = 0;
           List<VSCodingValidationRequest> batch = new ArrayList<>();
@@ -544,12 +545,12 @@ public class ValueSetValidator extends BaseValidator {
    * the one that is authoritative for Czech.
    * <p>
    * withLanguage() copies (getValidationOptionsLanguage never returns null), which matters because the
-   * withExampleOK/setDisplayWarningMode/withExternalSource that follow all mutate in place - and settings
+   * withCheckCodeSystemExampleContent/setDisplayWarningMode/withExternalSource that follow all mutate in place - and settings
    * is shared with every other validator in the run.
    */
   private ValidationOptions txOptions(NodeStack stack, ValueSet externalSource) {
     String lang = ((InstanceValidator) parent).getValidationOptionsLanguage(stack);
-    return settings.withLanguage(lang).withExampleOK().setDisplayWarningMode(true).withExternalSource(externalSource);
+    return settings.withLanguage(lang).withCheckCodeSystemExampleContent().setDisplayWarningMode(true).withExternalSource(externalSource);
   }
 
   private void executeValidationBatch(List<ValidationMessage> errors, String vsid, boolean retired, String system,
@@ -569,7 +570,7 @@ public class ValueSetValidator extends BaseValidator {
           }
           processConceptIssues(errors, cv.getStack().getElement(), cv.getStack(), system, version, cv.getResult(), cv.display, cv.acceptable, cv.acceptableStack);
           if (cv.getResult().isOk()) {
-            checkAcceptableNotNeeded(errors, cv.getStack(), system, version, cv.getCoding().getCode(), cv.display, cv.acceptable, cv.getResult());
+            checkAcceptableNotNeeded(errors, cv.getStack(), system, version, cv.getCoding().getCode(), cv.display, cv.acceptable, cv.getResult(), vss);
           }
         }
       }
@@ -585,12 +586,12 @@ public class ValueSetValidator extends BaseValidator {
     NodeStack acceptableStack = acceptable == null ? null : stack.push(acceptable, concept.getChildrenByName("designation").indexOf(acceptable), null, null);
     String checkDisplay = acceptable == null ? display : acceptable.getNamedChildValue("value");
 
-    if (!noTerminologyChecks) {
+    if (!settings.isNoTerminologyChecks()) {
       if (version == null) {
         ValidationResult vv = context.validateCode(txOptions(stack, vs), new Coding(system, code, checkDisplay), null);
         if (vv.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
           if (isExampleUrl(system)) {
-            if (settings.isAllowExamples()) {
+            if (settings.isAllowExamplesInReferences()) {
               hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_EXAMPLE_SYSTEM_HINT, system);
             } else {
               rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_EXAMPLE_SYSTEM_ERROR, system);
@@ -608,7 +609,7 @@ public class ValueSetValidator extends BaseValidator {
             hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, false, vv.getMessage());
           }
           if (ok) {
-            checkAcceptableNotNeeded(errors, stack, system, version, code, display, acceptable, vv);
+            checkAcceptableNotNeeded(errors, stack, system, version, code, display, acceptable, vv, vs);
           }
         }
       } else {
@@ -625,7 +626,7 @@ public class ValueSetValidator extends BaseValidator {
             hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, false, vv.getMessage());
           }
           if (ok) {
-            checkAcceptableNotNeeded(errors, stack, system, version, code, display, acceptable, vv);
+            checkAcceptableNotNeeded(errors, stack, system, version, code, display, acceptable, vv, null);
           }
         }
       }
@@ -663,9 +664,10 @@ public class ValueSetValidator extends BaseValidator {
 
   /**
    * Where there's a designation giving the code system's display, and the display is already a valid display
-   * for the code, the designation isn't needed (a hint). vr is the result of checking the designation's value
+   * for the code, the designation isn't needed (a hint). vr is the result of checking the designation's value, and
+   * source the value set that check was made for (for its supplements), if it was
    */
-  private void checkAcceptableNotNeeded(List<ValidationMessage> errors, NodeStack stack, String system, String version, String code, String display, Element acceptable, ValidationResult vr) {
+  private void checkAcceptableNotNeeded(List<ValidationMessage> errors, NodeStack stack, String system, String version, String code, String display, Element acceptable, ValidationResult vr, ValueSet source) {
     if (acceptable == null || Utilities.noString(display)) {
       return;
     }
@@ -673,7 +675,7 @@ public class ValueSetValidator extends BaseValidator {
     if (display.equals(acceptable.getNamedChildValue("value"))) {
       valid = vr.isOk() && !hasInvalidDisplay(vr);
     } else {
-      ValidationResult dvr = context.validateCode(txOptions(stack, null), new Coding(system, code, display).setVersion(version), null);
+      ValidationResult dvr = context.validateCode(txOptions(stack, source), new Coding(system, code, display).setVersion(version), null);
       valid = dvr.isOk() && !hasInvalidDisplay(dvr);
     }
     hint(errors, "2026-12-11", IssueType.INFORMATIONAL, stack, !valid, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, display, system, code);
@@ -756,7 +758,7 @@ public class ValueSetValidator extends BaseValidator {
                   ok = false;
                 }
                 if (node != null) {
-                  ok = checkFHIRPathRegexes(errors, estack, node) && ok;
+                  checkFHIRPathRegexes(errors, estack, node);
                   Set<String> constants = new HashSet<>();
                   scanForConstants(constants, node);
                   for (String s : constants) {
@@ -869,7 +871,7 @@ public class ValueSetValidator extends BaseValidator {
         ok = rule(errors, "2024-03-09", IssueType.INVALID, stack, 
             value.trim().equals(value), 
             I18nConstants.VALUESET_BAD_FILTER_VALUE_CODE, property, value) && ok;
-        if (!noTerminologyChecks && (rules.getCodeValidation() == CodeValidationRule.Error || rules.getCodeValidation() == CodeValidationRule.Warning)) {
+        if (!settings.isNoTerminologyChecks() && (rules.getCodeValidation() == CodeValidationRule.Error || rules.getCodeValidation() == CodeValidationRule.Warning)) {
           ValidationResult vr = context.validateCode(settings, system, version, value, null);
           if (vr.isOk()) {
             warning(errors, "2025-06-04", IssueType.INVALID, stack.getLiteralPath(), !vr.isInactive(), I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_CODE_INACTIVE, property, value, system);            
@@ -922,7 +924,7 @@ public class ValueSetValidator extends BaseValidator {
 
         if (code == null) {
           ok = rule(errors, "2025-07-10", IssueType.INVALID, stack, false, I18nConstants.VALUESET_BAD_FILTER_VALUE_CODED, property, value) && ok;
-        } else if (!noTerminologyChecks) {
+        } else if (!settings.isNoTerminologyChecks()) {
           ValidationResult vr = context.validateCode(settings, code, null);
           ok = rule(errors, "2024-03-09", IssueType.INVALID, stack, vr.isOk(), I18nConstants.VALUESET_BAD_FILTER_VALUE_CODED_INVALID, property, value, vr.getMessage()) && ok;
         }
@@ -957,7 +959,7 @@ public class ValueSetValidator extends BaseValidator {
         versionedSystems, unversionedSystems, properties, keys, count, displayChecks) && ok;
       cc++;
     }
-    checkExpansionDisplays(errors, stack, displayChecks);
+    ok = checkExpansionDisplays(errors, stack, displayChecks, vs) && ok;
 
     // ok we have 3 lists now, all systems, systems that don't have versions, and all the properties
     String total = expansion.getNamedChildValue("total");
@@ -1227,7 +1229,7 @@ public class ValueSetValidator extends BaseValidator {
    * One code is validated on its own; more than one is validated in batches
    */
   private void checkMembership(NodeStack stack, ValueSet vs, Set<String> extra, Set<String> undetermined) {
-    if (noTerminologyChecks) {
+    if (settings.isNoTerminologyChecks()) {
       undetermined.addAll(extra);
       extra.clear();
       return;
@@ -1529,19 +1531,37 @@ public class ValueSetValidator extends BaseValidator {
     }
   }
 
-  private void checkExpansionDisplays(List<ValidationMessage> errors, NodeStack stack, List<VSCodingValidationRequest> displayChecks) {
-    if (noTerminologyChecks || displayChecks.isEmpty() || context.isNoTerminologyServer()) {
-      return;
+  /**
+   * Checks the displays in the expansion (addExpansionDisplayChecks), with the value set's supplements: they can
+   * give the displays. Says so when they couldn't be checked, or not all of them
+   *
+   * @return false if a display is wrong
+   */
+  private boolean checkExpansionDisplays(List<ValidationMessage> errors, NodeStack stack, List<VSCodingValidationRequest> displayChecks, ValueSet vs) {
+    if (settings.isNoTerminologyChecks() || displayChecks.isEmpty() || context.isNoTerminologyServer()) {
+      return true;
     }
-    List<VSCodingValidationRequest> checks = displayChecks.size() > MAX_MEMBERSHIP_CHECKS ? displayChecks.subList(0, MAX_MEMBERSHIP_CHECKS) : displayChecks;
-    ValidationOptions options = txOptions(stack, null);
+    boolean ok = true;
+    List<VSCodingValidationRequest> checks = displayChecks;
+    if (displayChecks.size() > MAX_MEMBERSHIP_CHECKS) {
+      int cut = MAX_MEMBERSHIP_CHECKS;
+      while (cut < displayChecks.size() && displayChecks.get(cut).displayOnly) {
+        cut++; // it goes with the check before it
+      }
+      checks = displayChecks.subList(0, cut);
+      warning(errors, "2026-12-13", IssueType.INFORMATIONAL, stack, cut == displayChecks.size(), I18nConstants.VALUESET_EXPANSION_DISPLAYS_PARTLY_CHECKED,
+        countDisplays(checks), countDisplays(displayChecks));
+    }
+    ValidationOptions options = txOptions(stack, vs);
     try {
       for (int i = 0; i < checks.size(); i += VALIDATION_BATCH_SIZE) {
         List<CodingValidationRequest> batch = new ArrayList<>(checks.subList(i, Math.min(i + VALIDATION_BATCH_SIZE, checks.size())));
         context.validateCodeBatch(options, batch, null);
       }
     } catch (Exception e) {
-      return; // no terminology service, or it failed: the displays can't be checked
+      // no terminology service, or it failed: the displays can't be checked
+      warning(errors, "2026-12-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_DISPLAYS_NOT_CHECKED, e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+      return true;
     }
     for (VSCodingValidationRequest cv : checks) {
       ValidationResult vr = cv.getResult();
@@ -1557,16 +1577,28 @@ public class ValueSetValidator extends BaseValidator {
       if (cv.displayOnly) {
         hint(errors, "2026-12-11", IssueType.INFORMATIONAL, cv.getStack(), badDisplay, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, cv.display, system, code);
       } else if (cv.acceptable != null) {
-        rule(errors, "2026-12-11", IssueType.BUSINESSRULE, cv.acceptableStack, !badDisplay, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID,
-          cv.getCoding().getDisplay(), system, code, invalidDisplayMessage(vr));
+        ok = rule(errors, "2026-12-11", IssueType.BUSINESSRULE, cv.acceptableStack, !badDisplay, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID,
+          cv.getCoding().getDisplay(), system, code, invalidDisplayMessage(vr)) && ok;
         if (!badDisplay && cv.getCoding().getDisplay().equals(cv.display)) {
           hint(errors, "2026-12-11", IssueType.INFORMATIONAL, cv.getStack(), false, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, cv.display, system, code);
         }
       } else {
-        rule(errors, "2026-12-11", IssueType.BUSINESSRULE, cv.getStack(), !badDisplay, I18nConstants.VALUESET_EXPANSION_DISPLAY_INVALID,
-          cv.display, system, code, invalidDisplayMessage(vr));
+        ok = rule(errors, "2026-12-11", IssueType.BUSINESSRULE, cv.getStack(), !badDisplay, I18nConstants.VALUESET_EXPANSION_DISPLAY_INVALID,
+          cv.display, system, code, invalidDisplayMessage(vr)) && ok;
       }
     }
+    return ok;
+  }
+
+  /** how many displays the checks are for (a display can have a second check, of the display itself) */
+  private int countDisplays(List<VSCodingValidationRequest> checks) {
+    int count = 0;
+    for (VSCodingValidationRequest cv : checks) {
+      if (!cv.displayOnly) {
+        count++;
+      }
+    }
+    return count;
   }
 
   private boolean validateValueSetExpansionContainsProperty(ValidationContext valContext, List<ValidationMessage> errors, Element property, NodeStack stack, Map<String, Set<String>> properties) {

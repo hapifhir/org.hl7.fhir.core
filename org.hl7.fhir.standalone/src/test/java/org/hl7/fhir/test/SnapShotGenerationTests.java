@@ -13,7 +13,7 @@ import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.AllowUnknownProfile;
 import org.hl7.fhir.services.conformance.profile.SnapshotGenerationPreProcessor;
 import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
+import org.hl7.fhir.services.xver.XVerExtensionManagerNew;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.CollectionStatus;
@@ -38,7 +38,6 @@ import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.npm.CommonPackages;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -601,11 +600,14 @@ public class SnapShotGenerationTests {
     pu.setForPublication(test.isForPublication());
     pu.setIds(test.getSource(), false);
     pu.setAllowUnknownProfile(test.allow);
-    if (!testContext.hasPackage(CommonPackages.ID_XVER, CommonPackages.VER_XVER)) {
-      NpmPackage npm = new FilesystemPackageCacheManager.Builder().build().loadPackage(CommonPackages.ID_XVER, CommonPackages.VER_XVER);
-      testContext.getManager().loadFromPackage(npm, new TestPackageLoader(Utilities.stringSet("StructureDefinition"),testContext));
+    // the package based cross-version extensions (there are no r6 packages yet, so the r5 ones)
+    for (String pid : Utilities.strings("hl7.fhir.uv.xver-r3.r5", "hl7.fhir.uv.xver-r4.r5")) {
+      if (!testContext.hasPackage(pid, XVerExtensionManagerNew.XVER_VERSION_RELEASE)) {
+        NpmPackage npm = new FilesystemPackageCacheManager.Builder().build().loadPackage(pid, XVerExtensionManagerNew.XVER_VERSION_RELEASE);
+        testContext.getManager().loadFromPackage(npm, new TestPackageLoader(Utilities.stringSet("StructureDefinition"),testContext));
+      }
     }
-    pu.setXver(XVerExtensionManagerFactory.createExtensionManager(testContext));
+    pu.setXver(new XVerExtensionManagerNew(testContext));
     if (test.isSort()) {
       List<String> errors = new ArrayList<String>();
       int lastCount = output.getDifferential().getElementList().size();

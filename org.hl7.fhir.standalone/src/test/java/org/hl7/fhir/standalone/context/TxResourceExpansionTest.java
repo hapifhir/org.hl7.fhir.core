@@ -22,8 +22,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * A value set sent as a tx-resource goes without its expansion when the server won't use it: it has a compose,
- * and the server lists every code system the compose names. Otherwise (a code system the server doesn't list, no
- * compose, or the server's capabilities not known) the expansion may be what the server answers from, and goes too
+ * and the server lists every code system the compose includes or excludes, in the version the compose names if it
+ * names one. Otherwise (a code system or version the server doesn't list, no compose, or the server's capabilities
+ * not known) the expansion may be what the server answers from, and goes too
  */
 class TxResourceExpansionTest {
 
@@ -32,26 +33,37 @@ class TxResourceExpansionTest {
   private static final String VS_URL = "http://example.org/fhir/ValueSet/test";
   private static final String IMPORTED_VS_URL = "http://example.org/fhir/ValueSet/imported";
 
+  private static final String KNOWN_VERSION = "11022026";
+
   static Stream<Arguments> cases() {
     return Stream.of(
-      // what the imported value set's compose includes, whether it has one, whether the server's capabilities are known,
-      // and whether the expansion is sent
-      Arguments.of(RXNORM, true, true, false),
-      Arguments.of(RXNORM + "|05052025", true, true, false),
-      Arguments.of(LOCAL, true, true, true),
-      Arguments.of(RXNORM, false, true, true),
-      Arguments.of(RXNORM, true, false, true));
+      // what the imported value set's compose includes, what it excludes, whether it has a compose, whether the
+      // server's capabilities are known, and whether the expansion is sent. The server lists RxNorm, in KNOWN_VERSION
+      Arguments.of(RXNORM, null, true, true, false),
+      Arguments.of(RXNORM + "|" + KNOWN_VERSION, null, true, true, false),
+      // a version the server hasn't got: it can't expand the compose, and answers from the expansion
+      Arguments.of(RXNORM + "|05052025", null, true, true, true),
+      Arguments.of(LOCAL, null, true, true, true),
+      Arguments.of(RXNORM, RXNORM, true, true, false),
+      Arguments.of(RXNORM, LOCAL, true, true, true),
+      Arguments.of(RXNORM, RXNORM + "|05052025", true, true, true),
+      Arguments.of(RXNORM, null, false, true, true),
+      Arguments.of(RXNORM, null, true, false, true));
   }
 
   @ParameterizedTest
   @MethodSource("cases")
-  void theExpansionGoesOnlyWhenTheServerMightUseIt(String include, boolean compose, boolean capsKnown, boolean expansionSent) throws Exception {
+  void theExpansionGoesOnlyWhenTheServerMightUseIt(String include, String exclude, boolean compose, boolean capsKnown, boolean expansionSent) throws Exception {
     SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder(ModelContext.fullCoreContext()).fromNothing();
     ctxt.setExpansionParameters(new Parameters());
     ValueSet imported = valueSet(IMPORTED_VS_URL);
     if (compose) {
       String[] parts = include.split("\\|");
       imported.getCompose().addInclude().setSystem(parts[0]).setVersion(parts.length > 1 ? parts[1] : null);
+      if (exclude != null) {
+        parts = exclude.split("\\|");
+        imported.getCompose().addExclude().setSystem(parts[0]).setVersion(parts.length > 1 ? parts[1] : null);
+      }
     }
     imported.getExpansion().setIdentifier("urn:uuid:1").addContains().setSystem(RXNORM).setCode("860975");
     ctxt.cacheResource(imported);
@@ -63,6 +75,7 @@ class TxResourceExpansionTest {
     doReturn(capsKnown ? new TerminologyCapabilities() : null).when(tc).getTxCapabilities();
     doReturn(false).when(tc).supportsSystem(anyString());
     doReturn(true).when(tc).supportsSystem(RXNORM);
+    doReturn(true).when(tc).supportsSystem(RXNORM + "|" + KNOWN_VERSION);
     Parameters pin = new Parameters();
     ctxt.addServerValidationParameters(null, tc, vs, pin, new ValidationOptions());
 

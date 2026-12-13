@@ -105,7 +105,6 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
-import org.hl7.fhir.validation.BaseValidator.ValidationControl;
 import org.hl7.fhir.validation.ValidatorUtils.SourceFile;
 import org.hl7.fhir.validation.service.model.HtmlInMarkdownCheck;
 import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
@@ -321,22 +320,6 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     defaultInstanceValidatorParameters = new InstanceValidatorParameters(other.defaultInstanceValidatorParameters);
   }
 
-  /**
-   * Systems that host the ValidationEngine can use this to control what validation the validator performs.
-   * <p>
-   * Using this, you can turn particular kinds of validation on and off. In addition, you can override
-   * the error | warning | hint level and make it a different level.
-   * <p>
-   * Each entry has
-   * * 'allowed': a boolean flag. if this is false, the Validator will not report the error.
-   * * 'level' : set to error, warning, information
-   * <p>
-   * Entries are registered by ID, using the IDs in /org.hl7.fhir.utilities/src/main/resources/Messages.properties
-   * <p>
-   * This feature is not supported by the validator CLI - and won't be. It's for systems hosting
-   * the validation framework in their own implementation context
-   */
-  @Getter @Setter private Map<String, ValidationControl> validationControl = new HashMap<>();
   private final Map<String, Boolean> resolvedUrls = new HashMap<>();
 
   private ValidationEngine()  {
@@ -1253,7 +1236,6 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     validator.getContext().getManager().setLocale(locale);
     validator.setFetcher(this);
     validator.getImplementationGuides().addAll(igs);
-    validator.getValidationControl().putAll(validationControl);
     validator.setAIService(aiService);
 
     validator.setCacheFolder(context.getTxCache().getFolder());

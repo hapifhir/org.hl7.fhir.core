@@ -2520,10 +2520,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   /**
    * A value set sent as a tx-resource, without its expansion when the server won't use it: the
    * server expands the compose, and uses an expansion it's sent only when there's no compose, or
-   * when a code system the compose includes isn't one it has. So the expansion is left out when
-   * there's a compose and the server lists every code system the compose names in its
-   * TerminologyCapabilities (whatever version: a version it hasn't got is resolved by the
-   * expansion parameters). When that isn't known, the value set is sent as it is. (The operation's
+   * when a code system the compose includes isn't one it has, or not in the version the compose
+   * names. So the expansion is left out when there's a compose and the server lists every code
+   * system the compose names in its TerminologyCapabilities, in the version the compose names if
+   * it names one. When that isn't known, the value set is sent as it is. (The operation's
    * own valueSet goes without its expansion whenever there's a compose: addServerValidationParameters.)
    * VSAC value sets in IG packages carry their expansions: tx.fhir.org was sent 12 MB of them (RxNorm
    * medication value sets) with every new cache, and expanded the compose anyway (2026-12)
@@ -2541,12 +2541,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return cr;
       }
       for (ConceptSetComponent inc : vs.getCompose().getInclude()) {
-        if (inc.hasSystem() && !tc.supportsSystem(inc.getSystem())) {
+        if (inc.hasSystem() && !tc.supportsSystem(systemAndVersion(inc))) {
           return cr;
         }
       }
       for (ConceptSetComponent exc : vs.getCompose().getExclude()) {
-        if (exc.hasSystem() && !tc.supportsSystem(exc.getSystem())) {
+        if (exc.hasSystem() && !tc.supportsSystem(systemAndVersion(exc))) {
           return cr;
         }
       }
@@ -2557,6 +2557,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     ValueSet copy = vs.copy();
     copy.setExpansion(null);
     return copy;
+  }
+
+  private String systemAndVersion(ConceptSetComponent inc) {
+    return inc.hasVersion() ? inc.getSystem()+"|"+inc.getVersion() : inc.getSystem();
   }
 
   private boolean hasCanonicalResource(Parameters pin, String name, String vUrl) {

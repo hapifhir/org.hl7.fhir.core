@@ -917,7 +917,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
       if (d == null) {
         for (ConceptReferenceDesignationComponent dd : c.getDesignationList()) {
           String l = dd.getLanguage();
-          if (lang.equals(l) && !isCodeSystemDisplay(dd)) {
+          if (lang.equals(l) && dd != getCodeSystemDisplayDesignation(c)) {
             d = dd.getValue();
           }
         }
@@ -1013,7 +1013,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
     }
     if (context.getDesignationMode() != DesignationMode.NONE) {
       for (ConceptReferenceDesignationComponent d : c.getDesignationList()) {
-        if (isCodeSystemDisplay(d)) {
+        if (d == getCodeSystemDisplayDesignation(c)) {
           continue; // it has its own column
         }
         String lang = d.getLanguage();
@@ -1039,17 +1039,22 @@ public class ValueSetRenderer extends TerminologyRenderer {
     }
   }
 
-  private boolean isCodeSystemDisplay(ConceptReferenceDesignationComponent d) {
-    return d.hasUse() && "http://snomed.info/sct".equals(d.getUse().getSystem()) && "900000000000549004".equals(d.getUse().getCode());
-  }
-
-  private String getCodeSystemDisplay(ValueSetExpansionContainsComponent c) {
+  /**
+   * The designation that gives the code system's display for the code, which has its own column: the first, if
+   * there's more than one (any others are shown with the other designations)
+   */
+  private ConceptReferenceDesignationComponent getCodeSystemDisplayDesignation(ValueSetExpansionContainsComponent c) {
     for (ConceptReferenceDesignationComponent d : c.getDesignationList()) {
-      if (isCodeSystemDisplay(d) && d.hasValue()) {
-        return d.getValue();
+      if (ValueSetUtilities.isCodeSystemDisplay(d) && d.hasValue()) {
+        return d;
       }
     }
     return null;
+  }
+
+  private String getCodeSystemDisplay(ValueSetExpansionContainsComponent c) {
+    ConceptReferenceDesignationComponent d = getCodeSystemDisplayDesignation(c);
+    return d == null ? null : d.getValue();
   }
 
   private boolean hasCodeSystemDisplays(List<ValueSetExpansionContainsComponent> list) {
@@ -1154,6 +1159,11 @@ public class ValueSetRenderer extends TerminologyRenderer {
         td.addText(ps);        
       }
     }
+    if (doDesignations) {
+      addDesignationsToRow(c, designations, tr);
+      addLangaugesToRow(c, langs, tr);
+    }
+    // (the maps come after the designations and languages, as their headings do)
     for (UsedConceptMap m : maps) {
       td = tr.td();
       List<TargetElementComponentWrapper> mappings = findMappingsForCode(c.getCode(), m.getMap());
@@ -1168,10 +1178,6 @@ public class ValueSetRenderer extends TerminologyRenderer {
         if (!Utilities.noString(mapping.comp.getComment()))
           td.i().tx("("+mapping.comp.getComment()+")");
       }
-    }
-    if (doDesignations) {
-      addDesignationsToRow(c, designations, tr);
-      addLangaugesToRow(c, langs, tr);
     }
 
     if (context.forPublisher()) {

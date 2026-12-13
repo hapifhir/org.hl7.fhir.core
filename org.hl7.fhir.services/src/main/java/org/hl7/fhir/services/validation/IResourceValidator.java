@@ -160,8 +160,8 @@ public interface IResourceValidator {
    * if this is true, the validator will accept extensions and references to example.org and acme.com as 
    * valid, on the basis that they are understood to be references to content that could exist in priniple but can't in practice
    */
-  boolean isAllowExamples();
-  void setAllowExamples(boolean value) ;
+  boolean isAllowExamplesInReferences();
+  void setAllowExamplesInReferences(boolean value) ;
  
   boolean isNoCheckAggregation();
   void setNoCheckAggregation(boolean value);

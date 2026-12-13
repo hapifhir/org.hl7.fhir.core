@@ -2,13 +2,17 @@ package org.hl7.fhir.utilities.regex;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.hl7.fhir.utilities.i18n.I18nTestClass;
 import org.hl7.fhir.utilities.regex.RegexChecker.Kind;
 import org.hl7.fhir.utilities.regex.RegexChecker.RegexIssue;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -34,7 +38,6 @@ class RegexCheckerTests {
     "urn:oid:[0-2](\\.(0|[1-9][0-9]*))+",
     "urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
     // and other safe shapes: a separator the repeated item can't match, or alternatives that can't match the same text
-    "(\\s*([0-9a-zA-Z\\+\\=]){4}\\s*)+",
     "\\s*(\\S|\\s)*",
     "(a+b)*",
     "(\\d+,)*",
@@ -51,11 +54,103 @@ class RegexCheckerTests {
   @ParameterizedTest
   @ValueSource(strings = {
     "(a+)+", "(a*)*", "(a+)*b", "(\\w+\\s?)*", "([a-z]+\\.?)*", "(x+x+)+y", "^(([a-z])+.)+[A-Z]([a-z])+$",
-    "(a|aa)+", "(\\w|\\d)*", "(a|a)*", "(ab|abab)+", "(a{1,30})+"
+    "(a|aa)+", "(\\w|\\d)*", "(a|a)*", "(ab|abab)+", "(a{1,30})+",
+    // the R4 base64Binary regex: the \s* that ends one repetition and the \s* that starts the next match the same text
+    "(\\s*([0-9a-zA-Z\\+\\=]){4}\\s*)+",
+    // a repeated item with a small bound is still a repeated item
+    "(aa?)+b", "(a{1,2})+b", "(x?x?)*y", "(a{0,25})+b", "(a{1,25}){1,25}b", "(a{2,})+",
+    // a group repeated a fixed number of times, more than a few, backtracks like one repeated without limit
+    "(a+){5}", "(a+){10}b", "(a+){26}", "(a+){1,26}", "(.*a){20}", "(a|aa){30}b",
+    // alternatives that can match the same text between them, whatever their shape
+    "(a|b|ab)+c", "(ab?|a)+c", "(a|a?)+b", "((a)|(a))+b", "(a+|b)*", "(\\d+|\\d+\\.)+",
+    // extra parentheses, and the other kinds of group, make no difference
+    "((a|aa))+b", "((a+)+)", "(?:a+)+", "(?<n>a+)+", "((a+)?)*", "(a*)+", "(a+?)+", "((ab)+)+",
+    // a separator in the middle doesn't separate one repetition from the next
+    "(a*ba*)+c", "(\\s*,\\s*)+", "(\\s*x\\s*)*", "(\\w+\\s*)+", "(\\w+\\d)+", "([a-z]+)*[0-9]",
+    // what's inside an atomic group or a lookaround still backtracks
+    "(?>(a+)+b)", "(?=(a+)+b)x", "(?<!(a|a)*b)x",
+    // syntax the analysis has to read through: comments mode, a comment group, PCRE's named and branch reset groups,
+    // case insensitivity, and the escapes for classes of white space
+    "(?x)( a+ )+", "(?#x)(a+)+", "(?'n'a+)+", "(?|a+)+", "(?i)(a|A)+", "(\\s+\\h)+b", "(\\v|\\n)+",
+    // from the OWASP ReDoS page
+    "^([a-zA-Z0-9])(([\\-.]|[_]+)?([a-zA-Z0-9]+))*(@){1}[a-z0-9]+[.]{1}(([a-z]{2,3})|([a-z]{2,3}[.]{1}[a-z]{2,3}))$"
   })
   void malicious(String regex) {
     List<RegexIssue> issues = RegexChecker.check(regex);
-    assertTrue(issues.stream().anyMatch(i -> i.getKind() == Kind.MALICIOUS), regex + ": " + issues);
+    assertEquals(1, issues.stream().filter(i -> i.getKind() == Kind.MALICIOUS).count(), regex + ": " + issues);
+  }
+
+  /** shapes that look like the malicious ones, but have only one way to match any text (portability is another matter) */
+  @ParameterizedTest
+  @ValueSource(strings = {
+    // a repeated separator, or a group of alternatives as the separator
+    "\\S+(\\s+\\S+)*", "[^\\s]+(\\s+[^\\s]+)*", "([a-z]+[0-9]+)+", "(a+b+)+c", "(\\w+(,|;))+", "([a-z]+(-|_))*[a-z]+",
+    "(a+,\\s*)+", "(\\s*,\\s*x)+", "(a*b)+", "(a+?b)*",
+    // a fixed number of fixed-width items
+    "([0-9a-f]{8})+", "(a{5})+", "(a{2}|b{3})+", "(?:[A-Za-z0-9+/]{4})*", "([0-9a-f]{2}:){5}[0-9a-f]{2}", "(a|b){30}c",
+    // a count that only applies to something with one way to match
+    "([0-9]{1,3}\\.){3}[0-9]{1,3}", "(\\d+\\.){3}\\d+", "(\\.[0-9]+){0,10}", "(\\d+\\.){10}", "(ab?){10}c",
+    // a few repetitions of a repeated item is a few ways, not a catastrophe
+    "(a+){2}", "(a+){4}", "(\\s*\\S+){2}", "a*a*", "\\s*x\\s*", ".*a.*",
+    // alternatives that can't match the same text
+    "(a|b)*c", "(a|ab)*c", "(ab|a)+c", "(ab|cd)*", "(x|y+)z", "(a?)*", "((a))+", "(a|A)+",
+    // the other kinds of group
+    "(?:a+b)+", "(?<n>a+b)+", "(?=a+b)(a|b)+", "(?>a+b)+", "(?i)(a|b)+", "(?x)( a + b )+", "(a++b?)+", "(?'n'a+b)+"
+  })
+  void notMalicious(String regex) {
+    List<RegexIssue> issues = RegexChecker.check(regex);
+    assertTrue(issues.stream().noneMatch(i -> i.getKind() == Kind.MALICIOUS), regex + ": " + issues);
+  }
+
+  /** a regex that's too long or too deeply nested to be worth analysing is reported as malicious, and isn't analysed */
+  @Test
+  void limits() {
+    assertEquals(List.of(), RegexChecker.check("a".repeat(RegexChecker.MAX_LENGTH)));
+    assertOnlyMalicious(RegexChecker.check("a".repeat(RegexChecker.MAX_LENGTH + 1)), "characters");
+    assertOnlyMalicious(RegexChecker.check("(a+)+" + "b".repeat(400000)), "characters");
+    assertEquals(List.of(), RegexChecker.check(nested(RegexChecker.MAX_DEPTH)));
+    assertOnlyMalicious(RegexChecker.check(nested(RegexChecker.MAX_DEPTH + 1)), "nested");
+    assertOnlyMalicious(RegexChecker.check("(".repeat(600)), "nested");
+    // what's left for the analysis is small enough that it can't take long, however it's built
+    assertTimeout(Duration.ofSeconds(5), () -> {
+      for (String regex : hostile()) {
+        RegexChecker.check(regex);
+      }
+    });
+  }
+
+  /** what the issue says is wrong with the regex, in English */
+  private static String feature(RegexIssue issue) {
+    return new I18nTestClass().formatMessage(issue.getFeatureId(), issue.getFeatureArgs());
+  }
+
+  private static void assertOnlyMalicious(List<RegexIssue> issues, String feature) {
+    assertEquals(1, issues.size(), issues.toString());
+    assertEquals(Kind.MALICIOUS, issues.get(0).getKind());
+    assertTrue(feature(issues.get(0)).contains(feature), issues.toString());
+  }
+
+  private static String nested(int depth) {
+    return "(".repeat(depth) + "a" + ")".repeat(depth);
+  }
+
+  /** regexes inside the limits, built to make the analysis work as hard as it can */
+  private static List<String> hostile() {
+    StringBuilder levels = new StringBuilder("a");
+    for (int i = 0; i < RegexChecker.MAX_DEPTH; i++) {
+      levels.insert(0, "(").append((char) ('b' + i)).append(")*");
+    }
+    StringBuilder counts = new StringBuilder("a");
+    for (int i = 0; i < RegexChecker.MAX_DEPTH; i++) {
+      counts.insert(0, "(").append("){4}");
+    }
+    StringBuilder empties = new StringBuilder("^");
+    for (int i = 0; i < RegexChecker.MAX_DEPTH; i++) {
+      empties.insert(0, "(").append("){4}");
+    }
+    return List.of(levels.toString(), counts.toString(), empties.toString(),
+      "(" + "[a-z]|".repeat(160) + "[a-z])*", "(" + ".?".repeat(490) + ")*", "(" + "abcde|".repeat(160) + "abcde)*",
+      "(" + "x{1,4}".repeat(160) + ")+", "(" + ".*".repeat(490) + ")+");
   }
 
   private static Stream<Arguments> portability() {
@@ -63,6 +158,7 @@ class RegexCheckerTests {
       Arguments.of("(?=a)b", "lookahead"),
       Arguments.of("(?<!a)b", "lookbehind"),
       Arguments.of("(a)\\1", "a backreference (\\1)"),
+      Arguments.of("(a)(b)\\1\\2", "a backreference (\\1)"),
       Arguments.of("(?<x>a)\\k<x>", "a named backreference (\\k<..>)"),
       Arguments.of("a*+", "a possessive quantifier"),
       Arguments.of("a{2}+", "a possessive quantifier"),
@@ -73,7 +169,10 @@ class RegexCheckerTests {
       Arguments.of("\\p{javaLowerCase}", "a Java character class (\\p{javaLowerCase})"),
       Arguments.of("[a-z&&[^aeiou]]", "character class intersection (&&)"),
       Arguments.of("(?P<x>a)", "a Python-style named group ((?P<..>))"),
-      Arguments.of("\\R", "the escape \\R")
+      Arguments.of("\\R", "the escape \\R"),
+      Arguments.of("(?'x'a)", "a PCRE group ((?'..))"),
+      Arguments.of("(?|a|b)", "a PCRE group ((?|..))"),
+      Arguments.of("a(?R)?b", "a PCRE group ((?R..))")
     );
   }
 
@@ -83,8 +182,9 @@ class RegexCheckerTests {
     List<RegexIssue> issues = RegexChecker.check(regex);
     assertEquals(1, issues.size(), regex + ": " + issues);
     assertEquals(Kind.PORTABILITY, issues.get(0).getKind());
-    assertEquals(feature, issues.get(0).getFeature());
-    assertTrue(issues.get(0).getEngines() != null && !issues.get(0).getEngines().isEmpty());
+    assertEquals(feature, feature(issues.get(0)));
+    String engines = new I18nTestClass().formatMessage(issues.get(0).getEnginesId());
+    assertTrue(!engines.isEmpty() && !engines.equals(issues.get(0).getEnginesId()), engines);
   }
 
   /** possessive quantifiers and atomic groups don't backtrack: not portable, but not malicious */
@@ -92,17 +192,48 @@ class RegexCheckerTests {
   @ValueSource(strings = {"(a++)+", "(?>a+)+"})
   void noBacktracking(String regex) {
     List<RegexIssue> issues = RegexChecker.check(regex);
-    assertTrue(issues.stream().noneMatch(i -> i.getKind() == Kind.MALICIOUS), regex + ": " + issues);
+    assertEquals(1, issues.size(), regex + ": " + issues);
+    assertEquals(Kind.PORTABILITY, issues.get(0).getKind());
   }
 
-  /** a malicious issue has no engines; a regex the checker can't parse has no malicious issue */
+  private static Stream<Arguments> details() {
+    String nested = "nested quantifiers (a repeated item inside a repeated group, with nothing to tell the repetitions apart)";
+    String alternatives = "a repeated group whose alternatives can match the same text";
+    return Stream.of(
+      Arguments.of("(a+)+", nested),
+      Arguments.of("(x+x+)+y", nested),
+      Arguments.of("(aa?)+b", nested),
+      Arguments.of("(\\s*,\\s*)+", nested),
+      Arguments.of("(\\w|\\d)*", alternatives),
+      Arguments.of("(a|b|ab)+c", alternatives),
+      Arguments.of("((a|aa))+b", alternatives)
+    );
+  }
+
+  /** a malicious issue says which kind of thing it is, and has no engines */
   @ParameterizedTest
-  @ValueSource(strings = {"(a+)+", "(unclosed+)+("})
-  void details(String regex) {
-    for (RegexIssue i : RegexChecker.check(regex)) {
-      if (i.getKind() == Kind.MALICIOUS) {
-        assertNull(i.getEngines());
-      }
-    }
+  @MethodSource("details")
+  void details(String regex, String feature) {
+    List<RegexIssue> issues = RegexChecker.check(regex);
+    assertEquals(1, issues.size(), regex + ": " + issues);
+    assertEquals(Kind.MALICIOUS, issues.get(0).getKind());
+    assertEquals(feature, feature(issues.get(0)));
+    assertNull(issues.get(0).getEnginesId());
+  }
+
+  /** a regex that isn't one (no engine will run it) has no issues: it isn't analysed */
+  @ParameterizedTest
+  @ValueSource(strings = {"(unclosed+)+(", "(a+)+)", "[a-z", "(a+)+\\"})
+  void notARegex(String regex) {
+    assertEquals(List.of(), RegexChecker.check(regex), regex);
+  }
+
+  /** a class inside a class is reported whatever came before it in the regex */
+  @Test
+  void nestedClassAfterIntersection() {
+    List<RegexIssue> issues = RegexChecker.check("[a&&b]x[c[d]]");
+    assertEquals(2, issues.size(), issues.toString());
+    assertEquals("character class intersection (&&)", feature(issues.get(0)));
+    assertEquals("a character class inside a character class (union or intersection)", feature(issues.get(1)));
   }
 }

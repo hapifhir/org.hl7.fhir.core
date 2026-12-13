@@ -260,7 +260,7 @@ public class CodeSystemValidator extends BaseValidator {
                     }
                   } else if (systemOk) {
                     String code = concept.getChildValue("code");
-                    if (!Utilities.noString(code) && !noTerminologyChecks) {
+                    if (!Utilities.noString(code) && !settings.isNoTerminologyChecks()) {
                       batch.add(new CSCodingValidationRequest(nstack, new Coding(suppCanonical.getUrl(), suppCanonical.getVersion(), code, null)));
                       if (batch.size() > VALIDATION_BATCH_SIZE) {
                         ok = executeSupplementBatch(errors, batch, supp, options) && ok;
@@ -948,7 +948,7 @@ public class CodeSystemValidator extends BaseValidator {
    */
   private ValidationResult validateSupplementConcept(List<ValidationMessage> errors, Element concept, NodeStack stack, String supp, ValidationOptions options) {
     String code = concept.getChildValue("code");
-    if (Utilities.noString(code) || noTerminologyChecks) {
+    if (Utilities.noString(code) || settings.isNoTerminologyChecks()) {
       return null;
     }
     var canonical = new CanonicalPair(supp);

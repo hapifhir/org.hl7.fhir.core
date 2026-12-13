@@ -1594,7 +1594,7 @@ public class QuestionnaireValidator extends BaseValidator {
           }
         }
 
-        if (!noTerminologyChecks && checkValueSet) {
+        if (!settings.isNoTerminologyChecks() && checkValueSet) {
           long t = System.nanoTime();
           ValidationContextCarrier vc = makeValidationContext(errors, qSrc);
           ValidationResult res = context.validateCode(new ValidationOptions(FhirPublication.R5, stack.getWorkingLang()), c, vs, vc);

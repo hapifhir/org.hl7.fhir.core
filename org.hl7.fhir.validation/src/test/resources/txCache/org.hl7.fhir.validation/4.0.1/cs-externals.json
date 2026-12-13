@@ -6,14 +6,11 @@
   },
   "http://hl7.org/fhir/ValueSet/birthDate" : null,
   "http://snomed.info/sct|http://snomed.info/sct/32506021000036107" : null,
-  "http://hl7.org/fhir/test/CodeSystem/big" : {
-    "server" : "https://ts.caty.hdata.tw",
-    "filename" : "cs-1ad539a7-5f57-4589-bdbc-dd1c08f17dab.json"
-  },
   "http://loinc.org|2.83" : {
     "server" : "http://tx-dev.fhir.org/r4",
     "filename" : "cs-ddb2d496-7981-494f-b710-65e7899f2b20.json"
   },
+  "http://hl7.org/fhir/test/CodeSystem/big" : null,
   "http://hl7.org/fhir/uv/sdc/CodeSystem/CSPHQ9" : {
     "server" : "http://tx-dev.fhir.org/r4",
     "filename" : "cs-ec7a406f-ab8f-4cfb-960b-6c98788cc8e8.json"

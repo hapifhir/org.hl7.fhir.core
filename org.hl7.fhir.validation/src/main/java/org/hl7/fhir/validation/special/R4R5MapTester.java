@@ -192,7 +192,7 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
     validator.setBestPracticeWarningLevel(BestPracticeWarningLevel.Warning);
     validator.getExtensionDomains().add("http://hl7.org/fhir/us");
     validator.setFetcher(this);
-    validator.setAllowExamples(true);
+    validator.setAllowExamplesInReferences(true);
     validator.getSettings().setDebug(false);
     validator.setForPublication(true);
     validator.setNoTerminologyChecks(true);

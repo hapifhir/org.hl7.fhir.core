@@ -200,7 +200,7 @@ public class ConceptMapValidator extends BaseValidator {
       int codeLimit = settings.getCodeSystemValidationSizeLimit();
       if (codeLimit > 0 && batch.size() > codeLimit) {
         ok = hint(errors, "2023-09-06", IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CONCEPTMAP_VS_TOO_MANY_CODES, batch.size(), codeLimit) && ok;
-      } else if (!noTerminologyChecks) {
+      } else if (!settings.isNoTerminologyChecks()) {
         try {
           long t = System.currentTimeMillis();
           context.validateCodeBatch(ValidationOptions.defaults(), batch, null);
@@ -382,7 +382,7 @@ public class ConceptMapValidator extends BaseValidator {
           if (display != null) {
             warning(errors, "2023-03-05", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), CodeSystemUtilities.checkDisplay(ctxt.source.cs, cd, display.getValue()), I18nConstants.CONCEPTMAP_GROUP_SOURCE_DISPLAY_INVALID, display.getValue(), CommaSeparatedStringBuilder.joinWrapped(", ", "'", "'", CodeSystemUtilities.getDisplays(ctxt.source.cs, cd)), ctxt.source.cs.getVersionedUrl()+"#"+cd.getCode());
           }
-          if (!noTerminologyChecks && ctxt.hasSourceVS() && ctxt.source != null) {
+          if (!settings.isNoTerminologyChecks() && ctxt.hasSourceVS() && ctxt.source != null) {
             ValidationResult vr = context.validateCode(options.withCheckValueSetOnly().withNoServer(), ctxt.source.url, ctxt.source.version, c, null, ctxt.sourceScope.vs);
             if (vr.getErrorClass() == TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS){
               warning(errors, "2026-06-11", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), vr.isOk(), I18nConstants.CONCEPTMAP_GROUP_SOURCE_CODE_CANT_CHECK, c, ctxt.source.cs.getVersionedUrl());
@@ -435,7 +435,7 @@ public class ConceptMapValidator extends BaseValidator {
           if (display != null) {          
             warning(errors, "2023-03-05", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), CodeSystemUtilities.checkDisplay(ctxt.target.cs, cd, display.getValue()), I18nConstants.CONCEPTMAP_GROUP_TARGET_DISPLAY_INVALID, display.getValue(), CommaSeparatedStringBuilder.joinWrapped(", ", "'", "'", CodeSystemUtilities.getDisplays(ctxt.target.cs, cd)), ctxt.target.cs.getVersionedUrl()+"#"+cd.getCode());
           }
-          if (!noTerminologyChecks && ctxt.hasTargetVS() && ctxt.target != null) {
+          if (!settings.isNoTerminologyChecks() && ctxt.hasTargetVS() && ctxt.target != null) {
             ValidationResult vr = context.validateCode(options.withCheckValueSetOnly().withNoServer(), ctxt.target.url, ctxt.target.version, c, null, ctxt.targetScope.vs);
             if (vr.getErrorClass() == TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS){
               warning(errors, "2026-06-11", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), vr.isOk(), I18nConstants.CONCEPTMAP_GROUP_TARGET_CODE_CANT_CHECK, c, ctxt.target.cs.getVersionedUrl());
@@ -803,7 +803,7 @@ public class ConceptMapValidator extends BaseValidator {
         }
       }
     }
-    if (checks.isEmpty() || noTerminologyChecks) {
+    if (checks.isEmpty() || settings.isNoTerminologyChecks()) {
       return;
     }
     int codeLimit = settings.getCodeSystemValidationSizeLimit();
@@ -877,7 +877,7 @@ public class ConceptMapValidator extends BaseValidator {
   }
 
   private void checkScopeCoverage(List<ValidationMessage> errors, ValidationOptions options, VSReference sourceScope) {
-    if (sourceScope == null || sourceScope.vs == null || noTerminologyChecks) {
+    if (sourceScope == null || sourceScope.vs == null || settings.isNoTerminologyChecks()) {
       return;
     }
     Map<String, GroupInfo> firstGroup = new LinkedHashMap<>();

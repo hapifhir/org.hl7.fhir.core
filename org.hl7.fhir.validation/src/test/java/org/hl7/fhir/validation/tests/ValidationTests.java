@@ -474,9 +474,9 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       val.setAllowComments(content.get("allow-comments").getAsBoolean());
     }
     if (content.has("examples")) {
-      val.setAllowExamples(content.get("examples").getAsBoolean());
+      val.setAllowExamplesInReferences(content.get("examples").getAsBoolean());
     } else {
-      val.setAllowExamples(true);
+      val.setAllowExamplesInReferences(true);
     }
     if (content.has("security-checks")) {
       val.setSecurityChecks(content.get("security-checks").getAsBoolean());

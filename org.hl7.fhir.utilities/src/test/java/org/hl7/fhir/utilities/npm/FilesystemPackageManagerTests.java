@@ -3,6 +3,7 @@ package org.hl7.fhir.utilities.npm;
 import org.hl7.fhir.utilities.IniFile;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.condition.DisabledOnOs;
@@ -124,6 +125,21 @@ public class FilesystemPackageManagerTests {
 
     IOException e = assertThrows(IOException.class, () -> new FilesystemPackageCacheManager.Builder().withCacheFolder(aFile.getAbsolutePath()).build());
     assertThat(e.getMessage()).contains(aFile.getAbsolutePath()).contains("isn't a folder");
+  }
+
+  @Test
+  @DisabledOnOs(OS.WINDOWS)
+  void testCacheFolderThatCantBeRead() throws IOException {
+    File cacheFolder = ManagedFileAccess.fromPath(Files.createTempDirectory("fpcm-cantRead"));
+    Files.setPosixFilePermissions(cacheFolder.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("---------"));
+    try {
+      // root can read it anyway: nothing to test then
+      Assumptions.assumeTrue(cacheFolder.list() == null);
+      IOException e = assertThrows(IOException.class, () -> new FilesystemPackageCacheManager.Builder().withCacheFolder(cacheFolder.getAbsolutePath()).build());
+      assertThat(e.getMessage()).contains(cacheFolder.getAbsolutePath()).contains("can't be read");
+    } finally {
+      Files.setPosixFilePermissions(cacheFolder.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
+    }
   }
 
   @Test

@@ -17,6 +17,7 @@ import org.hl7.fhir.model.core.MarkdownType;
 import org.hl7.fhir.model.core.PackageInformation;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.model.core.ValueSet.ConceptReferenceComponent;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.core.UriType;
@@ -47,8 +48,8 @@ import org.hl7.fhir.utilities.VersionUtilities;
 public class PackageHackerRN {
 
   private static final String DESIGNATION_USE = "http://hl7.org/fhir/ValueSet/designation-use";
-  private static final String SNOMED_CT = "http://snomed.info/sct";
-  private static final String ACCEPTABLE = "900000000000549004";
+  private static final String SNOMED_CT = ValueSetUtilities.CS_DISPLAY_USE_SYSTEM;
+  private static final String ACCEPTABLE = ValueSetUtilities.CS_DISPLAY_USE_CODE;
 
   private static final String SIMPLE_QUANTITY = "http://hl7.org/fhir/StructureDefinition/SimpleQuantity";
 

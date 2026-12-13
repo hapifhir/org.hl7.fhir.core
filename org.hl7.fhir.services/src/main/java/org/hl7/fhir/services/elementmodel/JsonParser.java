@@ -1041,7 +1041,7 @@ public class JsonParser extends ParserBase {
       try {
         BigDecimal bd = new BigDecimal(item.getValue());
         if (lexicalNumbers) {
-          json.valueNum(item.getValue().trim());
+          json.valueNum(item.getValue()); // (which refuses anything that isn't a JSON number)
         } else {
           json.value(bd);
         }

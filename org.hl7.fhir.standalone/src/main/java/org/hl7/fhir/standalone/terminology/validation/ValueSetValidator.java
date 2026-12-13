@@ -110,6 +110,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
   }
 
   private ValueSet valueset;
+  private List<ConceptSetComponent> allIncludes; // see allIncludes()
   private Map<String, ValueSetValidator> inner = new HashMap<>();
   private ValidationOptions options;
   private ValidationContextCarrier localContext;
@@ -1062,14 +1063,14 @@ public class ValueSetValidator extends ValueSetProcessBase {
           if (cs.getContent() == CodeSystemContentMode.NOTPRESENT) {
             throw new VSCheckerException(warningMessage, null, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED);
           }
-          if (!options.isExampleOK() && !inExpansion && cs.getContent() != CodeSystemContentMode.FRAGMENT) { // we're going to give it a go if it's a fragment
+          if (!options.isCheckCodeSystemExampleContent() && !inExpansion && cs.getContent() != CodeSystemContentMode.FRAGMENT) { // we're going to give it a go if it's a fragment
             throw new VSCheckerException(warningMessage, null, true);
           }
         }
 
         if (cs != null /*&& (cs.getContent() == CodeSystemContentMode.COMPLETE || cs.getContent() == CodeSystemContentMode.FRAGMENT)*/) {
           if (!(cs.getContent() == CodeSystemContentMode.COMPLETE || cs.getContent() == CodeSystemContentMode.FRAGMENT ||
-              (options.isExampleOK() && cs.getContent() == CodeSystemContentMode.EXAMPLE))) {
+              (options.isCheckCodeSystemExampleContent() && cs.getContent() == CodeSystemContentMode.EXAMPLE))) {
             if (inInclude) {
               ConceptReferenceComponent cc = findInInclude(code);
               if (cc != null) {
@@ -1300,8 +1301,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       return null;
     }
     // the includes of the value sets it imports count too: a version one of them names is a version the value set uses
-    List<ConceptSetComponent> includes = new ArrayList<>();
-    collectIncludes(valueset, includes, new HashSet<>());
+    List<ConceptSetComponent> includes = allIncludes();
     if (version != null) {
       for (ConceptSetComponent inc : includes) {
         if (version.equals(inc.getVersion())) {
@@ -1357,6 +1357,20 @@ public class ValueSetValidator extends ValueSetProcessBase {
       return list.get(0).getVersion();
     }
   }
+  /**
+   * The includes of the value set and of all the value sets it imports, directly or not. Worked out once: the
+   * value set and the expansion parameters are fixed for the life of the validator, and a value set with many
+   * imports is asked about every code
+   */
+  private List<ConceptSetComponent> allIncludes() {
+    if (allIncludes == null) {
+      List<ConceptSetComponent> includes = new ArrayList<>();
+      collectIncludes(valueset, includes, new HashSet<>());
+      allIncludes = includes;
+    }
+    return allIncludes;
+  }
+
   private void collectIncludes(ValueSet vs, List<ConceptSetComponent> includes, Set<ValueSet> visited) {
     if (vs == null || !visited.add(vs)) {
       return;
@@ -1364,10 +1378,10 @@ public class ValueSetValidator extends ValueSetProcessBase {
     for (ConceptSetComponent inc : vs.getCompose().getIncludeList()) {
       includes.add(inc);
       // the imported value sets are looked up here, not through getVs: that reports one that can't be found, when the
-      // code is checked against it
+      // code is checked against it. As there, an import is resolved from the value set that makes it
       for (UriType uri : inc.getValueSetList()) {
         collectIncludes(context.findTxResource(ValueSet.class, getCu().pinValueSet(uri.getValue(), expansionParameters),
-          ExtensionUtilities.getVersionResolutionRules(uri), null, valueset), includes, visited);
+          ExtensionUtilities.getVersionResolutionRules(uri), null, vs), includes, visited);
       }
     }
   }
@@ -2265,7 +2279,8 @@ public class ValueSetValidator extends ValueSetProcessBase {
       i = valueset.getCompose().getIncludeList().size();
       c = 0;
       for (ConceptSetComponent vsi : valueset.getCompose().getExcludeList()) {
-        if (determinedVersion == null || determinedVersion.equals(vsi.getVersion())) {
+        // as for an include: an exclude with no version is any version of the code system, so it applies whatever version was picked
+        if (determinedVersion == null || !vsi.hasVersion() || determinedVersion.equals(vsi.getVersion())) {
           Boolean nok = inComponent(path, vsi, i, system, version, instanceVersion, code, display,valueset.getCompose().getExcludeList().size() == 1, info, vspath + ".exclude[" + c + "]", info.getIssues(), true);
           i++;
           c++;
