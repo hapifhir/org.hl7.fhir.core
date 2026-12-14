@@ -32,9 +32,6 @@ package org.hl7.fhir.dstu3.model;
 */
 
 // Generated on Fri, Mar 16, 2018 15:21+1100 for FHIR v3.0.x
-/* added from java-adornments.txt:
- * import org.hl7.fhir.dstu3.utils.StructureMapUtilities;
- */
 import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.ChildOrder;
