@@ -1078,8 +1078,9 @@
                  Standards applied to .java files:
                  - LF line endings, in all .java files including generated code. The generators write LF too.
                  - Unused imports removed and imports ordered as in hapi-fhir: other imports, then java and
-                   javax, then static imports. Code from the current generators is excluded (see
-                   .claude/rules/generated-code.md), and so are the core generator's templates.
+                   javax, then static imports. The folders that hold code from the current generators are
+                   excluded (see .claude/rules/generated-code.md), and so are the core generator's templates.
+                   Those folders also hold some hand-written files, which are skipped too (see the excludes).
                  combine.self="override" drops hapi-fhir's other formatting steps (Palantir, tabs, whitespace). -->
             <id>SPOTLESS</id>
             <build>
@@ -1098,7 +1099,14 @@
                                 <excludes>
                                     <!-- Code from the current generators, see .claude/rules/generated-code.md.
                                          Older versions (r4, r4b, r5 and so on) are maintained by hand, so they
-                                         aren't excluded, apart from ig-codegen's r5/igs/testing output. -->
+                                         aren't excluded, apart from ig-codegen's r5/igs/testing output.
+                                         Known gap: these excludes cover whole folders, so the hand-written files
+                                         in them (files without the "// This file is generated code" first line,
+                                         such as model/core/BooleanType.java and
+                                         r5/igs/testing/renderers/TestPlanRenderer.java) don't get the import steps.
+                                         To close it, replace these excludes with
+                                         <toggleOffOn><regex>\A(// This file is generated code[\s\S]*)</regex></toggleOffOn>,
+                                         which leaves files that start with that line as they are. -->
                                     <exclude>src/main/java/org/hl7/fhir/model/core/**</exclude>
                                     <exclude>src/main/java/org/hl7/fhir/model/extensions/**</exclude>
                                     <exclude>src/main/java/org/hl7/fhir/model/api/**</exclude>
