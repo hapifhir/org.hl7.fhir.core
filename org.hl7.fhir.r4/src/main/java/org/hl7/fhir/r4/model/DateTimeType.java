@@ -1,12 +1,5 @@
 package org.hl7.fhir.r4.model;
 
-import java.util.Calendar;
-import java.util.Date;
-import java.util.TimeZone;
-import java.util.zip.DataFormatException;
-
-import org.apache.commons.lang3.time.DateUtils;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -35,6 +28,13 @@ import org.apache.commons.lang3.time.DateUtils;
   POSSIBILITY OF SUCH DAMAGE.
   
  */
+
+import java.util.Calendar;
+import java.util.Date;
+import java.util.TimeZone;
+import java.util.zip.DataFormatException;
+
+import org.apache.commons.lang3.time.DateUtils;
 
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;

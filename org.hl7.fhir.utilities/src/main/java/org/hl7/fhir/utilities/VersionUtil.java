@@ -1,8 +1,5 @@
 package org.hl7.fhir.utilities;
 
-import static org.apache.commons.lang3.StringUtils.defaultIfBlank;
-import static org.apache.commons.lang3.StringUtils.left;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,6 +29,8 @@ import static org.apache.commons.lang3.StringUtils.left;
   
  */
 
+import static org.apache.commons.lang3.StringUtils.defaultIfBlank;
+import static org.apache.commons.lang3.StringUtils.left;
 
 import java.io.InputStream;
 import java.text.SimpleDateFormat;

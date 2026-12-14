@@ -1,7 +1,5 @@
 package org.hl7.fhir.validation.instance;
 
-import org.hl7.fhir.exceptions.FHIRException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -31,6 +29,7 @@ import org.hl7.fhir.exceptions.FHIRException;
   
  */
 
+import org.hl7.fhir.exceptions.FHIRException;
 
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.validation.IResourceValidator;

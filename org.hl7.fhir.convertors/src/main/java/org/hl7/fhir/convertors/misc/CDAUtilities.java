@@ -1,16 +1,5 @@
 package org.hl7.fhir.convertors.misc;
 
-
-
-
-
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -39,6 +28,13 @@ import javax.xml.parsers.DocumentBuilderFactory;
   POSSIBILITY OF SUCH DAMAGE.
   
 */
+
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.xml.XMLUtil;

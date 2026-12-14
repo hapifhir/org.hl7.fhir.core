@@ -1,7 +1,5 @@
 package org.hl7.fhir.r5.elementmodel;
 
-import java.io.PrintStream;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -30,6 +28,9 @@ import java.io.PrintStream;
   POSSIBILITY OF SUCH DAMAGE.
   
  */
+
+import java.io.PrintStream;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;

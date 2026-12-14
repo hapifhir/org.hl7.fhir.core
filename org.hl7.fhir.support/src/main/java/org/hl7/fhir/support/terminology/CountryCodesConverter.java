@@ -1,12 +1,5 @@
 package org.hl7.fhir.support.terminology;
 
-import java.io.InputStream;
-import java.io.IOException;
-
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -36,6 +29,12 @@ import javax.xml.parsers.ParserConfigurationException;
   
  */
 
+import java.io.InputStream;
+import java.io.IOException;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 
 import org.hl7.fhir.r4.model.CodeSystem;
 import org.hl7.fhir.r4.model.CodeSystem.CodeSystemContentMode;

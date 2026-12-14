@@ -1,11 +1,5 @@
 package org.hl7.fhir.r4.utils;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -34,6 +28,12 @@ import java.util.Map;
   POSSIBILITY OF SUCH DAMAGE.
   
  */
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.PathEngineException;

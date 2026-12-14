@@ -1,7 +1,5 @@
 package org.hl7.fhir.r4.terminologies;
 
-import java.io.IOException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -31,6 +29,7 @@ import java.io.IOException;
   
  */
 
+import java.io.IOException;
 
 import java.net.URISyntaxException;
 import java.util.Map;

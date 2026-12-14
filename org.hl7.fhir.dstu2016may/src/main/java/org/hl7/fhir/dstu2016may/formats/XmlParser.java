@@ -1,7 +1,5 @@
 package org.hl7.fhir.dstu2016may.formats;
 
-import java.io.IOException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,6 +30,8 @@ import java.io.IOException;
 */
 
 // Generated on Sun, May 8, 2016 03:05+1000 for FHIR v1.4.0
+import java.io.IOException;
+
 import org.hl7.fhir.dstu2016may.model.*;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.utilities.Utilities;

@@ -1,11 +1,5 @@
 package org.hl7.fhir.r5.model;
 
-import java.util.Calendar;
-
-import org.hl7.fhir.utilities.Utilities;
-
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -35,7 +29,11 @@ import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
   
  */
 
+import java.util.Calendar;
 
+import org.hl7.fhir.utilities.Utilities;
+
+import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.parser.DataFormatException;

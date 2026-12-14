@@ -1,10 +1,5 @@
 package org.hl7.fhir.r4b.utils.client;
 
-import lombok.Getter;
-import lombok.Setter;
-
-import org.hl7.fhir.exceptions.FHIRException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -33,6 +28,11 @@ import org.hl7.fhir.exceptions.FHIRException;
   POSSIBILITY OF SUCH DAMAGE.
   
 */
+
+import lombok.Getter;
+import lombok.Setter;
+
+import org.hl7.fhir.exceptions.FHIRException;
 
 import org.hl7.fhir.r4b.model.*;
 import org.hl7.fhir.r4b.model.Parameters.ParametersParameterComponent;

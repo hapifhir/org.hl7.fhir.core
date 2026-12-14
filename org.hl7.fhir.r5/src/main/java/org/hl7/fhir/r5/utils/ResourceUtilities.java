@@ -1,7 +1,5 @@
 package org.hl7.fhir.r5.utils;
 
-import java.util.Collections;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -31,6 +29,7 @@ import java.util.Collections;
   
  */
 
+import java.util.Collections;
 
 import java.util.List;
 import java.util.Locale;

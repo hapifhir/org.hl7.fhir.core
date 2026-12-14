@@ -1,8 +1,5 @@
 package org.hl7.fhir.r5.model;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,7 +29,8 @@ import java.util.List;
   
  */
 
-
+import java.util.ArrayList;
+import java.util.List;
 
 import org.hl7.fhir.exceptions.FHIRException;
 

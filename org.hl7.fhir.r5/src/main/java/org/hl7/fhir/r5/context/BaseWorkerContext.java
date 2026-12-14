@@ -1,8 +1,5 @@
 package org.hl7.fhir.r5.context;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.io.File;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,6 +29,8 @@ import java.io.File;
   
  */
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import java.io.File;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;

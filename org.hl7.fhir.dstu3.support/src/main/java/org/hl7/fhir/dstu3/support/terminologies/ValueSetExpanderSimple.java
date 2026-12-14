@@ -1,17 +1,5 @@
 package org.hl7.fhir.dstu3.support.terminologies;
 
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
-
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -41,7 +29,17 @@ import java.util.UUID;
   
  */
 
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.dstu3.context.IWorkerContext;

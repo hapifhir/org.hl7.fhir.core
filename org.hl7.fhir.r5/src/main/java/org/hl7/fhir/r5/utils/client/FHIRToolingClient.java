@@ -1,12 +1,5 @@
 package org.hl7.fhir.r5.utils.client;
 
-import lombok.Getter;
-import lombok.Setter;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r5.model.Bundle;
-import org.hl7.fhir.r5.model.OperationOutcome;
-import org.hl7.fhir.r5.model.Resource;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -35,6 +28,13 @@ import org.hl7.fhir.r5.model.Resource;
   POSSIBILITY OF SUCH DAMAGE.
   
 */
+
+import lombok.Getter;
+import lombok.Setter;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r5.model.Bundle;
+import org.hl7.fhir.r5.model.OperationOutcome;
+import org.hl7.fhir.r5.model.Resource;
 
 import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.Parameters.ParametersParameterComponent;

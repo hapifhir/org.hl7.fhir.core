@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors;
 
-import java.io.IOException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -30,6 +28,9 @@ import java.io.IOException;
   POSSIBILITY OF SUCH DAMAGE.
   
  */
+
+import java.io.IOException;
+
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_10_30;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_10_40;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_14_30;

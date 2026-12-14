@@ -1,14 +1,5 @@
 package org.hl7.fhir.support.terminology;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -38,6 +29,14 @@ import java.util.Set;
   
  */
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.fhir.ucum.UcumEssenceService;
 import org.fhir.ucum.UcumService;

@@ -1,11 +1,5 @@
 package org.hl7.fhir.convertors.loaders.loaderR3;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -35,6 +29,11 @@ import java.util.UUID;
   
  */
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_10_30;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_10_30;

@@ -1,15 +1,5 @@
 package org.hl7.fhir.support.archetypes;
 
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -39,6 +29,15 @@ import javax.xml.parsers.DocumentBuilderFactory;
   
  */
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.hl7.fhir.support.archetypes.ADLImporter;
 import org.hl7.fhir.utilities.FileUtilities;

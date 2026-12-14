@@ -1,7 +1,5 @@
 package org.hl7.fhir.utilities.xhtml;
 
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -31,7 +29,7 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
   
  */
 
-
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;

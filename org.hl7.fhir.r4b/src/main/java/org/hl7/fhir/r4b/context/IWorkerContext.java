@@ -1,9 +1,5 @@
 package org.hl7.fhir.r4b.context;
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,6 +28,10 @@ import java.io.InputStream;
   POSSIBILITY OF SUCH DAMAGE.
   
  */
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
 
 import java.util.List;
 import java.util.Locale;

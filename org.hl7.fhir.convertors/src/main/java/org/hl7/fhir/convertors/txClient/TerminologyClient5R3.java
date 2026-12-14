@@ -1,10 +1,5 @@
 package org.hl7.fhir.convertors.txClient;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.util.EnumSet;
-import java.util.Map;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -34,6 +29,10 @@ import java.util.Map;
   
  */
 
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.util.EnumSet;
+import java.util.Map;
 
 import org.hl7.fhir.convertors.conv30_50.resources30_50.TerminologyCapabilities30_50;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_30_50;

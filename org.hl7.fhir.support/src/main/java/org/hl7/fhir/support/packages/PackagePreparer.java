@@ -1,8 +1,5 @@
 package org.hl7.fhir.support.packages;
 
-import java.io.File;
-import java.io.IOException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,6 +29,8 @@ import java.io.IOException;
   
  */
 
+import java.io.File;
+import java.io.IOException;
 
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_30_40;
 import org.hl7.fhir.dstu3.model.Bundle;

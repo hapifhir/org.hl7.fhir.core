@@ -1,13 +1,5 @@
 package org.hl7.fhir.r5.formats;
 
-
-
-
-
-import java.io.File;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import java.io.IOException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -37,6 +29,9 @@ import java.io.IOException;
   
 */
 
+import java.io.File;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import java.io.IOException;
 
 import java.io.InputStream;
 import java.io.OutputStream;

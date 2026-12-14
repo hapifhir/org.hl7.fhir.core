@@ -1,7 +1,5 @@
 package org.hl7.fhir.dstu2.model;
 
-import java.math.BigDecimal;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,6 +30,8 @@ import java.math.BigDecimal;
 */
 
 // Generated on Wed, Jul 13, 2016 05:32+1000 for FHIR v1.0.2
+import java.math.BigDecimal;
+
 import java.util.ArrayList;
 import java.util.List;
 

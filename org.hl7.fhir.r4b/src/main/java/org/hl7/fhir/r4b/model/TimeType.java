@@ -1,9 +1,5 @@
 package org.hl7.fhir.r4b.model;
 
-import org.hl7.fhir.utilities.Utilities;
-
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,6 +28,10 @@ import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
   POSSIBILITY OF SUCH DAMAGE.
   
  */
+
+import org.hl7.fhir.utilities.Utilities;
+
+import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 

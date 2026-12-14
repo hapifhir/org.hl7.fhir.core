@@ -1,13 +1,5 @@
 package org.hl7.fhir.r5.patterns;
 
-
-
-
-import java.util.Date;
-import java.util.List;
-
-import org.hl7.fhir.exceptions.FHIRException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -38,6 +30,11 @@ import org.hl7.fhir.exceptions.FHIRException;
 */
 
 // Generated on Wed, May 8, 2019 10:40+1000 for FHIR v4.1.0
+import java.util.Date;
+import java.util.List;
+
+import org.hl7.fhir.exceptions.FHIRException;
+
 import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.model.CodeableConcept;
 import org.hl7.fhir.r5.model.Configuration;

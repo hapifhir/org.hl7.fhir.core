@@ -1,9 +1,5 @@
 package org.hl7.fhir.r5.terminologies.client;
 
-import java.net.URISyntaxException;
-import java.util.EnumSet;
-import java.util.Map;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -33,6 +29,9 @@ import java.util.Map;
   
  */
 
+import java.net.URISyntaxException;
+import java.util.EnumSet;
+import java.util.Map;
 
 import java.io.IOException;
 

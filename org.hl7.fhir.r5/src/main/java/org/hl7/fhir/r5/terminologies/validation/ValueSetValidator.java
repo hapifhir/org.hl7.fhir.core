@@ -1,7 +1,5 @@
 package org.hl7.fhir.r5.terminologies.validation;
 
-import java.io.IOException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -30,6 +28,8 @@ import java.io.IOException;
   POSSIBILITY OF SUCH DAMAGE.
 
  */
+
+import java.io.IOException;
 
 import java.util.*;
 import java.util.concurrent.TimeoutException;

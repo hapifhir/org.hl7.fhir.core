@@ -1,7 +1,5 @@
 package org.hl7.fhir.r5.elementmodel;
 
-import java.io.ByteArrayInputStream;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -30,6 +28,8 @@ import java.io.ByteArrayInputStream;
   POSSIBILITY OF SUCH DAMAGE.
 
  */
+
+import java.io.ByteArrayInputStream;
 
 import java.io.IOException;
 import java.io.InputStream;

@@ -1,7 +1,5 @@
 package org.hl7.fhir.support.terminology;
 
-import java.io.IOException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -31,6 +29,7 @@ import java.io.IOException;
   
  */
 
+import java.io.IOException;
 
 import org.hl7.fhir.dstu2.formats.IParser.OutputStyle;
 import org.hl7.fhir.dstu2.formats.JsonParser;

@@ -1,10 +1,5 @@
 package org.hl7.fhir.support.packages;
 
-import java.io.IOException;
-import java.util.Date;
-
-import javax.annotation.Nonnull;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -34,6 +29,10 @@ import javax.annotation.Nonnull;
   
  */
 
+import java.io.IOException;
+import java.util.Date;
+
+import javax.annotation.Nonnull;
 
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_10_30;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_10_30;

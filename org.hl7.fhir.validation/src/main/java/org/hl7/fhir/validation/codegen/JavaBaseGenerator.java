@@ -1,5 +1,5 @@
 package org.hl7.fhir.validation.codegen;
-import java.io.IOException;
+
 /*
 Copyright (c) 2011+, HL7, Inc
 All rights reserved.
@@ -28,6 +28,9 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
 */
+
+import java.io.IOException;
+
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;

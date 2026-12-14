@@ -1,7 +1,5 @@
 package org.hl7.fhir.utilities.json;
 
-import java.io.File;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -31,7 +29,7 @@ import java.io.File;
   
  */
 
-
+import java.io.File;
 
 import java.io.IOException;
 import java.io.InputStream;

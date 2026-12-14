@@ -1,8 +1,5 @@
 package org.hl7.fhir.r4.utils.client;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -31,6 +28,9 @@ import java.util.List;
   POSSIBILITY OF SUCH DAMAGE.
   
 */
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.hl7.fhir.r4.model.OperationOutcome;
 

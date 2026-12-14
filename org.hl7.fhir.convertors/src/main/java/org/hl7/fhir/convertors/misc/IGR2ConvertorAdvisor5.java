@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.misc;
 
-import javax.annotation.Nonnull;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -31,6 +29,7 @@ import javax.annotation.Nonnull;
   
  */
 
+import javax.annotation.Nonnull;
 
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_10_50;
 import org.hl7.fhir.r5.model.CodeSystem;
