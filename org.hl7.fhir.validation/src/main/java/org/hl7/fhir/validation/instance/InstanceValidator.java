@@ -799,6 +799,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   public void setDoImplicitFHIRPathStringConversion(boolean doImplicitFHIRPathStringConversion) {
     fpe.setDoImplicitStringConversion(doImplicitFHIRPathStringConversion);
   }
+  
+  public ValidatorHostServices getValidatorHostServies() {
+    return this.validatorServices;
+  }
 
   /**
    * Whether FHIR type names in FHIRPath is, as and ofType match whatever their case (String is FHIR.string): see
@@ -9829,5 +9833,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     settings.setJurisdiction(jurisdiction);
     return this;
   }
-
+  
+  public void resolveReferencesInBundle(Element element) {
+    setParents(element);
+    if (element!=null && BUNDLE.equals(element.fhirType()))
+      resolveBundleReferences(element, new ArrayList<Element>());
+  }
 }
