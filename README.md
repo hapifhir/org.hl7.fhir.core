@@ -98,6 +98,9 @@ This project implements internationalization for its user tools and utilities fo
 Translation from the core library's original English locale to other supported locales is an ongoing process.
 See [Translation Status](https://fhir.github.io/translation-utils/) for current details.
 
+See [Localizing FHIR tools](org.hl7.fhir.utilities/README.md) for the translation workflow,
+plural forms, generator commands, runtime previews, and verification before contributing changes.
+
 
 ## Building this Project
 
