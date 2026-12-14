@@ -109,16 +109,16 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
     generateComposer(analysis);
     if (!analysis.isAbstract()) {
       if (analysis.getStructure().getKind() == StructureDefinitionKind.COMPLEXTYPE) {
-        pregt.append("    } else if (json.has(prefix+\""+escapeJavaString(analysis.getName())+"\")) {\r\n      return parse"+javaParserPrefix(analysis)+analysis.getRootType().getName()+"(getJObject(json, prefix+\""+escapeJavaString(analysis.getName())+"\"));\r\n");
-        pregt2.append("   } else if (type.equals(\""+escapeJavaString(analysis.getName())+"\")) {\r\n      return parse"+javaParserPrefix(analysis)+analysis.getName()+"(json);\r\n");
-        cregtn.append("    } else if (type instanceof "+analysis.getName()+") {\r\n       compose"+analysis.getName()+"(prefix+\""+escapeJavaString(analysis.getName())+"\", ("+analysis.getClassName()+") type);\r\n");
-        cregti.append("    } else if (type instanceof "+analysis.getName()+") {\r\n       compose"+analysis.getName()+"Properties(("+analysis.getName()+") type);\r\n");
+        pregt.append("    } else if (json.has(prefix+\""+escapeJavaString(analysis.getName())+"\")) {\n      return parse"+javaParserPrefix(analysis)+analysis.getRootType().getName()+"(getJObject(json, prefix+\""+escapeJavaString(analysis.getName())+"\"));\n");
+        pregt2.append("   } else if (type.equals(\""+escapeJavaString(analysis.getName())+"\")) {\n      return parse"+javaParserPrefix(analysis)+analysis.getName()+"(json);\n");
+        cregtn.append("    } else if (type instanceof "+analysis.getName()+") {\n       compose"+analysis.getName()+"(prefix+\""+escapeJavaString(analysis.getName())+"\", ("+analysis.getClassName()+") type);\n");
+        cregti.append("    } else if (type instanceof "+analysis.getName()+") {\n       compose"+analysis.getName()+"Properties(("+analysis.getName()+") type);\n");
       }
-      pregn.append("    if (json.has(prefix+\""+escapeJavaString(analysis.getName())+"\")) {\r\n      return true;\r\n    };\r\n");
+      pregn.append("    if (json.has(prefix+\""+escapeJavaString(analysis.getName())+"\")) {\n      return true;\n    };\n");
       if (analysis.getStructure().getKind() == StructureDefinitionKind.RESOURCE) {
-        pregf.append("    } else if (t.equals(\""+escapeJavaString(analysis.getName())+"\")) {\r\n      return parse"+javaParserPrefix(analysis)+analysis.getClassName()+"(json);\r\n");
-        creg.append("    } else if (resource instanceof "+analysis.getClassName()+") {\r\n      compose"+analysis.getClassName()+"(\""+escapeJavaString(analysis.getName())+"\", ("+analysis.getClassName()+")resource);\r\n");
-        cregn.append("    } else if (resource instanceof "+analysis.getClassName()+") {\r\n      compose"+analysis.getClassName()+"(name, ("+analysis.getClassName()+")resource);\r\n");
+        pregf.append("    } else if (t.equals(\""+escapeJavaString(analysis.getName())+"\")) {\n      return parse"+javaParserPrefix(analysis)+analysis.getClassName()+"(json);\n");
+        creg.append("    } else if (resource instanceof "+analysis.getClassName()+") {\n      compose"+analysis.getClassName()+"(\""+escapeJavaString(analysis.getName())+"\", ("+analysis.getClassName()+")resource);\n");
+        cregn.append("    } else if (resource instanceof "+analysis.getClassName()+") {\n      compose"+analysis.getClassName()+"(name, ("+analysis.getClassName()+")resource);\n");
       }
     }
   }
@@ -166,10 +166,10 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
   private void generateParser(Analysis analysis) throws Exception {
 
     if (analysis.getAncestor().getName().equals("Resource")) {
-      register.append("    registry.registerCustomResource(\""+escapeJavaString(analysis.getName())+"\", new "+javaPackageName+"JsonParserFactory(), overridesBase);\r\n");
-      pregf.append("    } else if (t.equals(\""+escapeJavaString(analysis.getName())+"\")) {\r\n      return parse"+javaParserPrefix(analysis)+analysis.getClassName()+"(json);\r\n");
-      creg.append("    } else if (resource instanceof "+analysis.getClassName()+") {\r\n      compose"+analysis.getClassName()+"(\""+escapeJavaString(analysis.getName())+"\", ("+analysis.getClassName()+")resource);\r\n");
-      cregn.append("    } else if (resource instanceof "+analysis.getClassName()+") {\r\n      compose"+analysis.getClassName()+"(name, ("+analysis.getClassName()+")resource);\r\n");
+      register.append("    registry.registerCustomResource(\""+escapeJavaString(analysis.getName())+"\", new "+javaPackageName+"JsonParserFactory(), overridesBase);\n");
+      pregf.append("    } else if (t.equals(\""+escapeJavaString(analysis.getName())+"\")) {\n      return parse"+javaParserPrefix(analysis)+analysis.getClassName()+"(json);\n");
+      creg.append("    } else if (resource instanceof "+analysis.getClassName()+") {\n      compose"+analysis.getClassName()+"(\""+escapeJavaString(analysis.getName())+"\", ("+analysis.getClassName()+")resource);\n");
+      cregn.append("    } else if (resource instanceof "+analysis.getClassName()+") {\n      compose"+analysis.getClassName()+"(name, ("+analysis.getClassName()+")resource);\n");
     }
     if (analysis.isAbstract()) {
       genInnerAbstract(analysis, analysis.getRootType());
@@ -191,18 +191,18 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
     }
     boolean bUseOwner = false;
 
-    parser.append("  protected "+stn+" "+pn+"(JsonObject json) throws IOException, FHIRFormatError {\r\n");
-    parser.append("    "+stn+" res = new "+stn+"("+(isR6() ? "modelContext" : "")+");\r\n");
-    parser.append("    "+pn+"Properties(json, res);\r\n");
-    parser.append("    return res;\r\n");
-    parser.append("  }\r\n\r\n");
+    parser.append("  protected "+stn+" "+pn+"(JsonObject json) throws IOException, FHIRFormatError {\n");
+    parser.append("    "+stn+" res = new "+stn+"("+(isR6() ? "modelContext" : "")+");\n");
+    parser.append("    "+pn+"Properties(json, res);\n");
+    parser.append("    return res;\n");
+    parser.append("  }\n\n");
     
-    parser.append("  protected void "+pn+"Properties(JsonObject json, "+stn+" res) throws IOException, FHIRFormatError {\r\n");
-    parser.append("    parse"+ti.getAncestorName()+"Properties(json, res);\r\n");
+    parser.append("  protected void "+pn+"Properties(JsonObject json, "+stn+" res) throws IOException, FHIRFormatError {\n");
+    parser.append("    parse"+ti.getAncestorName()+"Properties(json, res);\n");
     for (ElementDefinition e : ti.getChildren()) {
       genElementParser(analysis, ti, e, bUseOwner, matchingInheritedElement(ti.getInheritedChildren(), e, analysis.getName()));
     }
-    parser.append("  }\r\n\r\n");
+    parser.append("  }\n\n");
     
     for (TypeSpecifier ts : typeSpecifiers) {
       genTypeSpecifierParser(ts);
@@ -212,16 +212,16 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
 
   private void genTypeSpecifierParser(TypeSpecifier ts) {
 
-    parser.append("  protected "+ts.resName+" "+ts.fnName+"(JsonObject resource, JsonObject json) throws IOException, FHIRFormatError {\r\n");
+    parser.append("  protected "+ts.resName+" "+ts.fnName+"(JsonObject resource, JsonObject json) throws IOException, FHIRFormatError {\n");
     for (Extension ex : ts.ed.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_SPEC)) {
       ExpressionNode cond = fpe.parse(ex.getExtensionString("condition"));
-      parser.append("    if ("+renderNode(cond)+") {\r\n");
-      parser.append("      return parse"+Utilities.urlTail(ex.getExtensionString("type"))+"(json);\r\n");
-      parser.append("    }\r\n");
+      parser.append("    if ("+renderNode(cond)+") {\n");
+      parser.append("      return parse"+Utilities.urlTail(ex.getExtensionString("type"))+"(json);\n");
+      parser.append("    }\n");
     }
     
-    parser.append("    throw new FHIRFormatError(\"Unable to parse "+escapeJavaString(ts.resName)+": The content does not meet any of the type specifiers\");\r\n");
-    parser.append("  }\r\n\r\n");
+    parser.append("    throw new FHIRFormatError(\"Unable to parse "+escapeJavaString(ts.resName)+": The content does not meet any of the type specifiers\");\n");
+    parser.append("  }\n\n");
   }
 
   private String renderNode(ExpressionNode node) {
@@ -276,41 +276,41 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
     boolean bUseOwner = false;
     
 
-    parser.append("  protected "+stn+" "+pn+"(JsonObject json) throws IOException, FHIRFormatError {\r\n");
-    parser.append("    if (json.has(\"_type\")) { throw new FHIRException(\"'_type' property not found\"); }\r\n");
-    parser.append("    String type = json.get(\"_type\").getAsString();\r\n");  
-    parser.append("    switch (type) {\r\n");            
+    parser.append("  protected "+stn+" "+pn+"(JsonObject json) throws IOException, FHIRFormatError {\n");
+    parser.append("    if (json.has(\"_type\")) { throw new FHIRException(\"'_type' property not found\"); }\n");
+    parser.append("    String type = json.get(\"_type\").getAsString();\n");  
+    parser.append("    switch (type) {\n");            
     for (Entry<String, String> e : getConcreteDescendents(analysis, ti).entrySet()) {
-      parser.append("    case \""+escapeJavaString(e.getKey())+"\": return parse"+e.getValue()+"(json);\r\n");      
+      parser.append("    case \""+escapeJavaString(e.getKey())+"\": return parse"+e.getValue()+"(json);\n");      
     }
-    parser.append("    default: throw new FHIRException(\"Unsupported type '\"+type+\"'\");\r\n");      
-    parser.append("    }\r\n");    
-    parser.append("  }\r\n\r\n");
+    parser.append("    default: throw new FHIRException(\"Unsupported type '\"+type+\"'\");\n");      
+    parser.append("    }\n");    
+    parser.append("  }\n\n");
     
-    parser.append("  protected void parse"+upFirst(tn).replace(".", "")+"Properties(JsonObject json, "+tn+" res) throws IOException, FHIRFormatError {\r\n");
+    parser.append("  protected void parse"+upFirst(tn).replace(".", "")+"Properties(JsonObject json, "+tn+" res) throws IOException, FHIRFormatError {\n");
 
     if (!"Element".equals(tn) && analysis.getAncestor() != null) {
-      parser.append("    parse"+analysis.getAncestor().getName()+"Properties(json, res);\r\n");
+      parser.append("    parse"+analysis.getAncestor().getName()+"Properties(json, res);\n");
     }
     if (!analysis.isInterface()) {
       for (ElementDefinition e : analysis.getRootType().getChildren()) {
         genElementParser(analysis, analysis.getRootType(), e, bUseOwner, null);
       }
     }
-    parser.append("  }\r\n\r\n");
+    parser.append("  }\n\n");
   }
 
   private void genElementParser(Analysis analysis, TypeInfo ti, ElementDefinition ed, boolean bUseOwner, ElementDefinition inh) throws Exception {
     String name = ed.getName();
     String tn = ed.getUserString("java.type");
     if (isNamedElementExtensions(ed)) {
-      parser.append("    // todo: Named Element Extensions\r\n"); 
+      parser.append("    // todo: Named Element Extensions\n"); 
     } else if (name.endsWith("[x]") || name.equals("[type]")) {
       String en = name.endsWith("[x]") && !name.equals("[x]") ? name.replace("[x]", "") : "value";
       String pfx = name.endsWith("[x]") ? name.replace("[x]", "") : "";
-      parser.append("    DataType "+getElementName(en, false)+" = parseType(\""+escapeJavaString(en)+"\", json);\r\n");
-      parser.append("    if ("+getElementName(en, false)+" != null)\r\n");
-      parser.append("      res.set"+upFirst(getElementName(en, false))+"("+getElementName(en, false)+");\r\n");
+      parser.append("    DataType "+getElementName(en, false)+" = parseType(\""+escapeJavaString(en)+"\", json);\n");
+      parser.append("    if ("+getElementName(en, false)+" != null)\n");
+      parser.append("      res.set"+upFirst(getElementName(en, false))+"("+getElementName(en, false)+");\n");
     } else {
       String prsr = null;
       String aprsr = null;
@@ -370,55 +370,55 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
 
       if (ed.unbounded()) {
         if (isPrimitive(ed.typeSummary()) || ed.typeSummary().startsWith("canonical(")) {
-          parser.append("    if (json.has(\""+escapeJavaString(name)+"\")) {\r\n");
-          parser.append("      JsonArray array = getJArray(json, \""+escapeJavaString(name)+"\");\r\n");
-          parser.append("      for (int i = 0; i < array.size(); i++) {\r\n");
-          parser.append("        if (array.get(i).isJsonNull()) {\r\n");
+          parser.append("    if (json.has(\""+escapeJavaString(name)+"\")) {\n");
+          parser.append("      JsonArray array = getJArray(json, \""+escapeJavaString(name)+"\");\n");
+          parser.append("      for (int i = 0; i < array.size(); i++) {\n");
+          parser.append("        if (array.get(i).isJsonNull()) {\n");
           if (en == null) {
-            parser.append("          res.get"+upFirst(name)+"List().add(new "+tn+"Type());\r\n");
+            parser.append("          res.get"+upFirst(name)+"List().add(new "+tn+"Type());\n");
           } else {
-            parser.append("          res.get"+upFirst(name)+"List().add(new Enumeration<"+en+">("+(isR6() ? "modelContext, " : "")+"new "+en+"EnumFactory("+(isR6() ? "modelContext" : "")+"), "+en+".NULL));\r\n");
+            parser.append("          res.get"+upFirst(name)+"List().add(new Enumeration<"+en+">("+(isR6() ? "modelContext, " : "")+"new "+en+"EnumFactory("+(isR6() ? "modelContext" : "")+"), "+en+".NULL));\n");
           }
 
-          parser.append("        } else {;\r\n");
-          parser.append("          res.get"+upFirst(name)+"List().add("+aprsr+");\r\n");
-          parser.append("        }\r\n");
-          parser.append("      }\r\n");
-          parser.append("    };\r\n");
-          parser.append("    if (json.has(\"_"+escapeJavaString(name)+"\")) {\r\n");
-          parser.append("      JsonArray array = getJArray(json, \"_"+escapeJavaString(name)+"\");\r\n");
-          parser.append("      for (int i = 0; i < array.size(); i++) {\r\n");
-          parser.append("        if (i == res.get"+upFirst(name)+"List().size())\r\n");
-          parser.append("          res.get"+upFirst(name)+"List().add("+anprsr+");\r\n");
-          parser.append("        if (array.get(i) instanceof JsonObject) \r\n");
-          parser.append("          parseElementProperties(array.get(i).getAsJsonObject(), res.get"+upFirst(name)+"List().get(i));\r\n");
-          parser.append("      }\r\n");
-          parser.append("    };\r\n");
+          parser.append("        } else {;\n");
+          parser.append("          res.get"+upFirst(name)+"List().add("+aprsr+");\n");
+          parser.append("        }\n");
+          parser.append("      }\n");
+          parser.append("    };\n");
+          parser.append("    if (json.has(\"_"+escapeJavaString(name)+"\")) {\n");
+          parser.append("      JsonArray array = getJArray(json, \"_"+escapeJavaString(name)+"\");\n");
+          parser.append("      for (int i = 0; i < array.size(); i++) {\n");
+          parser.append("        if (i == res.get"+upFirst(name)+"List().size())\n");
+          parser.append("          res.get"+upFirst(name)+"List().add("+anprsr+");\n");
+          parser.append("        if (array.get(i) instanceof JsonObject) \n");
+          parser.append("          parseElementProperties(array.get(i).getAsJsonObject(), res.get"+upFirst(name)+"List().get(i));\n");
+          parser.append("      }\n");
+          parser.append("    };\n");
         } else {
-          parser.append("    if (json.has(\""+escapeJavaString(name)+"\")) {\r\n");
-          parser.append("      JsonArray array = getJArray(json, \""+escapeJavaString(name)+"\");\r\n");
-          parser.append("      for (int i = 0; i < array.size(); i++) {\r\n");
-          parser.append("        res.get"+upFirst(getElementName(name, false))+"List().add("+aprsr+");\r\n");
-          parser.append("      }\r\n");
-          parser.append("    };\r\n");
+          parser.append("    if (json.has(\""+escapeJavaString(name)+"\")) {\n");
+          parser.append("      JsonArray array = getJArray(json, \""+escapeJavaString(name)+"\");\n");
+          parser.append("      for (int i = 0; i < array.size(); i++) {\n");
+          parser.append("        res.get"+upFirst(getElementName(name, false))+"List().add("+aprsr+");\n");
+          parser.append("      }\n");
+          parser.append("    };\n");
         }
       } else if (inh != null && inh.unbounded()){
-        parser.append("    if (json.has(\""+escapeJavaString(name)+"\"))\r\n");
+        parser.append("    if (json.has(\""+escapeJavaString(name)+"\"))\n");
         if ((isPrimitive(ed.typeSummary()) || ed.typeSummary().startsWith("canonical(")) && !tn.equals("XhtmlNode")) {
-          parser.append("      res.add"+upFirst(getElementName(name, false))+"Element("+prsr+");\r\n");
-          parser.append("    if (json.has(\"_"+escapeJavaString(name)+"\"))\r\n");
-          parser.append("      parseElementProperties(getJObject(json, \"_"+escapeJavaString(name)+"\"), res.get"+upFirst(getElementName(name, false))+"ElementFirstRep());\r\n");
+          parser.append("      res.add"+upFirst(getElementName(name, false))+"Element("+prsr+");\n");
+          parser.append("    if (json.has(\"_"+escapeJavaString(name)+"\"))\n");
+          parser.append("      parseElementProperties(getJObject(json, \"_"+escapeJavaString(name)+"\"), res.get"+upFirst(getElementName(name, false))+"ElementFirstRep());\n");
         } else {
-          parser.append("      res.add"+upFirst(getElementName(name, false))+"("+prsr+");\r\n");
+          parser.append("      res.add"+upFirst(getElementName(name, false))+"("+prsr+");\n");
         }        
       } else {
-        parser.append("    if (json.has(\""+escapeJavaString(name)+"\"))\r\n");
+        parser.append("    if (json.has(\""+escapeJavaString(name)+"\"))\n");
         if ((isPrimitive(ed.typeSummary()) || ed.typeSummary().startsWith("canonical(")) && !tn.equals("XhtmlNode")) {
-          parser.append("      res.set"+upFirst(getElementName(name, false))+"Element("+prsr+");\r\n");
-          parser.append("    if (json.has(\"_"+escapeJavaString(name)+"\"))\r\n");
-          parser.append("      parseElementProperties(getJObject(json, \"_"+escapeJavaString(name)+"\"), res.get"+upFirst(getElementName(name, false))+"Element());\r\n");
+          parser.append("      res.set"+upFirst(getElementName(name, false))+"Element("+prsr+");\n");
+          parser.append("    if (json.has(\"_"+escapeJavaString(name)+"\"))\n");
+          parser.append("      parseElementProperties(getJObject(json, \"_"+escapeJavaString(name)+"\"), res.get"+upFirst(getElementName(name, false))+"Element());\n");
         } else {
-          parser.append("      res.set"+upFirst(getElementName(name, false))+"("+prsr+");\r\n");
+          parser.append("      res.set"+upFirst(getElementName(name, false))+"("+prsr+");\n");
         }
       }
     }
@@ -449,34 +449,34 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
       // an element of this type carries type-specifier extensions, the type-specifier machinery 
       // generates a dispatcher with this name and signature instead (instanceof-based, no _type 
       // on the wire, matching the condition-based parse dispatch), so this one is not generated
-      composer.append("  protected void compose"+tn+"(String name, "+stn+" element) throws IOException {\r\n");
-      composer.append("    if (element != null) {\r\n");
-      composer.append("      open(name);\r\n");      
-      composer.append("      prop(\"_type\", element.fhirType());\r\n");
-      composer.append("      switch (element.fhirType()) {\r\n");            
+      composer.append("  protected void compose"+tn+"(String name, "+stn+" element) throws IOException {\n");
+      composer.append("    if (element != null) {\n");
+      composer.append("      open(name);\n");      
+      composer.append("      prop(\"_type\", element.fhirType());\n");
+      composer.append("      switch (element.fhirType()) {\n");            
       for (Entry<String, String> e : getConcreteDescendents(analysis, ti).entrySet()) {
-        composer.append("      case \""+escapeJavaString(e.getKey())+"\":\r\n");      
-        composer.append("        compose"+e.getValue()+"Properties(("+e.getValue()+") element);\r\n");      
-        composer.append("        close();\r\n");      
-        composer.append("        break;\r\n");      
+        composer.append("      case \""+escapeJavaString(e.getKey())+"\":\n");      
+        composer.append("        compose"+e.getValue()+"Properties(("+e.getValue()+") element);\n");      
+        composer.append("        close();\n");      
+        composer.append("        break;\n");      
       }
-      composer.append("      default: throw new FHIRException(\"Unsupported type '\"+element.fhirType()+\"'\");\r\n");      
-      composer.append("      }\r\n");    
-      composer.append("    }\r\n");
-      composer.append("  }\r\n\r\n");
+      composer.append("      default: throw new FHIRException(\"Unsupported type '\"+element.fhirType()+\"'\");\n");      
+      composer.append("      }\n");    
+      composer.append("    }\n");
+      composer.append("  }\n\n");
     }
 
 
-    composer.append("  protected void compose"+tn+"Properties("+tn+" element) throws IOException {\r\n");
+    composer.append("  protected void compose"+tn+"Properties("+tn+" element) throws IOException {\n");
     if (!"Element".equals(tn) && analysis.getAncestor() != null) {
-      composer.append("      compose"+analysis.getAncestor().getName()+"Properties(element);\r\n");
+      composer.append("      compose"+analysis.getAncestor().getName()+"Properties(element);\n");
     }
     if (!analysis.isInterface()) {
       for (ElementDefinition e : analysis.getRootType().getChildren()) {
         genElementComposer(analysis, analysis.getRootType(), e, null);
       }
     }
-    composer.append("  }\r\n\r\n");
+    composer.append("  }\n\n");
   }
 
 
@@ -484,33 +484,33 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
     String tn = ti.getName();
     String stn = (ti == analysis.getRootType() ? tn : analysis.getClassName()+"."+tn);
 
-    composer.append("  protected void compose"+tn+"(String name, "+stn+" element) throws IOException {\r\n");
-    composer.append("    if (element != null) {\r\n");
+    composer.append("  protected void compose"+tn+"(String name, "+stn+" element) throws IOException {\n");
+    composer.append("    if (element != null) {\n");
     boolean isResource = ti == analysis.getRootType() && analysis.getStructure().getKind() == StructureDefinitionKind.RESOURCE;
     if (isResource) {
-      composer.append("      prop(\"resourceType\", \""+escapeJavaString(analysis.getName())+"\");\r\n");
+      composer.append("      prop(\"resourceType\", \""+escapeJavaString(analysis.getName())+"\");\n");
       if (ExtensionUtilities.readBoolExtension(analysis.getStructure(), ExtensionDefinitions.EXT_ADDITIONAL_RESOURCE)) {
         // additional resources carry their defining StructureDefinition, so the resource can round-trip
         // through the object model (e.g. ObjectConverter) without losing the type binding
-        composer.append("      prop(\"resourceDefinition\", \""+escapeJavaString(analysis.getStructure().getVersionedUrl())+"\");\r\n");
+        composer.append("      prop(\"resourceDefinition\", \""+escapeJavaString(analysis.getStructure().getVersionedUrl())+"\");\n");
       }
     } else {
-      composer.append("      open(name);\r\n");      
+      composer.append("      open(name);\n");      
     }
 
-    composer.append("      compose"+upFirst(tn).replace(".", "")+"Properties(element);\r\n");
+    composer.append("      compose"+upFirst(tn).replace(".", "")+"Properties(element);\n");
     if (!isResource) {
-      composer.append("      close();\r\n");
+      composer.append("      close();\n");
     }
-    composer.append("    }\r\n");
-    composer.append("  }\r\n\r\n");
+    composer.append("    }\n");
+    composer.append("  }\n\n");
     
-    composer.append("  protected void compose"+tn+"Properties("+stn+" element) throws IOException {\r\n");
-    composer.append("    compose"+ti.getAncestorName()+"Properties(element);\r\n");
+    composer.append("  protected void compose"+tn+"Properties("+stn+" element) throws IOException {\n");
+    composer.append("    compose"+ti.getAncestorName()+"Properties(element);\n");
     for (ElementDefinition e : ti.getChildren()) {
       genElementComposer(analysis, analysis.getRootType(), e, matchingInheritedElement(ti.getInheritedChildren(), e, analysis.getName()));
     }
-    composer.append("  }\r\n\r\n");
+    composer.append("  }\n\n");
     
     for (TypeSpecifier ts : typeSpecifiers) {
       genTypeSpecifierCompose(ts);
@@ -519,20 +519,20 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
   }
 
   private void genTypeSpecifierCompose(TypeSpecifier ts) {
-    composer.append("  protected void "+ts.fnName+"(String name, "+ts.resName+" element) throws IOException {\r\n");
+    composer.append("  protected void "+ts.fnName+"(String name, "+ts.resName+" element) throws IOException {\n");
     boolean first = true;
     for (Extension ex : ts.ed.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_SPEC)) {
       String tn = Utilities.urlTail(ex.getExtensionString("type"));
-      composer.append("    "+(first ? "":"} else ")+"if (element instanceof "+tn+") {\r\n");
-      composer.append("      compose"+tn+"(name, ("+tn+") element);\r\n");
+      composer.append("    "+(first ? "":"} else ")+"if (element instanceof "+tn+") {\n");
+      composer.append("      compose"+tn+"(name, ("+tn+") element);\n");
       first = false;
     }
     
-    composer.append("    } else {\r\n");
-    composer.append("      throw new FHIRFormatError(\"Unable to compose "+escapeJavaString(ts.resName)+": Unexpected type \"+element.getClass().getName());\r\n"); 
-    composer.append("    }\r\n");
-    composer.append("  }\r\n");
-    composer.append("\r\n");
+    composer.append("    } else {\n");
+    composer.append("      throw new FHIRFormatError(\"Unable to compose "+escapeJavaString(ts.resName)+": Unexpected type \"+element.getClass().getName());\n"); 
+    composer.append("    }\n");
+    composer.append("  }\n");
+    composer.append("\n");
   }
 
   private String pathClass(String tn) {
@@ -546,14 +546,14 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
   private void genElementComposer(Analysis analysis, TypeInfo ti, ElementDefinition ed, ElementDefinition inh) throws Exception {
     String name = ed.getName();
     if (isNamedElementExtensions(ed)) {
-      composer.append("     // todo: Named Element Extensions\r\n");
+      composer.append("     // todo: Named Element Extensions\n");
       
     } else if (name.endsWith("[x]") || name.equals("[type]")) {
       String en = name.endsWith("[x]") && !name.equals("[x]") ? name.replace("[x]", "") : "value";
       String pfx = name.endsWith("[x]") ? name.replace("[x]", "") : "";
-      composer.append("      if (element.has"+upFirst(en)+"()) {\r\n");
-      composer.append("        composeType(\""+escapeJavaString(pfx)+"\", element.get"+upFirst(en)+"());\r\n");
-      composer.append("      }\r\n");
+      composer.append("      if (element.has"+upFirst(en)+"()) {\n");
+      composer.append("        composeType(\""+escapeJavaString(pfx)+"\", element.get"+upFirst(en)+"());\n");
+      composer.append("      }\n");
     } else {
       String tn = ed.getUserString("java.type");
       String comp = null;
@@ -617,7 +617,7 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
           stn = analysis.getClassName()+"."+tn;
         }
         
-        composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) {\r\n");
+        composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) {\n");
         if (en == null) {
           if (tn.equals("String"))
             tn = "StringType";
@@ -626,91 +626,91 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
           }
 
           if (isPrimitive(ed) || ed.typeSummary().startsWith("canonical(")) {
-            composer.append("        if (anyHasValue(element.get"+upFirst(getElementName(name, false))+"List())) {\r\n");
-            composer.append("          openArray(\""+escapeJavaString(name)+"\");\r\n");
-            composer.append("          for ("+(tn.contains("(") ? stn : upFirst(tn))+" e : element.get"+upFirst(getElementName(name, false))+"List()) \r\n");
-            composer.append("            "+comp+"Core(null, e, e != element.get"+upFirst(getElementName(name, false))+"List().get(element.get"+upFirst(getElementName(name, false))+"List().size()-1));\r\n");
-            composer.append("          closeArray();\r\n");
-            composer.append("        }\r\n");
-            composer.append("        if (anyHasExtras(element.get"+upFirst(getElementName(name, false))+"List())) {\r\n");
-            composer.append("          openArray(\"_"+escapeJavaString(name)+"\");\r\n");
-            composer.append("          for ("+(stn.contains("(") ? stn : upFirst(stn))+" e : element.get"+upFirst(getElementName(name, false))+"List()) \r\n");
-            composer.append("            "+comp+"Extras(null, e, true);\r\n");
-            composer.append("          closeArray();\r\n");
-            composer.append("        }\r\n");
+            composer.append("        if (anyHasValue(element.get"+upFirst(getElementName(name, false))+"List())) {\n");
+            composer.append("          openArray(\""+escapeJavaString(name)+"\");\n");
+            composer.append("          for ("+(tn.contains("(") ? stn : upFirst(tn))+" e : element.get"+upFirst(getElementName(name, false))+"List()) \n");
+            composer.append("            "+comp+"Core(null, e, e != element.get"+upFirst(getElementName(name, false))+"List().get(element.get"+upFirst(getElementName(name, false))+"List().size()-1));\n");
+            composer.append("          closeArray();\n");
+            composer.append("        }\n");
+            composer.append("        if (anyHasExtras(element.get"+upFirst(getElementName(name, false))+"List())) {\n");
+            composer.append("          openArray(\"_"+escapeJavaString(name)+"\");\n");
+            composer.append("          for ("+(stn.contains("(") ? stn : upFirst(stn))+" e : element.get"+upFirst(getElementName(name, false))+"List()) \n");
+            composer.append("            "+comp+"Extras(null, e, true);\n");
+            composer.append("          closeArray();\n");
+            composer.append("        }\n");
           } else if (ed.typeSummary().equals("Resource")){
-            composer.append("        openArray(\""+escapeJavaString(name)+"\");\r\n");
-            composer.append("        for ("+(stn.contains("(") ? tn : upFirst(tn))+" e : element.get"+upFirst(getElementName(name, false))+"List()) {\r\n");
-            composer.append("          open(null);\r\n");
-            composer.append("          "+comp+"(e);\r\n");
-            composer.append("          close();\r\n");
-            composer.append("        }\r\n");
-            composer.append("        closeArray();\r\n");
+            composer.append("        openArray(\""+escapeJavaString(name)+"\");\n");
+            composer.append("        for ("+(stn.contains("(") ? tn : upFirst(tn))+" e : element.get"+upFirst(getElementName(name, false))+"List()) {\n");
+            composer.append("          open(null);\n");
+            composer.append("          "+comp+"(e);\n");
+            composer.append("          close();\n");
+            composer.append("        }\n");
+            composer.append("        closeArray();\n");
 
           } else {
-            composer.append("        openArray(\""+escapeJavaString(name)+"\");\r\n");
+            composer.append("        openArray(\""+escapeJavaString(name)+"\");\n");
             if (stn.contains(".") || !stn.contains("Component")) {
-              composer.append("        for ("+(stn.contains("(") ? stn : upFirst(stn))+" e : element.get"+upFirst(getElementName(name, false))+"List()) \r\n");
+              composer.append("        for ("+(stn.contains("(") ? stn : upFirst(stn))+" e : element.get"+upFirst(getElementName(name, false))+"List()) \n");
             } else {
-              composer.append("        for ("+ti.getName()+"."+(stn.contains("(") ? stn : upFirst(stn))+" e : element.get"+upFirst(getElementName(name, false))+"List()) \r\n");
+              composer.append("        for ("+ti.getName()+"."+(stn.contains("(") ? stn : upFirst(stn))+" e : element.get"+upFirst(getElementName(name, false))+"List()) \n");
             }
-            composer.append("          "+comp+"(null, e);\r\n");
-            composer.append("        closeArray();\r\n");
+            composer.append("          "+comp+"(null, e);\n");
+            composer.append("        closeArray();\n");
           }
         } else {
-          composer.append("        openArray(\""+escapeJavaString(name)+"\");\r\n");
-          composer.append("        for (Enumeration<"+prepEnumName(en)+"> e : element.get"+upFirst(getElementName(name, false))+"List()) \r\n");
-          composer.append("          composeEnumerationCore(null, e, new "+prepEnumName(en)+"EnumFactory("+(isR6() ? "modelContext" : "")+"), true);\r\n");
-          composer.append("        closeArray();\r\n");
-          composer.append("        if (anyHasExtras(element.get"+upFirst(getElementName(name, false))+"List())) {\r\n");
-          composer.append("          openArray(\"_"+escapeJavaString(name)+"\");\r\n");
-          composer.append("          for (Enumeration<"+prepEnumName(en)+"> e : element.get"+upFirst(getElementName(name, false))+"List()) \r\n");
-          composer.append("            composeEnumerationExtras(null, e, new "+prepEnumName(en)+"EnumFactory("+(isR6() ? "modelContext" : "")+"), true);\r\n");
-          composer.append("          closeArray();\r\n");
-          composer.append("        }\r\n");
+          composer.append("        openArray(\""+escapeJavaString(name)+"\");\n");
+          composer.append("        for (Enumeration<"+prepEnumName(en)+"> e : element.get"+upFirst(getElementName(name, false))+"List()) \n");
+          composer.append("          composeEnumerationCore(null, e, new "+prepEnumName(en)+"EnumFactory("+(isR6() ? "modelContext" : "")+"), true);\n");
+          composer.append("        closeArray();\n");
+          composer.append("        if (anyHasExtras(element.get"+upFirst(getElementName(name, false))+"List())) {\n");
+          composer.append("          openArray(\"_"+escapeJavaString(name)+"\");\n");
+          composer.append("          for (Enumeration<"+prepEnumName(en)+"> e : element.get"+upFirst(getElementName(name, false))+"List()) \n");
+          composer.append("            composeEnumerationExtras(null, e, new "+prepEnumName(en)+"EnumFactory("+(isR6() ? "modelContext" : "")+"), true);\n");
+          composer.append("          closeArray();\n");
+          composer.append("        }\n");
         }
-        composer.append("      };\r\n");
+        composer.append("      };\n");
       } else if (en != null) {
-        composer.append("      if (element.has"+upFirst(getElementName(name, false))+"Element()) {\r\n");
+        composer.append("      if (element.has"+upFirst(getElementName(name, false))+"Element()) {\n");
         if (enShared) {
-          composer.append("        composeEnumerationCore(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), new "+prepEnumName(en)+"EnumFactory("+(isR6() ? "modelContext" : "")+"), false);\r\n");
-          composer.append("        composeEnumerationExtras(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), new "+prepEnumName(en)+"EnumFactory("+(isR6() ? "modelContext" : "")+"), false);\r\n");
+          composer.append("        composeEnumerationCore(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), new "+prepEnumName(en)+"EnumFactory("+(isR6() ? "modelContext" : "")+"), false);\n");
+          composer.append("        composeEnumerationExtras(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), new "+prepEnumName(en)+"EnumFactory("+(isR6() ? "modelContext" : "")+"), false);\n");
         } else {
-          composer.append("        composeEnumerationCore(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), new "+prepEnumName(en)+"EnumFactory("+(isR6() ? "modelContext" : "")+"), false);\r\n");
-          composer.append("        composeEnumerationExtras(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), new "+prepEnumName(en)+"EnumFactory("+(isR6() ? "modelContext" : "")+"), false);\r\n");
+          composer.append("        composeEnumerationCore(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), new "+prepEnumName(en)+"EnumFactory("+(isR6() ? "modelContext" : "")+"), false);\n");
+          composer.append("        composeEnumerationExtras(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), new "+prepEnumName(en)+"EnumFactory("+(isR6() ? "modelContext" : "")+"), false);\n");
         }
-        composer.append("      }\r\n");
-        //composer.append("        composeString(\""+name+"\", element.get"+upFirst(getElementName(name, false))+"().toCode());\r\n");
+        composer.append("      }\n");
+        //composer.append("        composeString(\""+name+"\", element.get"+upFirst(getElementName(name, false))+"().toCode());\n");
       } else if (ed.typeSummary().equals("Resource")){
-        composer.append("        if (element.has"+upFirst(getElementName(name, false))+"()) {\r\n");
-        composer.append("          open(\""+escapeJavaString(name)+"\");\r\n");
-        composer.append("          "+comp+"(element.get"+upFirst(getElementName(name, false))+"());\r\n");
-        composer.append("          close();\r\n");
-        composer.append("        }\r\n");
+        composer.append("        if (element.has"+upFirst(getElementName(name, false))+"()) {\n");
+        composer.append("          open(\""+escapeJavaString(name)+"\");\n");
+        composer.append("          "+comp+"(element.get"+upFirst(getElementName(name, false))+"());\n");
+        composer.append("          close();\n");
+        composer.append("        }\n");
       } else if (!"xhtml".equals(ed.typeSummary()) && (isPrimitive(ed) || ed.typeSummary().startsWith("canonical("))) {
-        composer.append("      if (element.has"+upFirst(getElementName(name, false))+"Element()) {\r\n");
-        composer.append("        "+comp+"Core(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), false);\r\n");
-        composer.append("        "+comp+"Extras(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), false);\r\n");
-        composer.append("      }\r\n");
+        composer.append("      if (element.has"+upFirst(getElementName(name, false))+"Element()) {\n");
+        composer.append("        "+comp+"Core(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), false);\n");
+        composer.append("        "+comp+"Extras(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), false);\n");
+        composer.append("      }\n");
       } else if (tn.equals("xhtml")) {
-        composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) {\r\n");
-        composer.append("        XhtmlNode node = element.getDiv();\r\n");
-        composer.append("        if (node.getNsDecl() == null) {\r\n");
-        composer.append("          node.attribute(\"xmlns\", XHTML_NS);\r\n");
-        composer.append("        }\r\n");
-        composer.append("        "+comp+"(\""+escapeJavaString(name)+"\", node);\r\n");
-        composer.append("      }\r\n");
+        composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) {\n");
+        composer.append("        XhtmlNode node = element.getDiv();\n");
+        composer.append("        if (node.getNsDecl() == null) {\n");
+        composer.append("          node.attribute(\"xmlns\", XHTML_NS);\n");
+        composer.append("        }\n");
+        composer.append("        "+comp+"(\""+escapeJavaString(name)+"\", node);\n");
+        composer.append("      }\n");
       } else if (inh != null && inh.unbounded()){
-        composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) {\r\n");
-        composer.append("        "+comp+"(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"FirstRep());\r\n");
-        composer.append("      }\r\n");
+        composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) {\n");
+        composer.append("        "+comp+"(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"FirstRep());\n");
+        composer.append("      }\n");
       } else {
         if (ed.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC)) {
           typeSpecifiers.add(new TypeSpecifier(comp, tn, ed));
         }
-        composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) {\r\n");
-        composer.append("        "+comp+"(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"());\r\n");
-        composer.append("      }\r\n");
+        composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) {\n");
+        composer.append("        "+comp+"(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"());\n");
+        composer.append("      }\n");
       }
     }
   }
@@ -780,41 +780,41 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
 //  }
 //
 //  private void finishComposer() throws Exception {
-//    composer.append("  @Override\r\n");
-//    composer.append("  protected void composeResource(Resource resource) throws IOException {\r\n");
+//    composer.append("  @Override\n");
+//    composer.append("  protected void composeResource(Resource resource) throws IOException {\n");
 //    composer.append("    "+reg.toString().substring(9));
-//    composer.append("    else if (resource instanceof Binary)\r\n");
-//    composer.append("      composeBinary(\"Binary\", (Binary)resource);\r\n");
-//    composer.append("    else\r\n");
-//    composer.append("      throw new Error(\"Unhandled resource type \"+resourced.getClass().getName());\r\n");
-//    composer.append("  }\r\n\r\n");
-//    composer.append("  protected void composeNamedReference(String name, Resource resource) throws IOException {\r\n");
+//    composer.append("    else if (resource instanceof Binary)\n");
+//    composer.append("      composeBinary(\"Binary\", (Binary)resource);\n");
+//    composer.append("    else\n");
+//    composer.append("      throw new Error(\"Unhandled resource type \"+resourced.getClass().getName());\n");
+//    composer.append("  }\n\n");
+//    composer.append("  protected void composeNamedReference(String name, Resource resource) throws IOException {\n");
 //    composer.append("    "+regn.toString().substring(9));
-//    composer.append("    else if (resource instanceof Binary)\r\n");
-//    composer.append("      composeBinary(name, (Binary)resource);\r\n");
-//    composer.append("    else\r\n");
-//    composer.append("      throw new Error(\"Unhandled resource type \"+resourced.getClass().getName());\r\n");
-//    composer.append("  }\r\n\r\n");
-//    composer.append("  protected void composeType(String prefix, Type type) throws IOException {\r\n");
-//    composer.append("    if (type == null)\r\n");
-//    composer.append("      ;\r\n");
+//    composer.append("    else if (resource instanceof Binary)\n");
+//    composer.append("      composeBinary(name, (Binary)resource);\n");
+//    composer.append("    else\n");
+//    composer.append("      throw new Error(\"Unhandled resource type \"+resourced.getClass().getName());\n");
+//    composer.append("  }\n\n");
+//    composer.append("  protected void composeType(String prefix, Type type) throws IOException {\n");
+//    composer.append("    if (type == null)\n");
+//    composer.append("      ;\n");
 //    composer.append(regtp.toString());
 //    composer.append(regtn.toString());
-//    composer.append("    else\r\n");
-//    composer.append("      throw new Error(\"Unhandled type\");\r\n");
-//    composer.append("  }\r\n\r\n");
-//    composer.append("  protected void composeTypeInner(Type type) throws IOException {\r\n");
-//    composer.append("    if (type == null)\r\n");
-//    composer.append("      ;\r\n");
+//    composer.append("    else\n");
+//    composer.append("      throw new Error(\"Unhandled type\");\n");
+//    composer.append("  }\n\n");
+//    composer.append("  protected void composeTypeInner(Type type) throws IOException {\n");
+//    composer.append("    if (type == null)\n");
+//    composer.append("      ;\n");
 //    composer.append(regti.toString());
-//    composer.append("    else\r\n");
-//    composer.append("      throw new Error(\"Unhandled type: \"+typed.fhirType());\r\n");
-//    composer.append("  }\r\n\r\n");
+//    composer.append("    else\n");
+//    composer.append("      throw new Error(\"Unhandled type: \"+typed.fhirType());\n");
+//    composer.append("  }\n\n");
 //    //
-//    //    composer.append("  private boolean nameIsTypeName(XmlPullParser xpp, String prefix) {\r\n");
+//    //    composer.append("  private boolean nameIsTypeName(XmlPullParser xpp, String prefix) {\n");
 //    //    composer.append("    "+regn.toString());
-//    //    composer.append("    return false;\r\n");
-//    //    composer.append("  }\r\n");
+//    //    composer.append("    return false;\n");
+//    //    composer.append("  }\n");
 //    //
 //  }
 //
