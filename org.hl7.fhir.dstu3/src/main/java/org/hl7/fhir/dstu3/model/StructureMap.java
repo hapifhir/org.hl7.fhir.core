@@ -32,13 +32,15 @@ package org.hl7.fhir.dstu3.model;
 */
 
 // Generated on Fri, Mar 16, 2018 15:21+1100 for FHIR v3.0.x
+/* added from java-adornments.txt:
+ * import org.hl7.fhir.dstu3.utils.StructureMapUtilities;
+ */
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 import org.hl7.fhir.dstu3.model.Enumerations.PublicationStatus;
 import org.hl7.fhir.dstu3.model.Enumerations.PublicationStatusEnumFactory;
-// added from java-adornments.txt:
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.instance.model.api.IBaseBackboneElement;
@@ -51,7 +53,6 @@ import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import ca.uhn.fhir.model.api.annotation.SearchParamDefinition;
 
-// end addition
 /**
  * A Map of relationships between 2 structures that can be used to transform data.
  */
