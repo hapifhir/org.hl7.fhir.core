@@ -182,9 +182,9 @@ class TypeConvertorPrimitiveTests {
     "http://example.org/fhir/ValueSet/vs|1.0#frag",
     "http://example.org/ünïcode",            // an IRI
     "oid:1.2.3",                                       // wrong, but it's the validator that says so
-    "http://example.org/a b",                     // no-break space: not \s
-    "http://example.org/a b",                     // em space: not \s
-    "http://example.org/a b",                     // line separator: not \s
+    "http://example.org/a\u00A0b",                     // no-break space: not \s
+    "http://example.org/a\u2003b",                     // em space: not \s
+    "http://example.org/a\u2028b",                     // line separator: not \s
     "http://example.org/a\u001Cb",                     // file separator: Character.isWhitespace, but not \s
   };
 
