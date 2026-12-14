@@ -3,9 +3,14 @@ package org.hl7.fhir.utilities.regex;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntPredicate;
 
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 
@@ -49,11 +54,22 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
  *   a repeat: <code>a*a*</code> and <code>.*a.*</code> pass</li>
  *   <li>anchors, word boundaries, lookarounds and backreferences are taken to match anywhere; what's inside
  *   a lookaround is checked on its own</li>
- *   <li>possessive quantifiers and atomic groups don't backtrack once they're done, and aren't reported as
- *   malicious for being repeated (what's inside them is checked on its own)</li>
+ *   <li>possessive quantifiers and atomic groups don't backtrack once they're done: they match one way only, and
+ *   aren't reported as malicious for being repeated, or for alternatives that match the same text (what's inside
+ *   them is checked on its own)</li>
  *   <li>the escapes \d, \w and \s are read as Java reads them (ASCII), and . matches anything (single line
- *   mode, as FHIRPath requires); inline flags apply from where they are to the end of the regex</li>
+ *   mode, as FHIRPath requires); inline flags apply from where they are to the end of the group they are in,
+ *   as in Java</li>
+ *   <li>Unicode properties (\p{L}, \p{Lu}, \p{IsLatin}, \p{Alpha}..) are the characters Java's Character class
+ *   gives for the general categories, scripts, blocks and the common binary properties (the POSIX names are read
+ *   as their Unicode equivalents). A property that isn't known, \X, \N{..} and a class with Java's union or
+ *   intersection in it are taken to match any character - and so is the negation of any of them, since what
+ *   they leave out isn't known</li>
  * </ul>
+ *
+ * <p>The analysis of one regex is limited ({@link #MAX_LENGTH}, {@link #MAX_DEPTH}, and the work done). Whoever
+ * checks many regexes from content they don't trust should check them against a {@link Budget}, which limits
+ * the work done for all of them, and remembers the regexes it has seen.</p>
  *
  * <p>A regex that isn't a regex at all (an unclosed group, say) isn't analysed for ReDoS: no engine will run it.</p>
  */
@@ -127,6 +143,53 @@ public class RegexChecker {
     }
   }
 
+  /**
+   * A limit on the work done to check a set of regexes that belong together (all those of one validation session,
+   * say), so that content with a great many regexes that are expensive to analyse can't take much time: once the
+   * work is used up, no more regexes are analysed. Real content comes nowhere near it - this is a defence against
+   * content built to be expensive. It also remembers the regexes it has checked, so a regex that turns up many
+   * times is analysed once.
+   *
+   * <p>Not thread safe.</p>
+   */
+  public static class Budget {
+    /** the work allowed by default: a few regexes that each take as much analysis as one regex is allowed */
+    public static final long DEFAULT_WORK = 5L * MAX_WORK;
+    /** what a regex costs before any analysis (this limits how many regexes are remembered) */
+    private static final int BASE_COST = 1000;
+
+    private long remaining;
+    private boolean skipped;
+    private boolean notified;
+    private final Map<String, List<RegexIssue>> checked = new HashMap<>();
+
+    public Budget() {
+      this(DEFAULT_WORK);
+    }
+
+    /** @param work how much work is allowed. One regex can take up to about 20 million, but takes a few thousand if it's an ordinary one */
+    public Budget(long work) {
+      this.remaining = work;
+    }
+
+    /** whether the work is used up: regexes that haven't been seen before are no longer checked */
+    public boolean isExhausted() {
+      return remaining <= 0;
+    }
+
+    /**
+     * @return true the first time it's called after a regex went unchecked because the work was used up, so that
+     * whoever is checking can say so, once
+     */
+    public boolean takeExhaustedNotice() {
+      if (skipped && !notified) {
+        notified = true;
+        return true;
+      }
+      return false;
+    }
+  }
+
   private RegexChecker() {
     // static methods only
   }
@@ -135,6 +198,16 @@ public class RegexChecker {
    * @return the issues with the regex, each once: portability issues in the order found, then any malicious one
    */
   public static List<RegexIssue> check(String regex) {
+    return check(regex, null);
+  }
+
+  /**
+   * As check(regex), within a budget: a regex the budget has seen before isn't analysed again, and once the budget
+   * is exhausted a regex it hasn't seen isn't checked at all (no issues; see {@link Budget#takeExhaustedNotice()})
+   *
+   * @param budget the limit on the work for the regexes that belong with this one, or null for no limit
+   */
+  public static List<RegexIssue> check(String regex, Budget budget) {
     List<RegexIssue> res = new ArrayList<>();
     if (regex == null || regex.isEmpty()) {
       return res;
@@ -143,11 +216,30 @@ public class RegexChecker {
       res.add(new RegexIssue(Kind.MALICIOUS, I18nConstants.REGEX_FEATURE_TOO_LONG, null, String.valueOf(MAX_LENGTH)));
       return res;
     }
+    if (budget == null) {
+      return analyse(regex, null);
+    }
+    List<RegexIssue> known = budget.checked.get(regex);
+    if (known == null) {
+      if (budget.isExhausted()) {
+        budget.skipped = true;
+        return res;
+      }
+      known = analyse(regex, budget);
+      budget.checked.put(regex, known);
+    }
+    res.addAll(known);
+    return res;
+  }
+
+  private static List<RegexIssue> analyse(String regex, Budget budget) {
+    List<RegexIssue> res = new ArrayList<>();
     List<RegexIssue> portability = new ArrayList<>();
     checkPortability(regex, portability);
+    Analysis analysis = new Analysis();
     try {
       Node root = new Parser(regex).parse();
-      String malicious = new Analysis().findMalicious(root);
+      String malicious = analysis.findMalicious(root);
       res.addAll(portability);
       if (malicious != null) {
         res.add(new RegexIssue(Kind.MALICIOUS, malicious, null));
@@ -158,6 +250,9 @@ public class RegexChecker {
     } catch (IllegalArgumentException e) {
       // not a regex: no ReDoS analysis
       res.addAll(portability);
+    }
+    if (budget != null) {
+      budget.remaining -= Budget.BASE_COST + (long) analysis.work;
     }
     return res;
   }
@@ -187,7 +282,7 @@ public class RegexChecker {
         if (classDepth == 0 && n >= '1' && n <= '9') {
           add(res, I18nConstants.REGEX_FEATURE_BACKREFERENCE, I18nConstants.REGEX_ENGINES_RE2, String.valueOf(n));
         } else if (classDepth == 0 && n == 'k' && i + 2 < r.length() && r.charAt(i + 2) == '<') {
-          add(res, I18nConstants.REGEX_FEATURE_NAMED_BACKREFERENCE, I18nConstants.REGEX_ENGINES_RE2);
+          add(res, I18nConstants.REGEX_FEATURE_NAMED_BACKREFERENCE, I18nConstants.REGEX_ENGINES_RE2_PYTHON);
         } else if (n == 'Q') {
           add(res, I18nConstants.REGEX_FEATURE_QUOTING, I18nConstants.REGEX_ENGINES_JS_PYTHON);
           int e = r.indexOf("\\E", i + 2);
@@ -196,8 +291,10 @@ public class RegexChecker {
           continue;
         } else if (classDepth == 0 && (n == 'A' || n == 'Z' || n == 'z')) {
           add(res, I18nConstants.REGEX_FEATURE_ANCHOR, n == 'z' ? I18nConstants.REGEX_ENGINES_JS_PYTHON_BEFORE_314 : I18nConstants.REGEX_ENGINES_JS, String.valueOf(n));
-        } else if (n == 'G' || n == 'R' || n == 'X' || n == 'h' || n == 'H' || n == 'K') {
+        } else if (n == 'G' || n == 'R' || n == 'X' || n == 'h' || n == 'H') {
           add(res, I18nConstants.REGEX_FEATURE_ESCAPE, I18nConstants.REGEX_ENGINES_NOT_JAVA_PCRE, String.valueOf(n));
+        } else if (classDepth == 0 && n == 'K') {
+          add(res, I18nConstants.REGEX_FEATURE_ESCAPE, I18nConstants.REGEX_ENGINES_NOT_PCRE, String.valueOf(n)); // (Java has no \K)
         } else if ((n == 'p' || n == 'P') && i + 2 < r.length() && r.charAt(i + 2) == '{') {
           int e = r.indexOf('}', i + 3);
           String name = e < 0 ? "" : r.substring(i + 3, e);
@@ -246,6 +343,9 @@ public class RegexChecker {
           add(res, I18nConstants.REGEX_FEATURE_PYTHON_NAMED_GROUP, I18nConstants.REGEX_ENGINES_JAVA_JS_NET);
         } else if (rest.startsWith("#")) {
           add(res, I18nConstants.REGEX_FEATURE_COMMENT_GROUP, I18nConstants.REGEX_ENGINES_JAVA_JS_RE2);
+        } else if (rest.startsWith("<")) {
+          // (not <= or <!, which are above) Python only has (?P<name>..)
+          add(res, I18nConstants.REGEX_FEATURE_NAMED_GROUP, I18nConstants.REGEX_ENGINES_PYTHON);
         } else if (isPCREGroup(rest)) {
           add(res, I18nConstants.REGEX_FEATURE_PCRE_GROUP, I18nConstants.REGEX_ENGINES_NOT_PCRE, String.valueOf(rest.charAt(0)));
         } else if (!rest.isEmpty() && (Character.isLetter(rest.charAt(0)) || rest.charAt(0) == '-') && !rest.startsWith("<")) {
@@ -306,6 +406,11 @@ public class RegexChecker {
   /** a set of code points: sorted, disjoint, inclusive ranges */
   static class CharSet {
     final List<int[]> ranges = new ArrayList<>();
+    /**
+     * the characters aren't really known: the set has all the ones it could be (see unknown()), so there's nothing to
+     * say about the characters that aren't in it
+     */
+    boolean approximate;
 
     static CharSet of(int lo, int hi) {
       CharSet s = new CharSet();
@@ -317,6 +422,13 @@ public class RegexChecker {
       return of(0, MAX_CODE_POINT);
     }
 
+    /** for something that could match any character, but what it does match isn't known */
+    static CharSet unknown() {
+      CharSet s = any();
+      s.approximate = true;
+      return s;
+    }
+
     static CharSet none() {
       return new CharSet();
     }
@@ -326,6 +438,7 @@ public class RegexChecker {
       all.addAll(o.ranges);
       all.sort((a, b) -> Integer.compare(a[0], b[0]));
       CharSet res = new CharSet();
+      res.approximate = approximate || o.approximate;
       for (int[] r : all) {
         if (!res.ranges.isEmpty() && r[0] <= res.ranges.get(res.ranges.size() - 1)[1] + 1) {
           int[] last = res.ranges.get(res.ranges.size() - 1);
@@ -338,6 +451,9 @@ public class RegexChecker {
     }
 
     CharSet complement() {
+      if (approximate) {
+        return unknown(); // what isn't in something that isn't known isn't known either
+      }
       CharSet res = new CharSet();
       int next = 0;
       for (int[] r : ranges) {
@@ -676,6 +792,9 @@ public class RegexChecker {
       i++; // (
       boolean atomic = false;
       boolean zeroWidth = false;
+      // flags set in the group ((?i:..), or (?i) somewhere inside it) end with the group
+      boolean outerExtended = extended;
+      boolean outerCaseInsensitive = caseInsensitive;
       if (i < r.length() && r.charAt(i) == '?') {
         i++;
         if (r.startsWith("=", i) || r.startsWith("!", i)) {
@@ -718,7 +837,7 @@ public class RegexChecker {
           }
           if (i < r.length() && r.charAt(i) == ')') {
             i++;
-            return new Atom(CharSet.none(), true);
+            return new Atom(CharSet.none(), true); // (?i): not a group - the flags last to the end of the group it is in
           }
           if (i < r.length() && r.charAt(i) == ':') {
             i++;
@@ -732,6 +851,8 @@ public class RegexChecker {
         throw new IllegalArgumentException("Unclosed group");
       }
       i++;
+      extended = outerExtended;
+      caseInsensitive = outerCaseInsensitive;
       return new Group(body, atomic, zeroWidth);
     }
 
@@ -777,13 +898,13 @@ public class RegexChecker {
       case 'V':
         return new Atom(verticalSpace().complement(), false);
       case 'X':
-        return new Atom(CharSet.any(), false);
+        return new Atom(CharSet.unknown(), false);
       case 'N':
         if (i < r.length() && r.charAt(i) == '{') {
           int e = r.indexOf('}', i);
           i = e < 0 ? r.length() : e + 1;
         }
-        return new Atom(CharSet.any(), false); // a named character: could be any
+        return new Atom(CharSet.unknown(), false); // a named character: could be any
       case 'c':
         if (i >= r.length()) {
           throw new IllegalArgumentException("Bad \\c");
@@ -812,14 +933,19 @@ public class RegexChecker {
       case 'u':
         return literal(hex(4));
       case 'p':
-      case 'P':
+      case 'P': {
+        String name = "";
         if (i < r.length() && r.charAt(i) == '{') {
           int e = r.indexOf('}', i);
+          name = e < 0 ? "" : r.substring(i + 1, e);
           i = e < 0 ? r.length() : e + 1;
-        } else {
+        } else if (i < r.length()) {
+          name = String.valueOf(r.charAt(i));
           i++;
         }
-        return new Atom(CharSet.any(), false); // a property: could be anything
+        CharSet s = UnicodeProperties.get(name);
+        return new Atom(c == 'P' ? s.complement() : s, false);
+      }
       case 'Q': {
         int e = r.indexOf("\\E", i);
         String q = e < 0 ? r.substring(i) : r.substring(i, e);
@@ -841,6 +967,11 @@ public class RegexChecker {
       case 'Z':
       case 'G':
         return new Atom(CharSet.none(), true);
+      case 'K':
+        if (inClass) {
+          return literal(c);
+        }
+        return new Atom(CharSet.none(), true); // (PCRE: where the reported match starts)
       default:
         if (!inClass && ((c >= '1' && c <= '9') || c == 'k')) {
           if (c == 'k') {
@@ -878,7 +1009,7 @@ public class RegexChecker {
         if (c == '[' || (c == '&' && i + 1 < r.length() && r.charAt(i + 1) == '&')) {
           // Java's class union / intersection: too much to follow - it could be anything
           skipToClassEnd();
-          return CharSet.any();
+          return CharSet.unknown();
         }
         CharSet item;
         int lo = -1;
@@ -955,6 +1086,193 @@ public class RegexChecker {
 
     private static CharSet verticalSpace() {
       return CharSet.of('\n', '\r').union(CharSet.of(0x85, 0x85)).union(CharSet.of(0x2028, 0x2029));
+    }
+  }
+
+  /**
+   * The characters that have a Unicode property (\p{..}), from what Java's Character class knows about each code
+   * point. Working a set out means asking about every code point, so each is worked out once and kept; there are
+   * only so many (the names are resolved first, so the different ways to write a property share one set)
+   */
+  private static class UnicodeProperties {
+    private static final String[] CATEGORIES = {"Lu", "Ll", "Lt", "Lm", "Lo", "Mn", "Mc", "Me", "Nd", "Nl", "No", "Pc", "Pd",
+      "Ps", "Pe", "Pi", "Pf", "Po", "Sm", "Sc", "Sk", "So", "Zs", "Zl", "Zp", "Cc", "Cf", "Cs", "Co", "Cn"};
+    private static final byte[] TYPES = {Character.UPPERCASE_LETTER, Character.LOWERCASE_LETTER, Character.TITLECASE_LETTER,
+      Character.MODIFIER_LETTER, Character.OTHER_LETTER, Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK,
+      Character.ENCLOSING_MARK, Character.DECIMAL_DIGIT_NUMBER, Character.LETTER_NUMBER, Character.OTHER_NUMBER,
+      Character.CONNECTOR_PUNCTUATION, Character.DASH_PUNCTUATION, Character.START_PUNCTUATION, Character.END_PUNCTUATION,
+      Character.INITIAL_QUOTE_PUNCTUATION, Character.FINAL_QUOTE_PUNCTUATION, Character.OTHER_PUNCTUATION, Character.MATH_SYMBOL,
+      Character.CURRENCY_SYMBOL, Character.MODIFIER_SYMBOL, Character.OTHER_SYMBOL, Character.SPACE_SEPARATOR,
+      Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.CONTROL, Character.FORMAT, Character.SURROGATE,
+      Character.PRIVATE_USE, Character.UNASSIGNED};
+
+    private static final Map<String, CharSet> SETS = new ConcurrentHashMap<>();
+
+    private UnicodeProperties() {
+      // static methods only
+    }
+
+    /** the characters with the property named (what's between the braces of \p{..}); unknown() if it isn't one that's known */
+    static CharSet get(String name) {
+      boolean negated = name.startsWith("^");
+      String n = negated ? name.substring(1) : name;
+      String kind = null; // gc, sc or blk, if the name says which
+      int eq = n.indexOf('=');
+      if (eq >= 0) {
+        kind = kind(n.substring(0, eq));
+        if (kind == null) {
+          return CharSet.unknown();
+        }
+        n = n.substring(eq + 1);
+      } else if (n.length() > 2 && n.startsWith("In")) {
+        kind = "blk";
+        n = n.substring(2);
+      } else if (n.length() > 2 && n.startsWith("Is")) {
+        n = n.substring(2);
+      }
+      CharSet s = null;
+      if (kind == null || kind.equals("gc")) {
+        s = category(n);
+      }
+      if (s == null && kind == null) {
+        s = binary(n);
+      }
+      if (s == null && (kind == null || kind.equals("sc"))) {
+        s = script(n);
+      }
+      if (s == null && "blk".equals(kind)) {
+        s = block(n);
+      }
+      if (s == null) {
+        return CharSet.unknown();
+      }
+      return negated ? s.complement() : s;
+    }
+
+    private static String kind(String key) {
+      switch (key.toLowerCase(Locale.ROOT)) {
+      case "gc":
+      case "general_category":
+        return "gc";
+      case "sc":
+      case "script":
+        return "sc";
+      case "blk":
+      case "block":
+        return "blk";
+      default:
+        return null;
+      }
+    }
+
+    /** a general category: one (Lu) or a group of them (L, and LC or L& for the cased letters) */
+    private static CharSet category(String n) {
+      int mask = 0;
+      if (n.equals("LC") || n.equals("L&")) {
+        mask = 1 << Character.UPPERCASE_LETTER | 1 << Character.LOWERCASE_LETTER | 1 << Character.TITLECASE_LETTER;
+      } else {
+        for (int k = 0; k < CATEGORIES.length; k++) {
+          if (CATEGORIES[k].equals(n) || (n.length() == 1 && CATEGORIES[k].charAt(0) == n.charAt(0))) {
+            mask |= 1 << TYPES[k];
+          }
+        }
+      }
+      if (mask == 0) {
+        return null;
+      }
+      int m = mask;
+      return set("gc:" + mask, cp -> (m >> Character.getType(cp) & 1) != 0);
+    }
+
+    /**
+     * the binary properties, and the POSIX classes. Java reads the POSIX ones as ASCII and other engines don't, so
+     * they are taken as the Unicode property: all the characters any engine could mean
+     */
+    private static CharSet binary(String n) {
+      switch (n.toLowerCase(Locale.ROOT)) {
+      case "any":
+        return CharSet.any();
+      case "ascii":
+        return CharSet.of(0, 0x7F);
+      case "alpha":
+      case "alphabetic":
+        return set("alphabetic", Character::isAlphabetic);
+      case "letter":
+        return set("letter", Character::isLetter);
+      case "digit":
+        return set("digit", Character::isDigit);
+      case "alnum":
+        return set("alnum", cp -> Character.isAlphabetic(cp) || Character.isDigit(cp));
+      case "upper":
+      case "uppercase":
+        return set("uppercase", Character::isUpperCase);
+      case "lower":
+      case "lowercase":
+        return set("lowercase", Character::isLowerCase);
+      case "space":
+      case "whitespace":
+      case "white_space":
+        return set("whitespace", cp -> Character.isWhitespace(cp) || Character.isSpaceChar(cp));
+      case "punct":
+      case "punctuation":
+        // (the POSIX class has the ASCII symbols too)
+        return set("punct", cp -> isPunctuation(cp) || (cp < 0x80 && isSymbol(cp)));
+      default:
+        return null;
+      }
+    }
+
+    private static boolean isPunctuation(int cp) {
+      int t = Character.getType(cp);
+      return t == Character.CONNECTOR_PUNCTUATION || t == Character.DASH_PUNCTUATION || t == Character.START_PUNCTUATION
+        || t == Character.END_PUNCTUATION || t == Character.INITIAL_QUOTE_PUNCTUATION || t == Character.FINAL_QUOTE_PUNCTUATION
+        || t == Character.OTHER_PUNCTUATION;
+    }
+
+    private static boolean isSymbol(int cp) {
+      int t = Character.getType(cp);
+      return t == Character.MATH_SYMBOL || t == Character.CURRENCY_SYMBOL || t == Character.MODIFIER_SYMBOL || t == Character.OTHER_SYMBOL;
+    }
+
+    private static CharSet script(String n) {
+      Character.UnicodeScript script;
+      try {
+        script = Character.UnicodeScript.forName(n);
+      } catch (IllegalArgumentException e) {
+        return null;
+      }
+      return set("sc:" + script.name(), cp -> Character.UnicodeScript.of(cp) == script);
+    }
+
+    private static CharSet block(String n) {
+      Character.UnicodeBlock block;
+      try {
+        block = Character.UnicodeBlock.forName(n);
+      } catch (IllegalArgumentException e) {
+        return null;
+      }
+      return set("blk:" + block, cp -> Character.UnicodeBlock.of(cp) == block);
+    }
+
+    private static CharSet set(String key, IntPredicate has) {
+      return SETS.computeIfAbsent(key, k -> {
+        CharSet s = new CharSet();
+        int start = -1;
+        for (int cp = 0; cp <= MAX_CODE_POINT; cp++) {
+          if (has.test(cp)) {
+            if (start < 0) {
+              start = cp;
+            }
+          } else if (start >= 0) {
+            s.ranges.add(new int[] {start, cp - 1});
+            start = -1;
+          }
+        }
+        if (start >= 0) {
+          s.ranges.add(new int[] {start, MAX_CODE_POINT});
+        }
+        return s;
+      });
     }
   }
 
@@ -1048,7 +1366,9 @@ public class RegexChecker {
           enqueue(g.body);
           return new Fragment();
         }
-        if (g.atomic && hasRepeat(g.body)) {
+        if (g.atomic && (hasRepeat(g.body) || hasChoice(g.body))) {
+          // it matches one way only: the first that works. (With no repeat and no choice in it, there's only one
+          // way anyway, and it's followed exactly, like any other group)
           enqueue(g.body);
           return position(a, g.body.chars(), g.body.nullable());
         }
@@ -1163,6 +1483,32 @@ public class RegexChecker {
       } else if (n instanceof Sequence) {
         for (Node c : ((Sequence) n).items) {
           if (hasRepeat(c)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    /** whether there are alternatives anywhere in it */
+    private static boolean hasChoice(Node n) {
+      if (n instanceof Repeat) {
+        return hasChoice(((Repeat) n).item);
+      } else if (n instanceof Group) {
+        return hasChoice(((Group) n).body);
+      } else if (n instanceof Alternation) {
+        List<Sequence> alternatives = ((Alternation) n).alternatives;
+        if (alternatives.size() > 1) {
+          return true;
+        }
+        for (Sequence s : alternatives) {
+          if (hasChoice(s)) {
+            return true;
+          }
+        }
+      } else if (n instanceof Sequence) {
+        for (Node c : ((Sequence) n).items) {
+          if (hasChoice(c)) {
             return true;
           }
         }

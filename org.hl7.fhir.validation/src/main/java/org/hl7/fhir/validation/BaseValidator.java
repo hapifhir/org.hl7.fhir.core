@@ -654,21 +654,32 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     return warning(errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), id, thePass, msg, theMessageArguments);
   }
 
+  /** the key in the session's objects of the budget for checking regexes (checkRegex) */
+  private static final String REGEX_BUDGET = "REGEX_BUDGET";
+
   /**
    * Checks a regex from content - the regex extension, or the pattern of a FHIRPath matches(), matchesFull() or
-   * replaceMatches() - for features other regex engines reject, ignore or read differently (a warning: FHIRPath
-   * prescribes no dialect, and recommends PCRE), and for patterns that can backtrack catastrophically (some engines
-   * treat them as malicious content). Both are warnings: the check for backtracking is an approximation, and the
-   * regex is still a valid one. See RegexChecker
+   * replaceMatches() - for features other regex engines reject, ignore or read differently (FHIRPath prescribes no
+   * dialect, and recommends PCRE), and for patterns that can backtrack catastrophically (some engines treat them as
+   * malicious content). Both are warnings: the check for backtracking is an approximation, and the regex is still a
+   * valid one. See RegexChecker.
+   *
+   * The work done on the regexes of a session is limited (RegexChecker.Budget), so that content built to be
+   * expensive to check can't take much time: once it's used up, a warning says that the regexes from there on
+   * aren't checked. Real content doesn't get near the limit
    */
   protected void checkRegex(List<ValidationMessage> errors, NodeStack stack, String regex) {
-    for (RegexChecker.RegexIssue issue : RegexChecker.check(regex)) {
+    RegexChecker.Budget budget = (RegexChecker.Budget) session.getObjects().computeIfAbsent(REGEX_BUDGET, k -> new RegexChecker.Budget());
+    for (RegexChecker.RegexIssue issue : RegexChecker.check(regex, budget)) {
       String feature = context.formatMessage(issue.getFeatureId(), issue.getFeatureArgs());
       if (issue.getKind() == RegexChecker.Kind.MALICIOUS) {
         warning(errors, "2026-12-12", IssueType.SECURITY, stack, false, I18nConstants.REGEX_MALICIOUS, regex, feature);
       } else {
         warning(errors, "2026-12-12", IssueType.BUSINESSRULE, stack, false, I18nConstants.REGEX_NOT_PORTABLE, regex, feature, context.formatMessage(issue.getEnginesId()));
       }
+    }
+    if (budget.takeExhaustedNotice()) {
+      warning(errors, "2026-12-15", IssueType.TOOCOSTLY, stack, false, I18nConstants.REGEX_CHECKS_STOPPED);
     }
   }
 

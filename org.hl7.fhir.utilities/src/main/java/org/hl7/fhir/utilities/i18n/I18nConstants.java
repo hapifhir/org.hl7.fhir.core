@@ -1746,6 +1746,7 @@ public class I18nConstants {
   public static final String CODESYSTEM_VERSION_NOT_USABLE = "CODESYSTEM_VERSION_NOT_USABLE";
   public static final String REGEX_NOT_PORTABLE = "REGEX_NOT_PORTABLE";
   public static final String REGEX_MALICIOUS = "REGEX_MALICIOUS";
+  public static final String REGEX_CHECKS_STOPPED = "REGEX_CHECKS_STOPPED";
   public static final String REGEX_FEATURE_BACKREFERENCE = "REGEX_FEATURE_BACKREFERENCE";
   public static final String REGEX_FEATURE_NAMED_BACKREFERENCE = "REGEX_FEATURE_NAMED_BACKREFERENCE";
   public static final String REGEX_FEATURE_QUOTING = "REGEX_FEATURE_QUOTING";
@@ -1758,6 +1759,7 @@ public class I18nConstants {
   public static final String REGEX_FEATURE_LOOKBEHIND = "REGEX_FEATURE_LOOKBEHIND";
   public static final String REGEX_FEATURE_ATOMIC_GROUP = "REGEX_FEATURE_ATOMIC_GROUP";
   public static final String REGEX_FEATURE_PYTHON_NAMED_GROUP = "REGEX_FEATURE_PYTHON_NAMED_GROUP";
+  public static final String REGEX_FEATURE_NAMED_GROUP = "REGEX_FEATURE_NAMED_GROUP";
   public static final String REGEX_FEATURE_COMMENT_GROUP = "REGEX_FEATURE_COMMENT_GROUP";
   public static final String REGEX_FEATURE_PCRE_GROUP = "REGEX_FEATURE_PCRE_GROUP";
   public static final String REGEX_FEATURE_INLINE_FLAGS = "REGEX_FEATURE_INLINE_FLAGS";
@@ -1768,6 +1770,8 @@ public class I18nConstants {
   public static final String REGEX_FEATURE_TOO_DEEP = "REGEX_FEATURE_TOO_DEEP";
   public static final String REGEX_FEATURE_TOO_COMPLEX = "REGEX_FEATURE_TOO_COMPLEX";
   public static final String REGEX_ENGINES_RE2 = "REGEX_ENGINES_RE2";
+  public static final String REGEX_ENGINES_RE2_PYTHON = "REGEX_ENGINES_RE2_PYTHON";
+  public static final String REGEX_ENGINES_PYTHON = "REGEX_ENGINES_PYTHON";
   public static final String REGEX_ENGINES_JS = "REGEX_ENGINES_JS";
   public static final String REGEX_ENGINES_JS_PYTHON = "REGEX_ENGINES_JS_PYTHON";
   public static final String REGEX_ENGINES_JS_PYTHON_BEFORE_314 = "REGEX_ENGINES_JS_PYTHON_BEFORE_314";

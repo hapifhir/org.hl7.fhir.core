@@ -44,7 +44,15 @@ class RegexCheckerTests {
     "([^,]+,)*",
     "(Mr|Mrs)*",
     "(ab|ac)+",
-    "a{2,5}"
+    "a{2,5}",
+    // Unicode properties are the characters they are: letters aren't white space, or an apostrophe
+    "^\\p{L}+(\\s\\p{L}+)*$",
+    "^[\\p{L}]+([ '-][\\p{L}]+)*$",
+    "\\p{Lu}\\p{Ll}+( \\p{Lu}\\p{Ll}+)*",
+    "(\\p{L}+\\P{L})*",
+    "(\\p{Alpha}+\\p{Digit})+",
+    "(\\pL+\\pN)+",
+    "([^\\p{L}]\\p{L}+)+"
   })
   void noIssues(String regex) {
     assertEquals(List.of(), RegexChecker.check(regex), regex);
@@ -72,6 +80,12 @@ class RegexCheckerTests {
     // syntax the analysis has to read through: comments mode, a comment group, PCRE's named and branch reset groups,
     // case insensitivity, and the escapes for classes of white space
     "(?x)( a+ )+", "(?#x)(a+)+", "(?'n'a+)+", "(?|a+)+", "(?i)(a|A)+", "(\\s+\\h)+b", "(\\v|\\n)+",
+    // Unicode properties: the same shapes as with any other class, and a property that isn't known could be anything,
+    // negated or not
+    "(\\p{L}+)+", "([^\\p{L}]+)+", "(\\p{L}|\\p{Lu})+", "(\\p{L}+\\w)+", "(\\P{Nd}+\\p{L})+", "(\\p{Alpha}|a)+",
+    "(\\p{NoSuchProperty}+x)+", "([^\\p{NoSuchProperty}]+x)+", "(\\P{NoSuchProperty}+x)+", "([^\\X]+x)+",
+    // a flag set inside a group ends with the group: (?-i) in the first group doesn't turn off the (?i) for the second
+    "(?i)((?-i)x)(a|A)+", "(?i:(a|A)+)", "((?i)a|A)+",
     // from the OWASP ReDoS page
     "^([a-zA-Z0-9])(([\\-.]|[_]+)?([a-zA-Z0-9]+))*(@){1}[a-z0-9]+[.]{1}(([a-z]{2,3})|([a-z]{2,3}[.]{1}[a-z]{2,3}))$"
   })
@@ -95,7 +109,13 @@ class RegexCheckerTests {
     // alternatives that can't match the same text
     "(a|b)*c", "(a|ab)*c", "(ab|a)+c", "(ab|cd)*", "(x|y+)z", "(a?)*", "((a))+", "(a|A)+",
     // the other kinds of group
-    "(?:a+b)+", "(?<n>a+b)+", "(?=a+b)(a|b)+", "(?>a+b)+", "(?i)(a|b)+", "(?x)( a + b )+", "(a++b?)+", "(?'n'a+b)+"
+    "(?:a+b)+", "(?<n>a+b)+", "(?=a+b)(a|b)+", "(?>a+b)+", "(?i)(a|b)+", "(?x)( a + b )+", "(a++b?)+", "(?'n'a+b)+",
+    // a flag set in a group ends with the group
+    "(?i:x)(a|A)+", "((?i)x)(a|A)+", "(?x: a )(a| a)+",
+    // an atomic group matches one way only, whatever its alternatives; with nothing to choose, it's like any other group
+    "(?>a|aa)+", "(?>a|a)*b", "((?>ab)|(?>cb))+", "(?>(a|aa)b)+",
+    // scripts and blocks, as Java writes them
+    "(\\p{IsLatin}+\\p{IsGreek})+", "(\\p{script=Latin}+\\p{sc=Han})+", "(\\p{InGreek}+\\p{InCyrillic})+"
   })
   void notMalicious(String regex) {
     List<RegexIssue> issues = RegexChecker.check(regex);
@@ -159,7 +179,9 @@ class RegexCheckerTests {
       Arguments.of("(?<!a)b", "lookbehind"),
       Arguments.of("(a)\\1", "a backreference (\\1)"),
       Arguments.of("(a)(b)\\1\\2", "a backreference (\\1)"),
-      Arguments.of("(?<x>a)\\k<x>", "a named backreference (\\k<..>)"),
+      Arguments.of("(a)\\k<x>", "a named backreference (\\k<..>)"),
+      Arguments.of("(?<x>a)", "a named group ((?<..>))"),
+      Arguments.of("a\\Kb", "the escape \\K"),
       Arguments.of("a*+", "a possessive quantifier"),
       Arguments.of("a{2}+", "a possessive quantifier"),
       Arguments.of("(?>a)", "an atomic group"),
@@ -219,6 +241,66 @@ class RegexCheckerTests {
     assertEquals(Kind.MALICIOUS, issues.get(0).getKind());
     assertEquals(feature, feature(issues.get(0)));
     assertNull(issues.get(0).getEnginesId());
+  }
+
+  /** which engines have a problem with a feature */
+  @Test
+  void engines() {
+    assertEquals("RE2 (Go, re2js), Python", engines("(a)\\k<x>"));
+    assertEquals("Python, which only has (?P<..>)", engines("(?<x>a)"));
+    assertEquals("most engines other than PCRE", engines("a\\Kb")); // Java has no \K
+    assertEquals("most engines other than Java and PCRE, which don't support it or read it differently", engines("\\R"));
+  }
+
+  private static String engines(String regex) {
+    List<RegexIssue> issues = RegexChecker.check(regex);
+    assertEquals(1, issues.size(), regex + ": " + issues);
+    return new I18nTestClass().formatMessage(issues.get(0).getEnginesId());
+  }
+
+  /** a budget remembers the regexes it has checked, and stops checking new ones when the work allowed is used up */
+  @Test
+  void budget() {
+    RegexChecker.Budget budget = new RegexChecker.Budget(5000);
+    assertEquals(1, RegexChecker.check("(a+)+", budget).size());
+    assertEquals(List.of(), RegexChecker.check("[a-z]+", budget));
+    assertTrue(!budget.isExhausted() && !budget.takeExhaustedNotice());
+    // this one uses the rest of it
+    assertEquals(1, RegexChecker.check("(" + ".*".repeat(100) + ")+", budget).size());
+    assertTrue(budget.isExhausted());
+    assertTrue(!budget.takeExhaustedNotice(), "nothing has gone unchecked yet");
+    // seen before: still answered. New: not checked, and it says so once
+    assertEquals(1, RegexChecker.check("(a+)+", budget).size());
+    assertTrue(!budget.takeExhaustedNotice());
+    assertEquals(List.of(), RegexChecker.check("(b+)+", budget));
+    assertTrue(budget.takeExhaustedNotice());
+    assertEquals(List.of(), RegexChecker.check("(c+)+", budget));
+    assertTrue(!budget.takeExhaustedNotice());
+    // too long is still too long: that takes no work
+    assertEquals(1, RegexChecker.check("a".repeat(RegexChecker.MAX_LENGTH + 1), budget).size());
+  }
+
+  /** with the default budget, regexes built to be expensive stop being analysed after a few of them */
+  @Test
+  void budgetLimitsHostileContent() {
+    RegexChecker.Budget budget = new RegexChecker.Budget();
+    assertTimeout(Duration.ofSeconds(10), () -> {
+      for (int i = 0; i < 5000; i++) {
+        RegexChecker.check("(" + ".*".repeat(480) + "){" + i + "}", budget);
+      }
+    });
+    assertTrue(budget.isExhausted());
+    assertTrue(budget.takeExhaustedNotice());
+  }
+
+  /** ordinary regexes use next to none of the default budget */
+  @Test
+  void budgetIsAmpleForRealContent() {
+    RegexChecker.Budget budget = new RegexChecker.Budget(RegexChecker.Budget.DEFAULT_WORK / 1000);
+    for (int i = 0; i < 20; i++) {
+      assertEquals(List.of(), RegexChecker.check("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1]))?)?x{" + i + "}", budget));
+    }
+    assertTrue(!budget.isExhausted());
   }
 
   /** a regex that isn't one (no engine will run it) has no issues: it isn't analysed */
