@@ -6,4 +6,7 @@ end_of_line = lf
 # Matches the import order of the SPOTLESS profile in pom.xml.
 ij_java_imports_layout = *,|,java.**,javax.**,|,$*
 ij_java_layout_static_imports_separately = true
+# Stops IntelliJ's Optimize Imports from collapsing imports into .* wildcards, which Spotless keeps.
+ij_java_class_count_to_use_import_on_demand = 999
+ij_java_names_count_to_use_import_on_demand = 999
 
