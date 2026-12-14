@@ -23,11 +23,13 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * The R3 and R4 terminology clients report a failed $expand so that the caller can tell a server that couldn't be
  * reached (a network error, or a 502 etc) from one that answered: the R3 ones keep the HTTP status, and throw on a
- * network error instead of returning an empty expansion; the R4 ones keep the network error as the cause. No network:
- * the HTTP layer is replaced with a canned response.
+ * network error instead of returning an empty expansion; the R4 ones keep the network error as the cause. A failed
+ * $batch-validate-code from the R3 ones is the r5 or services EFhirClientException, with the status and the server's
+ * OperationOutcome, as from the other versions. No network: the HTTP layer is replaced with a canned response.
  */
 class TerminologyClientExpandErrorTest {
 
+  private static final String NOT_SUPPORTED = "{\"resourceType\":\"OperationOutcome\",\"issue\":[{\"severity\":\"error\",\"code\":\"not-supported\",\"diagnostics\":\"no batch\"}]}";
   private static final String ERROR = "{\"resourceType\":\"OperationOutcome\",\"issue\":[{\"severity\":\"error\",\"code\":\"exception\",\"diagnostics\":\"failed\"}]}";
 
   private ManagedWebAccess.WebAccessPolicy policy = ManagedWebAccess.getAccessPolicy();
@@ -138,5 +140,42 @@ class TerminologyClientExpandErrorTest {
     Exception e = expand(version == 3 ? nr3() : nr4());
     assertTrue(hasNetworkCause(e), e.toString());
     assertEquals(0, status(e));
+  }
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void r3BatchFailureKeepsTheStatusAndOutcome(boolean valueSet) throws Exception {
+    respondWith(400, "application/fhir+json", NOT_SUPPORTED);
+    ITerminologyClient5 r3 = r3();
+    org.hl7.fhir.r5.utils.client.EFhirClientException e = assertThrows(org.hl7.fhir.r5.utils.client.EFhirClientException.class,
+      () -> batch(r3, valueSet));
+    assertEquals(400, e.getCode());
+    assertEquals(org.hl7.fhir.r5.model.OperationOutcome.IssueType.NOTSUPPORTED, e.getServerErrors().get(0).getIssueFirstRep().getCode());
+    ITerminologyClientN nr3 = nr3();
+    org.hl7.fhir.services.client.EFhirClientException en = assertThrows(org.hl7.fhir.services.client.EFhirClientException.class,
+      () -> batch(nr3, valueSet));
+    assertEquals(400, en.getCode());
+    assertEquals(org.hl7.fhir.model.core.OperationOutcome.IssueType.NOTSUPPORTED, en.getServerErrors().get(0).getIssueFirstRep().getCode());
+
+    respondWith(404, "text/html", "<html><body>404</body></html>");
+    assertEquals(404, assertThrows(org.hl7.fhir.r5.utils.client.EFhirClientException.class, () -> batch(r3, valueSet)).getCode());
+    assertEquals(404, assertThrows(org.hl7.fhir.services.client.EFhirClientException.class, () -> batch(nr3, valueSet)).getCode());
+  }
+
+  private static void batch(ITerminologyClient5 tc, boolean valueSet) {
+    org.hl7.fhir.r5.model.Parameters p = new org.hl7.fhir.r5.model.Parameters();
+    if (valueSet) {
+      tc.batchValidateVS(p);
+    } else {
+      tc.batchValidateCS(p);
+    }
+  }
+
+  private static void batch(ITerminologyClientN tc, boolean valueSet) {
+    org.hl7.fhir.model.core.Parameters p = new org.hl7.fhir.model.core.Parameters();
+    if (valueSet) {
+      tc.batchValidateVS(p);
+    } else {
+      tc.batchValidateCS(p);
+    }
   }
 }

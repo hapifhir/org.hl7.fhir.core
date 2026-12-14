@@ -586,6 +586,13 @@ public class ConceptMapValidator extends BaseValidator {
       if (!checkServerURLs.containsKey(key)) {
         org.hl7.fhir.services.terminology.SystemSupportInformation txInfo = context.getTxSupportInfo(system.url, system.version);
         supported = checkTxBatchSupport(errors, baseStack, txInfo, system.url + (system.version == null ? "" : "|" + system.version));
+        if (supported && !context.getTxSupportInfo(system.url, null).isSupported()) {
+          // a code system that neither this context nor the server knows: whether its codes are in the scope can't be
+          // known, which isn't the same as their being invalid, so say that, once, and don't ask the server about them.
+          // (Unversioned: a server that knows the code system answers for its versions, even ones it doesn't list)
+          warning(errors, "2026-12-01", IssueType.NOTSUPPORTED, baseStack, false, I18nConstants.VALUESET_TXVER_BATCH_NO_SERVER, system.url + (system.version == null ? "" : "|" + system.version));
+          supported = false;
+        }
         checkServerURLs.put(key, supported);
       } else {
         supported = checkServerURLs.get(key);
