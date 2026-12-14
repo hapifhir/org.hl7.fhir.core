@@ -66,8 +66,8 @@ public class JavaFactoryGenerator extends JavaBaseGenerator {
       }
       if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.getAbstract()) {
         String tn = ((TypeInfo) sd.getUserData("java.type.info")).getName();
-        b.append("        if (\""+escapeJavaString(sd.getName())+"\".equals(name))\r\n");
-        b.append("            return new "+tn+"();\r\n");
+        b.append("        if (\""+escapeJavaString(sd.getName())+"\".equals(name))\n");
+        b.append("            return new "+tn+"();\n");
       }
     }
     
@@ -82,8 +82,8 @@ public class JavaFactoryGenerator extends JavaBaseGenerator {
       }
       if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.getAbstract()) {
         String tn = ((TypeInfo) sd.getUserData("java.type.info")).getName();
-        b.append("        if (\""+escapeJavaString(sd.getName())+"\".equals(name))\r\n");
-        b.append("            return new "+tn+"();\r\n");
+        b.append("        if (\""+escapeJavaString(sd.getName())+"\".equals(name))\n");
+        b.append("            return new "+tn+"();\n");
       }
     }
     
@@ -98,7 +98,7 @@ public class JavaFactoryGenerator extends JavaBaseGenerator {
       }
       if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.getAbstract()) {
         String tn = ((TypeInfo) sd.getUserData("java.type.info")).getName();
-        b.append("        case \""+escapeJavaString(sd.getName())+"\": return new "+tn+"();\r\n");
+        b.append("        case \""+escapeJavaString(sd.getName())+"\": return new "+tn+"();\n");
       }
     }
     

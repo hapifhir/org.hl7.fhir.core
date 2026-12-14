@@ -838,7 +838,7 @@ public class PECodeGenerator {
     PEDefinition source = new PEBuilder(workerContext, PEElementPropertiesPolicy.EXTENSION, true).buildPEDefinition(canonical);
     w(imports, "import java.util.List;");
     w(imports, "import java.util.ArrayList;");
-    w(imports, "import java.util.Date;\r\n");
+    w(imports, "import java.util.Date;\n");
     w(imports, "import java.math.BigDecimal;");
     w(imports, "import javax.annotation.Nullable;");
     w(imports);
@@ -907,7 +907,7 @@ public class PECodeGenerator {
   }
 
   private void w(StringBuilder b) {
-    b.append("\r\n");
+    b.append("\n");
 
   }
 

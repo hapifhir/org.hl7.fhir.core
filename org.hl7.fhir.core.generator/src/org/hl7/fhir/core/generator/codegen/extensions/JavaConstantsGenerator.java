@@ -24,7 +24,7 @@ public class JavaConstantsGenerator extends JavaBaseGenerator {
   }
   
   public void generate(StructureDefinition sd, String name, String constName) throws Exception {  
-    src.append("  public static final String EXT_"+constName+" = \""+escapeJavaString(sd.getUrl())+"\"; // "+sanitizeComment(sd.getTitle())+"\r\n");
+    src.append("  public static final String EXT_"+constName+" = \""+escapeJavaString(sd.getUrl())+"\"; // "+sanitizeComment(sd.getTitle())+"\n");
   }
   
   public void finish() throws Exception {   
@@ -45,9 +45,9 @@ public class JavaConstantsGenerator extends JavaBaseGenerator {
 
   private CharSequence genMod() {
     return 
-      "  public static boolean isModifier(String url) {\r\n"+
-      "    return Utilities.existsInList(url, "+mod.toString()+");\r\n"+
-      "  }\r\n\r\n";
+      "  public static boolean isModifier(String url) {\n"+
+      "    return Utilities.existsInList(url, "+mod.toString()+");\n"+
+      "  }\n\n";
   }
 
   public void seeModifier(StructureDefinition sd) {

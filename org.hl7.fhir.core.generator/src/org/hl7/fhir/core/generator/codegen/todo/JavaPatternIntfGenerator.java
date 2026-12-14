@@ -68,10 +68,10 @@ public class JavaPatternIntfGenerator extends JavaBaseGenerator {
 ////      elem.getTypes().get(0);
 ////    }
 //		
-//		write("package org.hl7.fhir.r5.patterns;\r\n");
+//		write("package org.hl7.fhir.r5.patterns;\n");
 //    startMark(version, genDate);
-//    write("import org.hl7.fhir.r5.model.*;\r\n");
-//    write("import org.hl7.fhir.r5.model.Enumeration;\r\n");
+//    write("import org.hl7.fhir.r5.model.*;\n");
+//    write("import org.hl7.fhir.r5.model.Enumeration;\n");
 //    if (clss != JavaGenClass.Constraint) {
 //      boolean l = true; // hasList(root);
 //      boolean h = hasXhtml(root);
@@ -80,34 +80,34 @@ public class JavaPatternIntfGenerator extends JavaBaseGenerator {
 //      boolean e = hasSharedEnums(root);
 //      if (l || h || d || e) {
 //        if (l)
-//          write("import java.util.*;\r\n");
+//          write("import java.util.*;\n");
 //        if (h) {
-//          write("import org.hl7.fhir.utilities.xhtml.NodeType;\r\n");
-//          write("import org.hl7.fhir.utilities.xhtml.XhtmlNode;\r\n");
+//          write("import org.hl7.fhir.utilities.xhtml.NodeType;\n");
+//          write("import org.hl7.fhir.utilities.xhtml.XhtmlNode;\n");
 //        }
-//        write("\r\n");
+//        write("\n");
 //        if (d)
-//          write("import java.math.*;\r\n");
+//          write("import java.math.*;\n");
 //        if (s)
-//          write("import org.hl7.fhir.utilities.Utilities;\r\n");
+//          write("import org.hl7.fhir.utilities.Utilities;\n");
 //        if (e)
-//          write("import org.hl7.fhir.r5.model.Enumerations.*;\r\n");
+//          write("import org.hl7.fhir.r5.model.Enumerations.*;\n");
 //      }
 //    }
-//    write("import org.hl7.fhir.exceptions.FHIRException;\r\n");
+//    write("import org.hl7.fhir.exceptions.FHIRException;\n");
 //    
 //    classname = upFirst(name);
 //    if (adornments.containsKey(classname+".imports")) {
-//      write("// added from java-adornments.txt:\r\n");
-//      write(adornments.get(classname+".imports")+"\r\n");
-//      write("// end addition\r\n");
+//      write("// added from java-adornments.txt:\n");
+//      write(adornments.get(classname+".imports")+"\n");
+//      write("// end addition\n");
 //    }
 //		jdoc("", root.getDefinition());
 //		
 //		write("public interface "+upFirst(name)+" extends PatternBase ");
 //		
-//		write("{\r\n");
-//		write("\r\n");
+//		write("{\n");
+//		write("\n");
 //
 //		if (clss != JavaGenClass.Constraint) {
 //			for (ElementDefn e : root.getElements()) {
@@ -128,18 +128,18 @@ public class JavaPatternIntfGenerator extends JavaBaseGenerator {
 //			generateTypeSpecificAccessors(name);
 //			generateFhirType(root.getName());
 //		} else {
-//      write("    private static final long serialVersionUID = "+inheritedHash+"L;\r\n\r\n");
+//      write("    private static final long serialVersionUID = "+inheritedHash+"L;\n\n");
 //		}
 //
 //
 //		if (adornments.containsKey(classname)) {
-//      write("// added from java-adornments.txt:\r\n");
-//		  write(adornments.get(classname)+"\r\n");
-//      write("// end addition\r\n");
+//      write("// added from java-adornments.txt:\n");
+//		  write(adornments.get(classname)+"\n");
+//      write("// end addition\n");
 //		}
-//		write("\r\n");
-//		write("}\r\n");
-//		write("\r\n");
+//		write("\n");
+//		write("}\n");
+//		write("\n");
 //		flush();
 //	}
 //
@@ -157,301 +157,301 @@ public class JavaPatternIntfGenerator extends JavaBaseGenerator {
 //
 //  private void generateTypeSpecificAccessors(String name) throws IOException {
 //    if (upFirst(name).equals("DomainResource")) {
-//      write("    /**\r\n"); 
-//          write("     * Returns a list of extensions from this element which have the given URL. Note that\r\n"); 
-//          write("     * this list may not be modified (you can not add or remove elements from it)\r\n"); 
-//          write("     */\r\n"); 
-//          write("    public List<Extension> getExtensionsByUrl(String theUrl) {\r\n"); 
-//          write("      org.apache.commons.lang3.Validate.notBlank(theUrl, \"theUrl must be provided with a value\");\r\n"); 
-//          write("      ArrayList<Extension> retVal = new ArrayList<Extension>();\r\n"); 
-//          write("      for (Extension next : getExtension()) {\r\n"); 
-//          write("        if (theUrl.equals(next.getUrl())) {\r\n"); 
-//          write("          retVal.add(next);\r\n"); 
-//          write("        }\r\n"); 
-//          write("      }\r\n"); 
-//          write("      return Collections.unmodifiableList(retVal);\r\n"); 
-//          write("    }\r\n"); 
-//          write("\r\n"); 
-//          write("    /**\r\n"); 
-//          write("     * Returns a list of modifier extensions from this element which have the given URL. Note that\r\n"); 
-//          write("     * this list may not be modified (you can not add or remove elements from it)\r\n"); 
-//          write("     */\r\n"); 
-//          write("    public List<Extension> getModifierExtensionsByUrl(String theUrl) {\r\n"); 
-//          write("      org.apache.commons.lang3.Validate.notBlank(theUrl, \"theUrl must be provided with a value\");\r\n"); 
-//          write("      ArrayList<Extension> retVal = new ArrayList<Extension>();\r\n"); 
-//          write("      for (Extension next : getModifierExtension()) {\r\n"); 
-//          write("        if (theUrl.equals(next.getUrl())) {\r\n"); 
-//          write("          retVal.add(next);\r\n"); 
-//          write("        }\r\n"); 
-//          write("      }\r\n"); 
-//          write("      return Collections.unmodifiableList(retVal);\r\n"); 
-//          write("    }\r\n"); 
-//          write("\r\n");
+//      write("    /**\n"); 
+//          write("     * Returns a list of extensions from this element which have the given URL. Note that\n"); 
+//          write("     * this list may not be modified (you can not add or remove elements from it)\n"); 
+//          write("     */\n"); 
+//          write("    public List<Extension> getExtensionsByUrl(String theUrl) {\n"); 
+//          write("      org.apache.commons.lang3.Validate.notBlank(theUrl, \"theUrl must be provided with a value\");\n"); 
+//          write("      ArrayList<Extension> retVal = new ArrayList<Extension>();\n"); 
+//          write("      for (Extension next : getExtension()) {\n"); 
+//          write("        if (theUrl.equals(next.getUrl())) {\n"); 
+//          write("          retVal.add(next);\n"); 
+//          write("        }\n"); 
+//          write("      }\n"); 
+//          write("      return Collections.unmodifiableList(retVal);\n"); 
+//          write("    }\n"); 
+//          write("\n"); 
+//          write("    /**\n"); 
+//          write("     * Returns a list of modifier extensions from this element which have the given URL. Note that\n"); 
+//          write("     * this list may not be modified (you can not add or remove elements from it)\n"); 
+//          write("     */\n"); 
+//          write("    public List<Extension> getModifierExtensionsByUrl(String theUrl) {\n"); 
+//          write("      org.apache.commons.lang3.Validate.notBlank(theUrl, \"theUrl must be provided with a value\");\n"); 
+//          write("      ArrayList<Extension> retVal = new ArrayList<Extension>();\n"); 
+//          write("      for (Extension next : getModifierExtension()) {\n"); 
+//          write("        if (theUrl.equals(next.getUrl())) {\n"); 
+//          write("          retVal.add(next);\n"); 
+//          write("        }\n"); 
+//          write("      }\n"); 
+//          write("      return Collections.unmodifiableList(retVal);\n"); 
+//          write("    }\n"); 
+//          write("\n");
 //    }
 //    if (upFirst(name).equals("Element")) {
-//      write("   /**\r\n"); 
-//          write("    * Returns an unmodifiable list containing all extensions on this element which \r\n"); 
-//          write("    * match the given URL.\r\n"); 
-//          write("    * \r\n"); 
-//          write("    * @param theUrl The URL. Must not be blank or null.\r\n"); 
-//          write("    * @return an unmodifiable list containing all extensions on this element which \r\n"); 
-//          write("    * match the given URL\r\n"); 
-//          write("    */\r\n"); 
-//          write("   public List<Extension> getExtensionsByUrl(String theUrl) {\r\n"); 
-//          write("     org.apache.commons.lang3.Validate.notBlank(theUrl, \"theUrl must not be blank or null\");\r\n"); 
-//          write("     ArrayList<Extension> retVal = new ArrayList<Extension>();\r\n"); 
-//          write("     for (Extension next : getExtension()) {\r\n"); 
-//          write("       if (theUrl.equals(next.getUrl())) {\r\n"); 
-//          write("         retVal.add(next);\r\n"); 
-//          write("       }\r\n"); 
-//          write("     }\r\n"); 
-//          write("     return java.util.Collections.unmodifiableList(retVal);\r\n"); 
-//          write("   }\r\n");
-//      write("  public boolean hasExtension(String theUrl) {\r\n");
-//      write("    return !getExtensionsByUrl(theUrl).isEmpty(); \r\n");
-//      write("  }\r\n");
-//      write("\r\n");
-//      write("  public String getExtensionString(String theUrl) throws FHIRException {\r\n");
-//      write("    List<Extension> ext = getExtensionsByUrl(theUrl); \r\n");
-//      write("    if (ext.isEmpty()) \r\n");
-//      write("      return null; \r\n");
-//      write("    if (ext.size() > 1) \r\n");
-//      write("      throw new FHIRException(\"Multiple matching extensions found\");\r\n");
-//      write("    if (!ext.get(0).getValue().isPrimitive())\r\n");
-//      write("      throw new FHIRException(\"Extension could not be converted to a string\");\r\n");
-//      write("    return ext.get(0).getValue().primitiveValue();\r\n");
-//      write("  }\r\n");
-//      write("\r\n");
+//      write("   /**\n"); 
+//          write("    * Returns an unmodifiable list containing all extensions on this element which \n"); 
+//          write("    * match the given URL.\n"); 
+//          write("    * \n"); 
+//          write("    * @param theUrl The URL. Must not be blank or null.\n"); 
+//          write("    * @return an unmodifiable list containing all extensions on this element which \n"); 
+//          write("    * match the given URL\n"); 
+//          write("    */\n"); 
+//          write("   public List<Extension> getExtensionsByUrl(String theUrl) {\n"); 
+//          write("     org.apache.commons.lang3.Validate.notBlank(theUrl, \"theUrl must not be blank or null\");\n"); 
+//          write("     ArrayList<Extension> retVal = new ArrayList<Extension>();\n"); 
+//          write("     for (Extension next : getExtension()) {\n"); 
+//          write("       if (theUrl.equals(next.getUrl())) {\n"); 
+//          write("         retVal.add(next);\n"); 
+//          write("       }\n"); 
+//          write("     }\n"); 
+//          write("     return java.util.Collections.unmodifiableList(retVal);\n"); 
+//          write("   }\n");
+//      write("  public boolean hasExtension(String theUrl) {\n");
+//      write("    return !getExtensionsByUrl(theUrl).isEmpty(); \n");
+//      write("  }\n");
+//      write("\n");
+//      write("  public String getExtensionString(String theUrl) throws FHIRException {\n");
+//      write("    List<Extension> ext = getExtensionsByUrl(theUrl); \n");
+//      write("    if (ext.isEmpty()) \n");
+//      write("      return null; \n");
+//      write("    if (ext.size() > 1) \n");
+//      write("      throw new FHIRException(\"Multiple matching extensions found\");\n");
+//      write("    if (!ext.get(0).getValue().isPrimitive())\n");
+//      write("      throw new FHIRException(\"Extension could not be converted to a string\");\n");
+//      write("    return ext.get(0).getValue().primitiveValue();\n");
+//      write("  }\n");
+//      write("\n");
 //    }
 //    if (upFirst(name).equals("Bundle") || upFirst(name).equals("BundleEntryComponent")) {
-//		  write(" /**\r\n"); 
-//		      write("   * Returns the {@link #getLink() link} which matches a given {@link BundleLinkComponent#getRelation() relation}. \r\n"); 
-//		      write("   * If no link is found which matches the given relation, returns <code>null</code>. If more than one\r\n"); 
-//		      write("   * link is found which matches the given relation, returns the first matching BundleLinkComponent.\r\n"); 
-//		      write("   * \r\n"); 
-//		      write("   * @param theRelation\r\n"); 
-//		      write("   *            The relation, such as \"next\", or \"self. See the constants such as {@link IBaseBundle#LINK_SELF} and {@link IBaseBundle#LINK_NEXT}.\r\n"); 
-//		      write("   * @return Returns a matching BundleLinkComponent, or <code>null</code>\r\n"); 
-//		      write("   * @see IBaseBundle#LINK_NEXT\r\n"); 
-//		      write("   * @see IBaseBundle#LINK_PREV\r\n"); 
-//		      write("   * @see IBaseBundle#LINK_SELF\r\n"); 
-//		      write("   */\r\n"); 
-//		      write("  public BundleLinkComponent getLink(String theRelation) {\r\n"); 
-//		      write("    org.apache.commons.lang3.Validate.notBlank(theRelation, \"theRelation may not be null or empty\");\r\n"); 
-//		      write("    for (BundleLinkComponent next : getLink()) {\r\n"); 
-//		      write("      if (theRelation.equals(next.getRelation())) {\r\n"); 
-//		      write("        return next;\r\n"); 
-//		      write("      }\r\n"); 
-//		      write("    }\r\n"); 
-//		      write("    return null;\r\n"); 
-//		      write("  }\r\n"); 
-//		      write("\r\n"); 
-//		      write("  /**\r\n"); 
-//		      write("   * Returns the {@link #getLink() link} which matches a given {@link BundleLinkComponent#getRelation() relation}. \r\n"); 
-//		      write("   * If no link is found which matches the given relation, creates a new BundleLinkComponent with the\r\n"); 
-//		      write("   * given relation and adds it to this Bundle. If more than one\r\n"); 
-//		      write("   * link is found which matches the given relation, returns the first matching BundleLinkComponent.\r\n"); 
-//		      write("   * \r\n"); 
-//		      write("   * @param theRelation\r\n"); 
-//		      write("   *            The relation, such as \"next\", or \"self. See the constants such as {@link IBaseBundle#LINK_SELF} and {@link IBaseBundle#LINK_NEXT}.\r\n"); 
-//		      write("   * @return Returns a matching BundleLinkComponent, or <code>null</code>\r\n"); 
-//		      write("   * @see IBaseBundle#LINK_NEXT\r\n"); 
-//		      write("   * @see IBaseBundle#LINK_PREV\r\n"); 
-//		      write("   * @see IBaseBundle#LINK_SELF\r\n"); 
-//		      write("   */\r\n"); 
-//		      write("  public BundleLinkComponent getLinkOrCreate(String theRelation) {\r\n"); 
-//		      write("    org.apache.commons.lang3.Validate.notBlank(theRelation, \"theRelation may not be null or empty\");\r\n"); 
-//		      write("    for (BundleLinkComponent next : getLink()) {\r\n"); 
-//		      write("      if (theRelation.equals(next.getRelation())) {\r\n"); 
-//		      write("        return next;\r\n"); 
-//		      write("      }\r\n"); 
-//		      write("    }\r\n"); 
-//		      write("    BundleLinkComponent retVal = new BundleLinkComponent();\r\n"); 
-//		      write("    retVal.setRelation(theRelation);\r\n"); 
-//		      write("    getLink().add(retVal);\r\n"); 
-//		      write("    return retVal;\r\n"); 
-//		      write("  }\r\n"); 
+//		  write(" /**\n"); 
+//		      write("   * Returns the {@link #getLink() link} which matches a given {@link BundleLinkComponent#getRelation() relation}. \n"); 
+//		      write("   * If no link is found which matches the given relation, returns <code>null</code>. If more than one\n"); 
+//		      write("   * link is found which matches the given relation, returns the first matching BundleLinkComponent.\n"); 
+//		      write("   * \n"); 
+//		      write("   * @param theRelation\n"); 
+//		      write("   *            The relation, such as \"next\", or \"self. See the constants such as {@link IBaseBundle#LINK_SELF} and {@link IBaseBundle#LINK_NEXT}.\n"); 
+//		      write("   * @return Returns a matching BundleLinkComponent, or <code>null</code>\n"); 
+//		      write("   * @see IBaseBundle#LINK_NEXT\n"); 
+//		      write("   * @see IBaseBundle#LINK_PREV\n"); 
+//		      write("   * @see IBaseBundle#LINK_SELF\n"); 
+//		      write("   */\n"); 
+//		      write("  public BundleLinkComponent getLink(String theRelation) {\n"); 
+//		      write("    org.apache.commons.lang3.Validate.notBlank(theRelation, \"theRelation may not be null or empty\");\n"); 
+//		      write("    for (BundleLinkComponent next : getLink()) {\n"); 
+//		      write("      if (theRelation.equals(next.getRelation())) {\n"); 
+//		      write("        return next;\n"); 
+//		      write("      }\n"); 
+//		      write("    }\n"); 
+//		      write("    return null;\n"); 
+//		      write("  }\n"); 
+//		      write("\n"); 
+//		      write("  /**\n"); 
+//		      write("   * Returns the {@link #getLink() link} which matches a given {@link BundleLinkComponent#getRelation() relation}. \n"); 
+//		      write("   * If no link is found which matches the given relation, creates a new BundleLinkComponent with the\n"); 
+//		      write("   * given relation and adds it to this Bundle. If more than one\n"); 
+//		      write("   * link is found which matches the given relation, returns the first matching BundleLinkComponent.\n"); 
+//		      write("   * \n"); 
+//		      write("   * @param theRelation\n"); 
+//		      write("   *            The relation, such as \"next\", or \"self. See the constants such as {@link IBaseBundle#LINK_SELF} and {@link IBaseBundle#LINK_NEXT}.\n"); 
+//		      write("   * @return Returns a matching BundleLinkComponent, or <code>null</code>\n"); 
+//		      write("   * @see IBaseBundle#LINK_NEXT\n"); 
+//		      write("   * @see IBaseBundle#LINK_PREV\n"); 
+//		      write("   * @see IBaseBundle#LINK_SELF\n"); 
+//		      write("   */\n"); 
+//		      write("  public BundleLinkComponent getLinkOrCreate(String theRelation) {\n"); 
+//		      write("    org.apache.commons.lang3.Validate.notBlank(theRelation, \"theRelation may not be null or empty\");\n"); 
+//		      write("    for (BundleLinkComponent next : getLink()) {\n"); 
+//		      write("      if (theRelation.equals(next.getRelation())) {\n"); 
+//		      write("        return next;\n"); 
+//		      write("      }\n"); 
+//		      write("    }\n"); 
+//		      write("    BundleLinkComponent retVal = new BundleLinkComponent();\n"); 
+//		      write("    retVal.setRelation(theRelation);\n"); 
+//		      write("    getLink().add(retVal);\n"); 
+//		      write("    return retVal;\n"); 
+//		      write("  }\n"); 
 //		      write("");
 //		}
 //    if (upFirst(name).equals("HumanName")) {
-//      write(" /**\r\n"); 
-//          write("  /**\r\n"); 
-//          write("   * Returns all repetitions of {@link #getGiven() given name} as a space separated string\r\n"); 
-//          write("   * \r\n"); 
-//          write("   * @see DatatypeUtil#joinStringsSpaceSeparated(List)\r\n"); 
-//          write("   */\r\n"); 
-//          write("  public String getGivenAsSingleString() {\r\n"); 
-//          write("    return joinStringsSpaceSeparated(getGiven());\r\n"); 
-//          write("  }\r\n"); 
-//          write("\r\n"); 
-//          write("  /**\r\n"); 
-//          write("   * Returns all repetitions of {@link #getPrefix() prefix name} as a space separated string\r\n"); 
-//          write("   * \r\n"); 
-//          write("   * @see DatatypeUtil#joinStringsSpaceSeparated(List)\r\n"); 
-//          write("   */\r\n"); 
-//          write("  public String getPrefixAsSingleString() {\r\n"); 
-//          write("    return joinStringsSpaceSeparated(getPrefix());\r\n"); 
-//          write("  }\r\n"); 
-//          write("\r\n"); 
-//          write("  /**\r\n"); 
-//          write("   * Returns all repetitions of {@link #getSuffix() suffix} as a space separated string\r\n"); 
-//          write("   * \r\n"); 
-//          write("   * @see DatatypeUtil#joinStringsSpaceSeparated(List)\r\n"); 
-//          write("   */\r\n"); 
-//          write("  public String getSuffixAsSingleString() {\r\n"); 
-//          write("    return joinStringsSpaceSeparated(getSuffix());\r\n"); 
-//          write("  }\r\n"); 
-//          write("\r\n"); 
-//          write("  /**\r\n"); 
-//          write("   * Returns all of the components of the name (prefix, given, family, suffix) as a single string with a single spaced\r\n"); 
-//          write("   * string separating each part.\r\n"); 
-//          write("   * <p>\r\n"); 
-//          write("   * If none of the parts are populated, returns the {@link #getTextElement() text} element value instead.\r\n"); 
-//          write("   * </p>\r\n"); 
-//          write("   */\r\n"); 
-//          write("  public String getNameAsSingleString() {\r\n"); 
-//          write("    List<StringType> nameParts = new ArrayList<StringType>();\r\n"); 
-//          write("    nameParts.addAll(getPrefix());\r\n"); 
-//          write("    nameParts.addAll(getGiven());\r\n"); 
-//          write("    nameParts.add(getFamilyElement());\r\n"); 
-//          write("    nameParts.addAll(getSuffix());\r\n"); 
-//          write("    if (nameParts.size() > 0) {\r\n"); 
-//          write("      return joinStringsSpaceSeparated(nameParts);\r\n"); 
-//          write("    } else {\r\n"); 
-//          write("      return getTextElement().getValue();\r\n"); 
-//          write("    }\r\n"); 
-//          write("  }\r\n"); 
-//          write("\r\n"); 
-//          write("  /**\r\n"); 
-//          write("   * Joins a list of strings with a single space (' ') between each string\r\n"); 
-//          write("   * \r\n"); 
-//          write("   * TODO: replace with call to ca.uhn.fhir.util.DatatypeUtil.joinStringsSpaceSeparated when HAPI upgrades to 1.4\r\n"); 
-//          write("   */\r\n"); 
-//          write("  private static String joinStringsSpaceSeparated(List<? extends IPrimitiveType<String>> theStrings) {\r\n"); 
-//          write("    StringBuilder b = new StringBuilder();\r\n"); 
-//          write("    for (IPrimitiveType<String> next : theStrings) {\r\n"); 
-//          write("      if (next.isEmpty()) {\r\n"); 
-//          write("        continue;\r\n"); 
-//          write("      }\r\n"); 
-//          write("      if (b.length() > 0) {\r\n"); 
-//          write("        b.append(' ');\r\n"); 
-//          write("      }\r\n"); 
-//          write("      b.append(next.getValue());\r\n"); 
-//          write("    }\r\n"); 
-//          write("    return b.toString();\r\n"); 
-//          write("  }\r\n"); 
+//      write(" /**\n"); 
+//          write("  /**\n"); 
+//          write("   * Returns all repetitions of {@link #getGiven() given name} as a space separated string\n"); 
+//          write("   * \n"); 
+//          write("   * @see DatatypeUtil#joinStringsSpaceSeparated(List)\n"); 
+//          write("   */\n"); 
+//          write("  public String getGivenAsSingleString() {\n"); 
+//          write("    return joinStringsSpaceSeparated(getGiven());\n"); 
+//          write("  }\n"); 
+//          write("\n"); 
+//          write("  /**\n"); 
+//          write("   * Returns all repetitions of {@link #getPrefix() prefix name} as a space separated string\n"); 
+//          write("   * \n"); 
+//          write("   * @see DatatypeUtil#joinStringsSpaceSeparated(List)\n"); 
+//          write("   */\n"); 
+//          write("  public String getPrefixAsSingleString() {\n"); 
+//          write("    return joinStringsSpaceSeparated(getPrefix());\n"); 
+//          write("  }\n"); 
+//          write("\n"); 
+//          write("  /**\n"); 
+//          write("   * Returns all repetitions of {@link #getSuffix() suffix} as a space separated string\n"); 
+//          write("   * \n"); 
+//          write("   * @see DatatypeUtil#joinStringsSpaceSeparated(List)\n"); 
+//          write("   */\n"); 
+//          write("  public String getSuffixAsSingleString() {\n"); 
+//          write("    return joinStringsSpaceSeparated(getSuffix());\n"); 
+//          write("  }\n"); 
+//          write("\n"); 
+//          write("  /**\n"); 
+//          write("   * Returns all of the components of the name (prefix, given, family, suffix) as a single string with a single spaced\n"); 
+//          write("   * string separating each part.\n"); 
+//          write("   * <p>\n"); 
+//          write("   * If none of the parts are populated, returns the {@link #getTextElement() text} element value instead.\n"); 
+//          write("   * </p>\n"); 
+//          write("   */\n"); 
+//          write("  public String getNameAsSingleString() {\n"); 
+//          write("    List<StringType> nameParts = new ArrayList<StringType>();\n"); 
+//          write("    nameParts.addAll(getPrefix());\n"); 
+//          write("    nameParts.addAll(getGiven());\n"); 
+//          write("    nameParts.add(getFamilyElement());\n"); 
+//          write("    nameParts.addAll(getSuffix());\n"); 
+//          write("    if (nameParts.size() > 0) {\n"); 
+//          write("      return joinStringsSpaceSeparated(nameParts);\n"); 
+//          write("    } else {\n"); 
+//          write("      return getTextElement().getValue();\n"); 
+//          write("    }\n"); 
+//          write("  }\n"); 
+//          write("\n"); 
+//          write("  /**\n"); 
+//          write("   * Joins a list of strings with a single space (' ') between each string\n"); 
+//          write("   * \n"); 
+//          write("   * TODO: replace with call to ca.uhn.fhir.util.DatatypeUtil.joinStringsSpaceSeparated when HAPI upgrades to 1.4\n"); 
+//          write("   */\n"); 
+//          write("  private static String joinStringsSpaceSeparated(List<? extends IPrimitiveType<String>> theStrings) {\n"); 
+//          write("    StringBuilder b = new StringBuilder();\n"); 
+//          write("    for (IPrimitiveType<String> next : theStrings) {\n"); 
+//          write("      if (next.isEmpty()) {\n"); 
+//          write("        continue;\n"); 
+//          write("      }\n"); 
+//          write("      if (b.length() > 0) {\n"); 
+//          write("        b.append(' ');\n"); 
+//          write("      }\n"); 
+//          write("      b.append(next.getValue());\n"); 
+//          write("    }\n"); 
+//          write("    return b.toString();\n"); 
+//          write("  }\n"); 
 //          write("");
 //    }
 //    if (upFirst(name).equals("Meta")) {
-//      write("    /**\r\n"); 
-//          write("     * Convenience method which adds a tag\r\n"); 
-//          write("     * \r\n"); 
-//          write("     * @param theSystem The code system\r\n"); 
-//          write("     * @param theCode The code\r\n"); 
-//          write("     * @param theDisplay The display name\r\n"); 
-//          write("     * @return Returns a reference to <code>this</code> for easy chaining\r\n"); 
-//          write("     */\r\n"); 
-//          write("    public Meta addTag(String theSystem, String theCode, String theDisplay) {\r\n"); 
-//          write("     addTag().setSystem(theSystem).setCode(theCode).setDisplay(theDisplay);\r\n"); 
-//          write("     return this;\r\n"); 
-//          write("    }\r\n"); 
+//      write("    /**\n"); 
+//          write("     * Convenience method which adds a tag\n"); 
+//          write("     * \n"); 
+//          write("     * @param theSystem The code system\n"); 
+//          write("     * @param theCode The code\n"); 
+//          write("     * @param theDisplay The display name\n"); 
+//          write("     * @return Returns a reference to <code>this</code> for easy chaining\n"); 
+//          write("     */\n"); 
+//          write("    public Meta addTag(String theSystem, String theCode, String theDisplay) {\n"); 
+//          write("     addTag().setSystem(theSystem).setCode(theCode).setDisplay(theDisplay);\n"); 
+//          write("     return this;\n"); 
+//          write("    }\n"); 
 //          write("");
-//      write("    /**\r\n"); 
-//          write("     * Convenience method which adds a security tag\r\n"); 
-//          write("     * \r\n"); 
-//          write("     * @param theSystem The code system\r\n"); 
-//          write("     * @param theCode The code\r\n"); 
-//          write("     * @param theDisplay The display name\r\n"); 
-//          write("     * @return Returns a reference to <code>this</code> for easy chaining\r\n"); 
-//          write("     */\r\n"); 
-//          write("    public Meta addSecurity(String theSystem, String theCode, String theDisplay) {\r\n"); 
-//          write("     addSecurity().setSystem(theSystem).setCode(theCode).setDisplay(theDisplay);\r\n"); 
-//          write("     return this;\r\n"); 
-//          write("    }\r\n"); 
+//      write("    /**\n"); 
+//          write("     * Convenience method which adds a security tag\n"); 
+//          write("     * \n"); 
+//          write("     * @param theSystem The code system\n"); 
+//          write("     * @param theCode The code\n"); 
+//          write("     * @param theDisplay The display name\n"); 
+//          write("     * @return Returns a reference to <code>this</code> for easy chaining\n"); 
+//          write("     */\n"); 
+//          write("    public Meta addSecurity(String theSystem, String theCode, String theDisplay) {\n"); 
+//          write("     addSecurity().setSystem(theSystem).setCode(theCode).setDisplay(theDisplay);\n"); 
+//          write("     return this;\n"); 
+//          write("    }\n"); 
 //          write("");
-//          write("   /**\r\n" );
-//          write(    "   * Returns the first tag (if any) that has the given system and code, or returns\r\n"); 
-//          write(    "   * <code>null</code> if none\r\n"); 
-//          write(    "   */\r\n" );
-//          write(    "  public Coding getTag(String theSystem, String theCode) {\r\n"); 
-//          write (   "    for (Coding next : getTag()) {\r\n" );
-//          write  (  "      if (ca.uhn.fhir.util.ObjectUtil.equals(next.getSystem(), theSystem) && ca.uhn.fhir.util.ObjectUtil.equals(next.getCode(), theCode)) {\r\n" ); 
-//          write (   "        return next;\r\n" ); 
-//          write (   "      }\r\n" ); 
-//          write (   "    }\r\n" );
-//              write(    "    return null;\r\n" ); 
-//              write(     "  }\r\n" ); 
-//              write(     "\r\n" );
-//              write(     "  /**\r\n" );
-//              write(     "   * Returns the first security label (if any) that has the given system and code, or returns\r\n" ); 
-//              write(     "   * <code>null</code> if none\r\n"); 
-//              write(     "   */\r\n" );
-//              write(     "  public Coding getSecurity(String theSystem, String theCode) {\r\n"); 
-//              write(     "    for (Coding next : getTag()) {\r\n" );
-//              write(      "      if (ca.uhn.fhir.util.ObjectUtil.equals(next.getSystem(), theSystem) && ca.uhn.fhir.util.ObjectUtil.equals(next.getCode(), theCode)) {\r\n" ); 
-//              write(      "        return next;\r\n" ); 
-//              write(      "      }\r\n" ); 
-//              write(      "    }\r\n" );
-//              write(      "    return null;\r\n"); 
-//              write(      "  }\r\n");
+//          write("   /**\n" );
+//          write(    "   * Returns the first tag (if any) that has the given system and code, or returns\n"); 
+//          write(    "   * <code>null</code> if none\n"); 
+//          write(    "   */\n" );
+//          write(    "  public Coding getTag(String theSystem, String theCode) {\n"); 
+//          write (   "    for (Coding next : getTag()) {\n" );
+//          write  (  "      if (ca.uhn.fhir.util.ObjectUtil.equals(next.getSystem(), theSystem) && ca.uhn.fhir.util.ObjectUtil.equals(next.getCode(), theCode)) {\n" ); 
+//          write (   "        return next;\n" ); 
+//          write (   "      }\n" ); 
+//          write (   "    }\n" );
+//              write(    "    return null;\n" ); 
+//              write(     "  }\n" ); 
+//              write(     "\n" );
+//              write(     "  /**\n" );
+//              write(     "   * Returns the first security label (if any) that has the given system and code, or returns\n" ); 
+//              write(     "   * <code>null</code> if none\n"); 
+//              write(     "   */\n" );
+//              write(     "  public Coding getSecurity(String theSystem, String theCode) {\n"); 
+//              write(     "    for (Coding next : getTag()) {\n" );
+//              write(      "      if (ca.uhn.fhir.util.ObjectUtil.equals(next.getSystem(), theSystem) && ca.uhn.fhir.util.ObjectUtil.equals(next.getCode(), theCode)) {\n" ); 
+//              write(      "        return next;\n" ); 
+//              write(      "      }\n" ); 
+//              write(      "    }\n" );
+//              write(      "    return null;\n"); 
+//              write(      "  }\n");
 //    }
 //    if (upFirst(name).equals("Period")) {
-//      write("   /**\r\n");
-//      write("   * Sets the value for <b>start</b> ()\r\n"); 
-//      write("   *\r\n");
-//      write("     * <p>\r\n");
-//      write("     * <b>Definition:</b>\r\n");
-//      write("     * The start of the period. The boundary is inclusive.\r\n"); 
-//      write("     * </p> \r\n"); 
-//      write("   */\r\n");
-//      write("  public Period setStart( Date theDate,  TemporalPrecisionEnum thePrecision) {\r\n"); 
-//      write("    start = new DateTimeType(theDate, thePrecision); \r\n"); 
-//      write("    return this; \r\n"); 
-//      write("  }\r\n"); 
-//      write("\r\n");
-//      write("   /**\r\n");
-//      write("   * Sets the value for <b>end</b> ()\r\n"); 
-//      write("   *\r\n");
-//      write("     * <p>\r\n");
-//      write("     * <b>Definition:</b>\r\n");
-//      write("     * The end of the period. The boundary is inclusive.\r\n"); 
-//      write("     * </p> \r\n"); 
-//      write("   */\r\n");
-//      write("  public Period setEnd( Date theDate,  TemporalPrecisionEnum thePrecision) {\r\n"); 
-//      write("    end = new DateTimeType(theDate, thePrecision); \r\n"); 
-//      write("    return this; \r\n"); 
-//      write("  }\r\n"); 
-//      write("\r\n");
+//      write("   /**\n");
+//      write("   * Sets the value for <b>start</b> ()\n"); 
+//      write("   *\n");
+//      write("     * <p>\n");
+//      write("     * <b>Definition:</b>\n");
+//      write("     * The start of the period. The boundary is inclusive.\n"); 
+//      write("     * </p> \n"); 
+//      write("   */\n");
+//      write("  public Period setStart( Date theDate,  TemporalPrecisionEnum thePrecision) {\n"); 
+//      write("    start = new DateTimeType(theDate, thePrecision); \n"); 
+//      write("    return this; \n"); 
+//      write("  }\n"); 
+//      write("\n");
+//      write("   /**\n");
+//      write("   * Sets the value for <b>end</b> ()\n"); 
+//      write("   *\n");
+//      write("     * <p>\n");
+//      write("     * <b>Definition:</b>\n");
+//      write("     * The end of the period. The boundary is inclusive.\n"); 
+//      write("     * </p> \n"); 
+//      write("   */\n");
+//      write("  public Period setEnd( Date theDate,  TemporalPrecisionEnum thePrecision) {\n"); 
+//      write("    end = new DateTimeType(theDate, thePrecision); \n"); 
+//      write("    return this; \n"); 
+//      write("  }\n"); 
+//      write("\n");
 //    }
 //    if (upFirst(name).equals("Reference")) {
-//      write(" /**\r\n"); 
-//          write("   * Convenience setter which sets the reference to the complete {@link IIdType#getValue() value} of the given\r\n"); 
-//          write("   * reference.\r\n"); 
-//          write("   *\r\n"); 
-//          write("   * @param theReference The reference, or <code>null</code>\r\n"); 
-//          write("   * @return \r\n"); 
-//          write("   * @return Returns a reference to this\r\n"); 
-//          write("   */\r\n"); 
-//          write("  public Reference setReferenceElement(IIdType theReference) {\r\n"); 
-//          write("    if (theReference != null) {\r\n"); 
-//          write("      setReference(theReference.getValue());\r\n"); 
-//          write("    } else {\r\n"); 
-//          write("      setReference(null);\r\n"); 
-//          write("    }\r\n"); 
-//          write("    return this;\r\n"); 
-//          write("  }\r\n"); 
+//      write(" /**\n"); 
+//          write("   * Convenience setter which sets the reference to the complete {@link IIdType#getValue() value} of the given\n"); 
+//          write("   * reference.\n"); 
+//          write("   *\n"); 
+//          write("   * @param theReference The reference, or <code>null</code>\n"); 
+//          write("   * @return \n"); 
+//          write("   * @return Returns a reference to this\n"); 
+//          write("   */\n"); 
+//          write("  public Reference setReferenceElement(IIdType theReference) {\n"); 
+//          write("    if (theReference != null) {\n"); 
+//          write("      setReference(theReference.getValue());\n"); 
+//          write("    } else {\n"); 
+//          write("      setReference(null);\n"); 
+//          write("    }\n"); 
+//          write("    return this;\n"); 
+//          write("  }\n"); 
 //          write("");
 //    }
 //  }
 //
 //  private void generateFhirType(String path) throws IOException {
-//    write("  public String fhirType();\r\n\r\n");
+//    write("  public String fhirType();\n\n");
 //  }
 //
 //  private void jdoc(String indent, String text) throws IOException {
-//    write(indent+"/**\r\n");
-//		write(indent+" * "+text+"\r\n");
-//		write(indent+" */\r\n");
+//    write(indent+"/**\n");
+//		write(indent+" * "+text+"\n");
+//		write(indent+" */\n");
 //  }
 //
 //  private String upFirst(String name) {
@@ -521,7 +521,7 @@ public class JavaPatternIntfGenerator extends JavaBaseGenerator {
 //    String url = cd.getValueSet().getUrl();
 //    CommaSeparatedStringBuilder el = new CommaSeparatedStringBuilder();
 //
-//		write("    public enum "+tns+" {\r\n");
+//		write("    public enum "+tns+" {\n");
 //		int l = codes.size();
 //		int i = 0;
 //		for (DefinedCode c : codes) {
@@ -529,126 +529,126 @@ public class JavaPatternIntfGenerator extends JavaBaseGenerator {
 //			String cc = Utilities.camelCase(c.getCode());
 //      cc = makeConst(cc);
 //      el.append(cc);
-//      write("        /**\r\n");
-//      write("         * "+c.getDefinition()+"\r\n");
-//      write("         */\r\n");      
-//			write("        "+cc.toUpperCase()+", \r\n");
+//      write("        /**\n");
+//      write("         * "+c.getDefinition()+"\n");
+//      write("         */\n");      
+//			write("        "+cc.toUpperCase()+", \n");
 //		}
-//    write("        /**\r\n");
-//    write("         * added to help the parsers with the generic types\r\n");
-//    write("         */\r\n");      
-//    write("        NULL;\r\n");
+//    write("        /**\n");
+//    write("         * added to help the parsers with the generic types\n");
+//    write("         */\n");      
+//    write("        NULL;\n");
 //    el.append("NULL");
 //
 //
-//		write("        public static "+tns+" fromCode(String codeString) throws FHIRException {\r\n");
-//		write("            if (codeString == null || \"\".equals(codeString))\r\n");
-//		write("                return null;\r\n");
+//		write("        public static "+tns+" fromCode(String codeString) throws FHIRException {\n");
+//		write("            if (codeString == null || \"\".equals(codeString))\n");
+//		write("                return null;\n");
 //		for (DefinedCode c : codes) {
 //			String cc = Utilities.camelCase(c.getCode());
 //			cc = makeConst(cc);
-//			write("        if (\""+c.getCode()+"\".equals(codeString))\r\n");
-//			write("          return "+cc+";\r\n");
+//			write("        if (\""+c.getCode()+"\".equals(codeString))\n");
+//			write("          return "+cc+";\n");
 //		}		
-//    write("        if (Configuration.isAcceptInvalidEnums())\r\n");
-//    write("          return null;\r\n");
-//    write("        else\r\n");
-//    write("          throw new FHIRException(\"Unknown "+tns+" code '\"+codeString+\"'\");\r\n");
-//		write("        }\r\n");	
+//    write("        if (Configuration.isAcceptInvalidEnums())\n");
+//    write("          return null;\n");
+//    write("        else\n");
+//    write("          throw new FHIRException(\"Unknown "+tns+" code '\"+codeString+\"'\");\n");
+//		write("        }\n");	
 //
-//		write("        public String toCode() {\r\n");
-//		write("          switch (this) {\r\n");
+//		write("        public String toCode() {\n");
+//		write("          switch (this) {\n");
 //		for (DefinedCode c : codes) {
 //			String cc = Utilities.camelCase(c.getCode());
 //      cc = makeConst(cc);
-//			write("            case "+cc+": return \""+c.getCode()+"\";\r\n");
+//			write("            case "+cc+": return \""+c.getCode()+"\";\n");
 //		}   
-//		write("            default: return \"?\";\r\n");
-//		write("          }\r\n"); 
-//		write("        }\r\n"); 
+//		write("            default: return \"?\";\n");
+//		write("          }\n"); 
+//		write("        }\n"); 
 //
-//    write("        public String getSystem() {\r\n");
-//    write("          switch (this) {\r\n");
+//    write("        public String getSystem() {\n");
+//    write("          switch (this) {\n");
 //    for (DefinedCode c : codes) {
 //      String cc = Utilities.camelCase(c.getCode());
 //      cc = makeConst(cc);
-//      write("            case "+cc+": return \""+c.getSystem()+"\";\r\n");
+//      write("            case "+cc+": return \""+c.getSystem()+"\";\n");
 //    }   
-//    write("            default: return \"?\";\r\n");
-//    write("          }\r\n"); 
-//    write("        }\r\n"); 
+//    write("            default: return \"?\";\n");
+//    write("          }\n"); 
+//    write("        }\n"); 
 //
-//    write("        public String getDefinition() {\r\n");
-//    write("          switch (this) {\r\n");
+//    write("        public String getDefinition() {\n");
+//    write("          switch (this) {\n");
 //    for (DefinedCode c : codes) {
 //      String cc = Utilities.camelCase(c.getCode());
 //      cc = makeConst(cc);
-//      write("            case "+cc+": return \""+Utilities.escapeJava(c.getDefinition())+"\";\r\n");
+//      write("            case "+cc+": return \""+Utilities.escapeJava(c.getDefinition())+"\";\n");
 //    }   
-//    write("            default: return \"?\";\r\n");
-//    write("          }\r\n"); 
-//    write("        }\r\n"); 
+//    write("            default: return \"?\";\n");
+//    write("          }\n"); 
+//    write("        }\n"); 
 //
-//    write("        public String getDisplay() {\r\n");
-//    write("          switch (this) {\r\n");
+//    write("        public String getDisplay() {\n");
+//    write("          switch (this) {\n");
 //    for (DefinedCode c : codes) {
 //      String cc = Utilities.camelCase(c.getCode());
 //      cc = makeConst(cc);
-//      write("            case "+cc+": return \""+Utilities.escapeJava(Utilities.noString(c.getDisplay()) ? c.getCode() : c.getDisplay())+"\";\r\n");
+//      write("            case "+cc+": return \""+Utilities.escapeJava(Utilities.noString(c.getDisplay()) ? c.getCode() : c.getDisplay())+"\";\n");
 //    }   
-//    write("            default: return \"?\";\r\n");
-//    write("          }\r\n"); 
-//    write("        }\r\n"); 
+//    write("            default: return \"?\";\n");
+//    write("          }\n"); 
+//    write("        }\n"); 
 //
-//		write("    }\r\n");
-//		write("\r\n");
+//		write("    }\n");
+//		write("\n");
 //
 //		
-//		write("  public class "+tns+"EnumFactory implements EnumFactory<"+tns+"> {\r\n");
-//		write("    public "+tns+" fromCode(String codeString) throws IllegalArgumentException {\r\n");
+//		write("  public class "+tns+"EnumFactory implements EnumFactory<"+tns+"> {\n");
+//		write("    public "+tns+" fromCode(String codeString) throws IllegalArgumentException {\n");
 //		
-//		write("      if (codeString == null || \"\".equals(codeString))\r\n");
-//    write("            if (codeString == null || \"\".equals(codeString))\r\n");
-//    write("                return null;\r\n");
+//		write("      if (codeString == null || \"\".equals(codeString))\n");
+//    write("            if (codeString == null || \"\".equals(codeString))\n");
+//    write("                return null;\n");
 //    for (DefinedCode c : codes) {
 //      String cc = Utilities.camelCase(c.getCode());
 //      cc = makeConst(cc);
-//      write("        if (\""+c.getCode()+"\".equals(codeString))\r\n");
-//      write("          return "+tns+"."+cc+";\r\n");
+//      write("        if (\""+c.getCode()+"\".equals(codeString))\n");
+//      write("          return "+tns+"."+cc+";\n");
 //    }   
-//    write("        throw new IllegalArgumentException(\"Unknown "+tns+" code '\"+codeString+\"'\");\r\n");
-//    write("        }\r\n"); 
-//    write("        public Enumeration<"+tns+"> fromType(Base code) throws FHIRException {\r\n");
-//    write("          if (code == null)\r\n");
-//    write("            return null;\r\n");
-//    write("          if (code.isEmpty())\r\n");
-//    write("            return new Enumeration<"+tns+">(this);\r\n");
-//    write("          String codeString = ((PrimitiveType) code).asStringValue();\r\n");
-//    write("          if (codeString == null || \"\".equals(codeString))\r\n");
-//    write("            return null;\r\n");
+//    write("        throw new IllegalArgumentException(\"Unknown "+tns+" code '\"+codeString+\"'\");\n");
+//    write("        }\n"); 
+//    write("        public Enumeration<"+tns+"> fromType(Base code) throws FHIRException {\n");
+//    write("          if (code == null)\n");
+//    write("            return null;\n");
+//    write("          if (code.isEmpty())\n");
+//    write("            return new Enumeration<"+tns+">(this);\n");
+//    write("          String codeString = ((PrimitiveType) code).asStringValue();\n");
+//    write("          if (codeString == null || \"\".equals(codeString))\n");
+//    write("            return null;\n");
 //    for (DefinedCode c : codes) {
 //      String cc = Utilities.camelCase(c.getCode());
 //      cc = makeConst(cc);
-//      write("        if (\""+c.getCode()+"\".equals(codeString))\r\n");
-//      write("          return new Enumeration<"+tns+">(this, "+tns+"."+cc+");\r\n");
+//      write("        if (\""+c.getCode()+"\".equals(codeString))\n");
+//      write("          return new Enumeration<"+tns+">(this, "+tns+"."+cc+");\n");
 //    }   
-//    write("        throw new FHIRException(\"Unknown "+tns+" code '\"+codeString+\"'\");\r\n");
-//    write("        }\r\n"); 
+//    write("        throw new FHIRException(\"Unknown "+tns+" code '\"+codeString+\"'\");\n");
+//    write("        }\n"); 
 //
-//    write("    public String toCode("+tns+" code) {\r\n");
+//    write("    public String toCode("+tns+" code) {\n");
 //    for (DefinedCode c : codes) {
 //      String cc = Utilities.camelCase(c.getCode());
 //      cc = makeConst(cc);
-//      write("      if (code == "+tns+"."+cc+")\r\n        return \""+c.getCode()+"\";\r\n");
+//      write("      if (code == "+tns+"."+cc+")\n        return \""+c.getCode()+"\";\n");
 //    }
-//    write("      return \"?\";\r\n"); 
-//    write("      }\r\n"); 
+//    write("      return \"?\";\n"); 
+//    write("      }\n"); 
 //    
-//    write("    public String toSystem("+tns+" code) {\r\n");
-//    write("      return code.getSystem();\r\n");
-//    write("      }\r\n"); 
-//    write("    }\r\n"); 
-//    write("\r\n");
+//    write("    public String toSystem("+tns+" code) {\n");
+//    write("      return code.getSystem();\n");
+//    write("      }\n"); 
+//    write("    }\n"); 
+//    write("\n");
 //    enumInfo.put("org.hl7.fhir.r5.model."+name+"."+tns, url+"|"+el.toString());
 //	}
 //
@@ -656,20 +656,20 @@ public class JavaPatternIntfGenerator extends JavaBaseGenerator {
 //		String tn = typeNames.get(e);
 //
 //		if (clss == JavaGenClass.BackboneElement) {
-//	    write("    public interface "+tn+" extends PatternBase {\r\n");
+//	    write("    public interface "+tn+" extends PatternBase {\n");
 //		} else {
-//		  write("    public interface "+tn+" extends PatternBase {\r\n");
+//		  write("    public interface "+tn+" extends PatternBase {\n");
 //		}
 //		for (ElementDefn c : e.getElements()) {
 //			generateAccessors(e, c, "        ", tn);
 //		}
 //    if (adornments.containsKey(tn)) {
-//      write("// added from java-adornments.txt:\r\n");
-//      write(adornments.get(tn)+"\r\n");
-//      write("// end addition\r\n");
+//      write("// added from java-adornments.txt:\n");
+//      write(adornments.get(tn)+"\n");
+//      write("// end addition\n");
 //    }
-//    write("  }\r\n");
-//		write("\r\n");
+//    write("  }\n");
+//		write("\n");
 //
 //	}
 //
@@ -866,65 +866,65 @@ public class JavaPatternIntfGenerator extends JavaBaseGenerator {
 //		  } else {
 //		    listGenericType = tn;
 //		  }
-//		  write(indent+"public List<"+listGenericType+"> get"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException;\r\n\r\n");
+//		  write(indent+"public List<"+listGenericType+"> get"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException;\n\n");
 //
 //		  /*
 //		   * setXXX(List<foo>) for repeating type
 //		   */
 //		  jdoc(indent, "@return Returns a reference to <code>this</code> for easy method chaining");
-//		  write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + ") throws FHIRException;\r\n\r\n");
+//		  write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + ") throws FHIRException;\n\n");
 //
 //		  /*
 //		   * hasXXX() for repeatable type
 //		   */
 //      jdoc(indent, "@return whether there is more than zero values for "+getElementName(e.getName(), false));
-//      write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"();\r\n");
+//      write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"();\n");
 //      jdoc(indent, "@return minimum allowed cardinality for "+getElementName(e.getName(), false)+". Note that with patterns, this may be different for the underlying resource");
-//      write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Min();\r\n");
+//      write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Min();\n");
 //      jdoc(indent, "@return maximum allowed cardinality for "+getElementName(e.getName(), false)+". Note that with patterns, this may be different for the underlying resource");
-//      write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Max();\r\n");
+//      write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Max();\n");
 //
-//		  write("\r\n");
+//		  write("\n");
 //		  if (e.getTypes().size() == 1 && (definitions.getPrimitives().containsKey(e.typeCode()) || e.typeCode().equals("xml:lang") || e.typeCode().startsWith("canonical("))) {
 //		    /*
 //		     * addXXXElement() for repeatable primitive
 //		     */
 //		    jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+e.getDefinition()+")");
-//		    write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"Element() throws FHIRException;\r\n");
-//		    write("\r\n");
+//		    write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"Element() throws FHIRException;\n");
+//		    write("\n");
 //
 //		    /*
 //		     * addXXX(foo) for repeatable primitive
 //		     */
 //		    jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+e.getDefinition()+")");
-//		    write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) throws FHIRException;\r\n");
-//		    write("\r\n");
+//		    write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) throws FHIRException;\n");
+//		    write("\n");
 //
 //		    /*
 //		     * hasXXX(foo) for repeatable primitive
 //		     */
 //		    jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+e.getDefinition()+")");
-//		    write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value)  throws FHIRException;\r\n");
-//		    write("\r\n");
+//		    write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value)  throws FHIRException;\n");
+//		    write("\n");
 //		  } else {
 //		    if (!definitions.getBaseResources().containsKey(tn)) {
 //		      /*
 //		       * addXXX() for repeatable composite
 //		       */
-//		      write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException;\r\n");
-//		      write("\r\n");
+//		      write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException;\n");
+//		      write("\n");
 //
 //		      /*
 //		       * addXXX(foo) for repeatable composite
 //		       */
-//		      write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) throws FHIRException;\r\n");
-//		      write("\r\n");
+//		      write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) throws FHIRException;\n");
+//		      write("\n");
 //		    } else {
 //		      /*
 //		       * addXXX(foo) for repeatable composite
 //		       */
-//		      write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) throws FHIRException;\r\n");
-//		      write("\r\n");          
+//		      write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) throws FHIRException;\n");
+//		      write("\n");          
 //		    }
 //
 //		    /*
@@ -932,7 +932,7 @@ public class JavaPatternIntfGenerator extends JavaBaseGenerator {
 //		     */
 //		    if (!"DomainResource".equals(className)) {
 //		      jdoc(indent, "@return The first repetition of repeating field {@link #"+getElementName(e.getName(), true)+"}, creating it if it does not already exist");
-//		      write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"FirstRep() throws FHIRException;\r\n\r\n");
+//		      write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"FirstRep() throws FHIRException;\n\n");
 //		    }
 //		  }
 //		} else {
@@ -942,27 +942,27 @@ public class JavaPatternIntfGenerator extends JavaBaseGenerator {
 //          /*
 //           * Reference#getReferenceElement is defined differently in BaseReference.java?
 //           */
-//          write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element_() throws FHIRException;\r\n");
+//          write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element_() throws FHIRException;\n");
 //        } else { 
-//          write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element() throws FHIRException;\r\n");
+//          write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element() throws FHIRException;\n");
 //        }
-//        write("\r\n");
+//        write("\n");
 //
 //        jdoc(indent, "@return whether there is more than zero values for "+getElementName(e.getName(), false));
-//        write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"();\r\n");
+//        write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"();\n");
 //        jdoc(indent, "@return minimum allowed cardinality for "+getElementName(e.getName(), false)+". Note that with patterns, this may be different for the underlying resource");
-//        write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Min() throws FHIRException;\r\n");
+//        write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Min() throws FHIRException;\n");
 //        jdoc(indent, "@return maximum allowed cardinality for "+getElementName(e.getName(), false)+". Note that with patterns, this may be different for the underlying resource");
-//        write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Max() throws FHIRException;\r\n");
+//        write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Max() throws FHIRException;\n");
 //
-//        write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"Element();\r\n");
-//        write("\r\n");
+//        write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"Element();\n");
+//        write("\n");
 //        jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+e.getDefinition()+"). This is the underlying object with id, value and extensions. The accessor \"get"+getTitle(getElementName(e.getName(), false))+"\" gives direct access to the value");
-//        write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"Element("+tn+" value) throws FHIRException;\r\n");
-//        write("\r\n");
+//        write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"Element("+tn+" value) throws FHIRException;\n");
+//        write("\n");
 //        jdoc(indent, "@return "+e.getDefinition());
-//        write(indent+"public "+simpleType+" get"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException;\r\n");
-//        write("\r\n");
+//        write(indent+"public "+simpleType+" get"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException;\n");
+//        write("\n");
 //	      generateSetter(e, indent, className, tn, simpleType);
 //
 //	      // BigDecimal sugar methods 
@@ -973,28 +973,28 @@ public class JavaPatternIntfGenerator extends JavaBaseGenerator {
 //
 //      } else {
 //        jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+e.getDefinition()+")");
-//        write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException ;\r\n");
-//        write("\r\n");
+//        write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"() throws FHIRException ;\n");
+//        write("\n");
 //        if (e.getTypes().size() > 1 && (tn.equals("Type") || !tn.endsWith(".Type"))) {
 //          for (TypeRef t : e.getTypes()) {
 //            jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+e.getDefinition()+")");
 //            String ttn = getTypename(t);
-//            write(indent+"public "+ttn+" get"+getTitle(getElementName(e.getName(), false))+ttn+"() throws FHIRException;\r\n");
-//            write("\r\n");
-//            write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+ttn+"();\r\n");
-//            write("\r\n");
+//            write(indent+"public "+ttn+" get"+getTitle(getElementName(e.getName(), false))+ttn+"() throws FHIRException;\n");
+//            write("\n");
+//            write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+ttn+"();\n");
+//            write("\n");
 //          }
 //        }
 //        jdoc(indent, "@return whether there is more than zero values for "+getElementName(e.getName(), false));
-//        write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"();\r\n");
+//        write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+"();\n");
 //        jdoc(indent, "@return minimum allowed cardinality for "+getElementName(e.getName(), false)+". Note that with patterns, this may be different for the underlying resource");
-//        write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Min();\r\n");
+//        write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Min();\n");
 //        jdoc(indent, "@return maximum allowed cardinality for "+getElementName(e.getName(), false)+". Note that with patterns, this may be different for the underlying resource");
-//        write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Max();\r\n");
+//        write(indent+"public int get"+getTitle(getElementName(e.getName(), false))+"Max();\n");
 //
 //        jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+e.getDefinition()+")");
-//        write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+tn+" value) throws FHIRException;\r\n");
-//        write("\r\n");
+//        write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+tn+" value) throws FHIRException;\n");
+//        write("\n");
 //        if (e.getTypes().size() == 1 && e.typeCode().startsWith("Reference(")) {
 //          List<String> params = e.getTypes().get(0).getParams();
 //          String rn = params.size() == 1 ? params.get(0) : "Resource";
@@ -1010,8 +1010,8 @@ public class JavaPatternIntfGenerator extends JavaBaseGenerator {
 //
 //  private void generateSetter(ElementDefn e, String indent, String className, String tn, String simpleType) throws IOException {
 //    jdoc(indent, "@param value "+e.getDefinition());
-//    write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) throws FHIRException;\r\n");
-//    write("\r\n");
+//    write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) throws FHIRException;\n");
+//    write("\n");
 //  }
 //
 //  public long getHashSum() {

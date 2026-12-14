@@ -429,7 +429,9 @@ public class PETests {
 
 
   private void checkGeneratedJava(String name) throws FileNotFoundException, IOException {
-    String actual = Utilities.normalize(FileUtilities.fileToString(Utilities.path("[tmp]", "codegen", name+".java")));
+    String raw = FileUtilities.fileToString(Utilities.path("[tmp]", "codegen", name+".java"));
+    Assertions.assertFalse(raw.contains("\r"), "Generated code for "+name+" contains CR characters, but should use LF line endings");
+    String actual = Utilities.normalize(raw);
     String expected = Utilities.normalize(TestingUtilities.loadTestResource("r6", "profiles", name+".java"));
     String msg = new CompareUtilities().checkTextIsSame(name, expected, actual);
     if (msg != null) {      

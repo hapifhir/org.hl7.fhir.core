@@ -23,7 +23,7 @@ public class JavaCoreResourceNameListGenerator extends JavaBaseGenerator {
     boolean first = true;
     for (StructureDefinition sd : definitions.getStructures().getSortedList()) {
       if (sd.getKind() == StructureDefinitionKind.RESOURCE && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.getAbstract()) {
-        if (first) { first = false; } else { b.append(",\r\n"); }
+        if (first) { first = false; } else { b.append(",\n"); }
         b.append("      \""+escapeJavaString(sd.getName())+"\"");
       }
     }
