@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.utils;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -23,27 +24,38 @@ public class MessagePositionIndexes {
   /**
    * Adds each new message to messages, unless messages already has one with the same message and stripped location.
    * In that case the existing message is replaced if the new one is more severe.
+   *
+   * @return the new messages that were added or replaced an existing one
    */
-  public void addMessagesReplaceExistingIfMoreSevere(List<ValidationMessage> messages, List<ValidationMessage> newMessages) {
+  public List<ValidationMessage> addMessagesReplaceExistingIfMoreSevere(List<ValidationMessage> messages, List<ValidationMessage> newMessages) {
     // newMessages is finished and never merged into again, so its index must not take a slot
     indexByList.remove(newMessages);
     MessagePositionIndex positionIndex = indexFor(messages);
+    List<ValidationMessage> takenMessages = new ArrayList<>();
     for (ValidationMessage newMessage : newMessages) {
-      addMessageReplaceExistingIfMoreSevere(messages, positionIndex, newMessage);
+      if (addMessageReplaceExistingIfMoreSevere(messages, positionIndex, newMessage)) {
+        takenMessages.add(newMessage);
+      }
     }
+    return takenMessages;
   }
 
   boolean hasIndex(List<ValidationMessage> messages) {
     return indexByList.containsKey(messages);
   }
 
-  private static void addMessageReplaceExistingIfMoreSevere(List<ValidationMessage> messages, MessagePositionIndex positionIndex, ValidationMessage newMessage) {
+  // true if newMessage was added or replaced an existing message
+  private static boolean addMessageReplaceExistingIfMoreSevere(List<ValidationMessage> messages, MessagePositionIndex positionIndex, ValidationMessage newMessage) {
     Integer existingPosition = positionIndex.findPosition(messages, newMessage);
     if (existingPosition == null) {
       messages.add(newMessage);
-    } else if (isMoreSevere(newMessage, messages.get(existingPosition))) {
-      positionIndex.replace(messages, existingPosition, newMessage);
+      return true;
     }
+    if (isMoreSevere(newMessage, messages.get(existingPosition))) {
+      positionIndex.replace(messages, existingPosition, newMessage);
+      return true;
+    }
+    return false;
   }
 
   private MessagePositionIndex indexFor(List<ValidationMessage> messages) {

@@ -76,9 +76,9 @@ class MessagePositionIndex {
     return null;
   }
 
-  // message must be indexable
+  // message must be indexable; other may be any message in the list
   private static boolean matches(ValidationMessage message, ValidationMessage other) {
-    return message.getMessage().equals(other.getMessage()) && message.getStrippedLocation().equals(other.getStrippedLocation());
+    return isIndexable(other) && message.getMessage().equals(other.getMessage()) && message.getStrippedLocation().equals(other.getStrippedLocation());
   }
 
   // messages without message text or location never match

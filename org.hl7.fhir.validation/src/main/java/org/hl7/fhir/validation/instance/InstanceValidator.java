@@ -7261,9 +7261,18 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
   }
 
+  private MessagePositionIndexes getMessagePositionIndexes() {
+    return (MessagePositionIndexes) session.getObjects().computeIfAbsent(ValidatorSession.MESSAGE_POSITION_INDEXES, key -> new MessagePositionIndexes());
+  }
+
   private void addMessagesReplaceExistingIfMoreSevere(List<ValidationMessage> errors, List<ValidationMessage> newErrors) {
-    MessagePositionIndexes positionIndexes = (MessagePositionIndexes) session.getObjects().computeIfAbsent(ValidatorSession.MESSAGE_POSITION_INDEXES, key -> new MessagePositionIndexes());
-    positionIndexes.addMessagesReplaceExistingIfMoreSevere(errors, newErrors);
+    getMessagePositionIndexes().addMessagesReplaceExistingIfMoreSevere(errors, newErrors);
+  }
+
+  // merges the messages of an earlier validation against the same profile; false if an error was added or replaced one
+  private boolean addCachedErrors(List<ValidationMessage> errors, List<ValidationMessage> cachedErrors) {
+    List<ValidationMessage> takenErrors = getMessagePositionIndexes().addMessagesReplaceExistingIfMoreSevere(errors, cachedErrors);
+    return takenErrors.stream().noneMatch(vm -> vm.getLevel() == IssueSeverity.ERROR || vm.getLevel() == IssueSeverity.FATAL);
   }
 
 
@@ -7279,13 +7288,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     ResourceValidationTracker resTracker = getResourceTracker(element);
     List<ValidationMessage> cachedErrors = resTracker.getOutcomes(defn);
     if (cachedErrors != null) {
-      for (ValidationMessage vm : cachedErrors) {
-        if (!errors.contains(vm)) {
-          errors.add(vm);
-          ok = vm.getLevel() != IssueSeverity.ERROR && vm.getLevel() != IssueSeverity.FATAL && ok; 
-        }
-      }
-      return ok;
+      return addCachedErrors(errors, cachedErrors);
     }
     if (rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), defn.hasSnapshot(), I18nConstants.VALIDATION_VAL_PROFILE_NOSNAPSHOT, defn.getVersionedUrl())) {
       List<ValidationMessage> localErrors = new ArrayList<ValidationMessage>();
