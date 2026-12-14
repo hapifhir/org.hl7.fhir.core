@@ -1104,9 +1104,8 @@
                                          in them (files without the "// This file is generated code" first line,
                                          such as model/core/BooleanType.java and
                                          r5/igs/testing/renderers/TestPlanRenderer.java) don't get the import steps.
-                                         To close it, replace these excludes with
-                                         <toggleOffOn><regex>\A(// This file is generated code[\s\S]*)</regex></toggleOffOn>,
-                                         which leaves files that start with that line as they are. -->
+                                         Keep these excludes in sync with the first eight <format> includes below,
+                                         and with the generated-code paths in .claude/rules/generated-code.md. -->
                                     <exclude>src/main/java/org/hl7/fhir/model/core/**</exclude>
                                     <exclude>src/main/java/org/hl7/fhir/model/extensions/**</exclude>
                                     <exclude>src/main/java/org/hl7/fhir/model/api/**</exclude>
@@ -1125,7 +1124,8 @@
                             </java>
                             <formats>
                                 <!-- Line endings only for files the import steps must not touch:
-                                     - Generated code excluded above.
+                                     - Generated code excluded above. Keep these includes in sync with the
+                                       <excludes> in <java>, or files will lose LF normalisation.
                                      - configuration/ and add-ons-config*/ hold the core generator's templates.
                                        Their imports are used by the code generated into them, so they would
                                        look unused. -->
