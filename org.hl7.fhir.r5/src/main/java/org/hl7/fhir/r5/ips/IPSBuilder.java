@@ -1,8 +1,5 @@
 package org.hl7.fhir.r5.ips;
 
-import java.util.Date;
-import java.util.List;
-
 import org.hl7.fhir.r5.model.Age;
 import org.hl7.fhir.r5.model.Annotation;
 import org.hl7.fhir.r5.model.Bundle;
@@ -12,11 +9,6 @@ import org.hl7.fhir.r5.model.CodeableConcept;
 import org.hl7.fhir.r5.model.CodeableReference;
 import org.hl7.fhir.r5.model.Coding;
 import org.hl7.fhir.r5.model.Composition;
-import org.hl7.fhir.r5.model.Patient;
-import org.hl7.fhir.r5.model.Period;
-import org.hl7.fhir.r5.model.Quantity;
-import org.hl7.fhir.r5.model.Range;
-import org.hl7.fhir.r5.model.Reference;
 import org.hl7.fhir.r5.model.Composition.SectionComponent;
 import org.hl7.fhir.r5.model.Condition;
 import org.hl7.fhir.r5.model.Condition.ConditionParticipantComponent;
@@ -29,11 +21,19 @@ import org.hl7.fhir.r5.model.Identifier;
 import org.hl7.fhir.r5.model.Medication;
 import org.hl7.fhir.r5.model.MedicationStatement;
 import org.hl7.fhir.r5.model.Narrative.NarrativeStatus;
+import org.hl7.fhir.r5.model.Patient;
+import org.hl7.fhir.r5.model.Period;
+import org.hl7.fhir.r5.model.Quantity;
+import org.hl7.fhir.r5.model.Range;
+import org.hl7.fhir.r5.model.Reference;
 import org.hl7.fhir.r5.utils.client.FHIRToolingClient;
 import org.hl7.fhir.utilities.UUIDUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtil;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.util.Date;
+import java.util.List;
 
 public class IPSBuilder {
 

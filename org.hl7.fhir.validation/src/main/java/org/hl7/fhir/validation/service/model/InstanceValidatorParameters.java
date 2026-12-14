@@ -7,16 +7,16 @@ import lombok.Setter;
 import org.hl7.fhir.services.validation.BundleValidationRule;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
 import org.hl7.fhir.services.validation.constants.IdStatus;
-import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
-import org.hl7.fhir.validation.instance.ValidationTimeout;
 import org.hl7.fhir.validation.ValidatorSettings;
+import org.hl7.fhir.validation.instance.ValidationTimeout;
+import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
 import org.hl7.fhir.validation.service.utils.QuestionnaireMode;
 import org.hl7.fhir.validation.service.utils.ValidationLevel;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import javax.annotation.Nonnull;
 
 public class InstanceValidatorParameters {
 

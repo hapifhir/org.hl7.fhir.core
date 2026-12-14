@@ -29,10 +29,6 @@ package org.hl7.fhir.r4b.openapi;
   
  */
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 import org.hl7.fhir.r4b.context.IWorkerContext;
 import org.hl7.fhir.r4b.model.CapabilityStatement;
 import org.hl7.fhir.r4b.model.CapabilityStatement.CapabilityStatementRestComponent;
@@ -54,8 +50,11 @@ import org.hl7.fhir.r4b.model.SearchParameter;
 import org.hl7.fhir.r4b.openapi.ParameterWriter.ParameterLocation;
 import org.hl7.fhir.r4b.openapi.ParameterWriter.ParameterStyle;
 import org.hl7.fhir.r4b.openapi.SchemaWriter.SchemaType;
-
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 
 @Deprecated(forRemoval = true)

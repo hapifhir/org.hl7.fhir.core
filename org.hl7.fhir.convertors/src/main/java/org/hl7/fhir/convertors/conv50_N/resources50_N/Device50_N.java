@@ -4,7 +4,6 @@ import org.hl7.fhir.convertors.context.ConversionContext50_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.Coding;
-import org.hl7.fhir.r5.model.AllergyIntolerance;
 import org.hl7.fhir.r5.model.CodeableReference;
 import org.hl7.fhir.r5.model.Enumeration;
 import org.hl7.fhir.r5.model.Enumerations;

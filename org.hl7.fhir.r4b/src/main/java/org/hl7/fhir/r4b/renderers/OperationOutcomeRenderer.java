@@ -1,11 +1,7 @@
 package org.hl7.fhir.r4b.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.r4b.model.DomainResource;
 import org.hl7.fhir.r4b.model.Extension;
 import org.hl7.fhir.r4b.model.ExtensionHelper;
 import org.hl7.fhir.r4b.model.OperationOutcome;
@@ -13,12 +9,15 @@ import org.hl7.fhir.r4b.model.OperationOutcome.IssueSeverity;
 import org.hl7.fhir.r4b.model.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.model.StringType;
-import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.ResourceWrapper;
+import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
 import org.hl7.fhir.r4b.renderers.utils.Resolver.ResourceContext;
 import org.hl7.fhir.r4b.utils.ToolingExtensions;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 
 /**
  * Rendering framework:

@@ -1,8 +1,5 @@
 package org.hl7.fhir.r5.utils;
 
-import java.util.List;
-import java.util.Objects;
-
 import org.hl7.fhir.r5.context.CanonicalResourceProxy;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
@@ -20,9 +17,11 @@ import org.hl7.fhir.r5.model.PackageInformation;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.model.UriType;
 import org.hl7.fhir.r5.model.UrlType;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
+
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Work arounds for problems in published packages that can't (practically) be fixed in the packages themselves.

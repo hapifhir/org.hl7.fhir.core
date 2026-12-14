@@ -1,7 +1,5 @@
 package org.hl7.fhir.r4.test;
 
-import java.util.List;
-
 import org.hl7.fhir.r4.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.Quantity;
@@ -10,6 +8,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.util.List;
 
 /**
  * When a Quantity has a code, the code decides what it is: the unit (display text) is only taken as a calendar duration

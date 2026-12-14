@@ -1,8 +1,5 @@
 package org.hl7.fhir.r5.tools;
 
-import java.io.IOException;
-import java.util.Arrays;
-
 import org.hl7.fhir.r5.formats.IParser.OutputStyle;
 import org.hl7.fhir.r5.formats.JsonParser;
 import org.hl7.fhir.r5.formats.XmlParser;
@@ -11,7 +8,9 @@ import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import com.google.common.primitives.Bytes;
+import java.io.IOException;
+import java.util.Arrays;
+
 
 class TestCasesSerializer {
 

@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.baseAdaptors;
 
-import javax.annotation.Nullable;
-
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_40_N;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -13,11 +11,11 @@ import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.DataType;
 import org.hl7.fhir.model.core.ICoding;
 import org.hl7.fhir.r4.model.Constants;
-import org.hl7.fhir.r4.model.Factory;
 import org.hl7.fhir.r4.model.ResourceFactory;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 import java.util.*;
+import javax.annotation.Nullable;
 
 /**
  * this class maps the RN base to an R4 implementation

@@ -1,12 +1,11 @@
 package org.hl7.fhir.services.xver;
 
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.exceptions.FHIRException;
-
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.Enumerations;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.UriType;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.json.model.JsonElement;

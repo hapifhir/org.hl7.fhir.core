@@ -33,8 +33,8 @@ package org.hl7.fhir.r5.tools;
 
   
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r5.model.Factory;
 import org.hl7.fhir.r5.model.Base;
+import org.hl7.fhir.r5.model.Factory;
 
 public class TypeFactory extends Factory {
 

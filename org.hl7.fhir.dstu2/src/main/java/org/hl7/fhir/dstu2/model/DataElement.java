@@ -30,20 +30,20 @@ package org.hl7.fhir.dstu2.model;
 */
 
 // Generated on Wed, Jul 13, 2016 05:32+1000 for FHIR v1.0.2
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-
-import org.hl7.fhir.dstu2.model.Enumerations.ConformanceResourceStatus;
-import org.hl7.fhir.dstu2.model.Enumerations.ConformanceResourceStatusEnumFactory;
 import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import ca.uhn.fhir.model.api.annotation.SearchParamDefinition;
-import org.hl7.fhir.instance.model.api.IBaseBackboneElement;
+import org.hl7.fhir.dstu2.model.Enumerations.ConformanceResourceStatus;
+import org.hl7.fhir.dstu2.model.Enumerations.ConformanceResourceStatusEnumFactory;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.instance.model.api.IBaseBackboneElement;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 /**
  * The formal description of a single piece of information that can be gathered

@@ -31,11 +31,10 @@ package org.hl7.fhir.r5.model;
 
 
 
+import org.hl7.fhir.utilities.MergedList.IMatcher;
+
 import java.util.ArrayList;
 import java.util.List;
-
-import org.hl7.fhir.r5.context.IWorkerContext;
-import org.hl7.fhir.utilities.MergedList.IMatcher;
 
 /**
  * A child element or property defined by the FHIR specification

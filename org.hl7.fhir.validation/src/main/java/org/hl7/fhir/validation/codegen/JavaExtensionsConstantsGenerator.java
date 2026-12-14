@@ -1,10 +1,10 @@
 package org.hl7.fhir.validation.codegen;
 
-import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
-
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+
+import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
 
 public class JavaExtensionsConstantsGenerator extends JavaBaseGenerator {
 

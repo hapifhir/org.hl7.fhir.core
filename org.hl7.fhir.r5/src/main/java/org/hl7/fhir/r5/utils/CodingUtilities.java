@@ -30,11 +30,11 @@ package org.hl7.fhir.r5.utils;
  */
 
 
-import java.util.concurrent.TimeoutException;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.Coding;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
+
+import java.util.concurrent.TimeoutException;
 
 public class CodingUtilities {
 

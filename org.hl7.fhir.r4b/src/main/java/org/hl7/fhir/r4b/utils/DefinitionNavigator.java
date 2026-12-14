@@ -29,17 +29,16 @@ package org.hl7.fhir.r4b.utils;
   
  */
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.r4b.context.IWorkerContext;
 import org.hl7.fhir.r4b.model.ElementDefinition;
 import org.hl7.fhir.r4b.model.ElementDefinition.TypeRefComponent;
-
 import org.hl7.fhir.r4b.model.StructureDefinition;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 @Deprecated(forRemoval = true)

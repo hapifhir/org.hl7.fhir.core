@@ -29,20 +29,19 @@ package org.hl7.fhir.utilities.validation;
 
  */
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Objects;
-
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-
 import lombok.Getter;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
 
 public class ValidationMessage implements Comparator<ValidationMessage>, Comparable<ValidationMessage> {
 

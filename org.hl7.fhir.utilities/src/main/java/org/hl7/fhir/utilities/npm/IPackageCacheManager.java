@@ -2,9 +2,9 @@ package org.hl7.fhir.utilities.npm;
 
 import org.hl7.fhir.exceptions.FHIRException;
 
-import javax.annotation.Nullable;
 import java.io.IOException;
 import java.io.InputStream;
+import javax.annotation.Nullable;
 
 public interface IPackageCacheManager {
 

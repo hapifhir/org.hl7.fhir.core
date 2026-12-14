@@ -7,7 +7,6 @@ import org.hl7.fhir.model.core.CodeSystem.PropertyComponent;
 import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.Enumerations.FilterOperator;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetFilterComponent;
-import org.hl7.fhir.standalone.terminology.expansion.ConceptFilter;
 import org.hl7.fhir.model.utilities.CodingUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.regex.RegexTimeout;

@@ -1,15 +1,12 @@
 package org.hl7.fhir.model.utilities;
 
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.CanonicalResource;
-import org.hl7.fhir.model.core.CodeType;
 import org.hl7.fhir.model.core.ContactDetail;
 import org.hl7.fhir.model.core.ContactPoint;
 import org.hl7.fhir.model.core.ContactPoint.ContactPointSystem;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.utilities.HL7WorkGroups;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.VersionUtilities;
 
 public class CanonicalResourceUtilities {
 

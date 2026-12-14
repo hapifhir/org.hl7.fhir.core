@@ -1,21 +1,20 @@
 package org.hl7.fhir.validation.codesystem;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.Coding;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.validation.BaseValidator;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
+
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 @Slf4j
 public class CodingsObserver extends BaseValidator {

@@ -31,18 +31,15 @@ package org.hl7.fhir.r5.openehr;
 
 // Generated on Thu, Mar 23, 2023 19:59+1100 for FHIR v5.0.0
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import org.hl7.fhir.r5.openehr.Enumerations.*;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r5.model.*;
-import org.hl7.fhir.instance.model.api.ICompositeType;
 import ca.uhn.fhir.model.api.annotation.Child;
-import ca.uhn.fhir.model.api.annotation.ChildOrder;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.Description;
-import ca.uhn.fhir.model.api.annotation.Block;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.instance.model.api.ICompositeType;
+import org.hl7.fhir.r5.model.*;
+import org.hl7.fhir.r5.openehr.Enumerations.*;
+
+import java.util.List;
 
 /**
  * Items which are truly boolean data, such as true/false or yes/no answers. For such data, it is important to devise the meanings (usually questions in subjective data) carefully, so that the only allowed results are in fact true or false.
@@ -239,4 +236,3 @@ public class DV_BOOLEAN extends DATA_VALUE implements ICompositeType {
 
 
 }
-

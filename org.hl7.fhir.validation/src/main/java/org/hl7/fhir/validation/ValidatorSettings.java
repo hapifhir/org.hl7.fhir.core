@@ -1,7 +1,5 @@
 package org.hl7.fhir.validation;
 
-import java.util.*;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.model.core.Coding;
@@ -12,6 +10,8 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.validation.instance.utils.DigitalSignatureSupport;
 import org.hl7.fhir.validation.service.utils.ValidationLevel;
+
+import java.util.*;
 
 public class ValidatorSettings extends ValidationOptions {
 

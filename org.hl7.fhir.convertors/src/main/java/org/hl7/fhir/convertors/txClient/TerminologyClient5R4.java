@@ -1,9 +1,5 @@
 package org.hl7.fhir.convertors.txClient;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.util.*;
-
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_50;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Resource;
@@ -20,6 +16,10 @@ import org.hl7.fhir.utilities.ITerminologyRequestIdProvider;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.http.HTTPHeader;
+
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.util.*;
 
 public class TerminologyClient5R4 implements ITerminologyClient5 {
 

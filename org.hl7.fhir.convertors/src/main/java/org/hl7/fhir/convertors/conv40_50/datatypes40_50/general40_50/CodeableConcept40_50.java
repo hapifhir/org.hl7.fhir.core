@@ -35,4 +35,3 @@ public class CodeableConcept40_50 {
     return convertCodeableConcept(src.getConcept());
   }
 }
-

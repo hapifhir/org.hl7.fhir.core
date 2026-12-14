@@ -31,14 +31,14 @@ package org.hl7.fhir.utilities.xml;
 
 
 
+import org.hl7.fhir.utilities.TextStreamWriter;
+import org.hl7.fhir.utilities.Utilities;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
-
-import org.hl7.fhir.utilities.TextStreamWriter;
-import org.hl7.fhir.utilities.Utilities;
 
 
 public class SchematronWriter  extends TextStreamWriter  {

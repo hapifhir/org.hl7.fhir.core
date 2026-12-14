@@ -3,8 +3,8 @@ package org.hl7.fhir.test.profiles.codegen;
 import org.hl7.fhir.model.*;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.profilemodel.PEInstance;
-import org.hl7.fhir.services.profilemodel.gen.*;
 import org.hl7.fhir.services.profilemodel.gen.ValueSet;
+import org.hl7.fhir.services.profilemodel.gen.*;
 
 import java.util.ArrayList;
 import java.util.List;

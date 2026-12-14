@@ -1,8 +1,8 @@
 package org.hl7.fhir.test.profiles;
 
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.MedicinalProductDefinition;
+import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.standalone.testing.TestPackageLoader;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.test.profiles.codegen.DkCoreDeCprIdentifier;

@@ -1,10 +1,10 @@
 package org.hl7.fhir.support.patchups;
 
-import java.io.IOException;
-
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
+
+import java.io.IOException;
 
 @SuppressWarnings("checkstyle:systemout")
 public class JsonProcessor {

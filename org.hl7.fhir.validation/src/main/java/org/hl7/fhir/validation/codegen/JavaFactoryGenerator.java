@@ -27,12 +27,11 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
 */
+import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
+
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
-
-import org.hl7.fhir.model.core.StructureDefinition;
-import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
-import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
 
 
 

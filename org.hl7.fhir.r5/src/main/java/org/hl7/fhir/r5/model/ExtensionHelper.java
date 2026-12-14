@@ -29,10 +29,10 @@ package org.hl7.fhir.r5.model;
   
  */
 
+import org.hl7.fhir.exceptions.FHIRException;
+
 import java.util.ArrayList;
 import java.util.List;
-
-import org.hl7.fhir.exceptions.FHIRException;
 
 /**
  * in a language with helper classes, this would be a helper class (at least, the base exgtension helpers would be)

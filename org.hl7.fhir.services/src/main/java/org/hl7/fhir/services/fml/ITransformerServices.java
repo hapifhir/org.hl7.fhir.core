@@ -1,13 +1,13 @@
 package org.hl7.fhir.services.fml;
 
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses;
-import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.PathEngineException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.Coding;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses;
+import org.hl7.fhir.services.fhirpath.TypeDetails;
 
 import java.util.List;
 

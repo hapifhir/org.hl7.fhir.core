@@ -1,12 +1,11 @@
 package org.hl7.fhir.r5.model;
 
+import lombok.Getter;
+import org.hl7.fhir.utilities.npm.NpmPackage;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import lombok.Getter;
-import lombok.Setter;
-import org.hl7.fhir.utilities.npm.NpmPackage;
 
 public class PackageInformation {
   private String id;

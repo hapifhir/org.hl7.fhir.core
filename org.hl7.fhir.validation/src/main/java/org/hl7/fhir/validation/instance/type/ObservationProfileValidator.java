@@ -1,7 +1,7 @@
 package org.hl7.fhir.validation.instance.type;
 
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;

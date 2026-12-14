@@ -1,10 +1,5 @@
 package org.hl7.fhir.r5.terminologies.utilities;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
-
 import org.hl7.fhir.r5.model.BackboneElement;
 import org.hl7.fhir.r5.model.BackboneType;
 import org.hl7.fhir.r5.model.Base;
@@ -15,6 +10,10 @@ import org.hl7.fhir.r5.model.Parameters.ParametersParameterComponent;
 import org.hl7.fhir.r5.model.Property;
 import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.utilities.UserDataNames;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Finds modifier extensions in a terminology resource (or in the parameters of a request). The terminology

@@ -29,11 +29,9 @@ package org.hl7.fhir.r4.model;
   
  */
 
-import org.hl7.fhir.utilities.Utilities;
-
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import org.hl7.fhir.utilities.Utilities;
 
 /**
  * Represents a Time datatype, per the FHIR specification. A time is a

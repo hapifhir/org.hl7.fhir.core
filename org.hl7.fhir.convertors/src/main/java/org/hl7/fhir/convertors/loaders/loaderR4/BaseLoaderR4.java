@@ -1,13 +1,12 @@
 package org.hl7.fhir.convertors.loaders.loaderR4;
 
-import javax.annotation.Nonnull;
-
-import org.hl7.fhir.r4.context.SimpleWorkerContext.IContextResourceLoader;
-import org.hl7.fhir.r4.model.Resource;
-
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.hl7.fhir.r4.context.SimpleWorkerContext.IContextResourceLoader;
+import org.hl7.fhir.r4.model.Resource;
+
+import javax.annotation.Nonnull;
 
 @Accessors(chain = true)
 public abstract class BaseLoaderR4 implements IContextResourceLoader {

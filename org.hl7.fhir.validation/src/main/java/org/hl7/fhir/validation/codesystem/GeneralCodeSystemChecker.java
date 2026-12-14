@@ -1,14 +1,13 @@
 package org.hl7.fhir.validation.codesystem;
 
-import java.util.List;
-
-import javax.annotation.Nonnull;
-
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.validation.ValidatorSettings;
+
+import java.util.List;
+import javax.annotation.Nonnull;
 
 public class GeneralCodeSystemChecker extends CodeSystemChecker {
 

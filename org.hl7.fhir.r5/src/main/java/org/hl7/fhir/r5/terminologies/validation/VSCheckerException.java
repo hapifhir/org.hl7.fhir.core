@@ -1,10 +1,10 @@
 package org.hl7.fhir.r5.terminologies.validation;
 
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
+
+import java.util.List;
 
 
 

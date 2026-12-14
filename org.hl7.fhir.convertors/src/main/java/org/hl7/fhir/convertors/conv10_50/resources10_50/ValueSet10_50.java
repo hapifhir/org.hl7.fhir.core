@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv10_50.resources10_50;
 
-import java.util.List;
-
 import org.hl7.fhir.convertors.VersionConvertorConstants;
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_10_50;
 import org.hl7.fhir.convertors.context.ConversionContext10_50;
@@ -25,6 +23,8 @@ import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r5.model.Enumerations;
 import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.r5.terminologies.CodeSystemUtilities;
+
+import java.util.List;
 
 public class ValueSet10_50 {
 

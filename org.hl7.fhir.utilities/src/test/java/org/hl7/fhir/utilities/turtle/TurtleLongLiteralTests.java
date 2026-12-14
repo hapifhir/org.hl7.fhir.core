@@ -1,11 +1,11 @@
 package org.hl7.fhir.utilities.turtle;
 
-import java.util.Map;
-
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.Map;
 
 class TurtleLongLiteralTests {
 

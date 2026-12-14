@@ -1,21 +1,14 @@
 package org.hl7.fhir.r4b.test;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Stream;
-
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4b.context.IWorkerContext;
+import org.hl7.fhir.r4b.elementmodel.Element;
+import org.hl7.fhir.r4b.elementmodel.Manager;
+import org.hl7.fhir.r4b.elementmodel.Manager.FhirFormat;
+import org.hl7.fhir.r4b.formats.JsonParser;
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.Patient;
 import org.hl7.fhir.r4b.model.Resource;
-import org.hl7.fhir.r4b.formats.JsonParser;
-import org.hl7.fhir.r4b.elementmodel.Manager.FhirFormat;
-import org.hl7.fhir.r4b.elementmodel.Element;
-import org.hl7.fhir.r4b.elementmodel.Manager;
-import org.hl7.fhir.r4b.context.IWorkerContext;
 import org.hl7.fhir.r4b.test.utils.TestingUtilities;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
@@ -24,6 +17,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Base.compareDeep() / equalsDeep() on real parsed content, in all four combinations of the element model and the

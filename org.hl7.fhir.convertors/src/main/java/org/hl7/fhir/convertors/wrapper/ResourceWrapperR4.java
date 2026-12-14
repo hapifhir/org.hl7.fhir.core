@@ -1,8 +1,5 @@
 package org.hl7.fhir.convertors.wrapper;
 
-import java.util.Collection;
-import java.util.Locale;
-
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.DomainResource;
 import org.hl7.fhir.r4.model.ElementDefinition;
@@ -15,6 +12,9 @@ import org.hl7.fhir.r5.renderers.utils.RenderingContext;
 import org.hl7.fhir.r5.renderers.utils.ResourceWrapper;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.util.Collection;
+import java.util.Locale;
 
 /** 
  * An R4 wrapper for the R5 rendering framework - use this to feed R4 resources directly

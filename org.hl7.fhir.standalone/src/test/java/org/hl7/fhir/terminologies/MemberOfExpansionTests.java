@@ -1,12 +1,7 @@
 package org.hl7.fhir.terminologies;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.util.List;
-import java.util.stream.Stream;
-
-import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.CodeType;
 import org.hl7.fhir.model.core.CodeableConcept;
@@ -23,6 +18,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * memberOf() against a value set whose code system isn't available (core #2664): the answer comes from the

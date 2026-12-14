@@ -33,9 +33,10 @@ package org.hl7.fhir.r4.model;
 /* added from java-adornments.txt:
  * import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
  */
-import java.util.ArrayList;
-import java.util.List;
-
+import ca.uhn.fhir.model.api.annotation.Block;
+import ca.uhn.fhir.model.api.annotation.Child;
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import ca.uhn.fhir.model.api.annotation.Description;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.IBaseDatatypeElement;
 import org.hl7.fhir.instance.model.api.ICompositeType;
@@ -45,10 +46,8 @@ import org.hl7.fhir.r4.utils.ToolingExtensions;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 
-import ca.uhn.fhir.model.api.annotation.Block;
-import ca.uhn.fhir.model.api.annotation.Child;
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
-import ca.uhn.fhir.model.api.annotation.Description;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Captures constraints on each element within the resource, profile, or

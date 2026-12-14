@@ -2,13 +2,12 @@ package org.hl7.fhir.services.testfactory.dataprovider;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.CSVReader;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 
 public class CSVDataProvider extends TableDataProvider {

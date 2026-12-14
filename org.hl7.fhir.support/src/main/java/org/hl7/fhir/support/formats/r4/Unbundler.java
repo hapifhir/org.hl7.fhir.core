@@ -29,10 +29,6 @@ package org.hl7.fhir.support.formats.r4;
   
  */
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-
 import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4.formats.JsonParser;
@@ -43,6 +39,9 @@ import org.hl7.fhir.r4.model.Resource;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
 
 @Deprecated(forRemoval = true)
 public class Unbundler {

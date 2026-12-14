@@ -14,12 +14,12 @@ import org.hl7.fhir.services.validation.constants.ReferenceValidationPolicy;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
+import javax.annotation.Nonnull;
 
 @Slf4j
 public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation {

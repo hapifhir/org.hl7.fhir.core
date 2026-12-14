@@ -29,15 +29,15 @@ package org.hl7.fhir.dstu2.model;
   
  */
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.instance.model.api.IBase;
+import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.instance.model.api.IBase;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 public abstract class Base implements Serializable, IBase {
 

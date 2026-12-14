@@ -28,10 +28,10 @@ package org.hl7.fhir.services.profilemodel;
   POSSIBILITY OF SUCH DAMAGE.
   */
 
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.SlicingRules;
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 
 import java.util.ArrayList;
 import java.util.List;

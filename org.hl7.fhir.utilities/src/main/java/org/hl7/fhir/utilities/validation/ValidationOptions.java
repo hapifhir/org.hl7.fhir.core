@@ -2,7 +2,6 @@ package org.hl7.fhir.utilities.validation;
 
 import lombok.Getter;
 import lombok.Setter;
-import lombok.With;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.AcceptLanguageHeader;

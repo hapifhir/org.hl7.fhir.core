@@ -1,13 +1,5 @@
 package org.hl7.fhir.terminologies;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-
-import java.io.IOException;
-import java.util.HashSet;
-
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.CanonicalType;
 import org.hl7.fhir.model.core.CodeSystem;
@@ -28,6 +20,14 @@ import org.hl7.fhir.standalone.terminology.utilities.TerminologyOperationContext
 import org.hl7.fhir.standalone.terminology.validation.ValueSetValidator;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.util.HashSet;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 /**
  * Parameters, properties and extensions without a value are skipped, not dereferenced. ValueSet.expansion.parameter.value[x]

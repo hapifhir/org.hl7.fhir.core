@@ -2,8 +2,8 @@ package org.hl7.fhir.terminologies.client;
 
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.Bundle;
-import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.core.CapabilityStatement;
+import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.core.TerminologyCapabilities;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.services.client.ITerminologyClientFactoryN;

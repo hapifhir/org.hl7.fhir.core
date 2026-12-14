@@ -1,14 +1,13 @@
 package org.hl7.fhir.convertors.advisors.impl;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
-import javax.annotation.Nonnull;
-
 import org.hl7.fhir.convertors.advisors.interfaces.BaseAdvisor50;
 import org.hl7.fhir.r5.model.DataType;
 import org.hl7.fhir.r5.model.Expression;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import javax.annotation.Nonnull;
 
 public class BaseAdvisor_10_50 extends BaseAdvisor50<org.hl7.fhir.dstu2.model.Extension> {
 

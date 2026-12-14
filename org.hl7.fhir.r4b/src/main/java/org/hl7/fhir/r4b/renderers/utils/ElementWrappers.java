@@ -1,27 +1,18 @@
 package org.hl7.fhir.r4b.renderers.utils;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.output.ByteArrayOutputStream;
-import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.r4b.conformance.ProfileUtilities.ElementDefinitionResolution;
 import org.hl7.fhir.r4b.elementmodel.Element;
 import org.hl7.fhir.r4b.elementmodel.XmlParser;
 import org.hl7.fhir.r4b.formats.IParser.OutputStyle;
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.ElementDefinition;
-import org.hl7.fhir.r4b.model.Property;
 import org.hl7.fhir.r4b.model.Narrative.NarrativeStatus;
+import org.hl7.fhir.r4b.model.Property;
 import org.hl7.fhir.r4b.model.StringType;
 import org.hl7.fhir.r4b.model.StructureDefinition;
-import org.hl7.fhir.r4b.renderers.ResourceRenderer;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.BaseWrapper;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.PropertyWrapper;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.RendererWrapperImpl;
@@ -30,6 +21,12 @@ import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.WrapperBaseImpl;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 @Deprecated(forRemoval = true)
 @Slf4j

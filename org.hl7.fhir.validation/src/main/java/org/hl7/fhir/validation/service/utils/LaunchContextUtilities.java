@@ -1,8 +1,8 @@
 package org.hl7.fhir.validation.service.utils;
 
-import java.util.Map;
-
 import org.hl7.fhir.exceptions.FHIRException;
+
+import java.util.Map;
 
 /**
  * Parses the launch contexts named on the command line.

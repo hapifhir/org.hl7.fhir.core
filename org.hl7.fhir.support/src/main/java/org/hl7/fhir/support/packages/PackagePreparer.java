@@ -29,15 +29,15 @@ package org.hl7.fhir.support.packages;
   
  */
 
-import java.io.File;
-import java.io.IOException;
-
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_30_40;
 import org.hl7.fhir.dstu3.model.Bundle;
 import org.hl7.fhir.dstu3.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.File;
+import java.io.IOException;
 
 /*
  * load reosurces in xml format, and sve them in package format (json, with correct name

@@ -1,12 +1,11 @@
 package org.hl7.fhir.r5.terminologies.expansion;
 
-import java.util.List;
-import java.util.concurrent.TimeoutException;
-
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
-
 import org.hl7.fhir.utilities.regex.RegexTimeout;
+
+import java.util.List;
+import java.util.concurrent.TimeoutException;
 
 
 public class RegexFilter extends ConceptFilter {

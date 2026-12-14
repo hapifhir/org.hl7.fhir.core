@@ -28,9 +28,7 @@ package org.hl7.fhir.r5.model;
   POSSIBILITY OF SUCH DAMAGE.
   */
 
-import java.io.Serializable;
-import java.util.*;
-
+import ca.uhn.fhir.model.api.IElement;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.IBase;
 import org.hl7.fhir.r5.fhirpath.FHIRPathEngine;
@@ -39,7 +37,8 @@ import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
-import ca.uhn.fhir.model.api.IElement;
+import java.io.Serializable;
+import java.util.*;
 
 public abstract class Base implements Serializable, IBase, IElement {
 

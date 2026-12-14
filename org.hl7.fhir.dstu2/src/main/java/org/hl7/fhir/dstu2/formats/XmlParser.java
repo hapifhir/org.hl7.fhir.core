@@ -30,13 +30,13 @@ package org.hl7.fhir.dstu2.formats;
 */
 
 // Generated on Wed, Jul 13, 2016 05:32+1000 for FHIR v1.0.2
-import java.io.IOException;
-
 import org.hl7.fhir.dstu2.model.*;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.utilities.Utilities;
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
+
+import java.io.IOException;
 
 public class XmlParser extends XmlParserBase {
 

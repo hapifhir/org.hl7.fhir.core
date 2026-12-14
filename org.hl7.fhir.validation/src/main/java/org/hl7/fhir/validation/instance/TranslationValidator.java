@@ -23,9 +23,9 @@ import org.hl7.fhir.validation.BaseValidator;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 
-import javax.annotation.Nonnull;
-import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.*;
+import javax.annotation.Nonnull;
 
 /**
  * Uses the ConceptMaps known to the context to comment on the set of codings in a CodeableConcept.

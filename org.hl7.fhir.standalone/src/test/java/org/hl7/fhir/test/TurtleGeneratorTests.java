@@ -1,18 +1,18 @@
 package org.hl7.fhir.test;
 
 import org.fhir.ucum.UcumException;
+import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
+import org.hl7.fhir.model.core.NamingSystem;
+import org.hl7.fhir.model.core.NamingSystem.NamingSystemIdentifierType;
+import org.hl7.fhir.model.core.NamingSystem.NamingSystemType;
 import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.services.elementmodel.ParserBase;
 import org.hl7.fhir.services.elementmodel.ParserBase.IdRenderingPolicy;
 import org.hl7.fhir.services.elementmodel.ParserBase.ValidationPolicy;
 import org.hl7.fhir.services.elementmodel.TurtleParser;
 import org.hl7.fhir.services.elementmodel.TurtleParserR6;
-import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
-import org.hl7.fhir.model.core.NamingSystem;
-import org.hl7.fhir.model.core.NamingSystem.NamingSystemIdentifierType;
-import org.hl7.fhir.model.core.NamingSystem.NamingSystemType;
 import org.hl7.fhir.services.utilities.NamingSystemUtilities;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
@@ -30,8 +30,8 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.*;
 import java.util.stream.Collectors;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

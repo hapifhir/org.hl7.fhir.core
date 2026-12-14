@@ -1,12 +1,11 @@
 package org.hl7.fhir.validation;
 
+import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.npm.NpmPackageIndexBuilder;
 
 import java.sql.*;
-
-import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class SQLiteINpmPackageIndexBuilderDBImpl implements NpmPackageIndexBuilder.INpmPackageIndexBuilderDBImpl {

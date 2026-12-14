@@ -8,13 +8,13 @@ import org.hl7.fhir.model.core.formats.ParserBase;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.regex.RegexConstants;
 
-import javax.xml.XMLConstants;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.net.URI;
+import javax.xml.XMLConstants;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

@@ -29,12 +29,6 @@ package org.hl7.fhir.r5.terminologies.client;
   
  */
 
-import java.net.URISyntaxException;
-import java.util.EnumSet;
-import java.util.Map;
-
-import java.io.IOException;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.utils.client.FHIRToolingClient;
@@ -45,6 +39,11 @@ import org.hl7.fhir.utilities.ITerminologyRequestIdProvider;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.http.HTTPHeader;
+
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.util.EnumSet;
+import java.util.Map;
 
 public class TerminologyClient5R5 implements ITerminologyClient5 {
 

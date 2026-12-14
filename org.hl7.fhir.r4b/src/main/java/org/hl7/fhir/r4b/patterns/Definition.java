@@ -30,11 +30,7 @@ package org.hl7.fhir.r4b.patterns;
 */
 
 // Generated on Wed, May 8, 2019 10:40+1000 for FHIR v4.1.0
-import java.util.Date;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
-
 import org.hl7.fhir.r4b.model.BooleanType;
 import org.hl7.fhir.r4b.model.CanonicalType;
 import org.hl7.fhir.r4b.model.CodeableConcept;
@@ -51,6 +47,9 @@ import org.hl7.fhir.r4b.model.Reference;
 import org.hl7.fhir.r4b.model.StringType;
 import org.hl7.fhir.r4b.model.UriType;
 import org.hl7.fhir.r4b.model.UsageContext;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * A pattern to be followed by resources that represent a specific proposal,

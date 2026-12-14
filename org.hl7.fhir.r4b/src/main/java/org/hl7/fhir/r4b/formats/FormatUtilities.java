@@ -30,12 +30,6 @@ package org.hl7.fhir.r4b.formats;
  */
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-
-import java.math.BigDecimal;
-import java.net.URI;
-
 import org.apache.commons.codec.binary.Base64;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.elementmodel.Manager.FhirFormat;
@@ -43,6 +37,10 @@ import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.regex.RegexConstants;
 
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.net.URI;
 import javax.xml.XMLConstants;
 
 public abstract class FormatUtilities {

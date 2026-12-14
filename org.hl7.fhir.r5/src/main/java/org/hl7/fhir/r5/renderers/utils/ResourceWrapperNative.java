@@ -1,8 +1,5 @@
 package org.hl7.fhir.r5.renderers.utils;
 
-import java.util.Collection;
-import java.util.Locale;
-
 import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.model.DomainResource;
 import org.hl7.fhir.r5.model.ElementDefinition;
@@ -11,9 +8,11 @@ import org.hl7.fhir.r5.model.Narrative;
 import org.hl7.fhir.r5.model.Property;
 import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.utilities.UserDataNames;
-
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.util.Collection;
+import java.util.Locale;
 
 /** 
  * This class is used to walk through the resources when rendering, whether

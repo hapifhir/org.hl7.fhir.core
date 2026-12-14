@@ -29,8 +29,6 @@ package org.hl7.fhir.support.terminology;
   
  */
 
-import java.io.IOException;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4.formats.IParser.OutputStyle;
@@ -46,6 +44,8 @@ import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.utilities.CSVReader;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.IOException;
 
 public class NUCCConvertor {
 

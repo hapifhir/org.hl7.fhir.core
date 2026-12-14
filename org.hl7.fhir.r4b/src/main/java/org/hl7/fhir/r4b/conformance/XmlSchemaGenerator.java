@@ -58,7 +58,17 @@ POSSIBILITY OF SUCH DAMAGE.
   
  */
 
-import java.io.FileOutputStream;
+
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4b.context.IWorkerContext;
+import org.hl7.fhir.r4b.model.ElementDefinition;
+import org.hl7.fhir.r4b.model.ElementDefinition.PropertyRepresentation;
+import org.hl7.fhir.r4b.model.ElementDefinition.TypeRefComponent;
+import org.hl7.fhir.r4b.model.StructureDefinition;
+import org.hl7.fhir.r4b.utils.ToolingExtensions;
+import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 import java.io.IOException;
 import java.io.OutputStreamWriter;
@@ -70,18 +80,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4b.context.IWorkerContext;
-import org.hl7.fhir.r4b.model.ElementDefinition;
-import org.hl7.fhir.r4b.model.ElementDefinition.PropertyRepresentation;
-import org.hl7.fhir.r4b.model.ElementDefinition.TypeRefComponent;
-import org.hl7.fhir.r4b.model.StructureDefinition;
-import org.hl7.fhir.r4b.utils.ToolingExtensions;
-import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 
 @Deprecated(forRemoval = true)

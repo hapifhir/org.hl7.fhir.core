@@ -1,5 +1,30 @@
 package org.hl7.fhir.r4b.comparison;
 
+import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.exceptions.PathEngineException;
+import org.hl7.fhir.r4b.comparison.CodeSystemComparer.CodeSystemComparison;
+import org.hl7.fhir.r4b.comparison.ProfileComparer.ProfileComparison;
+import org.hl7.fhir.r4b.comparison.ResourceComparer.PlaceHolderComparison;
+import org.hl7.fhir.r4b.comparison.ResourceComparer.ResourceComparison;
+import org.hl7.fhir.r4b.comparison.ValueSetComparer.ValueSetComparison;
+import org.hl7.fhir.r4b.conformance.ProfileUtilities;
+import org.hl7.fhir.r4b.context.IWorkerContext;
+import org.hl7.fhir.r4b.fhirpath.ExpressionNode.CollectionStatus;
+import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.r4b.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
+import org.hl7.fhir.r4b.fhirpath.IHostApplicationServices;
+import org.hl7.fhir.r4b.fhirpath.TypeDetails;
+import org.hl7.fhir.r4b.formats.IParser.OutputStyle;
+import org.hl7.fhir.r4b.model.*;
+import org.hl7.fhir.r4b.utils.LiquidEngine;
+import org.hl7.fhir.r4b.utils.LiquidEngine.LiquidDocument;
+import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -10,33 +35,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
-import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.exceptions.PathEngineException;
-import org.hl7.fhir.r4b.comparison.CodeSystemComparer.CodeSystemComparison;
-import org.hl7.fhir.r4b.comparison.ProfileComparer.ProfileComparison;
-import org.hl7.fhir.r4b.comparison.ResourceComparer.PlaceHolderComparison;
-import org.hl7.fhir.r4b.comparison.ResourceComparer.ResourceComparison;
-import org.hl7.fhir.r4b.comparison.ValueSetComparer.ValueSetComparison;
-
-import org.hl7.fhir.r4b.conformance.ProfileUtilities;
-import org.hl7.fhir.r4b.context.IWorkerContext;
-import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.r4b.fhirpath.TypeDetails;
-import org.hl7.fhir.r4b.fhirpath.ExpressionNode.CollectionStatus;
-import org.hl7.fhir.r4b.fhirpath.IHostApplicationServices;
-import org.hl7.fhir.r4b.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
-import org.hl7.fhir.r4b.formats.IParser.OutputStyle;
-import org.hl7.fhir.r4b.model.*;
-import org.hl7.fhir.r4b.utils.LiquidEngine;
-import org.hl7.fhir.r4b.utils.LiquidEngine.LiquidDocument;
-import org.hl7.fhir.utilities.FileUtilities;
-
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 
 
 @Slf4j

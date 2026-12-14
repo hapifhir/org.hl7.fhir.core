@@ -1,9 +1,6 @@
 package org.hl7.fhir.model.utilities;
 
-import java.io.IOException;
-
 import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.CodeType;
 import org.hl7.fhir.model.core.Enumerations;
 import org.hl7.fhir.model.core.Enumerations.FilterOperator;
@@ -11,6 +8,9 @@ import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetFilterComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetComposeComponent;
+import org.hl7.fhir.model.core.formats.JsonParser;
+
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;

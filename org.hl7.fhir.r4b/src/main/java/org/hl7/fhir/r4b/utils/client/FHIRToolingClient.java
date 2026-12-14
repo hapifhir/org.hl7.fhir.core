@@ -31,11 +31,9 @@ package org.hl7.fhir.r4b.utils.client;
 
 import lombok.Getter;
 import lombok.Setter;
-
 import org.hl7.fhir.exceptions.FHIRException;
-
-import org.hl7.fhir.r4b.model.*;
 import org.hl7.fhir.r4b.model.Parameters.ParametersParameterComponent;
+import org.hl7.fhir.r4b.model.*;
 import org.hl7.fhir.r4b.utils.client.network.ByteUtils;
 import org.hl7.fhir.r4b.utils.client.network.Client;
 import org.hl7.fhir.r4b.utils.client.network.ResourceRequest;

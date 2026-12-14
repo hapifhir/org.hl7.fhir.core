@@ -29,14 +29,12 @@ package org.hl7.fhir.r5.model;
   
  */
 
-import java.util.Calendar;
-
-import org.hl7.fhir.utilities.Utilities;
-
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.parser.DataFormatException;
+import org.hl7.fhir.utilities.Utilities;
+
+import java.util.Calendar;
 
 /**
  * Represents a Time datatype, per the FHIR specification. A time is a specification of hours and minutes (and optionally milliseconds), with NO date and NO timezone information attached. It is

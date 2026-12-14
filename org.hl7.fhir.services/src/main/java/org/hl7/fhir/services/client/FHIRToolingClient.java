@@ -17,9 +17,9 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.*;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -789,4 +789,3 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
   }
 
 }
-

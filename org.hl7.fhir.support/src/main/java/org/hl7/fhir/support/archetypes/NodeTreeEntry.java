@@ -1,9 +1,9 @@
 package org.hl7.fhir.support.archetypes;
 
+import lombok.Data;
+
 import java.util.ArrayList;
 import java.util.List;
-
-import lombok.Data;
 
 @Data
 public class NodeTreeEntry {

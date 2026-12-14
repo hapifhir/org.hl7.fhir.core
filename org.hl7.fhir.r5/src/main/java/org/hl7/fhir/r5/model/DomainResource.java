@@ -31,22 +31,20 @@ package org.hl7.fhir.r5.model;
 
 // Generated on Thu, Mar 23, 2023 19:59+1100 for FHIR v5.0.0
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
+import ca.uhn.fhir.model.api.annotation.Child;
+import ca.uhn.fhir.model.api.annotation.Description;
+import ca.uhn.fhir.model.api.annotation.SearchParamDefinition;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.IBaseHasExtensions;
 import org.hl7.fhir.instance.model.api.IBaseHasModifierExtensions;
 import org.hl7.fhir.instance.model.api.IDomainResource;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
-
 import org.hl7.fhir.utilities.StandardsStatus;
 import org.hl7.fhir.utilities.Utilities;
 
-import ca.uhn.fhir.model.api.annotation.Child;
-import ca.uhn.fhir.model.api.annotation.Description;
-import ca.uhn.fhir.model.api.annotation.SearchParamDefinition;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 /**
  * A resource that includes narrative, extensions, and contained resources.
  */
@@ -667,4 +665,3 @@ public void checkNoModifiers(String noun, String verb) throws FHIRException {
 // end addition
 
 }
-

@@ -1,11 +1,11 @@
 package org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N;
 
-import java.util.List;
-import java.util.function.Supplier;
-
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionDatatype40_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.ExtendedContactDetail;
+
+import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * R5 replaced telecom with contact (ExtendedContactDetail) in resources whose R4 versions only have telecom

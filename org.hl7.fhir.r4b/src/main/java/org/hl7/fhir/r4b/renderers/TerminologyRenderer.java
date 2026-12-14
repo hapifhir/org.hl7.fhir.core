@@ -1,10 +1,5 @@
 package org.hl7.fhir.r4b.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4b.context.IWorkerContext.ValidationResult;
@@ -17,7 +12,6 @@ import org.hl7.fhir.r4b.model.ConceptMap;
 import org.hl7.fhir.r4b.model.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.r4b.model.ConceptMap.SourceElementComponent;
 import org.hl7.fhir.r4b.model.ConceptMap.TargetElementComponent;
-import org.hl7.fhir.r4b.model.DomainResource;
 import org.hl7.fhir.r4b.model.Questionnaire;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.model.StructureDefinition;
@@ -31,6 +25,11 @@ import org.hl7.fhir.r4b.utils.ToolingExtensions;
 import org.hl7.fhir.utilities.CanonicalPair;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Rendering framework:

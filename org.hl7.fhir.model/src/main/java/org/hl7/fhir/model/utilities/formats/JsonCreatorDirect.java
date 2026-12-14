@@ -32,7 +32,6 @@ package org.hl7.fhir.model.utilities.formats;
 
 import org.hl7.fhir.utilities.Utilities;
 
-import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.Writer;
 import java.math.BigDecimal;

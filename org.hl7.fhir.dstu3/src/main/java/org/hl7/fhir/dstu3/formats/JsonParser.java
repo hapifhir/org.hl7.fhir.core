@@ -30,15 +30,14 @@ package org.hl7.fhir.dstu3.formats;
 */
 
 // Generated on Mon, Apr 17, 2017 08:38+1000 for FHIR v3.0.x
-import java.io.IOException;
-
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import org.hl7.fhir.dstu3.model.*;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import java.io.IOException;
 
 public class JsonParser extends JsonParserBase {
 

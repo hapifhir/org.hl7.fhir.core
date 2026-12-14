@@ -30,7 +30,6 @@ package org.hl7.fhir.validation.instance;
  */
 
 import org.hl7.fhir.exceptions.FHIRException;
-
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.ValidatorSession;

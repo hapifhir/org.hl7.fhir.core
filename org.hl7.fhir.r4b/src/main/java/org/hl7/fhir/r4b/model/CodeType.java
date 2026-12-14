@@ -29,12 +29,10 @@ package org.hl7.fhir.r4b.model;
   
  */
 
-import static org.apache.commons.lang3.StringUtils.defaultString;
-
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.xhtml.XhtmlNode;
-
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import org.hl7.fhir.utilities.Utilities;
+
+import static org.apache.commons.lang3.StringUtils.defaultString;
 
 /**
  * Primitive type "code" in FHIR, when not bound to an enumerated list of codes

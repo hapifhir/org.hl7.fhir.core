@@ -2,9 +2,9 @@ package org.hl7.fhir.services.liquid;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
-
 import org.hl7.fhir.utilities.json.model.JsonArray;
 import org.hl7.fhir.utilities.json.model.JsonElement;
+
 import java.util.EnumSet;
 
 // this class exists to allow the Liquid Engine to be used against raw JSON

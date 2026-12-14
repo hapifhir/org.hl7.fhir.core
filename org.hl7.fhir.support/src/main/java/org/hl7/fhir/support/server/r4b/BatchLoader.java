@@ -29,14 +29,6 @@ package org.hl7.fhir.support.server.r4b;
   
  */
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.util.UUID;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.formats.IParser;
 import org.hl7.fhir.r4b.formats.JsonParser;
@@ -48,6 +40,12 @@ import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.utils.client.FHIRToolingClient;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 @Deprecated(forRemoval = true)
 @SuppressWarnings("checkstyle:systemout")

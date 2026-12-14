@@ -30,10 +30,6 @@ package org.hl7.fhir.r4b.conformance;
  */
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.util.*;
-
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -46,9 +42,9 @@ import org.hl7.fhir.r4b.context.IWorkerContext.ValidationResult;
 import org.hl7.fhir.r4b.elementmodel.ObjectConverter;
 import org.hl7.fhir.r4b.elementmodel.Property;
 import org.hl7.fhir.r4b.fhirpath.ExpressionNode;
-import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r4b.fhirpath.ExpressionNode.Kind;
 import org.hl7.fhir.r4b.fhirpath.ExpressionNode.Operation;
+import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r4b.formats.IParser;
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.BooleanType;
@@ -106,7 +102,6 @@ import org.hl7.fhir.r4b.utils.formats.CSVWriter;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.MarkDownProcessor;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -127,6 +122,10 @@ import org.hl7.fhir.utilities.xml.SchematronWriter;
 import org.hl7.fhir.utilities.xml.SchematronWriter.Rule;
 import org.hl7.fhir.utilities.xml.SchematronWriter.SchematronType;
 import org.hl7.fhir.utilities.xml.SchematronWriter.Section;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.*;
 
 /**
  * This class provides a set of utility operations for working with Profiles.

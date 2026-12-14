@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N;
 
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.convertors.VersionConvertorConstants;
 import org.hl7.fhir.convertors.context.ConversionContext43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.BackboneElement43_N;
@@ -18,15 +16,17 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.UnsignedInt4
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Uri43_N;
 import org.hl7.fhir.convertors.conv43_N.resources43_N.Enumerations43_N;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.ElementDefinition;
+import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingAdditionalComponent;
+import org.hl7.fhir.model.core.UsageContext;
 import org.hl7.fhir.r4b.model.BooleanType;
 import org.hl7.fhir.r4b.model.CanonicalType;
 import org.hl7.fhir.r4b.model.Extension;
 import org.hl7.fhir.r4b.model.MarkdownType;
 import org.hl7.fhir.r4b.model.StringType;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.core.ElementDefinition;
-import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingAdditionalComponent;
-import org.hl7.fhir.model.core.UsageContext;
+
+import java.util.stream.Collectors;
 
 public class ElementDefinition43_N {
   
