@@ -67,9 +67,19 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
  *   they leave out isn't known</li>
  * </ul>
  *
- * <p>The analysis of one regex is limited ({@link #MAX_LENGTH}, {@link #MAX_DEPTH}, and the work done). Whoever
- * checks many regexes from content they don't trust should check them against a {@link Budget}, which limits
- * the work done for all of them, and remembers the regexes it has seen.</p>
+ * <p>The analysis of one regex is limited ({@link #MAX_LENGTH}, {@link #MAX_DEPTH}, and the work done). So is the
+ * work a checker does for all the regexes it is given: a checker is made for a set of regexes that belong together
+ * (all those of one validation session, say), so that content with a great many regexes that are expensive to
+ * analyse can't take much time. Once the work is used up, no more regexes are analysed. Real content comes nowhere
+ * near it - this is a defence against content built to be expensive. A checker also remembers the regexes it has
+ * checked, so a regex that turns up many times is analysed once.</p>
+ *
+ * <p>Everything that takes more time than the length of the regex accounts for is counted as work (charge()): a unit
+ * is a step of a loop, or a range of a character set that is read or written (a Unicode property has hundreds of
+ * ranges). The parser and the analysis belong to the checker, and the operations on character sets are the
+ * checker's, so that none of it can be done without being counted.</p>
+ *
+ * <p>Not thread safe.</p>
  *
  * <p>A regex that isn't a regex at all (an unclosed group, say) isn't analysed for ReDoS: no engine will run it.</p>
  */
@@ -126,11 +136,13 @@ public class RegexChecker {
   /** a counted repeat of up to this many is followed exactly (see above) */
   public static final int MAX_EXACT_REPEAT = 4;
 
-  /** the size of the automaton, and the work done on it, before a regex is reported as too complex to analyse */
+  /** the size of the automaton, and the work done on the regex, before it is reported as too complex to analyse */
   private static final int MAX_POSITIONS = 1000;
   private static final int MAX_WORK = 20000000;
 
   private static final int MAX_CODE_POINT = 0x10FFFF;
+  /** a node's width that hasn't been worked out (-1 is a width that varies) */
+  private static final int WIDTH_UNKNOWN = -2;
 
   /** the regex is over one of the limits on what is analysed; the issue is what to report */
   private static class NotAnalysedException extends RuntimeException {
@@ -143,71 +155,52 @@ public class RegexChecker {
     }
   }
 
+  /** the work allowed by default: a few regexes that each take as much analysis as one regex is allowed */
+  public static final long DEFAULT_WORK = 5L * MAX_WORK;
+  /** what a regex costs before any analysis (this limits how many regexes are remembered) */
+  private static final int BASE_COST = 1000;
+
+  private long remaining;
+  private boolean skipped;
+  private boolean notified;
+  private final Map<String, List<RegexIssue>> checked = new HashMap<>();
+  /** the work done so far on the regex that is being analysed */
+  private long work;
+
+  /** a checker that may do the default amount of work */
+  public RegexChecker() {
+    this(DEFAULT_WORK);
+  }
+
+  /** @param work how much work is allowed. One regex can take up to about 20 million, but takes a few thousand if it's an ordinary one */
+  public RegexChecker(long work) {
+    this.remaining = work;
+  }
+
+  /** whether the work is used up: regexes that haven't been seen before are no longer checked */
+  public boolean isExhausted() {
+    return remaining <= 0;
+  }
+
   /**
-   * A limit on the work done to check a set of regexes that belong together (all those of one validation session,
-   * say), so that content with a great many regexes that are expensive to analyse can't take much time: once the
-   * work is used up, no more regexes are analysed. Real content comes nowhere near it - this is a defence against
-   * content built to be expensive. It also remembers the regexes it has checked, so a regex that turns up many
-   * times is analysed once.
-   *
-   * <p>Not thread safe.</p>
+   * @return true the first time it's called after a regex went unchecked because the work was used up, so that
+   * whoever is checking can say so, once
    */
-  public static class Budget {
-    /** the work allowed by default: a few regexes that each take as much analysis as one regex is allowed */
-    public static final long DEFAULT_WORK = 5L * MAX_WORK;
-    /** what a regex costs before any analysis (this limits how many regexes are remembered) */
-    private static final int BASE_COST = 1000;
-
-    private long remaining;
-    private boolean skipped;
-    private boolean notified;
-    private final Map<String, List<RegexIssue>> checked = new HashMap<>();
-
-    public Budget() {
-      this(DEFAULT_WORK);
+  public boolean takeExhaustedNotice() {
+    if (skipped && !notified) {
+      notified = true;
+      return true;
     }
-
-    /** @param work how much work is allowed. One regex can take up to about 20 million, but takes a few thousand if it's an ordinary one */
-    public Budget(long work) {
-      this.remaining = work;
-    }
-
-    /** whether the work is used up: regexes that haven't been seen before are no longer checked */
-    public boolean isExhausted() {
-      return remaining <= 0;
-    }
-
-    /**
-     * @return true the first time it's called after a regex went unchecked because the work was used up, so that
-     * whoever is checking can say so, once
-     */
-    public boolean takeExhaustedNotice() {
-      if (skipped && !notified) {
-        notified = true;
-        return true;
-      }
-      return false;
-    }
-  }
-
-  private RegexChecker() {
-    // static methods only
+    return false;
   }
 
   /**
+   * A regex this checker has seen before isn't analysed again, and once the work is used up a regex it hasn't seen
+   * isn't checked at all (no issues; see {@link #takeExhaustedNotice()})
+   *
    * @return the issues with the regex, each once: portability issues in the order found, then any malicious one
    */
-  public static List<RegexIssue> check(String regex) {
-    return check(regex, null);
-  }
-
-  /**
-   * As check(regex), within a budget: a regex the budget has seen before isn't analysed again, and once the budget
-   * is exhausted a regex it hasn't seen isn't checked at all (no issues; see {@link Budget#takeExhaustedNotice()})
-   *
-   * @param budget the limit on the work for the regexes that belong with this one, or null for no limit
-   */
-  public static List<RegexIssue> check(String regex, Budget budget) {
+  public List<RegexIssue> check(String regex) {
     List<RegexIssue> res = new ArrayList<>();
     if (regex == null || regex.isEmpty()) {
       return res;
@@ -216,30 +209,27 @@ public class RegexChecker {
       res.add(new RegexIssue(Kind.MALICIOUS, I18nConstants.REGEX_FEATURE_TOO_LONG, null, String.valueOf(MAX_LENGTH)));
       return res;
     }
-    if (budget == null) {
-      return analyse(regex, null);
-    }
-    List<RegexIssue> known = budget.checked.get(regex);
+    List<RegexIssue> known = checked.get(regex);
     if (known == null) {
-      if (budget.isExhausted()) {
-        budget.skipped = true;
+      if (isExhausted()) {
+        skipped = true;
         return res;
       }
-      known = analyse(regex, budget);
-      budget.checked.put(regex, known);
+      known = analyse(regex);
+      checked.put(regex, known);
     }
     res.addAll(known);
     return res;
   }
 
-  private static List<RegexIssue> analyse(String regex, Budget budget) {
+  private List<RegexIssue> analyse(String regex) {
     List<RegexIssue> res = new ArrayList<>();
     List<RegexIssue> portability = new ArrayList<>();
     checkPortability(regex, portability);
-    Analysis analysis = new Analysis();
+    work = 0;
     try {
       Node root = new Parser(regex).parse();
-      String malicious = analysis.findMalicious(root);
+      String malicious = new Analysis().findMalicious(root);
       res.addAll(portability);
       if (malicious != null) {
         res.add(new RegexIssue(Kind.MALICIOUS, malicious, null));
@@ -251,10 +241,16 @@ public class RegexChecker {
       // not a regex: no ReDoS analysis
       res.addAll(portability);
     }
-    if (budget != null) {
-      budget.remaining -= Budget.BASE_COST + (long) analysis.work;
-    }
+    remaining -= BASE_COST + work;
     return res;
+  }
+
+  /** counts work done on the regex that is being analysed, and stops the analysis when it's too much for one regex */
+  private void charge(long units) {
+    work += units;
+    if (work > MAX_WORK) {
+      throw new NotAnalysedException(I18nConstants.REGEX_FEATURE_TOO_COMPLEX);
+    }
   }
 
   // --- portability ------------------------------------------------------------------------------
@@ -332,7 +328,7 @@ public class RegexChecker {
           i++;
         }
       } else if (c == '(' && i + 1 < r.length() && r.charAt(i + 1) == '?') {
-        String rest = r.substring(i + 2);
+        String rest = r.substring(i + 2, Math.min(r.length(), i + 4)); // (as much as is looked at)
         if (rest.startsWith("=") || rest.startsWith("!")) {
           add(res, I18nConstants.REGEX_FEATURE_LOOKAHEAD, I18nConstants.REGEX_ENGINES_RE2);
         } else if (rest.startsWith("<=") || rest.startsWith("<!")) {
@@ -375,8 +371,11 @@ public class RegexChecker {
 
   /** whether the } at end closes a {n}, {n,} or {n,m} quantifier */
   private static boolean isQuantifierEnd(String r, int end) {
-    int s = r.lastIndexOf('{', end);
-    return s >= 0 && isQuantifierBody(r.substring(s + 1, end));
+    int s = end - 1;
+    while (s >= 0 && (isDigit(r.charAt(s)) || r.charAt(s) == ',')) {
+      s--;
+    }
+    return s >= 0 && r.charAt(s) == '{' && isQuantifierBody(r.substring(s + 1, end));
   }
 
   /** what is between the braces of a counted quantifier: digits, then optionally a comma and more digits (n, n, or n,m) */
@@ -403,7 +402,11 @@ public class RegexChecker {
 
   // --- the parse tree, for the ReDoS analysis ---------------------------------------------------
 
-  /** a set of code points: sorted, disjoint, inclusive ranges */
+  /**
+   * a set of code points: sorted, disjoint, inclusive ranges. Sets aren't changed once they're made (the ones for
+   * the Unicode properties are shared). What's done with them - union(), complement(), intersects() - is done by the
+   * checker, which counts the work
+   */
   static class CharSet {
     final List<int[]> ranges = new ArrayList<>();
     /**
@@ -415,6 +418,15 @@ public class RegexChecker {
     static CharSet of(int lo, int hi) {
       CharSet s = new CharSet();
       s.ranges.add(new int[] {lo, hi});
+      return s;
+    }
+
+    /** @param bounds the first and last code point of each range, in order, with a gap between one range and the next */
+    static CharSet ofRanges(int... bounds) {
+      CharSet s = new CharSet();
+      for (int k = 0; k < bounds.length; k += 2) {
+        s.ranges.add(new int[] {bounds[k], bounds[k + 1]});
+      }
       return s;
     }
 
@@ -433,71 +445,93 @@ public class RegexChecker {
       return new CharSet();
     }
 
-    CharSet union(CharSet o) {
-      List<int[]> all = new ArrayList<>(ranges);
-      all.addAll(o.ranges);
-      all.sort((a, b) -> Integer.compare(a[0], b[0]));
-      CharSet res = new CharSet();
-      res.approximate = approximate || o.approximate;
-      for (int[] r : all) {
-        if (!res.ranges.isEmpty() && r[0] <= res.ranges.get(res.ranges.size() - 1)[1] + 1) {
-          int[] last = res.ranges.get(res.ranges.size() - 1);
-          last[1] = Math.max(last[1], r[1]);
-        } else {
-          res.ranges.add(new int[] {r[0], r[1]});
-        }
-      }
-      return res;
-    }
-
-    CharSet complement() {
-      if (approximate) {
-        return unknown(); // what isn't in something that isn't known isn't known either
-      }
-      CharSet res = new CharSet();
-      int next = 0;
-      for (int[] r : ranges) {
-        if (r[0] > next) {
-          res.ranges.add(new int[] {next, r[0] - 1});
-        }
-        next = r[1] + 1;
-      }
-      if (next <= MAX_CODE_POINT) {
-        res.ranges.add(new int[] {next, MAX_CODE_POINT});
-      }
-      return res;
-    }
-
-    boolean intersects(CharSet o) {
-      int x = 0;
-      int y = 0;
-      while (x < ranges.size() && y < o.ranges.size()) {
-        int[] a = ranges.get(x);
-        int[] b = o.ranges.get(y);
-        if (a[0] <= b[1] && b[0] <= a[1]) {
-          return true;
-        }
-        if (a[1] < b[1]) {
-          x++;
-        } else {
-          y++;
-        }
-      }
-      return false;
-    }
-
     boolean isEmpty() {
       return ranges.isEmpty();
     }
   }
 
+  private CharSet union(CharSet a, CharSet b) {
+    charge(1L + a.ranges.size() + b.ranges.size());
+    List<int[]> all = new ArrayList<>(a.ranges);
+    all.addAll(b.ranges);
+    all.sort((x, y) -> Integer.compare(x[0], y[0]));
+    CharSet res = new CharSet();
+    res.approximate = a.approximate || b.approximate;
+    for (int[] r : all) {
+      if (!res.ranges.isEmpty() && r[0] <= res.ranges.get(res.ranges.size() - 1)[1] + 1) {
+        int[] last = res.ranges.get(res.ranges.size() - 1);
+        last[1] = Math.max(last[1], r[1]);
+      } else {
+        res.ranges.add(new int[] {r[0], r[1]});
+      }
+    }
+    return res;
+  }
+
+  private CharSet complement(CharSet s) {
+    if (s.approximate) {
+      return CharSet.unknown(); // what isn't in something that isn't known isn't known either
+    }
+    charge(1L + s.ranges.size());
+    CharSet res = new CharSet();
+    int next = 0;
+    for (int[] r : s.ranges) {
+      if (r[0] > next) {
+        res.ranges.add(new int[] {next, r[0] - 1});
+      }
+      next = r[1] + 1;
+    }
+    if (next <= MAX_CODE_POINT) {
+      res.ranges.add(new int[] {next, MAX_CODE_POINT});
+    }
+    return res;
+  }
+
+  /** whether there's a character that is in both sets */
+  private boolean intersects(CharSet a, CharSet b) {
+    int x = 0;
+    int y = 0;
+    while (x < a.ranges.size() && y < b.ranges.size()) {
+      charge(1);
+      int[] p = a.ranges.get(x);
+      int[] q = b.ranges.get(y);
+      if (p[0] <= q[1] && q[0] <= p[1]) {
+        return true;
+      }
+      if (p[1] < q[1]) {
+        x++;
+      } else {
+        y++;
+      }
+    }
+    return false;
+  }
+
   /** a node: an alternation, a sequence, a repeated item, a group, or a single atom */
   abstract static class Node {
-    /** the characters it can consume */
-    abstract CharSet chars();
+    private static final byte YES = 1;
+    private static final byte NO = 2;
+
+    // What's known about the node. A node doesn't change once it's parsed, and the analysis asks for these each time
+    // it comes to the node - many times, when the node is inside counted repeats - so each is worked out once
+    private byte nullable;
+    /** for Analysis.chars(): null until it's known */
+    CharSet chars;
+    /** for Analysis.hasRepeat() and hasChoice(): 0 until it's known, then YES or NO */
+    byte hasRepeat;
+    byte hasChoice;
+    /** for Analysis.width(): WIDTH_UNKNOWN until it's known */
+    int width = WIDTH_UNKNOWN;
 
     /** whether it can match the empty string */
-    abstract boolean nullable();
+    final boolean nullable() {
+      if (nullable == 0) {
+        nullable = findNullable() ? YES : NO;
+      }
+      return nullable == YES;
+    }
+
+    abstract boolean findNullable();
   }
 
   static class Atom extends Node {
@@ -510,12 +544,7 @@ public class RegexChecker {
     }
 
     @Override
-    CharSet chars() {
-      return set;
-    }
-
-    @Override
-    boolean nullable() {
+    boolean findNullable() {
       return zeroWidth;
     }
   }
@@ -524,16 +553,7 @@ public class RegexChecker {
     final List<Sequence> alternatives = new ArrayList<>();
 
     @Override
-    CharSet chars() {
-      CharSet s = CharSet.none();
-      for (Sequence a : alternatives) {
-        s = s.union(a.chars());
-      }
-      return s;
-    }
-
-    @Override
-    boolean nullable() {
+    boolean findNullable() {
       for (Sequence a : alternatives) {
         if (a.nullable()) {
           return true;
@@ -547,16 +567,7 @@ public class RegexChecker {
     final List<Node> items = new ArrayList<>();
 
     @Override
-    CharSet chars() {
-      CharSet s = CharSet.none();
-      for (Node n : items) {
-        s = s.union(n.chars());
-      }
-      return s;
-    }
-
-    @Override
-    boolean nullable() {
+    boolean findNullable() {
       for (Node n : items) {
         if (!n.nullable()) {
           return false;
@@ -578,12 +589,7 @@ public class RegexChecker {
     }
 
     @Override
-    CharSet chars() {
-      return zeroWidth ? CharSet.none() : body.chars();
-    }
-
-    @Override
-    boolean nullable() {
+    boolean findNullable() {
       return zeroWidth || body.nullable();
     }
   }
@@ -603,18 +609,13 @@ public class RegexChecker {
     }
 
     @Override
-    CharSet chars() {
-      return item.chars();
-    }
-
-    @Override
-    boolean nullable() {
+    boolean findNullable() {
       return min == 0 || item.nullable();
     }
   }
 
   /** a recursive descent parser for the Java/PCRE regex syntax, as far as the ReDoS analysis needs it */
-  static class Parser {
+  class Parser {
     private final String r;
     private int i;
     private int depth;
@@ -732,18 +733,19 @@ public class RegexChecker {
     }
 
     /** the set, with the other case of each of its (ASCII) letters */
-    private static CharSet bothCases(CharSet set) {
+    private CharSet bothCases(CharSet set) {
       CharSet res = set;
+      charge(set.ranges.size());
       for (int[] range : set.ranges) {
         int lo = Math.max(range[0], 'A');
         int hi = Math.min(range[1], 'Z');
         if (lo <= hi) {
-          res = res.union(CharSet.of(lo + 32, hi + 32));
+          res = union(res, CharSet.of(lo + 32, hi + 32));
         }
         lo = Math.max(range[0], 'a');
         hi = Math.min(range[1], 'z');
         if (lo <= hi) {
-          res = res.union(CharSet.of(lo - 32, hi - 32));
+          res = union(res, CharSet.of(lo - 32, hi - 32));
         }
       }
       return res;
@@ -867,15 +869,15 @@ public class RegexChecker {
       case 'd':
         return new Atom(digits(), false);
       case 'D':
-        return new Atom(digits().complement(), false);
+        return new Atom(complement(digits()), false);
       case 'w':
         return new Atom(word(), false);
       case 'W':
-        return new Atom(word().complement(), false);
+        return new Atom(complement(word()), false);
       case 's':
         return new Atom(space(), false);
       case 'S':
-        return new Atom(space().complement(), false);
+        return new Atom(complement(space()), false);
       case 't':
         return literal('\t');
       case 'n':
@@ -891,12 +893,12 @@ public class RegexChecker {
       case 'h':
         return new Atom(horizontalSpace(), false);
       case 'H':
-        return new Atom(horizontalSpace().complement(), false);
+        return new Atom(complement(horizontalSpace()), false);
       case 'v':
       case 'R': // (a line break; \r\n is one too, but as a set of characters it's the same)
         return new Atom(verticalSpace(), false);
       case 'V':
-        return new Atom(verticalSpace().complement(), false);
+        return new Atom(complement(verticalSpace()), false);
       case 'X':
         return new Atom(CharSet.unknown(), false);
       case 'N':
@@ -943,8 +945,10 @@ public class RegexChecker {
           name = String.valueOf(r.charAt(i));
           i++;
         }
-        CharSet s = UnicodeProperties.get(name);
-        return new Atom(c == 'P' ? s.complement() : s, false);
+        // (\p{^L} is \P{L})
+        boolean negated = name.startsWith("^");
+        CharSet s = UnicodeProperties.get(negated ? name.substring(1) : name);
+        return new Atom(negated != (c == 'P') ? complement(s) : s, false);
       }
       case 'Q': {
         int e = r.indexOf("\\E", i);
@@ -952,7 +956,7 @@ public class RegexChecker {
         i = e < 0 ? r.length() : e + 2;
         CharSet s = CharSet.none();
         for (int k = 0; k < q.length(); k++) {
-          s = s.union(CharSet.of(q.charAt(k), q.charAt(k)));
+          s = union(s, CharSet.of(q.charAt(k), q.charAt(k)));
         }
         return new Atom(s, q.isEmpty()); // (approximately: the quoted text, as a set)
       }
@@ -1036,13 +1040,13 @@ public class RegexChecker {
           }
           item = CharSet.of(Math.min(lo, hi), Math.max(lo, hi));
         }
-        s = s.union(item);
+        s = union(s, item);
       }
       if (i >= r.length()) {
         throw new IllegalArgumentException("Unclosed character class");
       }
       i++; // ]
-      return negated ? s.complement() : s;
+      return negated ? complement(s) : s;
     }
 
     private void skipToClassEnd() {
@@ -1071,21 +1075,20 @@ public class RegexChecker {
     }
 
     private static CharSet word() {
-      return CharSet.of('a', 'z').union(CharSet.of('A', 'Z')).union(digits()).union(CharSet.of('_', '_'));
+      return CharSet.ofRanges('0', '9', 'A', 'Z', '_', '_', 'a', 'z');
     }
 
     private static CharSet space() {
-      return CharSet.of('\t', '\r').union(CharSet.of(' ', ' '));
+      return CharSet.ofRanges('\t', '\r', ' ', ' ');
     }
 
     private static CharSet horizontalSpace() {
-      return CharSet.of('\t', '\t').union(CharSet.of(' ', ' ')).union(CharSet.of(0xA0, 0xA0)).union(CharSet.of(0x1680, 0x1680))
-        .union(CharSet.of(0x180E, 0x180E)).union(CharSet.of(0x2000, 0x200A)).union(CharSet.of(0x202F, 0x202F))
-        .union(CharSet.of(0x205F, 0x205F)).union(CharSet.of(0x3000, 0x3000));
+      return CharSet.ofRanges('\t', '\t', ' ', ' ', 0xA0, 0xA0, 0x1680, 0x1680, 0x180E, 0x180E, 0x2000, 0x200A, 0x202F, 0x202F,
+        0x205F, 0x205F, 0x3000, 0x3000);
     }
 
     private static CharSet verticalSpace() {
-      return CharSet.of('\n', '\r').union(CharSet.of(0x85, 0x85)).union(CharSet.of(0x2028, 0x2029));
+      return CharSet.ofRanges('\n', '\r', 0x85, 0x85, 0x2028, 0x2029);
     }
   }
 
@@ -1114,8 +1117,7 @@ public class RegexChecker {
 
     /** the characters with the property named (what's between the braces of \p{..}); unknown() if it isn't one that's known */
     static CharSet get(String name) {
-      boolean negated = name.startsWith("^");
-      String n = negated ? name.substring(1) : name;
+      String n = name;
       String kind = null; // gc, sc or blk, if the name says which
       int eq = n.indexOf('=');
       if (eq >= 0) {
@@ -1143,10 +1145,7 @@ public class RegexChecker {
       if (s == null && "blk".equals(kind)) {
         s = block(n);
       }
-      if (s == null) {
-        return CharSet.unknown();
-      }
-      return negated ? s.complement() : s;
+      return s == null ? CharSet.unknown() : s;
     }
 
     private static String kind(String key) {
@@ -1299,8 +1298,7 @@ public class RegexChecker {
     }
   }
 
-  private static class Analysis {
-    private int work;
+  private class Analysis {
     /** lookaround and atomic group bodies, which are analysed on their own */
     private final List<Node> queue = new ArrayList<>();
     private final Set<Node> queued = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -1329,9 +1327,7 @@ public class RegexChecker {
     }
 
     private void work() {
-      if (++work > MAX_WORK) {
-        throw new NotAnalysedException(I18nConstants.REGEX_FEATURE_TOO_COMPLEX);
-      }
+      charge(1);
     }
 
     // --- building the automaton
@@ -1354,6 +1350,7 @@ public class RegexChecker {
           if (f == null) {
             f = g;
           } else {
+            charge((long) g.first.size() + g.last.size());
             f.first.addAll(g.first);
             f.last.addAll(g.last);
             f.nullable = f.nullable || g.nullable;
@@ -1370,7 +1367,7 @@ public class RegexChecker {
           // it matches one way only: the first that works. (With no repeat and no choice in it, there's only one
           // way anyway, and it's followed exactly, like any other group)
           enqueue(g.body);
-          return position(a, g.body.chars(), g.body.nullable());
+          return position(a, chars(g.body), g.body.nullable());
         }
         return build(g.body, a);
       } else {
@@ -1401,6 +1398,7 @@ public class RegexChecker {
 
     private Fragment concat(Automaton a, Fragment x, Fragment y) {
       link(a, x.last, y.first);
+      charge((long) x.first.size() + x.last.size() + y.first.size() + y.last.size()); // (the lists that are copied)
       Fragment f = new Fragment();
       f.first.addAll(x.first);
       if (x.nullable) {
@@ -1434,7 +1432,7 @@ public class RegexChecker {
     private Fragment repeat(Repeat rp, Automaton a) {
       if (rp.possessive) {
         enqueue(rp.item);
-        return position(a, rp.item.chars(), rp.nullable());
+        return position(a, chars(rp.item), rp.nullable());
       }
       if (rp.max == 0) {
         return new Fragment();
@@ -1469,7 +1467,38 @@ public class RegexChecker {
       return concat(a, f, loop);
     }
 
+    /** the characters the node can consume */
+    private CharSet chars(Node n) {
+      if (n.chars == null) {
+        n.chars = findChars(n);
+      }
+      return n.chars;
+    }
+
+    private CharSet findChars(Node n) {
+      if (n instanceof Atom) {
+        return ((Atom) n).set;
+      } else if (n instanceof Repeat) {
+        return chars(((Repeat) n).item);
+      } else if (n instanceof Group) {
+        Group g = (Group) n;
+        return g.zeroWidth ? CharSet.none() : chars(g.body);
+      }
+      CharSet s = CharSet.none();
+      for (Node part : n instanceof Alternation ? ((Alternation) n).alternatives : ((Sequence) n).items) {
+        s = union(s, chars(part));
+      }
+      return s;
+    }
+
     private static boolean hasRepeat(Node n) {
+      if (n.hasRepeat == 0) {
+        n.hasRepeat = findHasRepeat(n) ? Node.YES : Node.NO;
+      }
+      return n.hasRepeat == Node.YES;
+    }
+
+    private static boolean findHasRepeat(Node n) {
       if (n instanceof Repeat) {
         return true;
       } else if (n instanceof Group) {
@@ -1492,6 +1521,13 @@ public class RegexChecker {
 
     /** whether there are alternatives anywhere in it */
     private static boolean hasChoice(Node n) {
+      if (n.hasChoice == 0) {
+        n.hasChoice = findHasChoice(n) ? Node.YES : Node.NO;
+      }
+      return n.hasChoice == Node.YES;
+    }
+
+    private static boolean findHasChoice(Node n) {
       if (n instanceof Repeat) {
         return hasChoice(((Repeat) n).item);
       } else if (n instanceof Group) {
@@ -1540,6 +1576,13 @@ public class RegexChecker {
 
     /** the number of characters it always matches, or -1 if that varies */
     private static int width(Node n) {
+      if (n.width == WIDTH_UNKNOWN) {
+        n.width = findWidth(n);
+      }
+      return n.width;
+    }
+
+    private static int findWidth(Node n) {
       if (n instanceof Atom) {
         return ((Atom) n).zeroWidth ? 0 : 1;
       } else if (n instanceof Group) {
@@ -1585,6 +1628,7 @@ public class RegexChecker {
       if (n < 2) {
         return false;
       }
+      charge((long) n * n / 8); // (the arrays)
       int[][] follow = new int[n][];
       for (int p = 0; p < n; p++) {
         follow[p] = a.follow.get(p).stream().toArray();
@@ -1619,7 +1663,7 @@ public class RegexChecker {
             int q = fq[k % fq.length];
             k++;
             if (overlap[p * n + q] == 0) {
-              overlap[p * n + q] = (byte) (a.sets.get(p).intersects(a.sets.get(q)) ? 1 : 2);
+              overlap[p * n + q] = (byte) (intersects(a.sets.get(p), a.sets.get(q)) ? 1 : 2);
             }
             if (overlap[p * n + q] == 1) {
               int w = p * n + q;

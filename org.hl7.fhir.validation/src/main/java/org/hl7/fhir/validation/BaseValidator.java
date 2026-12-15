@@ -626,12 +626,12 @@ public class BaseValidator {
    * malicious content). Both are warnings: the check for backtracking is an approximation, and the regex is still a
    * valid one. See RegexChecker.
    *
-   * The work done on the regexes of one call to the validator is limited (RegexChecker.Budget), so that content built to be
+   * The work done on the regexes of one call to the validator is limited (the frame's RegexChecker), so that content built to be
    * expensive to check can't take much time: once it's used up, a warning says that the regexes from there on
    * aren't checked. Real content doesn't get near the limit
    */
   protected void checkRegex(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, String regex) {
-    for (RegexChecker.RegexIssue issue : RegexChecker.check(regex, frame.getRegexBudget())) {
+    for (RegexChecker.RegexIssue issue : frame.getRegexChecker().check(regex)) {
       String feature = context.formatMessage(issue.getFeatureId(), issue.getFeatureArgs());
       if (issue.getKind() == RegexChecker.Kind.MALICIOUS) {
         warning(frame, errors, "2026-12-12", IssueType.SECURITY, stack, false, I18nConstants.REGEX_MALICIOUS, regex, feature);
@@ -639,7 +639,7 @@ public class BaseValidator {
         warning(frame, errors, "2026-12-12", IssueType.BUSINESSRULE, stack, false, I18nConstants.REGEX_NOT_PORTABLE, regex, feature, context.formatMessage(issue.getEnginesId()));
       }
     }
-    if (frame.getRegexBudget().takeExhaustedNotice()) {
+    if (frame.getRegexChecker().takeExhaustedNotice()) {
       warning(frame, errors, "2026-12-15", IssueType.TOOCOSTLY, stack, false, I18nConstants.REGEX_CHECKS_STOPPED);
     }
   }

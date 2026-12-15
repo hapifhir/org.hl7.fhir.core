@@ -55,7 +55,7 @@ class RegexCheckerTests {
     "([^\\p{L}]\\p{L}+)+"
   })
   void noIssues(String regex) {
-    assertEquals(List.of(), RegexChecker.check(regex), regex);
+    assertEquals(List.of(), new RegexChecker().check(regex), regex);
   }
 
   /** shapes that backtrack catastrophically */
@@ -90,7 +90,7 @@ class RegexCheckerTests {
     "^([a-zA-Z0-9])(([\\-.]|[_]+)?([a-zA-Z0-9]+))*(@){1}[a-z0-9]+[.]{1}(([a-z]{2,3})|([a-z]{2,3}[.]{1}[a-z]{2,3}))$"
   })
   void malicious(String regex) {
-    List<RegexIssue> issues = RegexChecker.check(regex);
+    List<RegexIssue> issues = new RegexChecker().check(regex);
     assertEquals(1, issues.stream().filter(i -> i.getKind() == Kind.MALICIOUS).count(), regex + ": " + issues);
   }
 
@@ -118,23 +118,23 @@ class RegexCheckerTests {
     "(\\p{IsLatin}+\\p{IsGreek})+", "(\\p{script=Latin}+\\p{sc=Han})+", "(\\p{InGreek}+\\p{InCyrillic})+"
   })
   void notMalicious(String regex) {
-    List<RegexIssue> issues = RegexChecker.check(regex);
+    List<RegexIssue> issues = new RegexChecker().check(regex);
     assertTrue(issues.stream().noneMatch(i -> i.getKind() == Kind.MALICIOUS), regex + ": " + issues);
   }
 
   /** a regex that's too long or too deeply nested to be worth analysing is reported as malicious, and isn't analysed */
   @Test
   void limits() {
-    assertEquals(List.of(), RegexChecker.check("a".repeat(RegexChecker.MAX_LENGTH)));
-    assertOnlyMalicious(RegexChecker.check("a".repeat(RegexChecker.MAX_LENGTH + 1)), "characters");
-    assertOnlyMalicious(RegexChecker.check("(a+)+" + "b".repeat(400000)), "characters");
-    assertEquals(List.of(), RegexChecker.check(nested(RegexChecker.MAX_DEPTH)));
-    assertOnlyMalicious(RegexChecker.check(nested(RegexChecker.MAX_DEPTH + 1)), "nested");
-    assertOnlyMalicious(RegexChecker.check("(".repeat(600)), "nested");
+    assertEquals(List.of(), new RegexChecker().check("a".repeat(RegexChecker.MAX_LENGTH)));
+    assertOnlyMalicious(new RegexChecker().check("a".repeat(RegexChecker.MAX_LENGTH + 1)), "characters");
+    assertOnlyMalicious(new RegexChecker().check("(a+)+" + "b".repeat(400000)), "characters");
+    assertEquals(List.of(), new RegexChecker().check(nested(RegexChecker.MAX_DEPTH)));
+    assertOnlyMalicious(new RegexChecker().check(nested(RegexChecker.MAX_DEPTH + 1)), "nested");
+    assertOnlyMalicious(new RegexChecker().check("(".repeat(600)), "nested");
     // what's left for the analysis is small enough that it can't take long, however it's built
     assertTimeout(Duration.ofSeconds(5), () -> {
       for (String regex : hostile()) {
-        RegexChecker.check(regex);
+        new RegexChecker().check(regex);
       }
     });
   }
@@ -201,7 +201,7 @@ class RegexCheckerTests {
   @ParameterizedTest
   @MethodSource("portability")
   void portability(String regex, String feature) {
-    List<RegexIssue> issues = RegexChecker.check(regex);
+    List<RegexIssue> issues = new RegexChecker().check(regex);
     assertEquals(1, issues.size(), regex + ": " + issues);
     assertEquals(Kind.PORTABILITY, issues.get(0).getKind());
     assertEquals(feature, feature(issues.get(0)));
@@ -213,7 +213,7 @@ class RegexCheckerTests {
   @ParameterizedTest
   @ValueSource(strings = {"(a++)+", "(?>a+)+"})
   void noBacktracking(String regex) {
-    List<RegexIssue> issues = RegexChecker.check(regex);
+    List<RegexIssue> issues = new RegexChecker().check(regex);
     assertEquals(1, issues.size(), regex + ": " + issues);
     assertEquals(Kind.PORTABILITY, issues.get(0).getKind());
   }
@@ -236,7 +236,7 @@ class RegexCheckerTests {
   @ParameterizedTest
   @MethodSource("details")
   void details(String regex, String feature) {
-    List<RegexIssue> issues = RegexChecker.check(regex);
+    List<RegexIssue> issues = new RegexChecker().check(regex);
     assertEquals(1, issues.size(), regex + ": " + issues);
     assertEquals(Kind.MALICIOUS, issues.get(0).getKind());
     assertEquals(feature, feature(issues.get(0)));
@@ -253,67 +253,108 @@ class RegexCheckerTests {
   }
 
   private static String engines(String regex) {
-    List<RegexIssue> issues = RegexChecker.check(regex);
+    List<RegexIssue> issues = new RegexChecker().check(regex);
     assertEquals(1, issues.size(), regex + ": " + issues);
     return new I18nTestClass().formatMessage(issues.get(0).getEnginesId());
   }
 
-  /** a budget remembers the regexes it has checked, and stops checking new ones when the work allowed is used up */
+  /** a checker remembers the regexes it has checked, and stops checking new ones when the work allowed is used up */
   @Test
   void budget() {
-    RegexChecker.Budget budget = new RegexChecker.Budget(5000);
-    assertEquals(1, RegexChecker.check("(a+)+", budget).size());
-    assertEquals(List.of(), RegexChecker.check("[a-z]+", budget));
-    assertTrue(!budget.isExhausted() && !budget.takeExhaustedNotice());
+    RegexChecker checker = new RegexChecker(5000);
+    assertEquals(1, checker.check("(a+)+").size());
+    assertEquals(List.of(), checker.check("[a-z]+"));
+    assertTrue(!checker.isExhausted() && !checker.takeExhaustedNotice());
     // this one uses the rest of it
-    assertEquals(1, RegexChecker.check("(" + ".*".repeat(100) + ")+", budget).size());
-    assertTrue(budget.isExhausted());
-    assertTrue(!budget.takeExhaustedNotice(), "nothing has gone unchecked yet");
+    assertEquals(1, checker.check("(" + ".*".repeat(100) + ")+").size());
+    assertTrue(checker.isExhausted());
+    assertTrue(!checker.takeExhaustedNotice(), "nothing has gone unchecked yet");
     // seen before: still answered. New: not checked, and it says so once
-    assertEquals(1, RegexChecker.check("(a+)+", budget).size());
-    assertTrue(!budget.takeExhaustedNotice());
-    assertEquals(List.of(), RegexChecker.check("(b+)+", budget));
-    assertTrue(budget.takeExhaustedNotice());
-    assertEquals(List.of(), RegexChecker.check("(c+)+", budget));
-    assertTrue(!budget.takeExhaustedNotice());
+    assertEquals(1, checker.check("(a+)+").size());
+    assertTrue(!checker.takeExhaustedNotice());
+    assertEquals(List.of(), checker.check("(b+)+"));
+    assertTrue(checker.takeExhaustedNotice());
+    assertEquals(List.of(), checker.check("(c+)+"));
+    assertTrue(!checker.takeExhaustedNotice());
     // too long is still too long: that takes no work
-    assertEquals(1, RegexChecker.check("a".repeat(RegexChecker.MAX_LENGTH + 1), budget).size());
+    assertEquals(1, checker.check("a".repeat(RegexChecker.MAX_LENGTH + 1)).size());
   }
 
   /** with the default budget, regexes built to be expensive stop being analysed after a few of them */
   @Test
   void budgetLimitsHostileContent() {
-    RegexChecker.Budget budget = new RegexChecker.Budget();
+    RegexChecker checker = new RegexChecker();
     assertTimeout(Duration.ofSeconds(10), () -> {
       for (int i = 0; i < 5000; i++) {
-        RegexChecker.check("(" + ".*".repeat(480) + "){" + i + "}", budget);
+        checker.check("(" + ".*".repeat(480) + "){" + i + "}");
       }
     });
-    assertTrue(budget.isExhausted());
-    assertTrue(budget.takeExhaustedNotice());
+    assertTrue(checker.isExhausted());
+    assertTrue(checker.takeExhaustedNotice());
+  }
+
+  /**
+   * the budget counts the work on character sets and on what's inside an atomic group or a possessive repeat, which
+   * the analysis comes back to for every copy that counted repeats make of it: a Unicode property has hundreds of
+   * ranges, and a group that only matches nothing takes no place in the automaton, so nothing else limits the copies
+   */
+  @ParameterizedTest
+  @MethodSource("repeatedCopies")
+  void budgetLimitsWorkOnRepeatedCopies(String body) {
+    RegexChecker checker = new RegexChecker();
+    assertTimeout(Duration.ofSeconds(10), () -> {
+      for (int i = 0; i < 2000; i++) {
+        checker.check("((((((((" + body + "){4}){4}){4}){4}){4}){4}){4}){4}x{" + i + "}");
+      }
+    });
+    assertTrue(checker.isExhausted());
+    assertTrue(checker.takeExhaustedNotice());
+  }
+
+  private static Stream<String> repeatedCopies() {
+    String unicode = "\\p{L}\\p{Lu}\\p{Ll}\\p{N}\\p{P}".repeat(34);
+    String empty = "\\b".repeat(440);
+    return Stream.of(
+      "(?>" + unicode + "|x)",    // an atomic group of Unicode properties
+      "(?:" + unicode + ")++",    // the same, as a possessive repeat
+      "(?>" + empty + "|\\b)",    // an atomic group that matches nothing
+      "(?:" + empty + ")*+",      // the same, as a possessive repeat
+      "(?>" + empty + "|\\b){9}"); // and in a repeat of a fixed width
+  }
+
+  /** sets with many ranges that don't share a character take work to compare, and that's counted too */
+  @Test
+  void budgetLimitsWorkOnLargeSets() {
+    RegexChecker checker = new RegexChecker();
+    assertTimeout(Duration.ofSeconds(10), () -> {
+      for (int i = 0; i < 20000; i++) {
+        checker.check("((((?:\\p{Lu}|\\p{Ll}){4}){4}){4}){4}((?:\\p{Lu}|\\p{Ll}){4}){4}\\P{L}\\P{N}x{" + i + "}");
+      }
+    });
+    assertTrue(checker.isExhausted());
   }
 
   /** ordinary regexes use next to none of the default budget */
   @Test
   void budgetIsAmpleForRealContent() {
-    RegexChecker.Budget budget = new RegexChecker.Budget(RegexChecker.Budget.DEFAULT_WORK / 1000);
+    RegexChecker checker = new RegexChecker(RegexChecker.DEFAULT_WORK / 1000);
     for (int i = 0; i < 20; i++) {
-      assertEquals(List.of(), RegexChecker.check("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1]))?)?x{" + i + "}", budget));
+      assertEquals(List.of(), checker.check("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1]))?)?x{" + i + "}"));
     }
-    assertTrue(!budget.isExhausted());
+    assertTrue(!checker.isExhausted());
   }
 
   /** a regex that isn't one (no engine will run it) has no issues: it isn't analysed */
   @ParameterizedTest
   @ValueSource(strings = {"(unclosed+)+(", "(a+)+)", "[a-z", "(a+)+\\"})
   void notARegex(String regex) {
-    assertEquals(List.of(), RegexChecker.check(regex), regex);
+    assertEquals(List.of(), new RegexChecker().check(regex), regex);
   }
 
   /** a class inside a class is reported whatever came before it in the regex */
   @Test
   void nestedClassAfterIntersection() {
-    List<RegexIssue> issues = RegexChecker.check("[a&&b]x[c[d]]");
+    List<RegexIssue> issues = new RegexChecker().check("[a&&b]x[c[d]]");
     assertEquals(2, issues.size(), issues.toString());
     assertEquals("character class intersection (&&)", feature(issues.get(0)));
     assertEquals("a character class inside a character class (union or intersection)", feature(issues.get(1)));

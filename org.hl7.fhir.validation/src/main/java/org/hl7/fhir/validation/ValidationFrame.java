@@ -303,10 +303,10 @@ public class ValidationFrame {
   private final Set<Integer> textsToCheckKeys = new HashSet<>();
 
   /**
-   * how much work the validator may still do checking the regexes found in content in this call
-   * (see BaseValidator.checkRegex). Once it's used up, the rest of the regexes in the call aren't checked
+   * checks the regexes found in content in this call (see BaseValidator.checkRegex). It limits how much work the
+   * validator does on them: once that's used up, the rest of the regexes in the call aren't checked
    */
   @Getter
-  private final RegexChecker.Budget regexBudget = new RegexChecker.Budget();
+  private final RegexChecker regexChecker = new RegexChecker();
 
 }
