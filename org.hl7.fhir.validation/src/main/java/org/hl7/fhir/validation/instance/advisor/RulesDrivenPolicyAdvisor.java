@@ -6,7 +6,6 @@ import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.validation.IMessagingServices;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.constants.BindingKind;
 import org.hl7.fhir.services.validation.constants.ContainedReferenceValidationPolicy;
@@ -152,21 +151,19 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
 
   
   @Override
-  public ReferenceValidationPolicy policyForReference(IResourceValidator validator,
-                                                      Object appContext,
+  public ReferenceValidationPolicy policyForReference(Object appContext,
                                                       String path,
                                                       String url,
                                                       ReferenceDestinationType destinationType) {
     if (base != null) {
-      return base.policyForReference(validator, appContext, path, url, destinationType);      
+      return base.policyForReference(appContext, path, url, destinationType);      
     } else {
-      return super.policyForReference(validator, appContext, path, url, destinationType);
+      return super.policyForReference(appContext, path, url, destinationType);
     }
   }
 
   @Override
-  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator,
-                                                               Object appContext,
+  public ContainedReferenceValidationPolicy policyForContained(Object appContext,
                                                                StructureDefinition structure,
                                                                ElementDefinition element,
                                                                String containerType,
@@ -175,40 +172,37 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                                String path,
                                                                String url) {
     if (base != null) {
-      return base.policyForContained(validator, appContext, structure, element, containerType, containerId, containingResourceType, path, url);      
+      return base.policyForContained(appContext, structure, element, containerType, containerId, containingResourceType, path, url);      
     } else {
-      return super.policyForContained(validator, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
+      return super.policyForContained(appContext, structure, element, containerType, containerId, containingResourceType, path, url);
     }
   }
 
   @Override
-  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator,
-      Object appContext,
+  public EnumSet<ResourceValidationAction> policyForResource(Object appContext,
       StructureDefinition type,
       String path) {
     if (base != null) {
-      return base.policyForResource(validator, appContext, type, path);      
+      return base.policyForResource(appContext, type, path);      
     } else {
-      return super.policyForResource(validator, appContext, type, path);
+      return super.policyForResource(appContext, type, path);
     }
   }
 
   @Override
-  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator,
-                                                      Object appContext,
+  public EnumSet<ElementValidationAction> policyForElement(Object appContext,
                                                       StructureDefinition structure,
                                                       ElementDefinition element,
                                                       String path) {
     if (base != null) {
-      return base.policyForElement(validator, appContext, structure, element, path);      
+      return base.policyForElement(appContext, structure, element, path);      
     } else {
-      return super.policyForElement(validator, appContext, structure, element, path);
+      return super.policyForElement(appContext, structure, element, path);
     }
   }
   
   @Override
-  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator,
-                                                        Object appContext,
+  public EnumSet<CodedContentValidationAction> policyForCodedContent(Object appContext,
                                                         String stackPath,
                                                         ElementDefinition definition,
                                                         StructureDefinition structure,
@@ -217,15 +211,14 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                         ValueSet valueSet,
                                                         List<String> systems) {
     if (base != null) {
-      return base.policyForCodedContent(validator, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);      
+      return base.policyForCodedContent(appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);      
     } else {
-      return super.policyForCodedContent(validator, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
+      return super.policyForCodedContent(appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
     }
   }
 
   @Override
-  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator,
-                                                        Object appContext,
+  public List<StructureDefinition> getImpliedProfilesForResource(Object appContext,
                                                         String stackPath,
                                                         ElementDefinition definition,
                                                         StructureDefinition structure,
@@ -234,9 +227,9 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                         IMessagingServices msgServices,
                                                         List<ValidationMessage> messages) {
     if (base != null) {
-      return base.getImpliedProfilesForResource(validator, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);      
+      return base.getImpliedProfilesForResource(appContext, stackPath, definition, structure, resource, valid, msgServices, messages);      
     } else {
-      return super.getImpliedProfilesForResource(validator, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
+      return super.getImpliedProfilesForResource(appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
     }
   }
 

@@ -1,6 +1,9 @@
 package org.hl7.fhir.validation.tests;
 
 
+import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.validation.ValidatorSettings;
+import org.hl7.fhir.validation.ValidationFrame;
 import com.google.common.base.Charsets;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -290,22 +293,22 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     }
 
     InstanceValidator val = vCurr.getValidator(fmt);
-    val.setWantCheckSnapshotUnchanged(true);
+    ValidatorSettings settings = vCurr.getValidatorSettings();
+    ValidatorSession session = new ValidatorSession(); // one for the test, as the validator once had
+    settings.setWantCheckSnapshotUnchanged(true);
     val.getContext().setClientRetryCount(4);
-    val.setBestPracticeWarningLevel(BestPracticeWarningLevel.Ignore);
-    val.getSettings().setDebug(false);
+    settings.setBpWarnings(BestPracticeWarningLevel.Ignore);
+    settings.setDebug(false);
     if (!VersionUtilities.isR5Plus(val.getContext().getFHIRVersion())) {
-      val.getSettings().setUseValueSetDisplays(true);
+      settings.setUseValueSetDisplays(true);
     }
     if (content.has("language")) {
-      val.getSettings().setLanguages(content.get("language").getAsString());
-      val.setValidationLanguage(val.getSettings().getLanguages().getChosen());
+      settings.setLanguages(content.get("language").getAsString());
     } else {
-      val.getSettings().setLanguages(null);
-      val.setValidationLanguage(null);
+      settings.setLanguages(null);
     }
     if (content.has("certificate")) {
-      val.getSettings().getCertificates().put(content.get("certificate").getAsString(), TestingUtilities.loadTestResourceBytes("validator", content.get("certificate").getAsString()));
+      settings.getCertificates().put(content.get("certificate").getAsString(), TestingUtilities.loadTestResourceBytes("validator", content.get("certificate").getAsString()));
     }
 
     if (content.has("sct")) {
@@ -335,29 +338,29 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     this.fetchesCanonicals = content.has("fetch-canonicals") && content.get("fetch-canonicals").getAsBoolean();
 
     if (content.has("wrong-displays"))
-      val.getSettings().setDisplayWarningMode("warning".equals(content.get("wrong-displays").getAsString()));
+      settings.setDisplayWarningMode("warning".equals(content.get("wrong-displays").getAsString()));
     if (content.has("allowed-extension-domain"))
-      val.getExtensionDomains().add(content.get("allowed-extension-domain").getAsString());
+      settings.getExtensionDomains().add(content.get("allowed-extension-domain").getAsString());
     if (content.has("allowed-extension-domains"))
       for (JsonElement a : content.getAsJsonArray("allowed-extension-domains"))
-        val.getExtensionDomains().add(a.getAsString());
+        settings.getExtensionDomains().add(a.getAsString());
     if (content.has("usage")) {
       // use contexts that the caller says apply - what -usage supplies on the command line. These
       // decide whether an additional binding scoped to a use context is in force
       JsonElement usage = content.get("usage");
       if (usage.isJsonArray()) {
         for (JsonElement e : usage.getAsJsonArray()) {
-          val.getSettings().getUsageContexts().add(parseUsageContext(e));
+          settings.getUsageContexts().add(parseUsageContext(e));
         }
       } else {
-        val.getSettings().getUsageContexts().add(parseUsageContext(usage));
+        settings.getUsageContexts().add(parseUsageContext(usage));
       }
     }
     if (content.has("jurisdiction")) {
       // the jurisdiction to validate in - what -jurisdiction supplies on the command line. Either a
       // country code / uv, or system#code. It is itself a use context for additional bindings
       String j = content.get("jurisdiction").getAsString();
-      val.getSettings().setJurisdiction(j.contains("#") ? CodeSystemUtilities.readCoding(j) : JurisdictionUtilities.getJurisdictionCodingFromLocale(j));
+      settings.setJurisdiction(j.contains("#") ? CodeSystemUtilities.readCoding(j) : JurisdictionUtilities.getJurisdictionCodingFromLocale(j));
     }
     if (content.has("launch-context")) {
       // launch contexts the caller supplies - what -launch-context provides on the command line.
@@ -366,14 +369,14 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       // A reference with no matching test resource is passed through untouched, which is how the
       // cases that check what happens to an unresolvable reference are written
       for (Map.Entry<String, JsonElement> e : content.getAsJsonObject("launch-context").entrySet()) {
-        val.getSettings().getLaunchContexts().put(e.getKey(), resolveLaunchContext(e.getValue().getAsString()));
+        settings.getLaunchContexts().put(e.getKey(), resolveLaunchContext(e.getValue().getAsString()));
       }
     }
-    val.setForPublication(content.has("for-publication") && "true".equals(content.get("for-publication").getAsString()));
+    settings.setForPublication(content.has("for-publication") && "true".equals(content.get("for-publication").getAsString()));
     if (content.has("default-version")) {
-      val.getSettings().setVersionFlexible(content.get("default-version").getAsBoolean());
+      settings.setVersionFlexible(content.get("default-version").getAsBoolean());
     } else {
-      val.getSettings().setVersionFlexible(false);
+      settings.setVersionFlexible(false);
     }
     if (content.has("no-tx")) {
       boolean notx = "true".equals(content.get("no-tx").getAsString());
@@ -401,7 +404,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       }
     }
     if (content.has("crumb-trail")) {
-      val.setCrumbTrails(content.get("crumb-trail").getAsBoolean());
+      settings.setCrumbTrails(content.get("crumb-trail").getAsBoolean());
     }
     if (content.has("supporting")) {
       for (JsonElement e : content.getAsJsonArray("supporting")) {
@@ -410,9 +413,6 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
         CanonicalResource mr = (CanonicalResource) loadResource(filename, contents);
         logOutput("load resource " + mr.getUrl());
         val.getContext().getManager().cacheResource(mr);
-        if (mr instanceof ImplementationGuide) {
-          val.getImplementationGuides().add((ImplementationGuide) mr);
-        }
       }
     }
     if (content.has("supporting5")) {
@@ -422,29 +422,26 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
         CanonicalResource mr = (CanonicalResource) loadResource(filename, contents, "5.0.0");
         logOutput("load resource " + mr.getUrl());
         val.getContext().getManager().cacheResource(mr);
-        if (mr instanceof ImplementationGuide) {
-          val.getImplementationGuides().add((ImplementationGuide) mr);
-        }
       }
     }
-    val.getBundleValidationRules().clear();
+    settings.getBundleValidationRules().clear();
     if (content.has("bundle-param")) {
-      val.getBundleValidationRules().add(new BundleValidationRule().setRule(content.getAsJsonObject("bundle-param").get("rule").getAsString()).setProfile(content.getAsJsonObject("bundle-param").get("profile").getAsString()));
+      settings.getBundleValidationRules().add(new BundleValidationRule().setRule(content.getAsJsonObject("bundle-param").get("rule").getAsString()).setProfile(content.getAsJsonObject("bundle-param").get("profile").getAsString()));
     }
     if (content.has("profiles")) {
       for (JsonElement je : content.getAsJsonArray("profiles")) {
         String filename = je.getAsString();
         String contents = TestingUtilities.loadTestResource("validator", filename);
-        StructureDefinition sd = loadProfile(filename, contents, messages, val.getSettings().isDebug(), val.getContext());
+        StructureDefinition sd = loadProfile(filename, contents, messages, settings.isDebug(), val.getContext());
         logOutput("load resource " + sd.getUrl());
         val.getContext().getManager().cacheResource(sd);
       }
     }
     List<ValidationMessage> errors = new ArrayList<ValidationMessage>();
     if (content.has("debug")) {
-      val.getSettings().setDebug(content.get("debug").getAsBoolean());
+      settings.setDebug(content.get("debug").getAsBoolean());
     } else {
-      val.getSettings().setDebug(false);
+      settings.setDebug(false);
     }
 
     StructureDefinition sd = null;
@@ -452,47 +449,47 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       val.getContext().getManager().loadFromPackage(loadPackage("hl7.fhir.uv.ips#1.1.0"), ValidatorUtils.loaderForVersion(currentEngine.getContext().getModelContext(), "4.0.1"));
       if (content.get("ips").getAsString().equals("uv")) {
         sd = val.getContext().fetchResource(StructureDefinition.class, "http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips", VersionResolutionRules.defaultRule());
-        val.getBundleValidationRules().add(new BundleValidationRule().setRule("Composition:0").setProfile("http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips"));
+        settings.getBundleValidationRules().add(new BundleValidationRule().setRule("Composition:0").setProfile("http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips"));
       } else if (content.get("ips").getAsString().equals("au")) {
         val.getContext().getManager().loadFromPackage(loadPackage("hl7.fhir.au.base#current"), ValidatorUtils.loaderForVersion(currentEngine.getContext().getModelContext(), "4.0.1"));
         val.getContext().getManager().loadFromPackage(loadPackage("hl7.fhir.au.core#current"), ValidatorUtils.loaderForVersion(currentEngine.getContext().getModelContext(), "4.0.1"));
         val.getContext().getManager().loadFromPackage(loadPackage("hl7.fhir.au.ips#current"), ValidatorUtils.loaderForVersion(currentEngine.getContext().getModelContext(), "4.0.1"));
         sd = val.getContext().fetchResource(StructureDefinition.class, "http://hl7.org.au/fhir/ips/StructureDefinition/Bundle-au-ips", VersionResolutionRules.defaultRule());
-        val.getBundleValidationRules().add(new BundleValidationRule().setRule("Composition:0").setProfile("http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips"));
+        settings.getBundleValidationRules().add(new BundleValidationRule().setRule("Composition:0").setProfile("http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips"));
       } else if (content.get("ips").getAsString().equals("nz")) {
         val.getContext().getManager().loadFromPackage(loadPackage("tewhatuora.fhir.nzps#current"), ValidatorUtils.loaderForVersion(currentEngine.getContext().getModelContext(), "4.0.1"));
         sd = val.getContext().fetchResource(StructureDefinition.class, "https://standards.digital.health.nz/fhir/StructureDefinition/nzps-bundle", VersionResolutionRules.defaultRule());
-        val.getBundleValidationRules().add(new BundleValidationRule().setRule("Composition:0").setProfile("http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips"));
+        settings.getBundleValidationRules().add(new BundleValidationRule().setRule("Composition:0").setProfile("http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips"));
       } else {
         throw new Error("Unknown IPS " + content.get("ips").getAsString());
       }
     }
     if (content.has("best-practice")) {
-      val.setBestPracticeWarningLevel(BestPracticeWarningLevel.valueOf(content.get("best-practice").getAsString()));
+      settings.setBpWarnings(BestPracticeWarningLevel.valueOf(content.get("best-practice").getAsString()));
     }
     if (content.has("allow-comments")) {
-      val.setAllowComments(content.get("allow-comments").getAsBoolean());
+      settings.setAllowComments(content.get("allow-comments").getAsBoolean());
     }
     if (content.has("examples")) {
-      val.setAllowExamplesInReferences(content.get("examples").getAsBoolean());
+      settings.setAllowExamplesInReferences(content.get("examples").getAsBoolean());
     } else {
-      val.setAllowExamplesInReferences(true);
+      settings.setAllowExamplesInReferences(true);
     }
     if (content.has("security-checks")) {
-      val.setSecurityChecks(content.get("security-checks").getAsBoolean());
+      settings.setSecurityChecks(content.get("security-checks").getAsBoolean());
     }
     // FHIRPath type names (is, as, ofType) that match FHIR types whatever their case: set for every test
-    val.setFhirPathTypesCaseInsensitive(content.has("fhirpath-types-case-insensitive") && content.get("fhirpath-types-case-insensitive").getAsBoolean());
+    settings.setFhirPathTypesCaseInsensitive(content.has("fhirpath-types-case-insensitive") && content.get("fhirpath-types-case-insensitive").getAsBoolean());
     if (content.has("no-experimental-content")) {
-      val.setNoExperimentalContent(content.get("no-experimental-content").getAsBoolean());
+      settings.setNoExperimentalContent(content.get("no-experimental-content").getAsBoolean());
     }
     if (content.has("noHtmlInMarkdown")) {
-      val.setHtmlInMarkdownCheck(HtmlInMarkdownCheck.ERROR);
+      settings.setHtmlInMarkdownCheck(HtmlInMarkdownCheck.ERROR);
     }
     // a static, so it must be set for every test, or it leaks into the tests that run after this one
     XVerExtensionManagerFactory.setNewLoader(content.has("new-xver-mode"));
     if (content.has("enforceAggregationOutsideBundles")) {
-      val.setEnforceAggregationOutsideBundles(content.get("enforceAggregationOutsideBundles").getAsBoolean());
+      settings.setEnforceAggregationOutsideBundles(content.get("enforceAggregationOutsideBundles").getAsBoolean());
     }
 
     XVerExtensionManager xv = XVerExtensionManagerFactory.createExtensionManager(val.getContext());
@@ -502,7 +499,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
     if (content.has("matchetype")) {
       if (content.get("matchetype").isJsonPrimitive()) {
-        val.setMatchetypeStatus(MatchetypeStatus.Required);
+        settings.setMatchetypeStatus(MatchetypeStatus.Required);
       } else {
         mtInfo = content.getAsJsonObject("matchetype");
       }
@@ -516,16 +513,17 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     if (content.has("fhir-validator-cli-options")) {
       JsonObject jsonObject = content.getAsJsonObject("fhir-validator-cli-options");
       if (jsonObject.has("max-validation-messages")) {
-        val.setMaxMessages(new ValidatorMaxMessages(jsonObject.get("max-validation-messages").getAsInt(), "validation-tests"));
+        settings.setMaxMessages(new ValidatorMaxMessages(jsonObject.get("max-validation-messages").getAsInt(), "validation-tests"));
       }
     }
 
     val.setSignatureServices(this);
     if (content.has("logical") == false) {
-      val.setAssumeValidRestReferences(content.has("assumeValidRestReferences") ? content.get("assumeValidRestReferences").getAsBoolean() : false);
+      settings.setAssumeValidRestReferences(content.has("assumeValidRestReferences") ? content.get("assumeValidRestReferences").getAsBoolean() : false);
       logOutput(String.format("Start Validating (%d to set up)", (System.nanoTime() - setup) / 1000000));
-      Element res = val.validate(null, errors, new ByteArrayInputStream(testCaseContent), fmt);
-      logOutput(val.reportTimes());
+      ValidationFrame frame = new ValidationFrame(settings, session, errors);
+      Element res = val.validate(frame, new ByteArrayInputStream(testCaseContent), fmt);
+      logOutput(frame.reportTimes());
       checkOutcomes(errors, content, "base", null, name, suppress);
       moveOutcomes(content, name, "base");
 
@@ -542,7 +540,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
         JsonObject scoring = content.getAsJsonObject("scoring");
         StructureDefinition profile = val.getContext().fetchResource(StructureDefinition.class, scoring.get("profile").getAsString(), VersionResolutionRules.defaultRule());
         List<ValidationMessage> errorsProfile = new ArrayList<ValidationMessage>();
-        Element scoringRes = val.validate(null, errorsProfile, new ByteArrayInputStream(testCaseContent), fmt, asSdList(profile));
+        Element scoringRes = val.validate(new ValidationFrame(settings, session, errorsProfile), new ByteArrayInputStream(testCaseContent), fmt, asSdList(profile));
         ScoringEngine engine = new ScoringEngine(val.getContext(), val.getFHIRPathEngine());
         ScoreOutcome score = engine.generateScores(profile, scoringRes);
         for (RuleScore rule : score.getRules()) {
@@ -557,7 +555,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       System.out.print("** Profile: ");
       JsonObject profile = content.getAsJsonObject("profile");
       if (profile.has("valueset-displays")) {
-        val.getSettings().setUseValueSetDisplays(true);
+        settings.setUseValueSetDisplays(true);
       }
       if (profile.has("packages")) {
         for (JsonElement e : profile.getAsJsonArray("packages")) {
@@ -566,7 +564,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
         }
       }
       if (profile.has("debug")) {
-        val.getSettings().setDebug(profile.get("debug").getAsBoolean());
+        settings.setDebug(profile.get("debug").getAsBoolean());
       }
       if (profile.has("supporting")) {
         for (JsonElement e : profile.getAsJsonArray("supporting")) {
@@ -575,9 +573,6 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
           CanonicalResource mr = (CanonicalResource) loadResource(filename, contents);
           logOutput("load resource " + mr.getUrl());
           val.getContext().getManager().cacheResource(mr);
-          if (mr instanceof ImplementationGuide) {
-            val.getImplementationGuides().add((ImplementationGuide) mr);
-          }
         }
       }
       if (content.has("suppress")) {
@@ -591,14 +586,15 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       } else {
         String contents = TestingUtilities.loadTestResource("validator", filename);
         logOutput("Name: " + name + " - profile : " + profile.get("source").getAsString());
-        sd = loadProfile(filename, contents, messages, val.getSettings().isDebug(), val.getContext());
+        sd = loadProfile(filename, contents, messages, settings.isDebug(), val.getContext());
         logOutput("load resource " + sd.getUrl());
         val.getContext().getManager().cacheResource(sd);
       }
-      val.setAssumeValidRestReferences(profile.has("assumeValidRestReferences") ? profile.get("assumeValidRestReferences").getAsBoolean() : false);
+      settings.setAssumeValidRestReferences(profile.has("assumeValidRestReferences") ? profile.get("assumeValidRestReferences").getAsBoolean() : false);
       List<ValidationMessage> errorsProfile = new ArrayList<ValidationMessage>();
-      val.validate(null, errorsProfile, new ByteArrayInputStream(testCaseContent), fmt, asSdList(sd));
-      logOutput(val.reportTimes());
+      ValidationFrame profileFrame = new ValidationFrame(settings, session, errorsProfile);
+      val.validate(profileFrame, new ByteArrayInputStream(testCaseContent), fmt, asSdList(sd));
+      logOutput(profileFrame.reportTimes());
       checkOutcomes(errorsProfile, profile, "profile", filename, name, suppress);
       moveOutcomes(profile, name, "profile");
     }
@@ -634,7 +630,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
         }
       }
       List<ValidationMessage> errorsLogical = new ArrayList<ValidationMessage>();
-      Element le = val.validate(null, errorsLogical, new ByteArrayInputStream(testCaseContent), fmt, profiles);
+      Element le = val.validate(new ValidationFrame(settings, session, errorsLogical), new ByteArrayInputStream(testCaseContent), fmt, profiles);
       if (logical.has("expressions")) {
         FHIRPathEngine fp = new FHIRPathEngine(val.getContext());
         for (JsonElement e : logical.getAsJsonArray("expressions")) {
@@ -852,6 +848,11 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
         fails.add("Expected Issue missing: " + issGoal.toString());
       } else {
         map.put(issActual, issGoal);
+        String ctxGoal = issGoal.getExtensionString(ExtensionDefinitions.EXT_ISSUE_ISSUE_CTXT);
+        String ctxActual = issActual.getExtensionString(ExtensionDefinitions.EXT_ISSUE_ISSUE_CTXT);
+        if (!Objects.equals(ctxGoal, ctxActual)) {
+          fails.add("Issue context mismatch: expected " + ctxGoal + " but found " + ctxActual + " for " + issGoal.toString());
+        }
       }
     }
     for (OperationOutcomeIssueComponent issActual : actual.getIssueList()) {
@@ -1025,7 +1026,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRFormatError, DefinitionException, IOException, FHIRException {
+  public Element fetch(Object appContext, String url) throws FHIRFormatError, DefinitionException, IOException, FHIRException {
     Element res = null;
     if (url.equals("Patient/test")) {
       res = new ObjectConverter(vCurr.getContext()).convert(new Patient());
@@ -1046,7 +1047,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext, String path, String url, ReferenceDestinationType destinationType) {
+  public ReferenceValidationPolicy policyForReference(Object appContext, String path, String url, ReferenceDestinationType destinationType) {
     if (content.has("validateReference"))
       return ReferenceValidationPolicy.valueOf(content.get("validateReference").getAsString());
     else
@@ -1054,8 +1055,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator,
-                                                               Object appContext,
+  public ContainedReferenceValidationPolicy policyForContained(Object appContext,
                                                                StructureDefinition structure,
                                                                ElementDefinition element,
                                                                String containerType,
@@ -1070,8 +1070,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator,
-                                                                     Object appContext,
+  public EnumSet<CodedContentValidationAction> policyForCodedContent(Object appContext,
                                                                      String stackPath,
                                                                      ElementDefinition definition,
                                                                      StructureDefinition structure,
@@ -1083,7 +1082,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public boolean resolveURL(IResourceValidator validator, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws IOException, FHIRException {
+  public boolean resolveURL(Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws IOException, FHIRException {
     return !url.contains("example.org") && !url.startsWith("http://hl7.org/fhir/invalid");
   }
 
@@ -1095,10 +1094,10 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
   @Override
   public boolean conformsToProfile(FHIRPathEngine engine, Object appContext, Base item, String url) throws FHIRException {
-    IResourceValidator val = vCurr.getContext().newValidator();
+    InstanceValidator val = new InstanceValidator(vCurr.getContext(), null, null);
     List<ValidationMessage> valerrors = new ArrayList<ValidationMessage>();
     if (item instanceof Resource) {
-      val.validate(appContext, valerrors, (Resource) item, url);
+      val.validate(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), appContext, valerrors), (Resource) item, url);
       boolean ok = true;
       for (ValidationMessage v : valerrors)
         ok = ok && !v.getLevel().isError();
@@ -1113,7 +1112,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public byte[] fetchRaw(IResourceValidator validator, String source) throws IOException {
+  public byte[] fetchRaw(String source) throws IOException {
     if (source.startsWith("https://example.com/")) {
       // example.com is a special case. Its failure message depends on the build machine's DNS/network to resolve it.
       // This can return different results on different systems, so we force a placeholder error here.
@@ -1125,7 +1124,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public CanonicalResource fetchCanonicalResource(IResourceValidator validator, Object appContext, String url) throws URISyntaxException {
+  public CanonicalResource fetchCanonicalResource(Object appContext, String url) throws URISyntaxException {
     if (!this.fetchesCanonicals) {
       return null;
     } else {
@@ -1135,7 +1134,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
 
   @Override
-  public boolean fetchesCanonicalResource(IResourceValidator validator, String url) {
+  public boolean fetchesCanonicalResource(String url) {
     return this.fetchesCanonicals;
   }
 
@@ -1158,27 +1157,27 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
+  public EnumSet<ResourceValidationAction> policyForResource(Object appContext,
                                                              StructureDefinition type, String path) {
     return EnumSet.allOf(ResourceValidationAction.class);
   }
 
   @Override
-  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
+  public EnumSet<ElementValidationAction> policyForElement(Object appContext,
                                                            StructureDefinition structure, ElementDefinition element, String path) {
     return EnumSet.allOf(ElementValidationAction.class);
   }
 
   @Override
-  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, Object appContext, String url) {
+  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(Object appContext, String url) {
     return new HashSet<>();
   }
 
   @Override
-  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
+  public List<StructureDefinition> getImpliedProfilesForResource(Object appContext,
                                                                  String stackPath, ElementDefinition definition, StructureDefinition structure, Element resource, boolean valid,
                                                                  IMessagingServices msgServices, List<ValidationMessage> messages) {
-    return new BasePolicyAdvisorForFullValidation(ReferenceValidationPolicy.CHECK_VALID, null).getImpliedProfilesForResource(validator, appContext, stackPath,
+    return new BasePolicyAdvisorForFullValidation(ReferenceValidationPolicy.CHECK_VALID, null).getImpliedProfilesForResource(appContext, stackPath,
       definition, structure, resource, valid, msgServices, messages);
   }
 
@@ -1220,7 +1219,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, Object appContext,
+  public SpecialValidationAction policyForSpecialValidation(Object appContext,
                                                             SpecialValidationRule rule, String stackPath, Element resource, Element element) {
     return SpecialValidationAction.CHECK_RULE;
   }

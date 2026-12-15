@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance;
 
+import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.ConceptMap;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
@@ -9,6 +10,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.junit.jupiter.api.BeforeAll;
@@ -51,7 +53,7 @@ class TranslationValidatorServerSaidTests {
    * a#x, b#y1 and b#y2, which the map says has no mapping to b. Returns what the validator added
    */
   private static List<ValidationMessage> check(String serverText) {
-    TranslationValidator tv = new TranslationValidator(new BaseValidator(ctxt, new ValidatorSettings(), null, null));
+    TranslationValidator tv = new TranslationValidator(new BaseValidator(ctxt, null));
     CodeableConcept cc = new CodeableConcept(ctxt.getModelContext());
     cc.addCoding().setSystem(A).setCode("x");
     cc.addCoding().setSystem(B).setCode("y1");
@@ -65,7 +67,7 @@ class TranslationValidatorServerSaidTests {
       server.setMessageId("TRANSLATION_WARNING_NOMAP_one");
       errors.add(server);
     }
-    tv.checkCodeableConcept(errors, stack, cc);
+    tv.checkCodeableConcept(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors), errors, stack, cc);
     errors.remove(server);
     return errors;
   }

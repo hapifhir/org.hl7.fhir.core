@@ -29,7 +29,6 @@ import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.validation.IMessagingServices;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
 import org.hl7.fhir.services.validation.constants.BindingKind;
@@ -72,7 +71,7 @@ public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IV
   }
 
   @Override
-  public Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRException, IOException {
+  public Element fetch(Object appContext, String url) throws FHIRException, IOException {
     if (!Utilities.isAbsoluteUrl(url) && Utilities.startsWithInList(resolutionContext, "http:", "https:")) {
       url = Utilities.pathURL(resolutionContext, url);
     }
@@ -169,16 +168,15 @@ public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IV
   }
 
   @Override
-  public ReferenceValidationPolicy policyForReference(IResourceValidator validator,
-                                                      Object appContext,
+  public ReferenceValidationPolicy policyForReference(Object appContext,
                                                       String path,
                                                       String url,
                                                       ReferenceDestinationType destinationType) {
-    return policyAdvisor.policyForReference(validator, appContext, path, url, destinationType);
+    return policyAdvisor.policyForReference(appContext, path, url, destinationType);
   }
   
   @Override
-  public boolean resolveURL(IResourceValidator validator, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws IOException, FHIRException {
+  public boolean resolveURL(Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws IOException, FHIRException {
     if (!Utilities.isAbsoluteUrl(url)) {
       return false;
     }
@@ -346,7 +344,7 @@ public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IV
   }
 
   @Override
-  public byte[] fetchRaw(IResourceValidator validator, String url) throws MalformedURLException, IOException {
+  public byte[] fetchRaw(String url) throws MalformedURLException, IOException {
     throw new FHIRException("The URL '" + url + "' is not known to the FHIR validator, and has not been provided as part of the setup / parameters");
   }
 
@@ -358,29 +356,25 @@ public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IV
   }
 
   @Override
-  public CanonicalResource fetchCanonicalResource(IResourceValidator validator, Object appContext, String url) throws URISyntaxException {
+  public CanonicalResource fetchCanonicalResource(Object appContext, String url) throws URISyntaxException {
     return new CanonicalResourceClient(context).fetch(url);
   }
 
   @Override
-  public boolean fetchesCanonicalResource(IResourceValidator validator, String url) {
+  public boolean fetchesCanonicalResource(String url) {
     return true;
   }
 
   @Override
   public void findResource(Object caller, String url, VersionResolutionRules rules) {
     try {
-      // the caller isn't necessarily a validator - the worker context asks about code systems it
-      // doesn't know, and the server's /canonical about any canonical URL (-autoLoadPackages) - and
-      // resolveURL doesn't use it. Casting it threw a ClassCastException, which was swallowed below,
-      // so nothing was ever found this way
-      resolveURL(caller instanceof IResourceValidator ? (IResourceValidator) caller : null, null, null, url, rules, null, false, null);
+      resolveURL(null, null, url, rules, null, false, null);
     } catch (Exception e) {
     }
   }
 
   @Override
-  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, Object appContext, String url) {
+  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(Object appContext, String url) {
     return new HashSet<>();
   }
 
@@ -390,36 +384,36 @@ public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IV
   }
 
   @Override
-  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, Object appContext,
+  public ContainedReferenceValidationPolicy policyForContained(Object appContext,
                                                                StructureDefinition structure, ElementDefinition element, String containerType, String containerId,
                                                                SpecialElement containingResourceType, String path, String url) {
-    return policyAdvisor.policyForContained(validator, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
+    return policyAdvisor.policyForContained(appContext, structure, element, containerType, containerId, containingResourceType, path, url);
   }
 
   @Override
-  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
+  public EnumSet<ResourceValidationAction> policyForResource(Object appContext,
       StructureDefinition type, String path) {
-    return policyAdvisor.policyForResource(validator, appContext, type, path);
+    return policyAdvisor.policyForResource(appContext, type, path);
   }
 
   @Override
-  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
+  public EnumSet<ElementValidationAction> policyForElement(Object appContext,
       StructureDefinition structure, ElementDefinition element, String path) {
-    return policyAdvisor.policyForElement(validator, appContext, structure, element, path);
+    return policyAdvisor.policyForElement(appContext, structure, element, path);
   }
 
   @Override
-  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, Object appContext,
+  public EnumSet<CodedContentValidationAction> policyForCodedContent(Object appContext,
       String stackPath, ElementDefinition definition, StructureDefinition structure, BindingKind kind,
       AdditionalBindingPurpose purpose, ValueSet valueSet, List<String> systems) {
-    return policyAdvisor.policyForCodedContent(validator, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
+    return policyAdvisor.policyForCodedContent(appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
   }
 
   @Override
-  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
+  public List<StructureDefinition> getImpliedProfilesForResource(Object appContext,
                                                                  String stackPath, ElementDefinition definition, StructureDefinition structure, Element resource, boolean valid,
                                                                  IMessagingServices msgServices, List<ValidationMessage> messages) {
-    return policyAdvisor.getImpliedProfilesForResource(validator, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
+    return policyAdvisor.getImpliedProfilesForResource(appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
   }
 
   @Override
@@ -464,8 +458,8 @@ public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IV
   }
 
   @Override
-  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
-    return policyAdvisor.policyForSpecialValidation(validator, appContext, rule, stackPath, resource, element);
+  public SpecialValidationAction policyForSpecialValidation(Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
+    return policyAdvisor.policyForSpecialValidation(appContext, rule, stackPath, resource, element);
   }
 
 }

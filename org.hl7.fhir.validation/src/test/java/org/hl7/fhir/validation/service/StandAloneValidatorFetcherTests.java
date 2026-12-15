@@ -13,16 +13,16 @@ class StandAloneValidatorFetcherTests {
   /**
    * findResource is the context's ICanonicalResourceLocator: the callers are the worker context
    * (a code system it doesn't know) and the validator server's /canonical (-autoLoadPackages),
-   * neither of which is a validator. It cast the caller to IResourceValidator, and swallowed the
+   * neither of which is a validator. It used to cast the caller to a validator, and swallowed the
    * ClassCastException, so it never looked for anything.
    */
   @Test
   void findResourceLooksWhoeverAsks() throws Exception {
     StandAloneValidatorFetcher fetcher = spy(new StandAloneValidatorFetcher(null, null, null));
-    doReturn(true).when(fetcher).resolveURL(any(), any(), any(), anyString(), any(), any(), anyBoolean(), any());
+    doReturn(true).when(fetcher).resolveURL(any(), any(), anyString(), any(), any(), anyBoolean(), any());
 
     fetcher.findResource(new Object(), URL, VersionResolutionRules.defaultRule());
 
-    verify(fetcher).resolveURL(isNull(), isNull(), isNull(), eq(URL), any(), isNull(), eq(false), isNull());
+    verify(fetcher).resolveURL(isNull(), isNull(), eq(URL), any(), isNull(), eq(false), isNull());
   }
 }

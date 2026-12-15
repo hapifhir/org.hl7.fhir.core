@@ -71,6 +71,7 @@ public class ScanCommand extends ValidationEngineCommand implements Callable<Int
       Scanner scanner = new Scanner(
         validationEngine.getContext(),
         validationEngine.getValidator(null),
+        validationEngine.getValidatorSettings(),
         validationEngine.getIgLoader(),
         validationEngine.getFhirPathEngine()
       );

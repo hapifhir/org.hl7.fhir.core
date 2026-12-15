@@ -1,59 +1,24 @@
+/*
+ * ModeShape (http://www.modeshape.org)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *       http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/*
+ * This file is org.modeshape.common.text.Inflector from ModeShape (https://github.com/ModeShape/modeshape),
+ * modified by HL7: moved to this package, the ModeShape @ThreadSafe and CheckArg dependencies removed,
+ * Rule made a static class, SpotBugs annotations added, and titleCase deprecated.
+ */
 package org.hl7.fhir.utilities;
-
-/*
-  Copyright (c) 2011+, HL7, Inc.
-  All rights reserved.
-  
-  Redistribution and use in source and binary forms, with or without modification, 
-  are permitted provided that the following conditions are met:
-    
-   * Redistributions of source code must retain the above copyright notice, this 
-     list of conditions and the following disclaimer.
-   * Redistributions in binary form must reproduce the above copyright notice, 
-     this list of conditions and the following disclaimer in the documentation 
-     and/or other materials provided with the distribution.
-   * Neither the name of HL7 nor the names of its contributors may be used to 
-     endorse or promote products derived from this software without specific 
-     prior written permission.
-  
-  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
-  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED 
-  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. 
-  IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, 
-  INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT 
-  NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR 
-  PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, 
-  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) 
-  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE 
-  POSSIBILITY OF SUCH DAMAGE.
-  
- */
-
-
-
-/*
- * JBoss DNA (http://www.jboss.org/dna)
- * See the COPYRIGHT.txt file distributed with this work for information
- * regarding copyright ownership.  Some portions may be licensed
- * to Red Hat, Inc. under one or more contributor license agreements.
- * See the AUTHORS.txt file in the distribution for a full listing of 
- * individual contributors. 
- *
- * JBoss DNA is free software. Unless otherwise indicated, all code in JBoss DNA
- * is licensed to you under the terms of the GNU Lesser General Public License as
- * published by the Free Software Foundation; either version 2.1 of
- * the License, or (at your option) any later version.
- *
- * JBoss DNA is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
- * Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public
- * License along with this software; if not, write to the Free
- * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
- * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
- */
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.HashSet;
@@ -67,8 +32,6 @@ import java.util.regex.Pattern;
  * the <a href="http://api.rubyonrails.org/classes/Inflector.html">Inflector</a> class in <a
  * href="http://www.rubyonrails.org">Ruby on Rails</a>, which is distributed under the <a
  * href="http://wiki.rubyonrails.org/rails/pages/License">Rails license</a>.
- * 
- * @author Randall Hauch
  */
 public class Inflector {
 
@@ -155,7 +118,7 @@ public class Inflector {
 
     /**
      * Returns the plural form of the word in the string.
-     * 
+     * <p>
      * Examples:
      * 
      * <pre>
@@ -167,10 +130,10 @@ public class Inflector {
      *   inflector.pluralize(&quot;CamelOctopus&quot;)       #=&gt; &quot;CamelOctopi&quot;
      * </pre>
      * 
-     * 
-     * 
+     * </p>
+     * <p>
      * Note that if the {@link Object#toString()} is called on the supplied object, so this method works for non-strings, too.
-     * 
+     * </p>
      * 
      * @param word the word that is to be pluralized.
      * @return the pluralized form of the word, or the word itself if it could not be pluralized
@@ -199,7 +162,7 @@ public class Inflector {
 
     /**
      * Returns the singular form of the word in the string.
-     * 
+     * <p>
      * Examples:
      * 
      * <pre>
@@ -211,10 +174,10 @@ public class Inflector {
      *   inflector.singularize(&quot;CamelOctopi&quot;)       #=&gt; &quot;CamelOctopus&quot;
      * </pre>
      * 
-     * 
-     * 
+     * </p>
+     * <p>
      * Note that if the {@link Object#toString()} is called on the supplied object, so this method works for non-strings, too.
-     * 
+     * </p>
      * 
      * @param word the word that is to be pluralized.
      * @return the pluralized form of the word, or the word itself if it could not be pluralized
@@ -234,7 +197,7 @@ public class Inflector {
 
     /**
      * Converts strings to lowerCamelCase. This method will also use any extra delimiter characters to identify word boundaries.
-     * 
+     * <p>
      * Examples:
      * 
      * <pre>
@@ -244,7 +207,7 @@ public class Inflector {
      *   inflector.lowerCamelCase(&quot;the-first_name&quot;,'-')  #=&gt; &quot;theFirstName&quot;
      * </pre>
      * 
-     * 
+     * </p>
      * 
      * @param lowerCaseAndUnderscoredWord the word that is to be converted to camel case
      * @param delimiterChars optional characters that are used to delimit word boundaries
@@ -260,7 +223,7 @@ public class Inflector {
 
     /**
      * Converts strings to UpperCamelCase. This method will also use any extra delimiter characters to identify word boundaries.
-     * 
+     * <p>
      * Examples:
      * 
      * <pre>
@@ -270,7 +233,7 @@ public class Inflector {
      *   inflector.lowerCamelCase(&quot;the-first_name&quot;,'-')  #=&gt; &quot;TheFirstName&quot;
      * </pre>
      * 
-     * 
+     * </p>
      * 
      * @param lowerCaseAndUnderscoredWord the word that is to be converted to camel case
      * @param delimiterChars optional characters that are used to delimit word boundaries
@@ -288,7 +251,7 @@ public class Inflector {
      * By default, this method converts strings to UpperCamelCase. If the <code>uppercaseFirstLetter</code> argument to false,
      * then this method produces lowerCamelCase. This method will also use any extra delimiter characters to identify word
      * boundaries.
-     * 
+     * <p>
      * Examples:
      * 
      * <pre>
@@ -300,7 +263,7 @@ public class Inflector {
      *   inflector.camelCase(&quot;name&quot;,true)              #=&gt; &quot;Name&quot;
      * </pre>
      * 
-     * 
+     * </p>
      * 
      * @param lowerCaseAndUnderscoredWord the word that is to be converted to camel case
      * @param uppercaseFirstLetter true if the first character is to be uppercased, or false if the first character is to be
@@ -337,7 +300,7 @@ public class Inflector {
     /**
      * Makes an underscored form from the expression in the string (the reverse of the {@link #camelCase(String, boolean, char[])
      * camelCase} method. Also changes any characters that match the supplied delimiters into underscore.
-     * 
+     * <p>
      * Examples:
      * 
      * <pre>
@@ -349,7 +312,7 @@ public class Inflector {
      *   inflector.underscore(&quot;The.firstName&quot;)    #=&gt; &quot;the_first_name&quot;
      * </pre>
      * 
-     * 
+     * </p>
      * 
      * @param camelCaseWord the camel-cased word that is to be converted;
      * @param delimiterChars optional characters that are used to delimit word boundaries (beyond capitalization)
@@ -389,7 +352,7 @@ public class Inflector {
     /**
      * Capitalizes the first word and turns underscores into spaces and strips trailing "_id" and any supplied removable tokens.
      * Like {@link #titleCase(String, String[])}, this is meant for creating pretty output.
-     * 
+     * <p>
      * Examples:
      * 
      * <pre>
@@ -397,7 +360,7 @@ public class Inflector {
      *   inflector.humanize(&quot;author_id&quot;)             #=&gt; &quot;Author&quot;
      * </pre>
      * 
-     * 
+     * </p>
      * 
      * @param lowerCaseAndUnderscoredWords the input to be humanized
      * @param removableTokens optional array of tokens that are to be removed
@@ -432,7 +395,7 @@ public class Inflector {
      * Capitalizes all the words and replaces some characters in the string to create a nicer looking title. Underscores are
      * changed to spaces, a trailing "_id" is removed, and any of the supplied tokens are removed. Like
      * {@link #humanize(String, String[])}, this is meant for creating pretty output.
-     * 
+     * <p>
      * Examples:
      * 
      * <pre>
@@ -440,7 +403,7 @@ public class Inflector {
      *   inflector.titleCase(&quot;x-men: the last stand&quot;)        #=&gt; &quot;X Men: The Last Stand&quot;
      * </pre>
      * 
-     * 
+     * </p>
      * 
      * @param words the input to be turned into title case
      * @param removableTokens optional array of tokens that are to be removed
@@ -514,8 +477,6 @@ public class Inflector {
 
     public void addIrregular( String singular,
                               String plural ) {
-        //CheckArg.isNotEmpty(singular, "singular rule");
-        //CheckArg.isNotEmpty(plural, "plural rule");
         String singularRemainder = singular.length() > 1 ? singular.substring(1) : "";
         String pluralRemainder = plural.length() > 1 ? plural.substring(1) : "";
         addPluralize("(" + singular.charAt(0) + ")" + singularRemainder + "$", "$1" + pluralRemainder);
@@ -532,12 +493,12 @@ public class Inflector {
     /**
      * Utility method to replace all occurrences given by the specific backreference with its uppercased form, and remove all
      * other backreferences.
-     * 
+     * <p>
      * The Java {@link Pattern regular expression processing} does not use the preprocessing directives <code>\l</code>,
      * <code>&#92;u</code>, <code>\L</code>, and <code>\U</code>. If so, such directives could be used in the replacement string
      * to uppercase or lowercase the backreferences. For example, <code>\L1</code> would lowercase the first backreference, and
      * <code>&#92;u3</code> would uppercase the 3rd backreference.
-     * 
+     * </p>
      * 
      * @param input
      * @param regex
@@ -548,7 +509,6 @@ public class Inflector {
     protected static String replaceAllWithUppercase( String input,
                                                      String regex,
                                                      int groupNumberToUppercase ) {
-        //Regexes sourced from known callers; reviewed in camelCase, titleCase
         Pattern underscoreAndDotPattern = Pattern.compile(regex);
         Matcher matcher = underscoreAndDotPattern.matcher(input);
         StringBuffer sb = new StringBuffer();

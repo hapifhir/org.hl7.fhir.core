@@ -20,12 +20,12 @@ class RegistryAnswerCacheEngineTests {
     ValidationEngine engine = TestUtilities.getValidationEngineNoTxServer("hl7.fhir.r5.core#5.0.0", "5.0.0");
     RegistryAnswerCache answers = engine.getRegistryAnswerCache();
     assertNotNull(answers);
-    assertSame(answers, engine.getValidator(FhirFormat.JSON).getSettings().getRegistryAnswerCache());
-    assertSame(answers, engine.getValidator(FhirFormat.XML).getSettings().getRegistryAnswerCache());
-    assertSame(answers, new ValidationEngine(engine).getValidator(FhirFormat.JSON).getSettings().getRegistryAnswerCache());
+    assertSame(answers, engine.getValidatorSettings().getRegistryAnswerCache());
+    assertSame(answers, engine.getValidatorSettings().getRegistryAnswerCache());
+    assertSame(answers, new ValidationEngine(engine).getValidatorSettings().getRegistryAnswerCache());
 
     RegistryAnswerCache hosts = new RegistryAnswerCache();
     engine.setRegistryAnswerCache(hosts);
-    assertSame(hosts, engine.getValidator(FhirFormat.JSON).getSettings().getRegistryAnswerCache());
+    assertSame(hosts, engine.getValidatorSettings().getRegistryAnswerCache());
   }
 }

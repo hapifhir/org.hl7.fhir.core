@@ -1,5 +1,8 @@
 package org.hl7.fhir.validation.ipa;
 
+import org.hl7.fhir.validation.ValidatorSettings;
+import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.validation.ValidationFrame;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -51,6 +54,8 @@ public class IPAValidator {
   private String token;
   private String urn;
   private InstanceValidator validator;
+  private final ValidatorSettings settings = new ValidatorSettings();
+  private final ValidatorSession session = new ValidatorSession(); // for the life of this IPA validation
   
   public IPAValidator(String address, String token, String urn, InstanceValidator validator) {
     super();
@@ -127,7 +132,7 @@ public class IPAValidator {
       for (Element entry : entries) {
         Element resource = entry.getNamedChild("resource", false);
         if (resource != null && resource.fhirType().equals("Patient")) {
-          validator.validate(this, vn.getIssues(), "Bundle.entry["+i+"].resource", resource, "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-patient");        
+          validator.validate(new ValidationFrame(settings, session, this, vn.getIssues()), "Bundle.entry["+i+"].resource", resource, "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-patient");        
           list.add(resource);
         }
       }

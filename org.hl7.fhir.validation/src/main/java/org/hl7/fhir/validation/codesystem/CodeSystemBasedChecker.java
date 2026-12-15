@@ -26,8 +26,11 @@ public class CodeSystemBasedChecker extends CodeSystemChecker {
 
   private CodeSystem cs;
 
-  public CodeSystemBasedChecker(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, List<ValidationMessage> errors, CodeSystem cs, ValidatorSession session) {
-    super(context, settings, xverManager, errors, session);
+  private final boolean forPublication; // ValidatorSettings.forPublication, for the validation this checker is part of
+
+  public CodeSystemBasedChecker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors, CodeSystem cs, boolean forPublication) {
+    super(context, xverManager, errors);
+    this.forPublication = forPublication;
     this.cs = cs;
   }
 
@@ -66,7 +69,7 @@ public class CodeSystemBasedChecker extends CodeSystemChecker {
           case CODE: 
             // the definitions say " a code that identifies a concept defined in the code system" -> ValidCode.
             // but many people have ignored that and defined a property as 'code' because it's from a list of values that are otherwise undefined
-            boolean external = !settings.isForPublication() || cs.getWebPath() == null || Utilities.isAbsoluteUrl(cs.getWebPath());
+            boolean external = !forPublication || cs.getWebPath() == null || Utilities.isAbsoluteUrl(cs.getWebPath());
             return new PropertyValidationRules(PropertyFilterType.Code, external ? CodeValidationRule.Warning : CodeValidationRule.Error, ops); // valid code... the definitions say that, but people were missing that in the pastm 
           case CODING: return new PropertyValidationRules(PropertyFilterType.Coding, null, ops);
           case DATETIME: return new PropertyValidationRules(PropertyFilterType.DateTime, null, ops);

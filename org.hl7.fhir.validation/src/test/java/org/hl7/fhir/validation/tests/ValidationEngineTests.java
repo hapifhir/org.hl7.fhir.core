@@ -246,11 +246,11 @@ public class ValidationEngineTests {
   void displayWarningsFromTheParameters() throws Exception {
     ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
     ve.setDisplayWarnings(false);
-    Assertions.assertFalse(ve.getValidator(FhirFormat.JSON, new InstanceValidatorParameters()).getSettings().isDisplayWarningMode());
-    Assertions.assertTrue(ve.getValidator(FhirFormat.JSON, new InstanceValidatorParameters().setDisplayWarnings(true)).getSettings().isDisplayWarningMode());
+    Assertions.assertFalse(ve.getValidatorSettings(new InstanceValidatorParameters()).isDisplayWarningMode());
+    Assertions.assertTrue(ve.getValidatorSettings(new InstanceValidatorParameters().setDisplayWarnings(true)).isDisplayWarningMode());
     ve.setDisplayWarnings(true);
-    Assertions.assertTrue(ve.getValidator(FhirFormat.JSON, new InstanceValidatorParameters()).getSettings().isDisplayWarningMode());
-    Assertions.assertFalse(ve.getValidator(FhirFormat.JSON, new InstanceValidatorParameters().setDisplayWarnings(false)).getSettings().isDisplayWarningMode());
+    Assertions.assertTrue(ve.getValidatorSettings(new InstanceValidatorParameters()).isDisplayWarningMode());
+    Assertions.assertFalse(ve.getValidatorSettings(new InstanceValidatorParameters().setDisplayWarnings(false)).isDisplayWarningMode());
   }
 
   // a patient whose marital status has the right code and the wrong display
@@ -336,7 +336,7 @@ public class ValidationEngineTests {
     OperationOutcome op = ve.validate(FhirFormat.XML, TestingUtilities.loadTestResourceStream("validator", "observation301.xml"), null);
     Assertions.assertTrue(checkOutcomes("test301", op,
         "warning/not-found @ Observation.code.coding[3].system: A definition for the code system 'http://acme.org/devices/clinical-codes' could not be found, so this coding was not checked. The CodeableConcept is still valid: another coding is in the value set (context: http://hl7.org/fhir/StructureDefinition/Observation)\n" +
-          "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer"));
+          "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer (context: http://hl7.org/fhir/StructureDefinition/Observation)"));
     verifyNoTerminologyRequests(logger);
   }
 
@@ -379,7 +379,7 @@ public class ValidationEngineTests {
         "information/informational @ Observation: Validate Observation against the Body weight profile (http://hl7.org/fhir/StructureDefinition/bodyweight) which is required by the FHIR specification because the LOINC code 29463-7 was found (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
         "information/code-invalid @ Observation.code: Could not confirm that the codes provided are from the extensible value set http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 because there is no terminology service (context: http://hl7.org/fhir/StructureDefinition/bodyweight|4.0.1)\n" +
         "warning/informational @ Observation.value.ofType(Quantity).code: Unable to validate code without using server because: Resolved system http://unitsofmeasure.org (v3.0.1), but the definition doesn't include any codes, so the code has not been validated (context: http://hl7.org/fhir/StructureDefinition/bodyweight|4.0.1)\n" +
-        "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer"));
+        "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)"));
     verifyNoTerminologyRequests(logger);
   }
 
@@ -409,9 +409,9 @@ public class ValidationEngineTests {
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Patient.json")));
       OperationOutcome op = ve.validate(FhirFormat.JSON, TestingUtilities.loadTestResourceStream("validator", "resolution", "relative-url-valid.json"), null);
       Assertions.assertTrue(checkOutcomes("testResolveRelativeFileValid", op, 
-          "warning/invariant @ Observation: Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation) (context: http://hl7.org/fhir/StructureDefinition/Organization|4.0.1)\n" +
-            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer\n" +
-            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have an effective[x] ()"));
+          "warning/invariant @ Observation: Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation) (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have an effective[x] () (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)"));
     } finally {
       FileUtilities.clearDirectory(folder);
       ManagedFileAccess.file(folder).delete();
@@ -433,11 +433,11 @@ public class ValidationEngineTests {
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Patient.json")));
       OperationOutcome op = ve.validate(FhirFormat.JSON, TestingUtilities.loadTestResourceStream("validator", "resolution", "relative-url-invalid.json"), null);
       Assertions.assertTrue(checkOutcomes("testResolveRelativeFileInvalid", op, 
-          "warning/invariant @ Observation: Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation) (context: http://hl7.org/fhir/StructureDefinition/Patient|4.0.1)\n" +
-            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer\n" +
-            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have an effective[x] ()\n" +
-            "error/structure @ Observation.subject: Unable to find a profile match for Patient/example-newborn among choices: http://hl7.org/fhir/test/StructureDefinition/PatientRule (context: http://hl7.org/fhir/test/StructureDefinition/PatientRule|0.1.0)\n" +
-            "information/structure @ Observation.subject: Details for Patient/example-newborn matching against profile http://hl7.org/fhir/test/StructureDefinition/PatientRule|0.1.0 (context: http://hl7.org/fhir/test/StructureDefinition/PatientRule|0.1.0)"));
+          "warning/invariant @ Observation: Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation) (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have an effective[x] () (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+            "error/structure @ Observation.subject: Unable to find a profile match for Patient/example-newborn among choices: http://hl7.org/fhir/test/StructureDefinition/PatientRule (context: http://hl7.org/fhir/test/StructureDefinition/ObservationReference)\n" +
+            "information/structure @ Observation.subject: Details for Patient/example-newborn matching against profile http://hl7.org/fhir/test/StructureDefinition/PatientRule|0.1.0 (context: http://hl7.org/fhir/test/StructureDefinition/ObservationReference)"));
     } finally {
       FileUtilities.clearDirectory(folder);
       ManagedFileAccess.file(folder).delete();
@@ -461,8 +461,8 @@ public class ValidationEngineTests {
       Assertions.assertTrue(checkOutcomes("testResolveRelativeFileError", op, 
           "error/structure @ Observation.subject: Unable to resolve resource with reference 'patient/example-newborn-x' (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
             "warning/invariant @ Observation: Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation) (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
-            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer\n" +
-            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have an effective[x] ()"));
+            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have an effective[x] () (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)"));
     } finally {
       FileUtilities.clearDirectory(folder);
       ManagedFileAccess.file(folder).delete();
@@ -485,9 +485,9 @@ public class ValidationEngineTests {
     Assertions.assertTrue(checkOutcomes("testResolveAbsoluteValid", op, 
         "information/informational @ Observation.subject.resolve().ofType(Patient).managingOrganization: Fetching 'Organization/1' failed. System details: org.hl7.fhir.exceptions.FHIRException: The URL 'Organization/1' is not known to the FHIR validator, and a resolution context has not been provided as part of the setup / parameters (context: http://hl7.org/fhir/StructureDefinition/Patient|4.0.1)\n" +
           "error/structure @ Observation.subject.resolve().ofType(Patient).managingOrganization: Unable to resolve resource with reference 'Organization/1' (context: http://hl7.org/fhir/StructureDefinition/Patient|4.0.1)\n" +
-          "warning/invariant @ Observation: Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation) (context: http://hl7.org/fhir/StructureDefinition/Patient|4.0.1)\n" +
-          "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer\n" +
-          "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have an effective[x] ()"));
+          "warning/invariant @ Observation: Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation) (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+          "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+          "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have an effective[x] () (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)"));
   }
 
   @Test
@@ -502,11 +502,11 @@ public class ValidationEngineTests {
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Patient.json")));
       OperationOutcome op = ve.validate(FhirFormat.JSON, TestingUtilities.loadTestResourceStream("validator", "resolution", "absolute-url-invalid.json"), null);
       Assertions.assertTrue(checkOutcomes("testResolveAbsoluteInvalid", op, 
-          "warning/invariant @ Observation: Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation) (context: http://hl7.org/fhir/StructureDefinition/Patient|4.0.1)\n" +
-            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer\n" +
-            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have an effective[x] ()\n" +
-            "error/structure @ Observation.subject: Unable to find a profile match for https://hl7.org/fhir/R4/patient-example-newborn.json among choices: http://hl7.org/fhir/test/StructureDefinition/PatientRule (context: http://hl7.org/fhir/test/StructureDefinition/PatientRule|0.1.0)\n" +
-            "information/structure @ Observation.subject: Details for https://hl7.org/fhir/R4/patient-example-newborn.json matching against profile http://hl7.org/fhir/test/StructureDefinition/PatientRule|0.1.0 (context: http://hl7.org/fhir/test/StructureDefinition/PatientRule|0.1.0)"));
+          "warning/invariant @ Observation: Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation) (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have an effective[x] () (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+            "error/structure @ Observation.subject: Unable to find a profile match for https://hl7.org/fhir/R4/patient-example-newborn.json among choices: http://hl7.org/fhir/test/StructureDefinition/PatientRule (context: http://hl7.org/fhir/test/StructureDefinition/ObservationReference)\n" +
+            "information/structure @ Observation.subject: Details for https://hl7.org/fhir/R4/patient-example-newborn.json matching against profile http://hl7.org/fhir/test/StructureDefinition/PatientRule|0.1.0 (context: http://hl7.org/fhir/test/StructureDefinition/ObservationReference)"));
   }
 
   @Test
@@ -524,8 +524,8 @@ public class ValidationEngineTests {
           "information/informational @ Observation.subject: Fetching 'https://hl7x.org/fhir/R4/Patient/Patient/example-newborn' failed. System details: java.net.UnknownHostException: hl7x.org (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
             "error/structure @ Observation.subject: Unable to resolve resource with reference 'https://hl7x.org/fhir/R4/Patient/Patient/example-newborn' (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
             "warning/invariant @ Observation: Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation) (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
-            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer\n" +
-            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have an effective[x] ()"));
+            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+            "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have an effective[x] () (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)"));
   }
 
   private String setupFolder() throws IOException {

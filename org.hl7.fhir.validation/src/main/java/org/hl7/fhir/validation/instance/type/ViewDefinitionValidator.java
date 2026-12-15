@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.type;
 
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
@@ -56,8 +57,8 @@ public class ViewDefinitionValidator extends BaseValidator {
 
   public boolean validateViewDefinition(ValidationContext hostContext, List<ValidationMessage> errors, Element vd, NodeStack stack) throws FHIRException {
     boolean ok = true;
-    if (warning(errors, "2024-11-14", IssueType.BUSINESSRULE, stack, vd.hasChild("name"), I18nConstants.VIEWDEFINITION_SHOULD_HAVE_NAME)) {
-      warning(errors, "2024-11-14", IssueType.BUSINESSRULE, stack, isValidName(vd.getNamedChildValue("name")), I18nConstants.VIEWDEFINITION_NAME_INVALID, "view", vd.getNamedChildValue("name"));
+    if (warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, vd.hasChild("name"), I18nConstants.VIEWDEFINITION_SHOULD_HAVE_NAME)) {
+      warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, isValidName(vd.getNamedChildValue("name")), I18nConstants.VIEWDEFINITION_NAME_INVALID, "view", vd.getNamedChildValue("name"));
     }
 
     List<Column> columns = new ArrayList<>();    
@@ -68,17 +69,17 @@ public class ViewDefinitionValidator extends BaseValidator {
       for (Element v : vd.getChildren("fhirVersion")) {
         String ver = v.primitiveValue();
         if (ver.equals(context.getFHIRVersion())) {
-          makeDefaultContext(versions);
+          makeDefaultContext(hostContext.getFrame(), versions);
         } else {
           try {
-            makeVersionSpecificContext(versions, ver);
+            makeVersionSpecificContext(hostContext.getFrame(), versions, ver);
           } catch (IOException e) {
             throw new FHIRException(e);
           }
         }
       }
     } else {
-      makeDefaultContext(versions);
+      makeDefaultContext(hostContext.getFrame(), versions);
     }
 
     boolean first = true;
@@ -87,7 +88,7 @@ public class ViewDefinitionValidator extends BaseValidator {
 
       String resourceName = vd.getNamedChildValue("resource");
       if (resourceName != null) {
-        if (rule(errors, "2024-11-14", IssueType.BUSINESSRULE, stack, context.getResourceNamesAsSet().contains(resourceName), I18nConstants.VIEWDEFINITION_UNKNOWN_RESOURCE, resourceName)) {
+        if (rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, context.getResourceNamesAsSet().contains(resourceName), I18nConstants.VIEWDEFINITION_UNKNOWN_RESOURCE, resourceName)) {
           int i = 0;
           if (first) {
             for (Element constant : vd.getChildren("constant")) {
@@ -116,25 +117,25 @@ public class ViewDefinitionValidator extends BaseValidator {
     return ok;
   }
 
-  private void makeVersionSpecificContext(List<VersionEvaluationContext> versions, String ver) throws FHIRException, IOException {
-    if (session.getObjects().containsKey(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+ver)) {
-      versions.add((VersionEvaluationContext) session.getObjects().get(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+ver));
+  private void makeVersionSpecificContext(ValidationFrame frame, List<VersionEvaluationContext> versions, String ver) throws FHIRException, IOException {
+    if (frame.getSession().getObjects().containsKey(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+ver)) {
+      versions.add((VersionEvaluationContext) frame.getSession().getObjects().get(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+ver));
     } else {
       FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().build();
       NpmPackage npm = pcm.loadPackage(VersionUtilities.packageForVersion(ver));
       SimpleWorkerContext context = new SimpleWorkerContext.SimpleWorkerContextBuilder(this.context.getModelContext()).withAllowLoadingDuplicates(true).fromPackage(npm);
       var vec = new VersionEvaluationContext(context);
-      session.getObjects().put(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion(), vec);
+      frame.getSession().getObjects().put(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion(), vec);
       versions.add(vec);
     }
   }
 
-  private void makeDefaultContext(List<VersionEvaluationContext> versions) {
-    if (session.getObjects().containsKey(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion())) {
-      versions.add((VersionEvaluationContext) session.getObjects().get(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion()));
+  private void makeDefaultContext(ValidationFrame frame, List<VersionEvaluationContext> versions) {
+    if (frame.getSession().getObjects().containsKey(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion())) {
+      versions.add((VersionEvaluationContext) frame.getSession().getObjects().get(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion()));
     } else {
       var vec = new VersionEvaluationContext(context);
-      session.getObjects().put(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion(), vec);
+      frame.getSession().getObjects().put(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion(), vec);
       versions.add(vec);
     }
   }
@@ -148,14 +149,14 @@ public class ViewDefinitionValidator extends BaseValidator {
     // more than one path.
     if (select.hasChild("forEach")) {
       if (select.hasChild("forEachOrNull") || select.hasChildren("repeat")) {
-        rule(errors, "2024-11-14", IssueType.INVALID, stack, false, I18nConstants.VIEWDEFINITION_ITERATION_CONFLICT);
+        rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.INVALID, stack, false, I18nConstants.VIEWDEFINITION_ITERATION_CONFLICT);
         ok = false;
       }
       Element e = select.getNamedChild("forEach");
       t = checkForEach(hostContext, errors, vd, select, stack.push(e, -1, null, null), e, resourceName, t, vec, vdesc, first);
     } else if (select.hasChild("forEachOrNull")) {
       if (select.hasChildren("repeat")) {
-        rule(errors, "2024-11-14", IssueType.INVALID, stack, false, I18nConstants.VIEWDEFINITION_ITERATION_CONFLICT);
+        rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.INVALID, stack, false, I18nConstants.VIEWDEFINITION_ITERATION_CONFLICT);
         ok = false;
       }
       Element e = select.getNamedChild("forEachOrNull");
@@ -187,13 +188,13 @@ public class ViewDefinitionValidator extends BaseValidator {
       if (select.hasChildren("unionAll")) {
         ok = checkUnion(hostContext, errors, vd, select, stack, resourceName, t, columns, vec, vdesc, first) && ok;
       }
-      checkColumnNamesUnique(errors, stack, columns);
+      checkColumnNamesUnique(hostContext.getFrame(), errors, stack, columns);
     }
     return ok;
   }
 
 
-  private void checkColumnNamesUnique(List<ValidationMessage> errors, NodeStack stack, List<Column> columns) {
+  private void checkColumnNamesUnique(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, List<Column> columns) {
     Set<String> names = new HashSet<>();
     for (Column col : columns) {
       if (col != null) {
@@ -202,7 +203,7 @@ public class ViewDefinitionValidator extends BaseValidator {
           names.add(name);       
         } else if (!col.isDuplicateReported()) {
           col.setDuplicateReported(true);
-          rule(errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_DUPL_COL_NAME, name);
+          rule(frame, errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_DUPL_COL_NAME, name);
         }
       }
     }    
@@ -228,12 +229,12 @@ public class ViewDefinitionValidator extends BaseValidator {
       branchColumns.add(cols);
       i++;
     }
-    warning(errors, "2026-09-08", IssueType.BUSINESSRULE, stack, I18nConstants.VIEWDEFINITION_UNION_SINGLE, branches.size() > 1, I18nConstants.VIEWDEFINITION_UNION_SINGLE);
+    warning(hostContext.getFrame(), errors, "2026-09-08", IssueType.BUSINESSRULE, stack, I18nConstants.VIEWDEFINITION_UNION_SINGLE, branches.size() > 1, I18nConstants.VIEWDEFINITION_UNION_SINGLE);
     if (first) {
       List<Column> reference = branchColumns.get(0);
       for (int ic = 1; ic < branchColumns.size(); ic++) {
         String diff = columnDiffs(reference, branchColumns.get(ic));
-        ok = rule(errors, "2026-09-08", IssueType.INVALID, stack.push(branches.get(ic), ic, null, null), diff == null, I18nConstants.VIEWDEFINITION_UNION_MISMATCH, diff) && ok;
+        ok = rule(hostContext.getFrame(), errors, "2026-09-08", IssueType.INVALID, stack.push(branches.get(ic), ic, null, null), diff == null, I18nConstants.VIEWDEFINITION_UNION_MISMATCH, diff) && ok;
       }
       columns.addAll(reference);
     }
@@ -262,7 +263,7 @@ public class ViewDefinitionValidator extends BaseValidator {
     boolean ok = false;
     String expr = column.getNamedChildValue("path");
     if (expr != null) {
-      ExpressionNode n = getParsedExpression(column, vec.fpe, expr, errors, stack, UserDataNames.db_path);
+      ExpressionNode n = getParsedExpression(hostContext.getFrame(), column, vec.fpe, expr, errors, stack, UserDataNames.db_path);
       if (n != null) {
         ok = true;
         CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder("; ");
@@ -271,22 +272,22 @@ public class ViewDefinitionValidator extends BaseValidator {
         try {
           td = vec.fpe.checkOnTypes(vd, "Resource", resourceName, t, n, warnings);
         } catch (Exception e) {
-          rule(errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), vdesc);
+          rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), vdesc);
           ok = false;
         }
         if (td != null) {
           for (IssueMessage s : warnings) {
-            warning(errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, s.getMessage(), vdesc);
+            warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, s.getMessage(), vdesc);
           }
           String columnName = column.getNamedChildValue("name");
           if (columnName == null) {
             List<String> names = n.getDistalNames();
             if (names.size() == 1 && names.get(0) != null) {
               columnName = names.get(0);
-              ok = rule(errors, "2024-11-14", IssueType.INVALID, stack, isValidName(columnName), I18nConstants.VIEWDEFINITION_NAME_REQUIRED_HINT, columnName) && ok;
+              ok = rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.INVALID, stack, isValidName(columnName), I18nConstants.VIEWDEFINITION_NAME_REQUIRED_HINT, columnName) && ok;
             } else {
               ok = false;
-              rule(errors, "2024-11-14", IssueType.INVALID, stack, false, I18nConstants.VIEWDEFINITION_NAME_REQUIRED);
+              rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.INVALID, stack, false, I18nConstants.VIEWDEFINITION_NAME_REQUIRED);
             }
           }
           if (columnName != null) {
@@ -298,19 +299,19 @@ public class ViewDefinitionValidator extends BaseValidator {
             }
             if (isColl != null && isColl) {
               if (td.getCollectionStatus() == CollectionStatus.SINGLETON) {
-                if (!hint(errors, "2024-11-14", IssueType.INFORMATIONAL, stack, false, I18nConstants.VIEWDEFINITION_COLLECTION_NOT_NEEDED, expr, columnName)) {
+                if (!hint(hostContext.getFrame(), errors, "2024-11-14", IssueType.INFORMATIONAL, stack, false, I18nConstants.VIEWDEFINITION_COLLECTION_NOT_NEEDED, expr, columnName)) {
                   b.append(context.formatMessage(I18nConstants.VIEWDEFINITION_COLLECTION_NOT_NEEDED, expr, columnName));
                 }
               }
-              if (!hint(errors, "2024-11-14", IssueType.INFORMATIONAL, stack, false, I18nConstants.VIEWDEFINITION_COLLECTION_NOT_ALWAYS)) {         
+              if (!hint(hostContext.getFrame(), errors, "2024-11-14", IssueType.INFORMATIONAL, stack, false, I18nConstants.VIEWDEFINITION_COLLECTION_NOT_ALWAYS)) {         
                 b.append(context.formatMessage(I18nConstants.VIEWDEFINITION_COLLECTION_NOT_ALWAYS));   
               }
             } else if (isColl == null) {
-              if (!hint(errors, "2024-11-14", IssueType.INFORMATIONAL, stack, td.getCollectionStatus() == CollectionStatus.SINGLETON, I18nConstants.VIEWDEFINITION_COLLECTION_NEEDED1, expr, columnName, vdesc)) {
+              if (!hint(hostContext.getFrame(), errors, "2024-11-14", IssueType.INFORMATIONAL, stack, td.getCollectionStatus() == CollectionStatus.SINGLETON, I18nConstants.VIEWDEFINITION_COLLECTION_NEEDED1, expr, columnName, vdesc)) {
                 b.append(context.formatMessage(I18nConstants.VIEWDEFINITION_COLLECTION_NEEDED1, expr, columnName, vdesc));                          
               }
             } else {
-              if (!hint(errors, "2024-11-14", IssueType.INFORMATIONAL, stack, td.getCollectionStatus() == CollectionStatus.SINGLETON, I18nConstants.VIEWDEFINITION_COLLECTION_NEEDED1, expr, columnName, vdesc)) {
+              if (!hint(hostContext.getFrame(), errors, "2024-11-14", IssueType.INFORMATIONAL, stack, td.getCollectionStatus() == CollectionStatus.SINGLETON, I18nConstants.VIEWDEFINITION_COLLECTION_NEEDED1, expr, columnName, vdesc)) {
                 b.append(context.formatMessage(I18nConstants.VIEWDEFINITION_COLLECTION_NEEDED2, expr, columnName, vdesc));                          
               }              
             }
@@ -329,17 +330,17 @@ public class ViewDefinitionValidator extends BaseValidator {
                   types.clear();
                   types.add(simpleType(type));
                 } else {
-                  ok = rule(errors, "2024-11-14", IssueType.INVALID, stack, false, I18nConstants.VIEWDEFINITION_TYPE_MISMATCH, expr, type, td.describe(), vdesc) && ok;
+                  ok = rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.INVALID, stack, false, I18nConstants.VIEWDEFINITION_TYPE_MISMATCH, expr, type, td.describe(), vdesc) && ok;
                 }
               }
             }        
             if (types.size() != 1) {
-              ok = rule(errors, "2024-11-14", IssueType.INVALID, stack, false, I18nConstants.VIEWDEFINITION_UNABLE_TO_TYPE, td.describe(), vdesc) && ok;
+              ok = rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.INVALID, stack, false, I18nConstants.VIEWDEFINITION_UNABLE_TO_TYPE, td.describe(), vdesc) && ok;
             } else {
               String type = types.iterator().next();
               boolean tok = false;
               if (!isSimpleType(type) && !"null".equals(type)) {
-                hint(errors, "2024-11-14", IssueType.INFORMATIONAL, stack, false, I18nConstants.VIEWDEFINITION_COMPLEX_TYPE, expr, type, vdesc);    
+                hint(hostContext.getFrame(), errors, "2024-11-14", IssueType.INFORMATIONAL, stack, false, I18nConstants.VIEWDEFINITION_COMPLEX_TYPE, expr, type, vdesc);    
               } else {
                 tok = true;
               }
@@ -442,7 +443,7 @@ public class ViewDefinitionValidator extends BaseValidator {
       Element expression, String resourceName, TypeDetails t, VersionEvaluationContext vec, String vdesc, boolean first) {
     String expr = expression.primitiveValue();
     if (expr != null) {
-      ExpressionNode n = getParsedExpression(parent, vec.fpe, expr, errors, stack, UserDataNames.db_forEach);
+      ExpressionNode n = getParsedExpression(hostContext.getFrame(), parent, vec.fpe, expr, errors, stack, UserDataNames.db_forEach);
       if (n != null) {
 
         List<IssueMessage> warnings = new ArrayList<>();
@@ -450,12 +451,12 @@ public class ViewDefinitionValidator extends BaseValidator {
         try {
           td = vec.fpe.checkOnTypes(vd, "Resource", resourceName, t, n, warnings);
         } catch (Exception e) {        
-          rule(errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), vdesc);
+          rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), vdesc);
           return null;
         }
         if (td != null) {
           for (IssueMessage s : warnings) {
-            warning(errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, s.getMessage(), vdesc);
+            warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, s.getMessage(), vdesc);
           }
         }
         return td == null ? null : td.toSingleton();
@@ -469,19 +470,19 @@ public class ViewDefinitionValidator extends BaseValidator {
       Element  expression, String resourceName,  TypeDetails t, VersionEvaluationContext vec, String vdesc, boolean first) {
     String expr = expression.primitiveValue();
     if (expr != null) {
-      ExpressionNode n = getParsedExpression(parent, vec.fpe, expr, errors, stack, UserDataNames.db_forEachOrNull);
+      ExpressionNode n = getParsedExpression(hostContext.getFrame(), parent, vec.fpe, expr, errors, stack, UserDataNames.db_forEachOrNull);
       if (n != null) {
         List<IssueMessage> warnings = new ArrayList<>();
         TypeDetails td = null;
         try {
           td = vec.fpe.checkOnTypes(vd, "Resource", resourceName, t, n, warnings);
         } catch (Exception e) {
-          rule(errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), vdesc);
+          rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), vdesc);
           return null;
         }
         if (td != null) {
           for (IssueMessage s : warnings) {
-            warning(errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, s.getMessage(), vdesc);
+            warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, s.getMessage(), vdesc);
           }
         }
         return td == null ? null : td.toSingleton();
@@ -500,7 +501,7 @@ public class ViewDefinitionValidator extends BaseValidator {
       String expr = repeat.primitiveValue();
       if (expr != null) {
         NodeStack repeatStack = stack.push(repeat, i, null, null);
-        ExpressionNode n = getParsedExpression(repeat, vec.fpe, expr, errors, repeatStack, UserDataNames.db_repeat);
+        ExpressionNode n = getParsedExpression(hostContext.getFrame(), repeat, vec.fpe, expr, errors, repeatStack, UserDataNames.db_repeat);
         if (n != null) {
           nodes.add(n);
           // Repeat paths are applied recursively to the focus and all yielded
@@ -512,13 +513,13 @@ public class ViewDefinitionValidator extends BaseValidator {
           try {
             td = vec.fpe.checkOnTypes(vd, "Resource", resourceName, t, n, warnings);
           } catch (Exception e) {
-            warning(errors, "2024-11-14", IssueType.BUSINESSRULE, repeatStack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, e.getMessage(), vdesc);
+            warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, repeatStack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, e.getMessage(), vdesc);
           }
           if (td != null) {
             result.update(td);
           }
           for (IssueMessage s : warnings) {
-            warning(errors, "2024-11-14", IssueType.BUSINESSRULE, repeatStack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, s.getMessage(), vdesc);
+            warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, repeatStack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, s.getMessage(), vdesc);
           }
         }
       }
@@ -538,7 +539,7 @@ public class ViewDefinitionValidator extends BaseValidator {
 
   private boolean checkConstant(ValidationContext hostContext, List<ValidationMessage> errors, NodeStack stack, Element constant) {
     String name = constant.getNamedChildValue("name");
-    warning(errors, "2024-11-14", IssueType.BUSINESSRULE, stack, isValidName(name), I18nConstants.VIEWDEFINITION_NAME_INVALID, "constant", name);
+    warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, isValidName(name), I18nConstants.VIEWDEFINITION_NAME_INVALID, "constant", name);
     return true;
   }
 
@@ -547,7 +548,7 @@ public class ViewDefinitionValidator extends BaseValidator {
     boolean ok = true;
     String expr = where.getNamedChildValue("path");
     if (expr != null) {
-      ExpressionNode n = getParsedExpression(where, vec.fpe, expr, errors, stack, UserDataNames.db_path);
+      ExpressionNode n = getParsedExpression(hostContext.getFrame(), where, vec.fpe, expr, errors, stack, UserDataNames.db_path);
       if (n != null) {
         List<String> types = new ArrayList<>();
         List<IssueMessage> warnings = new ArrayList<>();
@@ -556,16 +557,16 @@ public class ViewDefinitionValidator extends BaseValidator {
         try {
           td = vec.fpe.checkOnTypes(vd, "Resource", resourceName, types, n, warnings);} 
         catch (Exception e) {
-          rule(errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), vdesc);
+          rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), vdesc);
           ok = false;
         }
         if (td != null) {
           if (td.getCollectionStatus() != CollectionStatus.SINGLETON || td.getTypes().size() != 1 || !td.hasType("boolean")) {
-            rule(errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_PATH_WRONG_RETURN, expr, td.describe(), vdesc);
+            rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_PATH_WRONG_RETURN, expr, td.describe(), vdesc);
             ok = false;
           } else {
             for (IssueMessage s : warnings) {
-              warning(errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, s.getMessage(), vdesc);
+              warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, s.getMessage(), vdesc);
             }
           }
         }
@@ -574,7 +575,7 @@ public class ViewDefinitionValidator extends BaseValidator {
     return ok;
   }
 
-  private ExpressionNode getParsedExpression(Element focus, FHIRPathEngine fpe, String expr, List<ValidationMessage> errors, NodeStack stack, String udName) {
+  private ExpressionNode getParsedExpression(ValidationFrame frame, Element focus, FHIRPathEngine fpe, String expr, List<ValidationMessage> errors, NodeStack stack, String udName) {
     if (focus.hasUserData(UserDataNames.db_path)) {
       return (ExpressionNode) focus.getUserData(udName);
     }
@@ -582,9 +583,9 @@ public class ViewDefinitionValidator extends BaseValidator {
     ExpressionNode n = null;
     try {
       n = fpe.parse(expr);
-      checkFHIRPathRegexes(errors, stack, n);
+      checkFHIRPathRegexes(frame, errors, stack, n);
     } catch (Exception e) {
-      rule(errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), "");
+      rule(frame, errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), "");
     }
     focus.setUserData(udName, n);
     return n;

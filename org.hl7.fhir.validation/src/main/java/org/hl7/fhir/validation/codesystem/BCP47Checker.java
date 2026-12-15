@@ -16,8 +16,8 @@ import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyValidatio
 
 public class BCP47Checker extends CodeSystemChecker {
 
-  public BCP47Checker(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, List<ValidationMessage> errors, ValidatorSession session) {
-    super(context, settings, xverManager, errors, session);
+  public BCP47Checker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors) {
+    super(context, xverManager, errors);
   }
   
 

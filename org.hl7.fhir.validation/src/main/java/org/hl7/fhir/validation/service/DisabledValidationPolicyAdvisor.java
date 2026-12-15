@@ -11,7 +11,6 @@ import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.services.validation.IMessagingServices;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.constants.BindingKind;
 import org.hl7.fhir.services.validation.constants.ContainedReferenceValidationPolicy;
@@ -39,36 +38,36 @@ public class DisabledValidationPolicyAdvisor implements IValidationPolicyAdvisor
   }
 
   @Override
-  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, Object appContext,
+  public ContainedReferenceValidationPolicy policyForContained(Object appContext,
                                                                StructureDefinition structure, ElementDefinition element, String containerType, String containerId,
                                                                SpecialElement containingResourceType, String path, String url) {
-    return policyAdvisor.policyForContained(validator, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
+    return policyAdvisor.policyForContained(appContext, structure, element, containerType, containerId, containingResourceType, path, url);
   }
 
   @Override
-  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
+  public EnumSet<ResourceValidationAction> policyForResource(Object appContext,
       StructureDefinition type, String path) {
-    return policyAdvisor.policyForResource(validator, appContext, type, path);
+    return policyAdvisor.policyForResource(appContext, type, path);
   }
 
   @Override
-  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
+  public EnumSet<ElementValidationAction> policyForElement(Object appContext,
       StructureDefinition structure, ElementDefinition element, String path) {
-    return policyAdvisor.policyForElement(validator, appContext, structure, element, path);
+    return policyAdvisor.policyForElement(appContext, structure, element, path);
   }
 
   @Override
-  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, Object appContext,
+  public EnumSet<CodedContentValidationAction> policyForCodedContent(Object appContext,
       String stackPath, ElementDefinition definition, StructureDefinition structure, BindingKind kind,
       AdditionalBindingPurpose purpose, ValueSet valueSet, List<String> systems) {
-    return policyAdvisor.policyForCodedContent(validator, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
+    return policyAdvisor.policyForCodedContent(appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
   }
 
   @Override
-  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
+  public List<StructureDefinition> getImpliedProfilesForResource(Object appContext,
                                                                  String stackPath, ElementDefinition definition, StructureDefinition structure, Element resource, boolean valid,
                                                                  IMessagingServices msgServices, List<ValidationMessage> messages) {
-    return policyAdvisor.getImpliedProfilesForResource(validator, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
+    return policyAdvisor.getImpliedProfilesForResource(appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
   }
 
   @Override
@@ -86,8 +85,7 @@ public class DisabledValidationPolicyAdvisor implements IValidationPolicyAdvisor
   }
 
   @Override
-  public ReferenceValidationPolicy policyForReference(IResourceValidator validator,
-                                                      Object appContext,
+  public ReferenceValidationPolicy policyForReference(Object appContext,
                                                       String path,
                                                       String url,
                                                       ReferenceDestinationType destinationType) {
@@ -95,7 +93,7 @@ public class DisabledValidationPolicyAdvisor implements IValidationPolicyAdvisor
   }
 
   @Override
-  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
-    return policyAdvisor.policyForSpecialValidation(validator, appContext, rule, stackPath, resource, element);
+  public SpecialValidationAction policyForSpecialValidation(Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
+    return policyAdvisor.policyForSpecialValidation(appContext, rule, stackPath, resource, element);
   }
 }

@@ -18,8 +18,8 @@ import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyValidatio
 
 public class UcumChecker extends CodeSystemChecker {
 
-  public UcumChecker(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, List<ValidationMessage> errors, ValidatorSession session) {
-    super(context, settings, xverManager, errors, session);
+  public UcumChecker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors) {
+    super(context, xverManager, errors);
   }
   
 

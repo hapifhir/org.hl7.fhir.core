@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.type;
 
+import org.hl7.fhir.validation.ValidationFrame;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSVerifier;
 import com.nimbusds.jose.crypto.ECDSAVerifier;
@@ -115,7 +116,7 @@ public class BundleValidator extends BaseValidator {
     this.serverBase = serverBase;
   }
 
-  public boolean validateBundle(List<ValidationMessage> errors, Element bundle, NodeStack stack, boolean checkSpecials, ValidationContext hostContext, ResourcePercentageLogger pct, ValidationInformation.ValidationMode mode) throws FHIRException {
+  public boolean validateBundle(ValidationContext hostContext, List<ValidationMessage> errors, Element bundle, NodeStack stack, boolean checkSpecials, ResourcePercentageLogger pct, ValidationInformation.ValidationMode mode) throws FHIRException {
     boolean ok = true;
 
     String type = bundle.getNamedChildValue(TYPE, false);
@@ -128,12 +129,12 @@ public class BundleValidator extends BaseValidator {
     if (links.size() > 0) {
       int i = 0;
       for (Element l : links) {
-        ok = validateLink(errors, bundle, links, l, stack.push(l, i++, null, null), type, entries) && ok;
+        ok = validateLink(hostContext.getFrame(), errors, bundle, links, l, stack.push(l, i++, null, null), type, entries) && ok;
       }
     }
 
     if (entries.size() == 0) {
-      ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, stack.getLiteralPath(), !(type.equals(DOCUMENT) || type.equals(MESSAGE)), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOFIRST) && ok;
+      ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, stack.getLiteralPath(), !(type.equals(DOCUMENT) || type.equals(MESSAGE)), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOFIRST) && ok;
     } else {
       // Get the first entry, the MessageHeader or Document
       Element firstEntry = entries.get(0);
@@ -144,23 +145,23 @@ public class BundleValidator extends BaseValidator {
 
       if (type.equals(DOCUMENT)) {
         Element resource = firstEntry.getNamedChild(RESOURCE, false);
-        if (rule(errors, NO_RULE_DATE, IssueType.INVALID, firstEntry.line(), firstEntry.col(), stack.addToLiteralPath(ENTRY, PATH_ARG), resource != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOFIRSTRESOURCE)) {
+        if (rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, firstEntry.line(), firstEntry.col(), stack.addToLiteralPath(ENTRY, PATH_ARG), resource != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOFIRSTRESOURCE)) {
           String id = resource.getNamedChildValue(ID, false);
-          ok = validateDocument(errors, bundle, entries, resource, firstStack.push(resource, -1, null, null), fullUrl, id) && ok;
+          ok = validateDocument(hostContext.getFrame(), errors, bundle, entries, resource, firstStack.push(resource, -1, null, null), fullUrl, id) && ok;
         }
         if (!VersionUtilities.isThisOrLater(FHIRVersion._4_0_1.getDisplay(), bundle.getProperty().getStructure().getFhirVersion().getDisplay(), VersionUtilities.VersionPrecision.MINOR)) {
-          ok = handleSpecialCaseForLastUpdated(bundle, errors, stack) && ok;
+          ok = handleSpecialCaseForLastUpdated(hostContext.getFrame(), bundle, errors, stack) && ok;
         }
-        ok = checkAllInterlinked(errors, entries, stack, bundle, false) && ok;
+        ok = checkAllInterlinked(hostContext.getFrame(), errors, entries, stack, bundle, false) && ok;
       } else if (type.equals(MESSAGE)) {
         Element resource = firstEntry.getNamedChild(RESOURCE, false);
-        if (rule(errors, NO_RULE_DATE, IssueType.INVALID, firstEntry.line(), firstEntry.col(), stack.addToLiteralPath(ENTRY, PATH_ARG), resource != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOFIRSTRESOURCE)) {
+        if (rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, firstEntry.line(), firstEntry.col(), stack.addToLiteralPath(ENTRY, PATH_ARG), resource != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOFIRSTRESOURCE)) {
           String id = resource.getNamedChildValue(ID, false);
-          ok = validateMessage(errors, bundle, entries, resource, firstStack.push(resource, -1, null, null), fullUrl, id) && ok;
-          ok = checkAllInterlinked(errors, entries, stack, bundle, true) && ok;
+          ok = validateMessage(hostContext.getFrame(), errors, bundle, entries, resource, firstStack.push(resource, -1, null, null), fullUrl, id) && ok;
+          ok = checkAllInterlinked(hostContext.getFrame(), errors, entries, stack, bundle, true) && ok;
         }
       } else if (type.equals(SEARCHSET)) {
-        ok = checkSearchSet(errors, bundle, entries, stack) && ok;
+        ok = checkSearchSet(hostContext.getFrame(), errors, bundle, entries, stack) && ok;
       }
       // We do not yet have rules requiring that the id and fullUrl match when dealing with messaging Bundles
       //      validateResourceIds(errors, UNKNOWN_DATE_TIME, entries, stack);
@@ -182,26 +183,26 @@ public class BundleValidator extends BaseValidator {
         if (Utilities.isAbsoluteUrl(fullUrl)) {
           boolean fullUrlMatchesRegex = urlPattern.matcher(fullUrl).matches();
           if (rtype != null && fullUrlMatchesRegex) {
-            if (rule(errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), id != null, I18nConstants.BUNDLE_ENTRY_URL_MATCHES_NO_ID, fullUrl)) {
-              ok = rule(errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), fullUrl.endsWith("/" + rtype + "/" + id), I18nConstants.BUNDLE_ENTRY_URL_MATCHES_TYPE_ID, fullUrl, rtype, id) && ok;
+            if (rule(hostContext.getFrame(), errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), id != null, I18nConstants.BUNDLE_ENTRY_URL_MATCHES_NO_ID, fullUrl)) {
+              ok = rule(hostContext.getFrame(), errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), fullUrl.endsWith("/" + rtype + "/" + id), I18nConstants.BUNDLE_ENTRY_URL_MATCHES_TYPE_ID, fullUrl, rtype, id) && ok;
             } else {
               ok = false;
             }
           }
         } else {
           ok = false;
-          rule(errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), false, I18nConstants.BUNDLE_ENTRY_URL_ABSOLUTE, fullUrl);
+          rule(hostContext.getFrame(), errors, "2023-11-13", IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), false, I18nConstants.BUNDLE_ENTRY_URL_ABSOLUTE, fullUrl);
         }
       }
       if (url != null) {
         boolean urlMatchesRegex = urlPattern.matcher(url).matches();
         if (!(!url.equals(fullUrl) || (urlMatchesRegex && url.endsWith("/" + id))) && !isV3orV2Url(url))
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), false, I18nConstants.BUNDLE_BUNDLE_ENTRY_MISMATCHIDURL, url, fullUrl, id) && ok;
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), !url.equals(fullUrl) || serverBase == null || (url.equals(Utilities.pathURL(serverBase, entry.getNamedChild(RESOURCE, false).fhirType(), id))), I18nConstants.BUNDLE_BUNDLE_ENTRY_CANONICAL, url, fullUrl) && ok;
+          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), false, I18nConstants.BUNDLE_BUNDLE_ENTRY_MISMATCHIDURL, url, fullUrl, id) && ok;
+        ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), !url.equals(fullUrl) || serverBase == null || (url.equals(Utilities.pathURL(serverBase, entry.getNamedChild(RESOURCE, false).fhirType(), id))), I18nConstants.BUNDLE_BUNDLE_ENTRY_CANONICAL, url, fullUrl) && ok;
       }
 
       if (!VersionUtilities.isR2Ver(context.getFHIRVersion())) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), fullUrlOptional || fullUrl != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_FULLURL_REQUIRED) && ok;
+        ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), fullUrlOptional || fullUrl != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_FULLURL_REQUIRED) && ok;
       }
       // check bundle profile requests
       if (rtype != null) {
@@ -209,14 +210,14 @@ public class BundleValidator extends BaseValidator {
         counter.put(rtype, rcount);
         Element res = entry.getNamedChild(RESOURCE, false);
         NodeStack rstack = estack.push(res, -1, null, null);
-        for (BundleValidationRule bvr : validator().getBundleValidationRules()) {
+        for (BundleValidationRule bvr : hostContext.getFrame().getSettings().getBundleValidationRules()) {
           if (meetsRule(bvr, rtype, rcount, count)) {
             StructureDefinition defn = context.fetchResource(StructureDefinition.class, bvr.getProfile(), VersionResolutionRules.defaultRule());
             if (defn == null) {
               throw new Error(context.formatMessage(I18nConstants.BUNDLE_RULE_PROFILE_UNKNOWN, bvr.getRule(), bvr.getProfile()));
             } else {
-              if (validator().isCrumbTrails()) {
-                res.addMessage(signpost(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, res.line(), res.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_BUNDLE_PARAM, defn.getUrl()));
+              if (hostContext.getFrame().getSettings().isCrumbTrails()) {
+                res.addMessage(signpost(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, res.line(), res.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_BUNDLE_PARAM, defn.getUrl()));
               }
               stack.resetIds();
               ok = validator().startInner(hostContext, errors, res, res, defn, rstack, false, pct, mode, false) && ok;
@@ -232,7 +233,7 @@ public class BundleValidator extends BaseValidator {
     }
     // this is the R5 signature approach. hasChild is always false in R6+, so we don't need to specifically test for R6
     if (bundle.hasChild("signature")) {
-      ok = validateSignature(errors, bundle, null, null, bundle.getNamedChild("signature"), stack) && ok;
+      ok = validateSignature(hostContext.getFrame(), errors, bundle, null, null, bundle.getNamedChild("signature"), stack) && ok;
     }
     // this is the R6 signature approach
     // it can be preadopted in R5-, so we don't check the version here
@@ -251,13 +252,13 @@ public class BundleValidator extends BaseValidator {
       for (PatientNotesSection notes : patientNotesSections(bundle)) {
         String path = stack.getLiteralPath() + "." + notes.path;
         if (notes.nested) {
-          hint(errors, "2026-12-15", IssueType.INFORMATIONAL, notes.section.line(), notes.section.col(), path, false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_NESTED);
+          hint(hostContext.getFrame(), errors, "2026-12-15", IssueType.INFORMATIONAL, notes.section.line(), notes.section.col(), path, false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_NESTED);
         } else if (!PATIENT_NOTES_TITLE.equalsIgnoreCase(notes.section.getNamedChildValue("title"))) { // case doesn't matter
-          hint(errors, "2026-12-15", IssueType.INFORMATIONAL, notes.section.line(), notes.section.col(), path, false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_TITLE,
+          hint(hostContext.getFrame(), errors, "2026-12-15", IssueType.INFORMATIONAL, notes.section.line(), notes.section.col(), path, false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_TITLE,
             PATIENT_NOTES_TITLE, notes.section.getNamedChildValue("title"));
         } else {
           excluded.add(notes.section);
-          warning(errors, "2026-12-09", IssueType.INFORMATIONAL, notes.section.line(), notes.section.col(), path, false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_EXCLUDED, PATIENT_NOTES_TITLE);
+          warning(hostContext.getFrame(), errors, "2026-12-09", IssueType.INFORMATIONAL, notes.section.line(), notes.section.col(), path, false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_EXCLUDED, PATIENT_NOTES_TITLE);
         }
       }
     }
@@ -266,7 +267,7 @@ public class BundleValidator extends BaseValidator {
     for (Element resource : signatureProvenances) {
       for (Element sig : resource.getChildrenByName("signature")) {
         if (isCheckableSignature(sig)) {
-          ok = validateSignature(errors, bundle, resource, excluded, sig, stack) && ok;
+          ok = validateSignature(hostContext.getFrame(), errors, bundle, resource, excluded, sig, stack) && ok;
           if (SIG_FORMAT_JADES.equals(signatureFormat(sig))) {
             jades = true;
           } else {
@@ -275,7 +276,7 @@ public class BundleValidator extends BaseValidator {
         } else if (isDigitalSignature(sig)) {
           // a digital signature that isn't checked (no data, or a format the validator doesn't check): the other
           // signatures leave it out of what they sign, so nothing vouches for it. validateSignature says why not
-          validateSignature(errors, bundle, resource, excluded, sig, stack);
+          validateSignature(hostContext.getFrame(), errors, bundle, resource, excluded, sig, stack);
         }
       }
     }
@@ -296,7 +297,7 @@ public class BundleValidator extends BaseValidator {
       }
       String fullUrl = entry.getNamedChildValue("fullUrl");
       String id = fullUrl != null ? "'" + fullUrl + "'" : "#" + entryList.indexOf(entry) + " (Provenance/" + provenance.getIdBase() + ")";
-      hint(errors, "2026-12-07", IssueType.INFORMATIONAL, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY + '[' + entryList.indexOf(entry) + ']'), false,
+      hint(hostContext.getFrame(), errors, "2026-12-07", IssueType.INFORMATIONAL, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY + '[' + entryList.indexOf(entry) + ']'), false,
           signedByJades ? I18nConstants.BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_SOME
             : signed ? I18nConstants.BUNDLE_SIGNATURE_ENTRY_NOT_COVERED : I18nConstants.BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_UNSIGNED, id);
     }
@@ -356,34 +357,34 @@ public class BundleValidator extends BaseValidator {
     }
   }
 
-  private boolean validateLink(List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack, String type, List<Element> entries) {
+  private boolean validateLink(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack, String type, List<Element> entries) {
     switch (type) {
-    case "document": return validateDocumentLink(errors, bundle, links, link, stack, entries);
-    case "message": return validateMessageLink(errors, bundle, links, link, stack, entries);
+    case "document": return validateDocumentLink(frame, errors, bundle, links, link, stack, entries);
+    case "message": return validateMessageLink(frame, errors, bundle, links, link, stack, entries);
     case "history":
-    case "searchset": return validateSearchLink(errors, bundle, links, link, stack);
-    case "collection": return validateCollectionLink(errors, bundle, links, link, stack);
-    case "subscription-notification": return validateSubscriptionLink(errors, bundle, links, link, stack);
+    case "searchset": return validateSearchLink(frame, errors, bundle, links, link, stack);
+    case "collection": return validateCollectionLink(frame, errors, bundle, links, link, stack);
+    case "subscription-notification": return validateSubscriptionLink(frame, errors, bundle, links, link, stack);
     case "transaction":
     case "transaction-response":
     case "batch":
     case "batch-response":
-      return validateTransactionOrBatchLink(errors, bundle, links, link, stack);
+      return validateTransactionOrBatchLink(frame, errors, bundle, links, link, stack);
     default:
       return true; // unknown document type, deal with that elsewhere
     }
     //    rule(errors, "2022-12-09", IssueType.INVALID, l.line(), l.col(), stack.getLiteralPath(), false, I18nConstants.BUNDLE_LINK_UNKNOWN, );    
   }
 
-  private boolean validateDocumentLink(List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack, List<Element> entries) {
+  private boolean validateDocumentLink(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack, List<Element> entries) {
     boolean ok = true;
     Element relE = link.getNamedChild("relation", false);
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
-        ok = rule(errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
+        ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
       if ("stylesheet".equals(rel)) {
         Element urlE = link.getNamedChild("url", false);
@@ -396,12 +397,12 @@ public class BundleValidator extends BaseValidator {
               if (url.equals("https://hl7.org/fhir/fhir.css")) {
                 // well, this is ok!
               } else {
-                warning(errors, "2022-12-09", IssueType.BUSINESSRULE, urlE.line(), urlE.col(), urlStack.getLiteralPath(), false, I18nConstants.BUNDLE_LINK_STYELSHEET_EXTERNAL);
+                warning(frame, errors, "2022-12-09", IssueType.BUSINESSRULE, urlE.line(), urlE.col(), urlStack.getLiteralPath(), false, I18nConstants.BUNDLE_LINK_STYELSHEET_EXTERNAL);
                 if (url.startsWith("http://")) {
-                  warning(errors, "2022-12-09", IssueType.BUSINESSRULE, urlE.line(), urlE.col(), urlStack.getLiteralPath(), false, I18nConstants.BUNDLE_LINK_STYELSHEET_INSECURE);
+                  warning(frame, errors, "2022-12-09", IssueType.BUSINESSRULE, urlE.line(), urlE.col(), urlStack.getLiteralPath(), false, I18nConstants.BUNDLE_LINK_STYELSHEET_INSECURE);
                 } 
                 if (!Utilities.isAbsoluteUrlLinkable(url)) {
-                  warning(errors, "2022-12-09", IssueType.BUSINESSRULE, urlE.line(), urlE.col(), urlStack.getLiteralPath(), false, I18nConstants.BUNDLE_LINK_STYELSHEET_LINKABLE);
+                  warning(frame, errors, "2022-12-09", IssueType.BUSINESSRULE, urlE.line(), urlE.col(), urlStack.getLiteralPath(), false, I18nConstants.BUNDLE_LINK_STYELSHEET_LINKABLE);
                 }
               }
             } else {
@@ -414,7 +415,7 @@ public class BundleValidator extends BaseValidator {
                   break;
                 }                
               }
-              ok = rule(errors, "2022-12-09", IssueType.NOTFOUND, urlE.line(), urlE.col(), urlStack.getLiteralPath(), found, I18nConstants.BUNDLE_LINK_STYELSHEET_NOT_FOUND) && ok;              
+              ok = rule(frame, errors, "2022-12-09", IssueType.NOTFOUND, urlE.line(), urlE.col(), urlStack.getLiteralPath(), found, I18nConstants.BUNDLE_LINK_STYELSHEET_NOT_FOUND) && ok;              
             }
           }
         }
@@ -423,24 +424,24 @@ public class BundleValidator extends BaseValidator {
     return ok;
   }
 
-  private boolean validateMessageLink(List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack, List<Element> entries) {
+  private boolean validateMessageLink(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack, List<Element> entries) {
     boolean ok = true;
     Element relE = link.getNamedChild("relation", false);
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
-        ok = rule(errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
+        ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
     }
     return ok;
   }
 
-  private boolean validateSearchLink(List<ValidationMessage> errors, Element bundle, List<Element> links, Element link,  NodeStack stack) {
+  private boolean validateSearchLink(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> links, Element link,  NodeStack stack) {
     String rel = StringUtils.defaultString(link.getNamedChildValue("relation", false));
     if (Utilities.existsInList(rel, "first", "previous", "next", "last", "self")) {
-      return rule(errors, "2022-12-09", IssueType.INVALID, link.line(), link.col(), stack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel);
+      return rule(frame, errors, "2022-12-09", IssueType.INVALID, link.line(), link.col(), stack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel);
     } else {
       return true;
     }
@@ -459,49 +460,49 @@ public class BundleValidator extends BaseValidator {
     return true;
   }
 
-  private boolean validateCollectionLink(List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack) {
+  private boolean validateCollectionLink(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack) {
     boolean ok = true;  
     Element relE = link.getNamedChild("relation", false);
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
-        ok = rule(errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
+        ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
     }
     return ok;
   }
 
-  private boolean validateSubscriptionLink(List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack) {
+  private boolean validateSubscriptionLink(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack) {
     boolean ok = true;  
     Element relE = link.getNamedChild("relation", false);
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
-        ok = rule(errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
+        ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
     }
     return ok;
   }
 
-  private boolean validateTransactionOrBatchLink(List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack) {
+  private boolean validateTransactionOrBatchLink(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> links, Element link, NodeStack stack) {
     boolean ok = true;  
     Element relE = link.getNamedChild("relation", false);
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
-        ok = rule(errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
+        ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
     }
     return ok;
   }
 
-  private boolean checkSearchSet(List<ValidationMessage> errors, Element bundle, List<Element> entries, NodeStack stack) {
+  private boolean checkSearchSet(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> entries, NodeStack stack) {
     boolean ok = true;
 
     // warning: should have self link
@@ -510,11 +511,11 @@ public class BundleValidator extends BaseValidator {
     Element selfLink = getSelfLink(links);
     List<String> types = new ArrayList<>();
     if (selfLink == null) {
-      warning(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), stack.getLiteralPath(), false, I18nConstants.BUNDLE_SEARCH_NOSELF);
+      warning(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), stack.getLiteralPath(), false, I18nConstants.BUNDLE_SEARCH_NOSELF);
     } else {
       readSearchResourceTypes(selfLink.getNamedChildValue("url", false), types);
       if (types.size() == 0) {
-        hint(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), stack.getLiteralPath(), false, I18nConstants.BUNDLE_SEARCH_SELF_NOT_UNDERSTOOD);
+        hint(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), stack.getLiteralPath(), false, I18nConstants.BUNDLE_SEARCH_SELF_NOT_UNDERSTOOD);
       }
     }
 
@@ -527,19 +528,19 @@ public class BundleValidator extends BaseValidator {
         NodeStack estack = stack.push(entry, count, null, null);
         count++;
         Element res = entry.getNamedChild(RESOURCE, false);
-        if (rule(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), estack.getLiteralPath(), res != null, I18nConstants.BUNDLE_SEARCH_ENTRY_NO_RESOURCE)) {
+        if (rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), estack.getLiteralPath(), res != null, I18nConstants.BUNDLE_SEARCH_ENTRY_NO_RESOURCE)) {
           NodeStack rstack = estack.push(res, -1, null, null);
           String rt = res.fhirType();
           Boolean bok = checkSearchType(types, rt);
           if (bok == null) {
             typeProblem = true;
-            hint(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), selfLink == null, I18nConstants.BUNDLE_SEARCH_ENTRY_TYPE_NOT_SURE);                       
+            hint(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), selfLink == null, I18nConstants.BUNDLE_SEARCH_ENTRY_TYPE_NOT_SURE);                       
             String id = res.getNamedChildValue("id", false);
-            warning(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), id != null || "OperationOutcome".equals(rt), I18nConstants.BUNDLE_SEARCH_ENTRY_NO_RESOURCE_ID);
+            warning(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), id != null || "OperationOutcome".equals(rt), I18nConstants.BUNDLE_SEARCH_ENTRY_NO_RESOURCE_ID);
           } else if (bok) {
             if (!"OperationOutcome".equals(rt)) {
               String id = res.getNamedChildValue("id", false);
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), id != null, I18nConstants.BUNDLE_SEARCH_ENTRY_NO_RESOURCE_ID);
+              warning(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), id != null, I18nConstants.BUNDLE_SEARCH_ENTRY_NO_RESOURCE_ID);
               if (rtype != null && !rt.equals(rtype)) {
                 typeProblem = true;
               } else if (rtype == null) {
@@ -548,16 +549,16 @@ public class BundleValidator extends BaseValidator {
             }
           } else {
             typeProblem = true;
-            warning(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), estack.getLiteralPath(), false, I18nConstants.BUNDLE_SEARCH_ENTRY_WRONG_RESOURCE_TYPE_NO_MODE, rt, types);            
+            warning(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), estack.getLiteralPath(), false, I18nConstants.BUNDLE_SEARCH_ENTRY_WRONG_RESOURCE_TYPE_NO_MODE, rt, types);            
           }
         } else {
           ok = false;
         }
       }
       if (typeProblem) {
-        warning(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), stack.getLiteralPath(), !typeProblem, I18nConstants.BUNDLE_SEARCH_NO_MODE);
+        warning(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), stack.getLiteralPath(), !typeProblem, I18nConstants.BUNDLE_SEARCH_NO_MODE);
       } else {
-        hint(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), stack.getLiteralPath(), !typeProblem, I18nConstants.BUNDLE_SEARCH_NO_MODE);        
+        hint(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), stack.getLiteralPath(), !typeProblem, I18nConstants.BUNDLE_SEARCH_NO_MODE);        
       }
     } else {
       int count = 0;
@@ -570,19 +571,19 @@ public class BundleValidator extends BaseValidator {
         if (s != null) {
           sm = s.getNamedChildValue("mode", false);
         }
-        warning(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), estack.getLiteralPath(), sm != null, I18nConstants.BUNDLE_SEARCH_NO_MODE);
-        if (rule(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), estack.getLiteralPath(), res != null, I18nConstants.BUNDLE_SEARCH_ENTRY_NO_RESOURCE)) {
+        warning(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), estack.getLiteralPath(), sm != null, I18nConstants.BUNDLE_SEARCH_NO_MODE);
+        if (rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), estack.getLiteralPath(), res != null, I18nConstants.BUNDLE_SEARCH_ENTRY_NO_RESOURCE)) {
           NodeStack rstack = estack.push(res, -1, null, null);
           String rt = res.fhirType();
           String id = res.getNamedChildValue("id", false);
           if (sm != null) {
             if ("match".equals(sm)) {
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), id != null, I18nConstants.BUNDLE_SEARCH_ENTRY_NO_RESOURCE_ID) && ok;
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), types.size() == 0 || checkSearchType(types, rt), I18nConstants.BUNDLE_SEARCH_ENTRY_WRONG_RESOURCE_TYPE_MODE, rt, types) && ok;
+              ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), id != null, I18nConstants.BUNDLE_SEARCH_ENTRY_NO_RESOURCE_ID) && ok;
+              ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), types.size() == 0 || checkSearchType(types, rt), I18nConstants.BUNDLE_SEARCH_ENTRY_WRONG_RESOURCE_TYPE_MODE, rt, types) && ok;
             } else if ("include".equals(sm)) {
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), id != null, I18nConstants.BUNDLE_SEARCH_ENTRY_NO_RESOURCE_ID) && ok;
+              ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), id != null, I18nConstants.BUNDLE_SEARCH_ENTRY_NO_RESOURCE_ID) && ok;
             } else { // outcome
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), "OperationOutcome".equals(rt), I18nConstants.BUNDLE_SEARCH_ENTRY_WRONG_RESOURCE_TYPE_OUTCOME, rt) && ok;
+              ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, bundle.line(), bundle.col(), rstack.getLiteralPath(), "OperationOutcome".equals(rt), I18nConstants.BUNDLE_SEARCH_ENTRY_WRONG_RESOURCE_TYPE_OUTCOME, rt) && ok;
             }
           }
         } else {
@@ -665,27 +666,27 @@ public class BundleValidator extends BaseValidator {
     return null;
   }
 
-  private boolean validateDocument(List<ValidationMessage> errors, Element bundle, List<Element> entries, Element composition, NodeStack stack, String fullUrl, String id) {
+  private boolean validateDocument(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> entries, Element composition, NodeStack stack, String fullUrl, String id) {
     boolean ok = true;
     // first entry must be a composition
-    if (rule(errors, NO_RULE_DATE, IssueType.INVALID, composition.line(), composition.col(), stack.getLiteralPath(), composition.getType().equals("Composition"), I18nConstants.BUNDLE_BUNDLE_ENTRY_DOCUMENT)) {
+    if (rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, composition.line(), composition.col(), stack.getLiteralPath(), composition.getType().equals("Composition"), I18nConstants.BUNDLE_BUNDLE_ENTRY_DOCUMENT)) {
 
       // the composition subject etc references must resolve in the bundle
-      ok = validateDocumentReference(errors, bundle, entries, composition, stack, fullUrl, id, false, "subject", "Composition") && ok;
-      ok = validateDocumentReference(errors, bundle, entries, composition, stack, fullUrl, id, true, "author", "Composition") && ok;
-      ok = validateDocumentReference(errors, bundle, entries, composition, stack, fullUrl, id, false, "encounter", "Composition") && ok;
-      ok = validateDocumentReference(errors, bundle, entries, composition, stack, fullUrl, id, false, "custodian", "Composition") && ok;
-      ok = validateDocumentSubReference(errors, bundle, entries, composition, stack, fullUrl, id, "Composition", "attester", false, "party") && ok;
-      ok = validateDocumentSubReference(errors, bundle, entries, composition, stack, fullUrl, id, "Composition", "event", true, "detail") && ok;
+      ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, false, "subject", "Composition") && ok;
+      ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, true, "author", "Composition") && ok;
+      ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, false, "encounter", "Composition") && ok;
+      ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, false, "custodian", "Composition") && ok;
+      ok = validateDocumentSubReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, "Composition", "attester", false, "party") && ok;
+      ok = validateDocumentSubReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, "Composition", "event", true, "detail") && ok;
 
-      ok = validateSections(errors, bundle, entries, composition, stack, fullUrl, id) && ok;
+      ok = validateSections(frame, errors, bundle, entries, composition, stack, fullUrl, id) && ok;
     } else {
       ok = false;
     }
     return ok;
   }
 
-  private boolean validateSections(List<ValidationMessage> errors, Element bundle, List<Element> entries, Element focus, NodeStack stack, String fullUrl, String id) {
+  private boolean validateSections(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> entries, Element focus, NodeStack stack, String fullUrl, String id) {
     boolean ok = true;
     List<Element> sections = new ArrayList<Element>();
     focus.getNamedChildren("section", sections);
@@ -694,37 +695,37 @@ public class BundleValidator extends BaseValidator {
       NodeStack localStack = stack.push(section, i, null, null);
 
       // technically R4+, but there won't be matches from before that
-      ok = validateDocumentReference(errors, bundle, entries, section, stack, fullUrl, id, true, "author", "Section") && ok;
-      ok = validateDocumentReference(errors, bundle, entries, section, stack, fullUrl, id, false, "focus", "Section") && ok;
+      ok = validateDocumentReference(frame, errors, bundle, entries, section, stack, fullUrl, id, true, "author", "Section") && ok;
+      ok = validateDocumentReference(frame, errors, bundle, entries, section, stack, fullUrl, id, false, "focus", "Section") && ok;
 
       List<Element> sectionEntries = new ArrayList<Element>();
       section.getNamedChildren(ENTRY, sectionEntries);
       int j = 0;
       for (Element sectionEntry : sectionEntries) {
         NodeStack localStack2 = localStack.push(sectionEntry, j, null, null);
-        ok = validateBundleReference(errors, bundle, sectionEntry, "Section Entry", localStack2, fullUrl, "Composition", id) && ok;
+        ok = validateBundleReference(frame, errors, bundle, sectionEntry, "Section Entry", localStack2, fullUrl, "Composition", id) && ok;
         j++;
       }
-      ok = validateSections(errors, bundle, entries, section, localStack, fullUrl, id) && ok;
+      ok = validateSections(frame, errors, bundle, entries, section, localStack, fullUrl, id) && ok;
       i++;
     }
     return ok;
   }
 
 
-  public boolean validateDocumentSubReference(List<ValidationMessage> errors, Element bundle, List<Element> entries, Element composition, NodeStack stack, String fullUrl, String id, String title, String parent, boolean repeats, String propName) {
+  public boolean validateDocumentSubReference(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> entries, Element composition, NodeStack stack, String fullUrl, String id, String title, String parent, boolean repeats, String propName) {
     boolean ok = true;
     List<Element> list = new ArrayList<>();
     composition.getNamedChildren(parent, list);
     int i = 0;
     for (Element elem : list) {
-      ok = validateDocumentReference(errors, bundle, entries, elem, stack.push(elem, i, null, null), fullUrl, id, repeats, propName, title + "." + parent) && ok;
+      ok = validateDocumentReference(frame, errors, bundle, entries, elem, stack.push(elem, i, null, null), fullUrl, id, repeats, propName, title + "." + parent) && ok;
       i++;
     }
     return ok;
   }
 
-  public boolean validateDocumentReference(List<ValidationMessage> errors, Element bundle, List<Element> entries, Element composition, NodeStack stack, String fullUrl, String id, boolean repeats, String propName, String title) {
+  public boolean validateDocumentReference(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> entries, Element composition, NodeStack stack, String fullUrl, String id, boolean repeats, String propName, String title) {
     boolean ok = true;
 
     List<Element> list = new ArrayList<>();
@@ -732,28 +733,28 @@ public class BundleValidator extends BaseValidator {
     if (repeats) {
       int i = 0;
       for (Element elem : list) {
-        ok = validateBundleReference(errors, bundle, elem, title + "." + propName, stack.push(elem, i, null, null), fullUrl, "Composition", id) && ok;
+        ok = validateBundleReference(frame, errors, bundle, elem, title + "." + propName, stack.push(elem, i, null, null), fullUrl, "Composition", id) && ok;
         i++;
       }
     } else if (list.size() > 0) {
       Element elem = list.get(0);
-      ok = validateBundleReference(errors, bundle, elem, title + "." + propName, stack.push(elem, -1, null, null), fullUrl, "Composition", id) && ok;
+      ok = validateBundleReference(frame, errors, bundle, elem, title + "." + propName, stack.push(elem, -1, null, null), fullUrl, "Composition", id) && ok;
     }
     return ok;
   }
 
-  private boolean validateMessage(List<ValidationMessage> errors, Element bundle, List<Element> entries, Element messageHeader, NodeStack stack, String fullUrl, String id) {
+  private boolean validateMessage(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, List<Element> entries, Element messageHeader, NodeStack stack, String fullUrl, String id) {
     boolean ok = true;
     // first entry must be a messageheader
-    if (rule(errors, NO_RULE_DATE, IssueType.INVALID, messageHeader.line(), messageHeader.col(), stack.getLiteralPath(), messageHeader.getType().equals("MessageHeader"), I18nConstants.VALIDATION_BUNDLE_MESSAGE)) {
+    if (rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, messageHeader.line(), messageHeader.col(), stack.getLiteralPath(), messageHeader.getType().equals("MessageHeader"), I18nConstants.VALIDATION_BUNDLE_MESSAGE)) {
       List<Element> elements = messageHeader.getChildren("focus");
       for (Element elem : elements)
-        ok = validateBundleReference(errors, bundle, elem, "MessageHeader Data", stack.push(elem, -1, null, null), fullUrl, "MessageHeader", id) && ok;
+        ok = validateBundleReference(frame, errors, bundle, elem, "MessageHeader Data", stack.push(elem, -1, null, null), fullUrl, "MessageHeader", id) && ok;
     }
     return ok;
   }
 
-  private boolean validateBundleReference(List<ValidationMessage> errors, Element bundle, Element ref, String name, NodeStack stack, String fullUrl, String type, String id) {
+  private boolean validateBundleReference(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, Element ref, String name, NodeStack stack, String fullUrl, String type, String id) {
     String reference = null;
     try {
       reference = ref.getNamedChildValue("reference", false);
@@ -761,7 +762,7 @@ public class BundleValidator extends BaseValidator {
     }
 
     if (ref != null && !Utilities.noString(reference) && !reference.startsWith("#")) {
-      Element target = resolveInBundle(bundle, reference, fullUrl, type, id, stack, errors, name, ref, false, false);
+      Element target = resolveInBundle(frame, bundle, reference, fullUrl, type, id, stack, errors, name, ref, false, false);
       if (target == null) {
         return false;
       }
@@ -783,15 +784,15 @@ public class BundleValidator extends BaseValidator {
    * @param errors {@link List<ValidationMessage>}
    * @param stack {@link NodeStack}
    */
-  private boolean handleSpecialCaseForLastUpdated(Element bundle, List<ValidationMessage> errors, NodeStack stack) {
+  private boolean handleSpecialCaseForLastUpdated(ValidationFrame frame, Element bundle, List<ValidationMessage> errors, NodeStack stack) {
     boolean ok = bundle.hasChild(META, false)
         && bundle.getNamedChild(META, false).hasChild(LAST_UPDATED, false)
         && bundle.getNamedChild(META, false).getNamedChild(LAST_UPDATED, false).hasValue();
-    ruleHtml(errors, NO_RULE_DATE, IssueType.REQUIRED, stack.getLiteralPath(), ok, I18nConstants.DOCUMENT_DATE_REQUIRED, I18nConstants.DOCUMENT_DATE_REQUIRED_HTML);
+    ruleHtml(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, stack.getLiteralPath(), ok, I18nConstants.DOCUMENT_DATE_REQUIRED, I18nConstants.DOCUMENT_DATE_REQUIRED_HTML);
     return ok;
   }
 
-  private boolean checkAllInterlinked(List<ValidationMessage> errors, List<Element> entries, NodeStack stack, Element bundle, boolean isMessage) {
+  private boolean checkAllInterlinked(ValidationFrame frame, List<ValidationMessage> errors, List<Element> entries, NodeStack stack, Element bundle, boolean isMessage) {
     boolean ok = true;
     List<EntrySummary> entryList = new ArrayList<>();
     Map<Element, EntrySummary> summaryForEntry = new IdentityHashMap<>();
@@ -809,7 +810,7 @@ public class BundleValidator extends BaseValidator {
     for (EntrySummary e : entryList) {
       List<StringWithSource> references = findReferences(e.getEntry());
       for (StringWithSource ref : references) {
-        Element tgt = resolveInBundle(bundle, ref.getReference(), e.getEntry().getChildValue(FULL_URL), e.getResource().fhirType(), e.getResource().getIdBase(), stack, errors, ref.getSource().getPath(), ref.getSource(), ref.isWarning() || true, ref.isNlLink());
+        Element tgt = resolveInBundle(frame, bundle, ref.getReference(), e.getEntry().getChildValue(FULL_URL), e.getResource().fhirType(), e.getResource().getIdBase(), stack, errors, ref.getSource().getPath(), ref.getSource(), ref.isWarning() || true, ref.isNlLink());
         if (tgt != null) { 
           EntrySummary t = summaryForEntry.get(tgt); 
           if (t != null ) { 
@@ -840,17 +841,17 @@ public class BundleValidator extends BaseValidator {
           }
           if (add) {
             if (isMessage) {
-              hint(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, e.getEntry().line(), e.getEntry().col(), 
+              hint(frame, errors, NO_RULE_DATE, IssueType.INFORMATIONAL, e.getEntry().line(), e.getEntry().col(), 
                   stack.addToLiteralPath(ENTRY + '[' + e.getIndex() + ']'), isExpectedToBeReverse(e.getResource().fhirType()), 
                   entryMessage(e, I18nConstants.BUNDLE_BUNDLE_ENTRY_REVERSE_MSG, I18nConstants.BUNDLE_BUNDLE_ENTRY_REVERSE_MSG_NO_FU), entryMessageArgs(e));              
             } else {
               // this was illegal up to R4B, but changed to be legal in R5
               if (VersionUtilities.isR5Plus(context.getFHIRVersion())) {
-                hint(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, e.getEntry().line(), e.getEntry().col(), 
+                hint(frame, errors, NO_RULE_DATE, IssueType.INFORMATIONAL, e.getEntry().line(), e.getEntry().col(), 
                     stack.addToLiteralPath(ENTRY + '[' + e.getIndex() + ']'), isExpectedToBeReverse(e.getResource().fhirType()), 
                     entryMessage(e, I18nConstants.BUNDLE_BUNDLE_ENTRY_REVERSE_R5, I18nConstants.BUNDLE_BUNDLE_ENTRY_REVERSE_R5_NO_FU), entryMessageArgs(e));              
               } else {
-                warning(errors, NO_RULE_DATE, IssueType.INVALID, e.getEntry().line(), e.getEntry().col(), 
+                warning(frame, errors, NO_RULE_DATE, IssueType.INVALID, e.getEntry().line(), e.getEntry().col(), 
                     stack.addToLiteralPath(ENTRY + '[' + e.getIndex() + ']'), isExpectedToBeReverse(e.getResource().fhirType()), 
                     entryMessage(e, I18nConstants.BUNDLE_BUNDLE_ENTRY_REVERSE_R4, I18nConstants.BUNDLE_BUNDLE_ENTRY_REVERSE_R4_NO_FU), entryMessageArgs(e));
               }
@@ -870,10 +871,10 @@ public class BundleValidator extends BaseValidator {
         continue;
       }
       if (isMessage) {
-        warning(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY + '[' + e.getIndex() + ']'), visited.contains(e),
+        warning(frame, errors, NO_RULE_DATE, IssueType.INFORMATIONAL, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY + '[' + e.getIndex() + ']'), visited.contains(e),
             entryMessage(e, I18nConstants.BUNDLE_BUNDLE_ENTRY_ORPHAN_MESSAGE, I18nConstants.BUNDLE_BUNDLE_ENTRY_ORPHAN_MESSAGE_NO_FU), entryMessageArgs(e));
       } else {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY + '[' + e.getIndex() + ']'), visited.contains(e),
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.INFORMATIONAL, entry.line(), entry.col(), stack.addToLiteralPath(ENTRY + '[' + e.getIndex() + ']'), visited.contains(e),
             entryMessage(e, I18nConstants.BUNDLE_BUNDLE_ENTRY_ORPHAN_DOCUMENT, I18nConstants.BUNDLE_BUNDLE_ENTRY_ORPHAN_DOCUMENT_NO_FU), entryMessageArgs(e)) && ok;
       }
     }
@@ -996,7 +997,7 @@ public class BundleValidator extends BaseValidator {
    * @param entries List of entry Element objects to be checked.
    * @param stack   Current NodeStack used to create path names in error detail messages.
    */
-  private void validateResourceIds(List<ValidationMessage> errors, List<Element> entries, NodeStack stack) {
+  private void validateResourceIds(ValidationFrame frame, List<ValidationMessage> errors, List<Element> entries, NodeStack stack) {
     // TODO: Need to handle _version
     int i = 0;
     for (Element entry : entries) {
@@ -1010,7 +1011,7 @@ public class BundleValidator extends BaseValidator {
         } else if (fullUrl.startsWith("urn:uuid") || fullUrl.startsWith("urn:oid")) {
           urlId = fullUrl.substring(fullUrl.lastIndexOf(':') + 1);
         }
-        rule(errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), stack.addToLiteralPath("entry[" + i + "]"), urlId.equals(id), I18nConstants.BUNDLE_BUNDLE_ENTRY_IDURLMISMATCH, id, fullUrl);
+        rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), stack.addToLiteralPath("entry[" + i + "]"), urlId.equals(id), I18nConstants.BUNDLE_BUNDLE_ENTRY_IDURLMISMATCH, id, fullUrl);
       }
       i++;
     }
@@ -1130,23 +1131,23 @@ public class BundleValidator extends BaseValidator {
     }
   }
 
-  private JsonObject parseJsonOrError(List<ValidationMessage> errors, NodeStack stack, byte[] source, String msgId) {
+  private JsonObject parseJsonOrError(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, byte[] source, String msgId) {
 
     JsonObject object = null;
     try { 
       object = JsonParser.parseObject(source);
     } catch (Exception e) {
-      rule(errors, "2025-06-13", IssueType.INVALID, stack, false, msgId, e.getMessage());              
+      rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, msgId, e.getMessage());              
     }
     return object;
   }
   
-  private Document parseXmlOrError(List<ValidationMessage> errors, NodeStack stack, byte[] source, String msgId) {
+  private Document parseXmlOrError(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, byte[] source, String msgId) {
     Document dom = null;
     try { 
       dom = XMLUtil.parseToDom(source);
     } catch (Exception e) {
-      rule(errors, "2025-06-13", IssueType.INVALID, stack, false, msgId, e.getMessage());              
+      rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, msgId, e.getMessage());              
     }
     return dom;
   }
@@ -1173,11 +1174,11 @@ public class BundleValidator extends BaseValidator {
    * @param provenance the signing Provenance the signature is in (null for the R5 Bundle.signature): its targets say what was signed
    * @param signatureProvenances what the signed form of the Bundle leaves out: the entries holding signing Provenances, and any patient notes sections (null for the R5 Bundle.signature)
    */
-  private boolean validateSignature(List<ValidationMessage> errors, Element bundle, Element provenance, List<Element> signatureProvenances, Element signature, NodeStack stack) throws FHIRException {
+  private boolean validateSignature(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, Element provenance, List<Element> signatureProvenances, Element signature, NodeStack stack) throws FHIRException {
     boolean ok = true;
     String sigFormat = signatureFormat(signature);
     if (Utilities.noString(sigFormat)) {
-      hint(errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, !signature.hasChild("data"), 
+      hint(frame, errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, !signature.hasChild("data"), 
           I18nConstants.BUNDLE_SIGNATURE_NO_SIG_FORMAT); 
       
       // but maybe we can validate it anyway?
@@ -1194,7 +1195,7 @@ public class BundleValidator extends BaseValidator {
           if (j.has(DigitalSignatureSupport.JWT_HEADER_ALG)) {
             sigFormat = "application/jose";
           }
-          hint(errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, !signature.hasChild("data"), 
+          hint(frame, errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, !signature.hasChild("data"), 
               I18nConstants.BUNDLE_SIGNATURE_SIG_FORMAT_JOSE); 
         } catch (Exception e) {
           // nothing
@@ -1208,65 +1209,65 @@ public class BundleValidator extends BaseValidator {
       } else if ("application/pkcs7-signature".equals(sigFormat)) {
         String data = signature.getNamedChildValue("data");
         if (data == null) {
-          hint(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_DATA, sigFormat);              
+          hint(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_DATA, sigFormat);              
         } else {
           String d = null;
           if (!org.hl7.fhir.utilities.Base64.isBase64(data)) {
-            warning(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_DATA_B64);
+            warning(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_DATA_B64);
           } else {
             d = new String(Base64.decodeBase64(data));
           }
           if (d != null) {
-            hint(errors, null, IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WORK_IN_PROGRESS);                
-            ok = validateSignatureDigSig(errors, bundle, stack, provenance, signature, signatureProvenances, d) && ok;
+            hint(frame, errors, null, IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WORK_IN_PROGRESS);                
+            ok = validateSignatureDigSig(frame, errors, bundle, stack, provenance, signature, signatureProvenances, d) && ok;
           }
         }
       } else if ("application/jose".equals(sigFormat)) {
         String data = signature.getNamedChildValue("data");
         if (data == null) {
-          hint(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_DATA, sigFormat);              
+          hint(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_DATA, sigFormat);              
         } else {
           String d = null;
           if (!org.hl7.fhir.utilities.Base64.isBase64(data)) {
             String[] dataParts = data.split("\\.", -1);
             if (dataParts.length == 3) {
               d = data;
-              ok = rule(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CHECKED_DATA_B64) && ok;
+              ok = rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CHECKED_DATA_B64) && ok;
             } else {
-              ok = rule(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_DATA_B64) && ok;
+              ok = rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_DATA_B64) && ok;
             }
           } else {
             d = new String(Base64.decodeBase64(data));
           }
           if (d != null) {
-            hint(errors, null, IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WORK_IN_PROGRESS);                
-            ok = validateSignatureJose(errors, bundle, stack, provenance, signature, signatureProvenances, d, null) && ok;
+            hint(frame, errors, null, IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WORK_IN_PROGRESS);                
+            ok = validateSignatureJose(frame, errors, bundle, stack, provenance, signature, signatureProvenances, d, null) && ok;
           }
         }
       } else if (SIG_FORMAT_JADES.equals(sigFormat)) {
         // Josh Mandel's JAdES proposal (for discussion): a JWS in JSON serialization (flattened), detached
         String data = signature.getNamedChildValue("data");
         if (data == null) {
-          hint(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_DATA, sigFormat);
+          hint(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_DATA, sigFormat);
         } else if (!org.hl7.fhir.utilities.Base64.isBase64(data)) {
-          ok = rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_DATA_B64) && ok;
+          ok = rule(frame, errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_DATA_B64) && ok;
         } else {
-          JsonObject jws = parseJsonOrError(errors, stack, Base64.decodeBase64(data), I18nConstants.BUNDLE_SIGNATURE_JADES_INVALID);
+          JsonObject jws = parseJsonOrError(frame, errors, stack, Base64.decodeBase64(data), I18nConstants.BUNDLE_SIGNATURE_JADES_INVALID);
           if (jws == null) {
             ok = false;
           } else if (jws.has("signatures")) {
-            ok = rule(errors, "2026-12-10", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_JADES_GENERAL) && ok;
+            ok = rule(frame, errors, "2026-12-10", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_JADES_GENERAL) && ok;
           } else if (!jws.hasString("protected") || !jws.hasString("signature")) {
-            ok = rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_JADES_INCOMPLETE) && ok;
+            ok = rule(frame, errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_JADES_INCOMPLETE) && ok;
           } else {
-            hint(errors, null, IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WORK_IN_PROGRESS);
+            hint(frame, errors, null, IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WORK_IN_PROGRESS);
             String compact = jws.asString("protected") + "." + (jws.hasString("payload") ? jws.asString("payload") : "") + "." + jws.asString("signature");
             JsonObject unprotected = jws.has("header") && jws.get("header").isJsonObject() ? jws.getJsonObject("header") : new JsonObject();
-            ok = validateSignatureJose(errors, bundle, stack, provenance, signature, digitallySigning(signatureProvenances), compact, unprotected) && ok;
+            ok = validateSignatureJose(frame, errors, bundle, stack, provenance, signature, digitallySigning(signatureProvenances), compact, unprotected) && ok;
           }
         }
       } else {
-        hint(errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_KIND, sigFormat);      
+        hint(frame, errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_CHECKED_KIND, sigFormat);      
       }
     }
     return ok;
@@ -1320,14 +1321,14 @@ public class BundleValidator extends BaseValidator {
    * @param jades for a JWS in JSON serialization (the JAdES proposal), its unprotected header (empty if none); null for
    *     the compact serialization
    */
-  private boolean validateSignatureJose(List<ValidationMessage> errors, Element bundle, NodeStack stack, Element provenance, Element signature, List<Element> excludedElements, String d, JsonObject jades) {
+  private boolean validateSignatureJose(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, NodeStack stack, Element provenance, Element signature, List<Element> excludedElements, String d, JsonObject jades) {
     boolean ok = true;
     // -1: keep trailing empty parts (hdr.. is three parts, the last two empty), so that what's checked is what's there
     String[] parts = d.split("\\.", -1);
     if (parts.length != 3) {
-      return rule(errors, "2026-12-07", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_JWS_PARTS, parts.length);
+      return rule(frame, errors, "2026-12-07", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_JWS_PARTS, parts.length);
     }
-    JsonObject header = parseJsonOrError(errors, stack, Base64.decodeBase64(parts[0]), I18nConstants.BUNDLE_SIGNATURE_HEADER_PARSE);
+    JsonObject header = parseJsonOrError(frame, errors, stack, Base64.decodeBase64(parts[0]), I18nConstants.BUNDLE_SIGNATURE_HEADER_PARSE);
     String canon = null;
     String kid = null;
     boolean xml = false;
@@ -1339,9 +1340,9 @@ public class BundleValidator extends BaseValidator {
       // say so, rather than reporting that the signature didn't verify. b64 (RFC 7797) is processed, as Nimbus does
       if (header.has("crit")) {
         for (String c : critParams(header)) {
-          if (!isProcessedCritParam(c)) {
+          if (!isProcessedCritParam(frame, c)) {
             ok = false;
-            rule(errors, "2026-12-07", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_CRIT_UNKNOWN, c);
+            rule(frame, errors, "2026-12-07", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_CRIT_UNKNOWN, c);
           }
         }
         if (!ok) {
@@ -1350,7 +1351,7 @@ public class BundleValidator extends BaseValidator {
       }
       if ("EdDSA".equals(header.asString(DigitalSignatureSupport.JWT_HEADER_ALG))) {
         // RFC 9864: the polymorphic EdDSA is deprecated for the fully-specified Ed25519 (or Ed448)
-        hint(errors, "2026-12-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.BUNDLE_SIGNATURE_ALG_EDDSA);
+        hint(frame, errors, "2026-12-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.BUNDLE_SIGNATURE_ALG_EDDSA);
       }
       // we have several concerns here. The first is that we want to find 3 things in the signature:
       // * the time of the signature
@@ -1366,7 +1367,7 @@ public class BundleValidator extends BaseValidator {
       Element when = signature.getNamedChild("when");
       String sigT = header.asString(DigitalSignatureSupport.JWT_HEADER_SIGT); // JAdes signature time
       if (sigT != null && Utilities.isInteger(sigT)) {
-        warning(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_SIG_TIME_WRONG_FORMAT, sigT); 
+        warning(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_SIG_TIME_WRONG_FORMAT, sigT); 
         sigT = DateTimeFormatter.ISO_INSTANT.format(Instant.ofEpochSecond(Long.valueOf(sigT)));
       }
       if (sigT == null && header.has(DigitalSignatureSupport.JWT_HEADER_IAT)) {
@@ -1375,26 +1376,26 @@ public class BundleValidator extends BaseValidator {
           sigT = DateTimeFormatter.ISO_INSTANT.format(Instant.ofEpochSecond(Long.valueOf(iat)));
         } else {
           // iat is seconds since the epoch; if it is not, say so rather than throwing out of the validator
-          ok = rule(errors, "2026-09-02", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_TIME_INVALID, iat) && ok;
+          ok = rule(frame, errors, "2026-09-02", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_TIME_INVALID, iat) && ok;
         }
       }
       if (sigT == null) {
-        warning(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_NO_SIG_TIME); 
+        warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_NO_SIG_TIME); 
       } else if (jades != null && header.has(DigitalSignatureSupport.JWT_HEADER_SIGT)) {
-        hint(errors, "2026-12-10", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_JADES_SIGT);
+        hint(frame, errors, "2026-12-10", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_JADES_SIGT);
       }
       if (when == null) {
         // a signature in a Provenance needn't repeat the Provenance's time (R6 says it shouldn't): occurredDateTime is checked below
         if (provenance == null) {
-          rule(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN);
+          rule(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN);
         }
       } else if (sigT != null) {
-        Instant sigTime = parseSignatureInstant(errors, stack, sigT, I18nConstants.BUNDLE_SIGNATURE_SIG_TIME_INVALID);
-        ok = sigTime != null && checkTimesAgree(errors, stack, sigTime, sigT, when.primitiveValue(), I18nConstants.BUNDLE_SIGNATURE_HEADER_WHEN_MISMATCH) && ok;
+        Instant sigTime = parseSignatureInstant(frame, errors, stack, sigT, I18nConstants.BUNDLE_SIGNATURE_SIG_TIME_INVALID);
+        ok = sigTime != null && checkTimesAgree(frame, errors, stack, sigTime, sigT, when.primitiveValue(), I18nConstants.BUNDLE_SIGNATURE_HEADER_WHEN_MISMATCH) && ok;
       }
       if (sigT != null) {
         // the time in the signature also agrees with the Provenance's own (R6 says not to repeat it in Signature.when)
-        ok = checkOccurredAgrees(errors, stack, provenance, sigT) && ok;
+        ok = checkOccurredAgrees(frame, errors, stack, provenance, sigT) && ok;
       }
 
       // 2. canonicalisation
@@ -1402,7 +1403,7 @@ public class BundleValidator extends BaseValidator {
       String tcanon = null;
       canon = header.asString("canon");
       if (jades != null && canon == null) {
-        ok = rule(errors, "2026-12-10", IssueType.REQUIRED, stack, false, I18nConstants.BUNDLE_SIGNATURE_JADES_NO_CANON) && ok;
+        ok = rule(frame, errors, "2026-12-10", IssueType.REQUIRED, stack, false, I18nConstants.BUNDLE_SIGNATURE_JADES_NO_CANON) && ok;
       }
       if (tgtFmt != null) {
         try {
@@ -1410,14 +1411,14 @@ public class BundleValidator extends BaseValidator {
           xml = mt.getBase().contains("xml");
           tcanon = mt.getParams().get("canonicalization");
         } catch (Exception e) {
-           ok = rule(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CANON_ERROR, tgtFmt.primitiveValue(), e.getMessage()) && ok;
+           ok = rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CANON_ERROR, tgtFmt.primitiveValue(), e.getMessage()) && ok;
         }
       }
       String defCanon = "http://hl7.org/fhir/canonicalization/"+(xml ? "xml"  : "json");
       if (canon == null) {
         if (tcanon == null) {
           canon = defCanon+("document".equals(bundle.getNamedChildValue("type")) ? "#document" : "");
-          hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_CANON_DEFAULT, canon);       
+          hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_CANON_DEFAULT, canon);       
         } else {
           canon = tcanon;
         }
@@ -1425,9 +1426,9 @@ public class BundleValidator extends BaseValidator {
         if (tcanon != null) {
           if (jades != null) {
             // the JAdES proposal: canon is signed, and targetFormat isn't, so a difference means the signature is rejected
-            ok = rule(errors, "2026-12-10", IssueType.INVALID, stack, canon.equals(tcanon), I18nConstants.BUNDLE_SIGNATURE_CANON_DIFF, canon, tcanon) && ok;
+            ok = rule(frame, errors, "2026-12-10", IssueType.INVALID, stack, canon.equals(tcanon), I18nConstants.BUNDLE_SIGNATURE_CANON_DIFF, canon, tcanon) && ok;
           } else {
-            warning(errors, "2025-06-13", IssueType.NOTFOUND, stack, canon.equals(tcanon), I18nConstants.BUNDLE_SIGNATURE_CANON_DIFF, canon, tcanon);
+            warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, canon.equals(tcanon), I18nConstants.BUNDLE_SIGNATURE_CANON_DIFF, canon, tcanon);
           }
         }
         xml = !canon.contains("json");
@@ -1449,7 +1450,7 @@ public class BundleValidator extends BaseValidator {
         }
         if (purpose == null) {
           purpose = p;
-          ValidationResult vr = context.validateCode(settings, system, null, code, null);
+          ValidationResult vr = context.validateCode(frame.getSettings(), system, null, code, null);
           if (vr.isOk()) {
             purposeDesc = vr.getDisplay();
           }
@@ -1457,7 +1458,7 @@ public class BundleValidator extends BaseValidator {
         } else if (purpose.equals(p)) {
           purposeOk = true;
           if (purposeDesc == null) {
-            ValidationResult vr = context.validateCode(settings, system, null, code, null);
+            ValidationResult vr = context.validateCode(frame.getSettings(), system, null, code, null);
             if (vr.isOk()) {
               purposeDesc = vr.getDisplay();
             }
@@ -1479,15 +1480,15 @@ public class BundleValidator extends BaseValidator {
           jwk = parseX509c(cert);
         } catch (Exception e) {
           ok = false;
-          rule(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_X509_ERROR, e.getMessage());          
+          rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_X509_ERROR, e.getMessage());          
         }
       } else if (header.has("kid")) {
         kid = header.asString("kid");
         try {
           CertificateScanner scanner = new CertificateScanner();
-          CertificateResult find = scanner.findCertificateByKid(settings.getCertificates(), settings.getCertificateFolders(), kid);
+          CertificateResult find = scanner.findCertificateByKid(frame.getSettings().getCertificates(), frame.getSettings().getCertificateFolders(), kid);
           if (find == null) {
-            warning(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND, kid);
+            warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND, kid);
           } else {
             jwk = find.getJwk();
             cert = find.getCertificate();
@@ -1496,15 +1497,15 @@ public class BundleValidator extends BaseValidator {
             if (cert != null) {
               jwk = parseX509c(cert);
             } else {
-              warning(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND, kid);
+              warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND, kid);
             }
           }
         } catch (Exception e) {
-          warning(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND_ERROR, kid, e.getMessage());
+          warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND_ERROR, kid, e.getMessage());
 
         }
       } else {
-        warning(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_NO_KID_OR_CERT); 
+        warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_NO_KID_OR_CERT); 
       }
 
       // who...
@@ -1513,25 +1514,25 @@ public class BundleValidator extends BaseValidator {
       if (cert != null && cert.getSubjectX500Principal() != null && cert.getSubjectX500Principal().getName() != null) {
         Element id = who == null ? null : who.getNamedChild("identifier");
         String idv = id == null ? null : id.getNamedChildValue("value");
-        Set<String> cnlist = DigitalSignatureSupport.getNamesFromCertificate(cert, settings.isDebug());
+        Set<String> cnlist = DigitalSignatureSupport.getNamesFromCertificate(cert, frame.getSettings().isDebug());
         if (idv == null && who == null) {
           idv = provenanceAgentWho(provenance, cnlist);
         }
         if (idv != null) {
           whoMatches = cnlist.contains(idv);
-          hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, whoMatches, I18nConstants.BUNDLE_SIGNATURE_WHO_MISMATCH, idv, CommaSeparatedStringBuilder.joinWrapped(",", "'", "'", cnlist));
+          hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, whoMatches, I18nConstants.BUNDLE_SIGNATURE_WHO_MISMATCH, idv, CommaSeparatedStringBuilder.joinWrapped(",", "'", "'", cnlist));
         } else {
-          hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_RECOMMENDED, cert.getSubjectX500Principal().getName());          
+          hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_RECOMMENDED, cert.getSubjectX500Principal().getName());          
         }
       } else if (who == null) {
-        hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NO_INFO);          
+        hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NO_INFO);          
       } else {
-        hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NOT_IN_CERT);          
+        hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NOT_IN_CERT);          
       }
       
       // payload:
       if (!Utilities.noString(parts[1])) {
-        warning(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_PRESENT);
+        warning(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_PRESENT);
       }
       
       if (jwk != null && canon != null) {
@@ -1541,10 +1542,10 @@ public class BundleValidator extends BaseValidator {
         try {
           toVerify = makeSignablePayload(bundle, provenance, canon, excludedElements, xml, jsonXml);
         } catch (Exception e) {
-          if (settings.isDebug()) {
+          if (frame.getSettings().isDebug()) {
             e.printStackTrace();
           }
-          return rule(errors, "2026-12-06", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_ERROR, exceptionText(e)) && ok;
+          return rule(frame, errors, "2026-12-06", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_ERROR, exceptionText(e)) && ok;
         }
 
         // finally, we get to verifying the signature
@@ -1553,19 +1554,19 @@ public class BundleValidator extends BaseValidator {
           org.apache.commons.net.util.Base64.decodeBase64(parts[2]);
         } catch (Exception e) {
           ok = false;
-          rule(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_INVALID, e.getMessage());                            
+          rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_INVALID, e.getMessage());                            
         }            
         try {
           String reconstituted = parts[0]+"."+Base64URL.encode(toVerify)+"."+parts[2];
-          boolean verified = verifyJWT(reconstituted, jwk);
+          boolean verified = verifyJWT(frame, reconstituted, jwk);
           if (!verified) {
             ok = false;
             if (kid != null) {
-              rule(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_FAIL_KID, kid);
+              rule(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_FAIL_KID, kid);
             } else if (jwk.getKeyID() != null) {
-              rule(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_FAIL_CERT_ID, jwk.getKeyID());                
+              rule(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_FAIL_CERT_ID, jwk.getKeyID());                
             } else {
-              rule(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_FAIL_CERT);                
+              rule(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_FAIL_CERT);                
             }
             if (!Utilities.noString(parts[1])) {
               byte[] signed = null;
@@ -1573,66 +1574,66 @@ public class BundleValidator extends BaseValidator {
                 signed = org.apache.commons.net.util.Base64.decodeBase64(parts[1]);
               } catch (Exception e) {
                 ok = false;
-                rule(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_INVALID, e.getMessage());                            
+                rule(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_INVALID, e.getMessage());                            
               }
               if (signed != null) {
                 if (!Arrays.equals(toVerify, signed)) {
-                  rule(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_MISMATCH, toVerify.length, signed.length);
+                  rule(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_MISMATCH, toVerify.length, signed.length);
                   String diff;
                   try { 
-                    JsonObject signedJ = parseJsonOrError(errors, stack, signed, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_INVALID_JSON);
-                    JsonObject toSignJ = parseJsonOrError(errors, stack, toVerify, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_INVALID_JSON);
+                    JsonObject signedJ = parseJsonOrError(frame, errors, stack, signed, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_INVALID_JSON);
+                    JsonObject toSignJ = parseJsonOrError(frame, errors, stack, toVerify, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_INVALID_JSON);
                     diff = new CompareUtilities().compareObjects("payload", "$", toSignJ, signedJ);
                     if (diff == null) {
-                      hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_JSON_MATCHES);                
+                      hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_JSON_MATCHES);                
                     } else {
-                      hint(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_JSON_NO_MATCH, diff);                                
+                      hint(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_JSON_NO_MATCH, diff);                                
                     }
                   } catch (Exception e) {
                     ok = false;
-                    rule(errors, "2025-06-13", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_INVALID_JSON, e.getMessage());                
+                    rule(frame, errors, "2025-06-13", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_INVALID_JSON, e.getMessage());                
                   }
                 } else {
                   String b64 = Base64URL.encode(toVerify).toString();
-                  ok = rule(errors, "2025-06-13", IssueType.VALUE, stack, parts[1].equals(b64), I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_BASE64_DIFF) && ok;
+                  ok = rule(frame, errors, "2025-06-13", IssueType.VALUE, stack, parts[1].equals(b64), I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_BASE64_DIFF) && ok;
                 }
               } 
             }
           } else {
-            hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_OK);   
+            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_OK);   
           }
           if (jades != null && jades.has("etsiU")) {
-            ok = checkUnsignedProperties(errors, stack, jades, parts[2]) && ok;
+            ok = checkUnsignedProperties(frame, errors, stack, jades, parts[2]) && ok;
           }
           if (cert != null) {
             if (verified) {
-              hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY_VERIFIED, CommaSeparatedStringBuilder.join(",", Utilities.sorted(DigitalSignatureSupport.getNamesFromCertificate(cert, false))));              
+              hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY_VERIFIED, CommaSeparatedStringBuilder.join(",", Utilities.sorted(DigitalSignatureSupport.getNamesFromCertificate(cert, false))));              
             } else {
-              hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY, CommaSeparatedStringBuilder.join(",", Utilities.sorted(DigitalSignatureSupport.getNamesFromCertificate(cert, false))));
+              hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY, CommaSeparatedStringBuilder.join(",", Utilities.sorted(DigitalSignatureSupport.getNamesFromCertificate(cert, false))));
             }
           }
           if (sigT != null) {
             if (verified) {
-              hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT_VERIFIED, sigT);              
+              hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT_VERIFIED, sigT);              
             } else {
-              hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT, sigT);
+              hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT, sigT);
             }
           }
           if (purpose != null) {
             if (verified && purposeOk) {
-              hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_FOR_VERIFIED, purpose, purposeDesc);              
+              hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_FOR_VERIFIED, purpose, purposeDesc);              
             } else {
-              hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_FOR, purpose, purposeDesc);
+              hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_FOR, purpose, purposeDesc);
             }
           }
           if (cert != null) {
-            hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_CERT_DETAILS, cert.getSubjectX500Principal().getName(), cert.getIssuerX500Principal().getName(), cert.getSerialNumber().toString(16).toUpperCase());
-            hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_CERT_SOURCE, certificateToPEMSingleLine(cert));
+            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_CERT_DETAILS, cert.getSubjectX500Principal().getName(), cert.getIssuerX500Principal().getName(), cert.getSerialNumber().toString(16).toUpperCase());
+            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_CERT_SOURCE, certificateToPEMSingleLine(cert));
           }
 
         } catch (Exception e) {
           ok = false;
-          rule(errors, "2025-06-13", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_ERROR, e.getMessage());                            
+          rule(frame, errors, "2025-06-13", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_ERROR, e.getMessage());                            
         }            
       } 
     }
@@ -1656,11 +1657,11 @@ public class BundleValidator extends BaseValidator {
    * is reported as a validation message naming the offending value, rather than thrown. Returns
    * null when the value is not a valid instant.
    */
-  private Instant parseSignatureInstant(List<ValidationMessage> errors, NodeStack stack, String value, String msgId) {
+  private Instant parseSignatureInstant(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, String value, String msgId) {
     try {
       return OffsetDateTime.parse(value).toInstant();
     } catch (DateTimeParseException e) {
-      rule(errors, "2026-09-02", IssueType.INVALID, stack, false, msgId, value);
+      rule(frame, errors, "2026-09-02", IssueType.INVALID, stack, false, msgId, value);
       return null;
     }
   }
@@ -1671,12 +1672,12 @@ public class BundleValidator extends BaseValidator {
    * parsed, that is reported (naming it, so it is clear which of the two times is at fault) and
    * no comparison is made.
    */
-  private boolean checkTimesAgree(List<ValidationMessage> errors, NodeStack stack, Instant sigTime, String sigT, String when, String mismatchMsgId) {
-    Instant whenTime = parseSignatureInstant(errors, stack, when, I18nConstants.BUNDLE_SIGNATURE_WHEN_INVALID);
+  private boolean checkTimesAgree(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, Instant sigTime, String sigT, String when, String mismatchMsgId) {
+    Instant whenTime = parseSignatureInstant(frame, errors, stack, when, I18nConstants.BUNDLE_SIGNATURE_WHEN_INVALID);
     if (whenTime == null) {
       return false;
     }
-    return rule(errors, "2025-06-13", IssueType.BUSINESSRULE, stack, agreeWithin(sigTime, whenTime, SIGNATURE_TIME_TOLERANCE_SECONDS), mismatchMsgId, sigT, when);
+    return rule(frame, errors, "2025-06-13", IssueType.BUSINESSRULE, stack, agreeWithin(sigTime, whenTime, SIGNATURE_TIME_TOLERANCE_SECONDS), mismatchMsgId, sigT, when);
   }
 
   /**
@@ -1686,7 +1687,7 @@ public class BundleValidator extends BaseValidator {
    * (a date alone): then it can't be compared, which is a warning. An occurredPeriod, or no
    * occurred[x], isn't compared.
    */
-  private boolean checkOccurredAgrees(List<ValidationMessage> errors, NodeStack stack, Element provenance, String sigT) {
+  private boolean checkOccurredAgrees(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, Element provenance, String sigT) {
     Element occurred = provenance == null ? null : provenance.getNamedChild("occurred", false);
     if (occurred == null || !"dateTime".equals(occurred.fhirType())) {
       return true;
@@ -1704,10 +1705,10 @@ public class BundleValidator extends BaseValidator {
     try {
       occurredTime = OffsetDateTime.parse(occurred.primitiveValue()).toInstant();
     } catch (DateTimeParseException e) {
-      warning(errors, "2026-12-09", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_OCCURRED_INVALID, occurred.primitiveValue());
+      warning(frame, errors, "2026-12-09", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_OCCURRED_INVALID, occurred.primitiveValue());
       return true;
     }
-    return rule(errors, "2026-12-09", IssueType.BUSINESSRULE, stack, agreeWithin(sigTime, occurredTime, SIGNATURE_TIME_TOLERANCE_SECONDS), I18nConstants.BUNDLE_SIGNATURE_OCCURRED_MISMATCH, sigT, occurred.primitiveValue());
+    return rule(frame, errors, "2026-12-09", IssueType.BUSINESSRULE, stack, agreeWithin(sigTime, occurredTime, SIGNATURE_TIME_TOLERANCE_SECONDS), I18nConstants.BUNDLE_SIGNATURE_OCCURRED_MISMATCH, sigT, occurred.primitiveValue());
   }
 
   public String certificateToPEMSingleLine(X509Certificate cert) throws Exception {
@@ -1721,10 +1722,10 @@ public class BundleValidator extends BaseValidator {
    * A cSig is a counter-signature: a JWS in JSON serialization, detached, whose payload is the signature value it is in,
    * made by its own signer. Others (time-stamps, validation data) are not checked
    */
-  private boolean checkUnsignedProperties(List<ValidationMessage> errors, NodeStack stack, JsonObject unprotected, String signatureValue) {
+  private boolean checkUnsignedProperties(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, JsonObject unprotected, String signatureValue) {
     boolean ok = true;
     if (!unprotected.get("etsiU").isJsonArray()) {
-      return rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_ETSIU_NOT_ARRAY);
+      return rule(frame, errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_ETSIU_NOT_ARRAY);
     }
     for (JsonElement item : unprotected.getJsonArray("etsiU")) {
       JsonObject el = null;
@@ -1738,29 +1739,29 @@ public class BundleValidator extends BaseValidator {
         el = null;
       }
       if (el == null) {
-        ok = rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_ETSIU_ITEM_INVALID) && ok;
+        ok = rule(frame, errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_ETSIU_ITEM_INVALID) && ok;
         continue;
       }
       for (String name : el.getNames()) {
         if ("cSig".equals(name) && el.get(name).isJsonObject()) {
-          ok = checkCounterSignature(errors, stack, el.getJsonObject(name), signatureValue) && ok;
+          ok = checkCounterSignature(frame, errors, stack, el.getJsonObject(name), signatureValue) && ok;
         } else {
-          hint(errors, "2026-12-10", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_ETSIU_NOT_CHECKED, name);
+          hint(frame, errors, "2026-12-10", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_ETSIU_NOT_CHECKED, name);
         }
       }
     }
     return ok;
   }
 
-  private boolean checkCounterSignature(List<ValidationMessage> errors, NodeStack stack, JsonObject cs, String signatureValue) {
+  private boolean checkCounterSignature(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, JsonObject cs, String signatureValue) {
     if (!cs.hasString("protected") || !cs.hasString("signature")) {
-      return rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INCOMPLETE);
+      return rule(frame, errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INCOMPLETE);
     }
     JsonObject header;
     try {
       header = JsonParser.parseObject(Base64.decodeBase64(cs.asString("protected")));
     } catch (Exception e) {
-      return rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, exceptionText(e));
+      return rule(frame, errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, exceptionText(e));
     }
     String purpose = getPurposeDesc(header) != null ? getPurposeDesc(header) : getPurpose(header);
     String kid = header.asString("kid");
@@ -1773,28 +1774,28 @@ public class BundleValidator extends BaseValidator {
         jwk = parseX509c(cert);
         signer = cert.getSubjectX500Principal().getName();
       } else if (kid != null) {
-        CertificateResult find = new CertificateScanner().findCertificateByKid(settings.getCertificates(), settings.getCertificateFolders(), kid);
+        CertificateResult find = new CertificateScanner().findCertificateByKid(frame.getSettings().getCertificates(), frame.getSettings().getCertificateFolders(), kid);
         if (find != null) {
           jwk = find.getJwk() != null ? find.getJwk() : find.getCertificate() != null ? parseX509c(find.getCertificate()) : null;
         }
       }
     } catch (Exception e) {
-      return rule(errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, exceptionText(e));
+      return rule(frame, errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, exceptionText(e));
     }
     if (jwk == null) {
-      warning(errors, "2026-12-10", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_NO_KEY, kid == null ? "?" : kid);
+      warning(frame, errors, "2026-12-10", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_NO_KEY, kid == null ? "?" : kid);
       return true;
     }
     try {
       // what is counter-signed: the signature value it is in (base64url, as it is in the JWS)
-      boolean verified = verifyJWT(cs.asString("protected") + "." + signatureValue + "." + cs.asString("signature"), jwk);
+      boolean verified = verifyJWT(frame, cs.asString("protected") + "." + signatureValue + "." + cs.asString("signature"), jwk);
       if (verified) {
-        hint(errors, "2026-12-10", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_OK, purpose == null ? "" : purpose, signer == null ? "" : signer);
+        hint(frame, errors, "2026-12-10", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_OK, purpose == null ? "" : purpose, signer == null ? "" : signer);
         return true;
       }
-      return rule(errors, "2026-12-10", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_FAIL, purpose == null ? "" : purpose, signer == null ? "" : signer);
+      return rule(frame, errors, "2026-12-10", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_FAIL, purpose == null ? "" : purpose, signer == null ? "" : signer);
     } catch (Exception e) {
-      return rule(errors, "2026-12-10", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, exceptionText(e));
+      return rule(frame, errors, "2026-12-10", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, exceptionText(e));
     }
   }
 
@@ -1974,7 +1975,7 @@ public class BundleValidator extends BaseValidator {
     return jwk;
   }
 
-  public boolean verifyJWT(String jwtString, JWK key) throws ParseException, JOSEException {
+  public boolean verifyJWT(ValidationFrame frame, String jwtString, JWK key) throws ParseException, JOSEException {
     // Parse the JWT
     SignedJWT signedJWT = SignedJWT.parse(jwtString);
 
@@ -1984,16 +1985,16 @@ public class BundleValidator extends BaseValidator {
 
     switch (keyType) {
     case "RSA":
-      verifier = new RSASSAVerifier(key.toRSAKey().toRSAPublicKey(), settings.getJwtHeaderList());
+      verifier = new RSASSAVerifier(key.toRSAKey().toRSAPublicKey(), frame.getSettings().getJwtHeaderList());
       break;
     case "EC":
-      verifier = new ECDSAVerifier(key.toECKey().toECPublicKey(), settings.getJwtHeaderList());
+      verifier = new ECDSAVerifier(key.toECKey().toECPublicKey(), frame.getSettings().getJwtHeaderList());
       break;
     case "oct":
       verifier = new MACVerifier(key.toOctetSequenceKey());
       break;
     case "OKP":
-      return verifyEd25519(jwtString, key.toOctetKeyPair());
+      return verifyEd25519(frame, jwtString, key.toOctetKeyPair());
     default:
       throw new IllegalArgumentException("Unsupported key type: " + keyType);
     }
@@ -2015,7 +2016,7 @@ public class BundleValidator extends BaseValidator {
    * An Ed25519 JWS signature (alg 'Ed25519', RFC 9864, or the deprecated 'EdDSA'), checked with the
    * JDK's own Ed25519 (Nimbus's needs Google Tink)
    */
-  private boolean verifyEd25519(String jwsString, OctetKeyPair key) throws ParseException, JOSEException {
+  private boolean verifyEd25519(ValidationFrame frame, String jwsString, OctetKeyPair key) throws ParseException, JOSEException {
     if (!Curve.Ed25519.equals(key.getCurve())) {
       throw new IllegalArgumentException("Unsupported OKP curve: " + key.getCurve());
     }
@@ -2028,7 +2029,7 @@ public class BundleValidator extends BaseValidator {
     // caller has already reported any)
     if (jws.getHeader().getCriticalParams() != null) {
       for (String c : jws.getHeader().getCriticalParams()) {
-        if (!isProcessedCritParam(c)) {
+        if (!isProcessedCritParam(frame, c)) {
           return false;
         }
       }
@@ -2048,8 +2049,8 @@ public class BundleValidator extends BaseValidator {
   }
 
   /** b64 (RFC 7797), which the JWS libraries process themselves, and the header parameters the validator is set to defer */
-  private boolean isProcessedCritParam(String c) {
-    return "b64".equals(c) || (settings.getJwtHeaderList() != null && settings.getJwtHeaderList().contains(c));
+  private boolean isProcessedCritParam(ValidationFrame frame, String c) {
+    return "b64".equals(c) || (frame.getSettings().getJwtHeaderList() != null && frame.getSettings().getJwtHeaderList().contains(c));
   }
 
   private static List<String> critParams(JsonObject header) {
@@ -2070,14 +2071,14 @@ public class BundleValidator extends BaseValidator {
     return res;
   }
 
-  private boolean validateSignatureDigSig(List<ValidationMessage> errors, Element bundle, NodeStack stack, Element provenance, Element signature, List<Element> signatureProvenances, String d) {
+  private boolean validateSignatureDigSig(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, NodeStack stack, Element provenance, Element signature, List<Element> signatureProvenances, String d) {
     boolean ok = true;
     Document dom = null;
     try {
       dom = XMLUtil.parseToDom(d, true);
     } catch (Exception e) {
       ok = false;
-      rule(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_INVALID, e.getMessage());   
+      rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_INVALID, e.getMessage());   
     }
     
     String canon = null;
@@ -2101,20 +2102,20 @@ public class BundleValidator extends BaseValidator {
       Element when = signature.getNamedChild("when");
       String sigT = dsig.getDigSigTime();  
       if (sigT == null) {
-        warning(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_NO_SIG_TIME); 
+        warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_NO_SIG_TIME); 
       } else {
-        instant = parseSignatureInstant(errors, stack, sigT, I18nConstants.BUNDLE_SIGNATURE_SIG_TIME_INVALID);
+        instant = parseSignatureInstant(frame, errors, stack, sigT, I18nConstants.BUNDLE_SIGNATURE_SIG_TIME_INVALID);
         ok = instant != null && ok;
       }
       if (when == null) {
         if (provenance == null) {
-          rule(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN);
+          rule(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN);
         }
       } else if (instant != null) { 
-        ok = checkTimesAgree(errors, stack, instant, sigT, when.primitiveValue(), I18nConstants.BUNDLE_SIGNATURE_DIGSIG_WHEN_MISMATCH) && ok;                            
+        ok = checkTimesAgree(frame, errors, stack, instant, sigT, when.primitiveValue(), I18nConstants.BUNDLE_SIGNATURE_DIGSIG_WHEN_MISMATCH) && ok;                            
       }
       if (instant != null) {
-        ok = checkOccurredAgrees(errors, stack, provenance, sigT) && ok;
+        ok = checkOccurredAgrees(frame, errors, stack, provenance, sigT) && ok;
       }
 
       // 2. canonicalisation
@@ -2127,20 +2128,20 @@ public class BundleValidator extends BaseValidator {
           xml = mt.getBase().contains("xml");
           tcanon = mt.getParams().get("canonicalization");
         } catch (Exception e) {
-           ok = rule(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CANON_ERROR, tgtFmt.primitiveValue(), e.getMessage()) && ok;
+           ok = rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CANON_ERROR, tgtFmt.primitiveValue(), e.getMessage()) && ok;
         }
       }
       String defCanon = "http://hl7.org/fhir/canonicalization/"+(xml ? "xml"  : "json");
       if (canon == null) {
         if (tcanon == null) {
           canon = defCanon+("document".equals(bundle.getNamedChildValue("type")) ? "#document" : "");
-          hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_CANON_DEFAULT, canon);       
+          hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_CANON_DEFAULT, canon);       
         } else {
           canon = tcanon;
         }
       } else { 
         if (tcanon != null) {
-          warning(errors, "2025-06-13", IssueType.NOTFOUND, stack, canon.equals(tcanon), I18nConstants.BUNDLE_SIGNATURE_CANON_DIFF, canon, tcanon);
+          warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, canon.equals(tcanon), I18nConstants.BUNDLE_SIGNATURE_CANON_DIFF, canon, tcanon);
         }
         xml = !canon.contains("json");
       }
@@ -2161,7 +2162,7 @@ public class BundleValidator extends BaseValidator {
         }
         if (purpose == null) {
           purpose = p;
-          ValidationResult vr = context.validateCode(settings, system, null, code, null);
+          ValidationResult vr = context.validateCode(frame.getSettings(), system, null, code, null);
           if (vr.isOk()) {
             purposeDesc = vr.getDisplay();
           }
@@ -2169,7 +2170,7 @@ public class BundleValidator extends BaseValidator {
         } else if (purpose.equals(p)) {
           purposeOk = true;
           if (purposeDesc == null) {
-            ValidationResult vr = context.validateCode(settings, system, null, code, null);
+            ValidationResult vr = context.validateCode(frame.getSettings(), system, null, code, null);
             if (vr.isOk()) {
               purposeDesc = vr.getDisplay();
             }
@@ -2192,10 +2193,10 @@ public class BundleValidator extends BaseValidator {
           jwk = parseX509c(cert);
         } catch (Exception e) {
           ok = false;
-          rule(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_X509_ERROR, e.getMessage());          
+          rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_X509_ERROR, e.getMessage());          
         }
       } else {
-        warning(errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_NO_CERT); 
+        warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_NO_CERT); 
       }
 
       // who...
@@ -2205,36 +2206,36 @@ public class BundleValidator extends BaseValidator {
       if (cert != null && cert.getSubjectX500Principal() != null && cert.getSubjectX500Principal().getName() != null) {
         Element id = who == null ? null : who.getNamedChild("identifier");
         idv = id == null ? null : id.getNamedChildValue("value");
-        Set<String> cnlist = DigitalSignatureSupport.getNamesFromCertificate(cert, settings.isDebug());
+        Set<String> cnlist = DigitalSignatureSupport.getNamesFromCertificate(cert, frame.getSettings().isDebug());
         if (idv == null && who == null) {
           idv = provenanceAgentWho(provenance, cnlist);
         }
         if (idv != null) {
           whoMatches = cnlist.contains(idv);
-          hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, whoMatches, I18nConstants.BUNDLE_SIGNATURE_WHO_MISMATCH, idv, CommaSeparatedStringBuilder.joinWrapped(",", "'", "'", cnlist));
+          hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, whoMatches, I18nConstants.BUNDLE_SIGNATURE_WHO_MISMATCH, idv, CommaSeparatedStringBuilder.joinWrapped(",", "'", "'", cnlist));
         } else {
-          hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_RECOMMENDED, cert.getSubjectX500Principal().getName());          
+          hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_RECOMMENDED, cert.getSubjectX500Principal().getName());          
         }
       } else if (who == null) {
-        hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NO_INFO);          
+        hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NO_INFO);          
       } else {
-        hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NOT_IN_CERT);          
+        hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NOT_IN_CERT);          
       }
       
       // now, check the digital signature references 
       List<org.w3c.dom.Element> references = dsig.getDigSigReferences();
       if (references.isEmpty()) {
-        ok = rule(errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_NO_REFERENCES) && ok;                  
+        ok = rule(frame, errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_NO_REFERENCES) && ok;                  
       } else if (references.size() > 2) {
-        ok = rule(errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_REFERENCES_TOO_MANY, references.size()) && ok;                  
+        ok = rule(frame, errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_REFERENCES_TOO_MANY, references.size()) && ok;                  
       } else if (references.size() == 2) {
-        ok = rule(errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, "#".equals(references.get(0).getAttribute("URI")), I18nConstants.BUNDLE_SIGNATURE_DIGSIG_REFERENCE_NOT_UNDERSTOOD, references.get(0).getAttribute("URI")) && ok;        
+        ok = rule(frame, errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, "#".equals(references.get(0).getAttribute("URI")), I18nConstants.BUNDLE_SIGNATURE_DIGSIG_REFERENCE_NOT_UNDERSTOOD, references.get(0).getAttribute("URI")) && ok;        
         dsig.setContentReference(references.get(0));
-        ok = rule(errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, "http://uri.etsi.org/01903#SignedProperties".equals(references.get(1).getAttribute("Type")), I18nConstants.BUNDLE_SIGNATURE_DIGSIG_REFERENCE_TYPE_NOT_UNDERSTOOD, references.get(1).getAttribute("Type")) && ok;
+        ok = rule(frame, errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, "http://uri.etsi.org/01903#SignedProperties".equals(references.get(1).getAttribute("Type")), I18nConstants.BUNDLE_SIGNATURE_DIGSIG_REFERENCE_TYPE_NOT_UNDERSTOOD, references.get(1).getAttribute("Type")) && ok;
         dsig.setXadesReference(references.get(1));
       } else {
         dsig.setContentReference(references.get(0));
-        ok = rule(errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, "#".equals(references.get(0).getAttribute("URI")), I18nConstants.BUNDLE_SIGNATURE_DIGSIG_REFERENCE_NOT_UNDERSTOOD, references.get(0).getAttribute("URI")) && ok;
+        ok = rule(frame, errors, "2025-06-13", IssueType.NOTSUPPORTED, stack, "#".equals(references.get(0).getAttribute("URI")), I18nConstants.BUNDLE_SIGNATURE_DIGSIG_REFERENCE_NOT_UNDERSTOOD, references.get(0).getAttribute("URI")) && ok;
       }
       
       
@@ -2245,23 +2246,23 @@ public class BundleValidator extends BaseValidator {
         try {
           toSign = makeSignablePayload(bundle, provenance, canon, signatureProvenances, xml, false);
         } catch (Exception e) {
-          return rule(errors, "2026-12-06", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_ERROR, exceptionText(e)) && ok;
+          return rule(frame, errors, "2026-12-06", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_ERROR, exceptionText(e)) && ok;
         }
 
         String signatureValueText = dsig.getDigSigSigValue();
-        ok = rule(errors, "2025-06-13", IssueType.NOTFOUND, stack, signatureValueText != null, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_NO_SV) && ok;
+        ok = rule(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, signatureValueText != null, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_NO_SV) && ok;
         byte[] signatureBytes = null;
         try {
           signatureBytes = signatureValueText == null ? null : org.apache.commons.net.util.Base64.decodeBase64(signatureValueText);
         } catch (Exception e) {
           ok = false;
-          rule(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_INVALID, e.getMessage());                            
+          rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_INVALID, e.getMessage());                            
         }            
         try {
-          boolean verified = verifyDigSig(errors, stack, cert, jwk, dsig.getDigSigAlg(), canon, toSign, signatureBytes, instant, dsig, "with");
+          boolean verified = verifyDigSig(frame, errors, stack, cert, jwk, dsig.getDigSigAlg(), canon, toSign, signatureBytes, instant, dsig, "with");
           if (!verified) {
             ok = false;
-            rule(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_FAIL_CERT); 
+            rule(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_FAIL_CERT); 
             
             String sb = dsig.getDigSigSigned();
             if (sb != null) {
@@ -2270,58 +2271,58 @@ public class BundleValidator extends BaseValidator {
                 signed = org.apache.commons.net.util.Base64.decodeBase64(sb);
               } catch (Exception e) {
                 ok = false;
-                rule(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_INVALID, e.getMessage());                            
+                rule(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_INVALID, e.getMessage());                            
               }
               if (signed != null) {
                 if (!Arrays.equals(toSign, signed)) {
-                  rule(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_MISMATCH, toSign.length, signed.length);
+                  rule(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_MISMATCH, toSign.length, signed.length);
                   String diff;
                   try { 
-                    Document signedX = parseXmlOrError(errors, stack, signed, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_INVALID_XML);
-                    Document toSignX = parseXmlOrError(errors, stack, toSign, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_INVALID_XML);
+                    Document signedX = parseXmlOrError(frame, errors, stack, signed, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_INVALID_XML);
+                    Document toSignX = parseXmlOrError(frame, errors, stack, toSign, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_INVALID_XML);
                     diff = new CompareUtilities().compareElements("payload", "$", toSignX.getDocumentElement(), signedX.getDocumentElement());
                     if (diff == null) {
-                      hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_XML_MATCHES);                
+                      hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_XML_MATCHES);                
                     } else {
-                      hint(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_XML_NO_MATCH, diff);                                
+                      hint(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_XML_NO_MATCH, diff);                                
                     }
                   } catch (Exception e) {
                     ok = false;
-                    rule(errors, "2025-06-13", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_INVALID_XML, e.getMessage());                
+                    rule(frame, errors, "2025-06-13", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_INVALID_XML, e.getMessage());                
                   }
                 } else {
-                  hint(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_SAME);
+                  hint(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIGNED_SAME);
                 }
               } 
             }
           } else {
-            hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_OK);   
+            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_OK);   
           }
           if (cert != null) {
             if (idv == null) {
-              hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY, cert.getSubjectX500Principal().getName());              
+              hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY, cert.getSubjectX500Principal().getName());              
             } else  if (whoMatches) {
-              hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY_VERIFIED, idv);
+              hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY_VERIFIED, idv);
             } else {
-              hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY, idv);
+              hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY, idv);
             }
           }
           if ((when != null) || (instant != null && dsig.getXadesReference() != null)) {
-            hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT_VERIFIED, when.primitiveValue());
+            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT_VERIFIED, when.primitiveValue());
           } else if (sigT != null) {
-            hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT, sigT);                
+            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT, sigT);                
           }
           if (purpose != null) {
             if (verified && purposeOk) {
-              hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_FOR_VERIFIED, purpose, purposeDesc);              
+              hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_FOR_VERIFIED, purpose, purposeDesc);              
             } else {
-              hint(errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_FOR, purpose, purposeDesc);
+              hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_FOR, purpose, purposeDesc);
             }
           }
 
         } catch (Exception e) {
           ok = false;
-          rule(errors, "2025-06-13", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_ERROR, e.getMessage());                            
+          rule(frame, errors, "2025-06-13", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_ERROR, e.getMessage());                            
         }            
       } 
 
@@ -2329,18 +2330,18 @@ public class BundleValidator extends BaseValidator {
     return ok;
   }
 
-  private boolean verifyDigSig(List<ValidationMessage> errors, NodeStack stack, X509Certificate cert, JWK jwk, String alg, String canon, byte[] toSign, byte[] signatureBytes, Instant instant, DigitalSignatureWrapper dsig, String name) {
+  private boolean verifyDigSig(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, X509Certificate cert, JWK jwk, String alg, String canon, byte[] toSign, byte[] signatureBytes, Instant instant, DigitalSignatureWrapper dsig, String name) {
     try {
       String actualDigest = DigitalSignatureSupport.getDigest(toSign, "debug-"+name);
       String expectedDigest = XMLUtil.getNamedChildText(dsig.getContentReference(), "DigestValue");
-      rule(errors, "2025-06-13", IssueType.VALUE, stack, actualDigest.equals(expectedDigest), I18nConstants.BUNDLE_SIGNATURE_SIG_DIGEST_MISMATCH, actualDigest, expectedDigest); 
+      rule(frame, errors, "2025-06-13", IssueType.VALUE, stack, actualDigest.equals(expectedDigest), I18nConstants.BUNDLE_SIGNATURE_SIG_DIGEST_MISMATCH, actualDigest, expectedDigest); 
 
       byte[] xc = null;
       if (dsig.getXadesReference() != null) {
         xc = DigitalSignatureSupport.canonicalizeXml(fixNS(dsig.getXadesSignable()), "http://www.w3.org/2001/10/xml-exc-c14n#");
         actualDigest = DigitalSignatureSupport.getDigest(xc, "debug-xades");
         expectedDigest = XMLUtil.getNamedChildText(dsig.getXadesReference(), "DigestValue");            
-        rule(errors, "2025-06-13", IssueType.VALUE, stack, actualDigest.equals(expectedDigest), I18nConstants.BUNDLE_SIGNATURE_SIG_DIGEST_MISMATCH_XADES, actualDigest, expectedDigest); 
+        rule(frame, errors, "2025-06-13", IssueType.VALUE, stack, actualDigest.equals(expectedDigest), I18nConstants.BUNDLE_SIGNATURE_SIG_DIGEST_MISMATCH_XADES, actualDigest, expectedDigest); 
       }
       byte[] signedInfoBytes = DigitalSignatureSupport.buildSignInfoXades(cert, toSign, canon, xc, "check-"+name, null, null).getSignable();
 
@@ -2357,7 +2358,7 @@ public class BundleValidator extends BaseValidator {
         javaAlgorithm = "SHA512withRSA";
         break;
       default:
-        rule(errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_FAIL_CERT); 
+        rule(frame, errors, "2025-06-13", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_FAIL_CERT); 
         log.error("Unsupported signature algorithm: " + alg);
         return false;
       }
@@ -2369,7 +2370,7 @@ public class BundleValidator extends BaseValidator {
       return sig.verify(signatureBytes);
 
     } catch (Exception e) {
-      rule(errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIG_ERROR, e.getMessage());  
+      rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_SIG_ERROR, e.getMessage());  
       return false;
     }
   }

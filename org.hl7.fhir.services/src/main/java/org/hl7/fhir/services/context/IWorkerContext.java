@@ -7,7 +7,6 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.utilities.TimeTracker;
 import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
@@ -985,8 +984,6 @@ public interface IWorkerContext {
    * @throws FHIRException
    * @
    */
-  @Deprecated
-  public IResourceValidator newValidator() throws FHIRException;
 
   ITerminologyClientManager getTerminologyClientManager();
 

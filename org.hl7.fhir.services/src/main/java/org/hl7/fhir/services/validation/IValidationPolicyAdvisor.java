@@ -93,8 +93,7 @@ public interface IValidationPolicyAdvisor {
    * @param url Url of the profile the container resource is being validated against.
    * @return {@link ReferenceValidationPolicy}
    */
-  ReferenceValidationPolicy policyForReference(IResourceValidator validator,
-      Object appContext,
+  ReferenceValidationPolicy policyForReference(Object appContext,
       String path,
       String url,
       ReferenceDestinationType destinationType);
@@ -115,8 +114,7 @@ public interface IValidationPolicyAdvisor {
    * @param url Url of the profile the container resource is being validated against.
    * @return {@link ReferenceValidationPolicy}
    */
-  ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator,
-                                                        Object appContext,
+  ContainedReferenceValidationPolicy policyForContained(Object appContext,
                                                         StructureDefinition structure,
                                                         ElementDefinition element,
                                                         String containerType,
@@ -129,12 +127,10 @@ public interface IValidationPolicyAdvisor {
   public enum ResourceValidationAction {
     BaseType,
     StatedProfiles,
-    MetaProfiles,
-    GlobalProfiles
+    MetaProfiles
   }
 
-  EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator,
-      Object appContext,
+  EnumSet<ResourceValidationAction> policyForResource(Object appContext,
       StructureDefinition type,
       String path);
 
@@ -146,8 +142,7 @@ public interface IValidationPolicyAdvisor {
     StatusCheck
   }
 
-  EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator,
-      Object appContext,
+  EnumSet<ElementValidationAction> policyForElement(Object appContext,
       StructureDefinition structure,
       ElementDefinition element,
       String path);
@@ -197,8 +192,7 @@ public interface IValidationPolicyAdvisor {
    * @param systems A list of canonical URls (including versions if known) of the systems in the instance that's being validated. Note that if a plain code is being validated, then there'll be no known system when this is called (systems will be empty, not null) 
    * @return {@link CodedContentValidationPolicy}
    */
-  EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator,
-      Object appContext,
+  EnumSet<CodedContentValidationAction> policyForCodedContent(Object appContext,
       String stackPath,
       ElementDefinition definition,
       StructureDefinition structure,
@@ -233,8 +227,7 @@ public interface IValidationPolicyAdvisor {
    * @param element The element that is being checked (if relevant for the rule)
    * @return whether to execute the rule or not 
    */
-  SpecialValidationAction policyForSpecialValidation(IResourceValidator validator,
-      Object appContext,
+  SpecialValidationAction policyForSpecialValidation(Object appContext,
       SpecialValidationRule rule,
       String stackPath,
       Element resource,
@@ -268,8 +261,7 @@ public interface IValidationPolicyAdvisor {
    * @param messages all the validation messages. Implementations can inspect this, but the real purpose is to populate the messages with information messages explaining why profiles were (or weren't) applied
    * @return
    */
-  List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator,
-      Object appContext,
+  List<StructureDefinition> getImpliedProfilesForResource(Object appContext,
       String stackPath,
       ElementDefinition definition,
       StructureDefinition structure,

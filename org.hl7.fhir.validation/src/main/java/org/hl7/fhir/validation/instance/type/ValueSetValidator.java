@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.type;
 
+import org.hl7.fhir.validation.ValidationFrame;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.model.core.*;
@@ -15,7 +16,6 @@ import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.Kind;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.terminology.*;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
@@ -155,23 +155,23 @@ public class ValueSetValidator extends BaseValidator {
   private static final int MAX_MEMBERSHIP_CHECKS = 1000;
 
 
-  private CodeSystemChecker getSystemValidator(String system, List<ValidationMessage> errors) {
+  private CodeSystemChecker getSystemValidator(ValidationFrame frame, String system, List<ValidationMessage> errors) {
     if (system == null) {
-      return new GeneralCodeSystemChecker(context, settings, xverManager, errors, session);
+      return new GeneralCodeSystemChecker(context, xverManager, errors);
     }
     switch (system) {
-    case "http://snomed.info/sct" :return new SnomedCTChecker(context, settings, xverManager, errors, session);
-    case "http://loinc.org": return new LoincChecker(context, settings, xverManager, errors, session);
-    case "http://www.nlm.nih.gov/research/umls/rxnorm": return new RxNormChecker(context, settings, xverManager, errors, session); 
-    case "http://unitsofmeasure.org": return new UcumChecker(context, settings, xverManager, errors, session); 
-    case "http://www.ama-assn.org/go/cpt": return new CPTChecker(context, settings, xverManager, errors, session); 
-    case "urn:ietf:bcp:47": return new BCP47Checker(context, settings, xverManager, errors, session);  
+    case "http://snomed.info/sct" :return new SnomedCTChecker(context, xverManager, errors);
+    case "http://loinc.org": return new LoincChecker(context, xverManager, errors);
+    case "http://www.nlm.nih.gov/research/umls/rxnorm": return new RxNormChecker(context, xverManager, errors); 
+    case "http://unitsofmeasure.org": return new UcumChecker(context, xverManager, errors); 
+    case "http://www.ama-assn.org/go/cpt": return new CPTChecker(context, xverManager, errors); 
+    case "urn:ietf:bcp:47": return new BCP47Checker(context, xverManager, errors);  
     default: 
       CodeSystem cs = context.fetchCodeSystem(system, VersionResolutionRules.defaultRule());
       if (cs != null) {
-        return new CodeSystemBasedChecker(context, settings, xverManager, errors, cs, session);
+        return new CodeSystemBasedChecker(context, xverManager, errors, cs, frame.getSettings().isForPublication());
       } else {
-        return new GeneralCodeSystemChecker(context, settings, xverManager, errors, session);
+        return new GeneralCodeSystemChecker(context, xverManager, errors);
       }
     }
   }
@@ -219,12 +219,12 @@ public class ValueSetValidator extends BaseValidator {
           NodeStack estack = stack.push(ext, i, null, null);
           String name = n.getNamedChildValue("value");
           if (d == null) {                     
-            warning(errors, "2025-03-22", IssueType.BUSINESSRULE, estack, name.startsWith("p-"), I18nConstants.VALUESET_PARAMETER_NO_DOCO, name);               
+            warning(valContext.getFrame(), errors, "2025-03-22", IssueType.BUSINESSRULE, estack, name.startsWith("p-"), I18nConstants.VALUESET_PARAMETER_NO_DOCO, name);               
             parameters.add(new ParameterDeclaration(ext, n.primitiveValue(), null));            
           } else {
             parameters.add(new ParameterDeclaration(ext, name, d == null ? null : d.getNamedChildValue("value")));
           }
-          hint(errors, "2025-03-22", IssueType.BUSINESSRULE, estack, name.startsWith("p-"), I18nConstants.VALUESET_PARAMETER_NAME_WARNING, name);               
+          hint(valContext.getFrame(), errors, "2025-03-22", IssueType.BUSINESSRULE, estack, name.startsWith("p-"), I18nConstants.VALUESET_PARAMETER_NAME_WARNING, name);               
         }
         i++;
       }
@@ -241,7 +241,7 @@ public class ValueSetValidator extends BaseValidator {
         cc++;
       }
       for (ParameterDeclaration p : parameters) {
-        warning(errors, "2025-03-21", IssueType.BUSINESSRULE, stack.push(p.ext, i, null, null), p.used, I18nConstants.VALUESET_PARAMETER_NOT_USED, p.name);     
+        warning(valContext.getFrame(), errors, "2025-03-21", IssueType.BUSINESSRULE, stack.push(p.ext, i, null, null), p.used, I18nConstants.VALUESET_PARAMETER_NOT_USED, p.name);     
       }
       List<Element> expansions = vs.getChildrenByName("expansion");
       cc = 0;
@@ -257,26 +257,26 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   private boolean checkShareableValueSet(ValidationContext valContext, List<ValidationMessage> errors, Element vs, NodeStack stack) {
-    if (policyAdvisor.policyForSpecialValidation((IResourceValidator) parent, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_METADATA_CHECKS, stack.getLiteralPath(), vs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
-      if (settings.isForPublication()) { 
+    if (policyAdvisor.policyForSpecialValidation(valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_METADATA_CHECKS, stack.getLiteralPath(), vs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+      if (valContext.getFrame().getSettings().isForPublication()) { 
         if (isHL7(vs)) {
           boolean ok = true;
-          ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("url", false), I18nConstants.VALUESET_SHAREABLE_MISSING_HL7, "url") && ok;                      
-          ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("version", false), I18nConstants.VALUESET_SHAREABLE_MISSING_HL7, "version") && ok;                      
-          ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("title", false), I18nConstants.VALUESET_SHAREABLE_MISSING_HL7, "title") && ok;                      
-          warning(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("name", false), I18nConstants.VALUESET_SHAREABLE_EXTRA_MISSING_HL7, "name");                      
-          ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("status", false), I18nConstants.VALUESET_SHAREABLE_MISSING_HL7, "status") && ok;                      
-          ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("experimental", false), I18nConstants.VALUESET_SHAREABLE_MISSING_HL7, "experimental") && ok;                      
-          ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("description", false), I18nConstants.VALUESET_SHAREABLE_MISSING_HL7, "description") && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("url", false), I18nConstants.VALUESET_SHAREABLE_MISSING_HL7, "url") && ok;                      
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("version", false), I18nConstants.VALUESET_SHAREABLE_MISSING_HL7, "version") && ok;                      
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("title", false), I18nConstants.VALUESET_SHAREABLE_MISSING_HL7, "title") && ok;                      
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("name", false), I18nConstants.VALUESET_SHAREABLE_EXTRA_MISSING_HL7, "name");                      
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("status", false), I18nConstants.VALUESET_SHAREABLE_MISSING_HL7, "status") && ok;                      
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("experimental", false), I18nConstants.VALUESET_SHAREABLE_MISSING_HL7, "experimental") && ok;                      
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("description", false), I18nConstants.VALUESET_SHAREABLE_MISSING_HL7, "description") && ok;
           return ok;
         } else {
-          warning(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("url", false), I18nConstants.VALUESET_SHAREABLE_MISSING, "url");                      
-          warning(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("version", false), I18nConstants.VALUESET_SHAREABLE_MISSING, "version");                      
-          warning(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("title", false), I18nConstants.VALUESET_SHAREABLE_MISSING, "title");                      
-          warning(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("name", false), I18nConstants.VALUESET_SHAREABLE_EXTRA_MISSING, "name");                      
-          warning(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("status", false), I18nConstants.VALUESET_SHAREABLE_MISSING, "status");                      
-          warning(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("experimental", false), I18nConstants.VALUESET_SHAREABLE_MISSING, "experimental");                      
-          warning(errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("description", false), I18nConstants.VALUESET_SHAREABLE_MISSING, "description");
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("url", false), I18nConstants.VALUESET_SHAREABLE_MISSING, "url");                      
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("version", false), I18nConstants.VALUESET_SHAREABLE_MISSING, "version");                      
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("title", false), I18nConstants.VALUESET_SHAREABLE_MISSING, "title");                      
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("name", false), I18nConstants.VALUESET_SHAREABLE_EXTRA_MISSING, "name");                      
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("status", false), I18nConstants.VALUESET_SHAREABLE_MISSING, "status");                      
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("experimental", false), I18nConstants.VALUESET_SHAREABLE_MISSING, "experimental");                      
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, stack, vs.hasChild("description", false), I18nConstants.VALUESET_SHAREABLE_MISSING, "description");
         }
       }
     }
@@ -286,7 +286,7 @@ public class ValueSetValidator extends BaseValidator {
 
   private boolean validateValueSetCompose(ValidationContext valContext, List<ValidationMessage> errors, Element compose, NodeStack stack, String vsid, boolean retired, Element vsSrc, List<ParameterDeclaration> parameters, ValueSet vs) {
     boolean ok = true;
-    checkComposeExpansionParameters(errors, compose, stack);
+    checkComposeExpansionParameters(valContext.getFrame(), errors, compose, stack);
     List<Element> includes = compose.getChildrenByName("include");
     int ci = 0;
     for (Element include : includes) {
@@ -308,13 +308,13 @@ public class ValueSetValidator extends BaseValidator {
    * parameters that change which codes are in the value set mean that the value set has a different
    * membership for any system that doesn't process the extension
    */
-  private void checkComposeExpansionParameters(List<ValidationMessage> errors, Element compose, NodeStack stack) {
+  private void checkComposeExpansionParameters(ValidationFrame frame, List<ValidationMessage> errors, Element compose, NodeStack stack) {
     int i = 0;
     for (Element ext : compose.getChildrenByName("extension")) {
       if (isExpansionParameterExtension(ext)) {
         String name = getSubExtensionValue(ext, "name");
         if (name != null) {
-          warning(errors, "2026-12-04", IssueType.BUSINESSRULE, stack.push(ext, i, null, null), !(expansionParameterAffectsMembership(name) || PAGING_EXPANSION_PARAMETERS.contains(name)),
+          warning(frame, errors, "2026-12-04", IssueType.BUSINESSRULE, stack.push(ext, i, null, null), !(expansionParameterAffectsMembership(name) || PAGING_EXPANSION_PARAMETERS.contains(name)),
             I18nConstants.VALUESET_COMPOSE_PARAMETER_AFFECTS_MEMBERSHIP, name);
         }
       }
@@ -344,17 +344,17 @@ public class ValueSetValidator extends BaseValidator {
       String uver = system.substring(system.indexOf("|")+1);
       system = system.substring(0, system.indexOf("|"));
       if (Utilities.noString(uver)) {
-         warning(errors, "2024-06-13", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_REFERENCE_INVALID_TYPE_NO_VERSION_0, system);                   
+         warning(valContext.getFrame(), errors, "2024-06-13", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_REFERENCE_INVALID_TYPE_NO_VERSION_0, system);                   
       } else if (version == null) {
-        ok = rule(errors, "2024-06-13", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_REFERENCE_INVALID_TYPE_NO_VERSION_1, uver) && ok;                   
+        ok = rule(valContext.getFrame(), errors, "2024-06-13", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_REFERENCE_INVALID_TYPE_NO_VERSION_1, uver) && ok;                   
       } else if (!uver.equals(version)) {
-        ok = rule(errors, "2024-06-13", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_REFERENCE_INVALID_TYPE_NO_VERSION_2, uver, version) && ok;                   
+        ok = rule(valContext.getFrame(), errors, "2024-06-13", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_REFERENCE_INVALID_TYPE_NO_VERSION_2, uver, version) && ok;                   
       } else {
-        ok = rule(errors, "2024-06-13", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_REFERENCE_INVALID_TYPE_NO_VERSION_3, uver) && ok;                             
+        ok = rule(valContext.getFrame(), errors, "2024-06-13", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_REFERENCE_INVALID_TYPE_NO_VERSION_3, uver) && ok;                             
       }
     }      
 
-    if (policyAdvisor.policyForSpecialValidation((IResourceValidator) parent, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_IMPORT_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_IMPORT_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       List<Element> valuesets = include.getChildrenByName("valueSet");
       int i = 0;
       for (Element ve : valuesets) {
@@ -364,9 +364,9 @@ public class ValueSetValidator extends BaseValidator {
           Element contained = findContained(vsSrc, v);
           NodeStack ns = stack.push(ve, i, ve.getProperty().getDefinition(), ve.getProperty().getDefinition());
           if (contained == null) {
-            warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns.getLiteralPath(), false, I18nConstants.VALUESET_REFERENCE_UNKNOWN, v);
+            warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns.getLiteralPath(), false, I18nConstants.VALUESET_REFERENCE_UNKNOWN, v);
           } else {
-            warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns.getLiteralPath(), "ValueSet".equals(contained.fhirType()), I18nConstants.VALUESET_REFERENCE_INVALID_TYPE, v, contained.fhirType());
+            warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns.getLiteralPath(), "ValueSet".equals(contained.fhirType()), I18nConstants.VALUESET_REFERENCE_INVALID_TYPE, v, contained.fhirType());
           }
           i++;
           continue;
@@ -380,29 +380,29 @@ public class ValueSetValidator extends BaseValidator {
 
             Resource rs = context.fetchResource(Resource.class, v, ElementModelUtilities.getVersionResolutionRules(ve));
             if (rs != null) {
-              warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns.getLiteralPath(), false, I18nConstants.VALUESET_REFERENCE_INVALID_TYPE, v, rs.fhirType());                      
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns.getLiteralPath(), false, I18nConstants.VALUESET_REFERENCE_INVALID_TYPE, v, rs.fhirType());                      
             } else { 
               // todo: it's possible, at this point, that the txx server knows the value set, but it's not in scope
               // should we handle this case?
-              warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns.getLiteralPath(), false, I18nConstants.VALUESET_REFERENCE_UNKNOWN, v);            
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns.getLiteralPath(), false, I18nConstants.VALUESET_REFERENCE_UNKNOWN, v);            
             }
           }
         }
         i++;
       }
       if (valuesets.size() > 1) {
-        warning(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_IMPORT_UNION_INTERSECTION);                  
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_IMPORT_UNION_INTERSECTION);                  
       }
     }
     if (system != null) {
-      rule(errors, "2024-03-06", IssueType.INVALID, stack, Utilities.isAbsoluteUrl(system), system.startsWith("#") ? I18nConstants.VALUESET_INCLUDE_SYSTEM_ABSOLUTE_FRAG : I18nConstants.VALUESET_INCLUDE_SYSTEM_ABSOLUTE, system);
+      rule(valContext.getFrame(), errors, "2024-03-06", IssueType.INVALID, stack, Utilities.isAbsoluteUrl(system), system.startsWith("#") ? I18nConstants.VALUESET_INCLUDE_SYSTEM_ABSOLUTE_FRAG : I18nConstants.VALUESET_INCLUDE_SYSTEM_ABSOLUTE, system);
       if (system.startsWith("#")) {
         List<Element> cs = new ArrayList<>();
         for (Element contained : vsSrc.getChildrenByName("contained")) {
           if (("#"+contained.getIdBase()).equals(system)) {
             ok = false; // see absolute check above.
 
-            if (rule(errors, "2024-02-10", IssueType.INVALID, stack, "CodeSystem".equals(contained.fhirType()), I18nConstants.VALUESET_INCLUDE_CS_NOT_CS, system, contained.fhirType())) {
+            if (rule(valContext.getFrame(), errors, "2024-02-10", IssueType.INVALID, stack, "CodeSystem".equals(contained.fhirType()), I18nConstants.VALUESET_INCLUDE_CS_NOT_CS, system, contained.fhirType())) {
               if (version == null || version.equals(contained.getChildValue("version"))) {
                 cs.add(contained);
               }            
@@ -410,17 +410,17 @@ public class ValueSetValidator extends BaseValidator {
           }
         }
         if (cs.isEmpty()) {
-          ok = rule(errors, "2024-02-10", IssueType.INVALID, stack, false, version == null ? I18nConstants.VALUESET_INCLUDE_CS_NOT_FOUND : I18nConstants.VALUESET_INCLUDE_CSVER_NOT_FOUND, system, version) && ok;   
+          ok = rule(valContext.getFrame(), errors, "2024-02-10", IssueType.INVALID, stack, false, version == null ? I18nConstants.VALUESET_INCLUDE_CS_NOT_FOUND : I18nConstants.VALUESET_INCLUDE_CSVER_NOT_FOUND, system, version) && ok;   
         } else {
-          ok = rule(errors, "2024-02-10", IssueType.INVALID, stack, cs.size() == 1, version == null ? I18nConstants.VALUESET_INCLUDE_CS_MULTI_FOUND : I18nConstants.VALUESET_INCLUDE_CSVER_MULTI_FOUND, system, version) && ok;   
+          ok = rule(valContext.getFrame(), errors, "2024-02-10", IssueType.INVALID, stack, cs.size() == 1, version == null ? I18nConstants.VALUESET_INCLUDE_CS_MULTI_FOUND : I18nConstants.VALUESET_INCLUDE_CSVER_MULTI_FOUND, system, version) && ok;   
         }
       }
       if (version == null && !system.startsWith("#")) {
         CodeSystem cs = context.fetchCodeSystem(system, ElementModelUtilities.getVersionResolutionRules(include));
 
         if (cs != null && !CodeSystemUtilities.isExemptFromMultipleVersionChecking(system) && fetcher != null && ElementModelUtilities.getVersionResolutionRules(include) != VersionResolutionRules.LATEST) {
-          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(null, valContext.getAppContext(), system);
-          warning(errors, NO_RULE_DATE, IssueType.INVALID,  stack.getLiteralPath()+".system", possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS,
+          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(valContext.getAppContext(), system);
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID,  stack.getLiteralPath()+".system", possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS,
               system, cs.getVersion(), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(IValidatorResourceFetcher.ResourceVersionInformation.toStrings(possibleVersions))));
         }
       }
@@ -428,7 +428,7 @@ public class ValueSetValidator extends BaseValidator {
     List<Element> concepts = include.getChildrenByName("concept");
     List<Element> filters = include.getChildrenByName("filter");
 
-    CodeSystemChecker csChecker = getSystemValidator(system, errors);
+    CodeSystemChecker csChecker = getSystemValidator(valContext.getFrame(), system, errors);
     CodeSystem cs = null;
     // a system that is a reference to a contained code system (#id) has been looked for in the value set, above (and
     // reported: it has to be the code system's url). It's not looked for anywhere else
@@ -441,26 +441,26 @@ public class ValueSetValidator extends BaseValidator {
       }
       boolean validateConcepts = true;
       if (cs != null) { // if it's null, we can't analyse this
-        ok = rule(errors, "2025-07-15", IssueType.BUSINESSRULE, stack.getLiteralPath(), !cs.hasUserData(UserDataNames.RESOURCE_INTERNAL_USE_ONLY), I18nConstants.RESOURCE_INTERNAL_USE_ONLY, "CodeSystem", cs.getSourcePackage() != null ? cs.getSourcePackage().getVID() : "??") && ok;
+        ok = rule(valContext.getFrame(), errors, "2025-07-15", IssueType.BUSINESSRULE, stack.getLiteralPath(), !cs.hasUserData(UserDataNames.RESOURCE_INTERNAL_USE_ONLY), I18nConstants.RESOURCE_INTERNAL_USE_ONLY, "CodeSystem", cs.getSourcePackage() != null ? cs.getSourcePackage().getVID() : "??") && ok;
         if (cs.getContent() == null) {
-          warning(errors, "2024-03-06", IssueType.INVALID, stack, false, version == null ? I18nConstants.VALUESET_INCLUDE_CS_CONTENT : I18nConstants.VALUESET_INCLUDE_CSVER_CONTENT, system, "null", version);             
+          warning(valContext.getFrame(), errors, "2024-03-06", IssueType.INVALID, stack, false, version == null ? I18nConstants.VALUESET_INCLUDE_CS_CONTENT : I18nConstants.VALUESET_INCLUDE_CSVER_CONTENT, system, "null", version);             
         } else {
           switch (cs.getContent()) {
           case EXAMPLE:
-            warning(errors, "2024-03-06", IssueType.INVALID, stack, false, version == null ? I18nConstants.VALUESET_INCLUDE_CS_CONTENT : I18nConstants.VALUESET_INCLUDE_CSVER_CONTENT, system, cs.getContent().toCode(), version);             
+            warning(valContext.getFrame(), errors, "2024-03-06", IssueType.INVALID, stack, false, version == null ? I18nConstants.VALUESET_INCLUDE_CS_CONTENT : I18nConstants.VALUESET_INCLUDE_CSVER_CONTENT, system, cs.getContent().toCode(), version);             
             break;
           case FRAGMENT:
-            hint(errors, "2024-03-06", IssueType.INVALID, stack, false, version == null ? I18nConstants.VALUESET_INCLUDE_CS_CONTENT : I18nConstants.VALUESET_INCLUDE_CSVER_CONTENT, system, cs.getContent().toCode(), version);             
+            hint(valContext.getFrame(), errors, "2024-03-06", IssueType.INVALID, stack, false, version == null ? I18nConstants.VALUESET_INCLUDE_CS_CONTENT : I18nConstants.VALUESET_INCLUDE_CSVER_CONTENT, system, cs.getContent().toCode(), version);             
             break;
           case SUPPLEMENT:
             validateConcepts = false;
-            ok = rule(errors, "2024-03-06", IssueType.INVALID, stack, false, version == null ? I18nConstants.VALUESET_INCLUDE_CS_SUPPLEMENT : I18nConstants.VALUESET_INCLUDE_CSVER_SUPPLEMENT, system, cs.getSupplements(), version) && ok;             
+            ok = rule(valContext.getFrame(), errors, "2024-03-06", IssueType.INVALID, stack, false, version == null ? I18nConstants.VALUESET_INCLUDE_CS_SUPPLEMENT : I18nConstants.VALUESET_INCLUDE_CSVER_SUPPLEMENT, system, cs.getSupplements(), version) && ok;             
             break;
           case NOTPRESENT:
             // what happens next depends on whether we can validate this codeSystem
             if (!context.getTxSupportInfo(cs.getUrl(), cs.getVersion()).isServerSide()) {
               validateConcepts = false;
-              warning(errors, "2024-03-06", IssueType.INVALID, stack, false, version == null ? I18nConstants.VALUESET_INCLUDE_CS_CONTENT : I18nConstants.VALUESET_INCLUDE_CSVER_CONTENT, system, cs.getContent().toCode(), version);
+              warning(valContext.getFrame(), errors, "2024-03-06", IssueType.INVALID, stack, false, version == null ? I18nConstants.VALUESET_INCLUDE_CS_CONTENT : I18nConstants.VALUESET_INCLUDE_CSVER_CONTENT, system, cs.getContent().toCode(), version);
             }
             break;
           default:
@@ -472,13 +472,13 @@ public class ValueSetValidator extends BaseValidator {
           List<CodeSystem> csl = cu.fetchByIdentifier(CodeSystem.class, system);
           if (!csl.isEmpty()) {
             if (csl.size() == 1) {
-              ok = rule(errors, "2025-01-09", IssueType.INVALID, stack, csl.isEmpty(), I18nConstants.VALUESET_INCLUDE_WRONG_CS_OID, system, csl.get(0).getUrl()) && ok;
+              ok = rule(valContext.getFrame(), errors, "2025-01-09", IssueType.INVALID, stack, csl.isEmpty(), I18nConstants.VALUESET_INCLUDE_WRONG_CS_OID, system, csl.get(0).getUrl()) && ok;
             } else {
               List<String> ids = new ArrayList<>();
               for (CodeSystem c : csl) {
                 ids.add(c.getVersionedUrl());
               }
-              ok = rule(errors, "2025-01-09", IssueType.INVALID, stack, csl.isEmpty(), I18nConstants.VALUESET_INCLUDE_WRONG_CS_OID_PLURAL, system, CommaSeparatedStringBuilder.join(",", ids)) && ok;
+              ok = rule(valContext.getFrame(), errors, "2025-01-09", IssueType.INVALID, stack, csl.isEmpty(), I18nConstants.VALUESET_INCLUDE_WRONG_CS_OID_PLURAL, system, CommaSeparatedStringBuilder.join(",", ids)) && ok;
             }
           }
         }
@@ -487,38 +487,38 @@ public class ValueSetValidator extends BaseValidator {
           validateConcepts = false;
           List<String> systems = TerminologyUtilities.listSystems(vs);
           if (systems.size() == 0) {
-            ok = rule(errors, "2025-01-09", IssueType.INVALID, stack, false, I18nConstants.VALUESET_INCLUDE_WRONG_VS, system) && ok;
+            ok = rule(valContext.getFrame(), errors, "2025-01-09", IssueType.INVALID, stack, false, I18nConstants.VALUESET_INCLUDE_WRONG_VS, system) && ok;
           } else if (systems.size() == 1) {
-            ok = rule(errors, "2025-01-09", IssueType.INVALID, stack, false, I18nConstants.VALUESET_INCLUDE_WRONG_VS_HINT, system, systems.get(0)) && ok;
+            ok = rule(valContext.getFrame(), errors, "2025-01-09", IssueType.INVALID, stack, false, I18nConstants.VALUESET_INCLUDE_WRONG_VS_HINT, system, systems.get(0)) && ok;
           } else { 
-            ok = rule(errors, "2025-01-09", IssueType.INVALID, stack, false, I18nConstants.VALUESET_INCLUDE_WRONG_VS_MANY, system, CommaSeparatedStringBuilder.join(", ", systems)) && ok;
+            ok = rule(valContext.getFrame(), errors, "2025-01-09", IssueType.INVALID, stack, false, I18nConstants.VALUESET_INCLUDE_WRONG_VS_MANY, system, CommaSeparatedStringBuilder.join(", ", systems)) && ok;
           }
         }
       }
-      if (policyAdvisor.policyForSpecialValidation((IResourceValidator) parent, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_SYSTEM_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+      if (policyAdvisor.policyForSpecialValidation(valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_SYSTEM_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
 
-        if (!settings.isNoTerminologyChecks() && validateConcepts) {
+        if (!valContext.getFrame().getSettings().isNoTerminologyChecks() && validateConcepts) {
           boolean systemOk = true;
           int cc = 0;
           List<VSCodingValidationRequest> batch = new ArrayList<>();
           boolean first = true;
-          int codeLimit = settings.getCodeSystemValidationSizeLimit();
+          int codeLimit = valContext.getFrame().getSettings().getCodeSystemValidationSizeLimit();
           if (codeLimit > 0 && concepts.size() > codeLimit) {
-            hint(errors, "2023-09-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_INC_TOO_MANY_CODES, concepts.size(), codeLimit);
+            hint(valContext.getFrame(), errors, "2023-09-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_INC_TOO_MANY_CODES, concepts.size(), codeLimit);
           } else if (context.isNoTerminologyServer()) {
-            hint(errors, "2023-09-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_INC_NO_SERVER, concepts.size());
+            hint(valContext.getFrame(), errors, "2023-09-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_INC_NO_SERVER, concepts.size());
           } else {
             var si = context.getTxSupportInfo(system, version);
             if (concepts.size() > 1 && !si.isSupported()) {
-              hint(errors, "2023-09-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_INC_CS_NO_SUPPORT, si.getServer(), system);
+              hint(valContext.getFrame(), errors, "2023-09-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_INC_CS_NO_SUPPORT, si.getServer(), system);
             } else if (concepts.size() > 1 && (si.getTestVersion() == null || !VersionUtilities.isThisOrLater("1.7.8", si.getTestVersion(), VersionUtilities.VersionPrecision.PATCH))) {
-              hint(errors, "2023-09-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_INC_NO_BATCH_ON_SERVER, si.getServer());
+              hint(valContext.getFrame(), errors, "2023-09-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_INC_NO_BATCH_ON_SERVER, si.getServer());
             } else {
               try {
                 for (Element concept : concepts) {
                   // we treat the first differently because we want to know if the system is worth validating. if it is, then we batch the rest
                   if (first) {
-                    systemOk = validateValueSetIncludeConcept(errors, concept, stack, stack.push(concept, cc, null, null), system, version, csChecker, cs != null, vss);
+                    systemOk = validateValueSetIncludeConcept(valContext.getFrame(), errors, concept, stack, stack.push(concept, cc, null, null), system, version, csChecker, cs != null, vss);
                     first = false;
                   } else if (systemOk) {
                     VSCodingValidationRequest req = prepareValidateValueSetIncludeConcept(errors, concept, stack.push(concept, cc, null, null), system, version, csChecker);
@@ -528,30 +528,30 @@ public class ValueSetValidator extends BaseValidator {
                       batch.add(req.displayCheck);
                     }
                     if (batch.size() > VALIDATION_BATCH_SIZE) {
-                      executeValidationBatch(errors, vsid, retired, system, version, batch, stack, vss);
+                      executeValidationBatch(valContext.getFrame(), errors, vsid, retired, system, version, batch, stack, vss);
                       batch.clear();
                     }
                   }
                   cc++;
                 }
-                executeValidationBatch(errors, vsid, retired, system, version, batch, stack, vss);
+                executeValidationBatch(valContext.getFrame(), errors, vsid, retired, system, version, batch, stack, vss);
               } catch (Exception e) {
                 ok = false;
                 VSCodingValidationRequest cv = batch.get(0);
-                rule(errors, NO_RULE_DATE, IssueType.EXCEPTION, cv.getStack().getLiteralPath(), false, e.getMessage());
+                rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.EXCEPTION, cv.getStack().getLiteralPath(), false, e.getMessage());
               }
             }
           }
         }
         int cf = 0;
         for (Element filter : filters) {
-          ok = validateValueSetIncludeFilter(errors, filter, stack.push(filter, cf, null, null), system, version, cs, csChecker, parameters) && ok;
+          ok = validateValueSetIncludeFilter(valContext.getFrame(), errors, filter, stack.push(filter, cf, null, null), system, version, cs, csChecker, parameters) && ok;
           cf++;
         }    
       }
-      csChecker.finish(include, stack);
+      csChecker.finish(valContext.getFrame(), include, stack);
     } else {
-      warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, filters.size() == 0 && concepts.size() == 0, I18nConstants.VALUESET_NO_SYSTEM_WARNING);      
+      warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, filters.size() == 0 && concepts.size() == 0, I18nConstants.VALUESET_NO_SYSTEM_WARNING);      
     }
     return ok;
   }
@@ -569,32 +569,32 @@ public class ValueSetValidator extends BaseValidator {
    * withCheckCodeSystemExampleContent/setDisplayWarningMode/withExternalSource that follow all mutate in place - and settings
    * is shared with every other validator in the run.
    */
-  private ValidationOptions txOptions(NodeStack stack, ValueSet externalSource) {
-    String lang = ((InstanceValidator) parent).getValidationOptionsLanguage(stack);
-    return settings.withLanguage(lang).withCheckCodeSystemExampleContent().setDisplayWarningMode(true).withExternalSource(externalSource);
+  private ValidationOptions txOptions(ValidationFrame frame, NodeStack stack, ValueSet externalSource) {
+    String lang = ((InstanceValidator) parent).getValidationOptionsLanguage(frame, stack);
+    return frame.getSettings().withLanguage(lang).withCheckCodeSystemExampleContent().setDisplayWarningMode(true).withExternalSource(externalSource);
   }
 
-  private void executeValidationBatch(List<ValidationMessage> errors, String vsid, boolean retired, String system,
+  private void executeValidationBatch(ValidationFrame frame, List<ValidationMessage> errors, String vsid, boolean retired, String system,
       String version, List<VSCodingValidationRequest> batch, NodeStack baseStack, ValueSet vss) {
     if (batch.size() > 0) {
       SystemSupportInformation txInfo = context.getTxSupportInfo(system, version);
-      if (checkTxBatchSupport(errors, baseStack, txInfo, system+(version == null ? "" : "|"+version))) {
+      if (checkTxBatchSupport(frame, errors, baseStack, txInfo, system+(version == null ? "" : "|"+version))) {
         long t = System.currentTimeMillis();
         log.debug("  : Validate "+batch.size()+" codes from "+system+" for "+vsid);
-        context.validateCodeBatch(txOptions(baseStack, vss), batch, null);
+        context.validateCodeBatch(txOptions(frame, baseStack, vss), batch, null);
         log.debug("  :   .. "+(System.currentTimeMillis()-t)+"ms");
         for (VSCodingValidationRequest cv : batch) {
           if (cv.displayOnly) {
             continue; // read with the request for the code, below
           }
           if (version == null) {
-            warningOrError(!retired, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE, system, cv.getCoding().getCode(), cv.getResult().getMessage());
+            warningOrError(frame, !retired, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE, system, cv.getCoding().getCode(), cv.getResult().getMessage());
           } else {
-            warningOrError(!retired, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE_VER, system, version, cv.getCoding().getCode(), cv.getResult().getMessage());
+            warningOrError(frame, !retired, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE_VER, system, version, cv.getCoding().getCode(), cv.getResult().getMessage());
           }
-          processConceptIssues(errors, cv.getStack().getElement(), cv.getStack(), system, version, cv.getResult(), cv.display, cv.acceptable, cv.acceptableStack);
+          processConceptIssues(frame, errors, cv.getStack().getElement(), cv.getStack(), system, version, cv.getResult(), cv.display, cv.acceptable, cv.acceptableStack);
           if (cv.getResult().isOk()) {
-            checkAcceptableNotNeeded(errors, cv.getStack(), system, version, cv.getCoding().getCode(), cv.display, cv.acceptable, cv.getResult(),
+            checkAcceptableNotNeeded(frame, errors, cv.getStack(), system, version, cv.getCoding().getCode(), cv.display, cv.acceptable, cv.getResult(),
               cv.displayCheck == null ? null : cv.displayCheck.getResult(), vss);
           }
         }
@@ -602,54 +602,54 @@ public class ValueSetValidator extends BaseValidator {
     }
   }
 
-  private boolean validateValueSetIncludeConcept(List<ValidationMessage> errors, Element concept, NodeStack stackInc, NodeStack stack, String system, String version, CodeSystemChecker slv, boolean locallyKnownCodeSystem, ValueSet vs) {
+  private boolean validateValueSetIncludeConcept(ValidationFrame frame, List<ValidationMessage> errors, Element concept, NodeStack stackInc, NodeStack stack, String system, String version, CodeSystemChecker slv, boolean locallyKnownCodeSystem, ValueSet vs) {
     VSCodingValidationRequest req = prepareValidateValueSetIncludeConcept(errors, concept, stack, system, version, slv);
     String code = req.getCoding().getCode();
     String display = req.display;
     Element acceptable = req.acceptable;
     NodeStack acceptableStack = req.acceptableStack;
 
-    if (!settings.isNoTerminologyChecks()) {
+    if (!frame.getSettings().isNoTerminologyChecks()) {
       if (version == null) {
-        ValidationResult vv = context.validateCode(txOptions(stack, vs), req.getCoding(), null);
+        ValidationResult vv = context.validateCode(txOptions(frame, stack, vs), req.getCoding(), null);
         if (vv.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
           if (isExampleUrl(system)) {
-            if (settings.isAllowExamplesInReferences()) {
-              hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_EXAMPLE_SYSTEM_HINT, system);
+            if (frame.getSettings().isAllowExamplesInReferences()) {
+              hint(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_EXAMPLE_SYSTEM_HINT, system);
             } else {
-              rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_EXAMPLE_SYSTEM_ERROR, system);
+              rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_EXAMPLE_SYSTEM_ERROR, system);
             }
           } else {
-            warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_UNC_SYSTEM_WARNING, system, vv.getMessage());
+            warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_UNC_SYSTEM_WARNING, system, vv.getMessage());
           }
           return false;
         } else {
           boolean ok = vv.isOk();
-          rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, ok, I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE, system, code, vv.getMessage());
+          rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, ok, I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE, system, code, vv.getMessage());
           if (vv.hasIssues()) {
-            processConceptIssues(errors, concept, stack, system, version, vv, display, acceptable, acceptableStack);
+            processConceptIssues(frame, errors, concept, stack, system, version, vv, display, acceptable, acceptableStack);
           } else if (vv.getMessage() != null) {
-            hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, false, vv.getMessage());
+            hint(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, false, vv.getMessage());
           }
           if (ok) {
-            checkAcceptableNotNeeded(errors, stack, system, version, code, display, acceptable, vv, null, vs);
+            checkAcceptableNotNeeded(frame, errors, stack, system, version, code, display, acceptable, vv, null, vs);
           }
         }
       } else {
-        ValidationResult vv = context.validateCode(txOptions(stack, null), req.getCoding(), null);
+        ValidationResult vv = context.validateCode(txOptions(frame, stack, null), req.getCoding(), null);
         if (vv.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
-          warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_UNC_SYSTEM_WARNING_VER, system+"#"+version, vv.getMessage());            
+          warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_UNC_SYSTEM_WARNING_VER, system+"#"+version, vv.getMessage());            
           return false;        
         } else {
           boolean ok = vv.isOk();
-          rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, ok, I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE_VER, system, version, code, vv.getMessage());
+          rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, ok, I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE_VER, system, version, code, vv.getMessage());
           if (vv.hasIssues()) {
-            processConceptIssues(errors, concept, stack, system, version, vv, display, acceptable, acceptableStack);
+            processConceptIssues(frame, errors, concept, stack, system, version, vv, display, acceptable, acceptableStack);
           } else if (vv.getMessage() != null) {
-            hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, false, vv.getMessage());
+            hint(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, false, vv.getMessage());
           }
           if (ok) {
-            checkAcceptableNotNeeded(errors, stack, system, version, code, display, acceptable, vv, null, null);
+            checkAcceptableNotNeeded(frame, errors, stack, system, version, code, display, acceptable, vv, null, null);
           }
         }
       }
@@ -703,7 +703,7 @@ public class ValueSetValidator extends BaseValidator {
    * VSCodingValidationRequest.displayCheck), and source the value set that check was made for (for its supplements),
    * if it was
    */
-  private void checkAcceptableNotNeeded(List<ValidationMessage> errors, NodeStack stack, String system, String version, String code, String display, Element acceptable, ValidationResult vr, ValidationResult displayResult, ValueSet source) {
+  private void checkAcceptableNotNeeded(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, String system, String version, String code, String display, Element acceptable, ValidationResult vr, ValidationResult displayResult, ValueSet source) {
     if (acceptable == null || Utilities.noString(display)) {
       return;
     }
@@ -711,22 +711,22 @@ public class ValueSetValidator extends BaseValidator {
     if (display.equals(acceptable.getNamedChildValue("value"))) {
       valid = vr.isOk() && !hasInvalidDisplay(vr);
     } else {
-      ValidationResult dvr = displayResult != null ? displayResult : context.validateCode(txOptions(stack, source), new Coding(system, code, display).setVersion(version), null);
+      ValidationResult dvr = displayResult != null ? displayResult : context.validateCode(txOptions(frame, stack, source), new Coding(system, code, display).setVersion(version), null);
       valid = dvr.isOk() && !hasInvalidDisplay(dvr);
     }
-    hint(errors, "2026-12-11", IssueType.INFORMATIONAL, stack, !valid, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, display, system, code);
+    hint(frame, errors, "2026-12-11", IssueType.INFORMATIONAL, stack, !valid, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, display, system, code);
   }
 
-  private void processConceptIssues(List<ValidationMessage> errors, Element concept, NodeStack stack, String system, String version, ValidationResult vv, String display, Element acceptable, NodeStack acceptableStack) {
+  private void processConceptIssues(ValidationFrame frame, List<ValidationMessage> errors, Element concept, NodeStack stack, String system, String version, ValidationResult vv, String display, Element acceptable, NodeStack acceptableStack) {
     for (OperationOutcome.OperationOutcomeIssueComponent iss : vv.getIssues()) {
       if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-code")) {
         // already handled.
       } else if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display") && acceptable != null) {
         // the designation says what the code system's display is, and it's wrong
-        rule(errors, "2026-12-11", IssueType.BUSINESSRULE, acceptableStack, false, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID,
+        rule(frame, errors, "2026-12-11", IssueType.BUSINESSRULE, acceptableStack, false, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID,
           acceptable.getNamedChildValue("value"), system, concept.getChildValue("code"), iss.getDetails().getText());
       } else if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display")) {
-        hint(errors, "2025-10-30", IssueType.INFORMATIONAL, stack, false,
+        hint(frame, errors, "2025-10-30", IssueType.INFORMATIONAL, stack, false,
           version == null ? I18nConstants.VALUESET_CODE_CONCEPT_HINT :  I18nConstants.VALUESET_CODE_CONCEPT_HINT_VER, display, system, version, iss.getDetails().getText());
       } else {
         var validationMessage = buildValidationMessage(vv.getTxLink(), vv.getDiagnostics(), concept.line(), concept.col(), stack.getLiteralPath(), iss);
@@ -762,7 +762,7 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regex sourced from FHIR ValueSet filter value; compiled to validate syntax only, not used in matching")
-  private boolean validateValueSetIncludeFilter(List<ValidationMessage> errors, Element filter, NodeStack stack, String system, String version, CodeSystem cs, CodeSystemChecker csChecker, List<ParameterDeclaration> params) {
+  private boolean validateValueSetIncludeFilter(ValidationFrame frame, List<ValidationMessage> errors, Element filter, NodeStack stack, String system, String version, CodeSystem cs, CodeSystemChecker csChecker, List<ParameterDeclaration> params) {
     boolean ok = true;
     String property = filter.getChildValue("property");
     String op = filter.getChildValue("op");
@@ -776,34 +776,34 @@ public class ValueSetValidator extends BaseValidator {
 
       boolean pok = false;
       if (cs == null) {
-        pok = hint(errors, "2024-03-09", IssueType.INVALID, stack, knownNames.contains(property), I18nConstants.VALUESET_UNKNOWN_FILTER_PROPERTY_NO_CS, property, system, CommaSeparatedStringBuilder.join(",", knownNames));        
+        pok = hint(frame, errors, "2024-03-09", IssueType.INVALID, stack, knownNames.contains(property), I18nConstants.VALUESET_UNKNOWN_FILTER_PROPERTY_NO_CS, property, system, CommaSeparatedStringBuilder.join(",", knownNames));        
       } else {
-        pok = warning(errors, "2024-03-09", IssueType.INVALID, stack, knownNames.contains(property), I18nConstants.VALUESET_UNKNOWN_FILTER_PROPERTY, property, system, CommaSeparatedStringBuilder.join(",", knownNames));
+        pok = warning(frame, errors, "2024-03-09", IssueType.INVALID, stack, knownNames.contains(property), I18nConstants.VALUESET_UNKNOWN_FILTER_PROPERTY, property, system, CommaSeparatedStringBuilder.join(",", knownNames));
       }
       if (pok) {
         PropertyValidationRules rules = csChecker.rulesForFilter(property, EnumSet.noneOf(PropertyOperation.class));
         if (rules != null) {
           if (!rules.getOps().isEmpty()) {
-            ok = rule(errors, "2024-03-09", IssueType.INVALID, stack,op == null || opInSet(op, rules.getOps()), I18nConstants.VALUESET_BAD_FILTER_OP, op, property, CommaSeparatedStringBuilder.join(",", rules.getOps()), system) && ok;
+            ok = rule(frame, errors, "2024-03-09", IssueType.INVALID, stack,op == null || opInSet(op, rules.getOps()), I18nConstants.VALUESET_BAD_FILTER_OP, op, property, CommaSeparatedStringBuilder.join(",", rules.getOps()), system) && ok;
           }
 
           if (value == null) {
-            if (rule(errors, "2024-03-09", IssueType.INVALID, stack, expr != null && expr.hasChild("value"), I18nConstants.VALUESET_BAD_FILTER_EXPR_OR_VALUE)) {
+            if (rule(frame, errors, "2024-03-09", IssueType.INVALID, stack, expr != null && expr.hasChild("value"), I18nConstants.VALUESET_BAD_FILTER_EXPR_OR_VALUE)) {
               NodeStack estack = stack.push(expr, -1, null, null);  
               expr = expr.getNamedChild("value"); 
               estack = estack.push(expr, -1, null, null);  
               String lang = expr.getNamedChildValue("language");
-              if (rule(errors, "2024-03-09", IssueType.INVALID, estack, "text/fhirpath".equals(lang), I18nConstants.VALUESET_BAD_FILTER_EXPR_LANG, lang)) {
+              if (rule(frame, errors, "2024-03-09", IssueType.INVALID, estack, "text/fhirpath".equals(lang), I18nConstants.VALUESET_BAD_FILTER_EXPR_LANG, lang)) {
                 String expression = expr.getNamedChildValue("expression");
                 ExpressionNode node = null;
                 try {
                   node = fpe.parse(expression);
                 } catch (Exception e) {
-                  rule(errors, "2024-03-09", IssueType.EXCEPTION, estack, false, I18nConstants.VALUESET_BAD_FILTER_EXPR_VALUE, expression, e.getMessage());
+                  rule(frame, errors, "2024-03-09", IssueType.EXCEPTION, estack, false, I18nConstants.VALUESET_BAD_FILTER_EXPR_VALUE, expression, e.getMessage());
                   ok = false;
                 }
                 if (node != null) {
-                  checkFHIRPathRegexes(errors, estack, node);
+                  checkFHIRPathRegexes(frame, errors, estack, node);
                   Set<String> constants = new HashSet<>();
                   scanForConstants(constants, node);
                   for (String s : constants) {
@@ -815,7 +815,7 @@ public class ValueSetValidator extends BaseValidator {
                       }
                     }
                     if (p == null) {
-                      rule(errors, "2024-03-09", IssueType.EXCEPTION, estack, false, I18nConstants.VALUESET_BAD_FILTER_EXPR_PARAM_NAME, expression, pn);
+                      rule(frame, errors, "2024-03-09", IssueType.EXCEPTION, estack, false, I18nConstants.VALUESET_BAD_FILTER_EXPR_PARAM_NAME, expression, pn);
                       ok = false;                    
                     } else {
                       p.used = true;
@@ -830,10 +830,10 @@ public class ValueSetValidator extends BaseValidator {
             }
 
           } else {
-            ok = rule(errors, "2024-03-09", IssueType.INVALID, stack, expr == null, I18nConstants.VALUESET_BAD_FILTER_EXPR_AND_VALUE) && ok;
+            ok = rule(frame, errors, "2024-03-09", IssueType.INVALID, stack, expr == null, I18nConstants.VALUESET_BAD_FILTER_EXPR_AND_VALUE) && ok;
             
             if ("exists".equals(op)) {
-              ok = checkFilterValue(errors, stack, system, version, ok, property, op, value,  new PropertyValidationRules(PropertyFilterType.Boolean, null)) && ok;
+              ok = checkFilterValue(frame, errors, stack, system, version, ok, property, op, value,  new PropertyValidationRules(PropertyFilterType.Boolean, null)) && ok;
             } else if ("regex".equals(op)) {
               String err = null;
               try {
@@ -842,15 +842,15 @@ public class ValueSetValidator extends BaseValidator {
               } catch (PatternSyntaxException e) {
                 err = e.getMessage();
               }            
-              ok = rule(errors, "2024-03-09", IssueType.INVALID, stack, err == null, I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_REGEX, property, value, err) && ok;
-              ok = rule(errors, "2024-03-09", IssueType.INVALID, stack, !"concept".equals(property), I18nConstants.VALUESET_BAD_PROPERTY_NO_REGEX, property) && ok;
+              ok = rule(frame, errors, "2024-03-09", IssueType.INVALID, stack, err == null, I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_REGEX, property, value, err) && ok;
+              ok = rule(frame, errors, "2024-03-09", IssueType.INVALID, stack, !"concept".equals(property), I18nConstants.VALUESET_BAD_PROPERTY_NO_REGEX, property) && ok;
             } else if (Utilities.existsInList(op, "in", "not-in")) {
               String[] filterValues = value.split("\\,");
               for (String v : filterValues) {
-                ok = checkFilterValue(errors, stack, system, version, ok, property, op, v, rules) && ok;
+                ok = checkFilterValue(frame, errors, stack, system, version, ok, property, op, v, rules) && ok;
               }
             } else {
-              ok = checkFilterValue(errors, stack, system, version, ok, property, op, value, rules) && ok;
+              ok = checkFilterValue(frame, errors, stack, system, version, ok, property, op, value, rules) && ok;
             }
           }
         }
@@ -898,14 +898,14 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, bounded date/time segments, safe; anchored, non-overlapping segments, safe")
-  private boolean checkFilterValue(List<ValidationMessage> errors, NodeStack stack, String system, String version,boolean ok, String property, String op, String value, PropertyValidationRules rules) {
+  private boolean checkFilterValue(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, String system, String version,boolean ok, String property, String op, String value, PropertyValidationRules rules) {
     if (rules.getType() != null) {
       if (!Utilities.existsInList(op, "in", "not-in")) {
-        hint(errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(), !value.contains(","), I18nConstants.VALUESET_BAD_FILTER_VALUE_HAS_COMMA, rules.getType().toString());
+        hint(frame, errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(), !value.contains(","), I18nConstants.VALUESET_BAD_FILTER_VALUE_HAS_COMMA, rules.getType().toString());
       }
       switch (rules.getType()) {
       case Boolean:
-        ok = rule(errors, "2024-03-09", IssueType.INVALID, stack, 
+        ok = rule(frame, errors, "2024-03-09", IssueType.INVALID, stack, 
             Utilities.existsInList(value, "true", "false"), 
             I18nConstants.VALUESET_BAD_FILTER_VALUE_BOOLEAN, property, value) && ok;
         break;
@@ -913,22 +913,22 @@ public class ValueSetValidator extends BaseValidator {
         // nothing to check
         break;
       case Code:
-        ok = rule(errors, "2024-03-09", IssueType.INVALID, stack, 
+        ok = rule(frame, errors, "2024-03-09", IssueType.INVALID, stack, 
             value.trim().equals(value), 
             I18nConstants.VALUESET_BAD_FILTER_VALUE_CODE, property, value) && ok;
-        if (!settings.isNoTerminologyChecks() && (rules.getCodeValidation() == CodeValidationRule.Error || rules.getCodeValidation() == CodeValidationRule.Warning)) {
-          ValidationResult vr = context.validateCode(settings, system, version, value, null);
+        if (!frame.getSettings().isNoTerminologyChecks() && (rules.getCodeValidation() == CodeValidationRule.Error || rules.getCodeValidation() == CodeValidationRule.Warning)) {
+          ValidationResult vr = context.validateCode(frame.getSettings(), system, version, value, null);
           if (vr.isOk()) {
-            warning(errors, "2025-06-04", IssueType.INVALID, stack.getLiteralPath(), !vr.isInactive(), I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_CODE_INACTIVE, property, value, system);            
+            warning(frame, errors, "2025-06-04", IssueType.INVALID, stack.getLiteralPath(), !vr.isInactive(), I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_CODE_INACTIVE, property, value, system);            
           } else if (rules.getCodeValidation() == CodeValidationRule.Error) {
-            ok = rule(errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(), false, rules.isChange() ? I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_CODE_CHANGE : I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_CODE, property, value, system, vr.getMessage()) && ok;
+            ok = rule(frame, errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(), false, rules.isChange() ? I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_CODE_CHANGE : I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_CODE, property, value, system, vr.getMessage()) && ok;
           } else {
-            warning(errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(), false, rules.isChange() ? I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_CODE_CHANGE : I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_CODE, property, value, system, vr.getMessage());
+            warning(frame, errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(), false, rules.isChange() ? I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_CODE_CHANGE : I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_CODE, property, value, system, vr.getMessage());
           }
         }
         break;
       case CodeList:
-        ok = rule(errors, "2024-05-12", IssueType.INVALID, stack.getLiteralPath(), rules.getCodeList().contains(value), I18nConstants.VALUESET_BAD_FILTER_VALUE_DATETIME, property, value) && ok;
+        ok = rule(frame, errors, "2024-05-12", IssueType.INVALID, stack.getLiteralPath(), rules.getCodeList().contains(value), I18nConstants.VALUESET_BAD_FILTER_VALUE_DATETIME, property, value) && ok;
         break;        
       case DateTime:
         if (value != null && Utilities.startsWithInList(value, "eq", "ne", "gt", "lt", "ge", "le", "sa", "eb", "ap")) {
@@ -936,7 +936,7 @@ public class ValueSetValidator extends BaseValidator {
         }  
         //anchored, bounded date/time segments, safe
         boolean validDateTime = value.matches("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?)?)?)?");
-        ok = rule(errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(),
+        ok = rule(frame, errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(),
             validDateTime,
             I18nConstants.VALUESET_BAD_FILTER_VALUE_DATETIME, property, value) && ok;
         break;
@@ -944,7 +944,7 @@ public class ValueSetValidator extends BaseValidator {
         if (value != null && Utilities.startsWithInList(value, "eq", "ne", "gt", "lt", "ge", "le", "sa", "eb", "ap")) {
           value = value.substring(2);
         }  
-        ok = rule(errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(),
+        ok = rule(frame, errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(),
             Utilities.isDecimal(value, true), 
             I18nConstants.VALUESET_BAD_FILTER_VALUE_DECIMAL, property, value) && ok;
         break;
@@ -952,7 +952,7 @@ public class ValueSetValidator extends BaseValidator {
         if (value != null && Utilities.startsWithInList(value, "eq", "ne", "gt", "lt", "ge", "le", "sa", "eb", "ap")) {
           value = value.substring(2);
         }  
-        ok = rule(errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(),
+        ok = rule(frame, errors, "2024-03-09", IssueType.INVALID, stack.getLiteralPath(),
             Utilities.isInteger(value), 
             I18nConstants.VALUESET_BAD_FILTER_VALUE_INTEGER, property, value) && ok;
         break;
@@ -961,17 +961,17 @@ public class ValueSetValidator extends BaseValidator {
         //anchored, non-overlapping segments, safe
         boolean isCodingLegacyFormat = value.matches("[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s|]+\\|\\S+");
         if (isCodingLegacyFormat) {
-          warning(errors, "2025-07-10", IssueType.INVALID, stack, false, I18nConstants.VALUESET_BAD_FILTER_VALUE_CODED_LEGACY, property, value);
+          warning(frame, errors, "2025-07-10", IssueType.INVALID, stack, false, I18nConstants.VALUESET_BAD_FILTER_VALUE_CODED_LEGACY, property, value);
           code = new Coding().setSystem(value.substring(0, value.lastIndexOf("|"))).setCode(value.substring(value.lastIndexOf("|") + 1));
         } else {
           code = Coding.fromLiteral(value);
         }
 
         if (code == null) {
-          ok = rule(errors, "2025-07-10", IssueType.INVALID, stack, false, I18nConstants.VALUESET_BAD_FILTER_VALUE_CODED, property, value) && ok;
-        } else if (!settings.isNoTerminologyChecks()) {
-          ValidationResult vr = context.validateCode(settings, code, null);
-          ok = rule(errors, "2024-03-09", IssueType.INVALID, stack, vr.isOk(), I18nConstants.VALUESET_BAD_FILTER_VALUE_CODED_INVALID, property, value, vr.getMessage()) && ok;
+          ok = rule(frame, errors, "2025-07-10", IssueType.INVALID, stack, false, I18nConstants.VALUESET_BAD_FILTER_VALUE_CODED, property, value) && ok;
+        } else if (!frame.getSettings().isNoTerminologyChecks()) {
+          ValidationResult vr = context.validateCode(frame.getSettings(), code, null);
+          ok = rule(frame, errors, "2024-03-09", IssueType.INVALID, stack, vr.isOk(), I18nConstants.VALUESET_BAD_FILTER_VALUE_CODED_INVALID, property, value, vr.getMessage()) && ok;
         }
         break;
       default:
@@ -991,8 +991,8 @@ public class ValueSetValidator extends BaseValidator {
     List<Element> parameters = expansion.getChildrenByName("parameter");
     List<Element> controlParameters = filterParameters(parameters);
 
-    warning(errors, "2026-03-27", IssueType.BUSINESSRULE, stack, !controlParameters.isEmpty(), I18nConstants.VALUESET_EXPANSION_PARAMETER_NOT_FOUND);
-    hint(errors, "2026-03-27", IssueType.BUSINESSRULE, stack, expansion.hasChild("identifier"), I18nConstants.VALUESET_EXPANSION_NO_IDENTIFIER);
+    warning(valContext.getFrame(), errors, "2026-03-27", IssueType.BUSINESSRULE, stack, !controlParameters.isEmpty(), I18nConstants.VALUESET_EXPANSION_PARAMETER_NOT_FOUND);
+    hint(valContext.getFrame(), errors, "2026-03-27", IssueType.BUSINESSRULE, stack, expansion.hasChild("identifier"), I18nConstants.VALUESET_EXPANSION_NO_IDENTIFIER);
     // if there's a date, it should be the same or after the vs date
 
     AtomicInteger count = new AtomicInteger();
@@ -1004,7 +1004,7 @@ public class ValueSetValidator extends BaseValidator {
         versionedSystems, unversionedSystems, properties, keys, count, displayChecks) && ok;
       cc++;
     }
-    ok = checkExpansionDisplays(errors, stack, displayChecks, vs) && ok;
+    ok = checkExpansionDisplays(valContext.getFrame(), errors, stack, displayChecks, vs) && ok;
 
     // ok we have 3 lists now, all systems, systems that don't have versions, and all the properties
     String total = expansion.getNamedChildValue("total");
@@ -1012,16 +1012,16 @@ public class ValueSetValidator extends BaseValidator {
     if (total != null && offset != null && Utilities.isInteger(total) && Utilities.isInteger(offset)) {
       int t = Integer.parseInt(total);
       int o = Integer.parseInt(offset);
-      warning(errors, "2026-03-27", IssueType.INVALID, stack, o+count.intValue() <= t, I18nConstants.VALUESET_EXPANSION_PARAMETER_COUNT_WRONG, total, count.intValue(), offset);
+      warning(valContext.getFrame(), errors, "2026-03-27", IssueType.INVALID, stack, o+count.intValue() <= t, I18nConstants.VALUESET_EXPANSION_PARAMETER_COUNT_WRONG, total, count.intValue(), offset);
     }
 
     Set<String> usedSystems = scanForUsedCodeSystems(parameters);
     for (String system : unversionedSystems) {
       Set<String> matches = findVersionMatches(system, usedSystems);
       if (matches.isEmpty()) {
-        warning(errors, "2026-03-27", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_PARAMETER_SYSTEM_NEEDED, system);
+        warning(valContext.getFrame(), errors, "2026-03-27", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_PARAMETER_SYSTEM_NEEDED, system);
       } else if (matches.size() > 1) {
-        ok = rule(errors, "2026-03-27", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_PARAMETER_SYSTEM_MULTIPLE, system, CommaSeparatedStringBuilder.join(", ", matches)) && ok;
+        ok = rule(valContext.getFrame(), errors, "2026-03-27", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_PARAMETER_SYSTEM_MULTIPLE, system, CommaSeparatedStringBuilder.join(", ", matches)) && ok;
       }
     }
     // there should be parameters for code system for each code system in the expansion
@@ -1029,7 +1029,7 @@ public class ValueSetValidator extends BaseValidator {
     for (String p : properties.keySet()) {
       Element defn = getPropertyDefinition(expansion, p);
       if (defn == null) {
-        ok = rule(errors, "2026-03-27", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_PROPERTY_NO_DEFN, p) && ok;
+        ok = rule(valContext.getFrame(), errors, "2026-03-27", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_PROPERTY_NO_DEFN, p) && ok;
       } else {
         // todo: check types
       }
@@ -1038,7 +1038,7 @@ public class ValueSetValidator extends BaseValidator {
     // if there's a compose, and we can produce a valid value set from it, we expand it, and compare the members.
     // (no compose, nothing to compare the expansion with)
     if (vs != null && vsSrc.hasChild("compose")) {
-      checkExpansionAgainstCompose(errors, expansion, stack, vsSrc, vs, parameters, keys, count.intValue(), versionedSystems, unversionedSystems);
+      checkExpansionAgainstCompose(valContext.getFrame(), errors, expansion, stack, vsSrc, vs, parameters, keys, count.intValue(), versionedSystems, unversionedSystems);
     }
     return ok;
   }
@@ -1098,7 +1098,7 @@ public class ValueSetValidator extends BaseValidator {
     return "urn:uuid:"+UUID.nameUUIDFromBytes(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString().toLowerCase();
   }
 
-  private void checkExpansionAgainstCompose(List<ValidationMessage> errors, Element expansion, NodeStack stack, Element vsSrc, ValueSet vs,
+  private void checkExpansionAgainstCompose(ValidationFrame frame, List<ValidationMessage> errors, Element expansion, NodeStack stack, Element vsSrc, ValueSet vs,
                                             List<Element> parameters, Set<String> keys, int count, Set<String> versionedSystems, Set<String> unversionedSystems) {
     // safe to hack it here, because we're otherwise finished with it. With no version, the expansion is cached by
     // its compose, not its url; the url is the compose's own (composeUrl), for checking codes against it
@@ -1112,11 +1112,11 @@ public class ValueSetValidator extends BaseValidator {
       // (1000) made a bigger expansion look incomplete, and every code past it was then checked one by one
       vse = context.expandVS(vs, true, false, Math.max(count + 1, DEFAULT_EXPANSION_COUNT));
     } catch (Exception e) {
-      warning(errors, "2026-12-04", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_NOT_CHECKED, e.getMessage());
+      warning(frame, errors, "2026-12-04", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_NOT_CHECKED, e.getMessage());
       return;
     }
     if (!vse.isOk() || vse.getValueset() == null) {
-      warning(errors, "2026-12-04", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_NOT_CHECKED, vse.getError() == null ? "?" : vse.getError());
+      warning(frame, errors, "2026-12-04", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_NOT_CHECKED, vse.getError() == null ? "?" : vse.getError());
       return;
     }
     ValueSet.ValueSetExpansionComponent exp = vse.getValueset().getExpansion();
@@ -1148,14 +1148,14 @@ public class ValueSetValidator extends BaseValidator {
           // if it's an unversioned system in the contains, that's already been reported (VALUESET_EXPANSION_PARAMETER_SYSTEM_NEEDED),
           // and an expansion without any parameters has been told so already (VALUESET_EXPANSION_PARAMETER_NOT_FOUND)
           if (!ov.isEmpty() && !parameters.isEmpty() && !("used-codesystem".equals(kind) && unversionedSystems.contains(url))) {
-            warning(errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_USED_VERSION_MISSING, kind, url, CommaSeparatedStringBuilder.join(", ", Utilities.sorted(ov)));
+            warning(frame, errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_USED_VERSION_MISSING, kind, url, CommaSeparatedStringBuilder.join(", ", Utilities.sorted(ov)));
           }
         } else if (!ov.isEmpty() && !sv.equals(ov)) {
           if ("used-codesystem".equals(kind) && !paramCodeSystems.contains(url)) {
-            warning(errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_CONTAINS_VERSION_DIFFERENT, url,
+            warning(frame, errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_CONTAINS_VERSION_DIFFERENT, url,
               CommaSeparatedStringBuilder.join(", ", Utilities.sorted(sv)), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(ov)));
           } else {
-            warning(errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_USED_VERSION_DIFFERENT, kind, url,
+            warning(frame, errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_USED_VERSION_DIFFERENT, kind, url,
               CommaSeparatedStringBuilder.join(", ", Utilities.sorted(sv)), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(ov)));
           }
           if (!"used-supplement".equals(kind)) {
@@ -1166,7 +1166,7 @@ public class ValueSetValidator extends BaseValidator {
       if (!ours.isEmpty()) { // if our expansion doesn't report this kind at all, we can't say it wasn't used
         for (String url : Utilities.sorted(stated.keySet())) {
           if (!ours.containsKey(url)) {
-            warning(errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_USED_NOT_USED, kind, url,
+            warning(frame, errors, "2026-12-04", IssueType.INVALID, stack, false, I18nConstants.VALUESET_EXPANSION_USED_NOT_USED, kind, url,
               stated.get(url).isEmpty() ? "?" : CommaSeparatedStringBuilder.join(", ", Utilities.sorted(stated.get(url))));
           }
         }
@@ -1216,7 +1216,7 @@ public class ValueSetValidator extends BaseValidator {
       addComparableParameter(statedParams, systems, parameter.getNamedChildValue("name"), v == null ? null : v.primitiveValue());
     }
     if (!statedParams.equals(ourParams)) {
-      warning(errors, "2026-12-04", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_PARAMS_DIFFERENT, describeParameters(statedParams), describeParameters(ourParams));
+      warning(frame, errors, "2026-12-04", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_PARAMS_DIFFERENT, describeParameters(statedParams), describeParameters(ourParams));
       return;
     }
 
@@ -1255,17 +1255,17 @@ public class ValueSetValidator extends BaseValidator {
       }
     }
     if (!paged) {
-      warningPlural(errors, "2026-03-27", IssueType.INVALID, stack, missing.isEmpty(), missing.size(), I18nConstants.VALUESET_EXPANSION_MISSING, showCodeList(missing));
+      warningPlural(frame, errors, "2026-03-27", IssueType.INVALID, stack, missing.isEmpty(), missing.size(), I18nConstants.VALUESET_EXPANSION_MISSING, showCodeList(missing));
     }
     if (ourIncomplete && !extra.isEmpty()) {
       // the codes we didn't see might be in the part of the expansion we didn't get. Ask the terminology service
       // about them directly: the ones that are members are fine, the ones that are definitely not are extra, and
       // the ones it can't say about are reported with a note that our expansion is incomplete
       Set<String> undetermined = new HashSet<>();
-      checkMembership(stack, vs, extra, undetermined);
-      warningPlural(errors, "2026-12-04", IssueType.INVALID, stack, undetermined.isEmpty(), undetermined.size(), I18nConstants.VALUESET_EXPANSION_EXTRA_INCOMPLETE, showCodeList(undetermined));
+      checkMembership(frame, stack, vs, extra, undetermined);
+      warningPlural(frame, errors, "2026-12-04", IssueType.INVALID, stack, undetermined.isEmpty(), undetermined.size(), I18nConstants.VALUESET_EXPANSION_EXTRA_INCOMPLETE, showCodeList(undetermined));
     }
-    warningPlural(errors, "2026-03-27", IssueType.INVALID, stack, extra.isEmpty(), extra.size(), I18nConstants.VALUESET_EXPANSION_EXTRA, showCodeList(extra));
+    warningPlural(frame, errors, "2026-03-27", IssueType.INVALID, stack, extra.isEmpty(), extra.size(), I18nConstants.VALUESET_EXPANSION_EXTRA, showCodeList(extra));
   }
 
   /**
@@ -1273,8 +1273,8 @@ public class ValueSetValidator extends BaseValidator {
    * only the codes that are definitely not in the value set, and undetermined the codes that couldn't be checked.
    * One code is validated on its own; more than one is validated in batches
    */
-  private void checkMembership(NodeStack stack, ValueSet vs, Set<String> extra, Set<String> undetermined) {
-    if (settings.isNoTerminologyChecks()) {
+  private void checkMembership(ValidationFrame frame, NodeStack stack, ValueSet vs, Set<String> extra, Set<String> undetermined) {
+    if (frame.getSettings().isNoTerminologyChecks()) {
       undetermined.addAll(extra);
       extra.clear();
       return;
@@ -1285,7 +1285,7 @@ public class ValueSetValidator extends BaseValidator {
       undetermined.addAll(keys.subList(MAX_MEMBERSHIP_CHECKS, keys.size()));
       keys = keys.subList(0, MAX_MEMBERSHIP_CHECKS);
     }
-    ValidationOptions options = txOptions(stack, vs);
+    ValidationOptions options = txOptions(frame, stack, vs);
     Set<String> done = new HashSet<>();
     try {
       if (keys.size() == 1) {
@@ -1582,8 +1582,8 @@ public class ValueSetValidator extends BaseValidator {
    *
    * @return false if a display is wrong
    */
-  private boolean checkExpansionDisplays(List<ValidationMessage> errors, NodeStack stack, List<VSCodingValidationRequest> displayChecks, ValueSet vs) {
-    if (settings.isNoTerminologyChecks() || displayChecks.isEmpty() || context.isNoTerminologyServer()) {
+  private boolean checkExpansionDisplays(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, List<VSCodingValidationRequest> displayChecks, ValueSet vs) {
+    if (frame.getSettings().isNoTerminologyChecks() || displayChecks.isEmpty() || context.isNoTerminologyServer()) {
       return true;
     }
     boolean ok = true;
@@ -1594,10 +1594,10 @@ public class ValueSetValidator extends BaseValidator {
         cut++; // it goes with the check before it
       }
       checks = displayChecks.subList(0, cut);
-      warning(errors, "2026-12-13", IssueType.INFORMATIONAL, stack, cut == displayChecks.size(), I18nConstants.VALUESET_EXPANSION_DISPLAYS_PARTLY_CHECKED,
+      warning(frame, errors, "2026-12-13", IssueType.INFORMATIONAL, stack, cut == displayChecks.size(), I18nConstants.VALUESET_EXPANSION_DISPLAYS_PARTLY_CHECKED,
         countDisplays(checks), countDisplays(displayChecks));
     }
-    ValidationOptions options = txOptions(stack, vs);
+    ValidationOptions options = txOptions(frame, stack, vs);
     try {
       for (int i = 0; i < checks.size(); i += VALIDATION_BATCH_SIZE) {
         List<CodingValidationRequest> batch = new ArrayList<>(checks.subList(i, Math.min(i + VALIDATION_BATCH_SIZE, checks.size())));
@@ -1605,7 +1605,7 @@ public class ValueSetValidator extends BaseValidator {
       }
     } catch (Exception e) {
       // no terminology service, or it failed: the displays can't be checked
-      warning(errors, "2026-12-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_DISPLAYS_NOT_CHECKED, e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+      warning(frame, errors, "2026-12-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_DISPLAYS_NOT_CHECKED, e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
       return true;
     }
     for (VSCodingValidationRequest cv : checks) {
@@ -1620,15 +1620,15 @@ public class ValueSetValidator extends BaseValidator {
       String system = cv.getCoding().getSystem();
       String code = cv.getCoding().getCode();
       if (cv.displayOnly) {
-        hint(errors, "2026-12-11", IssueType.INFORMATIONAL, cv.getStack(), badDisplay, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, cv.display, system, code);
+        hint(frame, errors, "2026-12-11", IssueType.INFORMATIONAL, cv.getStack(), badDisplay, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, cv.display, system, code);
       } else if (cv.acceptable != null) {
-        ok = rule(errors, "2026-12-11", IssueType.BUSINESSRULE, cv.acceptableStack, !badDisplay, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID,
+        ok = rule(frame, errors, "2026-12-11", IssueType.BUSINESSRULE, cv.acceptableStack, !badDisplay, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID,
           cv.getCoding().getDisplay(), system, code, invalidDisplayMessage(vr)) && ok;
         if (!badDisplay && cv.getCoding().getDisplay().equals(cv.display)) {
-          hint(errors, "2026-12-11", IssueType.INFORMATIONAL, cv.getStack(), false, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, cv.display, system, code);
+          hint(frame, errors, "2026-12-11", IssueType.INFORMATIONAL, cv.getStack(), false, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, cv.display, system, code);
         }
       } else {
-        ok = rule(errors, "2026-12-11", IssueType.BUSINESSRULE, cv.getStack(), !badDisplay, I18nConstants.VALUESET_EXPANSION_DISPLAY_INVALID,
+        ok = rule(frame, errors, "2026-12-11", IssueType.BUSINESSRULE, cv.getStack(), !badDisplay, I18nConstants.VALUESET_EXPANSION_DISPLAY_INVALID,
           cv.display, system, code, invalidDisplayMessage(vr)) && ok;
       }
     }

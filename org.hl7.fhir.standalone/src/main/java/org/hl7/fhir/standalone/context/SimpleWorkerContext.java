@@ -55,7 +55,6 @@ import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
 import org.hl7.fhir.services.utilities.HTMLClientLogger;
 import org.hl7.fhir.services.utilities.PackageHackerRN;
 import org.hl7.fhir.services.utilities.TextClientLogger;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
@@ -107,11 +106,6 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
 
   }
 
-  public interface IValidatorFactory {
-    IResourceValidator makeValidator(IWorkerContext ctxt, ValidatorSession session) throws FHIRException;
-    IResourceValidator makeValidator(IWorkerContext ctxts, XVerExtensionManager xverManager, ValidatorSession session) throws FHIRException;
-  }
-
   public interface ILoadFilter {
     boolean isOkToLoad(Resource resource);
     boolean isOkToLoad(String resourceType);
@@ -121,7 +115,6 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   private String revision;
   private String date;
   private boolean progress;
-  @Getter @Setter private IValidatorFactory validatorFactory;
 
   @Getter private final List<String> loadedPackages = new ArrayList<>();
   private boolean canNoTS;
@@ -943,12 +936,6 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   }
 
 
-  @Override
-  public IResourceValidator newValidator() throws FHIRException {
-    if (validatorFactory == null)
-      throw new Error(formatMessage(I18nConstants.NO_VALIDATOR_CONFIGURED));
-    return validatorFactory.makeValidator(this, xverManager, null).setJurisdiction(JurisdictionUtilities.getJurisdictionCodingFromLocale(Locale.getDefault().getCountry()));
-  }
 
 }
 

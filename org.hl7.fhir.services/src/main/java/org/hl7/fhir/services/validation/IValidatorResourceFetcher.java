@@ -18,11 +18,11 @@ import java.util.Set;
 
 public interface IValidatorResourceFetcher {
 
-  Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRException, IOException;
+  Element fetch(Object appContext, String url) throws FHIRException, IOException;
 
-  boolean resolveURL(IResourceValidator validator, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws IOException, FHIRException;
+  boolean resolveURL(Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws IOException, FHIRException;
 
-  byte[] fetchRaw(IResourceValidator validator, String url) throws IOException; // for attachment checking
+  byte[] fetchRaw(String url) throws IOException; // for attachment checking
 
   IValidatorResourceFetcher setLocale(Locale locale);
 
@@ -35,7 +35,7 @@ public interface IValidatorResourceFetcher {
    * @return an R5 version of the resource
    * @throws URISyntaxException
    */
-  CanonicalResource fetchCanonicalResource(IResourceValidator validator, Object appContext, String url) throws URISyntaxException;
+  CanonicalResource fetchCanonicalResource(Object appContext, String url) throws URISyntaxException;
 
   /**
    * Whether to try calling fetchCanonicalResource for this reference (not whether it will succeed - just throw an exception from fetchCanonicalResource if it doesn't resolve. This is a policy thing.
@@ -45,9 +45,9 @@ public interface IValidatorResourceFetcher {
    * @param url
    * @return
    */
-  boolean fetchesCanonicalResource(IResourceValidator validator, String url);
+  boolean fetchesCanonicalResource(String url);
 
-  Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, Object appContext, String url);
+  Set<ResourceVersionInformation> fetchCanonicalResourceVersions(Object appContext, String url);
 
   public static class ResourceVersionInformation {
     @Getter private String version;

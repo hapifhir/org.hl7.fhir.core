@@ -1,5 +1,9 @@
 package org.hl7.fhir.conversion.tests;
 
+import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.validation.ValidatorSettings;
+import org.hl7.fhir.validation.instance.InstanceValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.convertors.loaders.XVersionLoader;
 import org.hl7.fhir.convertors.misc.ProfileVersionAdaptor;
@@ -29,7 +33,6 @@ import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.ResourceRendererMode;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
@@ -375,10 +378,10 @@ public class SnapShotGenerationXTests {
 
     @Override
     public boolean conformsToProfile(FHIRPathEngine engine, Object appContext, Base item, String url) throws FHIRException {
-      IResourceValidator val = ConversionTestUtilities.context(version).newValidator();
+      InstanceValidator val = new InstanceValidator(ConversionTestUtilities.context(version), null, null);
       List<ValidationMessage> valerrors = new ArrayList<ValidationMessage>();
       if (item instanceof Resource) {
-        val.validate(appContext, valerrors, (Resource) item, url);
+        val.validate(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), appContext, valerrors), (Resource) item, url);
         boolean ok = true;
         for (ValidationMessage v : valerrors)
           ok = ok && !v.getLevel().isError();

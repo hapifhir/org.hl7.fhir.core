@@ -34,7 +34,6 @@ import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.validation.tests.utilities.TestUtilities;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -64,8 +63,8 @@ class ValidationEngineFetchTests {
 
   @Test
   void testFetchReturnsACopyOfTheConvertedResource() throws Exception {
-    Element first = engine.fetch(null, null, URL);
-    Element second = engine.fetch(null, null, URL);
+    Element first = engine.fetch(null, URL);
+    Element second = engine.fetch(null, URL);
     assertNotNull(first);
     assertNotSame(first, second);
 
@@ -108,12 +107,12 @@ class ValidationEngineFetchTests {
 
   @Test
   void testChangesToACopyDontChangeTheNextOne() throws Exception {
-    Element first = engine.fetch(null, null, URL);
+    Element first = engine.fetch(null, URL);
     String before = compose(first);
     first.getChildrenByName("concept").get(0).getNamedChild("code").setValue("changed");
     first.removeChild("concept");
 
-    assertEquals(before, compose(engine.fetch(null, null, URL)));
+    assertEquals(before, compose(engine.fetch(null, URL)));
   }
 
   @Test
@@ -154,7 +153,7 @@ class ValidationEngineFetchTests {
         futures.add(executor.submit(() -> {
           start.await();
           for (int i = 0; i < iterations; i++) {
-            Element copy = engine.fetch(null, null, TEST_URL);
+            Element copy = engine.fetch(null, TEST_URL);
             List<String> codes = codes(copy);
             if (!expectedCodes.equals(codes)) {
               failures.add("codes: " + codes);
@@ -178,7 +177,7 @@ class ValidationEngineFetchTests {
       executor.shutdownNow();
     }
     assertTrue(failures.isEmpty(), () -> failures.size() + " failures, e.g. " + failures.peek());
-    assertEquals(expected, compose(engine.fetch(null, null, TEST_URL)));
+    assertEquals(expected, compose(engine.fetch(null, TEST_URL)));
   }
 
   private static List<String> codes(Element codeSystem) {
@@ -199,11 +198,11 @@ class ValidationEngineFetchTests {
     String third = "http://example.org/fhir/CodeSystem/fetch-test-third";
     limited.getContext().cacheResource(codeSystem(third, 2));
     limited.setFetchCacheMaxSize(2);
-    String expected = compose(limited.fetch(null, null, URL));
-    limited.fetch(null, null, TEST_URL);
-    limited.fetch(null, null, URL);
+    String expected = compose(limited.fetch(null, URL));
+    limited.fetch(null, TEST_URL);
+    limited.fetch(null, URL);
     assertEquals(List.of(TEST_URL, URL), limited.getFetchCacheUrls());
-    limited.fetch(null, null, third);
+    limited.fetch(null, third);
     assertEquals(List.of(URL, third), limited.getFetchCacheUrls());
 
     limited.setFetchCacheMaxSize(1);
@@ -211,11 +210,11 @@ class ValidationEngineFetchTests {
 
     limited.setFetchCacheMaxSize(0);
     assertTrue(limited.getFetchCacheUrls().isEmpty());
-    assertEquals(expected, compose(limited.fetch(null, null, URL)));
+    assertEquals(expected, compose(limited.fetch(null, URL)));
     assertTrue(limited.getFetchCacheUrls().isEmpty());
 
     limited.setFetchCacheMaxSize(2);
-    limited.fetch(null, null, URL);
+    limited.fetch(null, URL);
     limited.clearFetchCache();
     assertTrue(limited.getFetchCacheUrls().isEmpty());
   }
@@ -228,10 +227,10 @@ class ValidationEngineFetchTests {
     ValidationEngine replacing = new ValidationEngine(engine);
     String url = "http://example.org/fhir/CodeSystem/fetch-test-replaced";
     replacing.getContext().cacheResource(codeSystem(url, 3));
-    assertEquals(3, replacing.fetch(null, null, url).getChildrenByName("concept").size());
+    assertEquals(3, replacing.fetch(null, url).getChildrenByName("concept").size());
 
     replacing.getContext().cacheResource(codeSystem(url, 5));
-    assertEquals(5, replacing.fetch(null, null, url).getChildrenByName("concept").size());
+    assertEquals(5, replacing.fetch(null, url).getChildrenByName("concept").size());
   }
 
   /**
@@ -246,13 +245,13 @@ class ValidationEngineFetchTests {
     String unknownUrl = "http://example.org/fhir/CodeSystem/fetch-test-unknown";
     ValidationEngine counting = new ValidationEngine(engine) {
       @Override
-      public Element fetch(IResourceValidator validator, Object appContext, String url) throws IOException {
+      public Element fetch(Object appContext, String url) throws IOException {
         if (TEST_URL.equals(url)) {
           fetches.incrementAndGet();
         } else if (unknownUrl.equals(url)) {
           unknownFetches.incrementAndGet();
         }
-        return super.fetch(validator, appContext, url);
+        return super.fetch(appContext, url);
       }
     };
     String resolve = "'" + TEST_URL + "'.resolve()";
@@ -290,7 +289,7 @@ class ValidationEngineFetchTests {
 
   @Test
   void testUnknownUrl() throws Exception {
-    assertNull(engine.fetch(null, null, "http://example.org/fhir/CodeSystem/unknown"));
+    assertNull(engine.fetch(null, "http://example.org/fhir/CodeSystem/unknown"));
   }
 
   private static String compose(Element element) throws IOException {

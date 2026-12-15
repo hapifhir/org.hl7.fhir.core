@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance;
 
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.Coding;
@@ -71,15 +72,15 @@ public class TranslationValidator extends BaseValidator {
    */
   private final Map<String, List<ValueSetExpansionContainsComponent>> expansions = new ConcurrentHashMap<>();
 
-  public TranslationValidator(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, ValidatorSession session) {
-    super(context, settings, xverManager, session);
+  public TranslationValidator(IWorkerContext context, XVerExtensionManager xverManager) {
+    super(context, xverManager);
   }
 
   public TranslationValidator(BaseValidator parent) {
     super(parent);
   }
 
-  public boolean checkCodeableConcept(List<ValidationMessage> errors, NodeStack stack, CodeableConcept concept) {
+  public boolean checkCodeableConcept(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, CodeableConcept concept) {
     if (concept == null || concept.getCodingList().size() < 2) {
       return true;
     }
@@ -111,9 +112,9 @@ public class TranslationValidator extends BaseValidator {
       }
       String maps = CommaSeparatedStringBuilder.join(", ", f.maps);
       if (f.kind == FindingKind.OTHER) {
-        hintPlural(errors, RULE_DATE, IssueType.BUSINESSRULE, stack, false, f.maps.size(), f.kind.message, f.source, f.other, maps, f.detail);
+        hintPlural(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, stack, false, f.maps.size(), f.kind.message, f.source, f.other, maps, f.detail);
       } else {
-        warningPlural(errors, RULE_DATE, IssueType.BUSINESSRULE, stack, false, f.maps.size(), f.kind.message, f.source, f.other, maps, f.detail);
+        warningPlural(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, stack, false, f.maps.size(), f.kind.message, f.source, f.other, maps, f.detail);
       }
     }
     return true; // for now, this never calls anything invalid. warnings/hints only.

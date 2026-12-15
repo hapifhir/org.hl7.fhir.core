@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.type;
 
+import org.hl7.fhir.validation.ValidationFrame;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
@@ -161,9 +162,9 @@ public class ConceptMapValidator extends BaseValidator {
         String type = property.getChildValue("type");
         String system = property.getChildValue("system");
         CodeSystem cs = system != null ? context.fetchCodeSystem(system, ElementModelUtilities.getVersionResolutionRules(property.getNamedChild("system"))) : null;
-        ok = rule(errors, "2023-03-05", IssueType.REQUIRED, property.line(), property.col(), stack.push(property, ci, null, null).getLiteralPath(), 
+        ok = rule(valContext.getFrame(), errors, "2023-03-05", IssueType.REQUIRED, property.line(), property.col(), stack.push(property, ci, null, null).getLiteralPath(), 
             !"code".equals(type) || system != null, I18nConstants.CONCEPTMAP_GROUP_TARGET_PROPERTY_TYPE_NO_SYSTEM) && ok;
-        warning(errors, "2023-03-05", IssueType.REQUIRED, property.line(), property.col(), stack.push(property, ci, null, null).getLiteralPath(), 
+        warning(valContext.getFrame(), errors, "2023-03-05", IssueType.REQUIRED, property.line(), property.col(), stack.push(property, ci, null, null).getLiteralPath(), 
            system == null || cs != null, I18nConstants.CONCEPTMAP_GROUP_TARGET_PROPERTY_TYPE_UNKNOWN_SYSTEM, system);
         if (code != null) {
           props.put(code, new PropertyDefinition(type, system, cs));
@@ -181,8 +182,8 @@ public class ConceptMapValidator extends BaseValidator {
       }
     }
     BooleanHolder bh = new BooleanHolder();
-    VSReference sourceScope = readVSReference(errors, stack, bh, cm, "sourceScope", "source");
-    VSReference targetScope = readVSReference(errors, stack, bh, cm, "targetScope", "target");
+    VSReference sourceScope = readVSReference(valContext.getFrame(), errors, stack, bh, cm, "sourceScope", "source");
+    VSReference targetScope = readVSReference(valContext.getFrame(), errors, stack, bh, cm, "targetScope", "target");
     ok = ok && bh.ok();
 
     List<Element> groups = cm.getChildrenByName("group");
@@ -193,43 +194,43 @@ public class ConceptMapValidator extends BaseValidator {
     }    
 
     if (!stack.isContained()) {
-      ok = checkShareableConceptMap(errors, cm, stack) && ok;
+      ok = checkShareableConceptMap(valContext.getFrame(), errors, cm, stack) && ok;
     }
     
     if (!batch.isEmpty()) {
-      int codeLimit = settings.getCodeSystemValidationSizeLimit();
+      int codeLimit = valContext.getFrame().getSettings().getCodeSystemValidationSizeLimit();
       if (codeLimit > 0 && batch.size() > codeLimit) {
-        ok = hint(errors, "2023-09-06", IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CONCEPTMAP_VS_TOO_MANY_CODES, batch.size(), codeLimit) && ok;
-      } else if (!settings.isNoTerminologyChecks()) {
+        ok = hint(valContext.getFrame(), errors, "2023-09-06", IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CONCEPTMAP_VS_TOO_MANY_CODES, batch.size(), codeLimit) && ok;
+      } else if (!valContext.getFrame().getSettings().isNoTerminologyChecks()) {
         try {
           long t = System.currentTimeMillis();
           context.validateCodeBatch(ValidationOptions.defaults(), batch, null);
           log.debug("  :   .. "+(System.currentTimeMillis()-t)+"ms");
           for (CMCodingValidationRequest cv : batch) {
             if (cv.getResult().getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
-              warning(errors, "2023-09-06", IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.CONCEPTMAP_VS_CONCEPT_CODE_UNKNOWN_SYSTEM, cv.getCoding().getSystem(), cv.getCoding().getCode(), null);
+              warning(valContext.getFrame(), errors, "2023-09-06", IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.CONCEPTMAP_VS_CONCEPT_CODE_UNKNOWN_SYSTEM, cv.getCoding().getSystem(), cv.getCoding().getCode(), null);
             } else if (cv.getResult().getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED_VERSION) {
-              warning(errors, "2023-09-06", IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.CONCEPTMAP_VS_CONCEPT_CODE_UNKNOWN_SYSTEM_VERSION, cv.getCoding().getSystem(), cv.getCoding().getCode(), null, cv.getResult().getVersion());
+              warning(valContext.getFrame(), errors, "2023-09-06", IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.CONCEPTMAP_VS_CONCEPT_CODE_UNKNOWN_SYSTEM_VERSION, cv.getCoding().getSystem(), cv.getCoding().getCode(), null, cv.getResult().getVersion());
             } else if (cv.getCoding().getVersion() == null) {
-              ok = rule(errors, "2023-09-06", IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.CONCEPTMAP_VS_INVALID_CONCEPT_CODE, cv.getCoding().getSystem(), cv.getCoding().getCode(), null) && ok;
+              ok = rule(valContext.getFrame(), errors, "2023-09-06", IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.CONCEPTMAP_VS_INVALID_CONCEPT_CODE, cv.getCoding().getSystem(), cv.getCoding().getCode(), null) && ok;
             } else {
-              ok = rule(errors, "2023-09-06", IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.CONCEPTMAP_VS_INVALID_CONCEPT_CODE_VER, cv.getCoding().getSystem(), cv.getCoding().getVersion(), cv.getCoding().getCode(), null) && ok;
+              ok = rule(valContext.getFrame(), errors, "2023-09-06", IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.CONCEPTMAP_VS_INVALID_CONCEPT_CODE_VER, cv.getCoding().getSystem(), cv.getCoding().getVersion(), cv.getCoding().getCode(), null) && ok;
             }
           }
         } catch (Exception e) {
           ok = false;
           CMCodingValidationRequest cv = batch.get(0);
-          rule(errors, NO_RULE_DATE, IssueType.EXCEPTION, cv.getStack().getLiteralPath(), false, e.getMessage());
+          rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.EXCEPTION, cv.getStack().getLiteralPath(), false, e.getMessage());
         }
 
       }
     }
-    checkMappingQuality(errors, cm, stack, options, sourceScope, targetScope);
+    checkMappingQuality(valContext.getFrame(), errors, cm, stack, options, sourceScope, targetScope);
     return ok;
   }
 
 
-  private VSReference readVSReference(List<ValidationMessage> errors, NodeStack stack,BooleanHolder bok, Element cm, String... names) {
+  private VSReference readVSReference(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack,BooleanHolder bok, Element cm, String... names) {
     for (String n : names) {
       if (cm.hasChild(n, false)) {
         Element e = cm.getNamedChild(n, false);
@@ -253,7 +254,7 @@ public class ConceptMapValidator extends BaseValidator {
                 res.vs = (ValueSet) r;
               } else {
                 bok.fail();
-                rule(errors, "2025-12-31", IssueType.INVALID, stack.getLiteralPath()+"."+n, false, I18nConstants.CONCEPTMAP_VS_NOT_A_VS, r.fhirType());
+                rule(frame, errors, "2025-12-31", IssueType.INVALID, stack.getLiteralPath()+"."+n, false, I18nConstants.CONCEPTMAP_VS_NOT_A_VS, r.fhirType());
               }
             } 
             if (res.vs == null) {
@@ -267,7 +268,7 @@ public class ConceptMapValidator extends BaseValidator {
                 res.vs = (ValueSet) r;
               } else {
                 bok.fail();
-                rule(errors, "2025-12-31", IssueType.INVALID, stack.getLiteralPath()+"."+n, false, I18nConstants.CONCEPTMAP_VS_NOT_A_VS, r.fhirType());
+                rule(frame, errors, "2025-12-31", IssueType.INVALID, stack.getLiteralPath()+"."+n, false, I18nConstants.CONCEPTMAP_VS_NOT_A_VS, r.fhirType());
               }
             } 
             if (res.vs == null) {
@@ -288,41 +289,41 @@ public class ConceptMapValidator extends BaseValidator {
     ctxt.targetScope = targetScope;
     
     Element e = grp.getNamedChild("source", false);
-    if (warning(errors, "2023-03-05", IssueType.REQUIRED, grp.line(), grp.col(), stack.getLiteralPath(), e != null, I18nConstants.CONCEPTMAP_GROUP_SOURCE_MISSING)) {
+    if (warning(valContext.getFrame(), errors, "2023-03-05", IssueType.REQUIRED, grp.line(), grp.col(), stack.getLiteralPath(), e != null, I18nConstants.CONCEPTMAP_GROUP_SOURCE_MISSING)) {
       ctxt.source = readCSReference(e, grp.getNamedChild("sourceVersion", false), ctxt.getSourceVS());
       if (ctxt.source.cs != null) {
         if (isServerSideOnly(ctxt.source.cs)) {
-          hint(errors, "2024-03-25", IssueType.BUSINESSRULE, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), false, I18nConstants.CONCEPTMAP_GROUP_SOURCE_SERVER_SIDE, e.getValue());
+          hint(valContext.getFrame(), errors, "2024-03-25", IssueType.BUSINESSRULE, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), false, I18nConstants.CONCEPTMAP_GROUP_SOURCE_SERVER_SIDE, e.getValue());
           ctxt.source.cs = null;
-        } else if (!warning(errors, "2023-03-05", IssueType.NOTFOUND, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), isOkCodeSystem(ctxt.source.cs), I18nConstants.CONCEPTMAP_GROUP_SOURCE_INCOMPLETE, e.getValue(), ctxt.source.cs.getContent().toCode())) {
+        } else if (!warning(valContext.getFrame(), errors, "2023-03-05", IssueType.NOTFOUND, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), isOkCodeSystem(ctxt.source.cs), I18nConstants.CONCEPTMAP_GROUP_SOURCE_INCOMPLETE, e.getValue(), ctxt.source.cs.getContent().toCode())) {
           ctxt.source.cs = null;
         }
       } else {
-        warning(errors, "2023-03-05", IssueType.NOTFOUND, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), sourceScope != null, I18nConstants.CONCEPTMAP_GROUP_SOURCE_UNKNOWN, e.getValue());
+        warning(valContext.getFrame(), errors, "2023-03-05", IssueType.NOTFOUND, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), sourceScope != null, I18nConstants.CONCEPTMAP_GROUP_SOURCE_UNKNOWN, e.getValue());
       }
       if (fetcher != null && ctxt.source.version == null && ctxt.source.cs != null && !CodeSystemUtilities.isExemptFromMultipleVersionChecking(ctxt.source.url) && fetcher != null && ElementModelUtilities.getVersionResolutionRules(ctxt.source.src) != VersionResolutionRules.LATEST) {
-          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(null, valContext.getAppContext(), ctxt.source.url);
-          warning(errors, NO_RULE_DATE, IssueType.INVALID, grp.line(), grp.col(), stack.getLiteralPath(), possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS, 
+          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(valContext.getAppContext(), ctxt.source.url);
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, grp.line(), grp.col(), stack.getLiteralPath(), possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS, 
               ctxt.source.url,  ctxt.source.cs.getVersion(), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(IValidatorResourceFetcher.ResourceVersionInformation.toStrings(possibleVersions))));
       }
     }
     e = grp.getNamedChild("target", false);
-    if (warning(errors, "2023-03-05", IssueType.REQUIRED, grp.line(), grp.col(), stack.getLiteralPath(), e != null, I18nConstants.CONCEPTMAP_GROUP_TARGET_MISSING)) {
+    if (warning(valContext.getFrame(), errors, "2023-03-05", IssueType.REQUIRED, grp.line(), grp.col(), stack.getLiteralPath(), e != null, I18nConstants.CONCEPTMAP_GROUP_TARGET_MISSING)) {
       ctxt.target = readCSReference(e, grp.getNamedChild("targetVersion", false), ctxt.getTargetVS());
       if (ctxt.target.cs != null) {                              
         if (isServerSideOnly(ctxt.target.cs)) {
-          hint(errors, "2024-03-25", IssueType.BUSINESSRULE, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), false, I18nConstants.CONCEPTMAP_GROUP_TARGET_SERVER_SIDE, e.getValue());
+          hint(valContext.getFrame(), errors, "2024-03-25", IssueType.BUSINESSRULE, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), false, I18nConstants.CONCEPTMAP_GROUP_TARGET_SERVER_SIDE, e.getValue());
           ctxt.target.cs = null;
-        } else if (!warning(errors, "2023-03-05", IssueType.NOTFOUND, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), isOkCodeSystem(ctxt.target.cs), I18nConstants.CONCEPTMAP_GROUP_TARGET_INCOMPLETE, e.getValue(), ctxt.target.cs.getContent().toCode())) {
+        } else if (!warning(valContext.getFrame(), errors, "2023-03-05", IssueType.NOTFOUND, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), isOkCodeSystem(ctxt.target.cs), I18nConstants.CONCEPTMAP_GROUP_TARGET_INCOMPLETE, e.getValue(), ctxt.target.cs.getContent().toCode())) {
           ctxt.target.cs = null;
         }
       } else {
-        warning(errors, "2023-03-05", IssueType.NOTFOUND, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), targetScope != null, I18nConstants.CONCEPTMAP_GROUP_TARGET_UNKNOWN, e.getValue());                              
+        warning(valContext.getFrame(), errors, "2023-03-05", IssueType.NOTFOUND, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), targetScope != null, I18nConstants.CONCEPTMAP_GROUP_TARGET_UNKNOWN, e.getValue());                              
         
       }
       if (fetcher != null && ctxt.target.version == null && ctxt.target.cs != null && !CodeSystemUtilities.isExemptFromMultipleVersionChecking(ctxt.target.url) && ElementModelUtilities.getVersionResolutionRules(ctxt.target.src) != VersionResolutionRules.LATEST) {
-        Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(null, valContext.getAppContext(), ctxt.target.url);
-        warning(errors, NO_RULE_DATE, IssueType.INVALID, grp.line(), grp.col(), stack.getLiteralPath(), possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS, 
+        Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(valContext.getAppContext(), ctxt.target.url);
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, grp.line(), grp.col(), stack.getLiteralPath(), possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS, 
             ctxt.target.url,  ctxt.target.cs.getVersion(), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(IValidatorResourceFetcher.ResourceVersionInformation.toStrings(possibleVersions))));
       }
     }
@@ -331,7 +332,7 @@ public class ConceptMapValidator extends BaseValidator {
     List<Element> elements = grp.getChildrenByName("element");
     int ci = 0;
     for (Element element : elements) {
-      ok = validateGroupElement(errors, stack, element, stack.push(element, ci, null, null), props, attribs, options, ctxt, relationships) && ok;
+      ok = validateGroupElement(valContext.getFrame(), errors, stack, element, stack.push(element, ci, null, null), props, attribs, options, ctxt, relationships) && ok;
       ci++;
     }    
     groupInfos.add(buildGroupInfo(grp, stack, ctxt));
@@ -367,7 +368,7 @@ public class ConceptMapValidator extends BaseValidator {
     return tgtCS.getContent() != CodeSystemContentMode.NOTPRESENT && tgtCS.getContent() != CodeSystemContentMode.EXAMPLE && tgtCS.getContent() != CodeSystemContentMode.FRAGMENT;
   }
 
-  private boolean validateGroupElement(List<ValidationMessage> errors, NodeStack baseStack, Element src, NodeStack stack, Map<String, PropertyDefinition> props, Map<String, String> attribs, ValidationOptions options, GroupContext ctxt, RelationshipTracker relationships) {
+  private boolean validateGroupElement(ValidationFrame frame, List<ValidationMessage> errors, NodeStack baseStack, Element src, NodeStack stack, Map<String, PropertyDefinition> props, Map<String, String> attribs, ValidationOptions options, GroupContext ctxt, RelationshipTracker relationships) {
     boolean ok = true;
     
     Element code = src.getNamedChild("code", false);
@@ -377,16 +378,16 @@ public class ConceptMapValidator extends BaseValidator {
       if (ctxt.hasSourceCS()) {
         String c = code.getValue();
         ConceptDefinitionComponent cd = CodeSystemUtilities.getCode(ctxt.source.cs, c);
-        if (warningOrError(ctxt.source.cs.getContent() == CodeSystemContentMode.COMPLETE, errors, "2023-03-05", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), cd != null, I18nConstants.CONCEPTMAP_GROUP_SOURCE_CODE_INVALID, c, ctxt.source.cs.getVersionedUrl())) {
+        if (warningOrError(frame, ctxt.source.cs.getContent() == CodeSystemContentMode.COMPLETE, errors, "2023-03-05", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), cd != null, I18nConstants.CONCEPTMAP_GROUP_SOURCE_CODE_INVALID, c, ctxt.source.cs.getVersionedUrl())) {
           Element display = src.getNamedChild("display", false);
           if (display != null) {
-            warning(errors, "2023-03-05", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), CodeSystemUtilities.checkDisplay(ctxt.source.cs, cd, display.getValue()), I18nConstants.CONCEPTMAP_GROUP_SOURCE_DISPLAY_INVALID, display.getValue(), CommaSeparatedStringBuilder.joinWrapped(", ", "'", "'", CodeSystemUtilities.getDisplays(ctxt.source.cs, cd)), ctxt.source.cs.getVersionedUrl()+"#"+cd.getCode());
+            warning(frame, errors, "2023-03-05", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), CodeSystemUtilities.checkDisplay(ctxt.source.cs, cd, display.getValue()), I18nConstants.CONCEPTMAP_GROUP_SOURCE_DISPLAY_INVALID, display.getValue(), CommaSeparatedStringBuilder.joinWrapped(", ", "'", "'", CodeSystemUtilities.getDisplays(ctxt.source.cs, cd)), ctxt.source.cs.getVersionedUrl()+"#"+cd.getCode());
           }
-          if (!settings.isNoTerminologyChecks() && ctxt.hasSourceVS() && ctxt.source != null) {
+          if (!frame.getSettings().isNoTerminologyChecks() && ctxt.hasSourceVS() && ctxt.source != null) {
             ValidationResult vr = context.validateCode(options.withCheckValueSetOnly().withNoServer(), ctxt.source.url, ctxt.source.version, c, null, ctxt.sourceScope.vs);
             if (vr.getErrorClass() == TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS){
-              warning(errors, "2026-06-11", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), vr.isOk(), I18nConstants.CONCEPTMAP_GROUP_SOURCE_CODE_CANT_CHECK, c, ctxt.source.cs.getVersionedUrl());
-            } else if (!warningOrError(ctxt.source.cs.getContent() == CodeSystemContentMode.COMPLETE, errors, "2023-09-06", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), vr.isOk(), I18nConstants.CONCEPTMAP_GROUP_SOURCE_CODE_INVALID_VS, c, ctxt.sourceScope.vs.getVersionedUrl())) {
+              warning(frame, errors, "2026-06-11", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), vr.isOk(), I18nConstants.CONCEPTMAP_GROUP_SOURCE_CODE_CANT_CHECK, c, ctxt.source.cs.getVersionedUrl());
+            } else if (!warningOrError(frame, ctxt.source.cs.getContent() == CodeSystemContentMode.COMPLETE, errors, "2023-09-06", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), vr.isOk(), I18nConstants.CONCEPTMAP_GROUP_SOURCE_CODE_INVALID_VS, c, ctxt.sourceScope.vs.getVersionedUrl())) {
               ok = (ctxt.source.cs.getContent() != CodeSystemContentMode.COMPLETE) && ok;
             } else {
               // processConceptIssues(errors, concept, stack, system, version, vv, display);
@@ -396,14 +397,14 @@ public class ConceptMapValidator extends BaseValidator {
           ok = (ctxt.source.cs.getContent() != CodeSystemContentMode.COMPLETE) && ok;
         }
       } else {
-        addToBatch(errors, baseStack, code, cstack, ctxt.source, ctxt.sourceScope);
+        addToBatch(frame, errors, baseStack, code, cstack, ctxt.source, ctxt.sourceScope);
       }
     }
     
     List<Element> targets = src.getChildrenByName("target");
     int ci = 0;
     for (Element target : targets) {
-      ok = validateGroupElementTarget(errors, baseStack, target, stack.push(target, ci, null, null), props, attribs, options, ctxt, relationships, source) && ok;
+      ok = validateGroupElementTarget(frame, errors, baseStack, target, stack.push(target, ci, null, null), props, attribs, options, ctxt, relationships, source) && ok;
       ci++;
     }    
     boolean noMap = "true".equals(src.getNamedChildValue("noMap"));
@@ -411,15 +412,15 @@ public class ConceptMapValidator extends BaseValidator {
       if (!relationships.has(source)) {
         relationships.see(source, "noMap");
       } else if (!relationships.get(source).equals("noMap")) {
-        warning(errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION_DIFFERENT, source, "--", relationships.get(source), "noMap");
+        warning(frame, errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION_DIFFERENT, source, "--", relationships.get(source), "noMap");
       } else {
-        warning(errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION, source, "--", "noMap");
+        warning(frame, errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION, source, "--", "noMap");
       }
     }
     return ok;
   }
   
-  private boolean validateGroupElementTarget(List<ValidationMessage> errors, NodeStack baseStack, Element tgt, NodeStack stack, Map<String, PropertyDefinition> props,
+  private boolean validateGroupElementTarget(ValidationFrame frame, List<ValidationMessage> errors, NodeStack baseStack, Element tgt, NodeStack stack, Map<String, PropertyDefinition> props,
       Map<String, String> attribs, ValidationOptions options, GroupContext ctxt, RelationshipTracker relationships, String source) {
     boolean ok = true;
 
@@ -430,16 +431,16 @@ public class ConceptMapValidator extends BaseValidator {
       if (ctxt.hasTargetCS()) {
         String c = code.getValue();
         ConceptDefinitionComponent cd = CodeSystemUtilities.getCode(ctxt.target.cs, c);
-        if (warningOrError(ctxt.target.cs.getContent() == CodeSystemContentMode.COMPLETE, errors, "2023-03-05", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), cd != null, I18nConstants.CONCEPTMAP_GROUP_TARGET_CODE_INVALID, c, ctxt.target.cs.getVersionedUrl())) {
+        if (warningOrError(frame, ctxt.target.cs.getContent() == CodeSystemContentMode.COMPLETE, errors, "2023-03-05", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), cd != null, I18nConstants.CONCEPTMAP_GROUP_TARGET_CODE_INVALID, c, ctxt.target.cs.getVersionedUrl())) {
           Element display = tgt.getNamedChild("display", false);
           if (display != null) {          
-            warning(errors, "2023-03-05", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), CodeSystemUtilities.checkDisplay(ctxt.target.cs, cd, display.getValue()), I18nConstants.CONCEPTMAP_GROUP_TARGET_DISPLAY_INVALID, display.getValue(), CommaSeparatedStringBuilder.joinWrapped(", ", "'", "'", CodeSystemUtilities.getDisplays(ctxt.target.cs, cd)), ctxt.target.cs.getVersionedUrl()+"#"+cd.getCode());
+            warning(frame, errors, "2023-03-05", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), CodeSystemUtilities.checkDisplay(ctxt.target.cs, cd, display.getValue()), I18nConstants.CONCEPTMAP_GROUP_TARGET_DISPLAY_INVALID, display.getValue(), CommaSeparatedStringBuilder.joinWrapped(", ", "'", "'", CodeSystemUtilities.getDisplays(ctxt.target.cs, cd)), ctxt.target.cs.getVersionedUrl()+"#"+cd.getCode());
           }
-          if (!settings.isNoTerminologyChecks() && ctxt.hasTargetVS() && ctxt.target != null) {
+          if (!frame.getSettings().isNoTerminologyChecks() && ctxt.hasTargetVS() && ctxt.target != null) {
             ValidationResult vr = context.validateCode(options.withCheckValueSetOnly().withNoServer(), ctxt.target.url, ctxt.target.version, c, null, ctxt.targetScope.vs);
             if (vr.getErrorClass() == TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS){
-              warning(errors, "2026-06-11", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), vr.isOk(), I18nConstants.CONCEPTMAP_GROUP_TARGET_CODE_CANT_CHECK, c, ctxt.target.cs.getVersionedUrl());
-            } else if (!warningOrError(ctxt.target.cs.getContent() == CodeSystemContentMode.COMPLETE, errors, "2023-09-06", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), vr.isOk(), I18nConstants.CONCEPTMAP_GROUP_TARGET_CODE_INVALID_VS, c, ctxt.targetScope.vs.getVersionedUrl())) {
+              warning(frame, errors, "2026-06-11", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), vr.isOk(), I18nConstants.CONCEPTMAP_GROUP_TARGET_CODE_CANT_CHECK, c, ctxt.target.cs.getVersionedUrl());
+            } else if (!warningOrError(frame, ctxt.target.cs.getContent() == CodeSystemContentMode.COMPLETE, errors, "2023-09-06", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), vr.isOk(), I18nConstants.CONCEPTMAP_GROUP_TARGET_CODE_INVALID_VS, c, ctxt.targetScope.vs.getVersionedUrl())) {
               ok = (ctxt.target.cs.getContent() != CodeSystemContentMode.COMPLETE) && ok;
             }
           }
@@ -447,7 +448,7 @@ public class ConceptMapValidator extends BaseValidator {
           ok = (ctxt.target.cs.getContent() != CodeSystemContentMode.COMPLETE) && ok;
         }
       } else {
-        addToBatch(errors, baseStack, code, cstack, ctxt.target, ctxt.targetScope);
+        addToBatch(frame, errors, baseStack, code, cstack, ctxt.target, ctxt.targetScope);
       }
     } 
     
@@ -460,19 +461,19 @@ public class ConceptMapValidator extends BaseValidator {
         if (!relationships.has(source)) {
           relationships.see(source, reln);
         } else if (relationships.get(source).equals(reln)) {
-          warning(errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION, source, tgtForMsg, reln);
+          warning(frame, errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION, source, tgtForMsg, reln);
         } else {
-          warning(errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION_DIFFERENT, source, tgtForMsg, relationships.get(source), reln);
+          warning(frame, errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION_DIFFERENT, source, tgtForMsg, relationships.get(source), reln);
         }
       } else {
         if (relationships.has(source)) {
-          warning(errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION_DIFFERENT, source, "--", relationships.get(source), reln);
+          warning(frame, errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION_DIFFERENT, source, "--", relationships.get(source), reln);
         }
         if (relationships.has(source, target)) {
           if (relationships.get(source, target).equals(reln)) {
-            warning(errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION, source, tgtForMsg, reln);
+            warning(frame, errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION, source, tgtForMsg, reln);
           } else {
-            warning(errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION_DIFFERENT, source, tgtForMsg, relationships.get(source, target), reln);
+            warning(frame, errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION_DIFFERENT, source, tgtForMsg, relationships.get(source, target), reln);
           }
         } else {
           relationships.see(source, target, reln);
@@ -484,27 +485,27 @@ public class ConceptMapValidator extends BaseValidator {
       List<Element> properties = tgt.getChildrenByName("property");
       int ci = 0;
       for (Element property : properties) {
-        ok = validateGroupElementTargetProperty(errors, property, stack.push(property, ci, null, null), props) && ok;
+        ok = validateGroupElementTargetProperty(frame, errors, property, stack.push(property, ci, null, null), props) && ok;
         ci++;
       }
 
       List<Element> attributes = tgt.getChildrenByName("dependsOn");
       ci = 0;
       for (Element attribute : attributes) {
-        ok = validateGroupElementTargetAttribute(errors, attribute, stack.push(attribute, ci, null, null), attribs) && ok;
+        ok = validateGroupElementTargetAttribute(frame, errors, attribute, stack.push(attribute, ci, null, null), attribs) && ok;
         ci++;
       }
       attributes = tgt.getChildrenByName("product");
       ci = 0;
       for (Element attribute : attributes) {
-        ok = validateGroupElementTargetAttribute(errors, attribute, stack.push(attribute, ci, null, null), attribs) && ok;
+        ok = validateGroupElementTargetAttribute(frame, errors, attribute, stack.push(attribute, ci, null, null), attribs) && ok;
         ci++;
       }
     }    
     return ok;
   }
   
-  private boolean validateGroupElementTargetProperty(List<ValidationMessage> errors, Element property, NodeStack stack, Map<String, PropertyDefinition> props) {
+  private boolean validateGroupElementTargetProperty(ValidationFrame frame, List<ValidationMessage> errors, Element property, NodeStack stack, Map<String, PropertyDefinition> props) {
     boolean ok = true;
     Element codeE = property.getNamedChild("code", false);
     Element valueE = property.getNamedChild("value", false);
@@ -512,13 +513,13 @@ public class ConceptMapValidator extends BaseValidator {
       return true; // both are required: a missing one is reported as such
     }
     String code = codeE.getValue();
-    if (rule(errors, "2023-03-05", IssueType.REQUIRED, codeE.line(), codeE.col(), stack.push(codeE, -1, null, null).getLiteralPath(), props.containsKey(code), I18nConstants.CONCEPTMAP_GROUP_TARGET_PROPERTY_INVALID, code, props.keySet())) {
+    if (rule(frame, errors, "2023-03-05", IssueType.REQUIRED, codeE.line(), codeE.col(), stack.push(codeE, -1, null, null).getLiteralPath(), props.containsKey(code), I18nConstants.CONCEPTMAP_GROUP_TARGET_PROPERTY_INVALID, code, props.keySet())) {
       PropertyDefinition defn = props.get(code);
       NodeStack stackV = stack.push(valueE, -1, null, null);
-      if (rule(errors, "2023-03-05", IssueType.REQUIRED, codeE.line(), codeE.col(), stackV.getLiteralPath(), valueE.fhirType().equals(defn.getType()), I18nConstants.CONCEPTMAP_GROUP_TARGET_PROPERTY_TYPE_MISMATCH, valueE.fhirType(), defn.getType())) {
+      if (rule(frame, errors, "2023-03-05", IssueType.REQUIRED, codeE.line(), codeE.col(), stackV.getLiteralPath(), valueE.fhirType().equals(defn.getType()), I18nConstants.CONCEPTMAP_GROUP_TARGET_PROPERTY_TYPE_MISMATCH, valueE.fhirType(), defn.getType())) {
         if (valueE.fhirType().equals("code")) {
           if (defn.getCs() != null) {
-            ok = rule(errors, "2023-03-05", IssueType.REQUIRED, codeE.line(), codeE.col(), stackV.getLiteralPath(), 
+            ok = rule(frame, errors, "2023-03-05", IssueType.REQUIRED, codeE.line(), codeE.col(), stackV.getLiteralPath(), 
                 CodeSystemUtilities.findCode(defn.getCs().getConceptList(), valueE.getValue()) != null, I18nConstants.CONCEPTMAP_GROUP_TARGET_PROPERTY_CODE_INVALID, valueE.getValue(), defn.getCs().getVersionedUrl()) && ok;
           } else {
             ok = false;
@@ -533,7 +534,7 @@ public class ConceptMapValidator extends BaseValidator {
     return ok;
   }
 
-  private boolean validateGroupElementTargetAttribute(List<ValidationMessage> errors, Element attribute, NodeStack stack, Map<String, String> attribs) {
+  private boolean validateGroupElementTargetAttribute(ValidationFrame frame, List<ValidationMessage> errors, Element attribute, NodeStack stack, Map<String, String> attribs) {
     boolean ok = true;
     Element codeE = attribute.getNamedChild("attribute", false);
     Element valueE = attribute.getNamedChild("value", false);
@@ -541,51 +542,51 @@ public class ConceptMapValidator extends BaseValidator {
       return true; // required: a missing one is reported as such
     }
     String code = codeE.getValue();
-    if (rule(errors, "2023-03-05", IssueType.REQUIRED, codeE.line(), codeE.col(), stack.push(codeE, -1, null, null).getLiteralPath(), attribs.containsKey(code), I18nConstants.CONCEPTMAP_GROUP_TARGET_PROPERTY_INVALID, code, attribs.keySet())) {
+    if (rule(frame, errors, "2023-03-05", IssueType.REQUIRED, codeE.line(), codeE.col(), stack.push(codeE, -1, null, null).getLiteralPath(), attribs.containsKey(code), I18nConstants.CONCEPTMAP_GROUP_TARGET_PROPERTY_INVALID, code, attribs.keySet())) {
       if (valueE == null) {
         return ok; // a valueSet in place of a value (cmd-6): there's no value to have the attribute's type
       }
       NodeStack stackV = stack.push(valueE, -1, null, null);
-      ok = rule(errors, "2023-03-05", IssueType.REQUIRED, codeE.line(), codeE.col(), stackV.getLiteralPath(), valueE.fhirType().equals(attribs.get(code)), I18nConstants.CONCEPTMAP_GROUP_TARGET_PROPERTY_TYPE_MISMATCH, valueE.fhirType(), attribs.get(code)) && ok;        
+      ok = rule(frame, errors, "2023-03-05", IssueType.REQUIRED, codeE.line(), codeE.col(), stackV.getLiteralPath(), valueE.fhirType().equals(attribs.get(code)), I18nConstants.CONCEPTMAP_GROUP_TARGET_PROPERTY_TYPE_MISMATCH, valueE.fhirType(), attribs.get(code)) && ok;        
     } else {
       ok = false;
     }
     return ok;
   }
 
-  private boolean checkShareableConceptMap(List<ValidationMessage> errors, Element cs, NodeStack stack) {
-    if (settings.isForPublication()) { 
+  private boolean checkShareableConceptMap(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack) {
+    if (frame.getSettings().isForPublication()) { 
       if (isHL7(cs)) {
         boolean ok = true;
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("url", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING_HL7, "url") && ok;                      
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("version", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING_HL7, "version") && ok;                      
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("title", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING_HL7, "title") && ok;                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("name", false), I18nConstants.CONCEPTMAP_SHAREABLE_EXTRA_MISSING_HL7, "name");                      
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("status", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING_HL7, "status") && ok;                      
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("experimental", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING_HL7, "experimental") && ok;                      
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("description", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING_HL7, "description") && ok; 
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("url", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING_HL7, "url") && ok;                      
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("version", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING_HL7, "version") && ok;                      
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("title", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING_HL7, "title") && ok;                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("name", false), I18nConstants.CONCEPTMAP_SHAREABLE_EXTRA_MISSING_HL7, "name");                      
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("status", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING_HL7, "status") && ok;                      
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("experimental", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING_HL7, "experimental") && ok;                      
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("description", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING_HL7, "description") && ok; 
         return ok;
       } else {
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("url", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING, "url");                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("version", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING, "version");                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("title", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING, "title");                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("name", false), I18nConstants.CONCEPTMAP_SHAREABLE_EXTRA_MISSING, "name");                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("status", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING, "status");                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("experimental", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING, "experimental");                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("description", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING, "description"); 
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("url", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING, "url");                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("version", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING, "version");                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("title", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING, "title");                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("name", false), I18nConstants.CONCEPTMAP_SHAREABLE_EXTRA_MISSING, "name");                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("status", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING, "status");                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("experimental", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING, "experimental");                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("description", false), I18nConstants.CONCEPTMAP_SHAREABLE_MISSING, "description"); 
       }
     }
     return true;
   }
 
 
-  private void addToBatch(List<ValidationMessage> errors, NodeStack baseStack, Element code, NodeStack stack, CSReference system, VSReference scope) {
+  private void addToBatch(ValidationFrame frame, List<ValidationMessage> errors, NodeStack baseStack, Element code, NodeStack stack, CSReference system, VSReference scope) {
     if (scope != null && scope.vs != null && system != null) {
       boolean supported;
       String key = CanonicalType.urlWithVersion(system.url, system.version);
       if (!checkServerURLs.containsKey(key)) {
         org.hl7.fhir.services.terminology.SystemSupportInformation txInfo = context.getTxSupportInfo(system.url, system.version);
-        supported = checkTxBatchSupport(errors, baseStack, txInfo, system.url + (system.version == null ? "" : "|" + system.version));
+        supported = checkTxBatchSupport(frame, errors, baseStack, txInfo, system.url + (system.version == null ? "" : "|" + system.version));
         checkServerURLs.put(key, supported);
       } else {
         supported = checkServerURLs.get(key);
@@ -727,21 +728,21 @@ public class ConceptMapValidator extends BaseValidator {
     return inverseRelationship(forward).equals(reverse);
   }
 
-  private void checkMappingQuality(List<ValidationMessage> errors, Element cm, NodeStack stack, ValidationOptions options, VSReference sourceScope, VSReference targetScope) {
+  private void checkMappingQuality(ValidationFrame frame, List<ValidationMessage> errors, Element cm, NodeStack stack, ValidationOptions options, VSReference sourceScope, VSReference targetScope) {
     for (GroupInfo gi : groupInfos) {
-      checkEquivalenceDuplicates(errors, gi);
+      checkEquivalenceDuplicates(frame, errors, gi);
     }
-    checkSubsumption(errors, stack, options);
-    checkScopeCoverage(errors, options, sourceScope);
+    checkSubsumption(frame, errors, stack, options);
+    checkScopeCoverage(frame, errors, options, sourceScope);
     String url = cm.getNamedChildValue("url", false);
     for (GroupInfo gi : groupInfos) {
-      if (checkDirection(errors, gi, sourceScope, targetScope)) {
-        checkReverseMap(errors, gi, url, sourceScope, targetScope);
+      if (checkDirection(frame, errors, gi, sourceScope, targetScope)) {
+        checkReverseMap(frame, errors, gi, url, sourceScope, targetScope);
       }
     }
   }
 
-  private void checkEquivalenceDuplicates(List<ValidationMessage> errors, GroupInfo gi) {
+  private void checkEquivalenceDuplicates(ValidationFrame frame, List<ValidationMessage> errors, GroupInfo gi) {
     Map<String, String> equivalentSource = new HashMap<>();
     for (MapRow row : gi.rows) {
       String firstTarget = null;
@@ -750,20 +751,20 @@ public class ConceptMapValidator extends BaseValidator {
           if (firstTarget == null) {
             firstTarget = t.code;
           } else if (!firstTarget.equals(t.code)) {
-            warning(errors, "2026-10-13", IssueType.BUSINESSRULE, t.stack, false, I18nConstants.CONCEPTMAP_QUALITY_EQUIVALENT_TARGETS, row.code, firstTarget, t.code);
+            warning(frame, errors, "2026-10-13", IssueType.BUSINESSRULE, t.stack, false, I18nConstants.CONCEPTMAP_QUALITY_EQUIVALENT_TARGETS, row.code, firstTarget, t.code);
           }
           String other = equivalentSource.get(t.code);
           if (other == null) {
             equivalentSource.put(t.code, row.code);
           } else if (!other.equals(row.code)) {
-            warning(errors, "2026-10-13", IssueType.BUSINESSRULE, t.stack, false, I18nConstants.CONCEPTMAP_QUALITY_EQUIVALENT_SOURCES, other, row.code, t.code);
+            warning(frame, errors, "2026-10-13", IssueType.BUSINESSRULE, t.stack, false, I18nConstants.CONCEPTMAP_QUALITY_EQUIVALENT_SOURCES, other, row.code, t.code);
           }
         }
       }
     }
   }
 
-  private void checkSubsumption(List<ValidationMessage> errors, NodeStack stack, ValidationOptions options) {
+  private void checkSubsumption(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, ValidationOptions options) {
     List<SubsumptionCheck> checks = new ArrayList<>();
     for (GroupInfo gi : groupInfos) {
       boolean srcOk = gi.ctxt.source != null && doesSubsumption(gi.ctxt.source);
@@ -803,12 +804,12 @@ public class ConceptMapValidator extends BaseValidator {
         }
       }
     }
-    if (checks.isEmpty() || settings.isNoTerminologyChecks()) {
+    if (checks.isEmpty() || frame.getSettings().isNoTerminologyChecks()) {
       return;
     }
-    int codeLimit = settings.getCodeSystemValidationSizeLimit();
+    int codeLimit = frame.getSettings().getCodeSystemValidationSizeLimit();
     if (codeLimit > 0 && checks.size() > codeLimit) {
-      hint(errors, "2026-10-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.CONCEPTMAP_QUALITY_TOO_MANY_CHECKS, checks.size(), codeLimit);
+      hint(frame, errors, "2026-10-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.CONCEPTMAP_QUALITY_TOO_MANY_CHECKS, checks.size(), codeLimit);
       return;
     }
     Map<String, Boolean> results = new HashMap<>();
@@ -826,7 +827,7 @@ public class ConceptMapValidator extends BaseValidator {
       }
       // null = can't tell; only report when we know it doesn't
       if (Boolean.FALSE.equals(subsumes)) {
-        warning(errors, "2026-10-13", IssueType.BUSINESSRULE, check.stack, false, check.msgId, check.params);
+        warning(frame, errors, "2026-10-13", IssueType.BUSINESSRULE, check.stack, false, check.msgId, check.params);
       }
     }
   }
@@ -876,8 +877,8 @@ public class ConceptMapValidator extends BaseValidator {
     return cs;
   }
 
-  private void checkScopeCoverage(List<ValidationMessage> errors, ValidationOptions options, VSReference sourceScope) {
-    if (sourceScope == null || sourceScope.vs == null || settings.isNoTerminologyChecks()) {
+  private void checkScopeCoverage(ValidationFrame frame, List<ValidationMessage> errors, ValidationOptions options, VSReference sourceScope) {
+    if (sourceScope == null || sourceScope.vs == null || frame.getSettings().isNoTerminologyChecks()) {
       return;
     }
     Map<String, GroupInfo> firstGroup = new LinkedHashMap<>();
@@ -897,7 +898,7 @@ public class ConceptMapValidator extends BaseValidator {
         allCovered.add(key);
       }
     }
-    int codeLimit = settings.getCodeSystemValidationSizeLimit();
+    int codeLimit = frame.getSettings().getCodeSystemValidationSizeLimit();
     for (String key : firstGroup.keySet()) {
       if (allCovered.contains(key)) {
         continue;
@@ -916,7 +917,7 @@ public class ConceptMapValidator extends BaseValidator {
         }
         ValidationResult vr = context.validateCode(options.withCheckValueSetOnly().withNoServer(), gi.ctxt.source.url, gi.ctxt.source.version, cd.getCode(), null, sourceScope.vs);
         if (vr.isOk()) {
-          hint(errors, "2026-10-13", IssueType.INFORMATIONAL, gi.stack, false, I18nConstants.CONCEPTMAP_QUALITY_SCOPE_UNMAPPED, cd.getCode(), sourceScope.vs.getVersionedUrl());
+          hint(frame, errors, "2026-10-13", IssueType.INFORMATIONAL, gi.stack, false, I18nConstants.CONCEPTMAP_QUALITY_SCOPE_UNMAPPED, cd.getCode(), sourceScope.vs.getVersionedUrl());
         }
       }
     }
@@ -929,7 +930,7 @@ public class ConceptMapValidator extends BaseValidator {
     }
   }
 
-  private void checkReverseMap(List<ValidationMessage> errors, GroupInfo gi, String url, VSReference sourceScope, VSReference targetScope) {
+  private void checkReverseMap(ValidationFrame frame, List<ValidationMessage> errors, GroupInfo gi, String url, VSReference sourceScope, VSReference targetScope) {
     if (gi.ctxt.source == null || gi.ctxt.target == null || gi.ctxt.source.url == null || gi.ctxt.target.url == null) {
       return;
     }
@@ -942,7 +943,7 @@ public class ConceptMapValidator extends BaseValidator {
       for (ConceptMap cm : candidates) {
         b.append(cm.getVersionedUrl());
       }
-      hint(errors, "2026-10-13", IssueType.INFORMATIONAL, gi.stack, false, I18nConstants.CONCEPTMAP_QUALITY_REVERSE_MULTIPLE, b.toString());
+      hint(frame, errors, "2026-10-13", IssueType.INFORMATIONAL, gi.stack, false, I18nConstants.CONCEPTMAP_QUALITY_REVERSE_MULTIPLE, b.toString());
       return;
     }
     ConceptMap reverse = candidates.get(0);
@@ -978,7 +979,7 @@ public class ConceptMapValidator extends BaseValidator {
         // nothing in the target is equivalent to or broader than this code - so the reverse map shouldn't say otherwise
         for (String[] entry : bySource.getOrDefault(row.code, new ArrayList<>())) {
           if (REL_EQUIVALENT.equals(entry[2]) || REL_BROADER.equals(entry[2])) {
-            warning(errors, "2026-10-13", IssueType.BUSINESSRULE, row.stack, false, I18nConstants.CONCEPTMAP_QUALITY_NOMAP_REVERSE, row.code, rurl, entry[0], entry[2], inverseRelationship(entry[2]));
+            warning(frame, errors, "2026-10-13", IssueType.BUSINESSRULE, row.stack, false, I18nConstants.CONCEPTMAP_QUALITY_NOMAP_REVERSE, row.code, rurl, entry[0], entry[2], inverseRelationship(entry[2]));
           }
         }
       }
@@ -994,14 +995,14 @@ public class ConceptMapValidator extends BaseValidator {
         }
         if (back.isEmpty()) {
           if (noMaps.contains(t.code) && (REL_EQUIVALENT.equals(t.relationship) || REL_BROADER.equals(t.relationship))) {
-            warning(errors, "2026-10-13", IssueType.BUSINESSRULE, t.stack, false, I18nConstants.CONCEPTMAP_QUALITY_REVERSE_INCONSISTENT, row.code, t.code, t.relationship, inverseRelationship(t.relationship), rurl, REL_NOMAP);
+            warning(frame, errors, "2026-10-13", IssueType.BUSINESSRULE, t.stack, false, I18nConstants.CONCEPTMAP_QUALITY_REVERSE_INCONSISTENT, row.code, t.code, t.relationship, inverseRelationship(t.relationship), rurl, REL_NOMAP);
           } else if (REL_EQUIVALENT.equals(t.relationship)) {
-            hint(errors, "2026-10-13", IssueType.INFORMATIONAL, t.stack, false, I18nConstants.CONCEPTMAP_QUALITY_REVERSE_MISSING, row.code, t.code, t.relationship, rurl);
+            hint(frame, errors, "2026-10-13", IssueType.INFORMATIONAL, t.stack, false, I18nConstants.CONCEPTMAP_QUALITY_REVERSE_MISSING, row.code, t.code, t.relationship, rurl);
           }
         } else {
           for (String[] entry : back) {
             if (!relationshipsConsistent(t.relationship, entry[2])) {
-              warning(errors, "2026-10-13", IssueType.BUSINESSRULE, t.stack, false, I18nConstants.CONCEPTMAP_QUALITY_REVERSE_INCONSISTENT, row.code, t.code, t.relationship, inverseRelationship(t.relationship), rurl, entry[2]);
+              warning(frame, errors, "2026-10-13", IssueType.BUSINESSRULE, t.stack, false, I18nConstants.CONCEPTMAP_QUALITY_REVERSE_INCONSISTENT, row.code, t.code, t.relationship, inverseRelationship(t.relationship), rurl, entry[2]);
             }
           }
         }
@@ -1015,13 +1016,13 @@ public class ConceptMapValidator extends BaseValidator {
    *
    * @return true if the group has a direction, so reverse checking can proceed
    */
-  private boolean checkDirection(List<ValidationMessage> errors, GroupInfo gi, VSReference sourceScope, VSReference targetScope) {
+  private boolean checkDirection(ValidationFrame frame, List<ValidationMessage> errors, GroupInfo gi, VSReference sourceScope, VSReference targetScope) {
     if (gi.ctxt.source == null || gi.ctxt.target == null || gi.ctxt.source.url == null || !gi.ctxt.source.url.equals(gi.ctxt.target.url)) {
       return true;
     }
     boolean ok = versionsDiffer(gi) || (sourceScope != null && targetScope != null && sourceScope.url != null && targetScope.url != null
         && !(sourceScope.url + "|" + sourceScope.version).equals(targetScope.url + "|" + targetScope.version));
-    warning(errors, "2026-10-15", IssueType.BUSINESSRULE, gi.stack, ok, I18nConstants.CONCEPTMAP_QUALITY_SAME_SYSTEM_UNDIRECTED, gi.ctxt.source.url);
+    warning(frame, errors, "2026-10-15", IssueType.BUSINESSRULE, gi.stack, ok, I18nConstants.CONCEPTMAP_QUALITY_SAME_SYSTEM_UNDIRECTED, gi.ctxt.source.url);
     return ok;
   }
 

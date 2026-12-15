@@ -1,5 +1,9 @@
 package org.hl7.fhir.validation;
 
+import org.hl7.fhir.model.utilities.CodeSystemUtilities;
+import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
+import org.hl7.fhir.validation.service.utils.LaunchContextUtilities;
+import org.hl7.fhir.validation.service.utils.UsageContextUtilities;
 import java.util.*;
 
 import lombok.Getter;
@@ -68,7 +72,6 @@ public class ValidatorSettings extends ValidationOptions {
   @Getter @Setter private boolean wantInvariantInMessage; // @configuration
   @Getter @Setter private boolean hintAboutNonMustSupport; // @configuration
   @Getter @Setter private boolean showMessagesFromReferences; // @configuration
-  @Getter @Setter private boolean noCheckAggregation; // @configuration
   @Getter @Setter private boolean wantCheckSnapshotUnchanged; // @configuration
   @Getter @Setter private boolean noUnicodeBiDiControlChars; // @configuration
   @Getter @Setter private HtmlInMarkdownCheck htmlInMarkdownCheck; // @configuration
@@ -238,4 +241,56 @@ public class ValidatorSettings extends ValidationOptions {
     return stringSet;
   }
 
+
+  /** takes every setting that the parameters carry */
+  public void initializeFromParameters(InstanceValidatorParameters parameters) {
+    setHintAboutNonMustSupport(parameters.isHintAboutNonMustSupport());
+    getExtensionDomains().clear();
+    for (String extension : parameters.getExtensions()) {
+      if ("any".equals(extension)) {
+        setAnyExtensionsAllowed(true);
+      } else {
+        getExtensionDomains().add(extension);
+      }
+    }
+    setNoInvariantChecks(parameters.isNoInvariants());
+    setWantInvariantInMessage(parameters.isWantInvariantsInMessages());
+
+    setAssumeValidRestReferences(parameters.isAssumeValidRestReferences());
+    setSecurityChecks(parameters.isSecurityChecks());
+    setCrumbTrails(parameters.isCrumbTrails());
+    setEnforceAggregationOutsideBundles(parameters.getEnforceAggregationOutsideBundles());
+
+    setForPublication(parameters.isForPublication());
+    setAllowExamplesInReferences(parameters.isAllowExampleUrls());
+
+    setShowMessagesFromReferences(parameters.isShowMessagesFromReferences());
+
+    getBundleValidationRules().addAll(parameters.getBundleValidationRules());
+    setQuestionnaireMode(parameters.getQuestionnaireMode());
+    setLevel(parameters.getLevel());
+    setHtmlInMarkdownCheck(parameters.getHtmlInMarkdownCheck());
+    setBpWarnings(parameters.getBestPracticeLevel());
+    setAllowDoubleQuotesInFHIRPath(parameters.isAllowDoubleQuotesInFHIRPath());
+    setNoUnicodeBiDiControlChars(parameters.isNoUnicodeBiDiControlChars());
+    setDoImplicitFHIRPathStringConversion(parameters.isDoImplicitFHIRPathStringConversion());
+    setFhirPathTypesCaseInsensitive(parameters.isFhirPathTypesCaseInsensitive());
+    setJurisdiction(CodeSystemUtilities.readCoding(parameters.getJurisdiction()));
+    getUsageContexts().clear(); // should be empty - the settings are fresh - but this method is public
+    for (String usage : parameters.getUsages()) {
+      getUsageContexts().add(UsageContextUtilities.parseUsageContext(usage));
+    }
+    getLaunchContexts().clear();
+    for (String launchContext : parameters.getLaunchContexts()) {
+      LaunchContextUtilities.addLaunchContext(getLaunchContexts(), launchContext);
+    }
+
+    setUnknownCodeSystemsCauseErrors(parameters.isUnknownCodeSystemsCauseErrors());
+    setNoExperimentalContent(parameters.isNoExperimentalContent());
+    setCodeSystemValidationSizeLimit(parameters.getCodeSystemValidationSizeLimit());
+    setMaxMessages(parameters.getMaxValidationMessages());
+    setTimeout(parameters.getTimeout());
+
+    setResourceIdRule(parameters.getResourceIdRule());
+  }
 }

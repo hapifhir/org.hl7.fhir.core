@@ -9,7 +9,6 @@ import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
 import org.hl7.fhir.services.validation.IMessagingServices;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.constants.BindingKind;
 import org.hl7.fhir.services.validation.constants.ContainedReferenceValidationPolicy;
@@ -52,7 +51,7 @@ public class BasePolicyAdvisorForFullValidation implements IValidationPolicyAdvi
   }
 
   @Override
-  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext, String path, String url,
+  public ReferenceValidationPolicy policyForReference(Object appContext, String path, String url,
                                                       ReferenceDestinationType destinationType) {
     boolean inList = false;
     String urls = url.replace("https://", "http://");
@@ -66,7 +65,7 @@ public class BasePolicyAdvisorForFullValidation implements IValidationPolicyAdvi
   }
 
   @Override
-  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, Object appContext,
+  public ContainedReferenceValidationPolicy policyForContained(Object appContext,
                                                                StructureDefinition structure, ElementDefinition element, String containerType, String containerId,
                                                                SpecialElement containingResourceType, String path, String url) {
 
@@ -74,20 +73,19 @@ public class BasePolicyAdvisorForFullValidation implements IValidationPolicyAdvi
   }
   
   @Override
-  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
+  public EnumSet<ResourceValidationAction> policyForResource(Object appContext,
       StructureDefinition type, String path) {
     return EnumSet.allOf(ResourceValidationAction.class);
   }
 
   @Override
-  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
+  public EnumSet<ElementValidationAction> policyForElement(Object appContext,
       StructureDefinition structure, ElementDefinition element, String path) {
     return EnumSet.allOf(ElementValidationAction.class);
   }
 
   @Override
-  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator,
-      Object appContext,
+  public EnumSet<CodedContentValidationAction> policyForCodedContent(Object appContext,
       String stackPath,
       ElementDefinition definition,
       StructureDefinition structure,
@@ -99,12 +97,12 @@ public class BasePolicyAdvisorForFullValidation implements IValidationPolicyAdvi
   }
 
   @Override
-  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
+  public List<StructureDefinition> getImpliedProfilesForResource(Object appContext,
                                                                  String stackPath, ElementDefinition definition, StructureDefinition structure, Element resource, boolean valid,
                                                                  IMessagingServices msgServices, List<ValidationMessage> messages) {
     List<StructureDefinition> profiles = new ArrayList<StructureDefinition>();
-    if ("Observation".equals(resource.fhirType()) && VersionUtilities.isR4Plus(validator.getContext().getFHIRVersion())) {
-      getImpliedProfilesForObservation(profiles, msgServices, messages, validator.getContext(), stackPath, resource);
+    if ("Observation".equals(resource.fhirType()) && VersionUtilities.isR4Plus(resource.getProperty().getContext().getFHIRVersion())) {
+      getImpliedProfilesForObservation(profiles, msgServices, messages, resource.getProperty().getContext(), stackPath, resource);
     }
     return profiles;
   }
@@ -212,7 +210,7 @@ public class BasePolicyAdvisorForFullValidation implements IValidationPolicyAdvi
   }
 
   @Override
-  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
+  public SpecialValidationAction policyForSpecialValidation(Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
     return SpecialValidationAction.CHECK_RULE;
   }
 

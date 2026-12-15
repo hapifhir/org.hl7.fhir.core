@@ -1,5 +1,7 @@
 package org.hl7.fhir.validation.instance.type;
 
+import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.instance.utils.ValidationContext;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
@@ -38,8 +40,8 @@ public class ObservationProfileValidator extends BaseValidator {
     super(parent);
   }
 
-  public void checkLoinc(List<ValidationMessage> errors, StructureDefinition sd, NodeStack stack) {
-    rules = new LoincObservationRules(context, settings);
+  public void checkLoinc(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition sd, NodeStack stack) {
+    rules = new LoincObservationRules(context, valContext.getFrame().getSettings());
     fixedCodes = new ProfileFixedCodes(sd);
     List<ElementDefinition> list = sd.getSnapshot().getElementList();
     Map<String, ElementDefinition> byId = new HashMap<>();
@@ -52,8 +54,8 @@ public class ObservationProfileValidator extends BaseValidator {
     for (Coding c : fixedLoincCodes(list, byId, "Observation.code")) {
       LoincObservationRules.Code info = rules.lookup(c.getCode(), c.getVersion(), c.getDisplay());
       if (info != null) {
-        checkObservation(errors, path, byId, info);
-        checkValue(errors, path, list, byId, "Observation", info);
+        checkObservation(valContext.getFrame(), errors, path, byId, info);
+        checkValue(valContext.getFrame(), errors, path, list, byId, "Observation", info);
       }
     }
     for (ElementDefinition ed : list) {
@@ -61,7 +63,7 @@ public class ObservationProfileValidator extends BaseValidator {
         for (Coding c : fixedLoincCodes(list, byId, ed.getId() + ".code")) {
           LoincObservationRules.Code info = rules.lookup(c.getCode(), c.getVersion(), c.getDisplay());
           if (info != null) {
-            checkValue(errors, path, list, byId, ed.getId(), info);
+            checkValue(valContext.getFrame(), errors, path, list, byId, ed.getId(), info);
           }
         }
       }
@@ -97,32 +99,32 @@ public class ObservationProfileValidator extends BaseValidator {
   }
 
   /** what the code of the observation itself says about it: a panel, an order-only code, and the timing */
-  private void checkObservation(List<ValidationMessage> errors, String path, Map<String, ElementDefinition> byId, LoincObservationRules.Code info) {
+  private void checkObservation(ValidationFrame frame, List<ValidationMessage> errors, String path, Map<String, ElementDefinition> byId, LoincObservationRules.Code info) {
     String desc = info.getDesc();
     String panel = info.getPanelType();
     if (panel != null) {
       ElementDefinition value = byId.get("Observation.value[x]");
-      warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, value == null || value.getMin() == 0, I18nConstants.SD_LOINC_PANEL_VALUE, desc, panel);
-      warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, !(prohibited(byId.get("Observation.hasMember")) && prohibited(byId.get("Observation.component"))),
+      warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, value == null || value.getMin() == 0, I18nConstants.SD_LOINC_PANEL_VALUE, desc, panel);
+      warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, !(prohibited(byId.get("Observation.hasMember")) && prohibited(byId.get("Observation.component"))),
         I18nConstants.SD_LOINC_PANEL_EMPTY, desc, panel);
     } else {
-      warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, !info.isOrderOnly(), I18nConstants.SD_LOINC_ORDER_ONLY, desc);
+      warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, !info.isOrderOnly(), I18nConstants.SD_LOINC_ORDER_ONLY, desc);
     }
 
     ElementDefinition eff = byId.get("Observation.effective[x]");
     if (eff != null && !prohibited(eff) && eff.hasType()) {
       List<String> types = types(eff);
       if (info.isPointInTime()) {
-        hint(errors, RULE_DATE, IssueType.BUSINESSRULE, path, !(types.size() == 1 && "Period".equals(types.get(0))), I18nConstants.SD_LOINC_TIME_POINT, desc);
+        hint(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, !(types.size() == 1 && "Period".equals(types.get(0))), I18nConstants.SD_LOINC_TIME_POINT, desc);
       } else if (info.isTimed()) {
-        hint(errors, RULE_DATE, IssueType.BUSINESSRULE, path, types.contains("Period") || !(types.contains("dateTime") || types.contains("instant")),
+        hint(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, types.contains("Period") || !(types.contains("dateTime") || types.contains("instant")),
           I18nConstants.SD_LOINC_TIME_PERIOD, desc, info.getTimeAspect());
       }
     }
   }
 
   /** what the code of the observation or a component slice (ownerId) says about its value */
-  private void checkValue(List<ValidationMessage> errors, String path, List<ElementDefinition> list, Map<String, ElementDefinition> byId, String ownerId, LoincObservationRules.Code info) {
+  private void checkValue(ValidationFrame frame, List<ValidationMessage> errors, String path, List<ElementDefinition> list, Map<String, ElementDefinition> byId, String ownerId, LoincObservationRules.Code info) {
     String valueId = ownerId + ".value[x]";
     ElementDefinition value = byId.get(valueId);
     if (value == null || prohibited(value) || !value.hasType() || info.getPanelType() != null) {
@@ -144,23 +146,23 @@ public class ObservationProfileValidator extends BaseValidator {
       }
       if (any && scale == LoincObservationRules.Scale.DOCUMENT && !unsuitable.isEmpty()) {
         // a choice of types, some of them fine for a document and some not: the others are still a problem
-        warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_DOC_MIXED, desc,
+        warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_DOC_MIXED, desc,
           CommaSeparatedStringBuilder.join(" or ", suitable), CommaSeparatedStringBuilder.join(" or ", unsuitable));
       }
       if (!any) {
         String tl = CommaSeparatedStringBuilder.join(" or ", types);
         switch (scale) {
         case QUANTITATIVE:
-          warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_QN, desc, tl);
+          warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_QN, desc, tl);
           break;
         case CODED:
-          warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_CODED, desc, info.getScaleName(), tl);
+          warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_CODED, desc, info.getScaleName(), tl);
           break;
         case NARRATIVE:
-          warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_NAR, desc, tl);
+          warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_NAR, desc, tl);
           break;
         default:
-          warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_DOC, desc, tl);
+          warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_DOC, desc, tl);
         }
         return; // the wrong type of value: whatever else is wrong with it is beside the point
       }
@@ -186,13 +188,13 @@ public class ObservationProfileValidator extends BaseValidator {
         }
       }
       if (system != null && !LoincObservationRules.UCUM.equals(system)) {
-        warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, !info.isUnitsRequired(), I18nConstants.SD_LOINC_UNITS_REQUIRED, desc, system);
+        warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, !info.isUnitsRequired(), I18nConstants.SD_LOINC_UNITS_REQUIRED, desc, system);
       } else if (unit != null) {
         LoincObservationRules.UnitProblem up = rules.checkUnit(info, unit);
         if (up != null && up.hasProperty()) {
-          warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_UNITS_PROPERTY, desc, up.getPropertyName(), up.getProperty(), up.getExpected(), unit);
+          warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_UNITS_PROPERTY, desc, up.getPropertyName(), up.getProperty(), up.getExpected(), unit);
         } else if (up != null) {
-          warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_UNITS_EXAMPLE, desc, up.getExpected(), unit);
+          warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_UNITS_EXAMPLE, desc, up.getExpected(), unit);
         }
       }
     }
