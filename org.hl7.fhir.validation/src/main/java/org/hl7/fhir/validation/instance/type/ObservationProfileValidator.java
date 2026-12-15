@@ -134,9 +134,18 @@ public class ObservationProfileValidator extends BaseValidator {
     LoincObservationRules.Scale scale = info.getScale();
     if (scale != null) {
       boolean any = false;
+      List<String> suitable = new ArrayList<>();
+      List<String> unsuitable = new ArrayList<>();
       for (String t : types) {
         // for a document, a string or markdown value can be the text of the report (see ObservationValidator.checkLoincScale)
-        any = any || LoincObservationRules.scaleAllows(scale, t) || (scale == LoincObservationRules.Scale.DOCUMENT && Utilities.existsInList(t, "string", "markdown"));
+        boolean ok = LoincObservationRules.scaleAllows(scale, t) || (scale == LoincObservationRules.Scale.DOCUMENT && Utilities.existsInList(t, "string", "markdown"));
+        any = any || ok;
+        (ok ? suitable : unsuitable).add(t);
+      }
+      if (any && scale == LoincObservationRules.Scale.DOCUMENT && !unsuitable.isEmpty()) {
+        // a choice of types, some of them fine for a document and some not: the others are still a problem
+        warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_LOINC_SCALE_DOC_MIXED, desc,
+          CommaSeparatedStringBuilder.join(" or ", suitable), CommaSeparatedStringBuilder.join(" or ", unsuitable));
       }
       if (!any) {
         String tl = CommaSeparatedStringBuilder.join(" or ", types);

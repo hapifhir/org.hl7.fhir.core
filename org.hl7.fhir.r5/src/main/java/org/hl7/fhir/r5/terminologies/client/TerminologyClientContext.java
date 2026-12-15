@@ -515,7 +515,7 @@ public class TerminologyClientContext {
           }
           if (system.startsWith("http://snomed.info/sct")) { // edition matching logic
             for (TerminologyCapabilities.TerminologyCapabilitiesCodeSystemVersionComponent v : tccs.getVersion()) {
-              if (v.getCode().startsWith(version)) {
+              if (v.hasCode() && v.getCode().startsWith(version)) {
                 return tccs;
               }
             }

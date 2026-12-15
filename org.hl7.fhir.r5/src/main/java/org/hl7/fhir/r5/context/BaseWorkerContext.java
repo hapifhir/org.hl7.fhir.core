@@ -2310,8 +2310,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
       } else {
         if (vs.hasCompose() && vs.hasExpansion()) {
-          vs = vs.copy();
-          vs.setExpansion(null);
+          vs = copyWithoutExpansion(vs);
         }
         pin.addParameter().setName("valueSet").setResource(vs);
         if (terminologyClientContext != null) {
@@ -2541,12 +2540,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return cr;
       }
       for (ConceptSetComponent inc : vs.getCompose().getInclude()) {
-        if (inc.hasSystem() && !tc.supportsSystem(systemAndVersion(inc))) {
+        if ((inc.hasSystem() && !tc.supportsSystem(systemAndVersion(inc))) || hasUnresolvedImport(inc, vs)) {
           return cr;
         }
       }
       for (ConceptSetComponent exc : vs.getCompose().getExclude()) {
-        if (exc.hasSystem() && !tc.supportsSystem(systemAndVersion(exc))) {
+        if ((exc.hasSystem() && !tc.supportsSystem(systemAndVersion(exc))) || hasUnresolvedImport(exc, vs)) {
           return cr;
         }
       }
@@ -2554,8 +2553,84 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       // not known: send it as it is
       return cr;
     }
-    ValueSet copy = vs.copy();
-    copy.setExpansion(null);
+    return copyWithoutExpansion(vs);
+  }
+
+  /**
+   * true if the include (or exclude) imports a value set we don't have, so that it isn't sent either
+   * (addDependentResources): the server may not have that value set, and then the expansion is all it
+   * has to go on
+   */
+  private boolean hasUnresolvedImport(ConceptSetComponent inc, ValueSet src) {
+    for (CanonicalType c : inc.getValueSet()) {
+      if (fetchResource(ValueSet.class, c.getValue(), ExtensionUtilities.getVersionResolutionRules(c), null, src) == null) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * A copy of the value set to send to a terminology server in place of one that has both a compose
+   * and an expansion, where the server is to work from the compose: what identifies the value set,
+   * its extensions (they say how the compose is processed) and the compose. The expansion isn't
+   * copied (it can be megabytes), nor the narrative or the descriptive content, which the server
+   * doesn't use
+   */
+  private ValueSet copyWithoutExpansion(ValueSet vs) {
+    ValueSet copy = new ValueSet();
+    copy.setId(vs.getId());
+    if (vs.hasMeta()) {
+      copy.setMeta(vs.getMeta().copy());
+    }
+    if (vs.hasLanguageElement()) {
+      copy.setLanguageElement(vs.getLanguageElement().copy());
+    }
+    for (Resource r : vs.getContained()) {
+      copy.addContained(r.copy());
+    }
+    for (Extension e : vs.getExtension()) {
+      copy.addExtension(e.copy());
+    }
+    for (Extension e : vs.getModifierExtension()) {
+      copy.addModifierExtension(e.copy());
+    }
+    if (vs.hasUrlElement()) {
+      copy.setUrlElement(vs.getUrlElement().copy());
+    }
+    for (Identifier id : vs.getIdentifier()) {
+      copy.addIdentifier(id.copy());
+    }
+    if (vs.hasVersionElement()) {
+      copy.setVersionElement(vs.getVersionElement().copy());
+    }
+    if (vs.hasVersionAlgorithm()) {
+      copy.setVersionAlgorithm(vs.getVersionAlgorithm().copy());
+    }
+    if (vs.hasNameElement()) {
+      copy.setNameElement(vs.getNameElement().copy());
+    }
+    if (vs.hasTitleElement()) {
+      copy.setTitleElement(vs.getTitleElement().copy());
+    }
+    if (vs.hasStatusElement()) {
+      copy.setStatusElement(vs.getStatusElement().copy());
+    }
+    if (vs.hasExperimentalElement()) {
+      copy.setExperimentalElement(vs.getExperimentalElement().copy());
+    }
+    if (vs.hasDateElement()) {
+      copy.setDateElement(vs.getDateElement().copy());
+    }
+    if (vs.hasImmutableElement()) {
+      copy.setImmutableElement(vs.getImmutableElement().copy());
+    }
+    if (vs.hasCompose()) {
+      copy.setCompose(vs.getCompose().copy());
+    }
+    if (vs.hasScope()) {
+      copy.setScope(vs.getScope().copy());
+    }
     return copy;
   }
 
@@ -4070,6 +4145,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   private <T extends Resource> T doFindTxResource(Class<T> class_, String canonical, VersionResolutionRules rules) {
+    if (canonical == null || canonical.startsWith("#")) {
+      // a reference to a contained resource (#id) is resolved in the resource that makes it, by whoever has that
+      // resource: it's not a canonical url, and a terminology server can't know anything about it
+      return null;
+    }
     // well, we haven't found it locally. We're going look it up
     if (class_ == ValueSet.class) {
       ValueSet ivs = new ImplicitValueSets(getExpansionParameters()).generateImplicitValueSet(canonical);

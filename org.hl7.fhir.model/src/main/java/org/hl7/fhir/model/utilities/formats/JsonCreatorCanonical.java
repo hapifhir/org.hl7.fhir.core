@@ -38,6 +38,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Stack;
+import org.hl7.fhir.utilities.json.JsonUtilities;
 
 
 public class JsonCreatorCanonical implements JsonCreator {
@@ -69,59 +70,13 @@ public class JsonCreatorCanonical implements JsonCreator {
     private String value;
     private JsonCanPresentedNumberValue(String name, String value) {
       super(name);
-      if (lexical && !isJsonNumber(value)) {
+      if (lexical && !JsonUtilities.isJsonNumber(value)) {
         // written as given, it has to be a number as JSON has them, or what's written isn't JSON
         throw new NumberFormatException("'" + value + "' is not a JSON number");
       }
       this.value = lexical ? value : canonicaliseDecimal(value);  
     }
     
-  }
-
-  /**
-   * whether the text is a number as JSON has them (RFC 8259): an optional minus, digits with no leading zero, an
-   * optional fraction, an optional exponent. Narrower than what BigDecimal reads: no +1, .5, 1. or 01
-   */
-  public static boolean isJsonNumber(String v) {
-    if (v == null) {
-      return false;
-    }
-    int i = 0;
-    int len = v.length();
-    if (i < len && v.charAt(i) == '-') {
-      i++;
-    }
-    int start = i;
-    while (i < len && v.charAt(i) >= '0' && v.charAt(i) <= '9') {
-      i++;
-    }
-    if (i == start || (v.charAt(start) == '0' && i > start + 1)) {
-      return false;
-    }
-    if (i < len && v.charAt(i) == '.') {
-      i++;
-      start = i;
-      while (i < len && v.charAt(i) >= '0' && v.charAt(i) <= '9') {
-        i++;
-      }
-      if (i == start) {
-        return false;
-      }
-    }
-    if (i < len && (v.charAt(i) == 'e' || v.charAt(i) == 'E')) {
-      i++;
-      if (i < len && (v.charAt(i) == '+' || v.charAt(i) == '-')) {
-        i++;
-      }
-      start = i;
-      while (i < len && v.charAt(i) >= '0' && v.charAt(i) <= '9') {
-        i++;
-      }
-      if (i == start) {
-        return false;
-      }
-    }
-    return i == len;
   }
 
   private String canonicaliseDecimal(String v) {

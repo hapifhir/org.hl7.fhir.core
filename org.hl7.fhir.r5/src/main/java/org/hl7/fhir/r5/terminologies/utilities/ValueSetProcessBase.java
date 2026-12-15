@@ -17,6 +17,7 @@ import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
 import org.hl7.fhir.r5.model.BooleanType;
 import org.hl7.fhir.r5.model.CanonicalResource;
+import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.DataType;
 import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
@@ -443,7 +444,7 @@ public class ValueSetProcessBase {
    * and for checking a code is in it. The compose overrides the stored expansion: a stored expansion may have been
    * made from other code system versions, or just be wrong, and there's no telling without expanding the compose.
    * So it's used only when the compose can't be: there isn't one, it has a modifier extension (none are
-   * understood), or a code system it includes isn't available (not here, and there's no terminology server to ask)
+   * understood), or a code system it includes, or a value set it imports, isn't available (not here, and there's no terminology server to ask)
    * (#2664). Whether it can answer a particular request is then StoredExpansionChecker's question
    */
   protected boolean storedExpansionIsTheAnswer(ValueSet vs, boolean noServer) {
@@ -461,6 +462,14 @@ public class ValueSetProcessBase {
         boolean local = cs != null && (cs.getContent() == CodeSystemContentMode.COMPLETE || cs.getContent() == CodeSystemContentMode.FRAGMENT);
         if (!local && noServer) {
           return true;
+        }
+      }
+      if (noServer) {
+        // the same goes for a value set it imports
+        for (CanonicalType uri : inc.getValueSet()) {
+          if (context.findTxResource(ValueSet.class, uri.getValue(), ExtensionUtilities.getVersionResolutionRules(uri), null, vs) == null) {
+            return true;
+          }
         }
       }
     }

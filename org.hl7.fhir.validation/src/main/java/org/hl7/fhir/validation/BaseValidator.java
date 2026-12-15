@@ -687,27 +687,43 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    * Checks the regexes in a FHIRPath expression (checkRegex): the patterns of matches(), matchesFull() and
    * replaceMatches() that are string literals (a pattern that is worked out when the expression runs can't be checked)
    */
-  protected void checkFHIRPathRegexes(List<ValidationMessage> errors, NodeStack stack, ExpressionNode node) {
-    if (node == null) {
-      return;
+  protected void checkFHIRPathRegexes(List<ValidationMessage> errors, NodeStack stack, ExpressionNode expression) {
+    // walked with a list of nodes still to look at, not by recursion: the parser limits how deeply an expression nests
+    // (FHIRPathEngine.MAX_PARSE_DEPTH) and how many operators it chains (MAX_OPERATOR_CHAIN), but a recursive walk goes
+    // a frame deeper for each operator of each chain, and there can be a full chain at every level of nesting
+    Deque<ExpressionNode> todo = new ArrayDeque<>();
+    if (expression != null) {
+      todo.push(expression);
     }
-    if (node.getKind() == ExpressionNode.Kind.Function && (node.getFunction() == ExpressionNode.Function.Matches
-        || node.getFunction() == ExpressionNode.Function.MatchesFull || node.getFunction() == ExpressionNode.Function.ReplaceMatches)
-        && node.getParameters() != null && !node.getParameters().isEmpty()) {
-      ExpressionNode p = node.getParameters().get(0);
-      if (p.getKind() == ExpressionNode.Kind.Constant && p.getConstant() != null && "string".equals(p.getConstant().fhirType())
-          && p.getInner() == null && p.getOpNext() == null) {
-        checkRegex(errors, stack, p.getConstant().primitiveValue());
+    while (!todo.isEmpty()) {
+      ExpressionNode node = todo.pop();
+      if (node.getKind() == ExpressionNode.Kind.Function && (node.getFunction() == ExpressionNode.Function.Matches
+          || node.getFunction() == ExpressionNode.Function.MatchesFull || node.getFunction() == ExpressionNode.Function.ReplaceMatches)
+          && node.getParameters() != null && !node.getParameters().isEmpty()) {
+        ExpressionNode p = node.getParameters().get(0);
+        if (p.getKind() == ExpressionNode.Kind.Constant && p.getConstant() != null && "string".equals(p.getConstant().fhirType())
+            && p.getInner() == null && p.getOpNext() == null) {
+          checkRegex(errors, stack, p.getConstant().primitiveValue());
+        }
+      }
+      // pushed in reverse, so that the regexes are reported in the order they appear in the expression
+      if (node.getOpNext() != null) {
+        todo.push(node.getOpNext());
+      }
+      if (node.getGroup() != null) {
+        todo.push(node.getGroup());
+      }
+      if (node.getInner() != null) {
+        todo.push(node.getInner());
+      }
+      if (node.getParameters() != null) {
+        for (int i = node.getParameters().size() - 1; i >= 0; i--) {
+          if (node.getParameters().get(i) != null) {
+            todo.push(node.getParameters().get(i));
+          }
+        }
       }
     }
-    if (node.getParameters() != null) {
-      for (ExpressionNode p : node.getParameters()) {
-        checkFHIRPathRegexes(errors, stack, p);
-      }
-    }
-    checkFHIRPathRegexes(errors, stack, node.getInner());
-    checkFHIRPathRegexes(errors, stack, node.getGroup());
-    checkFHIRPathRegexes(errors, stack, node.getOpNext());
   }
 
   /**

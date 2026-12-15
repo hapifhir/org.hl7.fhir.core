@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * displayWarnings on /validateResource: whether a wrong display is a warning rather than an error, for this request.
@@ -29,6 +30,14 @@ class DisplayWarningsParamTests {
   void displayWarningsNotGivenLeavesItToTheServer() {
     assertNull(handler.getInstanceValidatorParameters("resourceIdRule=required").getDisplayWarnings());
     assertNull(handler.getInstanceValidatorParameters(null).getDisplayWarnings());
+  }
+
+  @Test
+  void displayWarningsThatIsNeitherTrueNorFalseIsRefused() {
+    // not read as false: that would quietly turn the server's own setting off
+    assertThrows(IllegalArgumentException.class, () -> handler.getInstanceValidatorParameters("displayWarnings=yes"));
+    assertThrows(IllegalArgumentException.class, () -> handler.getInstanceValidatorParameters("displayWarnings=TRUE"));
+    assertThrows(IllegalArgumentException.class, () -> handler.getInstanceValidatorParameters("displayWarnings=1"));
   }
 
   @Test

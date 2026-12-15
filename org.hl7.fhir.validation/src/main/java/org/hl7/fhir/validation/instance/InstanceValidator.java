@@ -6182,40 +6182,39 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return true;
   }
 
+  /**
+   * The Provenance that the element is the target of, when that Provenance is the resource of an entry of a Bundle
+   * (where a signing Provenance is - see the signatures page); null for any other element
+   */
+  private Element signingProvenanceInBundle(Element source) {
+    Element provenance = source == null ? null : source.getParentForValidator();
+    Element entry = provenance == null ? null : provenance.getParentForValidator();
+    Element bundle = entry == null ? null : entry.getParentForValidator();
+    if ("target".equals(source == null ? null : source.getName()) && provenance != null && "Provenance".equals(provenance.fhirType())
+        && provenance.getSpecial() == SpecialElement.BUNDLE_ENTRY && bundle != null && bundle.getProperty().isResource() && "Bundle".equals(bundle.fhirType())) {
+      return provenance;
+    }
+    return null;
+  }
+
   public ResolvedReference localResolve(String ref, NodeStack stack, List<ValidationMessage> errors, String path, Element rootResource, Element groupingResource, Element source, BooleanHolder bh) {
-    if ("#/".equals(ref)) {
-      // the Bundle the resource is an entry in - only for a signing Provenance's target (see the signatures page):
-      // Provenance.target, in a Provenance that is itself the resource of an entry of the Bundle. Anywhere else (a
-      // contained resource, another element), '#/' doesn't resolve
-      Element provenance = source == null ? null : source.getParentForValidator();
-      Element entry = provenance == null ? null : provenance.getParentForValidator();
-      Element bundle = entry == null ? null : entry.getParentForValidator();
-      if ("target".equals(source == null ? null : source.getName()) && provenance != null && "Provenance".equals(provenance.fhirType())
-          && provenance.getSpecial() == SpecialElement.BUNDLE_ENTRY && bundle != null && bundle.getProperty().isResource() && "Bundle".equals(bundle.fhirType())) {
+    if ("#/".equals(ref) || "#".equals(ref)) {
+      // in the target of a signing Provenance (see the signatures page) - Provenance.target, in a Provenance that is
+      // itself the resource of an entry of a Bundle - '#/' is the Bundle, and '#' the Provenance itself (it signs
+      // itself as well as the Bundle). Anywhere else (a contained resource, another element), '#/' doesn't resolve,
+      // and '#' is the container resource, as below
+      Element provenance = signingProvenanceInBundle(source);
+      if (provenance != null) {
+        Element target = "#".equals(ref) ? provenance : provenance.getParentForValidator().getParentForValidator();
         ResolvedReference rr = new ResolvedReference();
-        rr.setResource(bundle);
-        rr.setFocus(bundle);
+        rr.setResource(target);
+        rr.setFocus(target);
         rr.setExternal(false);
-        rr.setStack(new NodeStack(context, bundle, bundle.fhirType(), validationLanguage));
+        rr.setStack(new NodeStack(context, target, target.fhirType(), validationLanguage));
         return rr;
       }
-      return null;
-    }
-    if ("#".equals(ref)) {
-      // a signing Provenance's target of '#' is the Provenance itself (it signs itself as well as the Bundle - see the
-      // signatures page): only for Provenance.target, in a Provenance that is the resource of an entry of a Bundle.
-      // Elsewhere, '#' is the container resource, as below
-      Element provenance = source == null ? null : source.getParentForValidator();
-      Element entry = provenance == null ? null : provenance.getParentForValidator();
-      Element bundle = entry == null ? null : entry.getParentForValidator();
-      if ("target".equals(source == null ? null : source.getName()) && provenance != null && "Provenance".equals(provenance.fhirType())
-          && provenance.getSpecial() == SpecialElement.BUNDLE_ENTRY && bundle != null && bundle.getProperty().isResource() && "Bundle".equals(bundle.fhirType())) {
-        ResolvedReference rr = new ResolvedReference();
-        rr.setResource(provenance);
-        rr.setFocus(provenance);
-        rr.setExternal(false);
-        rr.setStack(new NodeStack(context, provenance, provenance.fhirType(), validationLanguage));
-        return rr;
+      if ("#/".equals(ref)) {
+        return null;
       }
     }
     if (ref.startsWith("#")) {

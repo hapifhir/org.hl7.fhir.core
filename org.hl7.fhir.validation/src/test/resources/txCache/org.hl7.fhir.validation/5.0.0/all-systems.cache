@@ -4301,3 +4301,103 @@ v: {
 
 }
 -------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "application/fhir+xml"
+}, "url": "urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d", "version": "1", "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "application/fhir+xml",
+  "code" : "application/fhir+xml",
+  "system" : "urn:ietf:bcp:13",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n7ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Analysing urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1 for validation purposes\n7ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Parameters: disp-lang=en-US, generate-narrative\n8ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n8ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: \"urn:ietf:bcp:13|null\"\n9ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Validate \"[undefined#application/fhir+xml (\"undefined\")]\" and infer system\n9ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Check \"undefined#application/fhir+xml\"\n10ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n11ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"application/fhir+xml\" found in urn:ietf:bcp:13|null\n12ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n13ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n13ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n13ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"application/fhir+xml\" found in urn:ietf:bcp:13|null",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "application/fhir+xml"
+}, "url": "http://hl7.org/fhir/ValueSet/mimetypes", "version": "5.0.0", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "application/fhir+xml",
+  "code" : "application/fhir+xml",
+  "system" : "urn:ietf:bcp:13",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Analysing http://hl7.org/fhir/ValueSet/mimetypes|5.0.0 for validation purposes\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Parameters: disp-lang=en-US, generate-narrative\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: CodeSystem found: \"urn:ietf:bcp:13|null\"\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Validate \"[undefined#application/fhir+xml (\"undefined\")]\" and infer system\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Check \"undefined#application/fhir+xml\"\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: check code in (urn:ietf:bcp:13) at \n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Code \"application/fhir+xml\" found in urn:ietf:bcp:13|null\n3ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n4ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n4ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: check code in (urn:ietf:bcp:13) at \n4ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Code \"application/fhir+xml\" found in urn:ietf:bcp:13|null",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "application/xmldsig+xml"
+}, "url": "urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d", "version": "1", "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "application/xmldsig+xml",
+  "code" : "application/xmldsig+xml",
+  "system" : "urn:ietf:bcp:13",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Analysing urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1 for validation purposes\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Parameters: disp-lang=en-US, generate-narrative\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: \"urn:ietf:bcp:13|null\"\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Validate \"[undefined#application/xmldsig+xml (\"undefined\")]\" and infer system\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Check \"undefined#application/xmldsig+xml\"\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"application/xmldsig+xml\" found in urn:ietf:bcp:13|null\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n2ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"application/xmldsig+xml\" found in urn:ietf:bcp:13|null",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "application/xmldsig+xml"
+}, "url": "http://hl7.org/fhir/ValueSet/mimetypes", "version": "5.0.0", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "application/xmldsig+xml",
+  "code" : "application/xmldsig+xml",
+  "system" : "urn:ietf:bcp:13",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Analysing http://hl7.org/fhir/ValueSet/mimetypes|5.0.0 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: CodeSystem found: \"urn:ietf:bcp:13|null\"\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Validate \"[undefined#application/xmldsig+xml (\"undefined\")]\" and infer system\n1ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Check \"undefined#application/xmldsig+xml\"\n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: check code in (urn:ietf:bcp:13) at \n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Code \"application/xmldsig+xml\" found in urn:ietf:bcp:13|null\n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: check code in (urn:ietf:bcp:13) at \n2ms http://hl7.org/fhir/ValueSet/mimetypes|5.0.0: Code \"application/xmldsig+xml\" found in urn:ietf:bcp:13|null",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------

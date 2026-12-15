@@ -3033,7 +3033,7 @@ public class ProfileUtilities {
     if (elist.size() == 2) {
       dest.getExtension().remove(elist.get(1));
     }
-    mergeTypeSpecifiers(dest, source, path, srcSD);
+    mergeTypeSpecifiers(dest, source, path, derivedSrc, srcSD);
     updateExtensionsFromDefinition(dest, source, derivedSrc, srcSD);
 
     for (ElementDefinition ed : obligationProfileElements) {
@@ -3665,13 +3665,14 @@ public class ProfileUtilities {
    * order-sign hook, CRDOrderSignContext, a profile of CDSHookOrderSignContext that profiles draftOrders.
    * <p>
    * Where the base has type-specifiers, anything else in the differential - a condition the base doesn't have, a type
-   * that can't be found or isn't derived from the base's - is ignored, with a warning. Where the base has none, this
+   * that can't be found or isn't derived from the base's, or no type at all - is ignored, with a warning. Where the base has none, this
    * does nothing: the differential's type-specifiers are added to the snapshot, as any other extension is
    */
-  private void mergeTypeSpecifiers(ElementDefinition dest, ElementDefinition source, String path, StructureDefinition srcSD) {
+  private void mergeTypeSpecifiers(ElementDefinition dest, ElementDefinition source, String path, StructureDefinition destSD, StructureDefinition srcSD) {
     if (!source.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC) || !dest.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC)) {
       return; // where the base has none, the differential's are added as any other extension is
     }
+    Set<Extension> replaced = new HashSet<>();
     for (Extension sext : source.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_SPEC)) {
       String condition = ExtensionUtilities.readStringExtension(sext, "condition");
       String type = ExtensionUtilities.readStringExtension(sext, "type");
@@ -3688,7 +3689,12 @@ public class ProfileUtilities {
         continue;
       }
       String baseType = ExtensionUtilities.readStringExtension(dext, "type");
-      if (type == null || type.equals(baseType)) {
+      if (type == null) {
+        addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, path,
+          context.formatMessage(I18nConstants.SD_TYPE_SPEC_NO_TYPE, condition, dest.getPath(), baseType), IssueSeverity.WARNING));
+        continue;
+      }
+      if (type.equals(baseType)) {
         continue;
       }
       StructureDefinition sd = context.fetchResource(StructureDefinition.class, type, IWorkerContext.VersionResolutionRules.defaultRule());
@@ -3701,6 +3707,14 @@ public class ProfileUtilities {
       } else {
         dext.getExtensionByUrl("type").setValue(sext.getExtensionByUrl("type").getValue());
         markExtensionSource(dext, true, srcSD);
+        replaced.add(dext);
+      }
+    }
+    // the base's type-specifiers that stand are marked as any other extension the differential can't override is
+    // (updateExtensionsFromDefinition, NON_OVERRIDING_ED_URLS)
+    for (Extension t : dest.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_SPEC)) {
+      if (!replaced.contains(t)) {
+        markExtensionSource(t, true, destSD);
       }
     }
   }

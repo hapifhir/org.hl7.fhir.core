@@ -1790,11 +1790,12 @@ public class StructureDefinitionValidator extends BaseValidator {
       Element valueSet = binding.getNamedChild("valueSet", false);
       String ref = valueSet.hasPrimitiveValue() ? valueSet.primitiveValue() : valueSet.getNamedChildValue("reference", false);
       if (warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), !snapshot || ref != null, I18nConstants.SD_ED_SHOULD_BIND_WITH_VS, path)) {
-        Resource vs = context.findTxResource(Resource.class, ref, ElementModelUtilities.getVersionResolutionRules(valueSet));
+        Resource vs = isFragment(ref) ? findContained(profile, ref) : context.findTxResource(Resource.class, ref, ElementModelUtilities.getVersionResolutionRules(valueSet));
 
         // just because we can't resolve it directly doesn't mean that terminology server can't. Check with it
+        // (but not for a contained value set: that's in the profile, or nowhere)
 
-        if (warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs != null || serverSupportsValueSet(ref), I18nConstants.SD_ED_BIND_UNKNOWN_VS, path, ref)) {
+        if (warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs != null || (!isFragment(ref) && serverSupportsValueSet(ref)), I18nConstants.SD_ED_BIND_UNKNOWN_VS, path, ref)) {
           if (vs != null) {
             ok = rule(errors, "2025-07-15", IssueType.BUSINESSRULE, stack.getLiteralPath(), !vs.hasUserData(UserDataNames.RESOURCE_INTERNAL_USE_ONLY), I18nConstants.RESOURCE_INTERNAL_USE_ONLY, "ValueSet", vs.getSourcePackage() != null ? vs.getSourcePackage().getVID() : "??") && ok;
             if (rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs instanceof ValueSet, I18nConstants.SD_ED_BIND_NOT_VS, path, ref, vs.fhirType())) {
@@ -1815,7 +1816,7 @@ public class StructureDefinitionValidator extends BaseValidator {
     if (binding.hasChildren("additional")) {
       int i = 0;
       for (Element ab : binding.getChildren("additional")) {
-         ok = validateAdditionalBinding(errors, ab, stack.push(ab, i, null, null), snapshot, path, experimental) && ok;
+         ok = validateAdditionalBinding(errors, ab, stack.push(ab, i, null, null), snapshot, path, experimental, profile) && ok;
          i++;
       }
     }
@@ -1832,18 +1833,39 @@ public class StructureDefinitionValidator extends BaseValidator {
     return ok;
   }
   
-  private boolean validateAdditionalBinding(List<ValidationMessage> errors, Element binding, NodeStack stack, boolean snapshot, String path, boolean experimental) {
+  /** whether the reference is to a resource contained in the resource that makes it (#id) */
+  private boolean isFragment(String ref) {
+    return ref != null && ref.startsWith("#");
+  }
+
+  /**
+   * The resource contained in the profile that a fragment reference (#id) is to, if there is one: a contained
+   * resource is in the resource that refers to it, and nowhere else - not in the context, nor on a terminology server
+   */
+  private Resource findContained(StructureDefinition profile, String ref) {
+    if (profile != null) {
+      for (Resource c : profile.getContainedList()) {
+        if (ref.substring(1).equals(c.getIdBase())) {
+          return c;
+        }
+      }
+    }
+    return null;
+  }
+
+  private boolean validateAdditionalBinding(List<ValidationMessage> errors, Element binding, NodeStack stack, boolean snapshot, String path, boolean experimental, StructureDefinition profile) {
     boolean ok = true;
 
     if (binding.hasChild("valueSet", false)) {
       Element valueSet = binding.getNamedChild("valueSet", false);
       String ref = valueSet.hasPrimitiveValue() ? valueSet.primitiveValue() : valueSet.getNamedChildValue("reference", false);
       if (warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), !snapshot || ref != null, I18nConstants.SD_ED_SHOULD_BIND_WITH_VS, path)) {
-        Resource vs = context.fetchResource(Resource.class, ref, ElementModelUtilities.getVersionResolutionRules(valueSet));
+        Resource vs = isFragment(ref) ? findContained(profile, ref) : context.fetchResource(Resource.class, ref, ElementModelUtilities.getVersionResolutionRules(valueSet));
 
         // just because we can't resolve it directly doesn't mean that terminology server can't. Check with it
+        // (but not for a contained value set: that's in the profile, or nowhere)
 
-        if (warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs != null || serverSupportsValueSet(ref), I18nConstants.SD_ED_BIND_UNKNOWN_VS, path, ref)) {
+        if (warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs != null || (!isFragment(ref) && serverSupportsValueSet(ref)), I18nConstants.SD_ED_BIND_UNKNOWN_VS, path, ref)) {
           if (vs != null) {
             ok = rule(errors, "2025-07-15", IssueType.BUSINESSRULE, stack.getLiteralPath(), !vs.hasUserData(UserDataNames.RESOURCE_INTERNAL_USE_ONLY), I18nConstants.RESOURCE_INTERNAL_USE_ONLY, "ValueSet", vs.getSourcePackage() != null ? vs.getSourcePackage().getVID() : "??") && ok;
             if (rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs instanceof ValueSet, I18nConstants.SD_ED_BIND_NOT_VS, path, ref, vs.fhirType())) {
@@ -1873,11 +1895,12 @@ public class StructureDefinitionValidator extends BaseValidator {
       Element vv = valueSet.getNamedChild("value");
       String ref = vv.hasPrimitiveValue() ? vv.primitiveValue() : vv.getNamedChildValue("reference", false);
       if (warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), !snapshot || ref != null, I18nConstants.SD_ED_SHOULD_BIND_WITH_VS, path)) {
-        Resource vs = context.fetchResource(Resource.class, ref, ElementModelUtilities.getVersionResolutionRules(vv));
+        Resource vs = isFragment(ref) ? findContained(profile, ref) : context.fetchResource(Resource.class, ref, ElementModelUtilities.getVersionResolutionRules(vv));
 
         // just because we can't resolve it directly doesn't mean that terminology server can't. Check with it
+        // (but not for a contained value set: that's in the profile, or nowhere)
 
-        if (warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs != null || serverSupportsValueSet(ref), I18nConstants.SD_ED_BIND_UNKNOWN_VS, path, ref)) {
+        if (warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs != null || (!isFragment(ref) && serverSupportsValueSet(ref)), I18nConstants.SD_ED_BIND_UNKNOWN_VS, path, ref)) {
           if (vs != null) {
             if (rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs instanceof ValueSet, I18nConstants.SD_ED_BIND_NOT_VS, path, ref, vs.fhirType())) {              
               ValueSet vsr = (ValueSet) vs;

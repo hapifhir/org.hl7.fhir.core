@@ -8,6 +8,7 @@ import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.services.validation.constants.ReferenceValidationPolicy;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
+import org.hl7.fhir.utilities.ByteProvider;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.FileUtilities;
@@ -26,6 +27,7 @@ import org.hl7.fhir.validation.tests.utilities.TestUtilities;
 import org.junit.jupiter.api.*;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -249,6 +251,34 @@ public class ValidationEngineTests {
     ve.setDisplayWarnings(true);
     Assertions.assertTrue(ve.getValidator(FhirFormat.JSON, new InstanceValidatorParameters()).getSettings().isDisplayWarningMode());
     Assertions.assertFalse(ve.getValidator(FhirFormat.JSON, new InstanceValidatorParameters().setDisplayWarnings(false)).getSettings().isDisplayWarningMode());
+  }
+
+  // a patient whose marital status has the right code and the wrong display
+  private static final String WRONG_DISPLAY = "{\"resourceType\" : \"Patient\", \"maritalStatus\" : {\"coding\" : [{"
+    + "\"system\" : \"http://terminology.hl7.org/CodeSystem/v3-MaritalStatus\", \"code\" : \"M\", \"display\" : \"Unmarried\"}]}}";
+
+  private String displayIssueSeverity(ValidationEngine ve, InstanceValidatorParameters params) throws Exception {
+    OperationOutcome op = ve.validate("test", ByteProvider.forBytes(WRONG_DISPLAY.getBytes(StandardCharsets.UTF_8)), FhirFormat.JSON, params, null);
+    String severity = null;
+    for (OperationOutcomeIssueComponent iss : op.getIssueList()) {
+      if (iss.getDetails().getText().contains("Unmarried")) {
+        Assertions.assertNull(severity, "more than one issue about the display");
+        severity = iss.getSeverity().toCode();
+      }
+    }
+    return severity;
+  }
+
+  @Test
+  @DisplayName("A wrong display is an error, or a warning when display issues are warnings - by the engine's setting, or the parameters of one validation")
+  void displayWarningsChangeTheSeverityOfAWrongDisplay() throws Exception {
+    ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
+    ve.setDisplayWarnings(false);
+    assertEquals("error", displayIssueSeverity(ve, new InstanceValidatorParameters()));
+    assertEquals("warning", displayIssueSeverity(ve, new InstanceValidatorParameters().setDisplayWarnings(true)));
+    ve.setDisplayWarnings(true);
+    assertEquals("warning", displayIssueSeverity(ve, new InstanceValidatorParameters()));
+    assertEquals("error", displayIssueSeverity(ve, new InstanceValidatorParameters().setDisplayWarnings(false)));
   }
 
   @Test

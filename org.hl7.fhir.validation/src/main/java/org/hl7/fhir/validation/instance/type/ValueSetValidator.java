@@ -183,6 +183,7 @@ public class ValueSetValidator extends BaseValidator {
     private Element acceptable; // the designation that gives the code system's display, if there is one
     private NodeStack acceptableStack;
     private boolean displayOnly; // only checking whether the display is valid (the code is checked by another request)
+    private VSCodingValidationRequest displayCheck; // the displayOnly request that checks the display, when a designation gives the code system's display
 
     public VSCodingValidationRequest(NodeStack stack, Coding code) {
       super(code);
@@ -358,6 +359,18 @@ public class ValueSetValidator extends BaseValidator {
       int i = 0;
       for (Element ve : valuesets) {
         String v = ve.getValue();
+        if (v != null && v.startsWith("#")) {
+          // a value set contained in this one: it's here, or nowhere (not in the context, nor on a terminology server)
+          Element contained = findContained(vsSrc, v);
+          NodeStack ns = stack.push(ve, i, ve.getProperty().getDefinition(), ve.getProperty().getDefinition());
+          if (contained == null) {
+            warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns.getLiteralPath(), false, I18nConstants.VALUESET_REFERENCE_UNKNOWN, v);
+          } else {
+            warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns.getLiteralPath(), "ValueSet".equals(contained.fhirType()), I18nConstants.VALUESET_REFERENCE_INVALID_TYPE, v, contained.fhirType());
+          }
+          i++;
+          continue;
+        }
         ValueSet vs = context.findTxResource(ValueSet.class, v, ElementModelUtilities.getVersionResolutionRules(ve));
         if (vs == null) {
           // we couldn't find it, but it might be an implicit value set 
@@ -402,7 +415,7 @@ public class ValueSetValidator extends BaseValidator {
           ok = rule(errors, "2024-02-10", IssueType.INVALID, stack, cs.size() == 1, version == null ? I18nConstants.VALUESET_INCLUDE_CS_MULTI_FOUND : I18nConstants.VALUESET_INCLUDE_CSVER_MULTI_FOUND, system, version) && ok;   
         }
       }
-      if (version == null) {
+      if (version == null && !system.startsWith("#")) {
         CodeSystem cs = context.fetchCodeSystem(system, ElementModelUtilities.getVersionResolutionRules(include));
 
         if (cs != null && !CodeSystemUtilities.isExemptFromMultipleVersionChecking(system) && fetcher != null && ElementModelUtilities.getVersionResolutionRules(include) != VersionResolutionRules.LATEST) {
@@ -417,9 +430,12 @@ public class ValueSetValidator extends BaseValidator {
 
     CodeSystemChecker csChecker = getSystemValidator(system, errors);
     CodeSystem cs = null;
+    // a system that is a reference to a contained code system (#id) has been looked for in the value set, above (and
+    // reported: it has to be the code system's url). It's not looked for anywhere else
+    boolean fragment = system != null && system.startsWith("#");
     if (!Utilities.noString(system)) {
-      cs = context.fetchCodeSystem(system, ElementModelUtilities.getVersionResolutionRules(include), version, null);
-      if (cs == null) {
+      cs = fragment ? null : context.fetchCodeSystem(system, ElementModelUtilities.getVersionResolutionRules(include), version, null);
+      if (cs == null && !fragment) {
         // can we get it from a terminology server? 
         cs = context.findTxResource(CodeSystem.class, system, ElementModelUtilities.getVersionResolutionRules(include), version, null);
       }
@@ -466,7 +482,7 @@ public class ValueSetValidator extends BaseValidator {
             }
           }
         }
-        ValueSet vs = context.findTxResource(ValueSet.class, system, ElementModelUtilities.getVersionResolutionRules(include), version, null);
+        ValueSet vs = fragment ? null : context.findTxResource(ValueSet.class, system, ElementModelUtilities.getVersionResolutionRules(include), version, null);
         if (vs != null) {
           validateConcepts = false;
           List<String> systems = TerminologyUtilities.listSystems(vs);
@@ -505,7 +521,12 @@ public class ValueSetValidator extends BaseValidator {
                     systemOk = validateValueSetIncludeConcept(errors, concept, stack, stack.push(concept, cc, null, null), system, version, csChecker, cs != null, vss);
                     first = false;
                   } else if (systemOk) {
-                    batch.add(prepareValidateValueSetIncludeConcept(errors, concept, stack.push(concept, cc, null, null), system, version, csChecker));
+                    VSCodingValidationRequest req = prepareValidateValueSetIncludeConcept(errors, concept, stack.push(concept, cc, null, null), system, version, csChecker);
+                    batch.add(req);
+                    if (req.displayCheck != null) {
+                      // whether the display is valid too goes in the same batch
+                      batch.add(req.displayCheck);
+                    }
                     if (batch.size() > VALIDATION_BATCH_SIZE) {
                       executeValidationBatch(errors, vsid, retired, system, version, batch, stack, vss);
                       batch.clear();
@@ -563,6 +584,9 @@ public class ValueSetValidator extends BaseValidator {
         context.validateCodeBatch(txOptions(baseStack, vss), batch, null);
         log.debug("  :   .. "+(System.currentTimeMillis()-t)+"ms");
         for (VSCodingValidationRequest cv : batch) {
+          if (cv.displayOnly) {
+            continue; // read with the request for the code, below
+          }
           if (version == null) {
             warningOrError(!retired, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE, system, cv.getCoding().getCode(), cv.getResult().getMessage());
           } else {
@@ -570,7 +594,8 @@ public class ValueSetValidator extends BaseValidator {
           }
           processConceptIssues(errors, cv.getStack().getElement(), cv.getStack(), system, version, cv.getResult(), cv.display, cv.acceptable, cv.acceptableStack);
           if (cv.getResult().isOk()) {
-            checkAcceptableNotNeeded(errors, cv.getStack(), system, version, cv.getCoding().getCode(), cv.display, cv.acceptable, cv.getResult(), vss);
+            checkAcceptableNotNeeded(errors, cv.getStack(), system, version, cv.getCoding().getCode(), cv.display, cv.acceptable, cv.getResult(),
+              cv.displayCheck == null ? null : cv.displayCheck.getResult(), vss);
           }
         }
       }
@@ -578,17 +603,15 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   private boolean validateValueSetIncludeConcept(List<ValidationMessage> errors, Element concept, NodeStack stackInc, NodeStack stack, String system, String version, CodeSystemChecker slv, boolean locallyKnownCodeSystem, ValueSet vs) {
-    String code = concept.getChildValue("code");
-    String display = concept.getChildValue("display");
-    slv.checkConcept(code, display);
-    // where there's a designation giving the code system's display, that's what has to be right, not the display
-    Element acceptable = findAcceptableDesignation(concept);
-    NodeStack acceptableStack = acceptable == null ? null : stack.push(acceptable, concept.getChildrenByName("designation").indexOf(acceptable), null, null);
-    String checkDisplay = acceptable == null ? display : acceptable.getNamedChildValue("value");
+    VSCodingValidationRequest req = prepareValidateValueSetIncludeConcept(errors, concept, stack, system, version, slv);
+    String code = req.getCoding().getCode();
+    String display = req.display;
+    Element acceptable = req.acceptable;
+    NodeStack acceptableStack = req.acceptableStack;
 
     if (!settings.isNoTerminologyChecks()) {
       if (version == null) {
-        ValidationResult vv = context.validateCode(txOptions(stack, vs), new Coding(system, code, checkDisplay), null);
+        ValidationResult vv = context.validateCode(txOptions(stack, vs), req.getCoding(), null);
         if (vv.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
           if (isExampleUrl(system)) {
             if (settings.isAllowExamplesInReferences()) {
@@ -609,11 +632,11 @@ public class ValueSetValidator extends BaseValidator {
             hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, false, vv.getMessage());
           }
           if (ok) {
-            checkAcceptableNotNeeded(errors, stack, system, version, code, display, acceptable, vv, vs);
+            checkAcceptableNotNeeded(errors, stack, system, version, code, display, acceptable, vv, null, vs);
           }
         }
       } else {
-        ValidationResult vv = context.validateCode(txOptions(stack, null), new Coding(system, code, checkDisplay).setVersion(version), null);
+        ValidationResult vv = context.validateCode(txOptions(stack, null), req.getCoding(), null);
         if (vv.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
           warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_UNC_SYSTEM_WARNING_VER, system+"#"+version, vv.getMessage());            
           return false;        
@@ -626,12 +649,22 @@ public class ValueSetValidator extends BaseValidator {
             hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, false, vv.getMessage());
           }
           if (ok) {
-            checkAcceptableNotNeeded(errors, stack, system, version, code, display, acceptable, vv, null);
+            checkAcceptableNotNeeded(errors, stack, system, version, code, display, acceptable, vv, null, null);
           }
         }
       }
     }
     return true;
+  }
+
+  /** the resource contained in the value set that a fragment reference (#id) is to, if there is one */
+  private Element findContained(Element vs, String ref) {
+    for (Element contained : vs.getChildrenByName("contained")) {
+      if (ref.substring(1).equals(contained.getIdBase())) {
+        return contained;
+      }
+    }
+    return null;
   }
 
   private Element findAcceptableDesignation(Element concept) {
@@ -644,30 +677,33 @@ public class ValueSetValidator extends BaseValidator {
     return null;
   }
 
-  private boolean hasInvalidDisplay(ValidationResult vr) {
+  // the issue that says the display is wrong, if there is one
+  private OperationOutcome.OperationOutcomeIssueComponent invalidDisplayIssue(ValidationResult vr) {
     for (OperationOutcome.OperationOutcomeIssueComponent iss : vr.getIssues()) {
       if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display")) {
-        return true;
+        return iss;
       }
     }
-    return false;
+    return null;
+  }
+
+  private boolean hasInvalidDisplay(ValidationResult vr) {
+    return invalidDisplayIssue(vr) != null;
   }
 
   private String invalidDisplayMessage(ValidationResult vr) {
-    for (OperationOutcome.OperationOutcomeIssueComponent iss : vr.getIssues()) {
-      if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display")) {
-        return iss.getDetails().getText();
-      }
-    }
-    return vr.getMessage();
+    OperationOutcome.OperationOutcomeIssueComponent iss = invalidDisplayIssue(vr);
+    return iss == null ? vr.getMessage() : iss.getDetails().getText();
   }
 
   /**
    * Where there's a designation giving the code system's display, and the display is already a valid display
-   * for the code, the designation isn't needed (a hint). vr is the result of checking the designation's value, and
-   * source the value set that check was made for (for its supplements), if it was
+   * for the code, the designation isn't needed (a hint). vr is the result of checking the designation's value,
+   * displayResult the result of checking the display, if that has been done already (in the batch: see
+   * VSCodingValidationRequest.displayCheck), and source the value set that check was made for (for its supplements),
+   * if it was
    */
-  private void checkAcceptableNotNeeded(List<ValidationMessage> errors, NodeStack stack, String system, String version, String code, String display, Element acceptable, ValidationResult vr, ValueSet source) {
+  private void checkAcceptableNotNeeded(List<ValidationMessage> errors, NodeStack stack, String system, String version, String code, String display, Element acceptable, ValidationResult vr, ValidationResult displayResult, ValueSet source) {
     if (acceptable == null || Utilities.noString(display)) {
       return;
     }
@@ -675,7 +711,7 @@ public class ValueSetValidator extends BaseValidator {
     if (display.equals(acceptable.getNamedChildValue("value"))) {
       valid = vr.isOk() && !hasInvalidDisplay(vr);
     } else {
-      ValidationResult dvr = context.validateCode(txOptions(stack, source), new Coding(system, code, display).setVersion(version), null);
+      ValidationResult dvr = displayResult != null ? displayResult : context.validateCode(txOptions(stack, source), new Coding(system, code, display).setVersion(version), null);
       valid = dvr.isOk() && !hasInvalidDisplay(dvr);
     }
     hint(errors, "2026-12-11", IssueType.INFORMATIONAL, stack, !valid, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED, display, system, code);
@@ -713,6 +749,15 @@ public class ValueSetValidator extends BaseValidator {
     req.display = display;
     req.acceptable = acceptable;
     req.acceptableStack = acceptable == null ? null : stack.push(acceptable, concept.getChildrenByName("designation").indexOf(acceptable), null, null);
+    if (acceptable != null && !Utilities.noString(display) && !display.equals(acceptable.getNamedChildValue("value"))) {
+      // is the display a valid display too? Then the designation isn't needed (checkAcceptableNotNeeded)
+      Coding dc = new Coding(system, code, display);
+      if (version != null) {
+        dc.setVersion(version);
+      }
+      req.displayCheck = new VSCodingValidationRequest(stack, dc);
+      req.displayCheck.displayOnly = true;
+    }
     return req;
   }
 

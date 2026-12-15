@@ -7,6 +7,8 @@ import java.net.URL;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * An {@link IHTTPAuthenticationProvider} implementation that provides authentication information for specific URLs by
@@ -15,6 +17,9 @@ import java.util.Map;
  */
 @Slf4j
 public class ServerDetailsPOJOHTTPAuthProvider implements IHTTPAuthenticationProvider {
+
+  // the servers (url|type) already warned about for an authentication type that isn't known
+  private static final Set<String> WARNED_UNKNOWN_TYPES = ConcurrentHashMap.newKeySet();
 
   private final Iterable<ServerDetailsPOJO> servers;
 
@@ -50,11 +55,10 @@ public class ServerDetailsPOJOHTTPAuthProvider implements IHTTPAuthenticationPro
   @Override
   public Map<String, String> getHeaders(URL url) {
     ServerDetailsPOJO serverDetails = getServerDetails(url);
-    HTTPAuthenticationMode authenticationMode = getHTTPAuthenticationMode(serverDetails);
-
-    if (authenticationMode == null) {
-      return Collections.emptyMap();
+    if (serverDetails == null) {
+      return Collections.emptyMap(); // not one of the servers: nothing to add
     }
+    HTTPAuthenticationMode authenticationMode = getHTTPAuthenticationMode(serverDetails);
 
     Map<String, String> headers = new HashMap<>();
     switch (authenticationMode) {
@@ -82,7 +86,7 @@ public class ServerDetailsPOJOHTTPAuthProvider implements IHTTPAuthenticationPro
   /**
    * The authentication mode the server details ask for: basic, token or apikey (in any case). No type, or none, is
    * no authentication. So is a type that isn't known, with a warning in the log: requests to that server go without
-   * credentials
+   * credentials. This is asked for every request, so the warning is given once for each server and type
    */
   public static HTTPAuthenticationMode getHTTPAuthenticationMode(ServerDetailsPOJO serverDetails) {
     String type = serverDetails == null ? null : serverDetails.getAuthenticationType();
@@ -98,7 +102,9 @@ public class ServerDetailsPOJOHTTPAuthProvider implements IHTTPAuthenticationPro
     if (type.equalsIgnoreCase("apikey")) {
       return HTTPAuthenticationMode.APIKEY;
     }
-    log.warn("The server details for {} have an unknown authentication type '{}': no authentication will be used", serverDetails.getUrl(), type);
+    if (WARNED_UNKNOWN_TYPES.add(serverDetails.getUrl() + "|" + type)) {
+      log.warn("The server details for {} have an unknown authentication type '{}': no authentication will be used", serverDetails.getUrl(), type);
+    }
     return HTTPAuthenticationMode.NONE;
   }
 

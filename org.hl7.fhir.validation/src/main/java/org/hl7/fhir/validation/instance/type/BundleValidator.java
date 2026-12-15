@@ -243,13 +243,22 @@ public class BundleValidator extends BaseValidator {
     List<Element> signingEntries = signingEntries(bundle, signatureProvenances);
     // For discussion (not in the specification): a patient notes section (LOINC 51855-5) in a document's
     // Composition is left out of what the signatures sign, so that the patient can add notes to a signed
-    // document without breaking its signatures
+    // document without breaking its signatures. Only a section of the Composition itself, with the title the
+    // reader is shown for it ("Patient's Comments", in any case): each one is reported where it is, since nothing in it is
+    // covered by the signatures. Any other patient notes section is signed like the rest of the document
     List<Element> excluded = new ArrayList<>(signingEntries);
     if (!signatureProvenances.isEmpty()) {
-      List<Element> notes = patientNotesSections(bundle);
-      if (!notes.isEmpty()) {
-        excluded.addAll(notes);
-        hint(errors, "2026-12-09", IssueType.INFORMATIONAL, stack.getLiteralPath(), false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_EXCLUDED, notes.size());
+      for (PatientNotesSection notes : patientNotesSections(bundle)) {
+        String path = stack.getLiteralPath() + "." + notes.path;
+        if (notes.nested) {
+          hint(errors, "2026-12-15", IssueType.INFORMATIONAL, notes.section.line(), notes.section.col(), path, false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_NESTED);
+        } else if (!PATIENT_NOTES_TITLE.equalsIgnoreCase(notes.section.getNamedChildValue("title"))) { // case doesn't matter
+          hint(errors, "2026-12-15", IssueType.INFORMATIONAL, notes.section.line(), notes.section.col(), path, false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_TITLE,
+            PATIENT_NOTES_TITLE, notes.section.getNamedChildValue("title"));
+        } else {
+          excluded.add(notes.section);
+          warning(errors, "2026-12-09", IssueType.INFORMATIONAL, notes.section.line(), notes.section.col(), path, false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_EXCLUDED, PATIENT_NOTES_TITLE);
+        }
       }
     }
     boolean jades = false; // signatures of the JAdES proposal were checked, and others
@@ -263,6 +272,10 @@ public class BundleValidator extends BaseValidator {
           } else {
             others = true;
           }
+        } else if (isDigitalSignature(sig)) {
+          // a digital signature that isn't checked (no data, or a format the validator doesn't check): the other
+          // signatures leave it out of what they sign, so nothing vouches for it. validateSignature says why not
+          validateSignature(errors, bundle, resource, excluded, sig, stack);
         }
       }
     }
@@ -293,10 +306,24 @@ public class BundleValidator extends BaseValidator {
 
 
   private static final String PATIENT_NOTES_CODE = "51855-5";
+  private static final String PATIENT_NOTES_TITLE = "Patient's Comments";
+
+  /** a patient notes section (LOINC 51855-5) of a document's Composition: where it is, and whether it is inside another section */
+  private static class PatientNotesSection {
+    private final Element section;
+    private final String path; // from the Bundle
+    private final boolean nested;
+
+    PatientNotesSection(Element section, String path, boolean nested) {
+      this.section = section;
+      this.path = path;
+      this.nested = nested;
+    }
+  }
 
   /** The patient notes sections (LOINC 51855-5), at any depth, in a document Bundle's Composition (its first entry) */
-  private List<Element> patientNotesSections(Element bundle) {
-    List<Element> res = new ArrayList<>();
+  private List<PatientNotesSection> patientNotesSections(Element bundle) {
+    List<PatientNotesSection> res = new ArrayList<>();
     if (!"document".equals(bundle.getNamedChildValue("type"))) {
       return res;
     }
@@ -304,13 +331,16 @@ public class BundleValidator extends BaseValidator {
     Element entry = entries.isEmpty() ? null : entries.get(0);
     Element comp = entry == null ? null : entry.getNamedChild("resource", false);
     if (comp != null && "Composition".equals(comp.fhirType())) {
-      findPatientNotes(comp, res);
+      findPatientNotes(comp, ENTRY + "[0].resource", false, res);
     }
     return res;
   }
 
-  private void findPatientNotes(Element parent, List<Element> res) {
+  private void findPatientNotes(Element parent, String path, boolean nested, List<PatientNotesSection> res) {
+    int i = 0;
     for (Element section : parent.getChildrenByName("section")) {
+      String spath = path + ".section[" + i + "]";
+      i++;
       boolean notes = false;
       Element code = section.getNamedChild("code");
       if (code != null) {
@@ -319,9 +349,9 @@ public class BundleValidator extends BaseValidator {
         }
       }
       if (notes) {
-        res.add(section);
+        res.add(new PatientNotesSection(section, spath, nested));
       } else {
-        findPatientNotes(section, res);
+        findPatientNotes(section, spath, true, res);
       }
     }
   }
@@ -891,13 +921,29 @@ public class BundleValidator extends BaseValidator {
     }    
   }
 
-  /** a signature the validator checks: it has data, in a format the validator knows */
-  private static boolean isCheckableSignature(Element sig) {
-    return sig.hasChild("data") && Utilities.existsInList(signatureFormat(sig), "application/jose", SIG_FORMAT_JADES, "application/pkcs7-signature");
-  }
-
   /** a JWS in JSON serialization: the JAdES proposal (for discussion) */
   private static final String SIG_FORMAT_JADES = "application/jose+json";
+
+  /** the formats of the digital signatures the validator checks (validateSignature) */
+  private static final Set<String> CHECKED_SIGNATURE_FORMATS = Set.of("application/jose", SIG_FORMAT_JADES, "application/pkcs7-signature");
+
+  /**
+   * the formats that are digital signatures: the ones that are checked, and XML Digital Signature, which isn't. A
+   * signature in any other format (an image, say) is a representation of a signature, not a signature of the content
+   */
+  private static final Set<String> DIGITAL_SIGNATURE_FORMATS = Set.of("application/jose", SIG_FORMAT_JADES, "application/pkcs7-signature", "application/xmldsig+xml");
+
+  /** a signature the validator checks: it has data, in a format the validator checks */
+  private static boolean isCheckableSignature(Element sig) {
+    String fmt = signatureFormat(sig);
+    return sig.hasChild("data") && fmt != null && CHECKED_SIGNATURE_FORMATS.contains(fmt);
+  }
+
+  /** a digital signature, by its format: what '#' and the JAdES proposal leave out of what they sign, checked or not */
+  private static boolean isDigitalSignature(Element sig) {
+    String fmt = signatureFormat(sig);
+    return fmt != null && DIGITAL_SIGNATURE_FORMATS.contains(fmt);
+  }
 
   /** a signature's format: its sigFormat as a mime type, without parameters and in lower case (null if it has none) */
   private static String signatureFormat(Element sig) {
@@ -1826,7 +1872,9 @@ public class BundleValidator extends BaseValidator {
         if (count > 1) {
           throw new FHIRException(context.formatMessage(I18nConstants.BUNDLE_SIGNATURE_TARGET_AMBIGUOUS, ref, count));
         }
-        ba.write(composeCanonicalJson(target, null, jsonXml, isLexical(canon)));
+        // (what's left out of the Bundle is left out of the target too: the patient notes sections, when the target is
+        // the document's Composition, so that a signature on the Composition and one on the Bundle cover the same of it)
+        ba.write(composeCanonicalJson(target, excludedElements, jsonXml, isLexical(canon)));
       }
     }
     ba.write(']');
@@ -1841,7 +1889,7 @@ public class BundleValidator extends BaseValidator {
   private List<Element> digitalSignatures(Element provenance) {
     List<Element> res = new ArrayList<>();
     for (Element sig : provenance.getChildrenByName("signature")) {
-      if (Utilities.existsInList(signatureFormat(sig), "application/jose", SIG_FORMAT_JADES, "application/pkcs7-signature", "application/xmldsig+xml")) {
+      if (isDigitalSignature(sig)) {
         res.add(sig);
       }
     }

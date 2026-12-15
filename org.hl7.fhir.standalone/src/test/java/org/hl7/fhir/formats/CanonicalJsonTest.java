@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import org.hl7.fhir.utilities.json.JsonUtilities;
 
 public class CanonicalJsonTest {
 
@@ -86,10 +87,10 @@ public class CanonicalJsonTest {
     // things BigDecimal reads that aren't JSON numbers: written as given, the output wouldn't be JSON
     for (String v : new String[] {"+1", ".5", "1.", "01", "-", "1e", "1,2", " 1", "0x10", "NaN", ""}) {
       Assertions.assertThrows(NumberFormatException.class, () -> lexical(v), v);
-      Assertions.assertFalse(JsonCreatorCanonical.isJsonNumber(v), v);
+      Assertions.assertFalse(JsonUtilities.isJsonNumber(v), v);
     }
     for (String v : new String[] {"0", "-0", "10", "1.0", "0.5", "-1.25e-10", "1E5", "123456789012345678901234567890.10"}) {
-      Assertions.assertTrue(JsonCreatorCanonical.isJsonNumber(v), v);
+      Assertions.assertTrue(JsonUtilities.isJsonNumber(v), v);
     }
   }
 

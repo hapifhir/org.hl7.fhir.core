@@ -2203,7 +2203,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
           addCodeAndDescendents(wc, cs, inc.getSystem(), cs.getVersion(), def, null, expParams, imports, defEx, new AllConceptsFilter(allErrors), noInactive, exp.getProperty(), filters, exp, Integer.MAX_VALUE);
         }
       }
-    } else if ("concept".equals(fc.getProperty()) && fc.getOp() == FilterOperator.DESCENDENTOF) {
+    } else if (("concept".equals(fc.getProperty()) || "code".equals(fc.getProperty())) && fc.getOp() == FilterOperator.DESCENDENTOF) {
       // special: all codes in the target code system under the value
       ConceptDefinitionComponent def = filterConcept(cs, fc.getValue());
       if (def == null)
@@ -2224,7 +2224,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
           }
         }
       }
-    } else if ("concept".equals(fc.getProperty()) && fc.getOp() == FilterOperator.CHILDOF) {
+    } else if (("concept".equals(fc.getProperty()) || "code".equals(fc.getProperty())) && fc.getOp() == FilterOperator.CHILDOF) {
       // special: all codes in the target code system under the value
       ConceptDefinitionComponent def = filterConcept(cs, fc.getValue());
       if (def == null)

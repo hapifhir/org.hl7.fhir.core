@@ -15,6 +15,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import org.hl7.fhir.utilities.json.JsonUtilities;
 
 public class CanonicalJsonTest {
 
@@ -28,7 +29,7 @@ public class CanonicalJsonTest {
   private static final String TEST_OUTPUT_1 = "{\"literals\":[null,true,false],\"numbers\":[333333333.3333333,1e+30,4.5,0.002,1e-27],\"string\":\"€$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"}";
 
   @Test
-  public void testCanonicalJson() throws IOException {
+  void testCanonicalJson() throws IOException {
     JsonObject object = JsonParser.parseObject(TEST_CASE_1);
     
     ByteArrayOutputStream ba = new ByteArrayOutputStream();
@@ -44,7 +45,7 @@ public class CanonicalJsonTest {
   }
 
   @Test
-  public void testCanonicalJsonStringEscaping() throws IOException {
+  void testCanonicalJsonStringEscaping() throws IOException {
     // RFC 8785: only quote, backslash and the control characters are escaped - backspace, form feed,
     // newline, return and tab in their short forms, the rest as \\u00xx - and everything else
     // (U+00A0, U+2028, non-ASCII) is written as it is. Signatures over canonical JSON depend on it
@@ -61,7 +62,7 @@ public class CanonicalJsonTest {
   }
 
   @Test
-  public void testLexicalNumbers() throws IOException {
+  void testLexicalNumbers() throws IOException {
     // lexical canonicalization (the JAdES proposal): a number given as text is written as given
     Assertions.assertEquals("{\"n\":1.10}", lexical("1.10"));
     Assertions.assertEquals("{\"n\":-0.0}", lexical("-0.0"));
@@ -80,14 +81,14 @@ public class CanonicalJsonTest {
   }
 
   @Test
-  public void testLexicalNumbersMustBeJson() {
+  void testLexicalNumbersMustBeJson() {
     // things BigDecimal reads that aren't JSON numbers: written as given, the output wouldn't be JSON
     for (String v : new String[] {"+1", ".5", "1.", "01", "-", "1e", "1,2", " 1", "0x10", "NaN", ""}) {
       Assertions.assertThrows(NumberFormatException.class, () -> lexical(v), v);
-      Assertions.assertFalse(JsonCreatorCanonical.isJsonNumber(v), v);
+      Assertions.assertFalse(JsonUtilities.isJsonNumber(v), v);
     }
     for (String v : new String[] {"0", "-0", "10", "1.0", "0.5", "-1.25e-10", "1E5", "123456789012345678901234567890.10"}) {
-      Assertions.assertTrue(JsonCreatorCanonical.isJsonNumber(v), v);
+      Assertions.assertTrue(JsonUtilities.isJsonNumber(v), v);
     }
   }
 
