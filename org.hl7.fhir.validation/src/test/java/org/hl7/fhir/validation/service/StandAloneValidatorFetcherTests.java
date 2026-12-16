@@ -19,10 +19,10 @@ class StandAloneValidatorFetcherTests {
   @Test
   void findResourceLooksWhoeverAsks() throws Exception {
     StandAloneValidatorFetcher fetcher = spy(new StandAloneValidatorFetcher(null, null, null));
-    doReturn(true).when(fetcher).resolveURL(any(), any(), anyString(), any(), any(), anyBoolean(), any());
+    doReturn(true).when(fetcher).resolveURL(any(), any(), any(), anyString(), any(), any(), anyBoolean(), any());
 
     fetcher.findResource(new Object(), URL, VersionResolutionRules.defaultRule());
 
-    verify(fetcher).resolveURL(isNull(), isNull(), eq(URL), any(), isNull(), eq(false), isNull());
+    verify(fetcher).resolveURL(isNull(), isNull(), isNull(), eq(URL), any(), isNull(), eq(false), isNull());
   }
 }

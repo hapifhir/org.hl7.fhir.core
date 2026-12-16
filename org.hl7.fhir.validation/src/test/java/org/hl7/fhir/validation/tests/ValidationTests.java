@@ -1029,7 +1029,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public Element fetch(Object appContext, String url) throws FHIRFormatError, DefinitionException, IOException, FHIRException {
+  public Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRFormatError, DefinitionException, IOException, FHIRException {
     Element res = null;
     if (url.equals("Patient/test")) {
       res = new ObjectConverter(vCurr.getContext()).convert(new Patient());
@@ -1050,7 +1050,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public ReferenceValidationPolicy policyForReference(Object appContext, String path, String url, ReferenceDestinationType destinationType) {
+  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext, String path, String url, ReferenceDestinationType destinationType) {
     if (content.has("validateReference"))
       return ReferenceValidationPolicy.valueOf(content.get("validateReference").getAsString());
     else
@@ -1058,7 +1058,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public ContainedReferenceValidationPolicy policyForContained(Object appContext,
+  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, Object appContext,
                                                                StructureDefinition structure,
                                                                ElementDefinition element,
                                                                String containerType,
@@ -1073,7 +1073,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public EnumSet<CodedContentValidationAction> policyForCodedContent(Object appContext,
+  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, Object appContext,
                                                                      String stackPath,
                                                                      ElementDefinition definition,
                                                                      StructureDefinition structure,
@@ -1085,7 +1085,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public boolean resolveURL(Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws IOException, FHIRException {
+  public boolean resolveURL(IResourceValidator validator, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws IOException, FHIRException {
     return !url.contains("example.org") && !url.startsWith("http://hl7.org/fhir/invalid");
   }
 
@@ -1115,7 +1115,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public byte[] fetchRaw(String source) throws IOException {
+  public byte[] fetchRaw(IResourceValidator validator, String source) throws IOException {
     if (source.startsWith("https://example.com/")) {
       // example.com is a special case. Its failure message depends on the build machine's DNS/network to resolve it.
       // This can return different results on different systems, so we force a placeholder error here.
@@ -1127,7 +1127,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public CanonicalResource fetchCanonicalResource(Object appContext, String url) throws URISyntaxException {
+  public CanonicalResource fetchCanonicalResource(IResourceValidator validator, Object appContext, String url) throws URISyntaxException {
     if (!this.fetchesCanonicals) {
       return null;
     } else {
@@ -1137,7 +1137,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
 
   @Override
-  public boolean fetchesCanonicalResource(String url) {
+  public boolean fetchesCanonicalResource(IResourceValidator validator, String url) {
     return this.fetchesCanonicals;
   }
 
@@ -1160,27 +1160,27 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public EnumSet<ResourceValidationAction> policyForResource(Object appContext,
+  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
                                                              StructureDefinition type, String path) {
     return EnumSet.allOf(ResourceValidationAction.class);
   }
 
   @Override
-  public EnumSet<ElementValidationAction> policyForElement(Object appContext,
+  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
                                                            StructureDefinition structure, ElementDefinition element, String path) {
     return EnumSet.allOf(ElementValidationAction.class);
   }
 
   @Override
-  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(Object appContext, String url) {
+  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, Object appContext, String url) {
     return new HashSet<>();
   }
 
   @Override
-  public List<StructureDefinition> getImpliedProfilesForResource(Object appContext,
+  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
                                                                  String stackPath, ElementDefinition definition, StructureDefinition structure, Element resource, boolean valid,
                                                                  IMessagingServices msgServices, List<ValidationMessage> messages) {
-    return new BasePolicyAdvisorForFullValidation(ReferenceValidationPolicy.CHECK_VALID, null).getImpliedProfilesForResource(appContext, stackPath,
+    return new BasePolicyAdvisorForFullValidation(ReferenceValidationPolicy.CHECK_VALID, null).getImpliedProfilesForResource(validator, appContext, stackPath,
       definition, structure, resource, valid, msgServices, messages);
   }
 
@@ -1222,7 +1222,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   }
 
   @Override
-  public SpecialValidationAction policyForSpecialValidation(Object appContext,
+  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, Object appContext,
                                                             SpecialValidationRule rule, String stackPath, Element resource, Element element) {
     return SpecialValidationAction.CHECK_RULE;
   }
