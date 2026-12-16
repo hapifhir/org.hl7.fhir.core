@@ -78,7 +78,7 @@ public class TerminologyClientContextTests {
     when(client.getAddress()).thenReturn("http://tx.example.org/r5");
     when(client.getCapabilitiesStatement()).thenReturn(cs);
     when(client.getTerminologyCapabilities()).thenReturn(new TerminologyCapabilities());
-    when(client.addClientHeader(any())).thenReturn(client);
+    when(client.setCacheId(any())).thenReturn(client);
     return client;
   }
 
@@ -93,8 +93,11 @@ public class TerminologyClientContextTests {
     assertEquals(CACHE_ID, ctx.getCacheId(), "the server-issued cache-id should be stored");
     assertTrue(ctx.usingCache(), "caching should be engaged");
     verify(client).cacheControl(eq(ITerminologyClient5.CacheControlMode.START_CACHE), argThat(sealedFalseBody()));
-    verify(client).addClientHeader(argThat(h ->
-      TerminologyClientContext.CACHE_ID_HEADER.equals(h.getName()) && CACHE_ID.equals(h.getValue())));
+    verify(client).setCacheId(CACHE_ID);
+    // the cache-id is not a client header, and a client that a context owns is frozen
+    verify(client, never()).addClientHeader(any());
+    verify(client, never()).setClientHeaders(any());
+    verify(client).freeze();
   }
 
   @Test
@@ -107,7 +110,7 @@ public class TerminologyClientContextTests {
     assertNull(ctx.getCacheId(), "no cache should be started when the operation isn't advertised");
     assertFalse(ctx.usingCache());
     verify(client, never()).cacheControl(any(), any());
-    verify(client, never()).addClientHeader(any());
+    verify(client, never()).setCacheId(any());
   }
 
   @Test
@@ -134,7 +137,7 @@ public class TerminologyClientContextTests {
     assertNull(ctx.getCacheId(), "a failed start must leave the cache-id null");
     assertFalse(ctx.usingCache());
     verify(logger).logMessage(argThat(m -> m != null && m.contains("tx.example.org")));
-    verify(client, never()).addClientHeader(any());
+    verify(client, never()).setCacheId(any());
   }
 
   @Test
@@ -214,7 +217,7 @@ public class TerminologyClientContextTests {
     assertEquals(CACHE_ID, ctx.getCacheId(), "the existing cache-id should be adopted");
     assertTrue(ctx.usingCache());
     verify(client, never()).cacheControl(eq(ITerminologyClient5.CacheControlMode.START_CACHE), any());
-    verify(client, never()).addClientHeader(any());
+    verify(client, never()).setCacheId(any());
   }
 
   @Test

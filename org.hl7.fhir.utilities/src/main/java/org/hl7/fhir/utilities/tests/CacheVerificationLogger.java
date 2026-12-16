@@ -2,19 +2,22 @@ package org.hl7.fhir.utilities.tests;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.Utilities;
 
-import lombok.Getter;
 
 public class CacheVerificationLogger implements ToolingClientLogger {
 
-  @Getter
-  int requests = 0;
+  private final AtomicInteger requests = new AtomicInteger();
+
+  public int getRequests() {
+    return requests.get();
+  }
 
   @Override
-  public void logRequest(String method, String url, List<String> headers, byte[] body) {
+  public String logRequest(String method, String url, List<String> headers, byte[] body) {
     if (!TestConfig.getInstance().isRebuildCache()) {
       System.err.println("Unexpected request to server");
       System.err.println(method);
@@ -31,7 +34,8 @@ public class CacheVerificationLogger implements ToolingClientLogger {
         System.err.println(new String(body, StandardCharsets.UTF_8));
       }
     }
-    requests++;
+    requests.incrementAndGet();
+    return null;
   }
 
   /**
@@ -49,7 +53,7 @@ public class CacheVerificationLogger implements ToolingClientLogger {
   }
 
   @Override
-  public void logResponse(String outcome, List<String> headers, byte[] body, long start) {
+  public void logResponse(String id, String outcome, List<String> headers, byte[] body, long start) {
 
   }
 
@@ -69,8 +73,8 @@ public class CacheVerificationLogger implements ToolingClientLogger {
     if (TestConfig.getInstance().isRebuildCache()) {
       return true;
     } else {
-      if (requests != 0) {
-        System.err.println(requests + " unexpected TX server requests logged. If a new test has been added, you may need to " +
+      if (requests.get() != 0) {
+        System.err.println(requests.get() + " unexpected TX server requests logged. If a new test has been added, you may need to " +
           "rebuild the TX Cache for the test using the 'mvn test -D" + TestConfig.FHIR_TXCACHE_REBUILD + "=true' option");
         return false;
       } else {

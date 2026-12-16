@@ -13,7 +13,7 @@ import java.util.Map;
 
 public class LoggingInterceptor implements Interceptor{
 
-    private ToolingClientLogger logger;
+    private volatile ToolingClientLogger logger;
 
     public LoggingInterceptor(ToolingClientLogger logger) {
       this.logger = logger;
@@ -42,9 +42,10 @@ public class LoggingInterceptor implements Interceptor{
         request.body().writeTo(buf);
         cnt = buf.readByteArray();
       }
-      if (logger != null) {
-        logger.logRequest(request.method(), request.url().toString(), hdrs, cnt);
-      }
+      // the logger is shared between threads: the id ties the response (or failure) to this request
+      // read the field once, so that the request and its outcome go to the same logger
+      final ToolingClientLogger logger = this.logger;
+      final String id = logger == null ? null : logger.logRequest(request.method(), request.url().toString(), hdrs, cnt);
 
       // Log Response
       long start = System.currentTimeMillis();
@@ -54,7 +55,7 @@ public class LoggingInterceptor implements Interceptor{
       } catch (IOException | RuntimeException e) {
         // no response to log, but the request has been logged: say what became of it, or the log
         // shows a request with no answer, and nothing about the time it took to fail
-        logFailure(e, start);
+        logFailure(logger, id, e, start);
         throw e;
       }
 
@@ -67,7 +68,7 @@ public class LoggingInterceptor implements Interceptor{
           bodyBytes = response.body().bytes();
         } catch (IOException | RuntimeException e) {
           // the response started, but reading the body failed (e.g. a read timeout)
-          logFailure(e, start);
+          logFailure(logger, id, e, start);
           throw e;
         }
 
@@ -78,7 +79,7 @@ public class LoggingInterceptor implements Interceptor{
 
         if (logger != null) {
           long responseTimeInMillis = response.receivedResponseAtMillis() - response.sentRequestAtMillis();
-          logger.logResponse(Integer.toString(response.code()), headerList, bodyBytes, responseTimeInMillis);
+          logger.logResponse(id, Integer.toString(response.code()), headerList, bodyBytes, responseTimeInMillis);
         }
 
         // Reading byte[] clears body. Need to recreate.
@@ -86,9 +87,9 @@ public class LoggingInterceptor implements Interceptor{
       }
     }
 
-    private void logFailure(Exception e, long start) {
+    private static void logFailure(ToolingClientLogger logger, String id, Exception e, long start) {
       if (logger != null) {
-        logger.logFailure(e.getClass().getSimpleName() + (e.getMessage() != null ? ": " + e.getMessage() : ""), System.currentTimeMillis() - start);
+        logger.logFailure(id, e.getClass().getSimpleName() + (e.getMessage() != null ? ": " + e.getMessage() : ""), System.currentTimeMillis() - start);
       }
     }
 }
