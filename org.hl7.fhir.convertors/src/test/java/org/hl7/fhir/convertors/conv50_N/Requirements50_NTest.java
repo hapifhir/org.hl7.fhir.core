@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import org.hl7.fhir.convertors.conv50_N.resources50_N.Requirements50_N;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.services.utilities.TestingUtilities;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -32,13 +33,41 @@ class Requirements50_NTest {
   }
 
   @Test
-  @DisplayName("Requirements.actor key R5 -> R6 -> R5 is written with the 6.0 extension")
+  @DisplayName("Requirements.actor key R5 -> R6 -> R5 is written with the published tools extension")
   void testActorKeyRoundTrip50_N() throws IOException {
     org.hl7.fhir.r5.model.Requirements back = (org.hl7.fhir.r5.model.Requirements) VersionConvertorFactory_50_N.convertResource(load());
 
     Assertions.assertEquals(3, back.getActor().size());
-    Assertions.assertEquals("client", back.getActor().get(0).getExtensionByUrl(Requirements50_N.ACTOR_KEY_EXTENSION_URL).getValue().primitiveValue());
-    Assertions.assertEquals("server", back.getActor().get(1).getExtensionByUrl(Requirements50_N.ACTOR_KEY_EXTENSION_URL).getValue().primitiveValue());
-    Assertions.assertFalse(back.getActor().get(2).hasExtension(Requirements50_N.ACTOR_KEY_EXTENSION_URL));
+    Assertions.assertEquals("client", back.getActor().get(0).getExtensionByUrl(Requirements50_N.TOOLS_ACTOR_KEY_EXTENSION_URL).getValue().primitiveValue());
+    Assertions.assertEquals("server", back.getActor().get(1).getExtensionByUrl(Requirements50_N.TOOLS_ACTOR_KEY_EXTENSION_URL).getValue().primitiveValue());
+    Assertions.assertFalse(back.getActor().get(2).hasExtension());
+    String json = new org.hl7.fhir.r5.formats.JsonParser().composeString(back);
+    Assertions.assertFalse(json.contains(Requirements50_N.ACTOR_KEY_EXTENSION_URL));
+    Assertions.assertTrue(json.contains("http://hl7.org/fhir/tools/StructureDefinition/requirements-actorkey"));
+  }
+
+  @Test
+  void convertsLegacyStatementExtensionsToPublishedTypes() throws IOException {
+    var source = new org.hl7.fhir.r5.model.Requirements();
+    var statement = source.addStatement().setKey("s1");
+    statement.addExtension(Requirements50_N.STATEMENT_ACTOR_EXTENSION_URL, new org.hl7.fhir.r5.model.IdType("client"));
+    statement.addExtension(Requirements50_N.STATEMENT_CATEGORY_EXTENSION_URL, new org.hl7.fhir.r5.model.Coding().setCode("test"));
+    statement.addExtension(ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_SHALL_NOT, new org.hl7.fhir.r5.model.BooleanType(true));
+
+    var r6 = (org.hl7.fhir.model.core.Requirements) VersionConvertorFactory_50_N.convertResource(source);
+    var nativeStatement = r6.getStatementFirstRep();
+    Assertions.assertEquals("client", nativeStatement.getActorList().get(0).getValue());
+    Assertions.assertEquals("test", nativeStatement.getCategoryFirstRep().getCode());
+    Assertions.assertEquals("SHALL-NOT", nativeStatement.getConformanceList().get(0).primitiveValue());
+    Assertions.assertFalse(nativeStatement.hasExtension());
+
+    var back = (org.hl7.fhir.r5.model.Requirements) VersionConvertorFactory_50_N.convertResource(r6);
+    var result = back.getStatementFirstRep();
+    Assertions.assertEquals(3, result.getExtension().size());
+    Assertions.assertEquals("client", result.getExtensionByUrl(ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_ACTOR).getValue().primitiveValue());
+    var category = result.getExtensionByUrl(ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_CATEGORY).getValueCodeableConcept();
+    Assertions.assertEquals("test", category.getCodingFirstRep().getCode());
+    Assertions.assertTrue(result.getExtensionByUrl(ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_SHALL_NOT).getValueBooleanType().booleanValue());
+    Assertions.assertFalse(new org.hl7.fhir.r5.formats.JsonParser().composeString(back).contains("/6.0/"));
   }
 }

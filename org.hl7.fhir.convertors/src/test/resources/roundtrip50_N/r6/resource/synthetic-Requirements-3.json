@@ -1,0 +1,209 @@
+{
+  "resourceType" : "Requirements",
+  "id" : "synthetic-3",
+  "url" : "http://example.org/x",
+  "identifier" : [{
+    "use" : "secondary",
+    "system" : "http://example.org/x",
+    "value" : "text",
+    "period" : {
+      "start" : "2020-01-02T10:00:00Z",
+      "end" : "2020-01-02T10:00:00Z"
+    },
+    "assigner" : {
+      "reference" : "Patient/p0",
+      "type" : "http://example.org/x",
+      "display" : "text"
+    }
+  },
+  {
+    "use" : "secondary",
+    "system" : "http://example.org/x",
+    "value" : "text",
+    "period" : {
+      "start" : "2020-01-02T10:00:00Z",
+      "end" : "2020-01-02T10:00:00Z"
+    },
+    "assigner" : {
+      "reference" : "Patient/p0",
+      "type" : "http://example.org/x",
+      "display" : "text"
+    }
+  }],
+  "version" : "text",
+  "versionAlgorithmCoding" : {
+    "system" : "http://example.org/x",
+    "version" : "text",
+    "code" : "c1",
+    "display" : "text",
+    "userSelected" : true
+  },
+  "name" : "text",
+  "title" : "text",
+  "status" : "unknown",
+  "experimental" : true,
+  "date" : "2020-01-02T10:00:00Z",
+  "publisher" : "text",
+  "contact" : [{
+    "name" : "text",
+    "telecom" : [{
+      "system" : "pager",
+      "value" : "text",
+      "use" : "old",
+      "rank" : 2
+    }]
+  },
+  {
+    "name" : "text",
+    "telecom" : [{
+      "system" : "pager",
+      "value" : "text",
+      "use" : "old",
+      "rank" : 2
+    }]
+  }],
+  "description" : "text",
+  "useContext" : [{
+    "code" : {
+      "system" : "http://example.org/x",
+      "version" : "text",
+      "code" : "c1",
+      "display" : "text",
+      "userSelected" : true
+    },
+    "valueReference" : {
+      "reference" : "Patient/p0",
+      "type" : "http://example.org/x",
+      "display" : "text"
+    }
+  },
+  {
+    "code" : {
+      "system" : "http://example.org/x",
+      "version" : "text",
+      "code" : "c1",
+      "display" : "text",
+      "userSelected" : true
+    },
+    "valueReference" : {
+      "reference" : "Patient/p0",
+      "type" : "http://example.org/x",
+      "display" : "text"
+    }
+  }],
+  "jurisdiction" : [{
+    "coding" : [{
+      "system" : "http://example.org/x",
+      "version" : "text",
+      "code" : "c1",
+      "display" : "text",
+      "userSelected" : true
+    }]
+  },
+  {
+    "coding" : [{
+      "system" : "http://example.org/x",
+      "version" : "text",
+      "code" : "c1",
+      "display" : "text",
+      "userSelected" : true
+    }]
+  }],
+  "purpose" : "text",
+  "copyright" : "text",
+  "copyrightLabel" : "text",
+  "derivedFrom" : ["http://example.org/x",
+  "http://example.org/x1"],
+  "imports" : [{
+    "reference" : "http://example.org/x",
+    "key" : ["id1",
+    "id2"]
+  },
+  {
+    "reference" : "http://example.org/x",
+    "key" : ["id1",
+    "id2"]
+  }],
+  "reference" : ["http://example.org/x",
+  "http://example.org/x1"],
+  "actor" : [{
+    "reference" : "http://example.org/x",
+    "key" : "id1"
+  },
+  {
+    "reference" : "http://example.org/x",
+    "key" : "id1"
+  }],
+  "statement" : [{
+    "key" : "id1",
+    "label" : "text",
+    "conformance" : ["SHOULD-NOT",
+    "SHALL-NOT"],
+    "conditionality" : true,
+    "requirement" : "text",
+    "category" : [{
+      "system" : "http://example.org/x",
+      "version" : "text",
+      "code" : "c1",
+      "display" : "text",
+      "userSelected" : true
+    },
+    {
+      "system" : "http://example.org/x",
+      "version" : "text",
+      "code" : "c1",
+      "display" : "text",
+      "userSelected" : true
+    }],
+    "derivedFrom" : {
+      "reference" : "http://example.org/x",
+      "key" : "id1"
+    },
+    "partOf" : {
+      "reference" : "http://example.org/x",
+      "key" : "id1"
+    },
+    "satisfiedBy" : ["http://example.org/x",
+    "http://example.org/x1"],
+    "reference" : ["http://example.org/x",
+    "http://example.org/x1"],
+    "actor" : ["id1",
+    "id2"]
+  },
+  {
+    "key" : "id1",
+    "label" : "text",
+    "conformance" : ["SHOULD-NOT",
+    "SHALL-NOT"],
+    "conditionality" : true,
+    "requirement" : "text",
+    "category" : [{
+      "system" : "http://example.org/x",
+      "version" : "text",
+      "code" : "c1",
+      "display" : "text",
+      "userSelected" : true
+    },
+    {
+      "system" : "http://example.org/x",
+      "version" : "text",
+      "code" : "c1",
+      "display" : "text",
+      "userSelected" : true
+    }],
+    "derivedFrom" : {
+      "reference" : "http://example.org/x",
+      "key" : "id1"
+    },
+    "partOf" : {
+      "reference" : "http://example.org/x",
+      "key" : "id1"
+    },
+    "satisfiedBy" : ["http://example.org/x",
+    "http://example.org/x1"],
+    "reference" : ["http://example.org/x",
+    "http://example.org/x1"],
+    "actor" : ["id1",
+    "id2"]
+  }]
+}

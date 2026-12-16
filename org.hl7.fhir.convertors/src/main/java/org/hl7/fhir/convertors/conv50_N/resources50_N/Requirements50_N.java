@@ -1,6 +1,10 @@
 package org.hl7.fhir.convertors.conv50_N.resources50_N;
 
+import org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N;
+import org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N;
+import org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N;
 import org.hl7.fhir.convertors.context.ConversionContext50_N;
+import org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Extension50_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 
@@ -14,7 +18,7 @@ public class Requirements50_N {
   // statement.actor is also new in R6 and is carried as an extension on the statement in R5
   public static final String IMPORTS_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.imports";
   public static final String ACTOR_KEY_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.actor.key";
-  // older IG Publisher versions (and R5 files based on them) carry the actor key in the tools extension instead
+  // Read historical 6.0 URLs too, but publish the defined R5 tools extensions.
   public static final String TOOLS_ACTOR_KEY_EXTENSION_URL = ExtensionDefinitions.EXT_REQUIREMENTS_ACTOR_KEY;
   public static final String STATEMENT_ACTOR_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.statement.actor";
   public static final String STATEMENT_PARTOF_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.statement.partOf";
@@ -71,12 +75,16 @@ public class Requirements50_N {
       tgt.getReferenceList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Url50_N.convertUrl(t));
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getActor()) {
       org.hl7.fhir.model.core.Requirements.RequirementsActorComponent a = tgt.addActor();
-      if (t.hasValue())
-        a.setReference(t.getValue());
-      if (t.hasExtension(ACTOR_KEY_EXTENSION_URL))
-        a.setKey(t.getExtensionByUrl(ACTOR_KEY_EXTENSION_URL).getValue().primitiveValue());
-      else if (t.hasExtension(TOOLS_ACTOR_KEY_EXTENSION_URL))
-        a.setKey(t.getExtensionByUrl(TOOLS_ACTOR_KEY_EXTENSION_URL).getValue().primitiveValue());
+      org.hl7.fhir.model.core.CanonicalType reference = Canonical50_N.convertCanonical(t);
+      reference.removeExtension(ACTOR_KEY_EXTENSION_URL);
+      reference.removeExtension(TOOLS_ACTOR_KEY_EXTENSION_URL);
+      if (!reference.isEmpty())
+        a.setReferenceElement(reference);
+      org.hl7.fhir.r5.model.Extension key = t.getExtensionByUrl(TOOLS_ACTOR_KEY_EXTENSION_URL);
+      if (key == null)
+        key = t.getExtensionByUrl(ACTOR_KEY_EXTENSION_URL);
+      if (key != null && key.getValue() instanceof org.hl7.fhir.r5.model.IdType id)
+        a.setKeyElement(Id50_N.convertId(id));
     }
     for (org.hl7.fhir.r5.model.Requirements.RequirementsStatementComponent t : src.getStatement())
       tgt.getStatementList().add(convertRequirementsStatementComponent(t));
@@ -134,11 +142,9 @@ public class Requirements50_N {
     for (org.hl7.fhir.model.core.UrlType t : src.getReferenceList())
       tgt.getReference().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Url50_N.convertUrl(t));
     for (org.hl7.fhir.model.core.Requirements.RequirementsActorComponent t : src.getActorList()) {
-      org.hl7.fhir.r5.model.CanonicalType c = new org.hl7.fhir.r5.model.CanonicalType();
-      if (t.hasReference())
-        c.setValue(t.getReference());
+      org.hl7.fhir.r5.model.CanonicalType c = t.hasReference() ? Canonical50_N.convertCanonical(t.getReferenceElement()) : new org.hl7.fhir.r5.model.CanonicalType();
       if (t.hasKey())
-        c.addExtension(ACTOR_KEY_EXTENSION_URL, new org.hl7.fhir.r5.model.IdType(t.getKey()));
+        c.addExtension(TOOLS_ACTOR_KEY_EXTENSION_URL, Id50_N.convertId(t.getKeyElement()));
       tgt.getActor().add(c);
     }
     for (org.hl7.fhir.model.core.Requirements.RequirementsStatementComponent t : src.getStatementList())
@@ -150,7 +156,9 @@ public class Requirements50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Requirements.RequirementsStatementComponent tgt = new org.hl7.fhir.model.core.Requirements.RequirementsStatementComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, STATEMENT_ACTOR_EXTENSION_URL, STATEMENT_PARTOF_EXTENSION_URL, STATEMENT_CATEGORY_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, STATEMENT_ACTOR_EXTENSION_URL, STATEMENT_PARTOF_EXTENSION_URL, STATEMENT_CATEGORY_EXTENSION_URL,
+      ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_ACTOR, ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_CATEGORY,
+      ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_SHALL_NOT);
     if (src.hasKey())
       tgt.setKeyElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getKeyElement()));
     if (src.hasLabel())
@@ -161,8 +169,27 @@ public class Requirements50_N {
       tgt.setConditionalityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getConditionalityElement()));
     if (src.hasRequirement())
       tgt.setRequirementElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getRequirementElement()));
-    for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(STATEMENT_CATEGORY_EXTENSION_URL))
-      tgt.getCategoryList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding((org.hl7.fhir.r5.model.Coding) t.getValue()));
+    for (org.hl7.fhir.r5.model.Extension t : src.getExtension()) {
+      if (STATEMENT_CATEGORY_EXTENSION_URL.equals(t.getUrl()) && t.getValue() instanceof org.hl7.fhir.r5.model.Coding coding) {
+        tgt.getCategoryList().add(Coding50_N.convertCoding(coding));
+      } else if (ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_CATEGORY.equals(t.getUrl())) {
+        // A richer CodeableConcept cannot be represented by a single R6 Coding.
+        if (t.getValue() instanceof org.hl7.fhir.r5.model.CodeableConcept cc && cc.getCoding().size() == 1
+            && !cc.hasText() && !cc.hasExtension() && !cc.hasId()) {
+          tgt.getCategoryList().add(Coding50_N.convertCoding(cc.getCodingFirstRep()));
+        } else {
+          tgt.addExtension(Extension50_N.convertExtension(t));
+        }
+      } else if (ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_SHALL_NOT.equals(t.getUrl())) {
+        if (t.getValue() instanceof org.hl7.fhir.r5.model.BooleanType flag && Boolean.TRUE.equals(flag.getValue())) {
+          var code = tgt.addConformanceElement();
+          code.setValue(org.hl7.fhir.model.core.Requirements.ConformanceExpectation.SHALLNOT);
+          ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(flag, code);
+        } else {
+          tgt.addExtension(Extension50_N.convertExtension(t));
+        }
+      }
+    }
     if (src.hasDerivedFrom())
       tgt.setDerivedFrom(convertRequirementsStatementDerivedFromComponent(src.getDerivedFromElement()));
     if (src.hasExtension(STATEMENT_PARTOF_EXTENSION_URL)) {
@@ -178,7 +205,7 @@ public class Requirements50_N {
       tgt.getReferenceList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Url50_N.convertUrl(t));
     for (org.hl7.fhir.r5.model.Reference t : src.getSource())
       tgt.getSourceList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
-    for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(STATEMENT_ACTOR_EXTENSION_URL))
+    for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(STATEMENT_ACTOR_EXTENSION_URL, ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_ACTOR))
       tgt.getActorList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId((org.hl7.fhir.r5.model.IdType) t.getValue()));
     return tgt;
   }
@@ -193,13 +220,18 @@ public class Requirements50_N {
     if (src.hasLabel())
       tgt.setLabelElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getLabelElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Requirements.ConformanceExpectation> t : src.getConformanceList())
-      tgt.getConformance().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertConformanceExpectation(t), src.fhirType(), "conformance"));
+      if (t.getValue() == org.hl7.fhir.model.core.Requirements.ConformanceExpectation.SHALLNOT) {
+        var flag = new org.hl7.fhir.r5.model.BooleanType(true);
+        ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(t, flag);
+        tgt.addExtension(ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_SHALL_NOT, flag);
+      } else
+        tgt.getConformance().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertConformanceExpectation(t), src.fhirType(), "conformance"));
     if (src.hasConditionality())
       tgt.setConditionalityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getConditionalityElement()));
     if (src.hasRequirement())
       tgt.setRequirementElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getRequirementElement()));
     for (org.hl7.fhir.model.core.Coding t : src.getCategoryList())
-      tgt.addExtension(STATEMENT_CATEGORY_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(t));
+      tgt.addExtension(ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_CATEGORY, new org.hl7.fhir.r5.model.CodeableConcept().addCoding(Coding50_N.convertCoding(t)));
     if (src.hasDerivedFrom())
       tgt.setDerivedFromElement(convertRequirementsStatementDerivedFromComponent(src.getDerivedFrom()));
     if (src.hasPartOf()) {
@@ -217,7 +249,7 @@ public class Requirements50_N {
     for (org.hl7.fhir.model.core.Reference t : src.getSourceList())
       tgt.getSource().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     for (org.hl7.fhir.model.core.IdType t : src.getActorList())
-      tgt.addExtension(STATEMENT_ACTOR_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(t));
+      tgt.addExtension(ExtensionDefinitions.EXT_REQUIREMENTS_STATEMENT_ACTOR, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(t));
     return tgt;
   }
 
