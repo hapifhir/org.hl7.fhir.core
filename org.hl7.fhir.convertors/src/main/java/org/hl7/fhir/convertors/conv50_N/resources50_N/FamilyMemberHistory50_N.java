@@ -10,6 +10,47 @@ import org.hl7.fhir.r5.model.FamilyMemberHistory;
 
 public class FamilyMemberHistory50_N {
 
+  public static final String PARTICIPANT_TYPE = "http://terminology.hl7.org/CodeSystem/provenance-participant-type";
+  public static final String PARTICIPANT_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-FamilyMemberHistory.participant";
+
+  // the participants the way back makes for an R6 recorder and asserter
+  private static java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> participantsFor(org.hl7.fhir.model.core.Reference recorder, org.hl7.fhir.model.core.Reference asserter) throws FHIRException {
+    java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> res = new java.util.ArrayList<>();
+    if (recorder != null) {
+      FamilyMemberHistory.FamilyMemberHistoryParticipantComponent t = new FamilyMemberHistory.FamilyMemberHistoryParticipantComponent();
+      t.getFunction().addCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "author", "Author");
+      t.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(recorder));
+      res.add(t);
+    }
+    if (asserter != null) {
+      FamilyMemberHistory.FamilyMemberHistoryParticipantComponent t = new FamilyMemberHistory.FamilyMemberHistoryParticipantComponent();
+      t.getFunction().addCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "attester", "Attester");
+      t.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(asserter));
+      res.add(t);
+    }
+    return res;
+  }
+
+  // the first participant with an actor whose function has one of the codes
+  private static FamilyMemberHistory.FamilyMemberHistoryParticipantComponent firstParticipant(java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> participants, String... codes) {
+    for (FamilyMemberHistory.FamilyMemberHistoryParticipantComponent p : participants)
+      if (p.hasActor())
+        for (org.hl7.fhir.r5.model.Coding c : p.getFunction().getCoding())
+          if ("http://terminology.hl7.org/CodeSystem/provenance-participant-type".equals(c.getSystem()) && org.hl7.fhir.utilities.Utilities.existsInList(c.getCode(), codes))
+            return p;
+    return null;
+  }
+
+  private static boolean sameParticipants(java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> a, java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> b) {
+    if (a.size() != b.size())
+      return false;
+    for (int i = 0; i < a.size(); i++)
+      if (!a.get(i).equalsDeep(b.get(i)))
+        return false;
+    return true;
+  }
+
+
   public static org.hl7.fhir.model.core.FamilyMemberHistory convertFamilyMemberHistory(org.hl7.fhir.r5.model.FamilyMemberHistory src) throws FHIRException {
     if (src == null)
       return null;
@@ -18,7 +59,7 @@ public class FamilyMemberHistory50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertFamilyHistoryStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertFamilyHistoryStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasDataAbsentReason())
       tgt.setDataAbsentReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getDataAbsentReason()));
     if (src.hasPatient())
@@ -26,12 +67,19 @@ public class FamilyMemberHistory50_N {
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
 
-    for (FamilyMemberHistory.FamilyMemberHistoryParticipantComponent t : src.getParticipant()) {
-      if (t.getFunction().hasCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "author"))
-        tgt.setRecorder(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t.getActor()));
-      else if (t.getFunction().hasCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "attester"))
-        tgt.setAsserter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t.getActor()));
-    }
+    // R6 has recorder and asserter where R5 has participant: the recorder is the actor of the first author participant,
+    // and the asserter that of the first attester one. When the participants are more than the way back makes from those
+    // two, all of them are also kept, in order, in 5.0 cross-version extensions, so the way back is exact
+    java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> participants = src.getParticipant();
+    FamilyMemberHistory.FamilyMemberHistoryParticipantComponent recorder = firstParticipant(participants, "author");
+    FamilyMemberHistory.FamilyMemberHistoryParticipantComponent asserter = firstParticipant(participants, "attester");
+    if (recorder != null)
+      tgt.setRecorder(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(recorder.getActor()));
+    if (asserter != null)
+      tgt.setAsserter(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(asserter.getActor()));
+    if (!sameParticipants(participants, participantsFor(tgt.hasRecorder() ? tgt.getRecorder() : null, tgt.hasAsserter() ? tgt.getAsserter() : null)))
+      for (FamilyMemberHistory.FamilyMemberHistoryParticipantComponent p : participants)
+        tgt.getExtensionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionDatatype50_N.convertR5ElementToExtension(PARTICIPANT_EXTENSION_URL, p));
 
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
@@ -39,12 +87,9 @@ public class FamilyMemberHistory50_N {
       tgt.setRelationship(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRelationship()));
     if (src.hasSex())
       tgt.setSex(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSex()));
-    if (src.hasBorn())
-      tgt.setBorn(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getBorn()));
-    if (src.hasAge())
-      tgt.setAge(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAge()));
-    if (src.hasDeceased())
-      tgt.setDeceased(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDeceased()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "born", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "age", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "deceased", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getReason())
       tgt.getReasonList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
@@ -60,39 +105,32 @@ public class FamilyMemberHistory50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.FamilyMemberHistory tgt = new org.hl7.fhir.r5.model.FamilyMemberHistory();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, PARTICIPANT_EXTENSION_URL);
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertFamilyHistoryStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertFamilyHistoryStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasDataAbsentReason())
       tgt.setDataAbsentReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getDataAbsentReason()));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
-    if (src.hasRecorder()) {
-      FamilyMemberHistory.FamilyMemberHistoryParticipantComponent t = tgt.addParticipant();
-      t.getFunction().addCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "author", "Author");
-      t.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getRecorder()));
-    }
-    if (src.hasAsserter()) {
-      FamilyMemberHistory.FamilyMemberHistoryParticipantComponent t = tgt.addParticipant();
-      t.getFunction().addCoding("http://terminology.hl7.org/CodeSystem/provenance-participant-type", "attester", "Attester");
-      t.setActor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getRecorder()));
-    }
+    if (src.getExtensionList().stream().anyMatch(e -> PARTICIPANT_EXTENSION_URL.equals(e.getUrl()))) {
+      for (org.hl7.fhir.model.core.Extension ext : src.getExtensionList())
+        if (PARTICIPANT_EXTENSION_URL.equals(ext.getUrl()))
+          org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionDatatype50_N.populateR5Element(ext, tgt.addParticipant());
+    } else
+      tgt.getParticipant().addAll(participantsFor(src.hasRecorder() ? src.getRecorder() : null, src.hasAsserter() ? src.getAsserter() : null));
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasRelationship())
       tgt.setRelationship(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getRelationship()));
     if (src.hasSex())
       tgt.setSex(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSex()));
-    if (src.hasBorn())
-      tgt.setBorn(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getBorn()));
-    if (src.hasAge())
-      tgt.setAge(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAge()));
-    if (src.hasDeceased())
-      tgt.setDeceased(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDeceased()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "born", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "age", tgt, tgt.getExtension());
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "deceased", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.CodeableReference t : src.getReasonList())
       tgt.getReason().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())
@@ -115,8 +153,7 @@ public class FamilyMemberHistory50_N {
       tgt.setOutcome(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getOutcome()));
     if (src.hasContributedToDeath())
       tgt.setContributedToDeathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getContributedToDeathElement()));
-    if (src.hasOnset())
-      tgt.setOnset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOnset()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "onset", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
       tgt.getNoteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     return tgt;
@@ -133,8 +170,7 @@ public class FamilyMemberHistory50_N {
       tgt.setOutcome(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getOutcome()));
     if (src.hasContributedToDeath())
       tgt.setContributedToDeathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getContributedToDeathElement()));
-    if (src.hasOnset())
-      tgt.setOnset(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getOnset()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "onset", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())
       tgt.getNote().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     return tgt;
@@ -151,8 +187,7 @@ public class FamilyMemberHistory50_N {
       tgt.setOutcome(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getOutcome()));
     if (src.hasContributedToDeath())
       tgt.setContributedToDeathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getContributedToDeathElement()));
-    if (src.hasPerformed())
-      tgt.setPerformed(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getPerformed()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "performed", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
       tgt.getNoteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     return tgt;
@@ -169,8 +204,7 @@ public class FamilyMemberHistory50_N {
       tgt.setOutcome(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getOutcome()));
     if (src.hasContributedToDeath())
       tgt.setContributedToDeathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getContributedToDeathElement()));
-    if (src.hasPerformed())
-      tgt.setPerformed(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getPerformed()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "performed", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())
       tgt.getNote().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     return tgt;

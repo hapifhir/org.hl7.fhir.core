@@ -16,7 +16,7 @@ public class Bundle50_N {
     if (src.hasIdentifier())
       tgt.setIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getIdentifier()));
     if (src.hasType())
-      tgt.setTypeElement(convertBundleType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertBundleType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasTimestamp())
       tgt.setTimestampElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Instant50_N.convertInstant(src.getTimestampElement()));
     if (src.hasTotal())
@@ -38,7 +38,7 @@ public class Bundle50_N {
     if (src.hasIdentifier())
       tgt.setIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getIdentifier()));
     if (src.hasType())
-      tgt.setTypeElement(convertBundleType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertBundleType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasTimestamp())
       tgt.setTimestampElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Instant50_N.convertInstant(src.getTimestampElement()));
     if (src.hasTotal())
@@ -58,7 +58,7 @@ public class Bundle50_N {
     org.hl7.fhir.model.core.Bundle.BundleLinkComponent tgt = new org.hl7.fhir.model.core.Bundle.BundleLinkComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasRelation())
-      tgt.setRelationElement(convertLinkRelationTypes(src.getRelationElement()));
+      tgt.setRelationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getRelationElement(), convertLinkRelationTypes(src.getRelationElement()), src.fhirType(), "relation"));
     if (src.hasUrl())
       tgt.setUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getUrlElement()));
     return tgt;
@@ -70,7 +70,7 @@ public class Bundle50_N {
     org.hl7.fhir.r5.model.Bundle.BundleLinkComponent tgt = new org.hl7.fhir.r5.model.Bundle.BundleLinkComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasRelation())
-      tgt.setRelationElement(convertLinkRelationTypes(src.getRelationElement()));
+      tgt.setRelationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getRelationElement(), convertLinkRelationTypes(src.getRelationElement()), src.fhirType(), "relation"));
     if (src.hasUrl())
       tgt.setUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getUrlElement()));
     return tgt;
@@ -122,7 +122,7 @@ public class Bundle50_N {
     org.hl7.fhir.model.core.Bundle.BundleEntrySearchComponent tgt = new org.hl7.fhir.model.core.Bundle.BundleEntrySearchComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMode())
-      tgt.setModeElement(convertSearchEntryMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getModeElement(), convertSearchEntryMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasScore())
       tgt.setScoreElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getScoreElement()));
     return tgt;
@@ -134,7 +134,7 @@ public class Bundle50_N {
     org.hl7.fhir.r5.model.Bundle.BundleEntrySearchComponent tgt = new org.hl7.fhir.r5.model.Bundle.BundleEntrySearchComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMode())
-      tgt.setModeElement(convertSearchEntryMode(src.getModeElement()));
+      tgt.setModeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getModeElement(), convertSearchEntryMode(src.getModeElement()), src.fhirType(), "mode"));
     if (src.hasScore())
       tgt.setScoreElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Decimal50_N.convertDecimal(src.getScoreElement()));
     return tgt;
@@ -146,7 +146,7 @@ public class Bundle50_N {
     org.hl7.fhir.model.core.Bundle.BundleEntryRequestComponent tgt = new org.hl7.fhir.model.core.Bundle.BundleEntryRequestComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMethod())
-      tgt.setMethodElement(convertHTTPVerb(src.getMethodElement()));
+      tgt.setMethodElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getMethodElement(), convertHTTPVerb(src.getMethodElement()), src.fhirType(), "method"));
     if (src.hasUrl())
       tgt.setUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getUrlElement()));
     if (src.hasIfNoneMatch())
@@ -166,7 +166,7 @@ public class Bundle50_N {
     org.hl7.fhir.r5.model.Bundle.BundleEntryRequestComponent tgt = new org.hl7.fhir.r5.model.Bundle.BundleEntryRequestComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasMethod())
-      tgt.setMethodElement(convertHTTPVerb(src.getMethodElement()));
+      tgt.setMethodElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getMethodElement(), convertHTTPVerb(src.getMethodElement()), src.fhirType(), "method"));
     if (src.hasUrl())
       tgt.setUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getUrlElement()));
     if (src.hasIfNoneMatch())
