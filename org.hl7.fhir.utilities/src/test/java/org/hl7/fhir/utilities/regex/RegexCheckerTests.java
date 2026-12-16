@@ -45,14 +45,21 @@ class RegexCheckerTests {
     "(Mr|Mrs)*",
     "(ab|ac)+",
     "a{2,5}",
-    // Unicode properties are the characters they are: letters aren't white space, or an apostrophe
+    // general categories are followed exactly: letters aren't white space, or an apostrophe, or digits, or what isn't
+    // a letter, and upper case letters aren't lower case ones
     "^\\p{L}+(\\s\\p{L}+)*$",
     "^[\\p{L}]+([ '-][\\p{L}]+)*$",
     "\\p{Lu}\\p{Ll}+( \\p{Lu}\\p{Ll}+)*",
     "(\\p{L}+\\P{L})*",
-    "(\\p{Alpha}+\\p{Digit})+",
+    "(\\p{Letter}+\\p{Digit})+",
     "(\\pL+\\pN)+",
-    "([^\\p{L}]\\p{L}+)+"
+    "([^\\p{L}]\\p{L}+)+",
+    "(\\p{Lu}|\\p{Ll})+",
+    "(\\p{^L}|\\p{L})+",
+    "(\\p{gc=Nd}|\\p{gc=L})+",
+    "(\\p{N}|\u00e9)+",
+    // a binary property is known for ASCII
+    "(\\p{Upper}|a)+"
   })
   void noIssues(String regex) {
     assertEquals(List.of(), new RegexChecker().check(regex), regex);
@@ -80,10 +87,11 @@ class RegexCheckerTests {
     // syntax the analysis has to read through: comments mode, a comment group, PCRE's named and branch reset groups,
     // case insensitivity, and the escapes for classes of white space
     "(?x)( a+ )+", "(?#x)(a+)+", "(?'n'a+)+", "(?|a+)+", "(?i)(a|A)+", "(\\s+\\h)+b", "(\\v|\\n)+",
-    // Unicode properties: the same shapes as with any other class, and a property that isn't known could be anything,
-    // negated or not
+    // Unicode properties: the same shapes as with any other class. A letter above ASCII is a letter, and what a
+    // property that isn't known matches doesn't matter where something else is wrong
     "(\\p{L}+)+", "([^\\p{L}]+)+", "(\\p{L}|\\p{Lu})+", "(\\p{L}+\\w)+", "(\\P{Nd}+\\p{L})+", "(\\p{Alpha}|a)+",
-    "(\\p{NoSuchProperty}+x)+", "([^\\p{NoSuchProperty}]+x)+", "(\\P{NoSuchProperty}+x)+", "([^\\X]+x)+",
+    "(\\p{L}|\u00e9)+", "(\\p{L}|[^a])+", "(\\p{Upper}|A)+", "(?i)(\\p{Lu}|k)+", "(\\X+x)+",
+    "(\\p{NoSuchProperty}|a)+(b|b)+", "(\\p{IsGreek}+x)+(a+)+",
     // a flag set inside a group ends with the group: (?-i) in the first group doesn't turn off the (?i) for the second
     "(?i)((?-i)x)(a|A)+", "(?i:(a|A)+)", "((?i)a|A)+",
     // from the OWASP ReDoS page
@@ -113,9 +121,7 @@ class RegexCheckerTests {
     // a flag set in a group ends with the group
     "(?i:x)(a|A)+", "((?i)x)(a|A)+", "(?x: a )(a| a)+",
     // an atomic group matches one way only, whatever its alternatives; with nothing to choose, it's like any other group
-    "(?>a|aa)+", "(?>a|a)*b", "((?>ab)|(?>cb))+", "(?>(a|aa)b)+",
-    // scripts and blocks, as Java writes them
-    "(\\p{IsLatin}+\\p{IsGreek})+", "(\\p{script=Latin}+\\p{sc=Han})+", "(\\p{InGreek}+\\p{InCyrillic})+"
+    "(?>a|aa)+", "(?>a|a)*b", "((?>ab)|(?>cb))+", "(?>(a|aa)b)+"
   })
   void notMalicious(String regex) {
     List<RegexIssue> issues = new RegexChecker().check(regex);
@@ -140,6 +146,41 @@ class RegexCheckerTests {
   }
 
   /** what the issue says is wrong with the regex, in English */
+  /**
+   * Where whether the regex can backtrack catastrophically depends on which characters something matches, and that
+   * isn't worked out (a script, a block, a binary property above ASCII, a property that isn't known, a named
+   * character, class intersection), the regex is neither passed nor reported as malicious: the issue says that it
+   * wasn't checked, and names the first such thing in the regex
+   */
+  @ParameterizedTest
+  @MethodSource("notCheckedRegexes")
+  void notChecked(String regex, String notKnown) {
+    List<RegexIssue> issues = new RegexChecker().check(regex);
+    assertTrue(issues.stream().noneMatch(i -> i.getKind() == Kind.MALICIOUS), regex + ": " + issues);
+    List<RegexIssue> notChecked = issues.stream().filter(i -> i.getKind() == Kind.NOT_CHECKED).collect(java.util.stream.Collectors.toList());
+    assertEquals(1, notChecked.size(), regex + ": " + issues);
+    assertEquals(notKnown + ", and the check does not work out all the characters that matches", feature(notChecked.get(0)));
+    assertNull(notChecked.get(0).getEnginesId());
+  }
+
+  private static Stream<Arguments> notCheckedRegexes() {
+    return Stream.of(
+      Arguments.of("(\\p{IsLatin}+\\p{IsGreek})+", "\\p{IsLatin}"),
+      Arguments.of("(\\p{script=Latin}+\\p{sc=Han})+", "\\p{script=Latin}"),
+      Arguments.of("(\\p{InGreek}+\\p{InCyrillic})+", "\\p{InGreek}"),
+      Arguments.of("(\\p{IsGreek}|a)+", "\\p{IsGreek}"),
+      Arguments.of("(\\p{Alpha}+\\p{Digit})+", "\\p{Alpha}"),
+      Arguments.of("(\\p{Upper}|\\p{Lower})+", "\\p{Upper}"),
+      Arguments.of("(\\p{NoSuchProperty}+x)+", "\\p{NoSuchProperty}"),
+      Arguments.of("([^\\p{NoSuchProperty}]+x)+", "\\p{NoSuchProperty}"),
+      Arguments.of("(\\P{NoSuchProperty}+x)+", "\\P{NoSuchProperty}"),
+      Arguments.of("(\\pL|\\p{NoSuchProperty})+", "\\p{NoSuchProperty}"),
+      Arguments.of("(\\N{BULLET}|a)+", "\\N{BULLET}"),
+      Arguments.of("([\\p{L}&&[a-z]]|a)+", "[\\p{L}&&[a-z]]"),
+      // a range above ASCII with too many characters to look at each of them
+      Arguments.of("(\\p{L}|[\u4e00-\u9fff])+", "\\p{L}"));
+  }
+
   private static String feature(RegexIssue issue) {
     return new I18nTestClass().formatMessage(issue.getFeatureId(), issue.getFeatureArgs());
   }
@@ -294,9 +335,9 @@ class RegexCheckerTests {
   }
 
   /**
-   * the budget counts the work on character sets and on what's inside an atomic group or a possessive repeat, which
-   * the analysis comes back to for every copy that counted repeats make of it: a Unicode property has hundreds of
-   * ranges, and a group that only matches nothing takes no place in the automaton, so nothing else limits the copies
+   * the budget counts the work on what's inside an atomic group or a possessive repeat, which the analysis comes back
+   * to for every copy that counted repeats make of it: a group that only matches nothing takes no place in the
+   * automaton, so nothing else limits the copies
    */
   @ParameterizedTest
   @MethodSource("repeatedCopies")
@@ -312,26 +353,58 @@ class RegexCheckerTests {
   }
 
   private static Stream<String> repeatedCopies() {
-    String unicode = "\\p{L}\\p{Lu}\\p{Ll}\\p{N}\\p{P}".repeat(34);
     String empty = "\\b".repeat(440);
     return Stream.of(
-      "(?>" + unicode + "|x)",    // an atomic group of Unicode properties
-      "(?:" + unicode + ")++",    // the same, as a possessive repeat
       "(?>" + empty + "|\\b)",    // an atomic group that matches nothing
       "(?:" + empty + ")*+",      // the same, as a possessive repeat
       "(?>" + empty + "|\\b){9}"); // and in a repeat of a fixed width
   }
 
-  /** sets with many ranges that don't share a character take work to compare, and that's counted too */
-  @Test
-  void budgetLimitsWorkOnLargeSets() {
+  /**
+   * Unicode properties take no more work than any other class - nothing is looked up or worked out for them, whether
+   * the name is known or not - so content full of them is checked quickly, long before the budget is used up
+   */
+  @ParameterizedTest
+  @ValueSource(strings = {"\\p{L}\\p{Lu}\\P{N}[^\\p{P}]", "\\pq", "\\p{Inq%d}", "\\p{Isq%d}", "\\p{sc=q%d}", "\\P{q%d}", "(?i)[\\p{L}\\p{N}%d]"})
+  void unicodePropertiesTakeLittleWork(String property) {
     RegexChecker checker = new RegexChecker();
-    assertTimeout(Duration.ofSeconds(10), () -> {
-      for (int i = 0; i < 20000; i++) {
-        checker.check("((((?:\\p{Lu}|\\p{Ll}){4}){4}){4}){4}((?:\\p{Lu}|\\p{Ll}){4}){4}\\P{L}\\P{N}x{" + i + "}");
+    assertTimeout(Duration.ofSeconds(5), () -> {
+      int n = 0;
+      for (int i = 0; i < 2000; i++) {
+        StringBuilder regex = new StringBuilder("x{" + i + "}");
+        while (regex.length() < 900) {
+          regex.append(String.format(property, n++));
+        }
+        checker.check(regex.toString());
+      }
+    });
+    assertTrue(!checker.isExhausted());
+  }
+
+  /**
+   * a great many pairs of positions that are each done with as soon as they're found: the search for two paths
+   * mustn't take longer over a pair than the work it counts for it (it did, while it kept the pairs in a BitSet)
+   */
+  @Test
+  void budgetLimitsWorkOnPairs() {
+    RegexChecker checker = new RegexChecker();
+    String shape = "a(?:" + "a|".repeat(469) + "a)";
+    assertTimeout(Duration.ofSeconds(5), () -> {
+      for (int i = 0; i < 2000; i++) {
+        checker.check(shape + "x{" + i + "}");
       }
     });
     assertTrue(checker.isExhausted());
+  }
+
+  /** a regex with a great many portability issues is reported for the first of them: each is a message wherever the regex is used */
+  @Test
+  void portabilityIssuesAreLimited() {
+    StringBuilder regex = new StringBuilder();
+    for (int i = 0; i < 90; i++) {
+      regex.append("\\p{java").append(i).append('}');
+    }
+    assertEquals(20, new RegexChecker().check(regex.toString()).stream().filter(i -> i.getKind() == Kind.PORTABILITY).count());
   }
 
   /** ordinary regexes use next to none of the default budget */
@@ -346,7 +419,7 @@ class RegexCheckerTests {
 
   /** a regex that isn't one (no engine will run it) has no issues: it isn't analysed */
   @ParameterizedTest
-  @ValueSource(strings = {"(unclosed+)+(", "(a+)+)", "[a-z", "(a+)+\\"})
+  @ValueSource(strings = {"(unclosed+)+(", "(a+)+)", "[a-z", "(a+)+\\", "(a+)+\\x{zz}", "(a+)+\\x{}", "(a+)+\\x{110000}", "(a+)+\\uzzzz", "(a+)+\\x1"})
   void notARegex(String regex) {
     assertEquals(List.of(), new RegexChecker().check(regex), regex);
   }

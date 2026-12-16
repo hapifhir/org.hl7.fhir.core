@@ -60,11 +60,13 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
  *   <li>the escapes \d, \w and \s are read as Java reads them (ASCII), and . matches anything (single line
  *   mode, as FHIRPath requires); inline flags apply from where they are to the end of the group they are in,
  *   as in Java</li>
- *   <li>Unicode properties (\p{L}, \p{Lu}, \p{IsLatin}, \p{Alpha}..) are the characters Java's Character class
- *   gives for the general categories, scripts, blocks and the common binary properties (the POSIX names are read
- *   as their Unicode equivalents). A property that isn't known, \X, \N{..} and a class with Java's union or
- *   intersection in it are taken to match any character - and so is the negation of any of them, since what
- *   they leave out isn't known</li>
+ *   <li>Unicode properties aren't looked up. A general category (\p{L}, \p{Lu}, \pN, \p{IsL}, \p{gc=Nd}, and
+ *   \p{Letter} and \p{Digit}, which are categories) is followed exactly, because every character has just one:
+ *   two of them can match the same character if they share a category. A binary property or POSIX class
+ *   (\p{Alpha}, \p{Upper}, \p{Punct}..) is known for ASCII only. For a script, a block, a property that isn't
+ *   known, \N{..}, and a class with Java's union or intersection in it, nothing is known. Where the answer depends
+ *   on what isn't known, the regex is neither passed nor reported as malicious: it gets a {@link Kind#NOT_CHECKED}
+ *   issue, which names the first such thing in the regex</li>
  * </ul>
  *
  * <p>The analysis of one regex is limited ({@link #MAX_LENGTH}, {@link #MAX_DEPTH}, and the work done). So is the
@@ -75,8 +77,7 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
  * checked, so a regex that turns up many times is analysed once.</p>
  *
  * <p>Everything that takes more time than the length of the regex accounts for is counted as work (charge()): a unit
- * is a step of a loop, or a range of a character set that is read or written (a Unicode property has hundreds of
- * ranges). The parser and the analysis belong to the checker, and the operations on character sets are the
+ * is a step of a loop, or a range of a character set that is read or written. The parser and the analysis belong to the checker, and the operations on character sets are the
  * checker's, so that none of it can be done without being counted.</p>
  *
  * <p>Not thread safe.</p>
@@ -85,7 +86,11 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
  */
 public class RegexChecker {
 
-  public enum Kind { PORTABILITY, MALICIOUS }
+  /**
+   * NOT_CHECKED: the check for catastrophic backtracking couldn't decide, because the answer depends on which
+   * characters something in the regex matches, and that isn't known (see the class comment)
+   */
+  public enum Kind { PORTABILITY, MALICIOUS, NOT_CHECKED }
 
   /**
    * An issue with a regex. What it is about the regex, and which engines have a problem with it, are message ids
@@ -141,8 +146,17 @@ public class RegexChecker {
   private static final int MAX_WORK = 20000000;
 
   private static final int MAX_CODE_POINT = 0x10FFFF;
+  private static final int MAX_ASCII = 0x7F;
+  /** how many characters above ASCII in a class are looked at one by one, to see if they have a general category */
+  private static final int MAX_CHARS_LOOKED_AT = 64;
+  /** no more portability issues than this are reported for one regex */
+  private static final int MAX_PORTABILITY_ISSUES = 20;
   /** a node's width that hasn't been worked out (-1 is a width that varies) */
   private static final int WIDTH_UNKNOWN = -2;
+
+  // The two exceptions are how the parser and the analysis stop, and content can make them stop as often as it likes.
+  // So they have no stack trace: filling one in takes far longer than anything else done for a short regex, and
+  // longer the deeper the caller is
 
   /** the regex is over one of the limits on what is analysed; the issue is what to report */
   private static class NotAnalysedException extends RuntimeException {
@@ -150,8 +164,17 @@ public class RegexChecker {
     private final transient RegexIssue issue;
 
     NotAnalysedException(String featureId, Object... args) {
-      super(featureId);
+      super(featureId, null, false, false);
       this.issue = new RegexIssue(Kind.MALICIOUS, featureId, null, args);
+    }
+  }
+
+  /** it isn't a regex: no engine would run it */
+  private static class NotARegexException extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    NotARegexException(String message) {
+      super(message, null, false, false);
     }
   }
 
@@ -159,6 +182,8 @@ public class RegexChecker {
   public static final long DEFAULT_WORK = 5L * MAX_WORK;
   /** what a regex costs before any analysis (this limits how many regexes are remembered) */
   private static final int BASE_COST = 1000;
+  /** and what each of its characters costs: it's read a few times over, whatever is found in it */
+  private static final int CHARACTER_COST = 20;
 
   private long remaining;
   private boolean skipped;
@@ -228,20 +253,32 @@ public class RegexChecker {
     checkPortability(regex, portability);
     work = 0;
     try {
-      Node root = new Parser(regex).parse();
-      String malicious = new Analysis().findMalicious(root);
+      Parser parser = new Parser(regex);
+      Node root = parser.parse();
+      // first taking it that sets can match the same character wherever that isn't known: if nothing is found that
+      // way, there's nothing to find. If something is, and it could be down to that, look again taking it that they
+      // can't: what's found that way is certain. And if nothing is, it isn't known whether the regex is a problem
+      Analysis analysis = new Analysis(true);
+      String malicious = analysis.findMalicious(root);
+      boolean notKnown = false;
+      if (malicious != null && analysis.notKnown) {
+        malicious = new Analysis(false).findMalicious(root);
+        notKnown = malicious == null;
+      }
       res.addAll(portability);
       if (malicious != null) {
         res.add(new RegexIssue(Kind.MALICIOUS, malicious, null));
+      } else if (notKnown) {
+        res.add(new RegexIssue(Kind.NOT_CHECKED, I18nConstants.REGEX_FEATURE_CHARACTERS_NOT_KNOWN, null, parser.notKnown));
       }
     } catch (NotAnalysedException e) {
       // nothing else is said about a regex that's over the limits
       res.add(e.issue);
-    } catch (IllegalArgumentException e) {
+    } catch (NotARegexException e) {
       // not a regex: no ReDoS analysis
       res.addAll(portability);
     }
-    remaining -= BASE_COST + work;
+    remaining -= BASE_COST + (long) CHARACTER_COST * regex.length() + work;
     return res;
   }
 
@@ -255,8 +292,14 @@ public class RegexChecker {
 
   // --- portability ------------------------------------------------------------------------------
 
-  /** adds the issue, unless it's already there (any backreference is the same issue as another) */
+  /**
+   * adds the issue, unless it's already there (any backreference is the same issue as another), or there are already
+   * as many as are reported for one regex (each is a message wherever the regex is used)
+   */
   private static void add(List<RegexIssue> res, String featureId, String enginesId, Object... args) {
+    if (res.size() >= MAX_PORTABILITY_ISSUES) {
+      return;
+    }
     for (RegexIssue i : res) {
       if (i.featureId.equals(featureId) && (I18nConstants.REGEX_FEATURE_BACKREFERENCE.equals(featureId) || java.util.Arrays.equals(i.featureArgs, args))) {
         return;
@@ -403,17 +446,22 @@ public class RegexChecker {
   // --- the parse tree, for the ReDoS analysis ---------------------------------------------------
 
   /**
-   * a set of code points: sorted, disjoint, inclusive ranges. Sets aren't changed once they're made (the ones for
-   * the Unicode properties are shared). What's done with them - union(), complement(), intersects() - is done by the
-   * checker, which counts the work
+   * A set of code points: the ones in the ranges (sorted, disjoint, inclusive), and above ASCII, the ones that have one
+   * of the general categories. Sets aren't changed once they're made (the ones for the Unicode properties are
+   * shared). What's done with them - union(), complement(), overlap() - is done by the checker, which counts the work
    */
   static class CharSet {
+    /** nothing more than the ranges and the categories */
+    static final int EXACT = 0;
+    /** above ASCII, it may have more characters than the ranges and the categories give: which isn't known */
+    static final int ABOVE_ASCII_NOT_KNOWN = 1;
+    /** which characters it has isn't known at all */
+    static final int NOT_KNOWN = 2;
+
     final List<int[]> ranges = new ArrayList<>();
-    /**
-     * the characters aren't really known: the set has all the ones it could be (see unknown()), so there's nothing to
-     * say about the characters that aren't in it
-     */
-    boolean approximate;
+    /** a bit for each general category (1 << Character.getType()) whose characters above ASCII are in the set */
+    int categories;
+    int known = EXACT;
 
     static CharSet of(int lo, int hi) {
       CharSet s = new CharSet();
@@ -436,8 +484,8 @@ public class RegexChecker {
 
     /** for something that could match any character, but what it does match isn't known */
     static CharSet unknown() {
-      CharSet s = any();
-      s.approximate = true;
+      CharSet s = new CharSet();
+      s.known = NOT_KNOWN;
       return s;
     }
 
@@ -446,7 +494,12 @@ public class RegexChecker {
     }
 
     boolean isEmpty() {
-      return ranges.isEmpty();
+      return ranges.isEmpty() && categories == 0 && known == EXACT;
+    }
+
+    /** whether any of its ranges has a character above ASCII */
+    boolean hasRangeAboveAscii() {
+      return !ranges.isEmpty() && ranges.get(ranges.size() - 1)[1] > MAX_ASCII;
     }
   }
 
@@ -456,7 +509,8 @@ public class RegexChecker {
     all.addAll(b.ranges);
     all.sort((x, y) -> Integer.compare(x[0], y[0]));
     CharSet res = new CharSet();
-    res.approximate = a.approximate || b.approximate;
+    res.categories = a.categories | b.categories;
+    res.known = Math.max(a.known, b.known);
     for (int[] r : all) {
       if (!res.ranges.isEmpty() && r[0] <= res.ranges.get(res.ranges.size() - 1)[1] + 1) {
         int[] last = res.ranges.get(res.ranges.size() - 1);
@@ -469,10 +523,11 @@ public class RegexChecker {
   }
 
   private CharSet complement(CharSet s) {
-    if (s.approximate) {
+    if (s.known == CharSet.NOT_KNOWN) {
       return CharSet.unknown(); // what isn't in something that isn't known isn't known either
     }
     charge(1L + s.ranges.size());
+    boolean exact = s.known == CharSet.EXACT && s.categories == 0;
     CharSet res = new CharSet();
     int next = 0;
     for (int[] r : s.ranges) {
@@ -484,11 +539,37 @@ public class RegexChecker {
     if (next <= MAX_CODE_POINT) {
       res.ranges.add(new int[] {next, MAX_CODE_POINT});
     }
-    return res;
+    if (exact) {
+      return res;
+    }
+    // above ASCII it isn't all in the ranges: what's left out there is the other categories, if categories are all
+    // there is to it
+    CharSet ascii = new CharSet();
+    for (int[] r : res.ranges) {
+      if (r[0] <= MAX_ASCII) {
+        ascii.ranges.add(new int[] {r[0], Math.min(r[1], MAX_ASCII)});
+      }
+    }
+    if (s.known == CharSet.EXACT && !s.hasRangeAboveAscii()) {
+      ascii.categories = ALL_CATEGORIES & ~s.categories;
+    } else {
+      ascii.known = CharSet.ABOVE_ASCII_NOT_KNOWN;
+    }
+    return ascii;
   }
 
-  /** whether there's a character that is in both sets */
-  private boolean intersects(CharSet a, CharSet b) {
+  private static final int OVERLAP = 1;
+  private static final int NO_OVERLAP = 2;
+  private static final int OVERLAP_NOT_KNOWN = 3;
+
+  /** whether there's a character that is in both sets: OVERLAP, NO_OVERLAP, or OVERLAP_NOT_KNOWN */
+  private int overlap(CharSet a, CharSet b) {
+    if (a.isEmpty() || b.isEmpty()) {
+      return NO_OVERLAP;
+    }
+    if (a.known == CharSet.NOT_KNOWN || b.known == CharSet.NOT_KNOWN) {
+      return OVERLAP_NOT_KNOWN;
+    }
     int x = 0;
     int y = 0;
     while (x < a.ranges.size() && y < b.ranges.size()) {
@@ -496,7 +577,7 @@ public class RegexChecker {
       int[] p = a.ranges.get(x);
       int[] q = b.ranges.get(y);
       if (p[0] <= q[1] && q[0] <= p[1]) {
-        return true;
+        return OVERLAP;
       }
       if (p[1] < q[1]) {
         x++;
@@ -504,7 +585,48 @@ public class RegexChecker {
         y++;
       }
     }
-    return false;
+    if ((a.categories & b.categories) != 0) {
+      return OVERLAP;
+    }
+    int ab = categoriesInRanges(a.categories, b);
+    int ba = categoriesInRanges(b.categories, a);
+    if (ab == OVERLAP || ba == OVERLAP) {
+      return OVERLAP;
+    }
+    boolean aAbove = a.categories != 0 || a.known != CharSet.EXACT || a.hasRangeAboveAscii();
+    boolean bAbove = b.categories != 0 || b.known != CharSet.EXACT || b.hasRangeAboveAscii();
+    if (ab == OVERLAP_NOT_KNOWN || ba == OVERLAP_NOT_KNOWN || (a.known != CharSet.EXACT && bAbove) || (b.known != CharSet.EXACT && aAbove)) {
+      return OVERLAP_NOT_KNOWN;
+    }
+    return NO_OVERLAP;
+  }
+
+  /** whether a character above ASCII in the ranges of the set has one of the categories */
+  private int categoriesInRanges(int categories, CharSet s) {
+    if (categories == 0 || !s.hasRangeAboveAscii()) {
+      return NO_OVERLAP;
+    }
+    int looked = 0;
+    for (int[] r : s.ranges) {
+      if (r[1] <= MAX_ASCII) {
+        continue;
+      }
+      int lo = Math.max(r[0], MAX_ASCII + 1);
+      if (lo == MAX_ASCII + 1 && r[1] == MAX_CODE_POINT) {
+        return OVERLAP; // every character above ASCII
+      }
+      if (looked + (r[1] - lo + 1) > MAX_CHARS_LOOKED_AT) {
+        return OVERLAP_NOT_KNOWN; // too many to look at
+      }
+      for (int cp = lo; cp <= r[1]; cp++) {
+        charge(1);
+        looked++;
+        if ((categories >> Character.getType(cp) & 1) != 0) {
+          return OVERLAP;
+        }
+      }
+    }
+    return NO_OVERLAP;
   }
 
   /** a node: an alternation, a sequence, a repeated item, a group, or a single atom */
@@ -623,6 +745,18 @@ public class RegexChecker {
     private boolean extended;
     /** (?i) */
     private boolean caseInsensitive;
+    /** the first thing in the regex whose characters aren't all known (or else the first Unicode property), as written */
+    String notKnown;
+    private boolean notKnownForSure;
+
+    /** notes what was read from start to here, if it's the first thing whose characters aren't all known */
+    private CharSet noted(int start, CharSet s) {
+      if (!notKnownForSure && (notKnown == null || s.known != CharSet.EXACT)) {
+        notKnown = r.substring(start, Math.min(i, r.length()));
+        notKnownForSure = s.known != CharSet.EXACT;
+      }
+      return s;
+    }
 
     Parser(String r) {
       this.r = r;
@@ -631,7 +765,7 @@ public class RegexChecker {
     Node parse() {
       Alternation a = alternation();
       if (i < r.length()) {
-        throw new IllegalArgumentException("Unexpected ) at " + i);
+        throw new NotARegexException("Unexpected ) at " + i);
       }
       return a;
     }
@@ -705,7 +839,7 @@ public class RegexChecker {
         min = count(comma < 0 ? q : q.substring(0, comma));
         max = comma < 0 ? min : comma == q.length() - 1 ? -1 : count(q.substring(comma + 1));
         if (max >= 0 && max < min) {
-          throw new IllegalArgumentException("Bad counts at " + i);
+          throw new NotARegexException("Bad counts at " + i);
         }
         i = e + 1;
       } else {
@@ -813,14 +947,14 @@ public class RegexChecker {
         } else if (r.startsWith("#", i)) {
           int e = r.indexOf(')', i);
           if (e < 0) {
-            throw new IllegalArgumentException("Unterminated comment");
+            throw new NotARegexException("Unterminated comment");
           }
           i = e + 1;
           return new Atom(CharSet.none(), true);
         } else if (r.startsWith("<", i) || r.startsWith("P<", i) || r.startsWith("'", i)) {
           int e = r.indexOf(r.charAt(i) == '\'' ? '\'' : '>', i + 1);
           if (e < 0) {
-            throw new IllegalArgumentException("Unterminated group name");
+            throw new NotARegexException("Unterminated group name");
           }
           i = e + 1;
         } else {
@@ -844,13 +978,13 @@ public class RegexChecker {
           if (i < r.length() && r.charAt(i) == ':') {
             i++;
           } else {
-            throw new IllegalArgumentException("Unknown group at " + i);
+            throw new NotARegexException("Unknown group at " + i);
           }
         }
       }
       Alternation body = alternation();
       if (i >= r.length() || r.charAt(i) != ')') {
-        throw new IllegalArgumentException("Unclosed group");
+        throw new NotARegexException("Unclosed group");
       }
       i++;
       extended = outerExtended;
@@ -860,9 +994,10 @@ public class RegexChecker {
 
     /** an escape; in a class, the character (set) it stands for */
     private Atom escape(boolean inClass) {
+      int i0 = i;
       i++; // the backslash
       if (i >= r.length()) {
-        throw new IllegalArgumentException("Trailing backslash");
+        throw new NotARegexException("Trailing backslash");
       }
       char c = r.charAt(i++);
       switch (c) {
@@ -900,16 +1035,17 @@ public class RegexChecker {
       case 'V':
         return new Atom(complement(verticalSpace()), false);
       case 'X':
-        return new Atom(CharSet.unknown(), false);
+        // a grapheme: any character (there's no saying what it is in a class)
+        return new Atom(inClass ? noted(i0, CharSet.unknown()) : CharSet.any(), false);
       case 'N':
         if (i < r.length() && r.charAt(i) == '{') {
           int e = r.indexOf('}', i);
           i = e < 0 ? r.length() : e + 1;
         }
-        return new Atom(CharSet.unknown(), false); // a named character: could be any
+        return new Atom(noted(i0, CharSet.unknown()), false); // a named character: could be any
       case 'c':
         if (i >= r.length()) {
-          throw new IllegalArgumentException("Bad \\c");
+          throw new NotARegexException("Bad \\c");
         }
         return literal(r.charAt(i++) ^ 64);
       case '0': {
@@ -925,9 +1061,9 @@ public class RegexChecker {
         if (i < r.length() && r.charAt(i) == '{') {
           int e = r.indexOf('}', i);
           if (e < 0) {
-            throw new IllegalArgumentException("Bad \\x{");
+            throw new NotARegexException("Bad \\x{");
           }
-          int cp = Integer.parseInt(r.substring(i + 1, e), 16);
+          int cp = hexValue(r.substring(i + 1, e));
           i = e + 1;
           return literal(cp);
         }
@@ -947,7 +1083,7 @@ public class RegexChecker {
         }
         // (\p{^L} is \P{L})
         boolean negated = name.startsWith("^");
-        CharSet s = UnicodeProperties.get(negated ? name.substring(1) : name);
+        CharSet s = noted(i0, UnicodeProperties.get(negated ? name.substring(1) : name));
         return new Atom(negated != (c == 'P') ? complement(s) : s, false);
       }
       case 'Q': {
@@ -991,14 +1127,34 @@ public class RegexChecker {
 
     private int hex(int n) {
       if (i + n > r.length()) {
-        throw new IllegalArgumentException("Bad hex escape");
+        throw new NotARegexException("Bad hex escape");
       }
-      int v = Integer.parseInt(r.substring(i, i + n), 16);
+      int v = hexValue(r.substring(i, i + n));
       i += n;
       return v;
     }
 
+    /** the code point written in hex (not Integer.parseInt(): what's wrong with it is said without a stack trace) */
+    private int hexValue(String digits) {
+      if (digits.isEmpty() || digits.length() > 6) {
+        throw new NotARegexException("Bad hex escape");
+      }
+      int v = 0;
+      for (int k = 0; k < digits.length(); k++) {
+        int d = Character.digit(digits.charAt(k), 16);
+        if (d < 0) {
+          throw new NotARegexException("Bad hex escape");
+        }
+        v = v * 16 + d;
+      }
+      if (v > MAX_CODE_POINT) {
+        throw new NotARegexException("Bad hex escape");
+      }
+      return v;
+    }
+
     private CharSet charClass() {
+      int i0 = i;
       i++; // [
       boolean negated = false;
       if (i < r.length() && r.charAt(i) == '^') {
@@ -1013,14 +1169,14 @@ public class RegexChecker {
         if (c == '[' || (c == '&' && i + 1 < r.length() && r.charAt(i + 1) == '&')) {
           // Java's class union / intersection: too much to follow - it could be anything
           skipToClassEnd();
-          return CharSet.unknown();
+          return noted(i0, CharSet.unknown());
         }
         CharSet item;
         int lo = -1;
         if (c == '\\') {
           Atom a = escape(true);
           item = a.set;
-          if (a.set.ranges.size() == 1 && a.set.ranges.get(0)[0] == a.set.ranges.get(0)[1]) {
+          if (a.set.categories == 0 && a.set.known == CharSet.EXACT && a.set.ranges.size() == 1 && a.set.ranges.get(0)[0] == a.set.ranges.get(0)[1]) {
             lo = a.set.ranges.get(0)[0];
           }
         } else {
@@ -1043,7 +1199,7 @@ public class RegexChecker {
         s = union(s, item);
       }
       if (i >= r.length()) {
-        throw new IllegalArgumentException("Unclosed character class");
+        throw new NotARegexException("Unclosed character class");
       }
       i++; // ]
       return negated ? complement(s) : s;
@@ -1093,9 +1249,9 @@ public class RegexChecker {
   }
 
   /**
-   * The characters that have a Unicode property (\p{..}), from what Java's Character class knows about each code
-   * point. Working a set out means asking about every code point, so each is worked out once and kept; there are
-   * only so many (the names are resolved first, so the different ways to write a property share one set)
+   * The characters that have a Unicode property (\p{..}), as far as they are worked out: the general categories as
+   * they are (a character has just one, which Character.getType() gives), the binary properties for ASCII, and nothing
+   * else. Nothing is looked up by name in Java's tables of scripts and blocks, and no table of characters is built
    */
   private static class UnicodeProperties {
     private static final String[] CATEGORIES = {"Lu", "Ll", "Lt", "Lm", "Lo", "Mn", "Mc", "Me", "Nd", "Nl", "No", "Pc", "Pd",
@@ -1115,53 +1271,28 @@ public class RegexChecker {
       // static methods only
     }
 
-    /** the characters with the property named (what's between the braces of \p{..}); unknown() if it isn't one that's known */
+    /** the characters with the property named (what's between the braces of \p{..}); unknown() for a script, a block, or a name that isn't known */
     static CharSet get(String name) {
       String n = name;
-      String kind = null; // gc, sc or blk, if the name says which
+      boolean category = false; // the name says that it's a general category
       int eq = n.indexOf('=');
       if (eq >= 0) {
-        kind = kind(n.substring(0, eq));
-        if (kind == null) {
+        String key = n.substring(0, eq).toLowerCase(Locale.ROOT);
+        if (!key.equals("gc") && !key.equals("general_category")) {
           return CharSet.unknown();
         }
+        category = true;
         n = n.substring(eq + 1);
       } else if (n.length() > 2 && n.startsWith("In")) {
-        kind = "blk";
-        n = n.substring(2);
+        return CharSet.unknown(); // a block
       } else if (n.length() > 2 && n.startsWith("Is")) {
         n = n.substring(2);
       }
-      CharSet s = null;
-      if (kind == null || kind.equals("gc")) {
-        s = category(n);
-      }
-      if (s == null && kind == null) {
+      CharSet s = category(n);
+      if (s == null && !category) {
         s = binary(n);
       }
-      if (s == null && (kind == null || kind.equals("sc"))) {
-        s = script(n);
-      }
-      if (s == null && "blk".equals(kind)) {
-        s = block(n);
-      }
       return s == null ? CharSet.unknown() : s;
-    }
-
-    private static String kind(String key) {
-      switch (key.toLowerCase(Locale.ROOT)) {
-      case "gc":
-      case "general_category":
-        return "gc";
-      case "sc":
-      case "script":
-        return "sc";
-      case "blk":
-      case "block":
-        return "blk";
-      default:
-        return null;
-      }
     }
 
     /** a general category: one (Lu) or a group of them (L, and LC or L& for the cased letters) */
@@ -1179,43 +1310,53 @@ public class RegexChecker {
       if (mask == 0) {
         return null;
       }
-      int m = mask;
-      return set("gc:" + mask, cp -> (m >> Character.getType(cp) & 1) != 0);
+      return categories(mask);
+    }
+
+    /** the characters that have one of the categories */
+    private static CharSet categories(int mask) {
+      return SETS.computeIfAbsent("gc:" + mask, k -> {
+        CharSet s = ascii(cp -> (mask >> Character.getType(cp) & 1) != 0);
+        s.categories = mask;
+        return s;
+      });
     }
 
     /**
      * the binary properties, and the POSIX classes. Java reads the POSIX ones as ASCII and other engines don't, so
-     * they are taken as the Unicode property: all the characters any engine could mean
+     * they are taken as the Unicode property: all the characters any engine could mean. Letter and Digit are general
+     * categories; for the others, only the ASCII characters are known
      */
     private static CharSet binary(String n) {
       switch (n.toLowerCase(Locale.ROOT)) {
       case "any":
         return CharSet.any();
       case "ascii":
-        return CharSet.of(0, 0x7F);
+        return CharSet.of(0, MAX_ASCII);
+      case "letter":
+        return categories(1 << Character.UPPERCASE_LETTER | 1 << Character.LOWERCASE_LETTER | 1 << Character.TITLECASE_LETTER
+          | 1 << Character.MODIFIER_LETTER | 1 << Character.OTHER_LETTER);
+      case "digit":
+        return categories(1 << Character.DECIMAL_DIGIT_NUMBER);
       case "alpha":
       case "alphabetic":
-        return set("alphabetic", Character::isAlphabetic);
-      case "letter":
-        return set("letter", Character::isLetter);
-      case "digit":
-        return set("digit", Character::isDigit);
+        return asciiOnly("alphabetic", Character::isAlphabetic);
       case "alnum":
-        return set("alnum", cp -> Character.isAlphabetic(cp) || Character.isDigit(cp));
+        return asciiOnly("alnum", cp -> Character.isAlphabetic(cp) || Character.isDigit(cp));
       case "upper":
       case "uppercase":
-        return set("uppercase", Character::isUpperCase);
+        return asciiOnly("uppercase", Character::isUpperCase);
       case "lower":
       case "lowercase":
-        return set("lowercase", Character::isLowerCase);
+        return asciiOnly("lowercase", Character::isLowerCase);
       case "space":
       case "whitespace":
       case "white_space":
-        return set("whitespace", cp -> Character.isWhitespace(cp) || Character.isSpaceChar(cp));
+        return asciiOnly("whitespace", cp -> Character.isWhitespace(cp) || Character.isSpaceChar(cp));
       case "punct":
       case "punctuation":
         // (the POSIX class has the ASCII symbols too)
-        return set("punct", cp -> isPunctuation(cp) || (cp < 0x80 && isSymbol(cp)));
+        return asciiOnly("punct", cp -> isPunctuation(cp) || isSymbol(cp));
       default:
         return null;
       }
@@ -1233,46 +1374,41 @@ public class RegexChecker {
       return t == Character.MATH_SYMBOL || t == Character.CURRENCY_SYMBOL || t == Character.MODIFIER_SYMBOL || t == Character.OTHER_SYMBOL;
     }
 
-    private static CharSet script(String n) {
-      Character.UnicodeScript script;
-      try {
-        script = Character.UnicodeScript.forName(n);
-      } catch (IllegalArgumentException e) {
-        return null;
-      }
-      return set("sc:" + script.name(), cp -> Character.UnicodeScript.of(cp) == script);
-    }
-
-    private static CharSet block(String n) {
-      Character.UnicodeBlock block;
-      try {
-        block = Character.UnicodeBlock.forName(n);
-      } catch (IllegalArgumentException e) {
-        return null;
-      }
-      return set("blk:" + block, cp -> Character.UnicodeBlock.of(cp) == block);
-    }
-
-    private static CharSet set(String key, IntPredicate has) {
+    /** a property that is known for the ASCII characters, and not for the rest */
+    private static CharSet asciiOnly(String key, IntPredicate has) {
       return SETS.computeIfAbsent(key, k -> {
-        CharSet s = new CharSet();
-        int start = -1;
-        for (int cp = 0; cp <= MAX_CODE_POINT; cp++) {
-          if (has.test(cp)) {
-            if (start < 0) {
-              start = cp;
-            }
-          } else if (start >= 0) {
-            s.ranges.add(new int[] {start, cp - 1});
-            start = -1;
-          }
-        }
-        if (start >= 0) {
-          s.ranges.add(new int[] {start, MAX_CODE_POINT});
-        }
+        CharSet s = ascii(has);
+        s.known = CharSet.ABOVE_ASCII_NOT_KNOWN;
         return s;
       });
     }
+
+    private static CharSet ascii(IntPredicate has) {
+      CharSet s = new CharSet();
+      int start = -1;
+      for (int cp = 0; cp <= MAX_ASCII + 1; cp++) {
+        if (cp <= MAX_ASCII && has.test(cp)) {
+          if (start < 0) {
+            start = cp;
+          }
+        } else if (start >= 0) {
+          s.ranges.add(new int[] {start, cp - 1});
+          start = -1;
+        }
+      }
+      return s;
+    }
+  }
+
+  /** a bit for every general category there is */
+  private static final int ALL_CATEGORIES = allCategories();
+
+  private static int allCategories() {
+    int mask = 0;
+    for (byte type : UnicodeProperties.TYPES) {
+      mask |= 1 << type;
+    }
+    return mask;
   }
 
   // --- the ReDoS analysis -----------------------------------------------------------------------
@@ -1299,6 +1435,15 @@ public class RegexChecker {
   }
 
   private class Analysis {
+    /** whether sets are taken to have a character in common where that isn't known */
+    private final boolean generous;
+    /** it came to that: whether two sets have a character in common wasn't known */
+    boolean notKnown;
+
+    Analysis(boolean generous) {
+      this.generous = generous;
+    }
+
     /** lookaround and atomic group bodies, which are analysed on their own */
     private final List<Node> queue = new ArrayList<>();
     private final Set<Node> queued = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -1397,6 +1542,13 @@ public class RegexChecker {
     }
 
     private Fragment concat(Automaton a, Fragment x, Fragment y) {
+      // (nothing, then something - or the other way round - is that something)
+      if (x.nullable && x.first.isEmpty() && x.last.isEmpty()) {
+        return y;
+      }
+      if (y.nullable && y.first.isEmpty() && y.last.isEmpty()) {
+        return x;
+      }
       link(a, x.last, y.first);
       charge((long) x.first.size() + x.last.size() + y.first.size() + y.last.size()); // (the lists that are copied)
       Fragment f = new Fragment();
@@ -1628,7 +1780,7 @@ public class RegexChecker {
       if (n < 2) {
         return false;
       }
-      charge((long) n * n / 8); // (the arrays)
+      charge((long) n * n / 4); // (the arrays)
       int[][] follow = new int[n][];
       for (int p = 0; p < n; p++) {
         follow[p] = a.follow.get(p).stream().toArray();
@@ -1636,7 +1788,8 @@ public class RegexChecker {
       byte[] overlap = new byte[n * n]; // 0: not worked out, 1: the two positions share a character, 2: they don't
       int[] index = new int[n * n]; // 0: not visited
       int[] low = new int[n * n];
-      BitSet onStack = new BitSet(n * n);
+      // (not a BitSet: clearing a bit of one can read all of it, to find the last bit that's left)
+      boolean[] onStack = new boolean[n * n];
       IntStack stack = new IntStack();
       IntStack path = new IntStack(); // the pairs being visited, and for each where it has got to in its followers
       int counter = 0;
@@ -1648,7 +1801,7 @@ public class RegexChecker {
         index[start] = ++counter;
         low[start] = counter;
         stack.push(start);
-        onStack.set(start);
+        onStack[start] = true;
         path.push(start);
         path.push(0);
         while (!path.isEmpty()) {
@@ -1663,13 +1816,18 @@ public class RegexChecker {
             int q = fq[k % fq.length];
             k++;
             if (overlap[p * n + q] == 0) {
-              overlap[p * n + q] = (byte) (intersects(a.sets.get(p), a.sets.get(q)) ? 1 : 2);
+              int o = overlap(a.sets.get(p), a.sets.get(q));
+              if (o == OVERLAP_NOT_KNOWN) {
+                notKnown = true;
+                o = generous ? OVERLAP : NO_OVERLAP;
+              }
+              overlap[p * n + q] = (byte) o;
             }
             if (overlap[p * n + q] == 1) {
               int w = p * n + q;
               if (index[w] == 0) {
                 next = w;
-              } else if (onStack.get(w)) {
+              } else if (onStack[w]) {
                 low[v] = Math.min(low[v], index[w]);
               }
             }
@@ -1679,7 +1837,7 @@ public class RegexChecker {
             index[next] = ++counter;
             low[next] = counter;
             stack.push(next);
-            onStack.set(next);
+            onStack[next] = true;
             path.push(next);
             path.push(0);
             continue;
@@ -1692,7 +1850,7 @@ public class RegexChecker {
             int w;
             do {
               w = stack.pop();
-              onStack.clear(w);
+              onStack[w] = false;
               same = same || w / n == w % n;
               different = different || w / n != w % n;
             } while (w != v);
