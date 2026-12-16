@@ -98,7 +98,7 @@ class RoundTrip50_NTest {
 
   /**
    * The local fhir-test-cases checkout if there is one (and then missing outputs can be written),
-   * otherwise the test-cases jar or the bundled publication regressions (read only)
+   * otherwise the copy in the fhir-test-cases jar (read only)
    */
   static Path root() throws IOException {
     String dir = TestConfig.getInstance().getFhirTestCasesDirectory();
@@ -106,18 +106,11 @@ class RoundTrip50_NTest {
       dir = FhirSettings.getFhirTestCasesPath();
     }
     if (dir != null && Files.isDirectory(Paths.get(dir))) {
-      Path local = Paths.get(dir, "conversion", ROOT_NAME);
-      if (Files.isDirectory(local) || Boolean.getBoolean(WRITE_PROPERTY)) {
-        return local;
-      }
+      return Paths.get(dir, "conversion", ROOT_NAME);
     }
     URL url = RoundTrip50_NTest.class.getResource("/org/hl7/fhir/testcases/conversion/" + ROOT_NAME);
     if (url == null) {
-      // The pinned test-cases release predates FHIR/fhir-test-cases#354.
-      url = RoundTrip50_NTest.class.getResource("/" + ROOT_NAME);
-      if (url == null) {
-        throw new IOException("Missing roundtrip50_N test resources");
-      }
+      throw new IOException("Unable to find the fhir-test-cases folder conversion/" + ROOT_NAME);
     }
     try {
       URI uri = url.toURI();
@@ -273,16 +266,6 @@ class RoundTrip50_NTest {
    * {@value #WRITE_PROPERTY} is true, it's written)
    */
   private static Executable check(Path folder, String kind, String name, String actual) throws IOException {
-    // Local fixtures include the corrected R5 tools URLs and Bundle.signature,
-    // which differ from the draft #354 snapshots. Keep comparing the full JSON.
-    String local = "/" + ROOT_NAME + "/" + folder.getFileName() + "/" + kind + "/" + name;
-    try (java.io.InputStream input = "converted".equals(kind) || "Bundle-father.json".equals(name)
-        ? RoundTrip50_NTest.class.getResourceAsStream(local) : null) {
-      if (input != null) {
-        String expected = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-        return () -> assertEquals(normalise(expected), normalise(actual), local);
-      }
-    }
     Path file = folder.resolve(kind).resolve(name);
     if (!Files.exists(file)) {
       if (!Boolean.getBoolean(WRITE_PROPERTY)) {
