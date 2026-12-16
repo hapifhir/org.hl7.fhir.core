@@ -324,7 +324,7 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
 
   protected void composeXhtml(String name, XhtmlNode html) throws IOException {
     if (!Utilities.noString(xhtmlMessage)) {
-      prop(name, "<div>!-- " + xhtmlMessage + " --></div>");
+      prop(name, "<div xmlns=\"http://www.w3.org/1999/xhtml\"><!-- " + xhtmlMessage + " --></div>");
     } else {
       XhtmlComposer comp = new XhtmlComposer(XhtmlComposer.XML, htmlPretty);
       prop(name, comp.compose(html));
