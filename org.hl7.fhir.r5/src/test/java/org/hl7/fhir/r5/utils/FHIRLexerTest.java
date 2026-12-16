@@ -57,4 +57,35 @@ class FHIRLexerTest {
       Arguments.of("a\\`b", "a`b"),
       Arguments.of("a\\'b", "a'b"));
   }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"a", "ab", "a1", "ab_c", "a_bc", "a_", "Patient", "value_x"})
+  void isTokenAcceptsNames(String name) {
+    Assertions.assertTrue(new FHIRLexer(name, null, false, false).isToken());
+  }
+
+  @Test
+  void isTokenRejectsNonNames() {
+    Assertions.assertFalse(new FHIRLexer("1a", null, false, false).isToken());
+    Assertions.assertFalse(new FHIRLexer("'a'", null, false, false).isToken());
+  }
+
+  @ParameterizedTest
+  @MethodSource("comments")
+  void locationAfterComment(String source, int line, int column) {
+    FHIRLexer lexer = new FHIRLexer(source, null, false, false);
+    lexer.next(); // a
+    Assertions.assertEquals("b", lexer.getCurrent());
+    Assertions.assertEquals(line, lexer.getCurrentStartLocation().getLine());
+    Assertions.assertEquals(column, lexer.getCurrentStartLocation().getColumn());
+  }
+
+  private static Stream<Arguments> comments() {
+    return Stream.of(
+      // a /* c */ b: b is at column 11
+      Arguments.of("a /* c */ b", 1, 11),
+      Arguments.of("a /* comment */ b", 1, 17),
+      Arguments.of("a /* x\n y */ b", 2, 7),
+      Arguments.of("a // c\n b", 2, 2));
+  }
 }

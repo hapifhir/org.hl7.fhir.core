@@ -1,5 +1,6 @@
 package org.hl7.fhir.r5.testfactory.dataprovider;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -92,9 +93,9 @@ public class BaseDataTableProvider {
     return " and (ValueData like '%system:"+s+"|%' or ValueData like '%system:"+s+"')";
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "fixed-width separator, safe")
   private Map<String, String> parse(String value) {
     Map<String, String> map = new HashMap<>();
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //fixed-width separator, safe
     String[] parts = value.split("\\|\\:\\|");
     for (String p : parts) {

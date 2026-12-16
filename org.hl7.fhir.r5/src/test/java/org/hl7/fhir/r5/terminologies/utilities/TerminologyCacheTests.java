@@ -22,6 +22,7 @@ import org.hl7.fhir.r5.context.CacheTestUtils;
 import org.hl7.fhir.r5.context.ExpansionOptions;
 import org.hl7.fhir.r5.formats.IParser;
 import org.hl7.fhir.r5.model.CanonicalResource;
+import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.CapabilityStatement;
 import org.hl7.fhir.r5.model.CodeableConcept;
 import org.hl7.fhir.r5.model.Coding;
@@ -492,6 +493,43 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
 
     assertEquals(expectedName, expansionToken.getName());
     assertEquals(expectedName, expansionTokenHierarchical.getName());
+  }
+
+  /**
+   * The expansion parameters are part of an expansion's key: an expansion made with one count (or system-version...)
+   * isn't the answer for another. The same parameters give the same key, and none gives the key there always was
+   */
+  @Test
+  public void testExpansionTokenHasTheParameters() throws IOException, URISyntaxException {
+    TerminologyCache terminologyCache = createTerminologyCache();
+    ValueSet valueSet = new ValueSet();
+    valueSet.getCompose().addInclude().setSystem("http://example.org/cs");
+    ExpansionOptions options = new ExpansionOptions().withHierarchical(false);
+
+    Parameters p1000 = new Parameters();
+    p1000.addParameter("count", 1000);
+    Parameters p1000again = new Parameters();
+    p1000again.addParameter("count", 1000);
+    Parameters p20000 = new Parameters();
+    p20000.addParameter("count", 20000);
+    Parameters version = new Parameters();
+    version.addParameter("count", 1000);
+    version.addParameter("system-version", new CanonicalType("http://example.org/cs|2"));
+
+    TerminologyCache.CacheToken none = terminologyCache.generateExpandToken(valueSet, options);
+    TerminologyCache.CacheToken empty = terminologyCache.generateExpandToken(valueSet, options, new Parameters());
+    TerminologyCache.CacheToken t1000 = terminologyCache.generateExpandToken(valueSet, options, p1000);
+    assertEquals(none.getRequest(), empty.getRequest());
+    assertNotEquals(none.getRequest(), t1000.getRequest());
+    assertEquals(t1000.getRequest(), terminologyCache.generateExpandToken(valueSet, options, p1000again).getRequest());
+    assertNotEquals(t1000.getRequest(), terminologyCache.generateExpandToken(valueSet, options, p20000).getRequest());
+    assertNotEquals(t1000.getRequest(), terminologyCache.generateExpandToken(valueSet, options, version).getRequest());
+
+    // by url too
+    assertNotEquals(terminologyCache.generateExpandToken("http://example.org/vs", options, p1000).getRequest(),
+      terminologyCache.generateExpandToken("http://example.org/vs", options, p20000).getRequest());
+    assertEquals(terminologyCache.generateExpandToken("http://example.org/vs", options).getRequest(),
+      terminologyCache.generateExpandToken("http://example.org/vs", options, null).getRequest());
   }
 
   @Test

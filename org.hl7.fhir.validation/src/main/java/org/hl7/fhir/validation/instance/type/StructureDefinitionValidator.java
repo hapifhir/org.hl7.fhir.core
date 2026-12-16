@@ -583,8 +583,6 @@ public class StructureDefinitionValidator extends BaseValidator {
       IWorkerContext ctxt = getContextForVersion(v);
       try {
         String pp = (path.contains("#") ? path.substring(path.indexOf("#") + 1) : path);
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] p = pp.split("\\.");
         String url = path.contains("#") ? path.substring(0, path.indexOf("#")) : "http://hl7.org/fhir/StructureDefinition/" + p[0];
 
@@ -593,8 +591,6 @@ public class StructureDefinitionValidator extends BaseValidator {
           // this is a hack for the fact that CanonicalResource wasn't properly defined in R3-R5
           sd = ctxt.fetchResource(StructureDefinition.class, "http://hl7.org/fhir/StructureDefinition/CodeSystem", VersionResolutionRules.defaultRule());
           pp = pp.replace("CanonicalResource", "CodeSystem");
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] pCanonical = pp.split("\\.");
           p = pCanonical;
         }
@@ -602,8 +598,6 @@ public class StructureDefinitionValidator extends BaseValidator {
           // this is a hack for the fact that MetadataResource wasn't properly defined in R3-R5
           sd = ctxt.fetchResource(StructureDefinition.class, "http://hl7.org/fhir/StructureDefinition/PlanDefinition", VersionResolutionRules.defaultRule());
           pp = pp.replace("MetadataResource", "PlanDefinition");
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] pMetadata = pp.split("\\.");
           p = pMetadata;
         }
@@ -1046,8 +1040,6 @@ public class StructureDefinitionValidator extends BaseValidator {
   private Set<String> slicerEquivalents(String id) {
     Set<String> res = new HashSet<>();
     if (id.contains(":")) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = id.split("\\.");
       for (int i = 0; i < parts.length; i++) {
         if (parts[i].contains(":")) {

@@ -1297,7 +1297,7 @@ public class ExtensionUtilities {
         list.addAll(((BackboneElement) context).getModifierExtensionList());
       }
       if (context instanceof BackboneType) {
-        list.addAll(((BackboneElement) context).getModifierExtensionList());
+        list.addAll(((BackboneType) context).getModifierExtensionList());
       }
       if (context instanceof DomainResource) {
         list.addAll(((DomainResource) context).getModifierExtensionList());
@@ -1457,8 +1457,6 @@ public class ExtensionUtilities {
       for (Base v : p.getValues()) {
         if (v instanceof Element) {
           res = stripExtensions((Element) v, exceptions) || res;
-        } else if (v instanceof Element) {
-          res = stripExtensions((Resource) v, exceptions) || res;
         }
       }
     }
@@ -1479,8 +1477,6 @@ public class ExtensionUtilities {
       for (Base v : p.getValues()) {
         if (v instanceof Element) {
           res = stripExtensions((Element) v, exceptions) || res;
-        } else if (v instanceof Element) {
-          res = stripExtensions((Resource) v, exceptions) || res;
         }
       }
     }

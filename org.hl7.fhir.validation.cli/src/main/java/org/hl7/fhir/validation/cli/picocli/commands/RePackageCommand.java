@@ -243,8 +243,6 @@ public class RePackageCommand extends ValidationEngineCommand implements Callabl
     }
 
     // Validate scope if provided
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //anchored, non-overlapping alternation, safe
     boolean scopeIsInvalid = scope != null && !scope.matches("ig|igs|core");
     if (scopeIsInvalid) {
       log.error("Invalid scope: {}. Must be one of: ig, igs, core", scope);
@@ -252,8 +250,6 @@ public class RePackageCommand extends ValidationEngineCommand implements Callabl
     }
 
     // Validate format if provided
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //anchored, non-overlapping alternation, safe
     boolean formatIsInvalid = format != null && !format.matches("(?i)xml|json");
     if (formatIsInvalid) {
       log.error("Invalid format: {}. Must be xml or json", format);

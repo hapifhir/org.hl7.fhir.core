@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.i18n;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -52,12 +53,12 @@ public class AcceptLanguageHeader {
       this.auto = auto;
     }
 
+    @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, safe")
     @Override
     public String toString() {
       if (value == 1) {
         return lang;
       } else {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, safe
         String formattedValue = String.format("%.6f", value).replaceAll("(\\.\\d+?)0*$", "$1");
         return lang+"; q="+formattedValue; //Double.toString(value);
@@ -106,8 +107,6 @@ public class AcceptLanguageHeader {
     boolean wildcard = false;
     int offset = langs.size();
     if (!Utilities.noString(src)) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = src.split("\\,");
       for (int i = 0; i < parts.length; i++) {
         String lang = parts[i].trim();
@@ -205,8 +204,6 @@ public class AcceptLanguageHeader {
     return b.toString();
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //False positive: not using String.matches
   public boolean matches(String dispLang) {
     for (LanguagePreference lp : langs) {
       if (lp.matches(dispLang)) {
@@ -223,8 +220,6 @@ public class AcceptLanguageHeader {
    * well-formed language tag (LanguageTag.isWellFormed), and any parameter it has is a weight (q=0 to 1). The
    * entries that are read are given as they were. The header as it is if every entry is read, and null if none is
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //single literal character split
   public static String readableEntries(String header) {
     if (Utilities.noString(header)) {
       return header;

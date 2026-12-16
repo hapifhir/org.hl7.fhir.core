@@ -1,17 +1,9 @@
 package org.hl7.fhir.r4.context;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.ResourceBundle;
-import java.util.Set;
+import java.util.*;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -281,17 +273,15 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * Returns true if both strings include the delimiter and have the same number
    * of occurrences of it
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //Regexes sourced from known call sites in laterVersion; reviewed
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regexes sourced from known call sites in laterVersion; reviewed")
   private boolean hasDelimiter(String s1, String s2, String delimiter) {
     return s1.contains(delimiter) && s2.contains(delimiter) && s1.split(delimiter).length == s2.split(delimiter).length;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regexes sourced from known call sites in laterVersion; reviewed")
   private boolean laterDelimitedVersion(String newVersion, String oldVersion, String delimiter) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regexes sourced from known call sites in laterVersion; reviewed
     String[] newParts = newVersion.split(delimiter);
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regexes sourced from known call sites in laterVersion; reviewed
     String[] oldParts = oldVersion.split(delimiter);
     for (int i = 0; i < newParts.length; i++) {
@@ -300,7 +290,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
     // This should never happen
     throw new Error(
-        "Delimited versions have exact match for delimiter '" + delimiter + "' : " + newParts + " vs " + oldParts);
+        "Delimited versions have exact match for delimiter '" + delimiter + "' : " + Arrays.toString(newParts) + " vs " + Arrays.toString(oldParts));
   }
 
   protected <T extends MetadataResource> void seeMetadataResource(T r, Map<String, T> map, boolean addId)
@@ -640,7 +630,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (expParameters == null)
       throw new Error("No ExpansionProfile provided");
     pin.addParameter().setName("profile").setResource(expParameters);
-    txLog.clearLastId();
+    if (txLog != null) {
+      txLog.clearLastId();
+    }
     Parameters pOut;
     if (vs == null)
       pOut = txClient.validateCS(pin);
@@ -744,6 +736,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     this.allowLoadingDuplicates = allowLoadingDuplicates;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored FHIR resource URI; safe")
   @SuppressWarnings("unchecked")
   @Override
   public <T extends Resource> T fetchResourceWithException(Class<T> class_, String uri) throws FHIRException {
@@ -835,7 +828,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       if (class_ == Questionnaire.class)
         return (T) questionnaires.get(uri);
       if (class_ == null) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored FHIR resource URI; safe
         boolean isUri = uri.matches(Constants.URI_REGEX);
         if (isUri && !uri.contains("ValueSet"))
@@ -887,8 +879,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   @Override
   public Resource fetchResourceById(String type, String uri) {
     synchronized (lock) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = uri.split("\\/");
       if (!Utilities.noString(type) && parts.length == 1) {
         if (allResourcesById.containsKey(type))

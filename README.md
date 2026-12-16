@@ -148,18 +148,26 @@ _This will produce `./validator_cli.jar` in the project root directory._
 
 ### SpotBugs
 
-This project uses the [SpotBugs Maven plugin](https://spotbugs.github.io/spotbugs-maven-plugin/) for static analysis. The analysis settings (`threshold` and `maxRank`) are set in the root `pom.xml`. SpotBugs analyzes compiled classes, so each command below includes `compile`.
+This project uses the [SpotBugs Maven plugin](https://spotbugs.github.io/spotbugs-maven-plugin/) for static analysis. The analysis settings (`threshold` and `maxRank`) are set in the root `pom.xml`. SpotBugs analyzes compiled classes. The `SPOTBUGS` profile binds the analysis to the `compile` phase.
 
-To run SpotBugs on the whole project and fail the build if any issues match the `pom.xml` configuration:
+Every whole-project command below uses the `SPOTBUGS` profile (`-P SPOTBUGS`) and runs to `package`. `org.hl7.fhir.validation.cli` depends on other modules' test-jars, which are only built at `package` and aren't published to the snapshot repository. A `compile`-only build works only if an earlier `mvn install` already put them in your local Maven repository. `org.hl7.fhir.validation.cli` also unpacks all of its dependencies into `target/classes` to build its fat jar, during `package`, `verify` and `install`. If those classes are there, SpotBugs loads them all and times out. The profile makes SpotBugs analyze a copy of the module's own classes instead.
+
+To fail the build at the first module that has issues matching the `pom.xml` configuration, as a build gate:
 ```
-mvn compile spotbugs:check -Dspotbugs.failOnError=false
+mvn package -P SPOTBUGS
+```
+_The profile binds `spotbugs:check` to the `compile` phase and sets `skipTests`, so tests are compiled but don't run. A failing module causes every module that depends on it to be skipped, so this shows whether there are any issues, not a full list._
+
+To run SpotBugs on the whole project, list every issue, and then fail the build if any module has issues:
+```
+mvn package -P SPOTBUGS -Dspotbugs.failOnError=false
 mvn spotbugs:verify
 ```
 _The first command analyzes every module and lists the issues found without failing. The second reads those results and fails the build if any module has issues. Running `spotbugs:check` on its own would stop at the first failing module, and every module depends on `org.hl7.fhir.utilities`, so `--fail-at-end` doesn't help._
 
 To produce a human-readable HTML report of all issues, regardless of the `pom.xml` threshold, without failing the build:
 ```
-mvn compile spotbugs:spotbugs -Dspotbugs.htmlOutput=true -Dspotbugs.threshold=Low -Dspotbugs.maxRank=20
+mvn package -P SPOTBUGS -Dspotbugs.failOnError=false -Dspotbugs.htmlOutput=true -Dspotbugs.threshold=Low -Dspotbugs.maxRank=20
 ```
 _This produces a report for each module in `<module>/target/reports/spotbugs.html`, and a combined report for the whole project in `org.hl7.fhir.report/target/reports/spotbugs.html`._
 
@@ -181,7 +189,73 @@ mvn compile spotbugs:spotbugs -pl org.hl7.fhir.r5 -Dspotbugs.threshold=Low -Dspo
 mvn spotbugs:gui -pl org.hl7.fhir.r5
 ```
 
+#### Regex usage detector
+
+The `org.hl7.fhir.spotbugs` module contains a custom SpotBugs detector, `RegexUsageDetector`, which the `SPOTBUGS` profile loads into every analysis. It reports calls that compile a regular expression, so that each regular expression in main sources is reviewed for correctness and for catastrophic backtracking. The module is a build-time tool and isn't deployed.
+
+| Bug type | Reported calls |
+|---|---|
+| `REGEX_EXPLICIT_PATTERN_USAGE` | `Pattern.compile` and `Pattern.matches` |
+| `REGEX_IMPLICIT_STRING_USAGE` | `String.matches`, `String.replaceAll`, `String.replaceFirst` and `String.split` |
+| `REGEX_UTILS_USAGE` | Apache Commons `RegExUtils` and `org.hl7.fhir.utilities.regex.RegexUtils` |
+
+`String.split` isn't reported when its argument is a constant that the JDK splits without compiling a pattern. That's a single character that isn't one of `.$|()[{^?*+\`, such as `","`, or a backslash followed by a character that isn't a letter or digit, such as `"\\."`.
+
+Once a regular expression has been reviewed, suppress the finding on the narrowest element possible, with a justification that says why the regular expression is safe:
+```java
+@SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored, fixed-width, safe")
+private static final Pattern YEAR = Pattern.compile("^\\d{4}$");
+```
+- A call in a static field initializer is reported against that field, so the suppression goes on the field.
+- A call in a lambda body is reported against the method that contains the lambda, so the suppression goes on that method. If the method is overloaded, the finding stays on the synthetic lambda method and needs a class-level suppression.
+- Suppressions on local variables have no effect, because local variable annotations aren't kept in class files. Put them on the enclosing method instead.
+
+Regular expressions used in more than one place belong in `org.hl7.fhir.utilities.regex.RegexConstants`. Review each constant there, and record the review in a comment above it, such as `//bounded quantifiers throughout, no nested repetition, safe`. A call site that uses only a `RegexConstants` constant can then use this standard justification:
+```java
+@SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
+public static boolean isValidId(String tail) {
+  return tail.matches(RegexConstants.ID_REGEX);
+}
+```
+If a constant is combined with other input, for example by concatenation, the call site needs its own review and its own justification.
+
 > **Note:** As with the build commands above, PowerShell users need to escape each `-D` with a backtick.
+
+### Spotless
+
+The `SPOTLESS` profile applies source code standards with the [Spotless Maven plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven). It currently only enforces LF line endings in `.java` files. Spotless isn't bound to a build phase, so it only runs when you call one of its goals.
+
+To apply the standards to the whole project, or to a single module:
+```
+mvn spotless:apply -P SPOTLESS
+mvn spotless:apply -P SPOTLESS -pl org.hl7.fhir.r4
+```
+
+To report files that don't meet the standards, without changing them:
+```
+mvn spotless:check -P SPOTLESS
+```
+
+The [Spotless workflow](.github/workflows/spotless.yml) runs this check, and the one for the core generator, on every pull request.
+
+`org.hl7.fhir.core.generator` isn't a module of the root pom, so run Spotless for it separately. This also covers its templates in `configuration/` and `add-ons-config*/`:
+```
+mvn -f org.hl7.fhir.core.generator/pom.xml spotless:apply -P SPOTLESS
+```
+
+Generated code is included. The code generators write LF line endings, so regenerating doesn't undo the standard.
+
+### Using Claude Code
+
+This repository includes shared Claude Code configuration: [CLAUDE.md](CLAUDE.md) and the [.claude/](.claude/) folder ([review skills](.claude/skills/), a [reviewer agent](.claude/agents/fhir-core-reviewer.md), and [path-specific rules](.claude/rules/)). It's picked up automatically when you run `claude` in the repo, and by the Claude Code desktop app, web app and IDE extensions. Other AI coding tools may read only CLAUDE.md, if they read it at all.
+
+The setup assumes you have:
+
+- the GitHub CLI (`gh`) installed and logged in. The review skills use it to read PRs and search code.
+- [recheck](https://makenowjust-labs.github.io/recheck/), for the [regex safety check](.claude/skills/regex/). On any OS, run `gh release download v5.0.0-beta.2 --repo makenowjust-labs/recheck --pattern recheck.jar --dir "$HOME/.recheck"`. It runs on the Java 17 that the build already needs. The skill also uses a native `recheck` binary if one is on your `PATH`.
+- ideally, local checkouts of fhir-ig-publisher, fhir-test-cases, kindling and validator-wrapper (and hapi-fhir if you have it), so the reviewing agents can check for downstream use. Claude asks before searching hapi-fhir, because it's very large. The checkouts can be anywhere, because Claude finds them by git remote. Without them, the reviewing agents use `gh search code`, which is slower and less complete.
+
+The review skills ask which model to use and recommend Opus. The reviewer agent always runs at high effort, so reviews use a fair amount of your usage. See [.claude/README.md](.claude/README.md) for the skills, the optional permission settings, and how to use [/pre-pr-review](.claude/skills/pre-pr-review/SKILL.md) before opening a PR.
 
 ## Releases
 

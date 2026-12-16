@@ -132,8 +132,13 @@ public class ValueSetCheckerSimple implements ValueSetChecker {
     }
 
     ValidationResult res = null;
-    if (cs != null)
+    if (cs != null) {
       res = validateCode(code, cs);
+    } else {
+      // (only when the code is in the expansion: otherwise, it's thrown above) the code system isn't available, so
+      // the value set's expansion is taken at face value (#2664)
+      res = new ValidationResult(IssueSeverity.WARNING, "Code found in expansion, however: " + warningMessage);
+    }
 
     // then, if we have a value set, we check it's in the value set
     if ((res == null || res.isOk()) && valueset != null && !codeInValueSet(system, code.getCode())) {

@@ -809,7 +809,7 @@ public class CodeSystemRenderer extends TerminologyRenderer {
     case FRAGMENT: return (context.formatPhrase(RenderingI18nContext.CODE_SYS_FRAGMENT));
     case SUPPLEMENT: return (context.formatPhrase(RenderingI18nContext.CODE_SYS_SUPPLEMENT));
     default:
-      return "?? illegal content status value "+(content == null ? "(null)" : content.toCode());
+      return "?? illegal content status value "+ content.toCode();
     }
   }
 

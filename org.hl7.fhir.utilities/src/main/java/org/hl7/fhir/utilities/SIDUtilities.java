@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -66,8 +67,7 @@ public class SIDUtilities {
     return ID_SYSTEMS;
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //anchored, fixed-width, safe
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, fixed-width, safe")
   private static boolean isPassPortSID(String url) {
     // TODO: verify ISO countrycode part vs country code list
     return url.matches("^http:\\/\\/hl7.org\\/fhir\\/sid\\/passport-[a-zA-Z]{3}$");
@@ -93,8 +93,7 @@ public class SIDUtilities {
     return ALL_SYSTEMS;
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //fixed-width, safe
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "fixed-width, safe")
   public static boolean isInvalidVersion(String u, String v) {
     if (v == null) {
       return false;

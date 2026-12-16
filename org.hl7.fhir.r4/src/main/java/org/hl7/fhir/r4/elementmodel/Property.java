@@ -80,7 +80,17 @@ public class Property {
       }
       return tn;
     } else
-      return definition.getType().get(0).getWorkingCode();
+      return fixResourceIdType(definition, definition.getType().get(0).getWorkingCode());
+  }
+
+  /**
+   * The R4 definitions give Resource.id the FHIR type string. It is an id, as R4B and the generated R4 classes have it
+   */
+  private static String fixResourceIdType(ElementDefinition ed, String type) {
+    if ("string".equals(type) && ed.hasBase() && "Resource.id".equals(ed.getBase().getPath())) {
+      return "id";
+    }
+    return type;
   }
 
   public String getType(String elementName) {
@@ -125,7 +135,7 @@ public class Property {
       else
         return structure.getId();
     } else
-      return ed.getType().get(0).getWorkingCode();
+      return fixResourceIdType(ed, ed.getType().get(0).getWorkingCode());
   }
 
   public boolean hasType(String elementName) {
@@ -185,7 +195,7 @@ public class Property {
       return definition.getType().size() == 1 && ("Resource".equals(definition.getType().get(0).getCode())
           || "DomainResource".equals(definition.getType().get(0).getCode()));
     else
-      return !definition.getPath().contains(".") && structure.getKind() == StructureDefinitionKind.RESOURCE;
+      return !definition.getPath().contains(".") && structure != null && structure.getKind() == StructureDefinitionKind.RESOURCE;
   }
 
   public boolean isList() {

@@ -82,9 +82,20 @@ class DocumentFunctions {
   private final FHIRPathEngine engine;
   private final IWorkerContext worker;
 
+  // the run's limits: check is called in every loop, checkNow before each call to the host or the terminology server
+  // (the work these functions do grows with the size of the document times the size of the focus)
+  private final Runnable check;
+  private final Runnable checkNow;
+
   DocumentFunctions(FHIRPathEngine engine) {
+    this(engine, () -> {}, () -> {});
+  }
+
+  DocumentFunctions(FHIRPathEngine engine, Runnable check, Runnable checkNow) {
     this.engine = engine;
     this.worker = engine.getWorker();
+    this.check = check;
+    this.checkNow = checkNow;
   }
 
   /** min and max: min a non-negative integer, max an integer no less than min, or '*' */
@@ -242,10 +253,12 @@ class DocumentFunctions {
   List<Base> section(List<Base> focus, String system, String code, Bounds bounds) {
     List<Base> result = new ArrayList<>();
     for (Base item : focus) {
+      check.run();
       Base comp = composition(item);
       if (comp != null) {
         List<Base> found = new ArrayList<>();
         for (Base s : allSections(comp, new ArrayList<>())) {
+          check.run();
           if (hasCoding(single(s, "code"), system, code)) {
             found.add(s);
           }
@@ -261,10 +274,12 @@ class DocumentFunctions {
   List<Base> entry(Object appInfo, Base root, Base focusResource, List<Base> focus, String system, String code, Bounds bounds) {
     List<Base> result = new ArrayList<>();
     for (Base item : focus) {
+      check.run();
       List<Base> entries = sectionEntries(appInfo, root, focusResource, item);
       if (entries != null) {
         List<Base> found = new ArrayList<>();
         for (Base r : entries) {
+          check.run();
           if (hasCode(r, system, code)) {
             found.add(r);
           }
@@ -284,6 +299,7 @@ class DocumentFunctions {
     }
     ValueSet vs = null;
     for (Base item : focus) {
+      check.run();
       List<Base> entries = sectionEntries(appInfo, root, focusResource, item);
       if (entries != null) {
         if (vs == null && !entries.isEmpty()) {
@@ -291,6 +307,7 @@ class DocumentFunctions {
         }
         List<Base> found = new ArrayList<>();
         for (Base r : entries) {
+          check.run();
           if (inValueSet(options, fn, url, vs, r)) {
             found.add(r);
           }
@@ -306,6 +323,7 @@ class DocumentFunctions {
   List<Base> resources(Base root, Base focusResource, List<Base> focus, String system, String code, String type) {
     List<Base> result = new ArrayList<>();
     for (Base r : documentResources(root, focusResource, focus, type)) {
+      check.run();
       if (hasCode(r, system, code)) {
         result.add(r);
       }
@@ -322,6 +340,7 @@ class DocumentFunctions {
     if (!candidates.isEmpty()) {
       ValueSet vs = findValueSet(appInfo, fn, url);
       for (Base r : candidates) {
+        check.run();
         if (inValueSet(options, fn, url, vs, r)) {
           result.add(r);
         }
@@ -415,6 +434,7 @@ class DocumentFunctions {
       return null;
     }
     for (Base item : focus) {
+      check.run();
       if (sectionComposition(root, focusResource, item) == null) {
         return false;
       }
@@ -436,6 +456,7 @@ class DocumentFunctions {
       return null;
     }
     for (Base item : focus) {
+      check.run();
       if (sectionComposition(root, focusResource, item) == null) {
         return false;
       }
@@ -458,6 +479,7 @@ class DocumentFunctions {
       return null;
     }
     for (Base item : focus) {
+      check.run();
       if (item == null) {
         continue;
       }
@@ -467,6 +489,7 @@ class DocumentFunctions {
         }
       } else if ("CodeableConcept".equals(item.fhirType())) {
         for (Base c : children(item, "coding")) {
+          check.run();
           if (codingMatches(c, system, code, version)) {
             return true;
           }
@@ -514,6 +537,7 @@ class DocumentFunctions {
     }
     if ("Bundle".equals(item.fhirType())) {
       for (Base e : children(item, "entry")) {
+        check.run();
         Base r = single(e, "resource");
         if (r != null && "Composition".equals(r.fhirType())) {
           return r;
@@ -526,6 +550,7 @@ class DocumentFunctions {
   /** all the sections, nested ones after their parent */
   private List<Base> allSections(Base parent, List<Base> list) {
     for (Base s : children(parent, "section")) {
+      check.run();
       list.add(s);
       allSections(s, list);
     }
@@ -543,6 +568,7 @@ class DocumentFunctions {
     Base bundle = document(root, focusResource);
     if (bundle != null) {
       for (Base e : children(bundle, "entry")) {
+        check.run();
         Base r = single(e, "resource");
         if (r != null && "Composition".equals(r.fhirType()) && containsSection(r, item)) {
           return r;
@@ -556,6 +582,7 @@ class DocumentFunctions {
   /** the fullUrl of the document entry that has the resource - null if none does */
   private String fullUrl(Base bundle, Base resource) {
     for (Base e : children(bundle, "entry")) {
+      check.run();
       if (single(e, "resource") == resource) {
         return primitive(e, "fullUrl");
       }
@@ -579,9 +606,11 @@ class DocumentFunctions {
     List<Base> result = new ArrayList<>();
     Set<Base> seen = Collections.newSetFromMap(new IdentityHashMap<>());
     for (Base item : focus) {
+      check.run();
       Base bundle = item != null && "Bundle".equals(item.fhirType()) ? item : document(root, focusResource);
       if (bundle != null && seen.add(bundle)) {
         for (Base e : children(bundle, "entry")) {
+          check.run();
           Base r = single(e, "resource");
           if (r != null && (type == null || type.equals(r.fhirType()))) {
             result.add(r);
@@ -608,6 +637,7 @@ class DocumentFunctions {
     String compFullUrl = bundle != null && comp != null ? fullUrl(bundle, comp) : null;
     List<Base> result = new ArrayList<>();
     for (Base ref : children(section, "entry")) {
+      check.run();
       String reference = primitive(ref, "reference");
       if (reference == null || reference.isEmpty()) {
         continue;
@@ -617,6 +647,7 @@ class DocumentFunctions {
         if (comp != null) {
           String id = reference.substring(1);
           for (Base c : children(comp, "contained")) {
+            check.run();
             if (id.equals(c.getIdBase())) {
               res = c;
               break;
@@ -627,6 +658,7 @@ class DocumentFunctions {
         res = inBundle(bundle, reference, comp, compFullUrl);
       } else if (engine.getHostServices() != null) {
         try {
+          checkNow.run();
           res = engine.getHostServices().resolveReference(engine, appInfo, reference, null, ref);
         } catch (Exception e) {
           res = null;
@@ -667,6 +699,7 @@ class DocumentFunctions {
 
     private BundleIndex(Base bundle) {
       for (Base e : children(bundle, "entry")) {
+        check.run();
         String fu = primitive(e, "fullUrl");
         add(byFullUrl, fu, e);
         Base r = single(e, "resource");
@@ -794,6 +827,7 @@ class DocumentFunctions {
     List<Base> result = new ArrayList<>();
     for (String name : CODE_ELEMENTS) {
       for (Base v : children(resource, name)) {
+        check.run();
         if ("CodeableConcept".equals(v.fhirType())) {
           result.add(v);
         } else if ("CodeableReference".equals(v.fhirType())) {
@@ -809,6 +843,7 @@ class DocumentFunctions {
 
   private boolean hasCode(Base resource, String system, String code) {
     for (Base cc : codes(resource)) {
+      check.run();
       if (hasCoding(cc, system, code)) {
         return true;
       }
@@ -822,6 +857,7 @@ class DocumentFunctions {
       return false;
     }
     for (Base c : children(concept, "coding")) {
+      check.run();
       if (codingMatches(c, system, code, null)) {
         return true;
       }
@@ -830,6 +866,7 @@ class DocumentFunctions {
   }
 
   private ValueSet findValueSet(Object appInfo, String fn, String url) {
+    checkNow.run();
     ValueSet vs = engine.getHostServices() != null ? engine.getHostServices().resolveValueSet(engine, appInfo, url) : worker.fetchResource(ValueSet.class, url);
     if (vs == null) {
       throw error(I18nConstants.FHIRPATH_DOC_VALUESET_UNKNOWN, fn, url);
@@ -840,10 +877,12 @@ class DocumentFunctions {
   /** whether any coding of the resource's code is in the value set */
   private boolean inValueSet(ValidationOptions options, String fn, String url, ValueSet vs, Base resource) {
     for (Base cc : codes(resource)) {
+      check.run();
       if (children(cc, "coding").isEmpty()) {
         continue;
       }
       org.hl7.fhir.r4.model.CodeableConcept concept = cc.castToCodeableConcept(cc);
+      checkNow.run();
       ValidationResult vr = worker.validateCode(options, concept, vs);
       if (vr.isOk()) {
         return true;
@@ -869,6 +908,7 @@ class DocumentFunctions {
       Base[] values = item.listChildrenByName(name, false);
       if (values != null) {
         for (Base v : values) {
+          check.run();
           if (v != null) {
             result.add(v);
           }

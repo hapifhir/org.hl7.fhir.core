@@ -87,8 +87,6 @@ public class StructureDefinitionMappingProvider extends ModelMappingProvider {
           }
         }
         if (m != null) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] maps = (m.getMap() == null ? "" : m.getMap()).split("\\,");
           for (String s : maps) {
             String tgt = processMap(s);
@@ -139,8 +137,6 @@ public class StructureDefinitionMappingProvider extends ModelMappingProvider {
       for (ElementDefinition ed : dest.getSnapshot().getElementList()) {
         for (ElementDefinitionMappingComponent m : ed.getMappingList()) {
           if (m.hasIdentity() && m.getIdentity().equals(map.getIdentity())) {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //single literal character split
             String[] maps = (m.getMap() == null ? "" : m.getMap()).split("\\,");
             for (String s : maps) {
               String tgt = processMap(s);

@@ -600,6 +600,8 @@ public class FHIRPathEngine {
     }
     result.setProximal(proximal);
     if (proximal) {
+      // the operators apply to the whole expression so far, not to an indexer on it (name[0].family = 'x')
+      focus = result;
       while (lexer.isOp()) {
         focus.setOperation(ExpressionNode.Operation.fromCode(lexer.getCurrent()));
         focus.setOpStart(lexer.getCurrentStartLocation());
@@ -2199,8 +2201,6 @@ public class FHIRPathEngine {
 
     if (focus.size() == 1 && !Utilities.noString(regex)) {
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.replaceAll is safe for user-supplied regular expressions
         String replaced = RegexTimeout.replaceAll(convertToString(focus.get(0)), regex, repl, regexTimeoutMillis);
         result.add(new StringType(replaced));
       } catch (TimeoutException e) {
@@ -2510,8 +2510,6 @@ public class FHIRPathEngine {
         result.add(new BooleanType(false));
       else {
         try {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: RegexTimeout.matches is safe for user-supplied regular expressions
           boolean matched = RegexTimeout.matches(st, sw, regexTimeoutMillis);
           result.add(new BooleanType(matched));
         } catch (TimeoutException e) {

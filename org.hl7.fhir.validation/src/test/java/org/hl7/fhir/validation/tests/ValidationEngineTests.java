@@ -277,7 +277,7 @@ public class ValidationEngineTests {
     OperationOutcome op = ve.validate(FhirFormat.XML, TestingUtilities.loadTestResourceStream("validator", "patient140.xml"), null);
     Assertions.assertTrue(checkOutcomes("test140", op,
       "error/not-found @ Patient.contact[0].name.family[0].extension[0].value.ofType(code): The System URI could not be determined for the code 'VV' in the ValueSet 'http://hl7.org/fhir/ValueSet/name-part-qualifier|1.4.0' (context: http://hl7.org/fhir/StructureDefinition/Patient)\n" +
-        "error/code-invalid @ Patient.contact[0].name.family[0].extension[0].value.ofType(code): The value provided ('VV') was not found in the value set 'EntityNamePartQualifier' (http://hl7.org/fhir/ValueSet/name-part-qualifier|1.4.0), and a code is required from this value set  (error message = The System URI could not be determined for the code 'VV' in the ValueSet 'http://hl7.org/fhir/ValueSet/name-part-qualifier|1.4.0'; The provided code '#VV' was not found in the value set 'http://hl7.org/fhir/ValueSet/name-part-qualifier|1.4.0') (context: http://hl7.org/fhir/StructureDefinition/Patient)"));
+        "error/code-invalid @ Patient.contact[0].name.family[0].extension[0].value.ofType(code): The value provided ('VV') is not in the value set 'EntityNamePartQualifier' (http://hl7.org/fhir/ValueSet/name-part-qualifier|1.4.0), and a code is required from this value set  (error message = The System URI could not be determined for the code 'VV' in the ValueSet 'http://hl7.org/fhir/ValueSet/name-part-qualifier|1.4.0'; The provided code '#VV' is not in the value set 'http://hl7.org/fhir/ValueSet/name-part-qualifier|1.4.0') (context: http://hl7.org/fhir/StructureDefinition/Patient)"));
     verifyNoTerminologyRequests(logger);
   }
 

@@ -100,6 +100,7 @@ public class ValidationContextUtilities {
     validationContext.setExpansionParameters(instanceValidatorParameters.getExpansionParameters());
     validationContext.setProfiles(instanceValidatorParameters.getProfiles());
     validationContext.setDoImplicitFHIRPathStringConversion(instanceValidatorParameters.isDoImplicitFHIRPathStringConversion());
+    validationContext.setFhirPathTypesCaseInsensitive(instanceValidatorParameters.isFhirPathTypesCaseInsensitive());
     validationContext.setAllowDoubleQuotesInFHIRPath(instanceValidatorParameters.isAllowDoubleQuotesInFHIRPath());
     validationContext.setBundleValidationRules(new ArrayList<>(instanceValidatorParameters.getBundleValidationRules()));
     validationContext.setJurisdiction(instanceValidatorParameters.getJurisdiction());
@@ -233,6 +234,7 @@ public class ValidationContextUtilities {
     instanceValidatorParameters.setExpansionParameters(validationContext.getExpansionParameters());
     instanceValidatorParameters.setProfiles(validationContext.getProfiles());
     instanceValidatorParameters.setDoImplicitFHIRPathStringConversion(validationContext.isDoImplicitFHIRPathStringConversion());
+    instanceValidatorParameters.setFhirPathTypesCaseInsensitive(validationContext.isFhirPathTypesCaseInsensitive());
     instanceValidatorParameters.setAllowDoubleQuotesInFHIRPath(validationContext.isAllowDoubleQuotesInFHIRPath());
     instanceValidatorParameters.setBundleValidationRules(new ArrayList<>(validationContext.getBundleValidationRules()));
     instanceValidatorParameters.setJurisdiction(validationContext.getJurisdiction());

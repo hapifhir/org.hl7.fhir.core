@@ -33,6 +33,7 @@ package org.hl7.fhir.r5.utils.structuremap;
 // remember group resolution
 // trace - account for which wasn't transformed in the source
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -777,9 +778,9 @@ public class StructureMapUtilities {
   }
 
   /** if the element name is NOT a valid token then it needs backticks */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "one anchored character class [A-Za-z_] followed by \\w*, anchored at both ends with ^ and $")
   public static String renderElementName(String name) {
     // if the name isn't a simple identifier, then escaping is required (\w is `A-Za-z0-9_`)
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     // one anchored character class [A-Za-z_] followed by \w*, anchored at both ends with ^ and $
     boolean matches = name.matches("^[A-Za-z_]\\w*$");
     if (matches)
@@ -875,10 +876,10 @@ public class StructureMapUtilities {
     b.append(doco.replace("\r\n", " ").replace("\r", " ").replace("\n", " "));
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private static void renderMultilineDoco(StringBuilder b, String doco, int indent) {
     if (Utilities.noString(doco))
       return;
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = doco.split("\\r?\\n");
     for (String line : lines) {
@@ -2937,8 +2938,6 @@ public class StructureMapUtilities {
           throw new FHIRException("Unable to translate - cannot find map " + conceptMapUrl);
       } else {
         if (conceptMapUrl.contains("#")) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] p = conceptMapUrl.split("\\#");
           StructureMap mapU = worker.fetchResource(StructureMap.class, p[0], IWorkerContext.VersionResolutionRules.defaultRule());
           for (Resource r : mapU.getContained()) {

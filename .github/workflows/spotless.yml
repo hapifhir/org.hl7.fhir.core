@@ -1,0 +1,46 @@
+# This workflow runs Spotless on every module, using the SPOTLESS profile in the root pom.xml, and fails if
+# any file doesn't meet the standards set there (currently only LF line endings in .java files).
+# To fix the files, run spotless:apply as described in the Spotless section of README.md.
+
+name: Spotless
+
+on:
+  pull_request:
+
+  workflow_dispatch:
+
+permissions:  # added using https://github.com/step-security/secure-repo
+  contents: read
+
+jobs:
+  spotless:
+    name: Check source code standards with Spotless
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read  # Only read access to repository contents
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@ec9f2d5744a09debf3a187a3f4f675c53b671911 # v2.13.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@7a6d8a8234af8eb26422e24e3006232cccaa061b # v4.6.0
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+
+      # spotless:check isn't bound to a phase and doesn't need compiled classes, so no build is needed.
+      - name: Run Spotless on the root pom modules
+        run: mvn --batch-mode spotless:check -P SPOTLESS
+
+      # org.hl7.fhir.core.generator isn't a module of the root pom, so it's checked separately.
+      # This also covers its templates in configuration/ and add-ons-config*/.
+      # It runs even if the previous step failed, so one run reports all the files to fix.
+      - name: Run Spotless on the core generator
+        if: success() || failure()
+        run: mvn --batch-mode -f org.hl7.fhir.core.generator/pom.xml spotless:check -P SPOTLESS

@@ -68,6 +68,7 @@ import org.hl7.fhir.utilities.regex.RegexTimeout;
 import org.hl7.fhir.utilities.VersionUtilities;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 @Slf4j
 public class CodeSystemUtilities extends TerminologyUtilities {
@@ -584,7 +585,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
   }
 
 
-  public static List<ConceptDefinitionComponent> findCodeWithParents(@Nonnull List<ConceptDefinitionComponent> parents, @Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
+  public static @Nullable List<ConceptDefinitionComponent> findCodeWithParents(List<ConceptDefinitionComponent> parents, @Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
     for (ConceptDefinitionComponent c : list) {
       if (c.hasCode() && c.getCode().equals(code)) {
         return addToList(parents, c);
@@ -926,8 +927,6 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     if (merged == null) {
       return false;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] mergedList = merged.split(",");
     for (String m : mergedList) {
       if (m.equals(supplement.getVersionedUrl()) || m.equals(supplement.getUrl()) || m.startsWith(supplement.getUrl() + "|")) {
@@ -987,6 +986,9 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     }
     supplements = toMerge;
     ret.setUserData(UserDataNames.CS_SUPPLEMENT_LIST, all);
+    // the code system as loaded, before anything was merged into it: what it has in it can be looked at (and
+    // what was found cached) there, rather than in each new merged copy
+    ret.setUserData(UserDataNames.CS_SUPPLEMENT_BASE, cs.hasUserData(UserDataNames.CS_SUPPLEMENT_BASE) ? cs.getUserData(UserDataNames.CS_SUPPLEMENT_BASE) : cs);
     // readers (ValueSetValidator.resolveCodeSystem, ValueSetExpander) split this on "," alone, so the
     // separator must be a bare comma: the default ", " left every supplement after the first with a
     // leading space, and so never matched the url it was required by (useSupplement)
@@ -1433,8 +1435,6 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     }
     for (String regex : getReservedCodeSpaces(cs)) {
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from the code system's codesystem-reservedCodeSpace extension
         boolean matches = RegexTimeout.matches(code, regex);
         if (matches) {
           return true;
@@ -1469,8 +1469,6 @@ public class CodeSystemUtilities extends TerminologyUtilities {
       Extension rcs = ext.getExtensionByUrl("reservedCodeSpace");
       if (rcs != null && rcs.hasValue() && !Utilities.noString(rcs.getValue().primitiveValue())) {
         try {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from the code system's codesystem-reservedCodeSpace extension
           boolean matches = RegexTimeout.matches(code, rcs.getValue().primitiveValue());
           if (matches) {
             Extension dd = ext.getExtensionByUrl("default-display");

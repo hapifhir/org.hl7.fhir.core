@@ -14,7 +14,7 @@
     HAPI FHIR
     -->
     <artifactId>org.hl7.fhir.core</artifactId>
-    <version>7.0.10-SNAPSHOT</version>
+    <version>7.0.11-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <properties>
@@ -25,7 +25,7 @@
         <guava_version>33.8.0-jre</guava_version>
         <gson_version>2.13.1</gson_version>
         <hapi_fhir_version>8.10.0</hapi_fhir_version>
-        <validator_test_case_version>1.9.0</validator_test_case_version>
+        <validator_test_case_version>1.9.1</validator_test_case_version>
         <jackson_version>2.22.4</jackson_version>
         <jackson_annotations_version>2.22</jackson_annotations_version>
         <junit_jupiter_version>5.14.0</junit_jupiter_version>
@@ -61,6 +61,8 @@
         <opentelemetry-bom.version>1.68.0</opentelemetry-bom.version>
         <spotbugs.threshold>High</spotbugs.threshold>
         <spotbugs.maxRank>9</spotbugs.maxRank>
+        <!-- SpotBugs core version used by spotbugs-maven-plugin; org.hl7.fhir.spotbugs compiles its detectors against it -->
+        <spotbugs.version>4.10.4</spotbugs.version>
     </properties>
 
     <name>HL7 Core Artifacts</name>
@@ -71,6 +73,7 @@
     </organization>
 
     <modules>
+        <module>org.hl7.fhir.spotbugs</module>
         <module>org.hl7.fhir.utilities</module>
         <module>org.hl7.fhir.dstu2</module>
         <module>org.hl7.fhir.dstu2016may</module>
@@ -719,29 +722,6 @@
                     <skipUpdateLicense>true</skipUpdateLicense>
                 </configuration>
             </plugin>
-
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>animal-sniffer-maven-plugin</artifactId>
-                <version>1.24</version>
-                <configuration>
-                    <signature>
-                        <groupId>com.toasttab.android</groupId>
-                        <artifactId>gummy-bears-api-34</artifactId>
-                        <version>0.12.0</version>
-                    </signature>
-                    <failOnError>false</failOnError>
-                </configuration>
-                <executions>
-                    <execution>
-                        <id>check-android-34-compliance</id>
-                        <phase>test</phase>
-                        <goals>
-                            <goal>check</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
             <plugin>
                 <groupId>com.github.spotbugs</groupId>
                 <artifactId>spotbugs-maven-plugin</artifactId>
@@ -750,6 +730,14 @@
                     <threshold>${spotbugs.threshold}</threshold>
                     <maxRank>${spotbugs.maxRank}</maxRank>
                     <maxHeap>8192</maxHeap>
+                    <plugins>
+                        <!-- Custom detectors, such as RegexUsageDetector, built by the org.hl7.fhir.spotbugs module -->
+                        <plugin>
+                            <groupId>ca.uhn.hapi.fhir</groupId>
+                            <artifactId>org.hl7.fhir.spotbugs</artifactId>
+                            <version>${project.version}</version>
+                        </plugin>
+                    </plugins>
                 </configuration>
             </plugin>
         </plugins>
@@ -1015,6 +1003,100 @@
                                 </configuration>
                             </execution>
                         </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Fails the build if SpotBugs finds issues that match spotbugs.threshold and
+                 spotbugs.maxRank. Run with: mvn package -P SPOTBUGS
+                 The check is bound to the compile phase. The build still has to run to package,
+                 because org.hl7.fhir.validation.cli depends on other modules' test-jars, which are
+                 only built at package. The profile skips tests. -->
+            <id>SPOTBUGS</id>
+            <properties>
+                <skipTests>true</skipTests>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.github.spotbugs</groupId>
+                        <artifactId>spotbugs-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>spotbugs-check</id>
+                                <phase>compile</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Checks main classes against the Android API 34 signature (gummy-bears).
+                 Run with: mvn install -P ANIMAL_SNIFFER
+                 The check is bound to the test phase. It only reports violations and doesn't
+                 fail the build (failOnError is false). -->
+            <id>ANIMAL_SNIFFER</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>animal-sniffer-maven-plugin</artifactId>
+                        <version>1.24</version>
+                        <configuration>
+                            <signature>
+                                <groupId>com.toasttab.android</groupId>
+                                <artifactId>gummy-bears-api-34</artifactId>
+                                <version>0.12.0</version>
+                            </signature>
+                            <failOnError>false</failOnError>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>check-android-34-compliance</id>
+                                <phase>test</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Source code standards, applied with Spotless. Run with:
+                   mvn spotless:apply -P SPOTLESS   (changes files)
+                   mvn spotless:check -P SPOTLESS   (reports without changing files)
+                 org.hl7.fhir.core.generator isn't a module of this pom, so run it there separately:
+                   mvn -f org.hl7.fhir.core.generator/pom.xml spotless:apply -P SPOTLESS
+                 Spotless isn't bound to a build phase, so other goals run with this profile do nothing extra.
+                 The only standard applied is LF line endings in .java files. This includes generated code:
+                 the generators write LF too. combine.self="override" drops the formatting steps hapi-fhir
+                 configures. -->
+            <id>SPOTLESS</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.diffplug.spotless</groupId>
+                        <artifactId>spotless-maven-plugin</artifactId>
+                        <!-- Pinned so the profile doesn't change when the hapi-fhir parent changes its Spotless version. -->
+                        <version>2.46.1</version>
+                        <configuration combine.self="override">
+                            <lineEndings>UNIX</lineEndings>
+                            <java>
+                                <!-- configuration/ and add-ons-config*/ hold the core generator's templates. -->
+                                <includes>
+                                    <include>src/**/*.java</include>
+                                    <include>configuration/**/*.java</include>
+                                    <include>add-ons-config*/**/*.java</include>
+                                </includes>
+                            </java>
+                        </configuration>
                     </plugin>
                 </plugins>
             </build>

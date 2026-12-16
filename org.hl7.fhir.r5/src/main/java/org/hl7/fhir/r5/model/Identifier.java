@@ -31,6 +31,7 @@ package org.hl7.fhir.r5.model;
 
 // Generated on Thu, Mar 23, 2023 19:59+1100 for FHIR v5.0.0
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -686,8 +687,8 @@ public class Identifier extends DataType implements ICompositeType {
           , period, assigner);
       }
 
+      @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "system and value are identifiers/URLs; safe")
       public boolean matches(Identifier other) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //system and value are identifiers/URLs; safe
         boolean result = hasSystem() && hasValue() && getSystem().matches(other.getSystem()) && getValue().matches(other.getValue());
         return result;

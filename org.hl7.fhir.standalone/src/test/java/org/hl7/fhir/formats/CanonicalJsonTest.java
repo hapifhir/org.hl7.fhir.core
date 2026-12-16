@@ -45,6 +45,23 @@ public class CanonicalJsonTest {
     Assertions.assertEquals(TEST_OUTPUT_1, output);
   }
 
+  @Test
+  public void testCanonicalJsonStringEscaping() throws IOException {
+    // RFC 8785: only quote, backslash and the control characters are escaped - backspace, form feed,
+    // newline, return and tab in their short forms, the rest as \\u00xx - and everything else
+    // (U+00A0, U+2028, non-ASCII) is written as it is. Signatures over canonical JSON depend on it
+    JsonObject object = new JsonObject();
+    object.add("s", "a\u00a0b\u2028c\b\f\u0001\u00e9\"\\");
+    ByteArrayOutputStream ba = new ByteArrayOutputStream();
+    OutputStreamWriter osw = new OutputStreamWriter(ba, java.nio.charset.StandardCharsets.UTF_8);
+    JsonCreatorCanonical json = new JsonCreatorCanonical(osw);
+    writeObject(json, object);
+    json.finish();
+    osw.close();
+    String output = new String(ba.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+    Assertions.assertEquals("{\"s\":\"a\u00a0b\u2028c\\b\\f\\u0001\u00e9\\\"\\\\\"}", output);
+  }
+
   private void writeObject(JsonCreatorCanonical json, JsonObject object) throws IOException {
     json.beginObject();
     for (JsonProperty p : object.getProperties()) {

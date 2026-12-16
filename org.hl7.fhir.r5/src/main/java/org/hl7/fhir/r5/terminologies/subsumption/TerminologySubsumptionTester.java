@@ -16,6 +16,7 @@ import org.hl7.fhir.r5.model.OperationOutcome.IssueType;
 import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.r5.terminologies.CodeSystemUtilities;
 import org.hl7.fhir.r5.terminologies.CodeSystemHierarchy;
+import org.hl7.fhir.r5.terminologies.utilities.ModifierExtensionFinder;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.r5.terminologies.utilities.ValueSetProcessBase;
@@ -105,12 +106,24 @@ public class TerminologySubsumptionTester extends ValueSetProcessBase {
             I18nConstants.SUBSUMPTION_CS_NOT_FOUND_VERSION, system, version);
       }
     }
+    // implicit rules that aren't understood, or a modifier extension anywhere in the code system, mean it can't be
+    // used (see ModifierExtensionFinder)
+    String rules = ModifierExtensionFinder.unknownImplicitRules(cs);
+    if (rules != null) {
+      throw fail(IssueType.BUSINESSRULE, null, "CodeSystem.implicitRules", TerminologyServiceErrorClass.PROCESSING,
+          I18nConstants.CODESYSTEM_IMPLICIT_RULES_UNKNOWN, cs.getVersionedUrl(), rules);
+    }
+    ModifierExtensionFinder.Found modifier = ModifierExtensionFinder.find(cs);
+    if (modifier != null) {
+      throw fail(IssueType.BUSINESSRULE, null, modifier.getPath(), TerminologyServiceErrorClass.PROCESSING,
+          I18nConstants.CODESYSTEM_MODIFIER_EXTENSION_UNKNOWN, cs.getVersionedUrl(), modifier.getPath(), modifier.getUrls());
+    }
     if (cs.getContent() != CodeSystemContentMode.COMPLETE) {
       throw fail(IssueType.NOTSUPPORTED, null, null, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED,
           I18nConstants.SUBSUMPTION_CS_NOT_COMPLETE, cs.getVersionedUrl(), cs.hasContent() ? cs.getContent().toCode() : "(none)");
     }
     if (cs.hasHierarchyMeaning() && cs.getHierarchyMeaning() != CodeSystemHierarchyMeaning.ISA) {
-      throw fail(IssueType.NOTSUPPORTED, null, null, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED,
+      throw fail(IssueType.NOTSUPPORTED, OpIssueCode.NotSupported, null, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED,
           I18nConstants.SUBSUMPTION_CS_HIERARCHY_MEANING, cs.getVersionedUrl(), cs.getHierarchyMeaning().toCode());
     }
 

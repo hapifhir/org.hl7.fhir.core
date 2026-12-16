@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.xhtml;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -243,8 +244,7 @@ public class XhtmlToMarkdownConverter {
     }
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //Regexes sourced from known filter lists (classFilters, idFilters); reviewed in configureForIGs
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regexes sourced from known filter lists (classFilters, idFilters); reviewed in configureForIGs")
   private boolean elementPasses(XhtmlNode x) {
     String clss = x.getAttribute("class");
     if (clss != null) {
@@ -737,8 +737,7 @@ public class XhtmlToMarkdownConverter {
     return false;
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //Regexes sourced from known filter list (imageFilters); reviewed in configureForIGs
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regexes sourced from known filter list (imageFilters); reviewed in configureForIGs")
   private boolean imageRefPasses(String src) {
     for (String imageFilter : imageFilters) {
       if (src.matches(imageFilter)) {

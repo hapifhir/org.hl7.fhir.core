@@ -61,17 +61,17 @@ public class JavaParserXmlGenerator extends JavaBaseGenerator {
     generateParser(analysis);
     generateComposer(analysis);
     if (!analysis.isAbstract()) {
-      pFrag.append( "    } else if (type.equals(\""+escapeJavaString(analysis.getName())+"\")) {\r\n      return parse"+analysis.getClassName()+"(xpp);\r\n");
-      pCtype.append("    } else if (xpp.getName().equals(prefix+\""+escapeJavaString(analysis.getName())+"\")) {\r\n      return true;\r\n");
+      pFrag.append( "    } else if (type.equals(\""+escapeJavaString(analysis.getName())+"\")) {\n      return parse"+analysis.getClassName()+"(xpp);\n");
+      pCtype.append("    } else if (xpp.getName().equals(prefix+\""+escapeJavaString(analysis.getName())+"\")) {\n      return true;\n");
       if (analysis.getStructure().getKind() == StructureDefinitionKind.COMPLEXTYPE) {
-        pTP.append(   "    } else if (xpp.getName().equals(prefix+\""+escapeJavaString(analysis.getName())+"\")) {\r\n      return parse"+analysis.getClassName()+"(xpp);\r\n");
-        pT.append(    "    } else if (type.equals(\""+escapeJavaString(analysis.getName())+"\")) {\r\n      return parse"+analysis.getClassName()+"(xpp);\r\n");
-        cType.add(analysis.getStructure(), definitions, "    } else if (type instanceof "+analysis.getClassName()+") {\r\n       compose"+analysis.getClassName()+"(prefix+\""+escapeJavaString(analysis.getName())+"\", ("+analysis.getClassName()+") type);\r\n");
+        pTP.append(   "    } else if (xpp.getName().equals(prefix+\""+escapeJavaString(analysis.getName())+"\")) {\n      return parse"+analysis.getClassName()+"(xpp);\n");
+        pT.append(    "    } else if (type.equals(\""+escapeJavaString(analysis.getName())+"\")) {\n      return parse"+analysis.getClassName()+"(xpp);\n");
+        cType.add(analysis.getStructure(), definitions, "    } else if (type instanceof "+analysis.getClassName()+") {\n       compose"+analysis.getClassName()+"(prefix+\""+escapeJavaString(analysis.getName())+"\", ("+analysis.getClassName()+") type);\n");
       }
       if (analysis.getStructure().getKind() == StructureDefinitionKind.RESOURCE) {
-        pRes.append("    } else if (xpp.getName().equals(\""+escapeJavaString(analysis.getName())+"\")) {\r\n      return parse"+analysis.getClassName()+"(xpp);\r\n");
-        cRes.add(analysis.getStructure(), definitions, "    } else if (resource instanceof "+analysis.getClassName()+") {\r\n      compose"+analysis.getClassName()+"(\""+escapeJavaString(analysis.getName())+"\", ("+analysis.getClassName()+")resource);\r\n");
-        cRN.add(analysis.getStructure(), definitions, "    } else if (resource instanceof "+analysis.getClassName()+") {\r\n      compose"+analysis.getClassName()+"(name, ("+analysis.getClassName()+")resource);\r\n");
+        pRes.append("    } else if (xpp.getName().equals(\""+escapeJavaString(analysis.getName())+"\")) {\n      return parse"+analysis.getClassName()+"(xpp);\n");
+        cRes.add(analysis.getStructure(), definitions, "    } else if (resource instanceof "+analysis.getClassName()+") {\n      compose"+analysis.getClassName()+"(\""+escapeJavaString(analysis.getName())+"\", ("+analysis.getClassName()+")resource);\n");
+        cRN.add(analysis.getStructure(), definitions, "    } else if (resource instanceof "+analysis.getClassName()+") {\n      compose"+analysis.getClassName()+"(name, ("+analysis.getClassName()+")resource);\n");
       }
     }
   }
@@ -120,32 +120,32 @@ public class JavaParserXmlGenerator extends JavaBaseGenerator {
     String pfx = (ti.getDefn().isInlineType()) && !tn.startsWith(analysis.getClassName()) ? analysis.getClassName() : "";
 
     if (!analysis.isAbstract() || ti != analysis.getRootType()) {
-      parser.append("  protected "+stn+" parse"+pfx+tn+"(XmlPullParser xpp) throws XmlPullParserException, IOException, FHIRFormatError {\r\n");
-      parser.append("    "+stn+" res = new "+stn+"(modelContext);\r\n");      
+      parser.append("  protected "+stn+" parse"+pfx+tn+"(XmlPullParser xpp) throws XmlPullParserException, IOException, FHIRFormatError {\n");
+      parser.append("    "+stn+" res = new "+stn+"(modelContext);\n");      
       if (ti == analysis.getRootType() && analysis.getStructure().getKind() == StructureDefinitionKind.RESOURCE) {
-        parser.append("    parseResourceAttributes(xpp, res);\r\n");
+        parser.append("    parseResourceAttributes(xpp, res);\n");
       } else {
-        parser.append("    parseElementAttributes(xpp, res);\r\n");
+        parser.append("    parseElementAttributes(xpp, res);\n");
       }
       for (ElementDefinition ed : ti.getChildren()) {
         if (ed.hasRepresentation(PropertyRepresentation.XMLATTR)) {
-          parser.append("    if (xpp.getAttributeValue(null, \""+escapeJavaString(ed.getName())+"\") != null)\r\n");
-          parser.append("        res.set"+upFirst(getElementName(ed.getName(), true))+"(xpp.getAttributeValue(null, \""+escapeJavaString(ed.getName())+"\"));\r\n");        
+          parser.append("    if (xpp.getAttributeValue(null, \""+escapeJavaString(ed.getName())+"\") != null)\n");
+          parser.append("        res.set"+upFirst(getElementName(ed.getName(), true))+"(xpp.getAttributeValue(null, \""+escapeJavaString(ed.getName())+"\"));\n");        
         }
       }    
-      parser.append("    next(xpp);\r\n");
-      parser.append("    int eventType = nextNoWhitespace(xpp);\r\n");
-      parser.append("    while (eventType != XmlPullParser.END_TAG) {\r\n");
-      parser.append("    if (!parse"+pfx+tn+"Content(eventType, xpp, res))\r\n");
-      parser.append("        unknownContent(xpp);\r\n");
-      parser.append("      eventType = nextNoWhitespace(xpp);\r\n");
-      parser.append("    }\r\n");
-      parser.append("    next(xpp);\r\n");
-      parser.append("    parseElementClose(res);\r\n");
-      parser.append("    return res;\r\n");
-      parser.append("  }\r\n\r\n");    
+      parser.append("    next(xpp);\n");
+      parser.append("    int eventType = nextNoWhitespace(xpp);\n");
+      parser.append("    while (eventType != XmlPullParser.END_TAG) {\n");
+      parser.append("    if (!parse"+pfx+tn+"Content(eventType, xpp, res))\n");
+      parser.append("        unknownContent(xpp);\n");
+      parser.append("      eventType = nextNoWhitespace(xpp);\n");
+      parser.append("    }\n");
+      parser.append("    next(xpp);\n");
+      parser.append("    parseElementClose(res);\n");
+      parser.append("    return res;\n");
+      parser.append("  }\n\n");    
     }
-    parser.append("  protected boolean parse"+pfx+tn+"Content(int eventType, XmlPullParser xpp, "+stn+" res) throws XmlPullParserException, IOException, FHIRFormatError {\r\n");
+    parser.append("  protected boolean parse"+pfx+tn+"Content(int eventType, XmlPullParser xpp, "+stn+" res) throws XmlPullParserException, IOException, FHIRFormatError {\n");
     boolean first = true;
     for (ElementDefinition ed : ti.getChildren()) {
       if (!ed.hasRepresentation(PropertyRepresentation.XMLATTR)) {
@@ -157,16 +157,16 @@ public class JavaParserXmlGenerator extends JavaBaseGenerator {
       parser.append("    } else ");
     else
       parser.append("    ");
-    parser.append("if (!parse"+ti.getAncestorName()+"Content(eventType, xpp, res)){ \r\n");
-    parser.append("      return false;\r\n");
-    parser.append("    }\r\n");
-    parser.append("    return true;\r\n");
-    parser.append("  }\r\n\r\n");
+    parser.append("if (!parse"+ti.getAncestorName()+"Content(eventType, xpp, res)){ \n");
+    parser.append("      return false;\n");
+    parser.append("    }\n");
+    parser.append("    return true;\n");
+    parser.append("  }\n\n");
   }
 
   private void genInnerAbstract(Analysis analysis, TypeInfo ti) throws IOException, Exception {
     String tn = ti.getName();
-    parser.append("  protected boolean parse"+upFirst(tn).replace(".", "")+"Content(int eventType, XmlPullParser xpp, "+tn+" res) throws XmlPullParserException, IOException, FHIRFormatError {\r\n");
+    parser.append("  protected boolean parse"+upFirst(tn).replace(".", "")+"Content(int eventType, XmlPullParser xpp, "+tn+" res) throws XmlPullParserException, IOException, FHIRFormatError {\n");
     boolean first = true;
     if (!analysis.isInterface()) {
       for (ElementDefinition ed : ti.getChildren()) {
@@ -181,14 +181,14 @@ public class JavaParserXmlGenerator extends JavaBaseGenerator {
     else
       parser.append("    ");
     if (ti.getAncestorName() != null) {
-      parser.append("if (!parse"+ti.getAncestorName()+"Content(eventType, xpp, res)){ \r\n");
+      parser.append("if (!parse"+ti.getAncestorName()+"Content(eventType, xpp, res)){ \n");
     } else {
-      parser.append(" { \r\n");
+      parser.append(" { \n");
     }
-    parser.append("        return false;\r\n");
-    parser.append("    }\r\n");
-    parser.append("    return true;\r\n");
-    parser.append("  }\r\n\r\n");
+    parser.append("        return false;\n");
+    parser.append("    }\n");
+    parser.append("    return true;\n");
+    parser.append("  }\n\n");
   }
 
   private void genElement(Analysis analysis, TypeInfo ti, ElementDefinition ed, ElementDefinition inh, boolean first) throws Exception {
@@ -196,8 +196,8 @@ public class JavaParserXmlGenerator extends JavaBaseGenerator {
     if (name.endsWith("[x]") || name.equals("[type]")) {
       String en = name.endsWith("[x]") && !name.equals("[x]") ? name.replace("[x]", "") : "value";
       String pfx = name.endsWith("[x]") && !name.equals("[x]") ? name.replace("[x]", "") : "";
-      parser.append("    "+(!first ? "} else " : "")+"if (eventType == XmlPullParser.START_TAG && nameIsTypeName(xpp, \""+escapeJavaString(pfx)+"\")) {\r\n");
-      parser.append("      res.set"+upFirst(getElementName(en, false))+"(parseType(\""+escapeJavaString(en)+"\", xpp));\r\n");
+      parser.append("    "+(!first ? "} else " : "")+"if (eventType == XmlPullParser.START_TAG && nameIsTypeName(xpp, \""+escapeJavaString(pfx)+"\")) {\n");
+      parser.append("      res.set"+upFirst(getElementName(en, false))+"(parseType(\""+escapeJavaString(en)+"\", xpp));\n");
     } else {
       String prsr = null;
       if (ed.hasUserData("java.enum")) {
@@ -237,14 +237,14 @@ public class JavaParserXmlGenerator extends JavaBaseGenerator {
         }
       }
       if (ed.unbounded()) {
-        parser.append("    "+(!first ? "} else " : "")+"if (eventType == XmlPullParser.START_TAG && xpp.getName().equals(\""+escapeJavaString(name)+"\")) {\r\n");
-        parser.append("      res.get"+upFirst(getElementName(name, false))+"List().add("+prsr+");\r\n");
+        parser.append("    "+(!first ? "} else " : "")+"if (eventType == XmlPullParser.START_TAG && xpp.getName().equals(\""+escapeJavaString(name)+"\")) {\n");
+        parser.append("      res.get"+upFirst(getElementName(name, false))+"List().add("+prsr+");\n");
       } else if (inh != null && inh.unbounded()) {
-        parser.append("    "+(!first ? "} else " : "")+"if (eventType == XmlPullParser.START_TAG && xpp.getName().equals(\""+escapeJavaString(name)+"\")) {\r\n");
-        parser.append("      res.add"+upFirst(getElementName(name, false))+(!ed.typeSummary().equals("xhtml") && (isPrimitive(ed) || ed.typeSummary().startsWith("canonical(")) ? "Element" : "")+"("+prsr+");\r\n");
+        parser.append("    "+(!first ? "} else " : "")+"if (eventType == XmlPullParser.START_TAG && xpp.getName().equals(\""+escapeJavaString(name)+"\")) {\n");
+        parser.append("      res.add"+upFirst(getElementName(name, false))+(!ed.typeSummary().equals("xhtml") && (isPrimitive(ed) || ed.typeSummary().startsWith("canonical(")) ? "Element" : "")+"("+prsr+");\n");
       } else {
-        parser.append("    "+(!first ? "} else " : "")+"if (eventType == XmlPullParser.START_TAG && xpp.getName().equals(\""+escapeJavaString(name)+"\")) {\r\n");
-        parser.append("      res.set"+upFirst(getElementName(name, false))+(!ed.typeSummary().equals("xhtml") && (isPrimitive(ed) || ed.typeSummary().startsWith("canonical(")) ? "Element" : "")+"("+prsr+");\r\n");
+        parser.append("    "+(!first ? "} else " : "")+"if (eventType == XmlPullParser.START_TAG && xpp.getName().equals(\""+escapeJavaString(name)+"\")) {\n");
+        parser.append("      res.set"+upFirst(getElementName(name, false))+(!ed.typeSummary().equals("xhtml") && (isPrimitive(ed) || ed.typeSummary().startsWith("canonical(")) ? "Element" : "")+"("+prsr+");\n");
       }
     }
   }
@@ -271,30 +271,30 @@ public class JavaParserXmlGenerator extends JavaBaseGenerator {
     String stn = (ti == analysis.getRootType() ? tn : analysis.getClassName()+"."+tn);
     String pfx = (ti.getDefn().isInlineType()) && !tn.startsWith(analysis.getClassName()) ? analysis.getClassName() : "";
     
-    composer.append("  protected void compose"+pfx+tn+"(String name, "+stn+" element) throws IOException {\r\n");
-    composer.append("    if (element != null) {\r\n");
+    composer.append("  protected void compose"+pfx+tn+"(String name, "+stn+" element) throws IOException {\n");
+    composer.append("    if (element != null) {\n");
     if (ti == analysis.getRootType() && analysis.getStructure().getKind() == StructureDefinitionKind.RESOURCE) {
-      composer.append("    composeResourceAttributes(element);\r\n");
+      composer.append("    composeResourceAttributes(element);\n");
     } else {
-      composer.append("    composeElementAttributes(element);\r\n");
+      composer.append("    composeElementAttributes(element);\n");
     }
     for (ElementDefinition ed : ti.getChildren()) {
       if (ed.hasRepresentation(PropertyRepresentation.XMLATTR)) {
-        composer.append("      if (element.has"+upFirst(getElementName(ed.getName(), true))+"Element())\r\n");
-        composer.append("        xml.attribute(\""+escapeJavaString(ed.getName())+"\", element.get"+upFirst(getElementName(ed.getName(), true))+"Element().getValue());\r\n");
+        composer.append("      if (element.has"+upFirst(getElementName(ed.getName(), true))+"Element())\n");
+        composer.append("        xml.attribute(\""+escapeJavaString(ed.getName())+"\", element.get"+upFirst(getElementName(ed.getName(), true))+"Element().getValue());\n");
       }
     }
     
-    composer.append("      xml.enter(FHIR_NS, name);\r\n");
-    composer.append("      compose"+pfx+tn+"Elements(element);\r\n");
-    composer.append("      composeElementClose(element);\r\n");
-    composer.append("      xml.exit(FHIR_NS, name);\r\n");
-    composer.append("    }\r\n");    
-    composer.append("  }\r\n\r\n");    
+    composer.append("      xml.enter(FHIR_NS, name);\n");
+    composer.append("      compose"+pfx+tn+"Elements(element);\n");
+    composer.append("      composeElementClose(element);\n");
+    composer.append("      xml.exit(FHIR_NS, name);\n");
+    composer.append("    }\n");    
+    composer.append("  }\n\n");    
 
-    composer.append("  protected void compose"+pfx+tn+"Elements("+stn+" element) throws IOException {\r\n");
+    composer.append("  protected void compose"+pfx+tn+"Elements("+stn+" element) throws IOException {\n");
     if (!"Element".equals(tn) && analysis.getAncestor() != null) {
-      composer.append("    compose"+ti.getAncestorName()+"Elements(element);\r\n");
+      composer.append("    compose"+ti.getAncestorName()+"Elements(element);\n");
     }
     
     for (ElementDefinition ed : ti.getChildren()) {
@@ -302,14 +302,14 @@ public class JavaParserXmlGenerator extends JavaBaseGenerator {
         genElementCompose(analysis, ti, ed, matchingInheritedElement(ti.getInheritedChildren(),  ed, analysis.getName()));
       }
     }
-    composer.append("  }\r\n\r\n");    
+    composer.append("  }\n\n");    
   }
 
   private void genInnerAbstractComposer(Analysis analysis, TypeInfo ti) throws IOException, Exception {
     String tn = ti.getName();
     
-    composer.append("  protected void compose"+tn+"Elements("+tn+" element) throws IOException {\r\n");
-    composer.append("    compose"+ti.getAncestorName()+"Elements(element);\r\n");
+    composer.append("  protected void compose"+tn+"Elements("+tn+" element) throws IOException {\n");
+    composer.append("    compose"+ti.getAncestorName()+"Elements(element);\n");
 
     if (!analysis.isInterface()) {
       for (ElementDefinition ed : ti.getChildren()) {
@@ -318,7 +318,7 @@ public class JavaParserXmlGenerator extends JavaBaseGenerator {
         }
       }
     }
-    composer.append("  }\r\n\r\n");    
+    composer.append("  }\n\n");    
   }
 
   private void genElementCompose(Analysis analysis, TypeInfo ti, ElementDefinition ed, ElementDefinition inh) throws Exception {
@@ -326,8 +326,8 @@ public class JavaParserXmlGenerator extends JavaBaseGenerator {
     if (name.endsWith("[x]") || name.equals("[type]")) {
       String en = name.endsWith("[x]") && !name.equals("[x]") ? name.replace("[x]", "") : "value";
       String pfx = name.endsWith("[x]") ? name.replace("[x]", "") : "";
-      composer.append("    if (element.has"+upFirst(getElementName(en, false))+"()) {\r\n");
-      composer.append("      composeType(\""+escapeJavaString(pfx)+"\", element.get"+upFirst(getElementName(en, false))+"());\r\n");
+      composer.append("    if (element.has"+upFirst(getElementName(en, false))+"()) {\n");
+      composer.append("      composeType(\""+escapeJavaString(pfx)+"\", element.get"+upFirst(getElementName(en, false))+"());\n");
       composer.append("    }");
     } else {
       String comp = null;
@@ -369,47 +369,47 @@ public class JavaParserXmlGenerator extends JavaBaseGenerator {
       
       if (ed.unbounded()) {
         if (en != null) {
-          composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) \r\n");
-          composer.append("        for (Enumeration<"+en+"> e : element.get"+upFirst(getElementName(name, false))+"List()) \r\n");
-          composer.append("          composeEnumeration(\""+escapeJavaString(name)+"\", e, new "+en+"EnumFactory(modelContext));\r\n");
+          composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) \n");
+          composer.append("        for (Enumeration<"+en+"> e : element.get"+upFirst(getElementName(name, false))+"List()) \n");
+          composer.append("          composeEnumeration(\""+escapeJavaString(name)+"\", e, new "+en+"EnumFactory(modelContext));\n");
         } else {
           String stn = ed.isInlineType() || ed.hasContentReference() ? analysis.getClassName()+"."+tn : tn;
 //          String pfx = ed.isInlineType() || ed.hasContentReference() ? analysis.getClassName() : "";
 
-          composer.append("    if (element.has"+upFirst(getElementName(name, false))+"()) { \r\n");
-          composer.append("      for ("+stn+" e : element.get"+upFirst(getElementName(name, false))+"List()) \r\n");
+          composer.append("    if (element.has"+upFirst(getElementName(name, false))+"()) { \n");
+          composer.append("      for ("+stn+" e : element.get"+upFirst(getElementName(name, false))+"List()) \n");
           if (ed.typeSummary().equals("Resource")) { 
-            composer.append("        {\r\n");
-            composer.append("          xml.enter(FHIR_NS, \""+escapeJavaString(name)+"\");\r\n");
-            composer.append("          "+comp+"(e);\r\n");
-            composer.append("          xml.exit(FHIR_NS, \""+escapeJavaString(name)+"\");\r\n");
-            composer.append("        }\r\n");            
+            composer.append("        {\n");
+            composer.append("          xml.enter(FHIR_NS, \""+escapeJavaString(name)+"\");\n");
+            composer.append("          "+comp+"(e);\n");
+            composer.append("          xml.exit(FHIR_NS, \""+escapeJavaString(name)+"\");\n");
+            composer.append("        }\n");            
           } else {
-            composer.append("          "+comp+"(\""+escapeJavaString(name)+"\", e);\r\n");
+            composer.append("          "+comp+"(\""+escapeJavaString(name)+"\", e);\n");
           }
-          composer.append("    }\r\n");
+          composer.append("    }\n");
         }
       } else if (en != null) {
-        composer.append("    if (element.has"+upFirst(getElementName(name, false))+"Element())\r\n"); 
-        composer.append("      composeEnumeration(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), new "+en+"EnumFactory(modelContext));\r\n");
+        composer.append("    if (element.has"+upFirst(getElementName(name, false))+"Element())\n"); 
+        composer.append("      composeEnumeration(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"Element(), new "+en+"EnumFactory(modelContext));\n");
       } else if (!"xhtml".equals(ed.typeSummary()) && (isJavaPrimitive(ed) || ed.typeSummary().startsWith("canonical("))) {
-        composer.append("    if (element.has"+upFirst(getElementName(name, false))+"Element()) {\r\n");
-        composer.append("      "+comp+"(\""+escapeJavaString(name)+"\", element."+primitiveElementGetter(ed, name)+");\r\n");
-        composer.append("    }\r\n");
+        composer.append("    if (element.has"+upFirst(getElementName(name, false))+"Element()) {\n");
+        composer.append("      "+comp+"(\""+escapeJavaString(name)+"\", element."+primitiveElementGetter(ed, name)+");\n");
+        composer.append("    }\n");
       } else if (ed.typeSummary().equals("Resource")) {
-        composer.append("    if (element.has"+upFirst(getElementName(name, false))+"()) {\r\n");
-        composer.append("      xml.enter(FHIR_NS, \""+escapeJavaString(name)+"\");\r\n");
-        composer.append("      "+comp+"(element.get"+upFirst(getElementName(name, false))+"());\r\n");
-        composer.append("      xml.exit(FHIR_NS, \""+escapeJavaString(name)+"\");\r\n");
-        composer.append("    }\r\n");
+        composer.append("    if (element.has"+upFirst(getElementName(name, false))+"()) {\n");
+        composer.append("      xml.enter(FHIR_NS, \""+escapeJavaString(name)+"\");\n");
+        composer.append("      "+comp+"(element.get"+upFirst(getElementName(name, false))+"());\n");
+        composer.append("      xml.exit(FHIR_NS, \""+escapeJavaString(name)+"\");\n");
+        composer.append("    }\n");
       } else if (inh != null && inh.unbounded()) {
-        composer.append("    if (element.has"+upFirst(getElementName(name, false))+"()) {\r\n");
-        composer.append("      "+comp+"(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"FirstRep());\r\n");
-        composer.append("    }\r\n");
+        composer.append("    if (element.has"+upFirst(getElementName(name, false))+"()) {\n");
+        composer.append("      "+comp+"(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"FirstRep());\n");
+        composer.append("    }\n");
       } else {
-        composer.append("    if (element.has"+upFirst(getElementName(name, false))+"()) {\r\n");
-        composer.append("      "+comp+"(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"());\r\n");
-        composer.append("    }\r\n");
+        composer.append("    if (element.has"+upFirst(getElementName(name, false))+"()) {\n");
+        composer.append("      "+comp+"(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"());\n");
+        composer.append("    }\n");
       }
     }
   }
@@ -472,41 +472,41 @@ public class JavaParserXmlGenerator extends JavaBaseGenerator {
 //  }
 //  
 //  private void finishComposer() throws Exception {
-//    composer.append("  @Override\r\n");
-//    composer.append("  protected void composeResource(Resource resource) throws IOException {\r\n");
+//    composer.append("  @Override\n");
+//    composer.append("  protected void composeResource(Resource resource) throws IOException {\n");
 //    composer.append("    "+reg.toString().substring(9));
-//    composer.append("    else if (resource instanceof Binary)\r\n");
-//    composer.append("      composeBinary(\"Binary\", (Binary)resource);\r\n");
-//    composer.append("    else\r\n");
-//    composer.append("      throw new Error(\"Unhandled resource type \"+resource.getClass().getName());\r\n");
-//    composer.append("  }\r\n\r\n");
-//    composer.append("  protected void composeResource(String name, Resource resource) throws IOException {\r\n");
+//    composer.append("    else if (resource instanceof Binary)\n");
+//    composer.append("      composeBinary(\"Binary\", (Binary)resource);\n");
+//    composer.append("    else\n");
+//    composer.append("      throw new Error(\"Unhandled resource type \"+resource.getClass().getName());\n");
+//    composer.append("  }\n\n");
+//    composer.append("  protected void composeResource(String name, Resource resource) throws IOException {\n");
 //    composer.append("    "+regn.toString().substring(9));
-//    composer.append("    else if (resource instanceof Binary)\r\n");
-//    composer.append("      composeBinary(name, (Binary)resource);\r\n");
-//    composer.append("    else\r\n");
-//    composer.append("      throw new Error(\"Unhandled resource type \"+resource.getClass().getName());\r\n");
-//    composer.append("  }\r\n\r\n");
-//    composer.append("  protected void composeType(String prefix, Type type) throws IOException {\r\n");
-//    composer.append("    if (type == null)\r\n");
-//    composer.append("      ;\r\n");
+//    composer.append("    else if (resource instanceof Binary)\n");
+//    composer.append("      composeBinary(name, (Binary)resource);\n");
+//    composer.append("    else\n");
+//    composer.append("      throw new Error(\"Unhandled resource type \"+resource.getClass().getName());\n");
+//    composer.append("  }\n\n");
+//    composer.append("  protected void composeType(String prefix, Type type) throws IOException {\n");
+//    composer.append("    if (type == null)\n");
+//    composer.append("      ;\n");
 //    composer.append(regtp.toString());
 //    composer.append(regtn.toString());
-//    composer.append("    else\r\n");
-//    composer.append("      throw new Error(\"Unhandled type: \"+type.fhirType());\r\n");
-//    composer.append("  }\r\n\r\n");
+//    composer.append("    else\n");
+//    composer.append("      throw new Error(\"Unhandled type: \"+type.fhirType());\n");
+//    composer.append("  }\n\n");
 ////
-////    composer.append("  private boolean nameIsTypeName(XmlPullParser xpp, String prefix) {\r\n");
+////    composer.append("  private boolean nameIsTypeName(XmlPullParser xpp, String prefix) {\n");
 ////    composer.append("    "+regn.toString());
-////    composer.append("    return false;\r\n");
-////    composer.append("  }\r\n");
+////    composer.append("    return false;\n");
+////    composer.append("  }\n");
 ////    
 //  }
 //
 //
 //  public void finish() throws IOException {
-//    composer.append("}\r\n");
-//    composer.append("\r\n");
+//    composer.append("}\n");
+//    composer.append("\n");
 //    flush();
 //  }
   

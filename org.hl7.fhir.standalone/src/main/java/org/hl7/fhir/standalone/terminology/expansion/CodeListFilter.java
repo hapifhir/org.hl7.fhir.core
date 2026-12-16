@@ -18,8 +18,6 @@ public class CodeListFilter extends ConceptFilter {
   protected CodeListFilter(List<String> allErrors, String value) {
     super(allErrors);
     if (value != null) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] listed = value.split("\\,");
       for (String v : listed) {
         codes.add(v.trim());

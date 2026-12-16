@@ -72,14 +72,10 @@ public class MappingSheetParser {
       return cardinality;
     }
     public int getCardinalityMin() {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = cardinality.split("\\.");
       return Integer.parseInt(parts[0]);
     }
     public String getCardinalityMax() {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = cardinality.split("\\.");
       return parts[2];
     }
@@ -170,8 +166,6 @@ public class MappingSheetParser {
     mr.vocabMapping = csv.value(11);
     mr.derived = csv.value(12);
     if (!Utilities.noString(mr.derived)) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] s = mr.derived.split("\\=");
       mr.derived = s[0].trim();
       mr.derivedMapping = s[1].trim();

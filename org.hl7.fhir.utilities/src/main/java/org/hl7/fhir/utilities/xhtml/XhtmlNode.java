@@ -33,12 +33,14 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -321,10 +323,10 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     return addText(content);
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public void addTextWithLineBreaks(String content) {
     if (content != null) {
       boolean first = true;
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //simple character class split; safe
       String[] contentLines = content.split("\\r?\\n");
       for (String line : contentLines) {
@@ -457,7 +459,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
       throw new Error("name is null");
     if (value == null)
       throw new Error("value is null");
-    getAttributes().put(name, value);
+    getAttributes().put(name, escapeIfUrl(name, value));
     return this;
   }
 
@@ -467,7 +469,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     if (name == null)
       throw new Error("name is null");
     if (value != null) {
-      getAttributes().put(name, value);
+      getAttributes().put(name, escapeIfUrl(name, value));
     }
     return this;
   }
@@ -488,8 +490,31 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     if (nodeType != NodeType.Element) {
       throw new Error("Attempt to set an attribute on something that is not an element");
     }
-    getAttributes().put(name, value);
+    getAttributes().put(name, escapeIfUrl(name, value));
     return this;    
+  }
+
+  /**
+   * the attributes whose value is a URL, whatever element they're on: the ones xhtml narrative allows 
+   * (a.href, area.href, img.src, img.longdesc, blockquote.cite, q.cite), and so also script.src, 
+   * link.href etc in generated pages, and xlink:href in generated svg. Not img.usemap: that's a 
+   * reference to a map's name (#name), compared as it is, not a URL a browser decodes
+   */
+  private static final Set<String> URL_ATTRIBUTES = Set.of("href", "src", "cite", "longdesc", "xlink:href");
+
+  /**
+   * Generated URLs have to be valid URLs - the value might come from content (e.g. a string 
+   * that is a URL template like http://snomed.info/id/{attribute}), so percent-encode anything 
+   * that isn't allowed. Parsed content doesn't come through here (the parser puts attributes 
+   * directly) so the validator still sees exactly what the author wrote 
+   */
+  private static String escapeIfUrl(String name, String value) {
+    return value != null && isUrlAttribute(name) ? Utilities.escapeUrlChars(value) : value;
+  }
+
+  /** whether the attribute's value is a URL (see URL_ATTRIBUTES), whatever the case of its name (HREF is href) */
+  public static boolean isUrlAttribute(String name) {
+    return name != null && URL_ATTRIBUTES.contains(name.toLowerCase(Locale.ROOT));
   }
 
   /**
@@ -1079,8 +1104,8 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     namedParamValues = null;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private boolean passesTest(String test) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] p = test.split("\\s+");
     if (p.length != 3) {
@@ -1167,8 +1192,6 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
       return false;
     String classValue = getAttribute("class");
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] classNames = classValue.split(" ");
     return Arrays.asList(classNames).contains(name);
   }
@@ -1243,11 +1266,11 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     return this;
   }
   
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public XhtmlNode txOrCode(boolean code, String cnt) {
     if (code) {
       XhtmlNode c = code();
       boolean first = true;
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //simple character class split; safe
       String[] cntLines = cnt.split("\\r?\\n");
       for (String line : cntLines) {

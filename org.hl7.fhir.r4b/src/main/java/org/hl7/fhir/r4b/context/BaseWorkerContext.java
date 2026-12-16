@@ -29,9 +29,11 @@ package org.hl7.fhir.r4b.context;
   
  */
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -503,17 +505,15 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * Returns true if both strings include the delimiter and have the same number
    * of occurrences of it
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //Regexes sourced from laterVersion; single-char patterns, safe
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regexes sourced from laterVersion; single-char patterns, safe")
   private boolean hasDelimiter(String s1, String s2, String delimiter) {
     return s1.contains(delimiter) && s2.contains(delimiter) && s1.split(delimiter).length == s2.split(delimiter).length;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regexes sourced from laterVersion; single-char patterns, safe")
   private boolean laterDelimitedVersion(String newVersion, String oldVersion, String delimiter) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regexes sourced from laterVersion; single-char patterns, safe
     String[] newParts = newVersion.split(delimiter);
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regexes sourced from laterVersion; single-char patterns, safe
     String[] oldParts = oldVersion.split(delimiter);
     for (int i = 0; i < newParts.length; i++) {
@@ -523,7 +523,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
     // This should never happen
     throw new Error(formatMessage(I18nConstants.DELIMITED_VERSIONS_HAVE_EXACT_MATCH_FOR_DELIMITER____VS_, delimiter,
-        newParts, oldParts));
+        Arrays.toString(newParts), Arrays.toString(oldParts)));
   }
 
   protected <T extends CanonicalResource> void seeMetadataResource(T r, Map<String, T> map, List<T> list, boolean addId)
@@ -1357,6 +1357,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return fetchResourceWithException(class_, uri, null, source);
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, uses Constants.URI_REGEX; non-overlapping segments, safe")
   @SuppressWarnings("unchecked")
   public <T extends Resource> T fetchResourceWithException(Class<T> class_, String uri, String version,
       CanonicalResource source) throws FHIRException {
@@ -1416,7 +1417,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         if (questionnaires.has(uri)) {
           return (T) questionnaires.get(uri, version);
         }
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, uses Constants.URI_REGEX; non-overlapping segments, safe
         boolean uriMatchesRegex = uri.matches(Constants.URI_REGEX);
         if (uriMatchesRegex && !uri.contains("ValueSet")) {
@@ -1545,6 +1545,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, uses Constants.URI_REGEX; non-overlapping segments, safe")
   @SuppressWarnings("unchecked")
   public <T extends Resource> T fetchResourceWithException(String cls, String uri, CanonicalResource source)
       throws FHIRException {
@@ -1654,7 +1655,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return (T) questionnaires.get(uri, version);
       }
       if (cls == null) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, uses Constants.URI_REGEX; non-overlapping segments, safe
         boolean uriMatchesRegex = uri.matches(Constants.URI_REGEX);
         if (uriMatchesRegex && !uri.contains("ValueSet")) {
@@ -1684,8 +1684,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   @Override
   public Resource fetchResourceById(String type, String uri) {
     synchronized (lock) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = uri.split("\\/");
       if (!Utilities.noString(type) && parts.length == 1) {
         if (allResourcesById.containsKey(type)) {

@@ -287,7 +287,7 @@ public class XhtmlValidator extends BaseValidator {
     boolean ok = true;
     for (XhtmlNode node : list) {
       if (node.getNodeType() == NodeType.Comment) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !node.getContent().startsWith("DOCTYPE"), I18nConstants.XHTML_XHTML_DOCTYPE_ILLEGAL) && ok;
+        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !node.getContent().regionMatches(true, 0, "DOCTYPE", 0, 7), I18nConstants.XHTML_XHTML_DOCTYPE_ILLEGAL) && ok;
       }
       if (node.getNodeType() == NodeType.Element) {
         ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, HTML_ELEMENTS.contains(node.getName()), I18nConstants.XHTML_XHTML_ELEMENT_ILLEGAL, node.getName()) && ok;
@@ -315,17 +315,24 @@ public class XhtmlValidator extends BaseValidator {
     boolean ok = true;
     for (XhtmlNode node : list) {
       if (node.getNodeType() == NodeType.Element) {
-        if ("a".equals(node.getName())) {
-          String msg = UrlUtil.checkValidUrl(node.getAttribute("href"), context);
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, msg == null, I18nConstants.XHTML_URL_INVALID, node.getAttribute("href"), msg) && ok;
+        // every attribute narrative allows whose value is a URL (img.usemap is a #name, not a URL)
+        if ("a".equals(node.getName()) || "area".equals(node.getName())) {
+          ok = checkUrl(errors, e, path, node.getAttribute("href")) && ok;
         } else if ("img".equals(node.getName())) {
-          String msg = UrlUtil.checkValidUrl(node.getAttribute("src"), context);
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, msg == null, I18nConstants.XHTML_URL_INVALID, node.getAttribute("src"), msg) && ok;
+          ok = checkUrl(errors, e, path, node.getAttribute("src")) && ok;
+          ok = checkUrl(errors, e, path, node.getAttribute("longdesc")) && ok;
+        } else if ("blockquote".equals(node.getName()) || "q".equals(node.getName())) {
+          ok = checkUrl(errors, e, path, node.getAttribute("cite")) && ok;
         }
         ok = checkUrls(errors, e, path, node.getChildNodes()) && ok;
       }
     }
     return ok;
+  }
+
+  private boolean checkUrl(List<ValidationMessage> errors, Element e, String path, String url) {
+    String msg = UrlUtil.checkValidUrl(url, context);
+    return rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, msg == null, I18nConstants.XHTML_URL_INVALID, url, msg);
   }
   
 }

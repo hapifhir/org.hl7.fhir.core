@@ -1,5 +1,6 @@
 package org.hl7.fhir.r5.renderers;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
@@ -516,6 +517,7 @@ public abstract class ResourceRenderer extends DataRenderer {
     return null;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known Constants.LOCAL_REF_REGEX; anchored segments, safe")
   private boolean isLocalReference(String url) {
     if (url == null) {
       return false;
@@ -524,7 +526,6 @@ public abstract class ResourceRenderer extends DataRenderer {
       url = url.substring(0, url.indexOf("/_hist"));
     }
     
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regex sourced from known Constants.LOCAL_REF_REGEX; anchored segments, safe
     boolean urlMatchesLocal = url.matches(Constants.LOCAL_REF_REGEX);
     if (urlMatchesLocal) {

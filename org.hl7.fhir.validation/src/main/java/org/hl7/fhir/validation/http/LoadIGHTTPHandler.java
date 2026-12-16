@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.http;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
@@ -73,6 +74,7 @@ class LoadIGHTTPHandler extends BaseHTTPHandler implements HttpHandler {
    * {@code IgLoader} would read the file. The point is that a remote caller never gets to name
    * a path on this host.
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored package name pattern, safe")
   static boolean isRemoteLoadableSource(String src) {
     String versionLessSrc;
     try {
@@ -92,7 +94,6 @@ class LoadIGHTTPHandler extends BaseHTTPHandler implements HttpHandler {
     if (lower.endsWith(".tgz") || lower.endsWith(".zip") || lower.endsWith(".pack")) {
       return false;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //anchored package name pattern, safe
     boolean matchesPackageVersionRegex = versionLessSrc.matches(FilesystemPackageCacheManager.PACKAGE_VERSION_REGEX_OPT);
     if (!matchesPackageVersionRegex) {

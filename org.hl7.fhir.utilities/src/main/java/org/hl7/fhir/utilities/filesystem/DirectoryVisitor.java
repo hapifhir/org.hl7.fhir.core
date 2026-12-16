@@ -22,7 +22,7 @@ public class DirectoryVisitor {
     this.worker = worker;
     this.extensions = extensions;
     if (this.extensions == null) {
-      extensions = new HashSet<>();
+      this.extensions = new HashSet<>();
     }
   }
   

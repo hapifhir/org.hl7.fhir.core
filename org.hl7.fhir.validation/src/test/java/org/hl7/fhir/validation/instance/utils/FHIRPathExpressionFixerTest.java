@@ -26,7 +26,7 @@ class FHIRPathExpressionFixerTest {
       Arguments.of("hasValue() or (children().count() > id.count())", "ele-1", "4.0.1", "hasValue() or (children().count() > id.count())"),
       Arguments.of("", "ele-1", "4.0.1", ""),
       // first rule wins for ref-1 (the later R3 variant is shadowed)
-      Arguments.of(REF1_R4, "ref-1", "3.0.2", "reference.exists() implies (reference = '#' or (" + REF1_R4 + "))"),
+      Arguments.of(REF1_R4, "ref-1", "3.0.2", "reference.exists() implies (reference = '#' or reference = '#/' or (" + REF1_R4 + "))"),
       // first rule wins for name.matches
       Arguments.of("name.matches('[A-Z]([A-Za-z0-9_]){0,254}')", "cnl-0", "5.0.0", "name.exists() implies name.matches('^[A-Z]([A-Za-z0-9_]){0,254}$')"),
       // version dependent
@@ -45,7 +45,7 @@ class FHIRPathExpressionFixerTest {
       // precedence between key and expression rules is as per the original if-chain
       Arguments.of(PROB, "txt-2", "4.0.1", PROB_FIXED),
       Arguments.of("telecom or endpoint", "txt-2", "4.0.1", "htmlChecks2()"),
-      Arguments.of(REF1_R4, "eld-19", "4.0.1", "reference.exists() implies (reference = '#' or (" + REF1_R4 + "))"),
+      Arguments.of(REF1_R4, "eld-19", "4.0.1", "reference.exists() implies (reference = '#' or reference = '#/' or (" + REF1_R4 + "))"),
       Arguments.of(R4_OFFSET, "eld-19", "4.0.1", R4_OFFSET_FIXED),
       Arguments.of("telecom or endpoint", "eld-19", "4.0.1", ELD19),
       Arguments.of("telecom or endpoint", "eld-19", "5.0.0", "telecom.exists() or endpoint.exists()"),

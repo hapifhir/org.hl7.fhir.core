@@ -48,6 +48,8 @@ public class Resource43_N {
       return Appointment43_N.convertAppointment((org.hl7.fhir.r4b.model.Appointment) src);
     if (src instanceof org.hl7.fhir.r4b.model.AppointmentResponse)
       return AppointmentResponse43_N.convertAppointmentResponse((org.hl7.fhir.r4b.model.AppointmentResponse) src);
+    if (src instanceof org.hl7.fhir.r4b.model.AdverseEvent)
+      return AdverseEvent43_N.convertAdverseEvent((org.hl7.fhir.r4b.model.AdverseEvent) src);
     if (src instanceof org.hl7.fhir.r4b.model.AuditEvent)
       return AuditEvent43_N.convertAuditEvent((org.hl7.fhir.r4b.model.AuditEvent) src);
     if (src instanceof org.hl7.fhir.r4b.model.Basic) {
@@ -58,6 +60,12 @@ public class Resource43_N {
         return Requirements43_N.convertRequirements((org.hl7.fhir.r4b.model.Basic) src);
       } else if (basic.getCode().hasCoding("http://hl7.org/fhir/fhir-types", "SubscriptionTopic")) {
         return SubscriptionTopic43_N.convertSubscriptionTopic((org.hl7.fhir.r4b.model.Basic) src);
+      } else if (DeviceAssociation43_N.isDeviceAssociation(basic)) {
+        return DeviceAssociation43_N.convertDeviceAssociation(basic);
+      } else if (NutritionIntake43_N.isNutritionIntake(basic)) {
+        return NutritionIntake43_N.convertNutritionIntake(basic);
+      } else if (ArtifactAssessment43_N.isArtifactAssessment(basic)) {
+        return ArtifactAssessment43_N.convertArtifactAssessment(basic);
       } else if (basic.getCode().hasCoding("http://hl7.org/fhir/fhir-types", "TestPlan")) {
         return TestPlan43_N.convertTestPlan((org.hl7.fhir.r4b.model.Basic) src);
       } else {
@@ -101,6 +109,8 @@ public class Resource43_N {
       return Coverage43_N.convertCoverage((org.hl7.fhir.r4b.model.Coverage) src);
     if (src instanceof org.hl7.fhir.r4b.model.CoverageEligibilityRequest)
       return CoverageEligibilityRequest43_N.convertCoverageEligibilityRequest((org.hl7.fhir.r4b.model.CoverageEligibilityRequest) src);
+    if (src instanceof org.hl7.fhir.r4b.model.CoverageEligibilityResponse)
+      return CoverageEligibilityResponse43_N.convertCoverageEligibilityResponse((org.hl7.fhir.r4b.model.CoverageEligibilityResponse) src);
     if (src instanceof org.hl7.fhir.r4b.model.DetectedIssue)
       return DetectedIssue43_N.convertDetectedIssue((org.hl7.fhir.r4b.model.DetectedIssue) src);
     if (src instanceof org.hl7.fhir.r4b.model.DeviceDefinition)
@@ -125,6 +135,10 @@ public class Resource43_N {
       return EpisodeOfCare43_N.convertEpisodeOfCare((org.hl7.fhir.r4b.model.EpisodeOfCare) src);
     if (src instanceof org.hl7.fhir.r4b.model.EventDefinition)
       return EventDefinition43_N.convertEventDefinition((org.hl7.fhir.r4b.model.EventDefinition) src);
+    if (src instanceof org.hl7.fhir.r4b.model.Evidence)
+      return Evidence43_N.convertEvidence((org.hl7.fhir.r4b.model.Evidence) src);
+    if (src instanceof org.hl7.fhir.r4b.model.EvidenceVariable)
+      return EvidenceVariable43_N.convertEvidenceVariable((org.hl7.fhir.r4b.model.EvidenceVariable) src);
     if (src instanceof org.hl7.fhir.r4b.model.ExampleScenario)
       return ExampleScenario43_N.convertExampleScenario((org.hl7.fhir.r4b.model.ExampleScenario) src);
     if (src instanceof org.hl7.fhir.r4b.model.ExplanationOfBenefit)
@@ -189,6 +203,14 @@ public class Resource43_N {
       return Patient43_N.convertPatient((org.hl7.fhir.r4b.model.Patient) src);
     if (src instanceof org.hl7.fhir.r4b.model.PaymentNotice)
       return PaymentNotice43_N.convertPaymentNotice((org.hl7.fhir.r4b.model.PaymentNotice) src);
+    if (src instanceof org.hl7.fhir.r4b.model.PaymentReconciliation)
+      return PaymentReconciliation43_N.convertPaymentReconciliation((org.hl7.fhir.r4b.model.PaymentReconciliation) src);
+    if (src instanceof org.hl7.fhir.r4b.model.RequestGroup)
+      return RequestOrchestration43_N.convertRequestOrchestration((org.hl7.fhir.r4b.model.RequestGroup) src);
+    if (src instanceof org.hl7.fhir.r4b.model.ResearchStudy)
+      return ResearchStudy43_N.convertResearchStudy((org.hl7.fhir.r4b.model.ResearchStudy) src);
+    if (src instanceof org.hl7.fhir.r4b.model.ResearchSubject)
+      return ResearchSubject43_N.convertResearchSubject((org.hl7.fhir.r4b.model.ResearchSubject) src);
     if (src instanceof org.hl7.fhir.r4b.model.Person)
       return Person43_N.convertPerson((org.hl7.fhir.r4b.model.Person) src);
     if (src instanceof org.hl7.fhir.r4b.model.PlanDefinition)
@@ -268,6 +290,10 @@ public class Resource43_N {
       return Appointment43_N.convertAppointment((org.hl7.fhir.model.core.Appointment) src);
     if (src instanceof org.hl7.fhir.model.core.AppointmentResponse)
       return AppointmentResponse43_N.convertAppointmentResponse((org.hl7.fhir.model.core.AppointmentResponse) src);
+    if (src instanceof org.hl7.fhir.model.core.AdverseEvent)
+      return AdverseEvent43_N.convertAdverseEvent((org.hl7.fhir.model.core.AdverseEvent) src);
+    if (src instanceof org.hl7.fhir.model.core.ArtifactAssessment)
+      return ArtifactAssessment43_N.convertArtifactAssessment((org.hl7.fhir.model.core.ArtifactAssessment) src);
     if (src instanceof org.hl7.fhir.model.core.AuditEvent)
       return AuditEvent43_N.convertAuditEvent((org.hl7.fhir.model.core.AuditEvent) src);
     if (src instanceof org.hl7.fhir.model.core.Basic) return Basic43_N.convertBasic((org.hl7.fhir.model.core.Basic) src);
@@ -308,8 +334,12 @@ public class Resource43_N {
       return Coverage43_N.convertCoverage((org.hl7.fhir.model.core.Coverage) src);
     if (src instanceof org.hl7.fhir.model.core.CoverageEligibilityRequest)
       return CoverageEligibilityRequest43_N.convertCoverageEligibilityRequest((org.hl7.fhir.model.core.CoverageEligibilityRequest) src);
+    if (src instanceof org.hl7.fhir.model.core.CoverageEligibilityResponse)
+      return CoverageEligibilityResponse43_N.convertCoverageEligibilityResponse((org.hl7.fhir.model.core.CoverageEligibilityResponse) src);
     if (src instanceof org.hl7.fhir.model.core.DetectedIssue)
       return DetectedIssue43_N.convertDetectedIssue((org.hl7.fhir.model.core.DetectedIssue) src);
+    if (src instanceof org.hl7.fhir.model.core.DeviceAssociation)
+      return DeviceAssociation43_N.convertDeviceAssociation((org.hl7.fhir.model.core.DeviceAssociation) src);
     if (src instanceof org.hl7.fhir.model.core.DeviceDefinition)
       return DeviceDefinition43_N.convertDeviceDefinition((org.hl7.fhir.model.core.DeviceDefinition) src);
     if (src instanceof org.hl7.fhir.model.core.Device)
@@ -332,6 +362,10 @@ public class Resource43_N {
       return EpisodeOfCare43_N.convertEpisodeOfCare((org.hl7.fhir.model.core.EpisodeOfCare) src);
     if (src instanceof org.hl7.fhir.model.core.EventDefinition)
       return EventDefinition43_N.convertEventDefinition((org.hl7.fhir.model.core.EventDefinition) src);
+    if (src instanceof org.hl7.fhir.model.core.Evidence)
+      return Evidence43_N.convertEvidence((org.hl7.fhir.model.core.Evidence) src);
+    if (src instanceof org.hl7.fhir.model.core.EvidenceVariable)
+      return EvidenceVariable43_N.convertEvidenceVariable((org.hl7.fhir.model.core.EvidenceVariable) src);
     if (src instanceof org.hl7.fhir.model.core.ExampleScenario)
       return ExampleScenario43_N.convertExampleScenario((org.hl7.fhir.model.core.ExampleScenario) src);
     if (src instanceof org.hl7.fhir.model.core.ExplanationOfBenefit)
@@ -379,6 +413,8 @@ public class Resource43_N {
       return MessageHeader43_N.convertMessageHeader((org.hl7.fhir.model.core.MessageHeader) src);
     if (src instanceof org.hl7.fhir.model.core.NamingSystem)
       return NamingSystem43_N.convertNamingSystem((org.hl7.fhir.model.core.NamingSystem) src);
+    if (src instanceof org.hl7.fhir.model.core.NutritionIntake)
+      return NutritionIntake43_N.convertNutritionIntake((org.hl7.fhir.model.core.NutritionIntake) src);
     if (src instanceof org.hl7.fhir.model.core.NutritionOrder)
       return NutritionOrder43_N.convertNutritionOrder((org.hl7.fhir.model.core.NutritionOrder) src);
     if (src instanceof org.hl7.fhir.model.core.Observation)
@@ -397,6 +433,14 @@ public class Resource43_N {
       return Patient43_N.convertPatient((org.hl7.fhir.model.core.Patient) src);
     if (src instanceof org.hl7.fhir.model.core.PaymentNotice)
       return PaymentNotice43_N.convertPaymentNotice((org.hl7.fhir.model.core.PaymentNotice) src);
+    if (src instanceof org.hl7.fhir.model.core.PaymentReconciliation)
+      return PaymentReconciliation43_N.convertPaymentReconciliation((org.hl7.fhir.model.core.PaymentReconciliation) src);
+    if (src instanceof org.hl7.fhir.model.core.RequestOrchestration)
+      return RequestOrchestration43_N.convertRequestOrchestration((org.hl7.fhir.model.core.RequestOrchestration) src);
+    if (src instanceof org.hl7.fhir.model.core.ResearchStudy)
+      return ResearchStudy43_N.convertResearchStudy((org.hl7.fhir.model.core.ResearchStudy) src);
+    if (src instanceof org.hl7.fhir.model.core.ResearchSubject)
+      return ResearchSubject43_N.convertResearchSubject((org.hl7.fhir.model.core.ResearchSubject) src);
     if (src instanceof org.hl7.fhir.model.core.Person)
       return Person43_N.convertPerson((org.hl7.fhir.model.core.Person) src);
     if (src instanceof org.hl7.fhir.model.core.PlanDefinition)
