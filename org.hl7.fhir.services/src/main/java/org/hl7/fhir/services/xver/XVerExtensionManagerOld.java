@@ -3,6 +3,10 @@ package org.hl7.fhir.services.xver;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.exceptions.FHIRException;
 
+import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.Property;
+import org.hl7.fhir.model.core.BackboneType;
+import org.hl7.fhir.model.core.ResourceFactory;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.Enumerations;
 import org.hl7.fhir.model.core.StructureDefinition;
@@ -28,6 +32,87 @@ public class XVerExtensionManagerOld extends XVerExtensionManager {
     super(context);
   }
 
+  private JsonObject paths(String version, String element) {
+    if (lists.containsKey(version)) {
+      return lists.get(version);
+    }
+    String file = "xver-paths-" + version + ".json";
+    if (context.hasBinaryKey(file)) {
+      try {
+        JsonObject paths = JsonParser.parseObject(context.getBinaryForKey(file));
+        lists.put(version, paths);
+        return paths;
+      } catch (IOException e) {
+        throw new FHIRException(file, e);
+      }
+    }
+    // Older packages predate the R6 path index. Resolve only real elements of the
+    // generated model and feed their metadata into the usual definition builder.
+    return "6.0".equals(version) ? modelPaths(element) : null;
+  }
+
+  private JsonObject modelPaths(String element) {
+    JsonObject paths = new JsonObject();
+    String[] parts = element.split("\\.", -1);
+    if (parts.length < 2) {
+      return paths;
+    }
+    Base parent;
+    try {
+      parent = ResourceFactory.createResourceOrType(parts[0]);
+    } catch (FHIRException unknownType) {
+      return paths;
+    }
+    for (int i = 1; i < parts.length; i++) {
+      Property property = parent.getChildByName(parts[i]);
+      if (property == null || Utilities.existsInList(parts[i], "id", "extension", "modifierExtension")) {
+        return paths;
+      }
+      if (i == parts.length - 1) {
+        indexProperty(paths, element, parent, property, true);
+      } else {
+        String type = property.getTypeCode();
+        if (type.isEmpty() || type.startsWith("@")) {
+          parent = parent.makeProperty(property.getName());
+        } else {
+          // Some converters carry children of a named backbone type (e.g. DosageDetails).
+          try {
+            parent = ResourceFactory.createResourceOrType(type);
+          } catch (FHIRException unknownType) {
+            return paths;
+          }
+          if (!(parent instanceof BackboneType)) {
+            return paths;
+          }
+        }
+      }
+    }
+    return paths;
+  }
+
+  private void indexProperty(JsonObject paths, String path, Base parent, Property property, boolean root) {
+    JsonObject entry = new JsonObject();
+    paths.add(path, entry);
+    String type = property.getTypeCode();
+    if (type.startsWith("@") && !root) {
+      // Do not recursively expand content references such as ValueSet.compose.include.filter.filter.
+      entry.add("ref", type.substring(1));
+    } else if (type.isEmpty() || type.startsWith("@")) {
+      Base component = parent.makeProperty(property.getName());
+      for (Property child : component.getChildren()) {
+        if (!Utilities.existsInList(child.getName(), "id", "extension", "modifierExtension")) {
+          entry.forceArray("elements").add(child.getName());
+          indexProperty(paths, path + "." + child.getName(), component, child, false);
+        }
+      }
+    } else {
+      // Keep pipe-separated targets inside Reference(...) together when splitting choices.
+      for (String choice : type.split("\\|(?![^()]*\\))")) {
+        entry.forceArray("types").add(choice);
+      }
+    }
+  }
+
   @Override
   public XVerExtensionStatus status(String url) throws FHIRException {
     if (url.length() < 54) {
@@ -36,18 +121,10 @@ public class XVerExtensionManagerOld extends XVerExtensionManager {
     url = url.replace("%5Bx%5D", "[x]");
     String v = url.substring(20, 23);
     String e = url.substring(54);
-    if (!lists.containsKey(v)) {
-      if (context.hasBinaryKey("xver-paths-"+v+".json")) {
-        try {
-          lists.put(v, JsonParser.parseObject(context.getBinaryForKey("xver-paths-"+v+".json")));
-        } catch (IOException e1) {
-          throw new FHIRException(e);
-        }
-      } else {
-        return XVerExtensionStatus.BadVersion;
-      }
+    JsonObject root = paths(v, e);
+    if (root == null) {
+      return XVerExtensionStatus.BadVersion;
     }
-    JsonObject root = lists.get(v);
     JsonObject path = root.getJsonObject(e);
     if (path == null) {
       path = root.getJsonObject(e+"[x]");      
@@ -69,23 +146,18 @@ public class XVerExtensionManagerOld extends XVerExtensionManager {
     String verTarget = VersionUtilities.getMajMin(context.getFHIRVersion());
     String e = url.substring(54);
     String r = e.contains(".") ? e.substring(0, e.indexOf(".")) : e;
-    if (!lists.containsKey(verSource)) {
-      if (context.hasBinaryKey("xver-paths-"+verSource+".json")) {
-        try {
-          lists.put(verSource, JsonParser.parseObject(context.getBinaryForKey("xver-paths-"+verSource+".json")));
-        } catch (IOException e1) {
-          throw new FHIRException(e);
-        }
-      } else {
-        return null;
-      }
+    JsonObject root = paths(verSource, e);
+    if (root == null) {
+      return null;
     }
-    JsonObject root = lists.get(verSource);
     JsonObject path = root.getJsonObject(e);
     if (path == null) {
       path = root.getJsonObject(e+"[x]");
     }
-    
+    if (path == null) {
+      return null;
+    }
+
     StructureDefinition sd = new StructureDefinition();
     sd.setUserData(XVER_EXT_MARKER, "true");
     sd.setUserData(XVER_VER_MARKER, verSource);
