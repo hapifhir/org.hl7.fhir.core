@@ -16,13 +16,19 @@ import java.util.Locale;
 import java.util.Set;
 
 
+
+/**
+ * NOTE: the first parameter of several of these methods is an IResourceValidator. It is always null, and
+ * implementations must not use it: it is there only so that existing implementations keep their signatures
+ * (see IResourceValidator). What a call needs to know is in its other parameters
+ */
 public interface IValidatorResourceFetcher {
 
-  Element fetch(Object appContext, String url) throws FHIRException, IOException;
+  Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRException, IOException;
 
-  boolean resolveURL(Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws IOException, FHIRException;
+  boolean resolveURL(IResourceValidator validator, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws IOException, FHIRException;
 
-  byte[] fetchRaw(String url) throws IOException; // for attachment checking
+  byte[] fetchRaw(IResourceValidator validator, String url) throws IOException; // for attachment checking
 
   IValidatorResourceFetcher setLocale(Locale locale);
 
@@ -35,7 +41,7 @@ public interface IValidatorResourceFetcher {
    * @return an R5 version of the resource
    * @throws URISyntaxException
    */
-  CanonicalResource fetchCanonicalResource(Object appContext, String url) throws URISyntaxException;
+  CanonicalResource fetchCanonicalResource(IResourceValidator validator, Object appContext, String url) throws URISyntaxException;
 
   /**
    * Whether to try calling fetchCanonicalResource for this reference (not whether it will succeed - just throw an exception from fetchCanonicalResource if it doesn't resolve. This is a policy thing.
@@ -45,9 +51,9 @@ public interface IValidatorResourceFetcher {
    * @param url
    * @return
    */
-  boolean fetchesCanonicalResource(String url);
+  boolean fetchesCanonicalResource(IResourceValidator validator, String url);
 
-  Set<ResourceVersionInformation> fetchCanonicalResourceVersions(Object appContext, String url);
+  Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, Object appContext, String url);
 
   public static class ResourceVersionInformation {
     @Getter private String version;

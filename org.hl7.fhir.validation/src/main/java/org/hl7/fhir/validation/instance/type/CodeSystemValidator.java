@@ -148,7 +148,7 @@ public class CodeSystemValidator extends BaseValidator {
     
     metaChecks(errors, cs, stack, url, content, caseSensitive, hierarchyMeaning, !Utilities.noString(supp), count, supp, valContext);
 
-    if (policyAdvisor.policyForSpecialValidation(valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_VALUESET_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(null, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_VALUESET_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       String vsu = cs.getNamedChildValue("valueSet", false);
       if (!Utilities.noString(vsu)) {
         if ("supplement".equals(content)) {
@@ -193,7 +193,7 @@ public class CodeSystemValidator extends BaseValidator {
       } // todo... try getting the value set the other way...
     }
     
-    if (policyAdvisor.policyForSpecialValidation(valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_SUPPLEMENT_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(null, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_SUPPLEMENT_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
 
       CodeSystem csSupp = null;
       if ("supplement".equals(content) || supp != null) {      
@@ -299,7 +299,7 @@ public class CodeSystemValidator extends BaseValidator {
     }
 
     Map<String, PropertyDef> properties = null;
-    if (policyAdvisor.policyForSpecialValidation(valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_PROPERTY_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(null, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_PROPERTY_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       properties = new HashMap<>();
       List<Element> propertyElements = cs.getChildrenByName("property");
       int i = 0;
@@ -618,7 +618,7 @@ public class CodeSystemValidator extends BaseValidator {
       }
     }
     
-    if (policyAdvisor.policyForSpecialValidation(valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_DESIGNATION_CHECKS, stack.getLiteralPath(), cs, concept) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(null, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_DESIGNATION_CHECKS, stack.getLiteralPath(), cs, concept) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
 
       if (csB != null && !Utilities.noString(display)) {
         ConceptDefinitionComponent b = CodeSystemUtilities.findCode(csB.getConceptList(), code);
@@ -810,7 +810,7 @@ public class CodeSystemValidator extends BaseValidator {
   }
   
   private void metaChecks(List<ValidationMessage> errors, Element cs, NodeStack stack, String url,  String content, String caseSensitive, String hierarchyMeaning, boolean isSupplement, int count, String supp, ValidationContext valContext) {
-    if (policyAdvisor.policyForSpecialValidation(valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_METADATA_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.IGNORE_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(null, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_METADATA_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.IGNORE_RULE) {
       return;
     }
     

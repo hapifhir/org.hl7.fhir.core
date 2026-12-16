@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.advisor;
 
+import org.hl7.fhir.services.validation.IResourceValidator;
 import lombok.Getter;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.StructureDefinition;
@@ -51,7 +52,7 @@ public class BasePolicyAdvisorForFullValidation implements IValidationPolicyAdvi
   }
 
   @Override
-  public ReferenceValidationPolicy policyForReference(Object appContext, String path, String url,
+  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext, String path, String url,
                                                       ReferenceDestinationType destinationType) {
     boolean inList = false;
     String urls = url.replace("https://", "http://");
@@ -65,7 +66,7 @@ public class BasePolicyAdvisorForFullValidation implements IValidationPolicyAdvi
   }
 
   @Override
-  public ContainedReferenceValidationPolicy policyForContained(Object appContext,
+  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, Object appContext,
                                                                StructureDefinition structure, ElementDefinition element, String containerType, String containerId,
                                                                SpecialElement containingResourceType, String path, String url) {
 
@@ -73,19 +74,19 @@ public class BasePolicyAdvisorForFullValidation implements IValidationPolicyAdvi
   }
   
   @Override
-  public EnumSet<ResourceValidationAction> policyForResource(Object appContext,
+  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
       StructureDefinition type, String path) {
     return EnumSet.allOf(ResourceValidationAction.class);
   }
 
   @Override
-  public EnumSet<ElementValidationAction> policyForElement(Object appContext,
+  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
       StructureDefinition structure, ElementDefinition element, String path) {
     return EnumSet.allOf(ElementValidationAction.class);
   }
 
   @Override
-  public EnumSet<CodedContentValidationAction> policyForCodedContent(Object appContext,
+  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, Object appContext,
       String stackPath,
       ElementDefinition definition,
       StructureDefinition structure,
@@ -97,7 +98,7 @@ public class BasePolicyAdvisorForFullValidation implements IValidationPolicyAdvi
   }
 
   @Override
-  public List<StructureDefinition> getImpliedProfilesForResource(Object appContext,
+  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
                                                                  String stackPath, ElementDefinition definition, StructureDefinition structure, Element resource, boolean valid,
                                                                  IMessagingServices msgServices, List<ValidationMessage> messages) {
     List<StructureDefinition> profiles = new ArrayList<StructureDefinition>();
@@ -210,7 +211,7 @@ public class BasePolicyAdvisorForFullValidation implements IValidationPolicyAdvi
   }
 
   @Override
-  public SpecialValidationAction policyForSpecialValidation(Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
+  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
     return SpecialValidationAction.CHECK_RULE;
   }
 

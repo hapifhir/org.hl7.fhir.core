@@ -22,6 +22,21 @@ import java.util.Set;
  * </ul>
  * An application with nothing to share between calls passes a new session to each call.
  * <p>
+ * <b>What sharing a session means.</b> How long a session lives is how long the validator remembers,
+ * and that is the application's decision:
+ * <ul>
+ *   <li>A reference that has been resolved through the fetcher is not fetched again, and that includes
+ *       one that could not be resolved: a lookup that found nothing keeps finding nothing for the life
+ *       of the session, without the fetcher being asked again. (Before the session existed, the
+ *       validator forgot these at the start of every call.)</li>
+ *   <li>What was found when a resource was validated against a profile is kept, and used if the same
+ *       resource is validated against that profile again</li>
+ *   <li>Every resource that has been validated or fetched stays in memory until the session is closed</li>
+ * </ul>
+ * An application that wants none of this - every call starting from nothing, as the validator once
+ * did - passes a new session to each call. One that validates a set of resources that refer to each
+ * other (an IG build) shares one, and closes it when the set is done.
+ * <p>
  * <b>When not to share a session.</b> The validator trusts what is in the session. Do not reuse
  * a session where the IWorkerContext content changes, or the settings change, or the content
  * being validated changes: a resource that was validated against a profile earlier in the session

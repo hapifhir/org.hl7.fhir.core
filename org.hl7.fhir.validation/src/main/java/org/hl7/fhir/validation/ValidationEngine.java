@@ -232,6 +232,14 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   @Getter @Setter private boolean noExtensibleBindingMessages;
   @Getter @Setter private String aiService;
   @Getter @Setter private Locale locale;
+  /**
+   * The ImplementationGuide resources found in the packages this engine has loaded.
+   *
+   * @deprecated not used: nothing reads this list. The validator used to be given it, and now finds the
+   *   implementation guides in the context (IWorkerContext.allImplementationGuides()). It is still filled as
+   *   packages are loaded (IgLoader.loadIg), for anything outside this library that reads it, and will be removed
+   */
+  @Deprecated
   @Getter @Setter private List<ImplementationGuide> igs = new ArrayList<>();
   @Getter @Setter private List<String> extensionDomains = new ArrayList<>();
   @Getter @Setter private List<String> certSources = new ArrayList<>();
@@ -1248,9 +1256,8 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       }
     }
 
-    if (language != null) {
-      settings.setLanguages(language);
-    }
+    // the starting working language of what's validated - not a language of every terminology request
+    settings.setValidationLanguage(language);
     // the parameters can say, for this validation; otherwise the engine's setting
     settings.setDisplayWarningMode(instanceValidatorParameters.getDisplayWarnings() != null ? instanceValidatorParameters.getDisplayWarnings() : isDisplayWarnings());
     settings.setRegistryAnswerCache(registryAnswerCache);
@@ -1469,7 +1476,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   @Override
-  public byte[] fetchRaw(String source) throws IOException {
+  public byte[] fetchRaw(IResourceValidator validator, String source) throws IOException {
     HTTPResult res = ManagedWebAccess.get(Arrays.asList("web"), source);
     res.checkThrowException();
     return res.getContent();
@@ -1502,7 +1509,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    * returned it. A resource that is replaced in the context is a new instance, and is converted again
    */
   @Override
-  public Element fetch(Object appContext, String url) throws FHIRException, IOException {
+  public Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRException, IOException {
     Resource resource = context.fetchResource(Resource.class, url);
     if (resource != null) {
       if (fetchCacheMaxSize <= 0) {
@@ -1532,7 +1539,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       return copy;
     }
     if (fetcher != null) {
-      return fetcher.fetch(appContext, url);
+      return fetcher.fetch(validator, appContext, url);
     }
     return null;
   }
@@ -1595,7 +1602,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   @Override
-  public ReferenceValidationPolicy policyForReference(Object appContext, String path, String url, ReferenceDestinationType destinationType) {
+  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext, String path, String url, ReferenceDestinationType destinationType) {
     Resource resource = context.fetchResource(StructureDefinition.class, url);
     if (resource != null) {
       return ReferenceValidationPolicy.CHECK_VALID;
@@ -1603,14 +1610,14 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     if (!isHl7OrFhirHost(url)) {
       return ReferenceValidationPolicy.IGNORE;
     } else if (policyAdvisor != null) {
-      return policyAdvisor.policyForReference(appContext, path, url, destinationType);
+      return policyAdvisor.policyForReference(validator, appContext, path, url, destinationType);
     } else {
       return ReferenceValidationPolicy.CHECK_EXISTS_AND_TYPE;
     }
   }
 
   @Override
-  public ContainedReferenceValidationPolicy policyForContained(Object appContext,
+  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, Object appContext,
                                                                StructureDefinition structure,
                                                                ElementDefinition element,
                                                                String containerType,
@@ -1622,7 +1629,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   @Override
-  public EnumSet<CodedContentValidationAction>  policyForCodedContent(Object appContext,
+  public EnumSet<CodedContentValidationAction>  policyForCodedContent(IResourceValidator validator, Object appContext,
       String stackPath,
       ElementDefinition definition,
       StructureDefinition structure,
@@ -1634,7 +1641,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   @Override
-  public boolean resolveURL(Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws FHIRException {
+  public boolean resolveURL(IResourceValidator validator, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws FHIRException {
     // some of this logic might take a while, and it's not going to change once loaded
     if (resolvedUrls .containsKey(type+"|"+url)) {
       return resolvedUrls.get(type+"|"+url);
@@ -1676,7 +1683,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
     if (fetcher != null) {
       try {
-        boolean ok = fetcher.resolveURL(appContext, path, url, rules, type, canonical, targets);
+        boolean ok = fetcher.resolveURL(validator, appContext, path, url, rules, type, canonical, targets);
         resolvedUrls.put(type+"|"+url, ok);
         return ok;
       } catch (Exception e) {
@@ -1691,7 +1698,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
 
 
   @Override
-  public CanonicalResource fetchCanonicalResource(Object appContext, String url) throws URISyntaxException {
+  public CanonicalResource fetchCanonicalResource(IResourceValidator validator, Object appContext, String url) throws URISyntaxException {
     Resource res = context.fetchResource(Resource.class, url);
     if (res != null) {
       if (res instanceof CanonicalResource) {
@@ -1700,12 +1707,12 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
         return null;
       }
     }
-    return fetcher != null ? fetcher.fetchCanonicalResource(appContext, url) : null;
+    return fetcher != null ? fetcher.fetchCanonicalResource(validator, appContext, url) : null;
   }
 
   @Override
-  public boolean fetchesCanonicalResource(String url) {
-    return fetcher != null && fetcher.fetchesCanonicalResource(url);
+  public boolean fetchesCanonicalResource(IResourceValidator validator, String url) {
+    return fetcher != null && fetcher.fetchesCanonicalResource(validator, url);
   }
 
   @Override
@@ -1719,19 +1726,19 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   @Override
-  public EnumSet<ResourceValidationAction> policyForResource(Object appContext,
+  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
       StructureDefinition type, String path) {
     return EnumSet.allOf(ResourceValidationAction.class);
   }
 
   @Override
-  public EnumSet<ElementValidationAction> policyForElement(Object appContext,
+  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
       StructureDefinition structure, ElementDefinition element, String path) {
     return EnumSet.allOf(ElementValidationAction.class);
   }
 
   @Override
-  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(Object appContext, String url) {
+  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, Object appContext, String url) {
     Set<ResourceVersionInformation> res = new HashSet<>();
     for (Resource r : context.fetchResourceVersions(Resource.class, url)) {
       if (r instanceof CanonicalResource) {
@@ -1740,16 +1747,16 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       }
     }
     if (fetcher != null) {
-        res.addAll(fetcher.fetchCanonicalResourceVersions(appContext, url));
+        res.addAll(fetcher.fetchCanonicalResourceVersions(validator, appContext, url));
     }
     return res;
   }
 
   @Override
-  public List<StructureDefinition> getImpliedProfilesForResource(Object appContext,
+  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
                                                                  String stackPath, ElementDefinition definition, StructureDefinition structure, Element resource, boolean valid,
                                                                  IMessagingServices msgServices, List<ValidationMessage> messages) {
-    return new BasePolicyAdvisorForFullValidation(ReferenceValidationPolicy.CHECK_VALID, null).getImpliedProfilesForResource(appContext, stackPath,
+    return new BasePolicyAdvisorForFullValidation(ReferenceValidationPolicy.CHECK_VALID, null).getImpliedProfilesForResource(validator, appContext, stackPath,
           definition, structure, resource, valid, msgServices, messages);
   }
 
@@ -1841,7 +1848,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   @Override
-  public SpecialValidationAction policyForSpecialValidation(Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
+  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
     return SpecialValidationAction.CHECK_RULE;
   }
 

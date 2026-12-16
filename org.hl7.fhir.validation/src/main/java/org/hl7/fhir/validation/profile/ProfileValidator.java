@@ -30,6 +30,7 @@ package org.hl7.fhir.validation.profile;
  */
 
 
+import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.validation.ValidationFrame;
 import java.util.ArrayList;
 import java.util.Hashtable;
@@ -59,6 +60,11 @@ public class ProfileValidator extends BaseValidator {
   private boolean checkAggregation = false;
   private boolean allowDoubleQuotesInFHIRPath = false;
   private FHIRPathEngine fpe;
+
+  @Override
+  protected Source messageSource() {
+    return Source.ProfileValidator; // working with StructureDefinitions
+  }
 
   public ProfileValidator(IWorkerContext context, XVerExtensionManager xverManager) {
     super(context, xverManager);

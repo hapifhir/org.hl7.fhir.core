@@ -100,8 +100,10 @@ public class BaseValidator {
    *   profiles in the worker context, so whichever call parses an expression first decides it for all),
    *   fhirPathTypesCaseInsensitive (type check and execution) and doImplicitStringConversion (execution). For now
    *   each call sets the three flags on the shared engine as it starts (InstanceValidator.applyFHIRPathSettings),
-   *   which is only right while one call runs at a time. The engine also holds other state for one call (location,
-   *   typeWarnings, traceLog, tracer). Cloning the engine per frame was considered and parked: the engine needs a
+   *   which is only right while one call runs at a time. Uses of the engine that are not a call to validate()
+   *   don't set them at all: ValidationEngine.evaluateFhirPath() and checkFhirPath() (the CLI's -fhirpath, and the
+   *   HTTP server's FHIRPath handlers) run with the engine's defaults, whatever the settings say. Parked with the
+   *   rest. The engine also holds other state for one call (location, typeWarnings, traceLog, tracer). Cloning the engine per frame was considered and parked: the engine needs a
    *   per-call object of its own, like ValidationFrame. To be discussed with the HAPI team (hapi-fhir constructs
    *   engines directly; it doesn't subclass FHIRPathEngine).
    * - InstanceValidator additional resources (additionalResourcesTried, additionalResourceNames,
@@ -115,8 +117,6 @@ public class BaseValidator {
    *
    * Defects found and left as they were:
    * - allowDoubleQuotesInFHIRPath: ProfileValidator keeps a field of its own for this, apart from the settings.
-   * - ValidatorSettings.warnOnDraftOrExperimental: never has any effect - the only place that reads it (in this class)
-   *   is behind "false &&".
    */
 
   public final static String URI_REGEX_XVER = "((http|https):\\/\\/([A-Za-z0-9\\\\\\.\\:\\%\\$\\-_]*\\/)*?)?($$)\\/[A-Za-z0-9\\-\\.]{1,64}(\\/_history\\/[A-Za-z0-9\\-\\.]{1,64})?";
@@ -200,7 +200,6 @@ public class BaseValidator {
   protected XVerExtensionManager xverManager; // code
   protected IValidatorResourceFetcher fetcher; // code
   protected IValidationPolicyAdvisor policyAdvisor; // code
-  protected Source source; // what the messages this validator raises say they come from
 
   protected ContextUtilities cu; // code
 
@@ -223,6 +222,15 @@ public class BaseValidator {
     return Pattern.compile(regex);
   }
 
+  /**
+   * What the messages this validator raises say they come from (ValidationMessage.Source says which value is for
+   * what). It is what kind of validator this is, not a setting: a validator that isn't part of instance validation
+   * overrides this. A validator that works for another one (the type validators) says what its parent says
+   */
+  protected Source messageSource() {
+    return parent != null ? parent.messageSource() : Source.InstanceValidator;
+  }
+
   public BaseValidator(BaseValidator parent) {
     super();
     this.parent = parent;
@@ -231,7 +239,6 @@ public class BaseValidator {
     this.xverManager = parent.xverManager;
     this.urlRegex = parent.urlRegex;
     this.urlPattern = parent.urlPattern;
-    this.source = parent.source;
     this.fetcher = parent.fetcher;
     this.policyAdvisor = parent.policyAdvisor;
   }
@@ -619,25 +626,53 @@ public class BaseValidator {
     return warning(frame, errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), id, thePass, msg, theMessageArguments);
   }
 
+  /** how many of the features of a regex that aren't portable are listed in its message */
+  private static final int MAX_REGEX_FEATURES_LISTED = 5;
+
   /**
    * Checks a regex from content - the regex extension, or the pattern of a FHIRPath matches(), matchesFull() or
    * replaceMatches() - for features other regex engines reject, ignore or read differently (FHIRPath prescribes no
    * dialect, and recommends PCRE), and for patterns that can backtrack catastrophically (some engines treat them as
    * malicious content). Both are warnings: the check for backtracking is an approximation, and the regex is still a
-   * valid one. See RegexChecker.
+   * valid one. Where that check can't decide, because it depends on which characters a Unicode property matches,
+   * that's information. There is one message for a regex, with everything that was found. See RegexChecker.
    *
    * The work done on the regexes of one call to the validator is limited (the frame's RegexChecker), so that content built to be
    * expensive to check can't take much time: once it's used up, a warning says that the regexes from there on
    * aren't checked. Real content doesn't get near the limit
    */
   protected void checkRegex(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, String regex) {
+    String malicious = null;
+    String notChecked = null;
+    List<String> notPortable = new ArrayList<>();
     for (RegexChecker.RegexIssue issue : frame.getRegexChecker().check(regex)) {
       String feature = context.formatMessage(issue.getFeatureId(), issue.getFeatureArgs());
       if (issue.getKind() == RegexChecker.Kind.MALICIOUS) {
-        warning(frame, errors, "2026-12-12", IssueType.SECURITY, stack, false, I18nConstants.REGEX_MALICIOUS, regex, feature);
+        malicious = feature;
+      } else if (issue.getKind() == RegexChecker.Kind.NOT_CHECKED) {
+        notChecked = feature;
       } else {
-        warning(frame, errors, "2026-12-12", IssueType.BUSINESSRULE, stack, false, I18nConstants.REGEX_NOT_PORTABLE, regex, feature, context.formatMessage(issue.getEnginesId()));
+        notPortable.add(context.formatMessage(I18nConstants.REGEX_FEATURE_ENGINES, feature, context.formatMessage(issue.getEnginesId())));
       }
+    }
+    // one message for the regex, whatever was found: the features that aren't portable are a list in it
+    String features = null;
+    if (!notPortable.isEmpty()) {
+      features = String.join("; ", notPortable.subList(0, Math.min(notPortable.size(), MAX_REGEX_FEATURES_LISTED)));
+      if (notPortable.size() > MAX_REGEX_FEATURES_LISTED) {
+        features = context.formatMessage(I18nConstants.REGEX_FEATURES_MORE, features, notPortable.size() - MAX_REGEX_FEATURES_LISTED);
+      }
+    }
+    if (malicious != null && features != null) {
+      warning(frame, errors, "2026-12-12", IssueType.SECURITY, stack, false, I18nConstants.REGEX_MALICIOUS_NOT_PORTABLE, regex, malicious, features);
+    } else if (malicious != null) {
+      warning(frame, errors, "2026-12-12", IssueType.SECURITY, stack, false, I18nConstants.REGEX_MALICIOUS, regex, malicious);
+    } else if (features != null && notChecked != null) {
+      warning(frame, errors, "2026-12-16", IssueType.BUSINESSRULE, stack, false, I18nConstants.REGEX_NOT_CHECKED_NOT_PORTABLE, regex, notChecked, features);
+    } else if (features != null) {
+      warning(frame, errors, "2026-12-12", IssueType.BUSINESSRULE, stack, false, I18nConstants.REGEX_NOT_PORTABLE, regex, features);
+    } else if (notChecked != null) {
+      hint(frame, errors, "2026-12-16", IssueType.INFORMATIONAL, stack, false, I18nConstants.REGEX_NOT_CHECKED, regex, notChecked);
     }
     if (frame.getRegexChecker().takeExhaustedNotice()) {
       warning(frame, errors, "2026-12-15", IssueType.TOOCOSTLY, stack, false, I18nConstants.REGEX_CHECKS_STOPPED);
@@ -726,7 +761,7 @@ public class BaseValidator {
   }
 
   protected ValidationMessage addValidationMessage(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, String msg, IssueSeverity theSeverity, String id) {
-    return addValidationMessage(frame, errors, ruleDate, type, line, col, path, msg, theSeverity, source, id);
+    return addValidationMessage(frame, errors, ruleDate, type, line, col, path, msg, theSeverity, messageSource(), id);
   }
 
   protected ValidationMessage addValidationMessage(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, String msg, IssueSeverity theSeverity, Source theSource, String id) {
@@ -1007,7 +1042,7 @@ public class BaseValidator {
   }
 
   protected void addValidationMessage(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, String msg, String html, IssueSeverity theSeverity, String id) {
-    ValidationMessage vm = new ValidationMessage(source, type, -1, -1, path, msg, html, theSeverity);
+    ValidationMessage vm = new ValidationMessage(messageSource(), type, -1, -1, path, msg, html, theSeverity);
     vm.setRuleDate(ruleDate);
     if (doingLevel(frame, theSeverity)) {
       noteContext(frame, vm);
@@ -1794,45 +1829,108 @@ public class BaseValidator {
         url.startsWith("urn:oid:1.3.6.1.4.1.32473.") || url.startsWith("urn:oid:2.999.");
   }
 
+  /**
+   * Where a canonical resource is in its life, for deciding what is said about depending on it. The standards status
+   * (withdrawn, deprecated) is looked at before the publication status (retired, draft)
+   */
+  private enum DependencyStatus { ACTIVE, DRAFT, DEPRECATED, WITHDRAWN, RETIRED }
+
+  private DependencyStatus dependencyStatus(CanonicalResource cr) {
+    StandardsStatus standardsStatus = ExtensionUtilities.getStandardsStatus(cr);
+    if (standardsStatus == StandardsStatus.WITHDRAWN) {
+      return DependencyStatus.WITHDRAWN;
+    } else if (standardsStatus == StandardsStatus.DEPRECATED) {
+      return DependencyStatus.DEPRECATED;
+    } else if (cr.getStatus() == PublicationStatus.RETIRED) {
+      return DependencyStatus.RETIRED;
+    } else if (cr.getStatus() == PublicationStatus.DRAFT || standardsStatus == StandardsStatus.DRAFT) {
+      return DependencyStatus.DRAFT;
+    } else {
+      return DependencyStatus.ACTIVE;
+    }
+  }
+
+  /**
+   * Whether content with the status source has can depend on content with the status target has, without comment:
+   *   - draft content can depend on draft and active content
+   *   - active content can depend on active content
+   *   - withdrawn or retired content can depend on anything
+   *   - deprecated content can depend on anything but draft, withdrawn or retired content
+   * When it isn't known what depends on it (no source), it is taken to be active content, but draft content is not
+   * reported (there is nothing to compare its status with)
+   */
+  private boolean statusCanDependOn(DependencyStatus source, DependencyStatus target) {
+    if (source == null) {
+      return target == DependencyStatus.ACTIVE || target == DependencyStatus.DRAFT;
+    }
+    switch (source) {
+    case WITHDRAWN:
+    case RETIRED:
+      return true;
+    case DEPRECATED:
+      return target == DependencyStatus.ACTIVE || target == DependencyStatus.DEPRECATED;
+    case DRAFT:
+      return target == DependencyStatus.ACTIVE || target == DependencyStatus.DRAFT;
+    default:
+      return target == DependencyStatus.ACTIVE;
+    }
+  }
+
+  /**
+   * Reports (as a hint, once per session for each definition) that source depends on a definition (ex) that it
+   * shouldn't, given the status of each - see statusCanDependOn. Separately, only experimental content can depend on
+   * experimental content, though that doesn't matter when what depends on it is deprecated, withdrawn or retired.
+   *
+   * Draft and experimental definitions are only reported when the settings ask for that (warnOnDraftOrExperimental,
+   * which validating for publication turns on)
+   */
   protected boolean checkDefinitionStatus(ValidationFrame frame, List<ValidationMessage> errors, Element element, String path, StructureDefinition ex, CanonicalResource source, String type) {
     boolean ok = true;
     String vurl = ex.getVersionedUrl();
 
-    StandardsStatus standardsStatus = ExtensionUtilities.getStandardsStatus(ex);
+    DependencyStatus targetStatus = dependencyStatus(ex);
+    DependencyStatus sourceStatus = source == null ? null : dependencyStatus(source);
 
-    if (standardsStatus == StandardsStatus.DEPRECATED) {
-      if (!frame.getSession().getStatusWarnings().contains(vurl+":DEPRECATED")) {
-        Extension ext = ex.getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS);
-        ext = ext == null || !ext.hasValue() ? null : ext.getValue().getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS_REASON);
-        String note = ext == null || !ext.hasValue() ? null : MarkDownProcessor.markdownToPlainText(ext.getValue().primitiveValue());
+    if (!statusCanDependOn(sourceStatus, targetStatus)) {
+      switch (targetStatus) {
+      case DEPRECATED:
+        if (!frame.getSession().getStatusWarnings().contains(vurl+":DEPRECATED")) {
+          Extension ext = ex.getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS);
+          ext = ext == null || !ext.hasValue() ? null : ext.getValue().getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS_REASON);
+          String note = ext == null || !ext.hasValue() ? null : MarkDownProcessor.markdownToPlainText(ext.getValue().primitiveValue());
 
-        frame.getSession().getStatusWarnings().add(vurl+":DEPRECATED");
-        hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false,
-          Utilities.noString(note) ? I18nConstants.MSG_DEPENDS_ON_DEPRECATED : I18nConstants.MSG_DEPENDS_ON_DEPRECATED_NOTE, type, vurl, note);
-      }
-    } else if (standardsStatus == StandardsStatus.WITHDRAWN) {
-      if (!frame.getSession().getStatusWarnings().contains(vurl+":WITHDRAWN")) {
-        frame.getSession().getStatusWarnings().add(vurl+":WITHDRAWN");
-        hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_WITHDRAWN, type, vurl);
-      }
-    } else if (ex.getStatus() == PublicationStatus.RETIRED) {
-      if (!frame.getSession().getStatusWarnings().contains(vurl+":RETIRED")) {
-        frame.getSession().getStatusWarnings().add(vurl+":RETIRED");
-        hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_RETIRED, type, vurl);
-      }
-    } else if (false && frame.getSettings().isWarnOnDraftOrExperimental() && source != null) {
-      // for now, this is disabled; these warnings are just everywhere, and it's an intractible problem.
-      // working this through QA in IG publisher
-      if (ex.getExperimental() && !source.getExperimental()) {
-        if (!frame.getSession().getStatusWarnings().contains(vurl+":Experimental")) {
-          frame.getSession().getStatusWarnings().add(vurl+":Experimental");
-          hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_EXPERIMENTAL, type, vurl);
+          frame.getSession().getStatusWarnings().add(vurl+":DEPRECATED");
+          hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false,
+            Utilities.noString(note) ? I18nConstants.MSG_DEPENDS_ON_DEPRECATED : I18nConstants.MSG_DEPENDS_ON_DEPRECATED_NOTE, type, vurl, note);
         }
-      } else if (ex.getStatus() == PublicationStatus.DRAFT && source.getStatus() != PublicationStatus.DRAFT) {
-        if (!frame.getSession().getStatusWarnings().contains(vurl+":Draft")) {
+        break;
+      case WITHDRAWN:
+        if (!frame.getSession().getStatusWarnings().contains(vurl+":WITHDRAWN")) {
+          frame.getSession().getStatusWarnings().add(vurl+":WITHDRAWN");
+          hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_WITHDRAWN, type, vurl);
+        }
+        break;
+      case RETIRED:
+        if (!frame.getSession().getStatusWarnings().contains(vurl+":RETIRED")) {
+          frame.getSession().getStatusWarnings().add(vurl+":RETIRED");
+          hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_RETIRED, type, vurl);
+        }
+        break;
+      case DRAFT:
+        if (frame.getSettings().isWarnOnDraftOrExperimental() && !frame.getSession().getStatusWarnings().contains(vurl+":Draft")) {
           frame.getSession().getStatusWarnings().add(vurl+":Draft");
           hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_DRAFT, type, vurl);
         }
+        break;
+      default:
+        break;
+      }
+    }
+    if (frame.getSettings().isWarnOnDraftOrExperimental() && source != null && ex.getExperimental() && !source.getExperimental()
+        && sourceStatus != DependencyStatus.DEPRECATED && sourceStatus != DependencyStatus.WITHDRAWN && sourceStatus != DependencyStatus.RETIRED) {
+      if (!frame.getSession().getStatusWarnings().contains(vurl+":Experimental")) {
+        frame.getSession().getStatusWarnings().add(vurl+":Experimental");
+        hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_EXPERIMENTAL, type, vurl);
       }
     }
     return ok;

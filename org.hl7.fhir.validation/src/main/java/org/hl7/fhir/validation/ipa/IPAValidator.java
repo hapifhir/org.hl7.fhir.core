@@ -21,6 +21,8 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.validation.instance.InstanceValidator;
 
 /**
+ * Note: this is no longer maintained, and is being moved to test.fhir.org
+ *
  * You give this validator three parameters:
  *   URL of server
  *   access token for the server (most be already logged in)
@@ -30,6 +32,7 @@ import org.hl7.fhir.validation.instance.InstanceValidator;
  *
  */
 @Slf4j
+@Deprecated(forRemoval = true)
 public class IPAValidator {
 
   public class ValidationNode {

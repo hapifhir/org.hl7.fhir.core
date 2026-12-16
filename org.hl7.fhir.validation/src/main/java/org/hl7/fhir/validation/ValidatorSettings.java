@@ -14,7 +14,6 @@ import org.hl7.fhir.services.validation.BundleValidationRule;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
 import org.hl7.fhir.services.validation.constants.IdStatus;
 import org.hl7.fhir.utilities.npm.RegistryAnswerCache;
-import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.validation.instance.InstanceValidator.MatchetypeStatus;
 import org.hl7.fhir.validation.instance.ValidationTimeout;
@@ -31,7 +30,6 @@ public class ValidatorSettings extends ValidationOptions {
    */
   public static final int DEFAULT_CODESYSTEM_VALIDATION_SIZE_LIMIT = 1000;
 
-  private Source source; // @configuration
   private ValidationLevel level = ValidationLevel.HINTS; // @configuration
   private Coding jurisdiction; // @configuration
   /** whether example.org / acme.com URLs are acceptable in references, extension URLs and the like */
@@ -96,8 +94,18 @@ public class ValidatorSettings extends ValidationOptions {
   @Getter @Setter private MatchetypeStatus matchetypeStatus = MatchetypeStatus.Disallowed; // @configuration
 
   /**
-   * FHIRPath engine settings. The InstanceValidator configures its engine from these when it is created;
-   * after that, change them through the validator's own setters, which update the engine as well
+   * The language the validation is carried out in (the CLI's -language): the working language of a resource
+   * until the resource itself says otherwise (Resource.language), which is the language the displays of its
+   * codes are checked in. Null if none is specified.
+   * <p>
+   * This is not the same thing as the languages of these settings (setLanguages() / withLanguage()), which
+   * go on every terminology request. Setting this doesn't add to them: a terminology request for a resource
+   * is made in the working language of the resource, and this is only what that starts as
+   */
+  @Getter @Setter private String validationLanguage; // @configuration
+  /**
+   * FHIRPath engine settings. The validator's one FHIRPath engine is shared by every call: each call to
+   * validate() sets these on the engine as it starts (see the open issues in BaseValidator)
    */
   @Getter @Setter private boolean doImplicitFHIRPathStringConversion; // @configuration
   /** FHIR type names in FHIRPath is, as and ofType match whatever their case. Strongly discouraged - other FHIRPath engines won't do this */
@@ -123,12 +131,6 @@ public class ValidatorSettings extends ValidationOptions {
   @Getter @Setter private RegistryAnswerCache registryAnswerCache;
 
 
-  public Source getSource() {
-    return source;
-  }
-  public void setSource(Source source) {
-    this.source = source;
-  }
   public ValidationLevel getLevel() {
     return level;
   }

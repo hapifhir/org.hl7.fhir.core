@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.special;
 
+import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.validation.ValidationFrame;
 import java.io.OutputStream;
@@ -429,18 +430,18 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
   }
 
   @Override
-  public Element fetch(Object appContext, String url) throws FHIRException, IOException {
+  public Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRException, IOException {
     return null;
   }
 
   @Override
-  public boolean resolveURL(Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets)
+  public boolean resolveURL(IResourceValidator validator, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets)
       throws IOException, FHIRException {
     return true;
   }
 
   @Override
-  public byte[] fetchRaw(String url) throws IOException {
+  public byte[] fetchRaw(IResourceValidator validator, String url) throws IOException {
     throw new Error("Not done yet");
   }
 
@@ -450,17 +451,17 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
   }
 
   @Override
-  public CanonicalResource fetchCanonicalResource(Object appContext, String url) throws URISyntaxException {
+  public CanonicalResource fetchCanonicalResource(IResourceValidator validator, Object appContext, String url) throws URISyntaxException {
     return null;
   }
 
   @Override
-  public boolean fetchesCanonicalResource(String url) {
+  public boolean fetchesCanonicalResource(IResourceValidator validator, String url) {
     return false;
   }
 
   @Override
-  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(Object appContext, String url) {
+  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, Object appContext, String url) {
     return new HashSet<>();
   }
 

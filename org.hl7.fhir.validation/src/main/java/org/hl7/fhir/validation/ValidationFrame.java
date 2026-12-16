@@ -100,7 +100,7 @@ public class ValidationFrame {
   /**
    * @param settings the settings to validate with. Required
    * @param session the session this call belongs to. Required
-   * @param errors the list the validator adds its messages to
+   * @param errors the list the validator adds its messages to. Required: every use of the validator reports through it
    */
   public ValidationFrame(ValidatorSettings settings, ValidatorSession session, List<ValidationMessage> errors) {
     this(settings, session, null, errors);
@@ -110,7 +110,7 @@ public class ValidationFrame {
    * @param settings the settings to validate with. Required
    * @param session the session this call belongs to. Required
    * @param appContext passed back to the application in callbacks made during this call. Can be null
-   * @param errors the list the validator adds its messages to
+   * @param errors the list the validator adds its messages to. Required: every use of the validator reports through it
    */
   public ValidationFrame(ValidatorSettings settings, ValidatorSession session, Object appContext, List<ValidationMessage> errors) {
     if (settings == null) {
@@ -118,6 +118,9 @@ public class ValidationFrame {
     }
     if (session == null) {
       throw new Error("A ValidationFrame must have a session");
+    }
+    if (errors == null) {
+      throw new Error("A ValidationFrame must have a list for the validator to add its messages to");
     }
     this.settings = settings;
     this.session = session;

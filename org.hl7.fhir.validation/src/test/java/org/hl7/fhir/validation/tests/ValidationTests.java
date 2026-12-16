@@ -303,9 +303,12 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       settings.setUseValueSetDisplays(true);
     }
     if (content.has("language")) {
+      // a test's language is both: the languages of its terminology requests, and the language it's validated in
       settings.setLanguages(content.get("language").getAsString());
+      settings.setValidationLanguage(settings.getLanguages().getChosen());
     } else {
       settings.setLanguages(null);
+      settings.setValidationLanguage(null);
     }
     if (content.has("certificate")) {
       settings.getCertificates().put(content.get("certificate").getAsString(), TestingUtilities.loadTestResourceBytes("validator", content.get("certificate").getAsString()));

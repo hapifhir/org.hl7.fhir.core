@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.advisor;
 
+import org.hl7.fhir.services.validation.IResourceValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.StructureDefinition;
@@ -151,19 +152,19 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
 
   
   @Override
-  public ReferenceValidationPolicy policyForReference(Object appContext,
+  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext,
                                                       String path,
                                                       String url,
                                                       ReferenceDestinationType destinationType) {
     if (base != null) {
-      return base.policyForReference(appContext, path, url, destinationType);      
+      return base.policyForReference(null, appContext, path, url, destinationType);      
     } else {
-      return super.policyForReference(appContext, path, url, destinationType);
+      return super.policyForReference(validator, appContext, path, url, destinationType);
     }
   }
 
   @Override
-  public ContainedReferenceValidationPolicy policyForContained(Object appContext,
+  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, Object appContext,
                                                                StructureDefinition structure,
                                                                ElementDefinition element,
                                                                String containerType,
@@ -172,37 +173,37 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                                String path,
                                                                String url) {
     if (base != null) {
-      return base.policyForContained(appContext, structure, element, containerType, containerId, containingResourceType, path, url);      
+      return base.policyForContained(null, appContext, structure, element, containerType, containerId, containingResourceType, path, url);      
     } else {
-      return super.policyForContained(appContext, structure, element, containerType, containerId, containingResourceType, path, url);
+      return super.policyForContained(validator, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
     }
   }
 
   @Override
-  public EnumSet<ResourceValidationAction> policyForResource(Object appContext,
+  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
       StructureDefinition type,
       String path) {
     if (base != null) {
-      return base.policyForResource(appContext, type, path);      
+      return base.policyForResource(null, appContext, type, path);      
     } else {
-      return super.policyForResource(appContext, type, path);
+      return super.policyForResource(validator, appContext, type, path);
     }
   }
 
   @Override
-  public EnumSet<ElementValidationAction> policyForElement(Object appContext,
+  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
                                                       StructureDefinition structure,
                                                       ElementDefinition element,
                                                       String path) {
     if (base != null) {
-      return base.policyForElement(appContext, structure, element, path);      
+      return base.policyForElement(null, appContext, structure, element, path);      
     } else {
-      return super.policyForElement(appContext, structure, element, path);
+      return super.policyForElement(validator, appContext, structure, element, path);
     }
   }
   
   @Override
-  public EnumSet<CodedContentValidationAction> policyForCodedContent(Object appContext,
+  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, Object appContext,
                                                         String stackPath,
                                                         ElementDefinition definition,
                                                         StructureDefinition structure,
@@ -211,14 +212,14 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                         ValueSet valueSet,
                                                         List<String> systems) {
     if (base != null) {
-      return base.policyForCodedContent(appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);      
+      return base.policyForCodedContent(null, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);      
     } else {
-      return super.policyForCodedContent(appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
+      return super.policyForCodedContent(validator, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
     }
   }
 
   @Override
-  public List<StructureDefinition> getImpliedProfilesForResource(Object appContext,
+  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
                                                         String stackPath,
                                                         ElementDefinition definition,
                                                         StructureDefinition structure,
@@ -227,9 +228,9 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                         IMessagingServices msgServices,
                                                         List<ValidationMessage> messages) {
     if (base != null) {
-      return base.getImpliedProfilesForResource(appContext, stackPath, definition, structure, resource, valid, msgServices, messages);      
+      return base.getImpliedProfilesForResource(null, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);      
     } else {
-      return super.getImpliedProfilesForResource(appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
+      return super.getImpliedProfilesForResource(validator, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
     }
   }
 

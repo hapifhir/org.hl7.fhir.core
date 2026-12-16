@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.codesystem;
 
+import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.validation.ValidationFrame;
 import java.util.EnumSet;
 import java.util.List;
@@ -29,6 +30,11 @@ public abstract class CodeSystemChecker extends BaseValidator {
   private boolean noDisplay = false;
   private boolean hasDisplay = false;
   protected List<ValidationMessage> errors;
+
+  @Override
+  protected Source messageSource() {
+    return Source.TerminologyEngine; // terminology logic, inside the instance validator
+  }
 
   protected CodeSystemChecker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors) {
     super(context, xverManager);

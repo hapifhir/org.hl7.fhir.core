@@ -257,7 +257,7 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   private boolean checkShareableValueSet(ValidationContext valContext, List<ValidationMessage> errors, Element vs, NodeStack stack) {
-    if (policyAdvisor.policyForSpecialValidation(valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_METADATA_CHECKS, stack.getLiteralPath(), vs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(null, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_METADATA_CHECKS, stack.getLiteralPath(), vs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       if (valContext.getFrame().getSettings().isForPublication()) { 
         if (isHL7(vs)) {
           boolean ok = true;
@@ -289,16 +289,52 @@ public class ValueSetValidator extends BaseValidator {
     checkComposeExpansionParameters(valContext.getFrame(), errors, compose, stack);
     List<Element> includes = compose.getChildrenByName("include");
     int ci = 0;
+    // the codes enumerated in the includes so far, to find the ones that are enumerated more than once
+    Map<String, NodeStack> includedConcepts = new HashMap<>();
     for (Element include : includes) {
-      ok = validateValueSetInclude(valContext, errors, include, stack.push(include, ci, null, null), vsid, retired, vsSrc, parameters, vs) && ok;
+      ok = validateValueSetInclude(valContext, errors, include, stack.push(include, ci, null, null), vsid, retired, vsSrc, parameters, vs, includedConcepts) && ok;
       ci++;
-    }    
+    }
     List<Element> excludes = compose.getChildrenByName("exclude");
     int ce = 0;
     for (Element exclude : excludes) {
-      ok = validateValueSetInclude(valContext, errors, exclude, stack.push(exclude, ce, null, null), vsid, retired, vsSrc, parameters, vs) && ok;
+      // excluding a code twice does no harm, so duplicates aren't looked for here
+      ok = validateValueSetInclude(valContext, errors, exclude, stack.push(exclude, ce, null, null), vsid, retired, vsSrc, parameters, vs, null) && ok;
       ce++;
-    }    
+    }
+    return ok;
+  }
+
+  /**
+   * A code that is enumerated more than once in the includes, whether in one include or in several. The
+   * expansion has the code once, with the details of the first occurrence, so the repeat is at best
+   * redundant (a warning), and if both have a display and they differ, the later display is never used (an error).
+   * <p>
+   * The key includes the version, like the key the expander uses, so the same code from two different
+   * versions of the code system is not a duplicate
+   */
+  private boolean checkDuplicateConcepts(ValidationFrame frame, List<ValidationMessage> errors, List<Element> concepts, NodeStack stack, String system, String version, Map<String, NodeStack> includedConcepts) {
+    boolean ok = true;
+    String sv = version == null ? system : system+"|"+version;
+    int cc = 0;
+    for (Element concept : concepts) {
+      String code = concept.getChildValue("code");
+      if (code != null) {
+        NodeStack ns = stack.push(concept, cc, null, null);
+        NodeStack existing = includedConcepts.putIfAbsent(sv+"#"+code, ns);
+        if (existing != null) {
+          String display = concept.getChildValue("display");
+          String existingDisplay = existing.getElement().getChildValue("display");
+          // a different display means that both of them have a display. If either has none, it's just a repeat
+          if (Utilities.noString(display) || Utilities.noString(existingDisplay) || display.equals(existingDisplay)) {
+            warning(frame, errors, "2026-12-15", IssueType.BUSINESSRULE, ns, false, I18nConstants.VALUESET_INCLUDE_CONCEPT_DUPLICATE, sv, code, existing.getLiteralPath());
+          } else {
+            ok = rule(frame, errors, "2026-12-15", IssueType.BUSINESSRULE, ns, false, I18nConstants.VALUESET_INCLUDE_CONCEPT_DUPLICATE_DISPLAY, sv, code, existing.getLiteralPath(), existingDisplay, display) && ok;
+          }
+        }
+      }
+      cc++;
+    }
     return ok;
   }
 
@@ -336,7 +372,7 @@ public class ValueSetValidator extends BaseValidator {
     return null;
   }
 
-  private boolean validateValueSetInclude(ValidationContext valContext, List<ValidationMessage> errors, Element include, NodeStack stack, String vsid, boolean retired,  Element vsSrc, List<ParameterDeclaration> parameters, ValueSet vss) {
+  private boolean validateValueSetInclude(ValidationContext valContext, List<ValidationMessage> errors, Element include, NodeStack stack, String vsid, boolean retired,  Element vsSrc, List<ParameterDeclaration> parameters, ValueSet vss, Map<String, NodeStack> includedConcepts) {
     boolean ok = true;
     String system = include.getChildValue("system");
     String version = include.getChildValue("version");
@@ -354,7 +390,7 @@ public class ValueSetValidator extends BaseValidator {
       }
     }      
 
-    if (policyAdvisor.policyForSpecialValidation(valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_IMPORT_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(null, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_IMPORT_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       List<Element> valuesets = include.getChildrenByName("valueSet");
       int i = 0;
       for (Element ve : valuesets) {
@@ -419,7 +455,7 @@ public class ValueSetValidator extends BaseValidator {
         CodeSystem cs = context.fetchCodeSystem(system, ElementModelUtilities.getVersionResolutionRules(include));
 
         if (cs != null && !CodeSystemUtilities.isExemptFromMultipleVersionChecking(system) && fetcher != null && ElementModelUtilities.getVersionResolutionRules(include) != VersionResolutionRules.LATEST) {
-          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(valContext.getAppContext(), system);
+          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(null, valContext.getAppContext(), system);
           warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID,  stack.getLiteralPath()+".system", possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS,
               system, cs.getVersion(), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(IValidatorResourceFetcher.ResourceVersionInformation.toStrings(possibleVersions))));
         }
@@ -427,6 +463,9 @@ public class ValueSetValidator extends BaseValidator {
     }
     List<Element> concepts = include.getChildrenByName("concept");
     List<Element> filters = include.getChildrenByName("filter");
+    if (includedConcepts != null && !Utilities.noString(system)) {
+      ok = checkDuplicateConcepts(valContext.getFrame(), errors, concepts, stack, system, version, includedConcepts) && ok;
+    }
 
     CodeSystemChecker csChecker = getSystemValidator(valContext.getFrame(), system, errors);
     CodeSystem cs = null;
@@ -495,7 +534,7 @@ public class ValueSetValidator extends BaseValidator {
           }
         }
       }
-      if (policyAdvisor.policyForSpecialValidation(valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_SYSTEM_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+      if (policyAdvisor.policyForSpecialValidation(null, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_SYSTEM_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
 
         if (!valContext.getFrame().getSettings().isNoTerminologyChecks() && validateConcepts) {
           boolean systemOk = true;
