@@ -157,7 +157,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                       String url,
                                                       ReferenceDestinationType destinationType) {
     if (base != null) {
-      return base.policyForReference(null, appContext, path, url, destinationType);      
+      return base.policyForReference(validator, appContext, path, url, destinationType);      
     } else {
       return super.policyForReference(validator, appContext, path, url, destinationType);
     }
@@ -173,7 +173,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                                String path,
                                                                String url) {
     if (base != null) {
-      return base.policyForContained(null, appContext, structure, element, containerType, containerId, containingResourceType, path, url);      
+      return base.policyForContained(validator, appContext, structure, element, containerType, containerId, containingResourceType, path, url);      
     } else {
       return super.policyForContained(validator, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
     }
@@ -184,7 +184,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
       StructureDefinition type,
       String path) {
     if (base != null) {
-      return base.policyForResource(null, appContext, type, path);      
+      return base.policyForResource(validator, appContext, type, path);      
     } else {
       return super.policyForResource(validator, appContext, type, path);
     }
@@ -196,7 +196,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                       ElementDefinition element,
                                                       String path) {
     if (base != null) {
-      return base.policyForElement(null, appContext, structure, element, path);      
+      return base.policyForElement(validator, appContext, structure, element, path);      
     } else {
       return super.policyForElement(validator, appContext, structure, element, path);
     }
@@ -212,7 +212,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                         ValueSet valueSet,
                                                         List<String> systems) {
     if (base != null) {
-      return base.policyForCodedContent(null, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);      
+      return base.policyForCodedContent(validator, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);      
     } else {
       return super.policyForCodedContent(validator, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
     }
@@ -228,7 +228,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                         IMessagingServices msgServices,
                                                         List<ValidationMessage> messages) {
     if (base != null) {
-      return base.getImpliedProfilesForResource(null, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);      
+      return base.getImpliedProfilesForResource(validator, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);      
     } else {
       return super.getImpliedProfilesForResource(validator, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
     }

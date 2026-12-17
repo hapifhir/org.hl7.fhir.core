@@ -129,11 +129,22 @@ public class ProfileUtilities {
     "sid-icd-9", "sid-us-ssn", "signatures", "snomedct", "snomedct-usage", "storage", "subscriptions", "summary", "terminologies", "terminologies-binding-examples", "terminologies-conceptmaps",
     "terminologies-systems", "terminologies-valuesets", "terminology-module", "terminology-service", "toc", "types", "types-definitions", "types-mappings", "types-profiles", "uml",
     "updates", "usecases", "validation", "versioning", "versions", "w5", "wglist", "workflow", "workflow-ad-hoc", "workflow-communications", "workflow-examples", "workflow-management",
-    "workflow-module", "workflow-extensions", "xml"
+    "workflow-module", "workflow-extensions", "xml",
+    "bundle-definitions"
   );
   private static boolean suppressIgnorableExceptions;
 
-  
+  /**
+   * the urls and pages associated with an IG. This set of information
+   * is used when generating snapshots to process relative page references
+   * correctly
+   */
+  public static class TargetPageSet {
+    @Getter @Setter private String webBase;
+    @Getter @Setter private Set<String> urls;
+    @Getter @Setter private Set<String> targets;
+  }
+
   public class ElementDefinitionCounter {
     int countMin = 0;
     int countMax = 0;
@@ -423,7 +434,7 @@ public class ProfileUtilities {
   @Nullable
   private XVerExtensionManager xver;
   private boolean wantFixDifferentialFirstElementType;
-  private Set<String> masterSourceFileNames;
+  @Getter private List<TargetPageSet> targetPageSets = new ArrayList<>();
   private Set<String> localFileNames;
   private Map<String, SourcedChildDefinitions> childMapCache = new HashMap<>();
   private AllowUnknownProfile allowUnknownProfile = AllowUnknownProfile.ALL_TYPES;
@@ -433,7 +444,7 @@ public class ProfileUtilities {
   private boolean wantThrowExceptions;
   private List<String> suppressedMappings= new ArrayList<>();
   @Getter @Setter private Parameters parameters;
-  
+
   public ProfileUtilities(IWorkerContext context, List<ValidationMessage> messages, ProfileKnowledgeProvider pkp, FHIRPathEngine fpe) {
     super();
     this.context = context;
@@ -1327,7 +1338,7 @@ public class ProfileUtilities {
             Extension next = ext.copy(Base.COPY_DATA);
             if (next.hasValueMarkdownType()) {
               MarkdownType md = next.getValueMarkdownType();
-              md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, false));
+              md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, false));
             }
             derived.getExtensionList().add(next);            
           } else if ("overwrite".equals(action)) {
@@ -1335,7 +1346,7 @@ public class ProfileUtilities {
             Extension next = ext.copy(Base.COPY_DATA);
             if (next.hasValueMarkdownType()) {
               MarkdownType md = next.getValueMarkdownType();
-              md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, false));
+              md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, false));
             }
             oext.setValue(next.getValue());  
           }
@@ -2492,29 +2503,29 @@ public class ProfileUtilities {
         // also, must touch up the markdown
         if (element.hasDefinition()) {
           String original = element.getDefinition();
-          element.setDefinition(processRelativeUrls(element.getDefinition(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, processRelatives));
+          element.setDefinition(processRelativeUrls(element.getDefinition(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, processRelatives));
           keepOriginalMarkdown(element.getDefinitionElement(), original);
         }
         if (element.hasComment()) {
           String original = element.getComment();
-          element.setComment(processRelativeUrls(element.getComment(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, processRelatives));
+          element.setComment(processRelativeUrls(element.getComment(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, processRelatives));
           keepOriginalMarkdown(element.getCommentElement(), original);
         }
         if (element.hasRequirements()) {
           String original = element.getRequirements();
-          element.setRequirements(processRelativeUrls(element.getRequirements(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, processRelatives));
+          element.setRequirements(processRelativeUrls(element.getRequirements(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, processRelatives));
           keepOriginalMarkdown(element.getRequirementsElement(), original);
         }
         if (element.hasMeaningWhenMissing()) {
-          element.setMeaningWhenMissing(processRelativeUrls(element.getMeaningWhenMissing(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, processRelatives));
+          element.setMeaningWhenMissing(processRelativeUrls(element.getMeaningWhenMissing(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, processRelatives));
         }
         if (element.hasBinding() && element.getBinding().hasDescription()) {
-          element.getBinding().setDescription(processRelativeUrls(element.getBinding().getDescription(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, processRelatives));
+          element.getBinding().setDescription(processRelativeUrls(element.getBinding().getDescription(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, processRelatives));
         }
         for (Extension ext : element.getExtensionList()) {
           if (ext.hasValueMarkdownType()) {
             MarkdownType md = ext.getValueMarkdownType();
-            md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, processRelatives));
+            md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, processRelatives));
           }
         }
       }
@@ -2523,7 +2534,8 @@ public class ProfileUtilities {
   }
 
   
-  public static String processRelativeUrls(String markdown, String webUrl, String basePath, List<String> resourceNames, Set<String> baseFilenames, Set<String> localFilenames, boolean processRelatives) {
+  public String processRelativeUrls(String markdown, String webUrl, String basePath, List<String> resourceNames, Set<String> localFilenames, boolean processRelatives) {
+    String sourceDefinitionUrl = null; // in order to get page resolution fully ready, this has to be passed in as a parameter
     if (markdown == null) {
       return "";
     }
@@ -2566,9 +2578,10 @@ public class ProfileUtilities {
           if (Character.isWhitespace(ch)) {
             // found the end of the processible link:
             String url = markdown.substring(linkLeft, i);
-            if (isLikelySourceURLReference(url, resourceNames, baseFilenames, localFilenames, webUrl)) {
-              b.append(basePath);
-              if (!Utilities.noString(basePath) && !basePath.endsWith("/")) {
+            String baseUrl = likelyPathForSourceURLReference(url, resourceNames, localFilenames, sourceDefinitionUrl);
+            if (baseUrl != null) {
+              b.append(baseUrl);
+              if (!Utilities.noString(baseUrl) && !baseUrl.endsWith("/")) {
                 b.append("/");
               }
             }
@@ -2595,11 +2608,12 @@ public class ProfileUtilities {
               // 
               // This code is trying to guess which relative references are actually to the
               // base specification.
-              // 
-              if (isLikelySourceURLReference(url, resourceNames, baseFilenames, localFilenames, webUrl)) {
+              //
+              String baseUrl = likelyPathForSourceURLReference(url, resourceNames, localFilenames, sourceDefinitionUrl);
+              if (baseUrl != null) {
                 b.append("](");
-                b.append(basePath);
-                if (!Utilities.noString(basePath) && !basePath.endsWith("/")) {
+                b.append(baseUrl);
+                if (!Utilities.noString(baseUrl) && !baseUrl.endsWith("/")) {
                   b.append("/");
                 }
                 i = i + 1;
@@ -2645,41 +2659,60 @@ public class ProfileUtilities {
   }
 
 
-  private static boolean isLikelySourceURLReference(String url, List<String> resourceNames, Set<String> baseFilenames, Set<String> localFilenames, String baseUrl) {
+  private String likelyPathForSourceURLReference(String url, List<String> resourceNames, Set<String> localFilenames, String baseUrl) {
     if (url == null) {
-      return false;
+      return null;
     }
-    if (baseUrl != null && !baseUrl.startsWith("http://hl7.org/fhir/R")) {
-      if (resourceNames != null) {
-        for (String n : resourceNames) {
-          if (n != null && url.startsWith(n.toLowerCase()+".html")) {
-            return true;
-          }
-          if (n != null && url.startsWith(n.toLowerCase()+"-definitions.html")) {
-            return true;
-          }
-        }
-      }
-      if (localFilenames != null) {
-        for (String n : localFilenames) {
-          if (n != null && url.startsWith(n.toLowerCase())) {
-            return false;
-          }
-        }
-      }
-      if (baseFilenames != null) {
-        for (String n : baseFilenames) {
-          if (n != null && url.startsWith(n.toLowerCase())) {
-            return true;
-          }
+    if (url.contains("#")) {
+      url = url.substring(0, url.indexOf("#"));
+    }
+    // what's going on here is complicated. We have a plain relative url. but relative to what?
+    // we're guessing here. If we know the source - we don't always, and sometimes it's because editors copy and paste and expect magic to happen
+    // then we try to go by the source URL
+    for (TargetPageSet pageSet : targetPageSets) {
+      // see if it's the page set for the context where this URL comes from
+      if (baseUrl != null && pageSet.getUrls().contains(baseUrl)) {
+        if (pageSet.getTargets().contains(url)) {
+          return pageSet.getWebBase();
         }
       }
     }
+    // still here? then, if we can point to a local page, we do.
+    if (localFilenames != null) {
+      for (String n : localFilenames) {
+        if (n != null && url.startsWith(n.toLowerCase())) {
+          return "";
+        }
+      }
+    }
+    // no? Well, we'll try to find any page in the packages in order of loading. Fingers crossed!
+    for (TargetPageSet pageSet : targetPageSets) {
+      if (pageSet.getTargets().contains(url)) {
+        return pageSet.getWebBase();
+      }
+    }
+    // still here? it's probably a mistake, but we'll have one last go
+    if (resourceNames != null) {
+      for (String n : resourceNames) {
+        if (n != null && url.startsWith(n.toLowerCase()+".html")) {
+          return context.getSpecUrl();
+        }
+        if (n != null && url.startsWith(n.toLowerCase()+"-definitions.html")) {
+          return context.getSpecUrl();
+        }
+      }
+    }
+    // still? well, we can still try something
     if (url.contains(".html")) {
       String base = url.substring(0, url.indexOf(".html"));
-      return BASE_FILENAMES.contains(base) || (url.startsWith("extension-"));
+
+      if (BASE_FILENAMES.contains(base) || (url.startsWith("extension-"))) {
+        return context.getSpecUrl();
+      } else {
+        return null;
+      }
     } else {
-      return false;
+      return null;
     }
   }
 
@@ -3100,10 +3133,10 @@ public class ProfileUtilities {
       String webroot = profile.getUserString(UserDataNames.render_webroot);
 
       if (e.hasDefinition()) {
-        base.setDefinition(processRelativeUrls(e.getDefinition(), webroot, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, true));
+        base.setDefinition(processRelativeUrls(e.getDefinition(), webroot, context.getSpecUrl(), context.getResourceNames(), localFileNames, true));
       }
       if (e.getBinding().hasDescription()) {
-        base.getBinding().setDescription(processRelativeUrls(e.getBinding().getDescription(), webroot, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, true));
+        base.getBinding().setDescription(processRelativeUrls(e.getBinding().getDescription(), webroot, context.getSpecUrl(), context.getResourceNames(), localFileNames, true));
       }
       base.setShort(e.getShort());
       if (e.hasCommentElement())
@@ -3677,12 +3710,15 @@ public class ProfileUtilities {
    * order-sign hook, CRDOrderSignContext, a profile of CDSHookOrderSignContext that profiles draftOrders.
    * <p>
    * Where the base has type-specifiers, anything else in the differential - a condition the base doesn't have, a type
-   * that can't be found or isn't derived from the base's, or no type at all - is ignored, with a warning. Where the base has none, this
-   * does nothing: the differential's type-specifiers are added to the snapshot, as any other extension is
+   * that can't be found or isn't derived from the base's, or no type at all - is ignored, with a warning.
+   * <p>
+   * Where the base has none, a profile can't have any either: that's how type-specifiers work (they belong to the
+   * definition of the type, since they decide how an instance is read). Nothing is merged here in that case; the
+   * validator reports it as an error (SD_TYPE_SPEC_NOT_IN_BASE)
    */
   private void mergeTypeSpecifiers(ElementDefinition dest, ElementDefinition source, String path, StructureDefinition destSD, StructureDefinition srcSD) {
     if (!source.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC) || !dest.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC)) {
-      return; // where the base has none, the differential's are added as any other extension is
+      return; // where the base has none, the differential can't have any: the validator reports that
     }
     Set<Extension> replaced = new HashSet<>();
     for (Extension sext : source.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_SPEC)) {
@@ -5478,15 +5514,6 @@ public class ProfileUtilities {
     return grp;
   }
 
-  public Set<String> getMasterSourceFileNames() {
-    return masterSourceFileNames;
-  }
-
-  public void setMasterSourceFileNames(Set<String> masterSourceFileNames) {
-    this.masterSourceFileNames = masterSourceFileNames;
-  }
-
-  
   public Set<String> getLocalFileNames() {
     return localFileNames;
   }

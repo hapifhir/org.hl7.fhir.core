@@ -52,6 +52,7 @@ import org.hl7.fhir.model.utilities.JurisdictionUtilities;
 import org.hl7.fhir.model.utilities.formats.IParser;
 import org.hl7.fhir.services.context.*;
 import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
+import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.utilities.HTMLClientLogger;
 import org.hl7.fhir.services.utilities.PackageHackerRN;
 import org.hl7.fhir.utilities.TextClientLogger;
@@ -93,6 +94,12 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     IContextResourceLoaderN makeLoaderN(IModelContext context, String version);
   }
 
+  @Deprecated(forRemoval = true)
+  public interface IValidatorFactory {
+    IResourceValidator makeValidator(IWorkerContext ctxt, ValidatorSession session) throws FHIRException;
+    IResourceValidator makeValidator(IWorkerContext ctxts, XVerExtensionManager xverManager, ValidatorSession session) throws FHIRException;
+  }
+
   public class InternalCanonicalResourceProxy extends CanonicalResourceProxy {
 
     public InternalCanonicalResourceProxy(String type, String id, String url, String version) {
@@ -123,6 +130,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   private IPackageCacheManager packageCacheManager;
   @Getter @Setter private ILoaderFactory loaderFactory;
   @Getter PackageLoadController packageLoadController;
+  @Getter @Setter private IValidatorFactory validatorFactory;
 
   private SimpleWorkerContext(IModelContext context) throws IOException, FHIRException {
     super(context);
@@ -935,7 +943,12 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     return packageCacheManager != null;
   }
 
-
-
+  @Deprecated(forRemoval = true)
+  @Override
+  public IResourceValidator newValidator() throws FHIRException {
+    if (validatorFactory == null)
+      throw new Error(formatMessage(I18nConstants.NO_VALIDATOR_CONFIGURED));
+    return validatorFactory.makeValidator(this, xverManager, null).setJurisdiction(JurisdictionUtilities.getJurisdictionCodingFromLocale(Locale.getDefault().getCountry()));
+  }
 }
 

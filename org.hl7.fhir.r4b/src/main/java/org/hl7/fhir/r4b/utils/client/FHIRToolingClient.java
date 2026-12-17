@@ -190,6 +190,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public <T extends Resource> T read(Class<T> resourceClass, String id) {// TODO Change this to AddressableResource
+    recordUse();
     ResourceRequest<T> result = null;
     try {
       result = client.issueGetResourceRequest(resourceAddress.resolveGetUriFromResourceClassAndId(resourceClass, id),
@@ -206,6 +207,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public <T extends Resource> T vread(Class<T> resourceClass, String id, String version) {
+    recordUse();
     ResourceRequest<T> result = null;
     try {
       result = client.issueGetResourceRequest(
@@ -223,6 +225,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public <T extends Resource> T getCanonical(Class<T> resourceClass, String canonicalURL) {
+    recordUse();
     ResourceRequest<T> result = null;
     try {
       result = client.issueGetResourceRequest(
@@ -245,6 +248,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public Resource update(Resource resource) {
+    recordUse();
     org.hl7.fhir.r4b.utils.client.network.ResourceRequest<Resource> result = null;
     try {
       result = client.issuePutRequest(
@@ -275,6 +279,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public <T extends Resource> T update(Class<T> resourceClass, T resource, String id) {
+    recordUse();
     ResourceRequest<T> result = null;
     try {
       result = client.issuePutRequest(resourceAddress.resolveGetUriFromResourceClassAndId(resourceClass, id),
@@ -304,6 +309,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public <T extends Resource> Parameters operateType(Class<T> resourceClass, String name, Parameters params) {
+    recordUse();
     boolean complex = false;
     for (ParametersParameterComponent p : params.getParameter())
       complex = complex || !(p.getValue() instanceof PrimitiveType);
@@ -347,6 +353,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public Bundle transaction(Bundle batch) {
+    recordUse();
     Bundle transactionResult = null;
     try {
       transactionResult = client.postBatchRequest(resourceAddress.getBaseServiceUri(),
@@ -361,6 +368,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
 
   @SuppressWarnings("unchecked")
   public <T extends Resource> OperationOutcome validate(Class<T> resourceClass, T resource, String id) {
+    recordUse();
     ResourceRequest<T> result = null;
     try {
       result = client.issuePostRequest(resourceAddress.resolveValidateUri(resourceClass, id),
@@ -411,6 +419,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public Bundle fetchFeed(String url) {
+    recordUse();
     Bundle feed = null;
     try {
       feed = client.issueGetFeedRequest(new URI(url), getPreferredResourceFormat());
@@ -421,6 +430,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public ValueSet expandValueset(ValueSet source, Parameters expParams) {
+    recordUse();
     Parameters p = expParams == null ? new Parameters() : expParams.copy();
     p.addParameter().setName("valueSet").setResource(source);
     org.hl7.fhir.r4b.utils.client.network.ResourceRequest<Resource> result = null;
@@ -447,6 +457,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public Parameters lookupCode(Map<String, String> params) {
+    recordUse();
     URI url = resourceAddress.resolveOperationUri(CodeSystem.class, "lookup", params);
     if (url.toString().length() > MAX_GET_URL_LENGTH) {
       // too long for a GET, so send the parameters in the body instead
@@ -467,6 +478,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public Parameters lookupCode(Parameters p) {
+    recordUse();
     org.hl7.fhir.r4b.utils.client.network.ResourceRequest<Resource> result = null;
     try {
       result = client.issuePostRequest(resourceAddress.resolveOperationUri(CodeSystem.class, "lookup"),
@@ -483,6 +495,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public ValueSet expandValueset(ValueSet source, Parameters expParams, Map<String, String> params) {
+    recordUse();
     Parameters p = expParams == null ? new Parameters() : expParams.copy();
     p.addParameter().setName("valueSet").setResource(source);
     for (String n : params.keySet()) {
@@ -509,6 +522,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public ConceptMap initializeClosure(String name) {
+    recordUse();
     Parameters params = new Parameters();
     params.addParameter().setName("name").setValue(new StringType(name));
     ResourceRequest<Resource> result = null;
@@ -528,6 +542,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
   }
 
   public ConceptMap updateClosure(String name, Coding coding) {
+    recordUse();
     Parameters params = new Parameters();
     params.addParameter().setName("name").setValue(new StringType(name));
     params.addParameter().setName("concept").setValue(coding);

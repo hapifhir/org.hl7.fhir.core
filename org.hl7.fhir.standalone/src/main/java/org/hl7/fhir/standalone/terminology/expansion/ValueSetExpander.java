@@ -973,7 +973,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     altCodeParams.seeValueSet(source);
     // A stored expansion is used when the compose can't be (see storedExpansionIsTheAnswer); then a modifier
     // extension in the compose doesn't matter
-    boolean useStored = storedExpansionIsTheAnswer(source, noTerminologyServer || context.isNoTerminologyServer());
+    boolean useStored = storedExpansionIsTheAnswer(source, noTerminologyServer || context.isNoTerminologyServer(), expParams);
     checkValueSetModifiers(source, useStored);
     focus = source.copy(Base.COPY_NOTHING);
     focus.setIdBase(null);
@@ -1562,11 +1562,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
       expParams.addParameter("activeOnly", true);
     }
     ValueSetExpander expander = new ValueSetExpander(context, opContext.copy(), allErrors);
-    for (String s : supplementsInScope()) {
-      if (!expander.inheritedSupplements.contains(s)) {
-        expander.inheritedSupplements.add(s);
-      }
-    }
+    addAllDistinct(expander.inheritedSupplements, supplementsInScope());
     ValueSetExpansionOutcome vso = expander.expand(vs, expParams);
     if (vso.getError() != null) {
       addErrors(vso.getAllErrors());
@@ -1714,11 +1710,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
   }
 
   private void addErrors(List<String> errs) {
-    for (String s : errs) {
-      if (!allErrors.contains(s)) {
-        allErrors.add(s);
-      }
-    }
+    addAllDistinct(allErrors, errs);
   }
 
   private int copyImportContains(List<ValueSetExpansionContainsComponent> list, ValueSetExpansionContainsComponent parent, Parameters expParams, List<ValueSet> filter, boolean noInactive, List<ValueSetExpansionPropertyComponent> vsProps, ValueSet vsSrc, ValueSetExpansionComponent exp) throws FHIRException, OperationIsTooCostly {
@@ -1879,11 +1871,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
       return requiredSupplements;
     }
     List<String> res = new ArrayList<>(requiredSupplements);
-    for (String s : inheritedSupplements) {
-      if (!res.contains(s)) {
-        res.add(s);
-      }
-    }
+    addAllDistinct(res, inheritedSupplements);
     return res;
   }
 
@@ -1893,11 +1881,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
    */
   private List<String> supplementsInScope() {
     List<String> res = new ArrayList<>(askedSupplements);
-    for (String s : inheritedSupplements) {
-      if (!res.contains(s)) {
-        res.add(s);
-      }
-    }
+    addAllDistinct(res, inheritedSupplements);
     return res;
   }
 

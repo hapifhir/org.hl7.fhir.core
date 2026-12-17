@@ -153,6 +153,10 @@ public class ValueSetValidator extends BaseValidator {
   // the most codes of a stated expansion that are checked one at a time (in batches) when the compose's
   // expansion is incomplete (SNOMED CT, too costly); the rest are reported as undetermined
   private static final int MAX_MEMBERSHIP_CHECKS = 1000;
+  /** the most displays in an expansion that are checked against the terminology server */
+  private static final int MAX_DISPLAY_CHECKS = 1000;
+  /** the code system of the types of issue the terminology service reports */
+  private static final String TX_ISSUE_TYPE = "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type";
 
 
   private CodeSystemChecker getSystemValidator(ValidationFrame frame, String system, List<ValidationMessage> errors) {
@@ -257,7 +261,7 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   private boolean checkShareableValueSet(ValidationContext valContext, List<ValidationMessage> errors, Element vs, NodeStack stack) {
-    if (policyAdvisor.policyForSpecialValidation(null, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_METADATA_CHECKS, stack.getLiteralPath(), vs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_METADATA_CHECKS, stack.getLiteralPath(), vs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       if (valContext.getFrame().getSettings().isForPublication()) { 
         if (isHL7(vs)) {
           boolean ok = true;
@@ -390,7 +394,7 @@ public class ValueSetValidator extends BaseValidator {
       }
     }      
 
-    if (policyAdvisor.policyForSpecialValidation(null, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_IMPORT_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_IMPORT_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       List<Element> valuesets = include.getChildrenByName("valueSet");
       int i = 0;
       for (Element ve : valuesets) {
@@ -455,7 +459,7 @@ public class ValueSetValidator extends BaseValidator {
         CodeSystem cs = context.fetchCodeSystem(system, ElementModelUtilities.getVersionResolutionRules(include));
 
         if (cs != null && !CodeSystemUtilities.isExemptFromMultipleVersionChecking(system) && fetcher != null && ElementModelUtilities.getVersionResolutionRules(include) != VersionResolutionRules.LATEST) {
-          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(null, valContext.getAppContext(), system);
+          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getAppContext(), system);
           warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID,  stack.getLiteralPath()+".system", possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS,
               system, cs.getVersion(), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(IValidatorResourceFetcher.ResourceVersionInformation.toStrings(possibleVersions))));
         }
@@ -470,7 +474,8 @@ public class ValueSetValidator extends BaseValidator {
     CodeSystemChecker csChecker = getSystemValidator(valContext.getFrame(), system, errors);
     CodeSystem cs = null;
     // a system that is a reference to a contained code system (#id) has been looked for in the value set, above (and
-    // reported: it has to be the code system's url). It's not looked for anywhere else
+    // reported: it has to be the code system's url). It's not looked for anywhere else, and the concepts aren't
+    // checked against it: there's no code system of that name to check them in
     boolean fragment = system != null && system.startsWith("#");
     if (!Utilities.noString(system)) {
       cs = fragment ? null : context.fetchCodeSystem(system, ElementModelUtilities.getVersionResolutionRules(include), version, null);
@@ -478,7 +483,7 @@ public class ValueSetValidator extends BaseValidator {
         // can we get it from a terminology server? 
         cs = context.findTxResource(CodeSystem.class, system, ElementModelUtilities.getVersionResolutionRules(include), version, null);
       }
-      boolean validateConcepts = true;
+      boolean validateConcepts = !fragment;
       if (cs != null) { // if it's null, we can't analyse this
         ok = rule(valContext.getFrame(), errors, "2025-07-15", IssueType.BUSINESSRULE, stack.getLiteralPath(), !cs.hasUserData(UserDataNames.RESOURCE_INTERNAL_USE_ONLY), I18nConstants.RESOURCE_INTERNAL_USE_ONLY, "CodeSystem", cs.getSourcePackage() != null ? cs.getSourcePackage().getVID() : "??") && ok;
         if (cs.getContent() == null) {
@@ -534,7 +539,7 @@ public class ValueSetValidator extends BaseValidator {
           }
         }
       }
-      if (policyAdvisor.policyForSpecialValidation(null, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_SYSTEM_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+      if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_SYSTEM_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
 
         if (!valContext.getFrame().getSettings().isNoTerminologyChecks() && validateConcepts) {
           boolean systemOk = true;
@@ -609,7 +614,12 @@ public class ValueSetValidator extends BaseValidator {
    * is shared with every other validator in the run.
    */
   private ValidationOptions txOptions(ValidationFrame frame, NodeStack stack, ValueSet externalSource) {
-    String lang = ((InstanceValidator) parent).getValidationOptionsLanguage(frame, stack);
+    return txOptions(frame, stack, externalSource, null);
+  }
+
+  /** @param language the language to check displays in, if it isn't the language of the validation (an expansion says what language its displays are in) */
+  private ValidationOptions txOptions(ValidationFrame frame, NodeStack stack, ValueSet externalSource, String language) {
+    String lang = language != null ? language : ((InstanceValidator) parent).getValidationOptionsLanguage(frame, stack);
     return frame.getSettings().withLanguage(lang).withCheckCodeSystemExampleContent().setDisplayWarningMode(true).withExternalSource(externalSource);
   }
 
@@ -716,10 +726,12 @@ public class ValueSetValidator extends BaseValidator {
     return null;
   }
 
-  // the issue that says the display is wrong, if there is one
+  // the issue that says the display is wrong, if there is one. An invalid-display issue that is only information is
+  // a comment on a display that is accepted (there's no display for the language, so the default one is fine; or
+  // the code is in a reserved code space, and has no fixed display): that isn't a wrong display
   private OperationOutcome.OperationOutcomeIssueComponent invalidDisplayIssue(ValidationResult vr) {
     for (OperationOutcome.OperationOutcomeIssueComponent iss : vr.getIssues()) {
-      if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display")) {
+      if (iss.getSeverity() != OperationOutcome.IssueSeverity.INFORMATION && iss.getDetails().hasCoding(TX_ISSUE_TYPE, "invalid-display")) {
         return iss;
       }
     }
@@ -758,13 +770,13 @@ public class ValueSetValidator extends BaseValidator {
 
   private void processConceptIssues(ValidationFrame frame, List<ValidationMessage> errors, Element concept, NodeStack stack, String system, String version, ValidationResult vv, String display, Element acceptable, NodeStack acceptableStack) {
     for (OperationOutcome.OperationOutcomeIssueComponent iss : vv.getIssues()) {
-      if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-code")) {
+      if (iss.getDetails().hasCoding(TX_ISSUE_TYPE, "invalid-code")) {
         // already handled.
-      } else if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display") && acceptable != null) {
+      } else if (iss.getDetails().hasCoding(TX_ISSUE_TYPE, "invalid-display") && acceptable != null) {
         // the designation says what the code system's display is, and it's wrong
         rule(frame, errors, "2026-12-11", IssueType.BUSINESSRULE, acceptableStack, false, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID,
           acceptable.getNamedChildValue("value"), system, concept.getChildValue("code"), iss.getDetails().getText());
-      } else if (iss.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display")) {
+      } else if (iss.getDetails().hasCoding(TX_ISSUE_TYPE, "invalid-display")) {
         hint(frame, errors, "2025-10-30", IssueType.INFORMATIONAL, stack, false,
           version == null ? I18nConstants.VALUESET_CODE_CONCEPT_HINT :  I18nConstants.VALUESET_CODE_CONCEPT_HINT_VER, display, system, version, iss.getDetails().getText());
       } else {
@@ -1043,7 +1055,7 @@ public class ValueSetValidator extends BaseValidator {
         versionedSystems, unversionedSystems, properties, keys, count, displayChecks) && ok;
       cc++;
     }
-    ok = checkExpansionDisplays(valContext.getFrame(), errors, stack, displayChecks, vs) && ok;
+    ok = checkExpansionDisplays(valContext.getFrame(), errors, stack, displayChecks, vs, expansionDisplayLanguage(parameters)) && ok;
 
     // ok we have 3 lists now, all systems, systems that don't have versions, and all the properties
     String total = expansion.getNamedChildValue("total");
@@ -1621,14 +1633,14 @@ public class ValueSetValidator extends BaseValidator {
    *
    * @return false if a display is wrong
    */
-  private boolean checkExpansionDisplays(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, List<VSCodingValidationRequest> displayChecks, ValueSet vs) {
+  private boolean checkExpansionDisplays(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, List<VSCodingValidationRequest> displayChecks, ValueSet vs, String language) {
     if (frame.getSettings().isNoTerminologyChecks() || displayChecks.isEmpty() || context.isNoTerminologyServer()) {
       return true;
     }
     boolean ok = true;
     List<VSCodingValidationRequest> checks = displayChecks;
-    if (displayChecks.size() > MAX_MEMBERSHIP_CHECKS) {
-      int cut = MAX_MEMBERSHIP_CHECKS;
+    if (displayChecks.size() > MAX_DISPLAY_CHECKS) {
+      int cut = MAX_DISPLAY_CHECKS;
       while (cut < displayChecks.size() && displayChecks.get(cut).displayOnly) {
         cut++; // it goes with the check before it
       }
@@ -1636,7 +1648,8 @@ public class ValueSetValidator extends BaseValidator {
       warning(frame, errors, "2026-12-13", IssueType.INFORMATIONAL, stack, cut == displayChecks.size(), I18nConstants.VALUESET_EXPANSION_DISPLAYS_PARTLY_CHECKED,
         countDisplays(checks), countDisplays(displayChecks));
     }
-    ValidationOptions options = txOptions(frame, stack, vs);
+    // the displays are checked in the language the expansion says they are in, if it says
+    ValidationOptions options = txOptions(frame, stack, vs, language);
     try {
       for (int i = 0; i < checks.size(); i += VALIDATION_BATCH_SIZE) {
         List<CodingValidationRequest> batch = new ArrayList<>(checks.subList(i, Math.min(i + VALIDATION_BATCH_SIZE, checks.size())));
@@ -1672,6 +1685,22 @@ public class ValueSetValidator extends BaseValidator {
       }
     }
     return ok;
+  }
+
+  /**
+   * the language the displays in an expansion are in, if the expansion says: its displayLanguage parameter (the
+   * language that was asked for when it was made). null if it doesn't say
+   */
+  private String expansionDisplayLanguage(List<Element> parameters) {
+    for (Element p : parameters) {
+      if ("displayLanguage".equals(p.getNamedChildValue("name"))) {
+        String lang = p.getNamedChildValue("value");
+        if (!Utilities.noString(lang)) {
+          return lang;
+        }
+      }
+    }
+    return null;
   }
 
   /** how many displays the checks are for (a display can have a second check, of the display itself) */

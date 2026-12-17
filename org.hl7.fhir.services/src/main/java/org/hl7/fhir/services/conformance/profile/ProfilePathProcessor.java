@@ -768,7 +768,7 @@ public class ProfilePathProcessor {
             }
           }
         } else {
-          addImpliedTypeSlices(elementDefinition, impliedSliceBase, currentBasePath, allowedTypes);
+          addImpliedTypeSlices(elementDefinition, impliedSliceBase, cursors.baseSource, currentBasePath, allowedTypes);
         }
       }
     }
@@ -1992,7 +1992,7 @@ public class ProfilePathProcessor {
    * They are not inherited as such: when a profile is derived from this one, they're regenerated for
    * whatever types are still uncovered (see processPathWithSlicedBaseWhereDiffsConstrainTypes)
    */
-  private void addImpliedTypeSlices(ElementDefinition slicer, ElementDefinition base, String currentBasePath, Set<String> missingTypes) {
+  private void addImpliedTypeSlices(ElementDefinition slicer, ElementDefinition base, StructureDefinition baseSD, String currentBasePath, Set<String> missingTypes) {
     for (TypeRefComponent tr : slicer.getTypeList()) {
       if (missingTypes.contains(tr.getCode())) {
         ElementDefinition slice = profileUtilities.updateURLs(getUrl(), getWebUrl(), base.copy(Base.COPY_DATA), true);
@@ -2218,7 +2218,7 @@ public class ProfilePathProcessor {
     if (!"0".equals(e.getMax())) {
       Set<String> missingTypes = profileUtilities.getListOfTypes(e);
       missingTypes.removeAll(coveredTypes);
-      addImpliedTypeSlices(e, impliedSliceBase, currentBasePath, missingTypes);
+      addImpliedTypeSlices(e, impliedSliceBase, impliedSliceTemplate != null ? impliedSliceTemplate.sd : cursors.baseSource, currentBasePath, missingTypes);
     }
     // ok, done with that - next in the base list. A base snapshot from an older generator can have a type slicer with
     // no slices under it (no implied type slices), and then the slicer's own scope is what has been dealt with (#2662)

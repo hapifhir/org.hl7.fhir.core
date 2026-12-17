@@ -22,8 +22,11 @@ import lombok.extern.slf4j.Slf4j;
  *   links from qa.html to the entry in qa-tx.html by this number)</li>
  * <li>A request isn't written when it is logged. It is held until its response (or failure) is logged, and then
  *   the two are written together, so an entry in the file is always one request followed by its own outcome.
- *   Entries are in the file in the order the requests finished, not the order they started, and a request that
- *   never finishes is never in the file</li>
+ *   Entries are in the file in the order the requests finished, not the order they started</li>
+ * <li>A request whose outcome is never logged (something went wrong between the two that the client didn't catch)
+ *   is written, with a note that no outcome was recorded, when the next request is logged on the same thread: requests
+ *   are made synchronously, so by then that request is over. One that is still waiting when the program stops (the
+ *   last request of a thread, or of a program that was killed) is not in the file</li>
  * <li>getLastId() and clearLastId() are per thread: the last request logged on the calling thread. Requests are made
  *   synchronously, and logged on the thread that makes them, so after a call to a client this is the request
  *   that call made, whatever other threads are doing</li>
@@ -39,6 +42,8 @@ public abstract class BaseClientLogger implements ToolingClientLogger {
   private final PrintStream file;
   private final AtomicInteger counter = new AtomicInteger();
   private final ThreadLocal<String> lastId = new ThreadLocal<>();
+  /** the request logged on this thread that is waiting for its outcome, if there is one */
+  private final ThreadLocal<String> waiting = new ThreadLocal<>();
   /** requests that have been logged, and are waiting for their outcome: id -> the text of the request */
   private final Map<String, String> pending = new ConcurrentHashMap<>();
   private final Object writeLock = new Object();
@@ -66,8 +71,14 @@ public abstract class BaseClientLogger implements ToolingClientLogger {
     if (file == null) {
       return null;
     }
+    // a request on this thread that is still waiting will never get its outcome: write what there is
+    String previous = waiting.get();
+    if (previous != null && pending.containsKey(previous)) {
+      write(previous, formatNoOutcome());
+    }
     String id = Integer.toString(counter.incrementAndGet());
     lastId.set(id);
+    waiting.set(id);
     pending.put(id, formatRequest(id, method, url, headers, body));
     return id;
   }
@@ -92,6 +103,9 @@ public abstract class BaseClientLogger implements ToolingClientLogger {
 
   private void write(String id, String outcome) {
     String request = id == null ? null : pending.remove(id);
+    if (id != null && id.equals(waiting.get())) {
+      waiting.remove();
+    }
     if (request == null) {
       log.info("Record Response without request");
     }
@@ -127,6 +141,11 @@ public abstract class BaseClientLogger implements ToolingClientLogger {
    * @return what goes in the file after a request that got no response
    */
   protected abstract String formatFailure(String error, long elapsed);
+
+  /**
+   * @return what goes in the file after a request whose outcome was never logged
+   */
+  protected abstract String formatNoOutcome();
 
   private String present(byte[] body) {
     if (body == null) {

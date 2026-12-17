@@ -30,8 +30,7 @@ package org.hl7.fhir.validation.instance;
  */
 
 
-import org.hl7.fhir.validation.ValidationFrame;
-import org.hl7.fhir.validation.ValidatorUtils;
+import org.hl7.fhir.validation.*;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
@@ -61,7 +60,6 @@ import org.hl7.fhir.model.core.StructureDefinition.*;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.utilities.CodeSystemUtilities;
 import org.hl7.fhir.model.utilities.ResourceUtilities;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
@@ -110,8 +108,6 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
-import org.hl7.fhir.validation.BaseValidator;
-import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.ai.CodeAndTextValidationRequest;
 import org.hl7.fhir.validation.ai.CodeAndTextValidationResult;
 import org.hl7.fhir.validation.ai.CodeAndTextValidator;
@@ -121,9 +117,7 @@ import org.hl7.fhir.validation.instance.type.StructureMapValidator.VariableSet;
 import org.hl7.fhir.validation.instance.utils.*;
 import org.hl7.fhir.validation.service.model.HtmlInMarkdownCheck;
 import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
-import org.hl7.fhir.validation.service.utils.LaunchContextUtilities;
 import org.hl7.fhir.validation.service.utils.QuestionnaireMode;
-import org.hl7.fhir.validation.service.utils.UsageContextUtilities;
 import org.slf4j.Logger;
 import org.w3c.dom.Document;
 
@@ -156,7 +150,7 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
  * @author Grahame Grieve
  */
 @Slf4j
-public class InstanceValidator extends BaseValidator {
+public class InstanceValidator extends BaseValidator  implements IResourceValidator {
 
   public static final String NON_WHITESPACE_REGEX = "\\S+";
 
@@ -185,7 +179,7 @@ public class InstanceValidator extends BaseValidator {
   private static final String EXECUTED_CONSTRAINT_LIST = "validator.executed.invariant.list";
   private static final String EXECUTION_ID = "validator.execution.id";
   private static final boolean STACK_TRACE = false;
-  private static final boolean SAVE_INTERMEDIARIES = false; // set this to true to get the intermediary formats while we are waiting for a UI around this z(ValidationFrame frame, SHC/SHL)
+  private static final boolean SAVE_INTERMEDIARIES = false; // set this to true to get the intermediary formats while we are waiting for a UI around this (ValidationFrame frame, SHC/SHL)
   
   private static final HashSet<String> NO_TX_SYSTEM_EXEMPT = new HashSet<>(Arrays.asList("http://loinc.org", "http://unitsofmeasure.org", "http://hl7.org/fhir/sid/icd-9-cm", "http://snomed.info/sct", "http://www.nlm.nih.gov/research/umls/rxnorm"));
   private static final HashSet<String> NO_HTTPS_LIST = new HashSet<>(Arrays.asList("https://loinc.org", "https://unitsofmeasure.org", "https://snomed.info/sct", "https://www.nlm.nih.gov/research/umls/rxnorm"));
@@ -410,7 +404,7 @@ public class InstanceValidator extends BaseValidator {
           return cached;
         }
         try {
-          Element fetched = setParents(fetcher.fetch(null, c.getAppContext(), url));
+          Element fetched = setParents(fetcher.fetch(resourceValidator(), c.getAppContext(), url));
           if (fetched != null) {
             c.getFrame().getSession().getFetchCache().put(url, fetched);
           }
@@ -470,7 +464,7 @@ public class InstanceValidator extends BaseValidator {
         try {
           Element e = new ObjectConverter(context).convert((Resource) item);
           setParents(e);
-          self.validateResource(new ValidationContext(ctxt.getFrame(), e), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, validationLanguage(ctxt.getFrame())), null,
+          self.validateResource(new ValidationContext(ctxt.getFrame(), e), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null,
               mode, false, false);
         } catch (IOException e1) {
           throw new FHIRException(e1);
@@ -478,14 +472,14 @@ public class InstanceValidator extends BaseValidator {
       } else if (item instanceof Element) {
         Element e = (Element) item;
         if (e.getSpecial() == SpecialElement.CONTAINED) {
-          self.validateResource(new ValidationContext(ctxt.getFrame(), e, ctxt.getRootResource(), ctxt.getGroupingResource()), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, validationLanguage(ctxt.getFrame())), null, mode, false, false);          
+          self.validateResource(new ValidationContext(ctxt.getFrame(), e, ctxt.getRootResource(), ctxt.getGroupingResource()), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
         } else if (e.getSpecial() != null) {
           // the entry is in the grouping resource (the Bundle) - which is the root when the Bundle is what's being
           // validated, but not when the check is made from inside one of its entries (#2749)
           Element grouping = ctxt.getGroupingResource() != null ? ctxt.getGroupingResource() : ctxt.getRootResource();
-          self.validateResource(new ValidationContext(ctxt.getFrame(), e, e, grouping), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, validationLanguage(ctxt.getFrame())), null, mode, false, false);          
+          self.validateResource(new ValidationContext(ctxt.getFrame(), e, e, grouping), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
         } else {
-          self.validateResource(new ValidationContext(ctxt.getFrame(), e), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, validationLanguage(ctxt.getFrame())), null, mode, false, false);
+          self.validateResource(new ValidationContext(ctxt.getFrame(), e), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
         }
       } else
         throw new NotImplementedException(context.formatMessage(I18nConstants.NOT_DONE_YET_VALIDATORHOSTSERVICESCONFORMSTOPROFILE_WHEN_ITEM_IS_NOT_AN_ELEMENT));
@@ -542,7 +536,6 @@ public class InstanceValidator extends BaseValidator {
       // now it gets hard
       return null; // for now
     }
-
   }
   private FHIRPathEngine fpe;
 
@@ -551,14 +544,7 @@ public class InstanceValidator extends BaseValidator {
   }
 
   // configuration items
-  /**
-   * the language the validation is in, when the settings say (ValidatorSettings.validationLanguage).
-   * It's the working language of a resource until the resource itself says otherwise
-   */
-  private String validationLanguage(ValidationFrame frame) {
-    return frame.getSettings().getValidationLanguage();
-  }
- 
+
 
   @Nullable
   @Getter
@@ -586,6 +572,7 @@ public class InstanceValidator extends BaseValidator {
    * core package for that version. Each version is loaded once for the life of this validator, and
    * two threads that ask for the same version at the same time load it once between them
    */
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
   public IWorkerContext getContextForVersion(String v) throws IOException {
     if (v.equals(VersionUtilities.getMajMin(context.getFHIRVersion()))) { // v is major.minor only
       return context;
@@ -665,6 +652,8 @@ public class InstanceValidator extends BaseValidator {
         return true;
     return false;
   }
+
+
   public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, InputStream stream, FhirFormat format) throws FHIRException {
     return validate(frame, stream, format, new ArrayList<>());
   }
@@ -892,7 +881,7 @@ public class InstanceValidator extends BaseValidator {
         : new BoundedSizeList<>(errors, frame.getSettings().getMaxMessages().getMaxMessages());
 
       long overallStartTime = System.nanoTime();
-      NodeStack stack = new NodeStack(context, null, element, validationLanguage(frame));
+      NodeStack stack = new NodeStack(context, null, element, frame.getSettings().getValidationLanguage());
       if (profiles == null || profiles.isEmpty()) {
         validateResource(new ValidationContext(frame, element), sizeLimitedErrors, element, element, null, frame.getSettings().getResourceIdRule(), stack.resetIds(), null, new ValidationMode(ValidationInformation.ValidationReason.Validation, ValidationInformation.ProfileSource.BaseDefinition), false, false);
       } else {
@@ -1881,7 +1870,7 @@ public class InstanceValidator extends BaseValidator {
     return newIssueComponent;
   }
 
-  public boolean checkBindings(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, NodeStack stack, ValueSet valueset, Coding nextCoding, StructureDefinition profile) {
+  private boolean checkBindings(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, NodeStack stack, ValueSet valueset, Coding nextCoding, StructureDefinition profile) {
     boolean ok = true;
     if (isNotBlank(nextCoding.getCode()) && isNotBlank(nextCoding.getSystem()) && context.getTxSupportInfo(nextCoding.getSystem(), nextCoding.getVersion()).isSupported()) {
       ValidationResult vr = checkCodeOnServer(frame, stack, valueset, nextCoding, profile);
@@ -2933,7 +2922,7 @@ public class InstanceValidator extends BaseValidator {
     } else if (sd.getType().equals(resource.fhirType())) {
       List<ValidationMessage> valerrors = new ArrayList<ValidationMessage>();
       ValidationMode mode = new ValidationMode(ValidationInformation.ValidationReason.Expression, ValidationInformation.ProfileSource.FromExpression);
-      validateResource(new ValidationContext(valContext.getFrame(), resource), valerrors, resource, resource, sd, IdStatus.OPTIONAL, new NodeStack(context, null, resource, validationLanguage(valContext.getFrame())), null, mode, false, false);
+      validateResource(new ValidationContext(valContext.getFrame(), resource), valerrors, resource, resource, sd, IdStatus.OPTIONAL, new NodeStack(context, null, resource, valContext.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
       boolean ok = true;
       List<ValidationMessage> record = new ArrayList<>();
       for (ValidationMessage v : valerrors) {
@@ -2995,6 +2984,7 @@ public class InstanceValidator extends BaseValidator {
     return b.toString();
   }
 
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
   @SuppressWarnings("rawtypes")
   public boolean checkFixedValue(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, org.hl7.fhir.model.core.Element fixed, String fixedSource, String propName, Element parent, boolean pattern, String context) {
     boolean ok = true;
@@ -3878,7 +3868,7 @@ public class InstanceValidator extends BaseValidator {
     return Utilities.escapeJson(s);
   }
 
-  public boolean validateReference(ValidationContext valContext, List<ValidationMessage> errors, String path, String type, ElementDefinition context, Element e, Element parent, String url, Element urlCtxt, StructureDefinition sd) {
+  private boolean validateReference(ValidationContext valContext, List<ValidationMessage> errors, String path, String type, ElementDefinition context, Element e, Element parent, String url, Element urlCtxt, StructureDefinition sd) {
     boolean ok = true;
     boolean internal = false;
     String eurl = parent != null && parent.fhirType().equals("Extension") ? parent.getNamedChildValue("url") : null;
@@ -3927,7 +3917,7 @@ public class InstanceValidator extends BaseValidator {
           if (isExampleUrl(url) && valContext.getFrame().getSettings().isAllowExamplesInReferences()) {
             // nothing - these do need to resolve
           } else {
-            ReferenceValidationPolicy rp = policyAdvisor.policyForReference(null, valContext, path, url, refType);
+            ReferenceValidationPolicy rp = policyAdvisor.policyForReference(resourceValidator(), valContext, path, url, refType);
             if (rp == ReferenceValidationPolicy.CHECK_EXISTS || rp == ReferenceValidationPolicy.CHECK_EXISTS_AND_TYPE || internal) {
               ok = warningOrError(valContext.getFrame(), isKnownSpace(url), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_RESOLVE, url) && ok;
             } else if (isExampleUrl(url)) {
@@ -3955,7 +3945,7 @@ public class InstanceValidator extends BaseValidator {
         }
       } else {
         if (type.equals("canonical")) {
-          ReferenceValidationPolicy rp = policyAdvisor.policyForReference(null, valContext, path, url, refType);
+          ReferenceValidationPolicy rp = policyAdvisor.policyForReference(resourceValidator(), valContext, path, url, refType);
           url = checkManifest(url);
           if (rp == ReferenceValidationPolicy.CHECK_EXISTS_AND_TYPE || rp == ReferenceValidationPolicy.CHECK_TYPE_IF_EXISTS || rp == ReferenceValidationPolicy.CHECK_VALID) {
             try {
@@ -3964,7 +3954,7 @@ public class InstanceValidator extends BaseValidator {
                 r = loadContainedResource(valContext.getFrame(), errors, path, valContext.getRootResource(), url.substring(1), Resource.class);
               }
               if (r == null) {
-               r = fetcher.fetchCanonicalResource(null, valContext.getAppContext(), url);
+               r = fetcher.fetchCanonicalResource(resourceValidator(), valContext.getAppContext(), url);
               }
               if (r == null) {
                 r = this.context.fetchResource(Resource.class, url, ElementModelUtilities.getVersionResolutionRules(urlCtxt));
@@ -3982,7 +3972,7 @@ public class InstanceValidator extends BaseValidator {
                   if (!Utilities.existsInList(context.getBase().getPath(), "ImplementationGuide.dependsOn.uri", "ConceptMap.group.source", "ConceptMap.group.target") &&
                     ElementModelUtilities.getVersionResolutionRules(e) != VersionResolutionRules.LATEST) {
                     // ImplementationGuide.dependsOn.version is mandatory, and ConceptMap is checked in the ConceptMap validator
-                    Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(null, valContext.getAppContext(), url);
+                    Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getAppContext(), url);
                     warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS, 
                         url, ((CanonicalResource) r).getVersion(), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(IValidatorResourceFetcher.ResourceVersionInformation.toStrings(possibleVersions))));
                   }
@@ -4005,7 +3995,7 @@ public class InstanceValidator extends BaseValidator {
       boolean found = isDefinitionURL(url) || (valContext.getFrame().getSettings().isAllowExamplesInReferences() && isExampleUrl(url)) /* || (url.startsWith("http://hl7.org/fhir/tools")) */ || isCommunicationsUrl(url) ||
         SpecialExtensions.isKnownExtension(url) || isXverUrl(url) || SIDUtilities.isKnownSID(url) || isKnownNamespaceUri(url) || isRfcRef(url) || isKnownMappingUri(url) || oids.isKnownOID(url);
       if (!found) {
-        return fetcher.resolveURL(null, valContext, context.getBase().getPath(), url, ElementModelUtilities.getVersionResolutionRules(ctxt),
+        return fetcher.resolveURL(resourceValidator(), valContext, context.getBase().getPath(), url, ElementModelUtilities.getVersionResolutionRules(ctxt),
           type, type.equals("canonical"), context.getByType(type) != null ? context.getByType(type).getTargetProfileList() : null);
       } else {
         return true;
@@ -4527,7 +4517,7 @@ public class InstanceValidator extends BaseValidator {
       }
     } else {
       EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> validationPolicy = primary ?
-          policyAdvisor.policyForCodedContent(null, valContext, stack.getLiteralPath(), elementContext, profile, BindingKind.PRIMARY, null, vs, new ArrayList<>()) :
+          policyAdvisor.policyForCodedContent(resourceValidator(), valContext, stack.getLiteralPath(), elementContext, profile, BindingKind.PRIMARY, null, vs, new ArrayList<>()) :
           EnumSet.allOf(IValidationPolicyAdvisor.CodedContentValidationAction.class);
 
       if (!validationPolicy.isEmpty()) {
@@ -4925,7 +4915,7 @@ public class InstanceValidator extends BaseValidator {
           if (fetcher == null) {
             res.fetchError = context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_NO_FETCHER, url);  
           } else {
-            byte[] cnt = fetcher.fetchRaw(null, url);
+            byte[] cnt = fetcher.fetchRaw(resourceValidator(), url);
             if (cnt != null) {
               summariseContent(res, cnt, wantHash);
             }
@@ -5241,7 +5231,7 @@ public class InstanceValidator extends BaseValidator {
     if (refType == IValidationPolicyAdvisor.ReferenceDestinationType.CONTAINED || refType == IValidationPolicyAdvisor.ReferenceDestinationType.INTERNAL) {
       pol = ReferenceValidationPolicy.CHECK_VALID;
     } else {
-      pol = policyAdvisor.policyForReference(null, valContext.getAppContext(), path, ref, refType);
+      pol = policyAdvisor.policyForReference(resourceValidator(), valContext.getAppContext(), path, ref, refType);
     }
 
     if (conditional) {
@@ -5260,7 +5250,7 @@ public class InstanceValidator extends BaseValidator {
               ext = valContext.getFrame().getSession().getFetchCache().get(ref);
             } else {
               try {
-                ext = fetcher.fetch(null, valContext.getAppContext(), ref);
+                ext = fetcher.fetch(resourceValidator(), valContext.getAppContext(), ref);
               } catch (Exception e) {
                 if (STACK_TRACE) e.printStackTrace();
                 ext = null;
@@ -5952,6 +5942,7 @@ public class InstanceValidator extends BaseValidator {
     return false;
   }
 
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
   public boolean isPrimitiveType(String code) {
     return context.isPrimitiveType(code);
   }
@@ -6023,6 +6014,7 @@ public class InstanceValidator extends BaseValidator {
     return null;
   }
 
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
   public ResolvedReference localResolve(ValidationFrame frame, String ref, NodeStack stack, List<ValidationMessage> errors, String path, Element rootResource, Element groupingResource, Element source, BooleanHolder bh) {
     if ("#/".equals(ref) || "#".equals(ref)) {
       // in the target of a signing Provenance (see the signatures page) - Provenance.target, in a Provenance that is
@@ -6036,7 +6028,7 @@ public class InstanceValidator extends BaseValidator {
         rr.setResource(target);
         rr.setFocus(target);
         rr.setExternal(false);
-        rr.setStack(new NodeStack(context, target, target.fhirType(), validationLanguage(frame)));
+        rr.setStack(new NodeStack(context, target, target.fhirType(), frame.getSettings().getValidationLanguage()));
         return rr;
       }
       if ("#/".equals(ref)) {
@@ -6082,7 +6074,7 @@ public class InstanceValidator extends BaseValidator {
         nstack = nstack.getParent();
         if (focus != null && nstack == null) {
           // we have run off the bottom of the stack, need to fake something
-          nstack = new NodeStack(context, focus, focus.fhirType(), validationLanguage(frame));
+          nstack = new NodeStack(context, focus, focus.fhirType(), frame.getSettings().getValidationLanguage());
         }
       }
       return null;
@@ -6113,7 +6105,7 @@ public class InstanceValidator extends BaseValidator {
             rr.setResource(res.getMatch());
             rr.setFocus(res.getMatch());
             rr.setExternal(false);
-            rr.setStack(new NodeStack(context, null, res.getMatch(), validationLanguage(frame)));
+            rr.setStack(new NodeStack(context, null, res.getMatch(), frame.getSettings().getValidationLanguage()));
             rr.setVia(stack);
             rr.getStack().pathComment(rr.getResource().fhirType()+"/"+rr.getResource().getIdBase());
             return rr;
@@ -6146,7 +6138,7 @@ public class InstanceValidator extends BaseValidator {
           rr.setResource(res.getMatch());
           rr.setFocus(res.getMatch());
           rr.setExternal(false);
-          rr.setStack(new NodeStack(context, null, rootResource, validationLanguage(frame)).push(res.getEntry(), res.getIndex(), res.getEntry().getProperty().getDefinition(),
+          rr.setStack(new NodeStack(context, null, rootResource, frame.getSettings().getValidationLanguage()).push(res.getEntry(), res.getIndex(), res.getEntry().getProperty().getDefinition(),
               res.getEntry().getProperty().getDefinition()).push(res.getMatch(), -1,
                   res.getMatch().getProperty().getDefinition(), res.getMatch().getProperty().getDefinition()));
           rr.getStack().pathComment(rr.getResource().fhirType()+"/"+rr.getResource().getIdBase());
@@ -6215,7 +6207,7 @@ public class InstanceValidator extends BaseValidator {
     res.setResource(external);
     res.setFocus(external);
     res.setExternal(true);
-    res.setStack(new NodeStack(context, external, path, validationLanguage(frame)));
+    res.setStack(new NodeStack(context, external, path, frame.getSettings().getValidationLanguage()));
     return res;
   }
 
@@ -6229,7 +6221,7 @@ public class InstanceValidator extends BaseValidator {
     if (frame.getSession().getFetchCache().containsKey(ref)) {
       return frame.getSession().getFetchCache().get(ref);
     } else {
-      Element res = fetcher.fetch(null, appContext, ref);
+      Element res = fetcher.fetch(resourceValidator(), appContext, ref);
       setParents(res);
       frame.getSession().getFetchCache().put(ref, res);
       return res;
@@ -6493,7 +6485,7 @@ public class InstanceValidator extends BaseValidator {
     return false;
   }
 
-  public boolean evaluateSlicingExpression(ValidationContext valContext, Element element, String path, StructureDefinition profile, ExpressionNode n) throws FHIRException {
+  private boolean evaluateSlicingExpression(ValidationContext valContext, Element element, String path, StructureDefinition profile, ExpressionNode n) throws FHIRException {
     String msg;
     boolean pass;
     try {
@@ -6924,7 +6916,7 @@ public class InstanceValidator extends BaseValidator {
               // we'll try fetching it directly from it's source, but this is likely to fail later even if the resolution succeeds
               if (fetcher == null) {
                 warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN, profile.primitiveValue());
-              } else if (!fetcher.fetchesCanonicalResource(null, profile.primitiveValue())) {
+              } else if (!fetcher.fetchesCanonicalResource(resourceValidator(), profile.primitiveValue())) {
                 warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_NOT_POLICY, profile.primitiveValue());                
               } else {
                 sd = lookupProfileReference(valContext, errors, element, stack, i, profile, sd);
@@ -6985,7 +6977,7 @@ public class InstanceValidator extends BaseValidator {
       }
     } else {
       try {
-        sd = (StructureDefinition) fetcher.fetchCanonicalResource(null, valContext.getAppContext(), url);
+        sd = (StructureDefinition) fetcher.fetchCanonicalResource(resourceValidator(), valContext.getAppContext(), url);
         valContext.getFrame().getSession().getCanonicalLookups().put(url, new CanonicalResourceLookupResult(sd));
       } catch (Exception e) {
         if (STACK_TRACE) { e.printStackTrace(); }
@@ -7060,6 +7052,7 @@ public class InstanceValidator extends BaseValidator {
   }
 
 
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
   public boolean startInner(ValidationContext valContext, List<ValidationMessage> errors, Element resource, Element element, StructureDefinition defn, NodeStack stack, boolean checkSpecials, ResourcePercentageLogger pct, ValidationMode mode, boolean fromContained) throws TimeoutException {
     // the first piece of business is to see if we've validated this resource against this profile before.
     // if we have (*or if we still are*), then we'll just return our existing errors
@@ -7098,7 +7091,7 @@ public class InstanceValidator extends BaseValidator {
         }
         finally {
           if (!finished) {
-            // the tracker lasts for the session, so don't leave the record of a validation in process behind
+            // don't leave the record of a validation in process behind: the rest of the call would take it as a validation that found nothing
             resTracker.abandonValidating(defn);
           }
         }
@@ -7117,11 +7110,12 @@ public class InstanceValidator extends BaseValidator {
     }
   }
 
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
   public boolean checkSpecials(ValidationContext valContext, List<ValidationMessage> errors, Element element, NodeStack stack, boolean checkSpecials, ResourcePercentageLogger pct, ValidationMode mode, boolean contained, boolean isOk) {
     boolean ok = true;
 
     // first, does the policy advisor have profiles it wants us to check? 
-    List<StructureDefinition> profiles = policyAdvisor.getImpliedProfilesForResource(null, valContext.getAppContext(), stack.getLiteralPath(), 
+    List<StructureDefinition> profiles = policyAdvisor.getImpliedProfilesForResource(resourceValidator(), valContext.getAppContext(), stack.getLiteralPath(), 
         element.getProperty().getDefinition(), element.getProperty().getStructure(), element, isOk,
         (errs, ruleDate, type, line, col, path, msg, args) -> signpost(valContext.getFrame(), errs, ruleDate, type, line, col, path, msg, args), errors);
     for (StructureDefinition sd : profiles) {
@@ -7308,10 +7302,10 @@ public class InstanceValidator extends BaseValidator {
   }
 
   private ResourceValidationTracker getResourceTracker(ValidationFrame frame, Element element) {
-    ResourceValidationTracker res = frame.getSession().getResourceTrackers().get(element);
+    ResourceValidationTracker res = frame.getResourceTrackers().get(element);
     if (res == null) {
       res = new ResourceValidationTracker();
-      frame.getSession().getResourceTrackers().put(element, res);
+      frame.getResourceTrackers().put(element, res);
     }
     return res;
   }
@@ -7431,7 +7425,7 @@ public class InstanceValidator extends BaseValidator {
     } else {
       SpecialElement special = element.getSpecial();
 
-      ContainedReferenceValidationPolicy containedValidationPolicy = policyAdvisor.policyForContained(null, valContext, parentProfile, child, context.fhirType(), context.getId(), special, path, parentProfile.getUrl());
+      ContainedReferenceValidationPolicy containedValidationPolicy = policyAdvisor.policyForContained(resourceValidator(), valContext, parentProfile, child, context.fhirType(), context.getId(), special, path, parentProfile.getUrl());
 
       if (containedValidationPolicy.ignore()) {
         return ok;
@@ -7796,7 +7790,7 @@ public class InstanceValidator extends BaseValidator {
   }
 
   // todo: the element definition in context might assign a constrained profile for the type?
-  public SourcedChildDefinitions getActualTypeChildren(ValidationContext valContext, Element element, String actualType, StructureDefinition src) {
+  private SourcedChildDefinitions getActualTypeChildren(ValidationContext valContext, Element element, String actualType, StructureDefinition src) {
     SourcedChildDefinitions childDefinitions;
     StructureDefinition dt = null;
     if (isAbsolute(actualType))
@@ -7811,7 +7805,7 @@ public class InstanceValidator extends BaseValidator {
     return childDefinitions;
   }
 
-  public boolean checkChild(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, ElementDefinition definition,
+  private boolean checkChild(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, ElementDefinition definition,
                             Element resource, Element element, String actualType, NodeStack stack, boolean inCodeableConcept, boolean checkDisplayInContext, ElementInfo ei, String extensionUrl, ResourcePercentageLogger pct, ValidationMode mode)
     throws FHIRException, DefinitionException {
     boolean ok = true;
@@ -7832,7 +7826,7 @@ public class InstanceValidator extends BaseValidator {
     return ok;
   }
 
-  public boolean checkChildByDefinition(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile,
+  private boolean checkChildByDefinition(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile,
                                         ElementDefinition definition, Element resource, Element element, String actualType, NodeStack stack, boolean inCodeableConcept,
                                         boolean checkDisplayInContext, ElementInfo ei, String extensionUrl, ElementDefinition checkDefn, boolean isSlice, ResourcePercentageLogger pct, ValidationMode mode) throws TimeoutException {
 
@@ -7964,7 +7958,7 @@ public class InstanceValidator extends BaseValidator {
 
     log.debug("  check " + localStack.getLiteralPath()+" against "+ei.getDefinition().getId()+" in profile "+profile.getVersionedUrl()+valContext.getFrame().time());
 
-    EnumSet<IValidationPolicyAdvisor.ElementValidationAction> actionSet = policyAdvisor.policyForElement(null, valContext.getAppContext(), profile, ei.getDefinition(), localStack.getLiteralPath());
+    EnumSet<IValidationPolicyAdvisor.ElementValidationAction> actionSet = policyAdvisor.policyForElement(resourceValidator(), valContext.getAppContext(), profile, ei.getDefinition(), localStack.getLiteralPath());
     
     String localStackLiteralPath = localStack.getLiteralPath();
     String eiPath = ei.getPath();
@@ -8275,7 +8269,7 @@ public class InstanceValidator extends BaseValidator {
     return res;
   }
 
-  public void checkMustSupport(StructureDefinition profile, ElementInfo ei) {
+  private void checkMustSupport(StructureDefinition profile, ElementInfo ei) {
     String usesMustSupport = profile.getUserString(UserDataNames.keyview_usesMustSupport);
     if (usesMustSupport == null) {
       usesMustSupport = "N";
@@ -8299,7 +8293,7 @@ public class InstanceValidator extends BaseValidator {
       ei.getElement().setUserData(UserDataNames.keyview_hasFixed, "Y");
   }
 
-  public boolean checkCardinalities(ValidationFrame frame, List<ValidationMessage> errors, StructureDefinition profile, Element element, NodeStack stack,
+  private boolean checkCardinalities(ValidationFrame frame, List<ValidationMessage> errors, StructureDefinition profile, Element element, NodeStack stack,
       SourcedChildDefinitions childDefinitions, List<ElementInfo> children, List<String> problematicPaths) throws DefinitionException, TimeoutException {
 
     frame.getTimeTracker().checkValidationTimeoutExceeded();
@@ -8385,7 +8379,7 @@ public class InstanceValidator extends BaseValidator {
     return false;
   }
 
-  public List<String> assignChildren(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, Element element, Element resource,
+  private List<String> assignChildren(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, Element element, Element resource,
     NodeStack stack, SourcedChildDefinitions childDefinitions, List<ElementInfo> children, BooleanHolder bh) throws DefinitionException {
     // 2. assign children to a definition
     // for each definition, for each child, check whether it belongs in the slice
@@ -8636,7 +8630,7 @@ public class InstanceValidator extends BaseValidator {
     return false;
   }
 
-  public List<ElementInfo> listChildren(Element element, NodeStack stack) {
+  private List<ElementInfo> listChildren(Element element, NodeStack stack) {
     // 1. List the children, and remember their exact path (convenience)
     List<ElementInfo> children = new ArrayList<ElementInfo>();
     ChildIterator iter = new ChildIterator(this, stack.getLiteralPath(), element);
@@ -8646,11 +8640,11 @@ public class InstanceValidator extends BaseValidator {
     return children;
   }
 
-  public boolean checkInvariants(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, ElementDefinition definition, Element resource, Element element, NodeStack stack, boolean onlyNonInherited) throws FHIRException {
+  private boolean checkInvariants(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, ElementDefinition definition, Element resource, Element element, NodeStack stack, boolean onlyNonInherited) throws FHIRException {
     return checkInvariants(valContext, errors, stack.getLiteralPath(), profile, definition, null, null, resource, element, onlyNonInherited);
   }
 
-  public boolean matchSlice(ValidationContext valContext, List<ValidationMessage> errors, List<ValidationMessage> sliceInfo, StructureDefinition profile, NodeStack stack,
+  private boolean matchSlice(ValidationContext valContext, List<ValidationMessage> errors, List<ValidationMessage> sliceInfo, StructureDefinition profile, NodeStack stack,
     ElementDefinition slicer, List<ElementDefinition> slicerSlices, boolean unsupportedSlicing, List<String> problematicPaths, int sliceOffset, int i, StructureDefinition sd, ElementDefinition elementDefinition,
     boolean childUnsupportedSlicing, ElementInfo elementInfo, BooleanHolder bh) {
     boolean match = false;
@@ -8875,7 +8869,7 @@ public class InstanceValidator extends BaseValidator {
     return false;
   }
 
-  public boolean checkInvariant(ValidationContext valContext, List<ValidationMessage> errors, String path, StructureDefinition profile, Element resource, Element element, ElementDefinitionConstraintComponent inv) throws FHIRException {
+  private boolean checkInvariant(ValidationContext valContext, List<ValidationMessage> errors, String path, StructureDefinition profile, Element resource, Element element, ElementDefinitionConstraintComponent inv) throws FHIRException {
     if (IsExemptInvariant(path, element, inv)) {
       return true;
     }
@@ -9186,35 +9180,10 @@ public class InstanceValidator extends BaseValidator {
     return Calendar.getInstance().get(Calendar.YEAR);
   }
 
-
-
-
-  public void checkAllInvariants() {
-    for (StructureDefinition sd : new ContextUtilities(context).allStructures()) {
-      if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
-        for (ElementDefinition ed : sd.getSnapshot().getElementList()) {
-          for (ElementDefinitionConstraintComponent inv : ed.getConstraintList()) {
-            if (inv.hasExpression()) {
-              try {
-                ExpressionNode n = (ExpressionNode) inv.getUserData(UserDataNames.validator_expression_cache);
-                if (n == null) {
-                  n = fpe.parse(FHIRPathExpressionFixer.fixExpr(inv.getExpression(), inv.getKey(), context.getFHIRVersion()));
-                  inv.setUserData(UserDataNames.validator_expression_cache, n);
-                }
-                fpe.check(null, "Resource", sd.getKind() == StructureDefinitionKind.RESOURCE ? sd.getType() : "DomainResource", ed.getPath(), n);
-              } catch (Exception e) {
-                log.error("Error processing structure [" + sd.getId() + "] path " + ed.getPath() + ":" + inv.getKey() + " ('" + inv.getExpression() + "'): " + e.getMessage(), e);
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
   private String tail(String path) {
     return path.substring(path.lastIndexOf(".") + 1);
   }
+
   private String tryParse(ValidationFrame frame, String ref) {
     String[] parts = ref.split("\\/");
     switch (parts.length) {
@@ -9240,7 +9209,7 @@ public class InstanceValidator extends BaseValidator {
   }
 
 
-  public ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet vs, String value, ValidationOptions options) {
+  ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet vs, String value, ValidationOptions options) {
     String lang = getValidationOptionsLanguage(frame, stack);
     return checkForInactive(filterOutSpecials(stack.getLiteralPath(), vs, context.validateCode(options.withLanguage(lang), value, vs)), new CodeType(value));
   }
@@ -9251,12 +9220,13 @@ public class InstanceValidator extends BaseValidator {
     }
   }
 
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
   public String getValidationOptionsLanguage(ValidationFrame frame, NodeStack stack) {
     if (stack.getWorkingLang() != null) {
       return stack.getWorkingLang();
     }
-    if (validationLanguage(frame) != null) {
-      return validationLanguage(frame);
+    if (frame.getSettings().getValidationLanguage() != null) {
+      return frame.getSettings().getValidationLanguage();
     }
     if (context.getExpansionParameters() != null) {
       DataType lang = context.getExpansionParameters().getParameterValue("displayLanguage");
@@ -9270,17 +9240,17 @@ public class InstanceValidator extends BaseValidator {
     return Locale.US.toLanguageTag();
   }
   // no delay on this one? 
-  public ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, String code, String system, String version, String display, boolean checkDisplay, StructureDefinition profile) {
+  ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, String code, String system, String version, String display, boolean checkDisplay, StructureDefinition profile) {
     String lang = getValidationOptionsLanguage(frame, stack);
     return checkForInactive(filterOutSpecials(stack.getLiteralPath(), null, context.validateCode(frame.getSettings().withLanguage(lang).withExternalSource(profile), system, version, code, checkDisplay ? display : null)), new Coding(system, version, code, display));
   }
 
-  public ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet valueset, Coding c, StructureDefinition profile) {
+  ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet valueset, Coding c, StructureDefinition profile) {
     String lang = getValidationOptionsLanguage(frame, stack);
     return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(frame.getSettings().withLanguage(lang).withExternalSource(profile).withUseClient(!ValueSetUtilities.isServerSide(c)), c, valueset)), c);
   }
 
-  public ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet valueset, CodeableConcept cc, StructureDefinition profile) throws CheckCodeOnServerException {
+  ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet valueset, CodeableConcept cc, StructureDefinition profile) throws CheckCodeOnServerException {
     try {
       String lang = getValidationOptionsLanguage(frame, stack);
       return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(frame.getSettings().withLanguage(lang).withExternalSource(profile).withUseClient(!ValueSetUtilities.hasServerSide(cc)), cc, valueset)), cc);
@@ -9357,7 +9327,7 @@ public class InstanceValidator extends BaseValidator {
 
 
  
-  public static Element setParents(Element element) {
+  private static Element setParents(Element element) {
     if (element != null && !element.hasParentForValidator()) {
       element.setParentForValidator(null);
       setParentsInner(element);
@@ -9365,24 +9335,19 @@ public class InstanceValidator extends BaseValidator {
     return element;
   }
   
-  public static Base setParentsBase(Base element) {
+  private static Base setParentsBase(Base element) {
     if (element instanceof Element) {
       setParents((Element) element);
     }
     return element;
   }
   
-  public static void setParentsInner(Element element) {
+  private static void setParentsInner(Element element) {
     for (Element child : element.getChildList()) {
       child.setParentForValidator(element);
       setParentsInner(child);
     }
   }
-
-
-
-
-  
 
   private boolean isExample(ValidationContext valContext) {
     return valContext.getFrame().isExample();
@@ -9405,6 +9370,787 @@ public class InstanceValidator extends BaseValidator {
     return this;
   }
 
+//------- Deprecated interface to the InstanceValidator --------------------------
+  /*
+  This is fully functional if you are using the Instance Validator from a single thread.
+  The explicit thread-safe API above is preferred (though thread-safety is a work in progress)
+  and maybe deleted in the future
+   */
+  private ValidationFrame singleThreadFrame = null;
+  private boolean singleThreadExecuting = false;
+  private ValidatorSession singleThreadSession = null;
+  private ValidatorSettings singleThreadSettings = null;
+  private boolean singleThreadNoCheckAggregation;
+  private boolean singleThreadExample;
+  private ValidationTimeTracker singleThreadTimeTracker = new ValidationTimeTracker();
 
+  @Deprecated(forRemoval = true)
+  public List<ValidatedFragment> validatedContent;
+
+  private void checkSettings() {
+    if (singleThreadSettings == null) {
+      throw new FHIRException("Cannot mix modes on the InstanceValidator - attempt to use the settings but the validator was not created the old way ");
+    }
+  }
+
+  private void checkSession() {
+    if (singleThreadSession == null) {
+      throw new FHIRException("Cannot mix modes on the InstanceValidator - attempt to use the session but the validator was not created the old way ");
+    }
+  }
+
+  private ValidationFrame makeFrame(Object context, List<ValidationMessage> errors) {
+    if (singleThreadExecuting) {
+      throw new FHIRException("Attempt to reenter running Validator - this is not allowed");
+    }
+    checkSettings();
+    checkSession();
+    singleThreadExecuting = true;
+    singleThreadFrame = new ValidationFrame(singleThreadSettings, singleThreadSession, context, errors);
+    singleThreadFrame.setNoCheckAggregation(singleThreadNoCheckAggregation);
+    singleThreadFrame.setExample(singleThreadExample);
+    singleThreadTimeTracker = singleThreadFrame.getTimeTracker();
+    return singleThreadFrame;
+  }
+
+  private void closeFrame() {
+    singleThreadExecuting = false;
+    validatedContent = singleThreadFrame.getValidatedContent();
+    // we don't clear the frame - it remains to old information for us
+  }
+
+  @Deprecated(forRemoval = true)
+  public long timeNoTX() {
+    return (singleThreadTimeTracker.getOverall() - singleThreadTimeTracker.getTxTime()) / 1000000;
+  }
+
+  @Deprecated(forRemoval = true)
+  public String reportTimes() {
+    String s = String.format("Times (ms): overall = %d, tx = %d, sd = %d, load = %d, fpe = %d, spec = %d, ai = %d",
+      singleThreadTimeTracker.getOverall() / 1000000, singleThreadTimeTracker.getTxTime() / 1000000, singleThreadTimeTracker.getSdTime() / 1000000,
+      singleThreadTimeTracker.getLoadTime() / 1000000, singleThreadTimeTracker.getFpeTime() / 1000000, singleThreadTimeTracker.getSpecTime() / 1000000, singleThreadTimeTracker.getAiTime() / 1000000);
+    singleThreadTimeTracker.reset();
+    return s;
+  }
+
+  @Deprecated(forRemoval = true)
+  public String reportTimesShort() {
+    String s = String.format("%d:%d:%d",
+      singleThreadTimeTracker.getOverall() / 1000000, singleThreadTimeTracker.getTxTime() / 1000000,
+      (singleThreadTimeTracker.getOverall() - singleThreadTimeTracker.getTxTime()) / 1000000);
+    singleThreadTimeTracker.reset();
+    return s;
+  }
+
+  @Deprecated(forRemoval = true)
+  public void resetTimes() {
+    singleThreadTimeTracker.reset();
+  }
+
+  @Deprecated(forRemoval = true)
+  public List<CodeAndTextValidationRequest> getTextsToCheck() {
+    return singleThreadFrame == null ? new ArrayList<>() : singleThreadFrame.getTextsToCheck();
+  }
+
+  /**
+   * The definitions (url:STATUS - DEPRECATED, WITHDRAWN, RETIRED, Experimental) whose status this validator has
+   * already reported, so that each is reported only once. It's shared with the validators this one creates.
+   * <p>
+   * This is the live set, not a copy: a caller that reuses the outcome of an earlier validation instead of validating
+   * again (e.g. the IG publisher's -rapido mode) adds what that validation reported, so it isn't reported a second time
+   */
+  @Deprecated(forRemoval = true)
+  public Set<String> getStatusWarnings() {
+    return singleThreadSession == null ? new HashSet<>() : singleThreadSession.getStatusWarnings();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void validate(Object context, List<ValidationMessage> errors, String initialPath, org.hl7.fhir.services.elementmodel.Element element) throws FHIRException {
+    try {
+      validate(makeFrame(context, errors), initialPath, element);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public void validate(Object context, List<ValidationMessage> errors, String initialPath, org.hl7.fhir.services.elementmodel.Element element, String profile) throws FHIRException {
+    try {
+      validate(makeFrame(context, errors), initialPath, element, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public void validate(Object context, List<ValidationMessage> errors, String initialPath, org.hl7.fhir.services.elementmodel.Element element, List<StructureDefinition> profiles) throws FHIRException {
+    try {
+      validate(makeFrame(context, errors), initialPath, element, profiles);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, InputStream stream, FhirFormat format) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), stream, format);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, InputStream stream, FhirFormat format, String profile) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), stream, format, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, InputStream stream, FhirFormat format, List<StructureDefinition> profiles) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), stream, format, profiles);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.hl7.fhir.model.core.Resource resource) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), resource);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.hl7.fhir.model.core.Resource resource, String profile) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), resource, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.hl7.fhir.model.core.Resource resource, List<StructureDefinition> profiles) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), resource, profiles);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Element element) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), element);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Element element, String profile) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), element, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Element element, List<StructureDefinition> profile) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), element, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Document document) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), document);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Document document, String profile) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), document, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Document document, List<StructureDefinition> profile) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), document, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, JsonObject object) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), object);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, JsonObject object, String profile) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), object, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, JsonObject object, List<StructureDefinition> profile) throws FHIRException {
+    try {
+      return validate(makeFrame(context, errors), object, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public InstanceValidator(@Nonnull IWorkerContext theContext, @Nullable IHostApplicationServices hostServices, @Nullable XVerExtensionManager xverManager, @Nullable ValidatorSession session, @Nonnull ValidatorSettings settings) {
+    this(theContext, hostServices, xverManager);
+    singleThreadSession = session;
+    singleThreadSettings = settings;
+  }
+
+  @Deprecated(forRemoval = true)
+  public void initializeFromParameters(InstanceValidatorParameters parameters) {
+    checkSettings();
+    singleThreadSettings.initializeFromParameters(parameters);
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public boolean isNoExtensibleWarnings() {
+    checkSettings();
+    return singleThreadSettings.isNoExtensibleWarnings();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public IResourceValidator setNoExtensibleWarnings(boolean noExtensibleWarnings) {
+    checkSettings();
+    singleThreadSettings.setNoExtensibleWarnings(noExtensibleWarnings);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public boolean isShowMessagesFromReferences() {
+    checkSettings();
+    return singleThreadSettings.isShowMessagesFromReferences();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public void setShowMessagesFromReferences(boolean showMessagesFromReferences) {
+    checkSettings();
+    singleThreadSettings.setShowMessagesFromReferences(showMessagesFromReferences);
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public boolean isNoInvariantChecks() {
+    checkSettings();
+    return singleThreadSettings.isNoInvariantChecks();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public IResourceValidator setNoInvariantChecks(boolean value) {
+    checkSettings();
+    singleThreadSettings.setNoInvariantChecks(value);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public boolean isWantInvariantInMessage() {
+    checkSettings();
+    return singleThreadSettings.isWantInvariantInMessage();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public IResourceValidator setWantInvariantInMessage(boolean wantInvariantInMessage) {
+    checkSettings();
+    singleThreadSettings.setWantInvariantInMessage(wantInvariantInMessage);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isHintAboutNonMustSupport() {
+    checkSettings();
+    return singleThreadSettings.isHintAboutNonMustSupport();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setHintAboutNonMustSupport(boolean hintAboutNonMustSupport) {
+    checkSettings();
+    singleThreadSettings.setHintAboutNonMustSupport(hintAboutNonMustSupport);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isAssumeValidRestReferences() {
+    checkSettings();
+    return singleThreadSettings.isAssumeValidRestReferences();
+  }
+
+  /**
+   * Infer the resource type of an unresolved RESTful reference (Patient/123) from its URL. This does not turn off
+   * checking that references resolve - that's the reference policy (setPolicyAdvisor). See
+   * InstanceValidatorParameters.assumeValidRestReferences
+   */
+  @Deprecated(forRemoval = true)
+  public void setAssumeValidRestReferences(boolean value) {
+    checkSettings();
+    singleThreadSettings.setAssumeValidRestReferences(value);
+  }
+
+  @Deprecated(forRemoval = true)
+  public Boolean getEnforceAggregationOutsideBundles() {
+    checkSettings();
+    return singleThreadSettings.getEnforceAggregationOutsideBundles();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setEnforceAggregationOutsideBundles(Boolean value) {
+    checkSettings();
+    singleThreadSettings.setEnforceAggregationOutsideBundles(value);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isAllowComments() {
+    checkSettings();
+    return singleThreadSettings.isAllowComments();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setAllowComments(boolean allowComments) {
+    checkSettings();
+    singleThreadSettings.setAllowComments(allowComments);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isCrumbTrails() {
+    checkSettings();
+    return singleThreadSettings.isCrumbTrails();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setCrumbTrails(boolean crumbTrails) {
+    checkSettings();
+    singleThreadSettings.setCrumbTrails(crumbTrails);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isDoImplicitFHIRPathStringConversion() {
+    return fpe.isDoImplicitStringConversion();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setDoImplicitFHIRPathStringConversion(boolean doImplicitFHIRPathStringConversion) {
+    fpe.setDoImplicitStringConversion(doImplicitFHIRPathStringConversion);
+  }
+
+  /**
+   * Whether FHIR type names in FHIRPath is, as and ofType match whatever their case (String is FHIR.string): see
+   * FHIRPathEngine.setFhirPathTypesCaseInsensitive. Strongly discouraged - other FHIRPath engines won't do this
+   */
+  @Deprecated(forRemoval = true)
+  public boolean isFhirPathTypesCaseInsensitive() {
+    return fpe.isFhirPathTypesCaseInsensitive();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setFhirPathTypesCaseInsensitive(boolean fhirPathTypesCaseInsensitive) {
+    fpe.setFhirPathTypesCaseInsensitive(fhirPathTypesCaseInsensitive);
+  }
+
+  @Deprecated(forRemoval = true)
+  public List<String> getExtensionDomains() {
+    checkSettings();
+    return singleThreadSettings.getExtensionDomains();
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isAnyExtensionsAllowed() {
+    checkSettings();
+    return singleThreadSettings.isAnyExtensionsAllowed();
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isErrorForUnknownProfiles() {
+    checkSettings();
+    return singleThreadSettings.isErrorForUnknownProfiles();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setErrorForUnknownProfiles(boolean errorForUnknownProfiles) {
+    checkSettings();
+    singleThreadSettings.setErrorForUnknownProfiles(errorForUnknownProfiles);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isSuppressLoincSnomedMessages() {
+    checkSettings();
+    return singleThreadSettings.isSuppressLoincSnomedMessages();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setAnyExtensionsAllowed(boolean anyExtensionsAllowed) {
+    checkSettings();
+    singleThreadSettings.setAnyExtensionsAllowed(anyExtensionsAllowed);
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setSuppressLoincSnomedMessages(boolean suppressLoincSnomedMessages) {
+    checkSettings();
+    singleThreadSettings.setSuppressLoincSnomedMessages(suppressLoincSnomedMessages);
+  }
+
+  @Deprecated(forRemoval = true)
+  public IdStatus getResourceIdRule() {
+    checkSettings();
+    return singleThreadSettings.getResourceIdRule();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setResourceIdRule(IdStatus resourceIdRule) {
+    checkSettings();
+    singleThreadSettings.setResourceIdRule(resourceIdRule);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isNoBindingMsgSuppressed() {
+    checkSettings();
+    return singleThreadSettings.isNoBindingMsgSuppressed();
+  }
+
+  @Deprecated(forRemoval = true)
+  public IResourceValidator setNoBindingMsgSuppressed(boolean noBindingMsgSuppressed) {
+    checkSettings();
+    singleThreadSettings.setNoBindingMsgSuppressed(noBindingMsgSuppressed);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isNoTerminologyChecks() {
+    checkSettings();
+    return singleThreadSettings.isNoTerminologyChecks();
+  }
+
+  @Deprecated(forRemoval = true)
+  public IResourceValidator setNoTerminologyChecks(boolean noTerminologyChecks) {
+    checkSettings();
+    singleThreadSettings.setNoTerminologyChecks(noTerminologyChecks);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isSecurityChecks() {
+    checkSettings();
+    return singleThreadSettings.isSecurityChecks();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setSecurityChecks(boolean securityChecks) {
+    checkSettings();
+    singleThreadSettings.setSecurityChecks(securityChecks);
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public List<BundleValidationRule> getBundleValidationRules() {
+    checkSettings();
+    return singleThreadSettings.getBundleValidationRules();
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isNoCheckAggregation() {
+    checkSettings();
+    return singleThreadNoCheckAggregation;
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setNoCheckAggregation(boolean noCheckAggregation) {
+    this.singleThreadNoCheckAggregation = noCheckAggregation;
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isAllowDoubleQuotesInFHIRPath() {
+    checkSettings();
+    return singleThreadSettings.isAllowDoubleQuotesInFHIRPath();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setAllowDoubleQuotesInFHIRPath(boolean allowDoubleQuotesInFHIRPath) {
+    checkSettings();
+    singleThreadSettings.setAllowDoubleQuotesInFHIRPath(allowDoubleQuotesInFHIRPath);
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setQuestionnaireMode(QuestionnaireMode questionnaireMode) {
+    checkSettings();
+    singleThreadSettings.setQuestionnaireMode(questionnaireMode);
+  }
+
+  @Deprecated(forRemoval = true)
+  public QuestionnaireMode getQuestionnaireMode() {
+    checkSettings();
+    return singleThreadSettings.getQuestionnaireMode();
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isWantCheckSnapshotUnchanged() {
+    checkSettings();
+    return singleThreadSettings.isWantCheckSnapshotUnchanged();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setWantCheckSnapshotUnchanged(boolean wantCheckSnapshotUnchanged) {
+    checkSettings();
+    singleThreadSettings.setWantCheckSnapshotUnchanged(wantCheckSnapshotUnchanged);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isNoUnicodeBiDiControlChars() {
+    checkSettings();
+    return singleThreadSettings.isNoUnicodeBiDiControlChars();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setNoUnicodeBiDiControlChars(boolean noUnicodeBiDiControlChars) {
+    checkSettings();
+    singleThreadSettings.setNoUnicodeBiDiControlChars(noUnicodeBiDiControlChars);
+  }
+
+  @Deprecated(forRemoval = true)
+  public HtmlInMarkdownCheck getHtmlInMarkdownCheck() {
+    checkSettings();
+    return singleThreadSettings.getHtmlInMarkdownCheck();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setHtmlInMarkdownCheck(HtmlInMarkdownCheck htmlInMarkdownCheck) {
+    checkSettings();
+    singleThreadSettings.setHtmlInMarkdownCheck(htmlInMarkdownCheck);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isLogProgress() {
+    checkSettings();
+    return singleThreadSettings.isLogProgress();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setLogProgress(boolean logProgress) {
+    checkSettings();
+    singleThreadSettings.setLogProgress(logProgress);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isTestMode() {
+    checkSettings();
+    return singleThreadSettings.isTestMode();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setTestMode(boolean testMode) {
+    checkSettings();
+    singleThreadSettings.setTestMode(testMode);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isExample() {
+    checkSettings();
+    return singleThreadExample;
+  }
+
+  @Deprecated(forRemoval = true)
+  public IResourceValidator setExample(boolean example) {
+    checkSettings();
+    singleThreadExample = example;
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isUnknownCodeSystemsCauseErrors() {
+    checkSettings();
+    return singleThreadSettings.isUnknownCodeSystemsCauseErrors();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setUnknownCodeSystemsCauseErrors(boolean unknownCodeSystemsCauseErrors) {
+    checkSettings();
+    singleThreadSettings.setUnknownCodeSystemsCauseErrors(unknownCodeSystemsCauseErrors);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isNoExperimentalContent() {
+    checkSettings();
+    return singleThreadSettings.isNoExperimentalContent();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setNoExperimentalContent(boolean noExperimentalContent) {
+    checkSettings();
+    singleThreadSettings.setNoExperimentalContent(noExperimentalContent);
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public boolean isForPublication() {
+    checkSettings();
+    return singleThreadSettings.isForPublication();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public IResourceValidator setForPublication(boolean forPublication) {
+    checkSettings();
+    singleThreadSettings.setForPublication(forPublication);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public List<UsageContext> getUsageContexts() {
+    checkSettings();
+    return singleThreadSettings.getUsageContexts();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public boolean isWarnOnDraftOrExperimental() {
+    checkSettings();
+    return singleThreadSettings.isWarnOnDraftOrExperimental();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public IResourceValidator setWarnOnDraftOrExperimental(boolean warnOnDraftOrExperimental) {
+    checkSettings();
+    singleThreadSettings.setWarnOnDraftOrExperimental(warnOnDraftOrExperimental);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public boolean isAllowExamples() {
+    checkSettings();
+    return singleThreadSettings.isAllowExamplesInReferences();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public void setAllowExamples(boolean value) {
+    checkSettings();
+    singleThreadSettings.setAllowExamplesInReferences(value);
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public Coding getJurisdiction() {
+    checkSettings();
+    return singleThreadSettings.getJurisdiction();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public IResourceValidator setJurisdiction(Coding jurisdiction) {
+    checkSettings();
+    singleThreadSettings.setJurisdiction(jurisdiction);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  public String getAIService() {
+    checkSettings();
+    return singleThreadSettings.getAiService();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setAIService(String aiService) {
+    checkSettings();
+    singleThreadSettings.setAiService(aiService);
+  }
+
+  @Deprecated(forRemoval = true)
+  public String getCacheFolder() {
+    checkSettings();
+    return singleThreadSettings.getCacheFolder();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setCacheFolder(String cacheFolder) {
+    checkSettings();
+    singleThreadSettings.setCacheFolder(cacheFolder);
+  }
+
+  @Deprecated(forRemoval = true)
+  public MatchetypeStatus getMatchetypeStatus() {
+    checkSettings();
+    return singleThreadSettings.getMatchetypeStatus();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setMatchetypeStatus(MatchetypeStatus matchetypeStatus) {
+    checkSettings();
+    singleThreadSettings.setMatchetypeStatus(matchetypeStatus);
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public BestPracticeWarningLevel getBestPracticeWarningLevel() {
+    checkSettings();
+    return singleThreadSettings.getBpWarnings();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public IResourceValidator setBestPracticeWarningLevel(BestPracticeWarningLevel value) {
+    checkSettings();
+    singleThreadSettings.setBpWarnings(value);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isAllowXsiLocation() {
+    checkSettings();
+    return singleThreadSettings.isAllowXsiLocation();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setAllowXsiLocation(boolean allowXsiLocation) {
+    checkSettings();
+    singleThreadSettings.setAllowXsiLocation(allowXsiLocation);
+  }
+
+  @Deprecated(forRemoval = true)
+  public ValidatorSettings getSettings() {
+    checkSettings();
+    return singleThreadSettings;
+  }
 
 }

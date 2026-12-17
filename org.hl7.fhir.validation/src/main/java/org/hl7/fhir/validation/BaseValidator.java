@@ -1,6 +1,7 @@
 package org.hl7.fhir.validation;
 
 
+import org.hl7.fhir.services.validation.IResourceValidator;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.NameValuePair;
@@ -9,9 +10,9 @@ import org.hl7.fhir.convertors.factory.*;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.ImplicitValueSets;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
@@ -114,6 +115,26 @@ public class BaseValidator {
    * - InstanceValidator.igProfileSelector: created when first needed, without a guard, and
    *   ImplementationGuideProfileSelector keeps its caches (closures, igProfiles, constraints, allProfiles) in plain
    *   IdentityHashMaps and a lazily filled list. Not safe for more than one thread.
+   * - Caches on shared objects that a call to validate() writes to, in plain collections with no guard:
+   *   - ProfileUtilities.childMapCache (HashMap): the validator has one ProfileUtilities, and validateElement asks it
+   *     for the children of each element it validates.
+   *   - ContextUtilities.oidCache, allStructuresList, canonicalResourceNames, concreteResourceNames (BaseValidator.cu,
+   *     one for the validator; canonicalResourceTypes is already a ConcurrentHashMap).
+   *   - ValidationEngine.resolvedUrls, and StandAloneValidatorFetcher.urlList, pidList, pidMap and knownFiles: the
+   *     engine and the fetcher are shared by every call that uses them.
+   *   - ValidatorSettings.certificates: CertificateScanner adds the certificate files it reads from the certificate
+   *     folders to the settings' map as it looks for a key (BundleValidator), and a settings object can be shared
+   *     by calls (the IG publisher has one for the build).
+   *
+   * To be decided:
+   * - appContext in callbacks: five of the calls the InstanceValidator makes to the policy advisor and the fetcher
+   *   pass the validator's own ValidationContext as appContext, not the object the application put in the frame
+   *   (valContext.getAppContext()): policyForReference (two of its three calls; the third, in the reference
+   *   validation itself, passes the application's object), resolveURL, policyForCodedContent and policyForContained.
+   *   That predates the refactor. It contradicts the frame's documentation, and it hands the frame (and so the
+   *   settings and the session) to the application - but once calls run on more than one thread, that may be the
+   *   only way an implementation of those interfaces can find the frame and the session of the call it is being
+   *   asked about, and it's likely to need them. Left as it is; see ValidationFrame.getAppContext().
    *
    * Defects found and left as they were:
    * - allowDoubleQuotesInFHIRPath: ProfileValidator keeps a field of its own for this, apart from the settings.
@@ -220,6 +241,18 @@ public class BaseValidator {
   @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regex sourced from URI_REGEX_XVER template; constructed at initialization from known resource names")
   private static Pattern compileUrlRegex(String regex) {
     return Pattern.compile(regex);
+  }
+
+  /**
+   * The validator to name in the calls to the fetcher and the policy advisor (their first parameter): this
+   * validator if it is one that applications use (it implements IResourceValidator, as the InstanceValidator
+   * does), otherwise the validator this one is working for. Null if there isn't one
+   */
+  protected IResourceValidator resourceValidator() {
+    if (this instanceof IResourceValidator) {
+      return (IResourceValidator) this;
+    }
+    return parent != null ? parent.resourceValidator() : null;
   }
 
   /**
@@ -1830,51 +1863,17 @@ public class BaseValidator {
   }
 
   /**
-   * Where a canonical resource is in its life, for deciding what is said about depending on it. The standards status
-   * (withdrawn, deprecated) is looked at before the publication status (retired, draft)
-   */
-  private enum DependencyStatus { ACTIVE, DRAFT, DEPRECATED, WITHDRAWN, RETIRED }
-
-  private DependencyStatus dependencyStatus(CanonicalResource cr) {
-    StandardsStatus standardsStatus = ExtensionUtilities.getStandardsStatus(cr);
-    if (standardsStatus == StandardsStatus.WITHDRAWN) {
-      return DependencyStatus.WITHDRAWN;
-    } else if (standardsStatus == StandardsStatus.DEPRECATED) {
-      return DependencyStatus.DEPRECATED;
-    } else if (cr.getStatus() == PublicationStatus.RETIRED) {
-      return DependencyStatus.RETIRED;
-    } else if (cr.getStatus() == PublicationStatus.DRAFT || standardsStatus == StandardsStatus.DRAFT) {
-      return DependencyStatus.DRAFT;
-    } else {
-      return DependencyStatus.ACTIVE;
-    }
-  }
-
-  /**
-   * Whether content with the status source has can depend on content with the status target has, without comment:
-   *   - draft content can depend on draft and active content
-   *   - active content can depend on active content
-   *   - withdrawn or retired content can depend on anything
-   *   - deprecated content can depend on anything but draft, withdrawn or retired content
-   * When it isn't known what depends on it (no source), it is taken to be active content, but draft content is not
-   * reported (there is nothing to compare its status with)
+   * Whether content with the status source has can depend on content with the status target has, without comment
+   * (DependencyStatus.canDependOn). When it isn't known what depends on it (no source), it is taken to be active
+   * content, but draft content is not reported (there is nothing to compare its status with)
    */
   private boolean statusCanDependOn(DependencyStatus source, DependencyStatus target) {
     if (source == null) {
       return target == DependencyStatus.ACTIVE || target == DependencyStatus.DRAFT;
     }
-    switch (source) {
-    case WITHDRAWN:
-    case RETIRED:
-      return true;
-    case DEPRECATED:
-      return target == DependencyStatus.ACTIVE || target == DependencyStatus.DEPRECATED;
-    case DRAFT:
-      return target == DependencyStatus.ACTIVE || target == DependencyStatus.DRAFT;
-    default:
-      return target == DependencyStatus.ACTIVE;
-    }
+    return source.canDependOn(target);
   }
+
 
   /**
    * Reports (as a hint, once per session for each definition) that source depends on a definition (ex) that it
@@ -1888,8 +1887,8 @@ public class BaseValidator {
     boolean ok = true;
     String vurl = ex.getVersionedUrl();
 
-    DependencyStatus targetStatus = dependencyStatus(ex);
-    DependencyStatus sourceStatus = source == null ? null : dependencyStatus(source);
+    DependencyStatus targetStatus = DependencyStatus.of(ex);
+    DependencyStatus sourceStatus = source == null ? null : DependencyStatus.of(source);
 
     if (!statusCanDependOn(sourceStatus, targetStatus)) {
       switch (targetStatus) {
@@ -1927,7 +1926,7 @@ public class BaseValidator {
       }
     }
     if (frame.getSettings().isWarnOnDraftOrExperimental() && source != null && ex.getExperimental() && !source.getExperimental()
-        && sourceStatus != DependencyStatus.DEPRECATED && sourceStatus != DependencyStatus.WITHDRAWN && sourceStatus != DependencyStatus.RETIRED) {
+        && !sourceStatus.isEnded()) {
       if (!frame.getSession().getStatusWarnings().contains(vurl+":Experimental")) {
         frame.getSession().getStatusWarnings().add(vurl+":Experimental");
         hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_EXPERIMENTAL, type, vurl);

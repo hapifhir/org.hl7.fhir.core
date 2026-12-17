@@ -3665,12 +3665,15 @@ public class ProfileUtilities {
    * order-sign hook, CRDOrderSignContext, a profile of CDSHookOrderSignContext that profiles draftOrders.
    * <p>
    * Where the base has type-specifiers, anything else in the differential - a condition the base doesn't have, a type
-   * that can't be found or isn't derived from the base's, or no type at all - is ignored, with a warning. Where the base has none, this
-   * does nothing: the differential's type-specifiers are added to the snapshot, as any other extension is
+   * that can't be found or isn't derived from the base's, or no type at all - is ignored, with a warning.
+   * <p>
+   * Where the base has none, a profile can't have any either: that's how type-specifiers work (they belong to the
+   * definition of the type, since they decide how an instance is read). Nothing is merged here in that case; the
+   * validator reports it as an error (SD_TYPE_SPEC_NOT_IN_BASE)
    */
   private void mergeTypeSpecifiers(ElementDefinition dest, ElementDefinition source, String path, StructureDefinition destSD, StructureDefinition srcSD) {
     if (!source.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC) || !dest.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC)) {
-      return; // where the base has none, the differential's are added as any other extension is
+      return; // where the base has none, the differential can't have any: the validator reports that
     }
     Set<Extension> replaced = new HashSet<>();
     for (Extension sext : source.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_SPEC)) {

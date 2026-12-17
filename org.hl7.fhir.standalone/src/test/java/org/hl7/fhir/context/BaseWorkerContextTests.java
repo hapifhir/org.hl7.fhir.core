@@ -7,6 +7,7 @@ import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.context.IContextResourceLoaderN;
 import org.hl7.fhir.services.terminology.*;
+import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.standalone.context.BaseWorkerContext;
 import org.hl7.fhir.standalone.terminology.expansion.ValueSetExpander;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
@@ -67,6 +68,11 @@ public class BaseWorkerContextTests {
 
     @Override
     public <T extends Resource> T fetchResourceRaw(Class<T> class_, String uri, VersionResolutionRules rules) {
+      return null;
+    }
+
+    @Override
+    public IResourceValidator newValidator() throws FHIRException {
       return null;
     }
 
@@ -368,6 +374,11 @@ public class BaseWorkerContextTests {
       @Override
       public <T extends Resource> List<T> fetchResourceVersions(Class<T> class_, String url) {
         return new ArrayList<>();
+      }
+
+      @Override
+      public IResourceValidator newValidator() throws FHIRException {
+        return null;
       }
 
     };

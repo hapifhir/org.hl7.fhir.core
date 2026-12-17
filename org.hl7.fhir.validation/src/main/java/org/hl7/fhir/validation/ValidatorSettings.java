@@ -63,6 +63,14 @@ public class ValidatorSettings extends ValidationOptions {
    */
   @Getter @Setter private int codeSystemValidationSizeLimit = DEFAULT_CODESYSTEM_VALIDATION_SIZE_LIMIT; // @configuration
 
+  /**
+   * Whether a patient notes section (LOINC 51855-5, titled "Patient's Comments") in a document's Composition is left
+   * out of what the signatures on the document sign, so that the patient can add notes without breaking them. This
+   * is a proposal for discussion, not part of the FHIR specification, so it is off unless the application turns it on.
+   * When it is off, the section is signed like the rest of the document
+   */
+  @Getter @Setter private boolean signaturesIgnorePatientComments; // @configuration
+
   // settings that used to be fields on InstanceValidator / BaseValidator. The validator's own getters and setters delegate here
   @Getter @Setter private boolean anyExtensionsAllowed; // @configuration
   @Getter @Setter private boolean errorForUnknownProfiles; // @configuration
@@ -244,9 +252,13 @@ public class ValidatorSettings extends ValidationOptions {
   }
 
 
-  /** takes every setting that the parameters carry */
+  /**
+   * takes every setting that the parameters carry. What the settings had for those before is replaced, not added to,
+   * so it gives the same result on a settings object that has been used before as on a new one
+   */
   public void initializeFromParameters(InstanceValidatorParameters parameters) {
     setHintAboutNonMustSupport(parameters.isHintAboutNonMustSupport());
+    setAnyExtensionsAllowed(false);
     getExtensionDomains().clear();
     for (String extension : parameters.getExtensions()) {
       if ("any".equals(extension)) {
@@ -268,6 +280,7 @@ public class ValidatorSettings extends ValidationOptions {
 
     setShowMessagesFromReferences(parameters.isShowMessagesFromReferences());
 
+    getBundleValidationRules().clear();
     getBundleValidationRules().addAll(parameters.getBundleValidationRules());
     setQuestionnaireMode(parameters.getQuestionnaireMode());
     setLevel(parameters.getLevel());

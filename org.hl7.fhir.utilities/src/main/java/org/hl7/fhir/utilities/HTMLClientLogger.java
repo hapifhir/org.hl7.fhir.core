@@ -62,6 +62,11 @@ public class HTMLClientLogger extends BaseClientLogger {
   }
 
   @Override
+  protected String formatNoOutcome() {
+    return "<pre>" + EOLN + "No outcome was recorded for this request" + EOLN + "</pre>" + EOLN;
+  }
+
+  @Override
   protected String formatFailure(String error, long elapsed) {
     return "<pre>" + EOLN
         + "No Response (" + Utilities.escapeXml(Utilities.describeDuration(elapsed)) + "): " + Utilities.escapeXml(error) + EOLN

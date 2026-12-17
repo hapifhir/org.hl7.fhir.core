@@ -6,6 +6,7 @@ import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ValidatedFragment;
+import org.hl7.fhir.services.validation.ResourceValidationTracker;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.utilities.regex.RegexChecker;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -14,8 +15,10 @@ import org.hl7.fhir.validation.ai.CodeAndTextValidationRequest;
 import org.hl7.fhir.validation.instance.utils.MessagePositionIndexes;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -82,7 +85,13 @@ public class ValidationFrame {
 
   /**
    * Whatever the application wants passed back to it when the validator calls the host services,
-   * fetcher or policy advisor during this call. The validator doesn't look at it. Can be null
+   * fetcher or policy advisor during this call. The validator doesn't look at it. Can be null.
+   * <p>
+   * Note: not every callback gets this object. Some calls to the policy advisor and the fetcher are passed the
+   * validator's ValidationContext for the element being validated instead (policyForReference when a reference
+   * is checked as a url, resolveURL, policyForCodedContent and policyForContained): this object is that context's
+   * getAppContext(), and the frame is its getFrame(). Whether that stays so is undecided (see the open issues in
+   * BaseValidator); an implementation should check which it has been given
    */
   @Getter
   private final Object appContext;
@@ -311,5 +320,18 @@ public class ValidationFrame {
    */
   @Getter
   private final RegexChecker regexChecker = new RegexChecker();
+
+  /**
+   * what the validator found for each resource it has validated in this call, by profile, so that a resource is
+   * validated against a given profile once in the call (a resource that many others refer to, say). The resources
+   * are matched by identity.
+   * <p>
+   * This is for one call, and must not be kept in the session: what is recorded is the outcome of validating the
+   * content against the profile, without the checks that are specific to the type of resource (which are done when
+   * the resource is what the call is validating, not when it's the target of a reference). A record kept from an
+   * earlier call would stand in for a full validation of the resource in a later one
+   */
+  @Getter
+  private final Map<Element, ResourceValidationTracker> resourceTrackers = new HashMap<>();
 
 }

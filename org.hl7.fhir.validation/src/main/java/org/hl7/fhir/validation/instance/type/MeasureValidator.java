@@ -706,7 +706,7 @@ public class MeasureValidator extends BaseValidator {
     if (rr != null) {
       tgt = rr.getResource();
     } else {
-      tgt = fetcher.fetch(null, valContext.getAppContext(), ref);
+      tgt = fetcher.fetch(resourceValidator(), valContext.getAppContext(), ref);
     }
     if (tgt == null) {
       // we couldn't resolve it, but we'll draw our own conclusion from the literal URL if we can. 

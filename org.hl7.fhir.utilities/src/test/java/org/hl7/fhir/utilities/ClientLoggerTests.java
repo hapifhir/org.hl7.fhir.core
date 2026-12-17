@@ -97,11 +97,18 @@ class ClientLoggerTests {
   }
 
   @Test
-  void aRequestIsWrittenWithItsOwnResponse() throws IOException {
+  void aRequestIsWrittenWithItsOwnResponse() throws Exception {
     Path fn = dir.resolve("order.html");
     HTMLClientLogger logger = new HTMLClientLogger(fn.toString());
     String first = logger.logRequest("GET", "http://tx.example.org/first", null, null);
-    String second = logger.logRequest("GET", "http://tx.example.org/second", null, null);
+    // (on another thread: a thread makes one request at a time)
+    ExecutorService other = Executors.newSingleThreadExecutor();
+    String second;
+    try {
+      second = other.submit(() -> logger.logRequest("GET", "http://tx.example.org/second", null, null)).get();
+    } finally {
+      other.shutdownNow();
+    }
     assertEquals("1", first);
     assertEquals("2", second);
     assertEquals("", read(fn), "nothing is written until a request has an outcome");
@@ -115,6 +122,30 @@ class ClientLoggerTests {
     log = read(fn);
     // in the order they finished, each request directly followed by its own outcome
     assertInOrder(log, "name=\"l2\"", "/second", "second-done", "name=\"l1\"", "/first", "No Response", "first-failed");
+  }
+
+  @Test
+  void aRequestWithNoOutcomeIsWrittenAtTheThreadsNextRequest() throws Exception {
+    Path fn = dir.resolve("orphan.html");
+    HTMLClientLogger logger = new HTMLClientLogger(fn.toString());
+    logger.logRequest("GET", "http://tx.example.org/lost", null, null);
+    // another thread's request that is waiting isn't this thread's business
+    ExecutorService other = Executors.newSingleThreadExecutor();
+    try {
+      other.submit(() -> logger.logRequest("GET", "http://tx.example.org/theirs", null, null)).get();
+    } finally {
+      other.shutdownNow();
+    }
+    assertEquals("", read(fn), "nothing is written until a request is over");
+
+    String next = logger.logRequest("GET", "http://tx.example.org/next", null, null);
+    String log = read(fn);
+    assertInOrder(log, "name=\"l1\"", "/lost", "No outcome was recorded");
+    assertFalse(log.contains("/theirs"), log);
+    assertFalse(log.contains("/next"), log);
+
+    logger.logResponse(next, "200 next-done", null, null, 0);
+    assertInOrder(read(fn), "/lost", "No outcome was recorded", "name=\"l3\"", "/next", "next-done");
   }
 
   @Test

@@ -86,11 +86,20 @@ public class ServerDetailsPOJOHTTPAuthProvider implements IHTTPAuthenticationPro
   /**
    * The authentication mode the server details ask for: basic, token or apikey (in any case). No type, or none, is
    * no authentication. So is a type that isn't known, with a warning in the log: requests to that server go without
-   * credentials. This is asked for every request, so the warning is given once for each server and type
+   * credentials. There's a warning too when there's no type but the details have credentials (a token, an api key or
+   * a username): they aren't used, and that's probably not what was meant. This is asked for every request, so each
+   * warning is given once for each server and type
    */
+  private static boolean hasCredentials(ServerDetailsPOJO serverDetails) {
+    return serverDetails.getToken() != null || serverDetails.getApikey() != null || serverDetails.getUsername() != null;
+  }
+
   public static HTTPAuthenticationMode getHTTPAuthenticationMode(ServerDetailsPOJO serverDetails) {
     String type = serverDetails == null ? null : serverDetails.getAuthenticationType();
     if (type == null || type.equalsIgnoreCase("none")) {
+      if (type == null && serverDetails != null && hasCredentials(serverDetails) && WARNED_UNKNOWN_TYPES.add(serverDetails.getUrl() + "|")) {
+        log.warn("The server details for {} have credentials but no authentication type: no authentication will be used", serverDetails.getUrl());
+      }
       return HTTPAuthenticationMode.NONE;
     }
     if (type.equalsIgnoreCase("basic")) {

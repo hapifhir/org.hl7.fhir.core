@@ -663,7 +663,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   public OperationOutcome validate(FhirFormat format, InputStream stream, List<String> profiles) throws FHIRException, IOException, EOperationOutcome {
     List<ValidationMessage> messages = new ArrayList<ValidationMessage>();
     InstanceValidator validator = getValidator(format);
-    validator.validate(new ValidationFrame(getValidatorSettings(), new ValidatorSession(), messages), stream, format, asSdList(profiles));
+    validator.validate(newFrame(getValidatorSettings(), messages), stream, format, asSdList(profiles));
     return ValidatorUtils.messagesToOutcome(messages, context, fhirPathEngine);
   }
 
@@ -752,7 +752,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   public ValidatedFragments validateAsFragments(byte[] source, FhirFormat cntType, InstanceValidatorParameters instanceValidatorParameters, List<ValidationMessage> messages) throws FHIRException, IOException, EOperationOutcome {
     InstanceValidator validator = getValidator(cntType);
 
-    ValidationFrame frame = new ValidationFrame(getValidatorSettings(instanceValidatorParameters), new ValidatorSession(), messages);
+    ValidationFrame frame = newFrame(getValidatorSettings(instanceValidatorParameters), messages);
     validator.validate(frame, new ByteArrayInputStream(source), cntType, asSdList(instanceValidatorParameters.getProfiles()));
     ValidationLevel.removeMessagesBelowLevel(messages, instanceValidatorParameters.getLevel());
     if (frame.getValidatedContent() != null) {
@@ -771,7 +771,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   public OperationOutcome validate(byte[] source, FhirFormat cntType, List<String> profiles, List<ValidationMessage> messages) throws FHIRException, IOException, EOperationOutcome {
     InstanceValidator validator = getValidator(cntType);
 
-    validator.validate(new ValidationFrame(getValidatorSettings(), new ValidatorSession(), messages), new ByteArrayInputStream(source), cntType, asSdList(profiles));
+    validator.validate(newFrame(getValidatorSettings(), messages), new ByteArrayInputStream(source), cntType, asSdList(profiles));
     return ValidatorUtils.messagesToOutcome(messages, context, fhirPathEngine);
   }
 
@@ -782,7 +782,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
     InstanceValidator validator = getValidator(cntType);
 
-    ValidationFrame frame = new ValidationFrame(getValidatorSettings(instanceValidatorParameters), new ValidatorSession(), messages);
+    ValidationFrame frame = newFrame(getValidatorSettings(instanceValidatorParameters), messages);
     Element res = validator.validate(frame, new ByteArrayInputStream(source.getBytes()), cntType, asSdList(instanceValidatorParameters.getProfiles()));
     ValidationLevel.removeMessagesBelowLevel(messages, instanceValidatorParameters.getLevel());
     boolean first = true;
@@ -845,7 +845,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     ValidatorSettings settings = getValidatorSettings();
     settings.setResourceIdRule(resourceIdRule);
     settings.setBpWarnings(bpWarnings);
-    validator.validate(new ValidationFrame(settings, new ValidatorSession(), messages), new ByteArrayInputStream(source), cntType, asSdList(profiles));
+    validator.validate(newFrame(settings, messages), new ByteArrayInputStream(source), cntType, asSdList(profiles));
     return ValidatorUtils.messagesToOutcome(messages, context, fhirPathEngine);
   }
 
@@ -923,14 +923,14 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     FHIRPathEngine fpe = this.getValidator(null).getFHIRPathEngine();
     Element e = Manager.parseSingle(context, new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType());
     ExpressionNode exp = fpe.parse(expression);
-    return fpe.evaluateToString(new ValidationContext(new ValidationFrame(getValidatorSettings(), new ValidatorSession(), context, new ArrayList<>())), e, e, e, exp);
+    return fpe.evaluateToString(fhirPathContext(), e, e, e, exp);
   }
 
   public String evaluateFhirPath(byte[] resource, FhirFormat format, String expression) throws FHIRException, IOException {
     FHIRPathEngine fpe = this.getValidator(null).getFHIRPathEngine();
     Element e = Manager.parseSingle(context, new ByteArrayInputStream(resource), format);
     ExpressionNode exp = fpe.parse(expression);
-    return fpe.evaluateToString(new ValidationContext(new ValidationFrame(getValidatorSettings(), new ValidatorSession(), context, new ArrayList<>())), e, e, e, exp);
+    return fpe.evaluateToString(fhirPathContext(), e, e, e, exp);
   }
 
   /**
@@ -960,7 +960,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       String root = Utilities.isAbsoluteUrl(type) ? null : type.contains(".") ? type.substring(0, type.indexOf('.')) : type;
       try {
         List<FHIRPathEngine.IssueMessage> warnings = new ArrayList<>();
-        TypeDetails td = fpe.checkOnTypes(new ValidationContext(new ValidationFrame(getValidatorSettings(), new ValidatorSession(), context, new ArrayList<>())), root, root, List.of(type), exp, warnings);
+        TypeDetails td = fpe.checkOnTypes(fhirPathContext(), root, root, List.of(type), exp, warnings);
         for (FHIRPathEngine.IssueMessage w : warnings) {
           messages.add(fhirPathIssue(ValidationMessage.IssueType.INVALID, ValidationMessage.IssueSeverity.WARNING, w.getMessage(), null, w.getId()));
         }
@@ -1234,6 +1234,25 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   /** the settings for one call to the validator, from this engine's default parameters. A new object each time */
+  /**
+   * the content of the certificate files in certSources, read the first time a call needs them. A file that is
+   * changed while the engine is in use isn't read again
+   */
+  private final Map<String, byte[]> certificateFiles = new java.util.concurrent.ConcurrentHashMap<>();
+
+  /**
+   * a frame for one call: each call the engine makes has a session of its own, so nothing the validator remembers is
+   * shared between them (see ValidatorSession)
+   */
+  private ValidationFrame newFrame(ValidatorSettings settings, List<ValidationMessage> messages) {
+    return new ValidationFrame(settings, new ValidatorSession(), messages);
+  }
+
+  /** the context for evaluating or checking a FHIRPath expression outside a validation (the engine's settings, no messages kept) */
+  private ValidationContext fhirPathContext() throws IOException {
+    return new ValidationContext(new ValidationFrame(getValidatorSettings(), new ValidatorSession(), context, new ArrayList<>()));
+  }
+
   public ValidatorSettings getValidatorSettings() throws IOException {
     return getValidatorSettings(defaultInstanceValidatorParameters);
   }
@@ -1252,7 +1271,13 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       if (f.isDirectory()) {
         settings.getCertificateFolders().add(s);
       } else {
-        settings.getCertificates().put(s, FileUtilities.fileToBytes(f));
+        // each call gets a map of its own (the validator adds to it), but a file is read once
+        byte[] cnt = certificateFiles.get(s);
+        if (cnt == null) {
+          cnt = FileUtilities.fileToBytes(f);
+          certificateFiles.put(s, cnt);
+        }
+        settings.getCertificates().put(s, cnt);
       }
     }
 
@@ -1266,6 +1291,9 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     settings.setAiService(aiService);
     settings.setCacheFolder(context.getTxCache().getFolder());
     settings.setLogProgress(logValidationProgress);
+    // the proposal to leave patient comments out of what a signature signs is being tested at the signatures
+    // connectathon. This will be revisited once the connectathon is over
+    settings.setSignaturesIgnorePatientComments(true);
     return settings;
   }
 

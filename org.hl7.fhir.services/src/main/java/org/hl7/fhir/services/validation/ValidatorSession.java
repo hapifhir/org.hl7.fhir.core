@@ -29,8 +29,6 @@ import java.util.Set;
  *       one that could not be resolved: a lookup that found nothing keeps finding nothing for the life
  *       of the session, without the fetcher being asked again. (Before the session existed, the
  *       validator forgot these at the start of every call.)</li>
- *   <li>What was found when a resource was validated against a profile is kept, and used if the same
- *       resource is validated against that profile again</li>
  *   <li>Every resource that has been validated or fetched stays in memory until the session is closed</li>
  * </ul>
  * An application that wants none of this - every call starting from nothing, as the validator once
@@ -39,8 +37,9 @@ import java.util.Set;
  * <p>
  * <b>When not to share a session.</b> The validator trusts what is in the session. Do not reuse
  * a session where the IWorkerContext content changes, or the settings change, or the content
- * being validated changes: a resource that was validated against a profile earlier in the session
- * is not validated against it again.
+ * being validated changes: a reference that was resolved earlier in the session resolves to the
+ * same content. (What the validator found when it validated a resource is not kept from one call to
+ * the next: every call validates what it is given, in full.)
  * <p>
  * <b>Threads.</b> The session is not thread safe - one session per thread. (This may be reviewed in the future)
  * <p>
@@ -63,8 +62,8 @@ public class ValidatorSession {
   }
 
   /**
-   * Releases what the session has cached: the resources it has seen and fetched, and what was
-   * found when they were validated. Call it when the calls that share the session are done.
+   * Releases what the session has cached: the resources it has seen and fetched. Call it when the
+   * calls that share the session are done.
    * <p>
    * The record of which status warnings have been reported is kept, so a session that is used
    * again after close() still reports each of those once
@@ -72,7 +71,6 @@ public class ValidatorSession {
   public void close() {
     objects.clear();
     fetchCache.clear();
-    resourceTrackers.clear();
     canonicalLookups.clear();
   }
 
@@ -103,7 +101,6 @@ public class ValidatorSession {
 
   private final Map<String, Object> objects = new HashMap<>();
   private final Map<String, Element> fetchCache = new HashMap<>();
-  private final Map<Element, ResourceValidationTracker> resourceTrackers = new HashMap<>();
   private final Map<String, CanonicalResourceLookupResult> canonicalLookups = new HashMap<>();
 
   /**
@@ -121,14 +118,6 @@ public class ValidatorSession {
    */
   public Map<String, Element> getFetchCache() {
     return fetchCache;
-  }
-
-  /**
-   * What the validator found for each resource it has validated in this session, by profile, so that
-   * a resource is validated against a given profile once. The resources are matched by identity
-   */
-  public Map<Element, ResourceValidationTracker> getResourceTrackers() {
-    return resourceTrackers;
   }
 
   /**

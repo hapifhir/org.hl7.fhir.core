@@ -48,6 +48,16 @@ class ServerDetailsPOJOHTTPAuthProviderTests {
   }
 
   @Test
+  void credentialsWithNoAuthenticationTypeAreNotUsed() throws MalformedURLException {
+    // (there's a warning in the log about it, once)
+    ServerDetailsPOJO server = ServerDetailsPOJO.builder().url(SERVER).token("t").build();
+    assertEquals(HTTPAuthenticationMode.NONE, ServerDetailsPOJOHTTPAuthProvider.getHTTPAuthenticationMode(server));
+    ServerDetailsPOJOHTTPAuthProvider p = provider(server);
+    assertTrue(p.getHeaders(url(SERVER + "/metadata")).isEmpty());
+    assertTrue(p.getHeaders(url(SERVER + "/metadata")).isEmpty());
+  }
+
+  @Test
   void noServerDetailsIsNoAuthentication() {
     assertEquals(HTTPAuthenticationMode.NONE, ServerDetailsPOJOHTTPAuthProvider.getHTTPAuthenticationMode(null));
   }

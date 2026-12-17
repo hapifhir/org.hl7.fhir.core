@@ -2,6 +2,7 @@ package org.hl7.fhir.services.comparison;
 
 import kotlin.NotImplementedError;
 import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.services.conformance.profile.BindingResolution;
 import org.hl7.fhir.services.conformance.profile.ProfileKnowledgeProvider;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
@@ -33,10 +34,7 @@ import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.TableModel;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 
 @Slf4j
@@ -74,7 +72,6 @@ public class StructureDefinitionComparer extends CanonicalResourceComparer imple
       super.countMessages(cnts);
       combined.countMessages(cnts);
     }
-
   }
 
 
@@ -1548,6 +1545,5 @@ public String  getDefinitionsName(Resource r) {
   // TODO Auto-generated method stub
   return null;
 }
-  
 
 }

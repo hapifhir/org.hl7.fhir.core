@@ -9,12 +9,11 @@ import org.hl7.fhir.services.terminology.OpIssueCode;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.standalone.context.BaseWorkerContext;
-import org.hl7.fhir.standalone.context.ContextUtilities;
+import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.Enumerations.CodeSystemContentMode;
-import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
 import org.hl7.fhir.model.core.OperationOutcome.IssueType;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
@@ -22,7 +21,7 @@ import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.standalone.terminology.expansion.OperationIsTooCostly;
 import org.hl7.fhir.standalone.terminology.validation.VSCheckerException;
-import org.hl7.fhir.utilities.StandardsStatus;
+import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
@@ -188,58 +187,15 @@ public class ValueSetProcessBase {
   }
   
   /**
-   * Where a canonical resource is in its life, for deciding what is said about depending on it. The standards status
-   * (withdrawn, deprecated) is looked at before the publication status (retired, draft)
-   */
-  private enum DependencyStatus { ACTIVE, DRAFT, DEPRECATED, WITHDRAWN, RETIRED }
-
-  private DependencyStatus dependencyStatus(CanonicalResource cr) {
-    StandardsStatus standardsStatus = ExtensionUtilities.getStandardsStatus(cr);
-    if (standardsStatus == StandardsStatus.WITHDRAWN) {
-      return DependencyStatus.WITHDRAWN;
-    } else if (standardsStatus == StandardsStatus.DEPRECATED) {
-      return DependencyStatus.DEPRECATED;
-    } else if (cr.getStatus() == PublicationStatus.RETIRED) {
-      return DependencyStatus.RETIRED;
-    } else if (cr.getStatus() == PublicationStatus.DRAFT || standardsStatus == StandardsStatus.DRAFT) {
-      return DependencyStatus.DRAFT;
-    } else {
-      return DependencyStatus.ACTIVE;
-    }
-  }
-
-  /**
-   * Whether content with the status source has can depend on content with the status target has, without comment:
-   *   - draft content can depend on draft and active content
-   *   - active content can depend on active content
-   *   - withdrawn or retired content can depend on anything
-   *   - deprecated content can depend on anything but draft, withdrawn or retired content
-   * (the same rule as BaseValidator.checkDefinitionStatus in the validator)
-   */
-  private boolean statusCanDependOn(DependencyStatus source, DependencyStatus target) {
-    switch (source) {
-    case WITHDRAWN:
-    case RETIRED:
-      return true;
-    case DEPRECATED:
-      return target == DependencyStatus.ACTIVE || target == DependencyStatus.DEPRECATED;
-    case DRAFT:
-      return target == DependencyStatus.ACTIVE || target == DependencyStatus.DRAFT;
-    default:
-      return target == DependencyStatus.ACTIVE;
-    }
-  }
-
-  /**
    * Only experimental content can depend on experimental content - though that doesn't matter when what depends on
    * it is deprecated, withdrawn or retired
    */
   private boolean experimentalCanDependOn(CanonicalResource source, DependencyStatus sourceStatus) {
-    return source.getExperimental() || sourceStatus == DependencyStatus.DEPRECATED || sourceStatus == DependencyStatus.WITHDRAWN || sourceStatus == DependencyStatus.RETIRED;
+    return source.getExperimental() || sourceStatus.isEnded();
   }
 
   /**
-   * Reports that source depends on a resource whose status it shouldn't depend on (see statusCanDependOn), at most
+   * Reports that source depends on a resource whose status it shouldn't depend on (see DependencyStatus.canDependOn), at most
    * one issue for a resource: deprecated, withdrawn or retired first, then experimental, then draft.
    *
    * When the resource is the one in use itself (resource == source: the value set being validated against), what
@@ -254,9 +210,9 @@ public class ValueSetProcessBase {
     }
     boolean self = source == resource;
     CanonicalResource dependent = self || source == null ? this.externalSource : source;
-    DependencyStatus status = dependencyStatus(resource);
-    DependencyStatus dependentStatus = dependent == null ? null : dependencyStatus(dependent);
-    boolean statusOk = dependentStatus == null ? status == DependencyStatus.ACTIVE : statusCanDependOn(dependentStatus, status);
+    DependencyStatus status = DependencyStatus.of(resource);
+    DependencyStatus dependentStatus = dependent == null ? null : DependencyStatus.of(dependent);
+    boolean statusOk = dependentStatus == null ? status == DependencyStatus.ACTIVE : dependentStatus.canDependOn(status);
 
     if (status == DependencyStatus.DEPRECATED) {
       if (!statusOk) {
@@ -335,9 +291,9 @@ public class ValueSetProcessBase {
       return;
     }
     boolean self = source == resource;
-    DependencyStatus status = dependencyStatus(resource);
-    DependencyStatus sourceStatus = self ? null : dependencyStatus(source);
-    boolean statusOk = sourceStatus == null ? status == DependencyStatus.ACTIVE : statusCanDependOn(sourceStatus, status);
+    DependencyStatus status = DependencyStatus.of(resource);
+    DependencyStatus sourceStatus = self ? null : DependencyStatus.of(source);
+    boolean statusOk = sourceStatus == null ? status == DependencyStatus.ACTIVE : sourceStatus.canDependOn(status);
     String name = null;
     if (status == DependencyStatus.DEPRECATED) {
       name = statusOk ? null : "warning-deprecated";
@@ -487,6 +443,15 @@ public class ValueSetProcessBase {
     return ModifierExtensionFinder.find(compose) != null;
   }
 
+  /** adds each of the items that isn't in the list already, in order */
+  protected static <T> void addAllDistinct(List<T> list, java.util.Collection<? extends T> items) {
+    for (T item : items) {
+      if (!list.contains(item)) {
+        list.add(item);
+      }
+    }
+  }
+
   /**
    * Whether a value set's stored expansion (ValueSet.expansion) is what the value set has in it - for expanding it,
    * and for checking a code is in it. The compose overrides the stored expansion: a stored expansion may have been
@@ -494,8 +459,10 @@ public class ValueSetProcessBase {
    * So it's used only when the compose can't be: there isn't one, it has a modifier extension (none are
    * understood), or a code system it includes, or a value set it imports, isn't available (not here, and there's no terminology server to ask)
    * (#2664). Whether it can answer a particular request is then StoredExpansionChecker's question
+   *
+   * @param expParams the parameters of the request (for the versions of imported value sets they pin). Can be null
    */
-  protected boolean storedExpansionIsTheAnswer(ValueSet vs, boolean noServer) {
+  protected boolean storedExpansionIsTheAnswer(ValueSet vs, boolean noServer, Parameters expParams) {
     if (!vs.hasExpansion()) {
       return false;
     }
@@ -515,7 +482,9 @@ public class ValueSetProcessBase {
       if (noServer) {
         // the same goes for a value set it imports
         for (CanonicalType uri : inc.getValueSetList()) {
-          if (context.findTxResource(ValueSet.class, uri.getValue(), ExtensionUtilities.getVersionResolutionRules(uri), null, vs) == null) {
+          // (the version of it the request's default-valueset-version picks, as everywhere else an import is followed)
+          String url = expParams == null ? getCu().pinValueSet(uri.getValue()) : getCu().pinValueSet(uri.getValue(), expParams);
+          if (context.findTxResource(ValueSet.class, url, ExtensionUtilities.getVersionResolutionRules(uri), null, vs) == null) {
             return true;
           }
         }

@@ -247,8 +247,10 @@ public class BundleValidator extends BaseValidator {
     // document without breaking its signatures. Only a section of the Composition itself, with the title the
     // reader is shown for it ("Patient's Comments", in any case): each one is reported where it is, since nothing in it is
     // covered by the signatures. Any other patient notes section is signed like the rest of the document
+    // Whether that is done is a setting (ValidatorSettings.signaturesIgnorePatientComments). When it is off, the section is
+    // signed like the rest of the document, and nothing is said about it
     List<Element> excluded = new ArrayList<>(signingEntries);
-    if (!signatureProvenances.isEmpty()) {
+    if (!signatureProvenances.isEmpty() && hostContext.getFrame().getSettings().isSignaturesIgnorePatientComments()) {
       for (PatientNotesSection notes : patientNotesSections(bundle)) {
         String path = stack.getLiteralPath() + "." + notes.path;
         if (notes.nested) {
@@ -277,6 +279,15 @@ public class BundleValidator extends BaseValidator {
           // a digital signature that isn't checked (no data, or a format the validator doesn't check): the other
           // signatures leave it out of what they sign, so nothing vouches for it. validateSignature says why not
           validateSignature(hostContext.getFrame(), errors, bundle, resource, excluded, sig, stack);
+        } else if (sig.hasChild("data") && !isSignatureRepresentation(sig)) {
+          // data in a format the validator doesn't know (or with no format): it may be a signature of the content,
+          // and if it is, nothing has verified it. It isn't left out of what the other signatures sign
+          String fmt = signatureFormat(sig);
+          if (fmt == null) {
+            hint(hostContext.getFrame(), errors, "2026-12-16", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_VERIFIED_NO_FORMAT);
+          } else {
+            hint(hostContext.getFrame(), errors, "2026-12-16", IssueType.NOTSUPPORTED, stack, false, I18nConstants.BUNDLE_SIGNATURE_NOT_VERIFIED_FORMAT, fmt);
+          }
         }
       }
     }
@@ -946,6 +957,12 @@ public class BundleValidator extends BaseValidator {
     return fmt != null && DIGITAL_SIGNATURE_FORMATS.contains(fmt);
   }
 
+  /** a representation of a signature (an image of one, or a PDF), by its format: not a signature of the content, so there's nothing to verify */
+  private static boolean isSignatureRepresentation(Element sig) {
+    String fmt = signatureFormat(sig);
+    return fmt != null && (fmt.startsWith("image/") || "application/pdf".equals(fmt));
+  }
+
   /** a signature's format: its sigFormat as a mime type, without parameters and in lower case (null if it has none) */
   private static String signatureFormat(Element sig) {
     String fmt = sig.getNamedChildValue("sigFormat");
@@ -1323,9 +1340,12 @@ public class BundleValidator extends BaseValidator {
    */
   private boolean validateSignatureJose(ValidationFrame frame, List<ValidationMessage> errors, Element bundle, NodeStack stack, Element provenance, Element signature, List<Element> excludedElements, String d, JsonObject jades) {
     boolean ok = true;
+    // why the unsigned properties (etsiU: counter-signatures) are not checked, if they are not: said before returning
+    String unsignedNotChecked = I18nConstants.BUNDLE_SIGNATURE_ETSIU_REASON_INVALID;
     // -1: keep trailing empty parts (hdr.. is three parts, the last two empty), so that what's checked is what's there
     String[] parts = d.split("\\.", -1);
     if (parts.length != 3) {
+      noteUnsignedPropertiesNotChecked(frame, errors, stack, jades, I18nConstants.BUNDLE_SIGNATURE_ETSIU_REASON_INVALID);
       return rule(frame, errors, "2026-12-07", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_JWS_PARTS, parts.length);
     }
     JsonObject header = parseJsonOrError(frame, errors, stack, Base64.decodeBase64(parts[0]), I18nConstants.BUNDLE_SIGNATURE_HEADER_PARSE);
@@ -1346,6 +1366,7 @@ public class BundleValidator extends BaseValidator {
           }
         }
         if (!ok) {
+          noteUnsignedPropertiesNotChecked(frame, errors, stack, jades, unsignedNotChecked);
           return false;
         }
       }
@@ -1364,7 +1385,6 @@ public class BundleValidator extends BaseValidator {
       // * from the Signature.targetFormat (and have to cross compare it 
       
       // 1. Signature time
-      Element when = signature.getNamedChild("when");
       String sigT = header.asString(DigitalSignatureSupport.JWT_HEADER_SIGT); // JAdes signature time
       if (sigT != null && Utilities.isInteger(sigT)) {
         warning(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_SIG_TIME_WRONG_FORMAT, sigT); 
@@ -1384,19 +1404,12 @@ public class BundleValidator extends BaseValidator {
       } else if (jades != null && header.has(DigitalSignatureSupport.JWT_HEADER_SIGT)) {
         hint(frame, errors, "2026-12-10", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_JADES_SIGT);
       }
-      if (when == null) {
-        // a signature in a Provenance needn't repeat the Provenance's time (R6 says it shouldn't): occurredDateTime is checked below
-        if (provenance == null) {
-          rule(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN);
-        }
-      } else if (sigT != null) {
-        Instant sigTime = parseSignatureInstant(frame, errors, stack, sigT, I18nConstants.BUNDLE_SIGNATURE_SIG_TIME_INVALID);
-        ok = sigTime != null && checkTimesAgree(frame, errors, stack, sigTime, sigT, when.primitiveValue(), I18nConstants.BUNDLE_SIGNATURE_HEADER_WHEN_MISMATCH) && ok;
-      }
+      Instant sigTime = null;
       if (sigT != null) {
-        // the time in the signature also agrees with the Provenance's own (R6 says not to repeat it in Signature.when)
-        ok = checkOccurredAgrees(frame, errors, stack, provenance, sigT) && ok;
+        sigTime = parseSignatureInstant(frame, errors, stack, sigT, I18nConstants.BUNDLE_SIGNATURE_SIG_TIME_INVALID);
+        ok = sigTime != null && ok;
       }
+      ok = checkSignatureTimes(frame, errors, stack, signature, provenance, sigT, sigTime, I18nConstants.BUNDLE_SIGNATURE_HEADER_WHEN_MISMATCH) && ok;
 
       // 2. canonicalisation
       Element tgtFmt = signature.getNamedChild("targetFormat");
@@ -1469,66 +1482,27 @@ public class BundleValidator extends BaseValidator {
 
       // 4. certificate 
       // first, we try to extract the certificate from the signature 
-      X509Certificate cert = null;
-      JWK jwk = null;
+      SigningKey key = resolveKey(frame, header);
+      X509Certificate cert = key.cert;
+      JWK jwk = key.jwk;
       if (header.has(DigitalSignatureSupport.JWT_HEADER_X5C)) {
-        try {
-          String c = header.getJsonArray(DigitalSignatureSupport.JWT_HEADER_X5C).get(0).asString();
-          byte[] b = Base64.decodeBase64(c);// der format
-          CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
-          cert = (X509Certificate) certificateFactory.generateCertificate(new ByteArrayInputStream(b));
-          jwk = parseX509c(cert);
-        } catch (Exception e) {
+        if (key.error != null) {
           ok = false;
-          rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_X509_ERROR, e.getMessage());          
+          rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_X509_ERROR, key.error);
         }
       } else if (header.has("kid")) {
         kid = header.asString("kid");
-        try {
-          CertificateScanner scanner = new CertificateScanner();
-          CertificateResult find = scanner.findCertificateByKid(frame.getSettings().getCertificates(), frame.getSettings().getCertificateFolders(), kid);
-          if (find == null) {
-            warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND, kid);
-          } else {
-            jwk = find.getJwk();
-            cert = find.getCertificate();
-          }
-          if (jwk == null) {
-            if (cert != null) {
-              jwk = parseX509c(cert);
-            } else {
-              warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND, kid);
-            }
-          }
-        } catch (Exception e) {
-          warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND_ERROR, kid, e.getMessage());
-
+        if (key.error != null) {
+          warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND_ERROR, kid, key.error);
+        } else if (jwk == null) {
+          warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND, kid);
         }
       } else {
         warning(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_HEADER_NO_KID_OR_CERT); 
       }
 
       // who...
-      Element who = signature.getNamedChild("who"); 
-      boolean whoMatches = false;
-      if (cert != null && cert.getSubjectX500Principal() != null && cert.getSubjectX500Principal().getName() != null) {
-        Element id = who == null ? null : who.getNamedChild("identifier");
-        String idv = id == null ? null : id.getNamedChildValue("value");
-        Set<String> cnlist = DigitalSignatureSupport.getNamesFromCertificate(cert, frame.getSettings().isDebug());
-        if (idv == null && who == null) {
-          idv = provenanceAgentWho(provenance, cnlist);
-        }
-        if (idv != null) {
-          whoMatches = cnlist.contains(idv);
-          hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, whoMatches, I18nConstants.BUNDLE_SIGNATURE_WHO_MISMATCH, idv, CommaSeparatedStringBuilder.joinWrapped(",", "'", "'", cnlist));
-        } else {
-          hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_RECOMMENDED, cert.getSubjectX500Principal().getName());          
-        }
-      } else if (who == null) {
-        hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NO_INFO);          
-      } else {
-        hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NOT_IN_CERT);          
-      }
+      checkSigner(frame, errors, stack, signature, provenance, cert);
       
       // payload:
       if (!Utilities.noString(parts[1])) {
@@ -1536,6 +1510,7 @@ public class BundleValidator extends BaseValidator {
       }
       
       if (jwk != null && canon != null) {
+        unsignedNotChecked = I18nConstants.BUNDLE_SIGNATURE_ETSIU_REASON_ERROR; // unless the checks get that far
         // try and verify
       
         byte[] toVerify = null;
@@ -1545,6 +1520,7 @@ public class BundleValidator extends BaseValidator {
           if (frame.getSettings().isDebug()) {
             e.printStackTrace();
           }
+          noteUnsignedPropertiesNotChecked(frame, errors, stack, jades, I18nConstants.BUNDLE_SIGNATURE_ETSIU_REASON_PAYLOAD);
           return rule(frame, errors, "2026-12-06", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_PAYLOAD_ERROR, exceptionText(e)) && ok;
         }
 
@@ -1600,9 +1576,11 @@ public class BundleValidator extends BaseValidator {
               } 
             }
           } else {
-            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_OK);   
+            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_OK);
+            noteCertificateNotValidated(frame, errors, stack, cert);
           }
           if (jades != null && jades.has("etsiU")) {
+            unsignedNotChecked = null; // they are checked
             ok = checkUnsignedProperties(frame, errors, stack, jades, parts[2]) && ok;
           }
           if (cert != null) {
@@ -1635,8 +1613,11 @@ public class BundleValidator extends BaseValidator {
           ok = false;
           rule(frame, errors, "2025-06-13", IssueType.EXCEPTION, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_ERROR, e.getMessage());                            
         }            
-      } 
+      } else {
+        unsignedNotChecked = jwk == null ? I18nConstants.BUNDLE_SIGNATURE_ETSIU_REASON_NO_KEY : I18nConstants.BUNDLE_SIGNATURE_ETSIU_REASON_NO_CANON;
+      }
     }
+    noteUnsignedPropertiesNotChecked(frame, errors, stack, jades, unsignedNotChecked);
     return ok;
   }
   /**
@@ -1664,6 +1645,68 @@ public class BundleValidator extends BaseValidator {
       rule(frame, errors, "2026-09-02", IssueType.INVALID, stack, false, msgId, value);
       return null;
     }
+  }
+
+  /** what checkSigner found: who the signature says signed (null if it doesn't say), and whether the certificate names them */
+  private static class SignerCheck {
+    private final String idv;
+    private final boolean whoMatches;
+
+    private SignerCheck(String idv, boolean whoMatches) {
+      this.idv = idv;
+      this.whoMatches = whoMatches;
+    }
+  }
+
+  /**
+   * Who signed: Signature.who (or, in a Provenance with no Signature.who, the agent the certificate names), against the
+   * names in the signing certificate. The same for every kind of signature
+   */
+  private SignerCheck checkSigner(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, Element signature, Element provenance, X509Certificate cert) {
+    Element who = signature.getNamedChild("who");
+    boolean whoMatches = false;
+    String idv = null;
+    if (cert != null && cert.getSubjectX500Principal() != null && cert.getSubjectX500Principal().getName() != null) {
+      Element id = who == null ? null : who.getNamedChild("identifier");
+      idv = id == null ? null : id.getNamedChildValue("value");
+      Set<String> cnlist = DigitalSignatureSupport.getNamesFromCertificate(cert, frame.getSettings().isDebug());
+      if (idv == null && who == null) {
+        idv = provenanceAgentWho(provenance, cnlist);
+      }
+      if (idv != null) {
+        whoMatches = cnlist.contains(idv);
+        hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, whoMatches, I18nConstants.BUNDLE_SIGNATURE_WHO_MISMATCH, idv, CommaSeparatedStringBuilder.joinWrapped(",", "'", "'", cnlist));
+      } else {
+        hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_RECOMMENDED, cert.getSubjectX500Principal().getName());
+      }
+    } else if (who == null) {
+      hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NO_INFO);
+    } else {
+      hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NOT_IN_CERT);
+    }
+    return new SignerCheck(idv, whoMatches);
+  }
+
+  /**
+   * The time in the signature (sigT, and sigTime, parsed: null if it isn't there or isn't valid, which has been
+   * reported) against Signature.when, if there is one, and against the Provenance's occurredDateTime. Signature.when
+   * is required outside a Provenance; a signature in a Provenance needn't repeat the Provenance's time (R6 says it
+   * shouldn't). The same for every kind of signature
+   */
+  private boolean checkSignatureTimes(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, Element signature, Element provenance, String sigT, Instant sigTime, String mismatchMsgId) {
+    boolean ok = true;
+    Element when = signature.getNamedChild("when");
+    if (when == null) {
+      if (provenance == null) {
+        rule(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN);
+      }
+    } else if (sigTime != null) {
+      ok = checkTimesAgree(frame, errors, stack, sigTime, sigT, when.primitiveValue(), mismatchMsgId) && ok;
+    }
+    if (sigTime != null) {
+      ok = checkOccurredAgrees(frame, errors, stack, provenance, sigT) && ok;
+    }
+    return ok;
   }
 
   /**
@@ -1765,23 +1808,14 @@ public class BundleValidator extends BaseValidator {
     }
     String purpose = getPurposeDesc(header) != null ? getPurposeDesc(header) : getPurpose(header);
     String kid = header.asString("kid");
-    JWK jwk = null;
-    String signer = kid;
-    try {
-      if (header.has(DigitalSignatureSupport.JWT_HEADER_X5C)) {
-        byte[] der = Base64.decodeBase64(header.getJsonArray(DigitalSignatureSupport.JWT_HEADER_X5C).get(0).asString());
-        X509Certificate cert = (X509Certificate) CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(der));
-        jwk = parseX509c(cert);
-        signer = cert.getSubjectX500Principal().getName();
-      } else if (kid != null) {
-        CertificateResult find = new CertificateScanner().findCertificateByKid(frame.getSettings().getCertificates(), frame.getSettings().getCertificateFolders(), kid);
-        if (find != null) {
-          jwk = find.getJwk() != null ? find.getJwk() : find.getCertificate() != null ? parseX509c(find.getCertificate()) : null;
-        }
-      }
-    } catch (Exception e) {
-      return rule(frame, errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, exceptionText(e));
+    SigningKey key = resolveKey(frame, header);
+    if (key.error != null) {
+      return rule(frame, errors, "2026-12-10", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_INVALID, key.error);
     }
+    JWK jwk = key.jwk;
+    X509Certificate cert = key.cert;
+    // the signer as the certificate in the header names them; otherwise as the header does
+    String signer = header.has(DigitalSignatureSupport.JWT_HEADER_X5C) && cert != null ? cert.getSubjectX500Principal().getName() : kid;
     if (jwk == null) {
       warning(frame, errors, "2026-12-10", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_NO_KEY, kid == null ? "?" : kid);
       return true;
@@ -1791,6 +1825,7 @@ public class BundleValidator extends BaseValidator {
       boolean verified = verifyJWT(frame, cs.asString("protected") + "." + signatureValue + "." + cs.asString("signature"), jwk);
       if (verified) {
         hint(frame, errors, "2026-12-10", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_OK, purpose == null ? "" : purpose, signer == null ? "" : signer);
+        noteCertificateNotValidated(frame, errors, stack, cert);
         return true;
       }
       return rule(frame, errors, "2026-12-10", IssueType.VALUE, stack, false, I18nConstants.BUNDLE_SIGNATURE_CSIG_FAIL, purpose == null ? "" : purpose, signer == null ? "" : signer);
@@ -1799,26 +1834,50 @@ public class BundleValidator extends BaseValidator {
     }
   }
 
-  private String getPurpose(JsonObject header) {
-    if (header.has(DigitalSignatureSupport.JWT_HEADER_SRCMS)) {
-      JsonArray srCms = header.getJsonArray(DigitalSignatureSupport.JWT_HEADER_SRCMS);
-      if (srCms.size() > 0 && srCms.get(0).isJsonObject()) {
-        JsonObject commId = srCms.get(0).asJsonObject().getJsonObject(DigitalSignatureSupport.JWT_HEADER_COMM_ID);
-        return commId.asString(DigitalSignatureSupport.JWT_HEADER_ID);
-      }
+  /**
+   * Said when a signature verifies with a key that came from a certificate. Verifying shows that the holder of the
+   * certificate's key signed the content, and nothing more: the validator doesn't build the certificate's chain to a
+   * trusted issuer, and doesn't check its validity period or whether it has been revoked - the certificate may be one
+   * the signer made. So what the certificate says (who the signer is) is a claim that hasn't been validated
+   */
+  private void noteCertificateNotValidated(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, X509Certificate cert) {
+    if (cert != null) {
+      hint(frame, errors, "2026-12-16", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_CERT_NOT_VALIDATED);
     }
-    return null;
+  }
+
+  /**
+   * Said when a signature has unsigned properties (etsiU: counter-signatures, time-stamps) that aren't looked at,
+   * because the checks on the signature stopped before they were reached. reasonId is the message that says why
+   * (null if they were checked: nothing is said)
+   */
+  private void noteUnsignedPropertiesNotChecked(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, JsonObject jades, String reasonId) {
+    if (reasonId != null && jades != null && jades.has("etsiU")) {
+      hint(frame, errors, "2026-12-16", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_ETSIU_NOT_VERIFIED, context.formatMessage(reasonId));
+    }
+  }
+
+  private String getPurpose(JsonObject header) {
+    JsonObject commId = purposeCommId(header);
+    return commId == null ? null : commId.asString(DigitalSignatureSupport.JWT_HEADER_ID);
   }
 
   private String getPurposeDesc(JsonObject header) {
-    if (header.has(DigitalSignatureSupport.JWT_HEADER_SRCMS)) {
-      JsonArray srCms = header.getJsonArray(DigitalSignatureSupport.JWT_HEADER_SRCMS);
-      if (srCms.size() > 0 && srCms.get(0).isJsonObject()) {
-        JsonObject commId = srCms.get(0).asJsonObject().getJsonObject(DigitalSignatureSupport.JWT_HEADER_COMM_ID);
-        return commId.asString(DigitalSignatureSupport.JWT_HEADER_DESC);
-      }
+    JsonObject commId = purposeCommId(header);
+    return commId == null ? null : commId.asString(DigitalSignatureSupport.JWT_HEADER_DESC);
+  }
+
+  /**
+   * the commId of the first signer commitment (srCms) in a signature header, or null: the header comes from the
+   * content, so srCms may not be an array, its first item may not be an object, and that may have no commId object
+   */
+  private JsonObject purposeCommId(JsonObject header) {
+    JsonElement srCms = header.get(DigitalSignatureSupport.JWT_HEADER_SRCMS);
+    if (srCms == null || !srCms.isJsonArray() || srCms.asJsonArray().size() == 0 || !srCms.asJsonArray().get(0).isJsonObject()) {
+      return null;
     }
-    return null;
+    JsonElement commId = srCms.asJsonArray().get(0).asJsonObject().get(DigitalSignatureSupport.JWT_HEADER_COMM_ID);
+    return commId != null && commId.isJsonObject() ? commId.asJsonObject() : null;
   }
 
   /**
@@ -1952,6 +2011,38 @@ public class BundleValidator extends BaseValidator {
     p.compose(bundle, ba, OutputStyle.CANONICAL, null);
     toSign = ba.toByteArray();
     return xml ? DigitalSignatureSupport.canonicalizeXml(new String(toSign, StandardCharsets.UTF_8), "http://www.w3.org/TR/2001/REC-xml-c14n-20010315") : toSign;
+  }
+
+  /** the key a JWS header names (resolveKey): the certificate it came from, if it did, and why it couldn't be had (null if it could, or there was nothing to look for) */
+  private static class SigningKey {
+    private X509Certificate cert;
+    private JWK jwk;
+    private String error;
+  }
+
+  /**
+   * The key to verify a JWS with: from the certificate in the header (x5c), or else found by the header's kid in the
+   * certificates and certificate folders the validator was given. No key (jwk null) and no error means nothing was
+   * found for the kid, or the header names neither. The same for a signature and a counter-signature
+   */
+  private SigningKey resolveKey(ValidationFrame frame, JsonObject header) {
+    SigningKey res = new SigningKey();
+    try {
+      if (header.has(DigitalSignatureSupport.JWT_HEADER_X5C)) {
+        byte[] der = Base64.decodeBase64(header.getJsonArray(DigitalSignatureSupport.JWT_HEADER_X5C).get(0).asString());
+        res.cert = (X509Certificate) CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(der));
+        res.jwk = parseX509c(res.cert);
+      } else if (header.has("kid")) {
+        CertificateResult find = new CertificateScanner().findCertificateByKid(frame.getSettings().getCertificates(), frame.getSettings().getCertificateFolders(), header.asString("kid"));
+        if (find != null) {
+          res.cert = find.getCertificate();
+          res.jwk = find.getJwk() != null ? find.getJwk() : res.cert != null ? parseX509c(res.cert) : null;
+        }
+      }
+    } catch (Exception e) {
+      res.error = exceptionText(e);
+    }
+    return res;
   }
 
   private JWK parseX509c(X509Certificate certificate) throws CertificateException {
@@ -2107,16 +2198,7 @@ public class BundleValidator extends BaseValidator {
         instant = parseSignatureInstant(frame, errors, stack, sigT, I18nConstants.BUNDLE_SIGNATURE_SIG_TIME_INVALID);
         ok = instant != null && ok;
       }
-      if (when == null) {
-        if (provenance == null) {
-          rule(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN);
-        }
-      } else if (instant != null) { 
-        ok = checkTimesAgree(frame, errors, stack, instant, sigT, when.primitiveValue(), I18nConstants.BUNDLE_SIGNATURE_DIGSIG_WHEN_MISMATCH) && ok;                            
-      }
-      if (instant != null) {
-        ok = checkOccurredAgrees(frame, errors, stack, provenance, sigT) && ok;
-      }
+      ok = checkSignatureTimes(frame, errors, stack, signature, provenance, sigT, instant, I18nConstants.BUNDLE_SIGNATURE_DIGSIG_WHEN_MISMATCH) && ok;
 
       // 2. canonicalisation
       Element tgtFmt = signature.getNamedChild("targetFormat");
@@ -2200,27 +2282,9 @@ public class BundleValidator extends BaseValidator {
       }
 
       // who...
-      Element who = signature.getNamedChild("who"); 
-      boolean whoMatches = false;
-      String idv = null;
-      if (cert != null && cert.getSubjectX500Principal() != null && cert.getSubjectX500Principal().getName() != null) {
-        Element id = who == null ? null : who.getNamedChild("identifier");
-        idv = id == null ? null : id.getNamedChildValue("value");
-        Set<String> cnlist = DigitalSignatureSupport.getNamesFromCertificate(cert, frame.getSettings().isDebug());
-        if (idv == null && who == null) {
-          idv = provenanceAgentWho(provenance, cnlist);
-        }
-        if (idv != null) {
-          whoMatches = cnlist.contains(idv);
-          hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, whoMatches, I18nConstants.BUNDLE_SIGNATURE_WHO_MISMATCH, idv, CommaSeparatedStringBuilder.joinWrapped(",", "'", "'", cnlist));
-        } else {
-          hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_RECOMMENDED, cert.getSubjectX500Principal().getName());          
-        }
-      } else if (who == null) {
-        hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NO_INFO);          
-      } else {
-        hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_WHO_NOT_IN_CERT);          
-      }
+      SignerCheck signer = checkSigner(frame, errors, stack, signature, provenance, cert);
+      String idv = signer.idv;
+      boolean whoMatches = signer.whoMatches;
       
       // now, check the digital signature references 
       List<org.w3c.dom.Element> references = dsig.getDigSigReferences();
@@ -2296,7 +2360,8 @@ public class BundleValidator extends BaseValidator {
               } 
             }
           } else {
-            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_OK);   
+            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIG_OK);
+            noteCertificateNotValidated(frame, errors, stack, cert);
           }
           if (cert != null) {
             if (idv == null) {
@@ -2308,7 +2373,7 @@ public class BundleValidator extends BaseValidator {
             }
           }
           if ((when != null) || (instant != null && dsig.getXadesReference() != null)) {
-            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT_VERIFIED, when.primitiveValue());
+            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT_VERIFIED, when != null ? when.primitiveValue() : sigT); // (when is optional in a Provenance)
           } else if (sigT != null) {
             hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT, sigT);                
           }

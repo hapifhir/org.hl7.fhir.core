@@ -164,7 +164,10 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     for (String id : names) {
       JsonObject example = examples.get(id);
       JsonArray jsonTags = example.getAsJsonArray("tags");
-      List<String> tags = jsonTags == null ? List.of() : jsonTags.asList().stream().map(JsonElement::getAsString).toList();
+      List<String> tags = new ArrayList<>(jsonTags == null ? List.of() : jsonTags.asList().stream().map(JsonElement::getAsString).toList());
+      if (example.has(MULTI_MODE) && example.get(MULTI_MODE).getAsBoolean()) {
+        tags.add(MULTI_MODE); // so that -DincludedValidationTags=multi-mode runs just these
+      }
       if (testFilter.shouldRunBasedOnTags(tags)) {
           objects.add(new Object[]{id, examples.get(id), suites.get(id), versions.get(id)});
         }
@@ -184,11 +187,46 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
   private static ValidationEngine currentEngine;
   private ValidationEngine vCurr;
+  /** the settings and the session of the test that is running: every validation the test does shares them, conformsTo() checks included */
+  private ValidatorSettings settings;
+  private ValidatorSession session;
   private String outputFolder;
   private static String thoVersion;
   private static String extensionsVersion;
   private static String currentVersion;
   private static IgLoader igLoader;
+
+  // -- multi-mode tests ---------------------------------------------------------------------------
+  // A test case marked "multi-mode" in the manifest is validated five ways, and must get the same
+  // messages each time:
+  //   base              - a new validator, a new session, a new frame (as for every test)
+  //   old-api           - a new validator used through the old API (it holds the settings and the session)
+  //   reused            - a validator that all the multi-mode tests share, with a new session and frame
+  //   reused-old-api    - a validator that all the multi-mode tests share, used through the old API
+  //   reused-session    - the shared validator again, with a session that all the multi-mode tests share
+  // The shared validators and the shared session are for one FHIR version (one engine). They work
+  // against one copy of that engine's context, which all the multi-mode tests share, not the copy each
+  // test gets - so a multi-mode test can't be one that loads anything into its context (see
+  // checkCanBeMultiMode). It is a copy, and not the engine's own context, because validating changes a
+  // context (it learns which code systems the terminology server supports, for one), and every test's
+  // context is copied from the engine's: what the multi-mode tests did would leak into all the others
+  private static final String MULTI_MODE = "multi-mode";
+  private static ValidationEngine reusedEngine;
+  private static InstanceValidator reusedValidator;
+  private static InstanceValidator reusedOldValidator;
+  private static ValidatorSettings reusedOldSettings;
+  private static ValidatorSession reusedSession;
+
+  private static void dropReusedValidators() {
+    reusedEngine = null;
+    reusedValidator = null;
+    reusedOldValidator = null;
+    reusedOldSettings = null;
+    if (reusedSession != null) {
+      reusedSession.close();
+    }
+    reusedSession = null;
+  }
 
   public ValidationTests(String name, JsonObject content, String suite, String suiteVersion) throws IOException {
     this.name = name;
@@ -243,6 +281,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
     saveTerminologyCache();
 
+    dropReusedValidators();
     currentEngine = null;
     igLoader = null;
     manifest = null;
@@ -272,6 +311,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     version = VersionUtilities.getMajMin(suiteVersion);
     if (!version.equals(currentVersion)) {
       saveTerminologyCache();
+      dropReusedValidators(); // they belong to the engine that is going
       currentEngine = buildVersionEngine(version, txLog);
       currentVersion = version;
     }
@@ -293,8 +333,8 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     }
 
     InstanceValidator val = vCurr.getValidator(fmt);
-    ValidatorSettings settings = vCurr.getValidatorSettings();
-    ValidatorSession session = new ValidatorSession(); // one for the test, as the validator once had
+    settings = vCurr.getValidatorSettings();
+    session = new ValidatorSession(); // one for the test, as the validator once had
     settings.setWantCheckSnapshotUnchanged(true);
     val.getContext().setClientRetryCount(4);
     settings.setBpWarnings(BestPracticeWarningLevel.Ignore);
@@ -319,24 +359,29 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     } else {
       vCurr.setSnomedExtension(null);
     }
+    // the fetcher and the policy advisor of this test: the validators of the other modes get the same ones
+    IValidatorResourceFetcher testFetcher;
     if (content.has("fetcher") && "standalone".equals(JsonUtilities.str(content, "fetcher"))) {
-      val.setFetcher(vCurr);
+      testFetcher = vCurr;
       vCurr.setFetcher(new StandAloneValidatorFetcher(vCurr.getPcm(), vCurr.getContext(), vCurr));
     } else {
-      val.setFetcher(this);
+      testFetcher = this;
     }
+    val.setFetcher(testFetcher);
 
+    IValidationPolicyAdvisor testAdvisor;
     if (!content.has("advisor")) {
-      val.setPolicyAdvisor(this);
+      testAdvisor = this;
     } else {
       String fn = content.get("advisor").getAsString();
       String cnt = TestingUtilities.loadTestResource("validator", fn);
       if (fn.endsWith(".json")) {
-        val.setPolicyAdvisor(new JsonDrivenPolicyAdvisor(this, fn, cnt));
+        testAdvisor = new JsonDrivenPolicyAdvisor(this, fn, cnt);
       } else {
-        val.setPolicyAdvisor(new TextDrivenPolicyAdvisor(this, fn, cnt));
+        testAdvisor = new TextDrivenPolicyAdvisor(this, fn, cnt);
       }
     }
+    val.setPolicyAdvisor(testAdvisor);
 
     this.fetchesCanonicals = content.has("fetch-canonicals") && content.get("fetch-canonicals").getAsBoolean();
 
@@ -527,8 +572,12 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       ValidationFrame frame = new ValidationFrame(settings, session, errors);
       Element res = val.validate(frame, new ByteArrayInputStream(testCaseContent), fmt);
       logOutput(frame.reportTimes());
+      List<String> baseMessages = isMultiMode() ? signatures(errors) : null; // before checkOutcomes gets to them
       checkOutcomes(errors, content, "base", null, name, suppress);
       moveOutcomes(content, name, "base");
+      if (isMultiMode()) {
+        runOtherModes(baseMessages, testCaseContent, fmt, testFetcher, testAdvisor);
+      }
 
       if (mtInfo != null) {
         System.out.print("** Matchetype: ");
@@ -644,6 +693,129 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       checkOutcomes(errorsLogical, logical, "logical", "logical", name, suppress);
     }
     logger.verifyHasNoRequests();
+  }
+
+  private boolean isMultiMode() {
+    return content.has(MULTI_MODE) && content.get(MULTI_MODE).getAsBoolean();
+  }
+
+  /**
+   * The shared validators work against the engine's own context, and the test's validator against a copy of it:
+   * they only see the same definitions if the test hasn't loaded anything into its copy, or changed it
+   */
+  private void checkCanBeMultiMode() {
+    for (String n : new String[] {"supporting", "supporting5", "packages", "profiles", "ips", "no-tx", "sct", "new-xver-mode", "package-map"}) {
+      if (content.has(n)) {
+        throw new FHIRException("Test case " + name + " is marked " + MULTI_MODE + ", but it has '" + n + "', which changes the context the test validates against: "
+          + "the validators the multi-mode tests share don't have that context");
+      }
+    }
+  }
+
+  /** what identifies a message, for comparing what two validations produced. In order, so that the lists can be compared */
+  private static List<String> signatures(List<ValidationMessage> messages) {
+    List<String> list = new ArrayList<>();
+    for (ValidationMessage m : messages) {
+      list.add(m.getLevel() + " @" + m.getLocation() + " (" + m.getLine() + "," + m.getCol() + ") " + m.getMessageId() + ": " + m.getMessage());
+    }
+    Collections.sort(list);
+    return list;
+  }
+
+  /** the validators of the other modes are set up as the test's own validator was */
+  private void setUpValidator(InstanceValidator v, IValidatorResourceFetcher fetcher, IValidationPolicyAdvisor advisor) {
+    v.setFetcher(fetcher);
+    v.setPolicyAdvisor(advisor);
+    v.setSignatureServices(this);
+  }
+
+  /**
+   * The settings of a validator that is used through the old API are the ones it was created with. For the shared
+   * one, that is one object for all the tests, so each test's settings are copied into it, field by field
+   */
+  private static void copySettings(ValidatorSettings from, ValidatorSettings to) throws IllegalAccessException {
+    for (Class<?> c = ValidatorSettings.class; c != null && c != Object.class; c = c.getSuperclass()) {
+      for (java.lang.reflect.Field f : c.getDeclaredFields()) {
+        if (!java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+          f.setAccessible(true);
+          f.set(to, f.get(from));
+        }
+      }
+    }
+  }
+
+  @SuppressWarnings("removal")
+  private void runOtherModes(List<String> baseMessages, byte[] testCaseContent, FhirFormat fmt, IValidatorResourceFetcher fetcher, IValidationPolicyAdvisor advisor) throws Exception {
+    checkCanBeMultiMode();
+    List<String> failures = new ArrayList<>();
+
+    // a new validator, used through the old API: it holds the settings and the session
+    InstanceValidator oldVal = new InstanceValidator(vCurr.getContext(), null, null, new ValidatorSession(), settings);
+    setUpValidator(oldVal, fetcher, advisor);
+    List<ValidationMessage> oldErrors = new ArrayList<>();
+    oldVal.validate(null, oldErrors, new ByteArrayInputStream(testCaseContent), fmt);
+    compareModes(failures, "old-api", baseMessages, oldErrors);
+
+    // the shared validator, with a new session and a new frame
+    if (reusedValidator == null) {
+      // from the engine, as the test's own validator is: that sets the engine's locale on the context, which is
+      // the language of the terminology requests when nothing else says. (The shared validator that uses the old
+      // API is made after this one, on the same context)
+      reusedEngine = new ValidationEngine(currentEngine);
+      reusedValidator = reusedEngine.getValidator(null);
+    }
+    setUpValidator(reusedValidator, fetcher, advisor);
+    List<ValidationMessage> reusedErrors = new ArrayList<>();
+    reusedValidator.validate(new ValidationFrame(settings, new ValidatorSession(), reusedErrors), new ByteArrayInputStream(testCaseContent), fmt);
+    compareModes(failures, "reused", baseMessages, reusedErrors);
+
+    // the shared validator that is used through the old API: one validator, one session, for all the tests
+    if (reusedOldValidator == null) {
+      reusedOldSettings = new ValidatorSettings();
+      reusedOldValidator = new InstanceValidator(reusedEngine.getContext(), null, null, new ValidatorSession(), reusedOldSettings);
+    }
+    copySettings(settings, reusedOldSettings);
+    setUpValidator(reusedOldValidator, fetcher, advisor);
+    List<ValidationMessage> reusedOldErrors = new ArrayList<>();
+    reusedOldValidator.validate(null, reusedOldErrors, new ByteArrayInputStream(testCaseContent), fmt);
+    compareModes(failures, "reused-old-api", baseMessages, reusedOldErrors);
+
+    // the shared validator, with the session that all the tests share
+    if (reusedSession == null) {
+      reusedSession = new ValidatorSession();
+    }
+    List<ValidationMessage> sessionErrors = new ArrayList<>();
+    reusedValidator.validate(new ValidationFrame(settings, reusedSession, sessionErrors), new ByteArrayInputStream(testCaseContent), fmt);
+    compareModes(failures, "reused-session", baseMessages, sessionErrors);
+
+    if (!failures.isEmpty()) {
+      Assert.fail("Test case " + name + " doesn't validate the same way in every mode:\n" + String.join("\n", failures));
+    }
+  }
+
+  private void compareModes(List<String> failures, String mode, List<String> baseMessages, List<ValidationMessage> messages) {
+    List<String> found = signatures(messages);
+    logOutput("** " + mode + ": " + found.size() + " messages" + (found.equals(baseMessages) ? "" : " - NOT the same as base (" + baseMessages.size() + ")"));
+    if (found.equals(baseMessages)) {
+      return;
+    }
+    List<String> missing = new ArrayList<>(baseMessages);
+    for (String m : found) {
+      missing.remove(m);
+    }
+    List<String> extra = new ArrayList<>(found);
+    for (String m : baseMessages) {
+      extra.remove(m);
+    }
+    StringBuilder b = new StringBuilder();
+    b.append("  mode ").append(mode).append(": ").append(found.size()).append(" messages, base has ").append(baseMessages.size());
+    for (String m : missing) {
+      b.append("\n    not in ").append(mode).append(": ").append(m);
+    }
+    for (String m : extra) {
+      b.append("\n    only in ").append(mode).append(": ").append(m);
+    }
+    failures.add(b.toString());
   }
 
   private void moveOutcomes(JsonObject focus, String name, String mode) throws IOException {
@@ -1100,7 +1272,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     InstanceValidator val = new InstanceValidator(vCurr.getContext(), null, null);
     List<ValidationMessage> valerrors = new ArrayList<ValidationMessage>();
     if (item instanceof Resource) {
-      val.validate(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), appContext, valerrors), (Resource) item, url);
+      val.validate(new ValidationFrame(settings, session, appContext, valerrors), (Resource) item, url);
       boolean ok = true;
       for (ValidationMessage v : valerrors)
         ok = ok && !v.getLevel().isError();

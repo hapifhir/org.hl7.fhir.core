@@ -76,6 +76,10 @@ class RegexCheckerTests {
     "(aa?)+b", "(a{1,2})+b", "(x?x?)*y", "(a{0,25})+b", "(a{1,25}){1,25}b", "(a{2,})+",
     // a group repeated a fixed number of times, more than a few, backtracks like one repeated without limit
     "(a+){5}", "(a+){10}b", "(a+){26}", "(a+){1,26}", "(.*a){20}", "(a|aa){30}b",
+    // a fixed number of fixed-width items, where the item has more than one way to match: 2 ways each time round
+    "(\\w|\\d){40}!", "([ab]|[bc]){40}z", "(a|a){40}z", "(a|a){5}z", "((a|a)b){9}",
+    // a few of a few of a few is not a few: 64 optional items, however the counts are written
+    "((a{1,4}){1,4}){1,4}b", "(((a?){4}){4}){4}b",
     // alternatives that can match the same text between them, whatever their shape
     "(a|b|ab)+c", "(ab?|a)+c", "(a|a?)+b", "((a)|(a))+b", "(a+|b)*", "(\\d+|\\d+\\.)+",
     // extra parentheses, and the other kinds of group, make no difference
@@ -110,6 +114,13 @@ class RegexCheckerTests {
     "(a+,\\s*)+", "(\\s*,\\s*x)+", "(a*b)+", "(a+?b)*",
     // a fixed number of fixed-width items
     "([0-9a-f]{8})+", "(a{5})+", "(a{2}|b{3})+", "(?:[A-Za-z0-9+/]{4})*", "([0-9a-f]{2}:){5}[0-9a-f]{2}", "(a|b){30}c",
+    "(a{5}a{5}){9}", "((ab|cd){3}){7}", "(a|a){4}z",
+    // how many there must be tells one alternative from the other: the BCP-47 variant rule (5 to 8 characters, or
+    // a digit and 3), with a fixed count as well, and the whole BCP-47 language tag
+    "(-([A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*", "(-([A-Za-z0-9]{5}|[0-9][A-Za-z0-9]{3}))*", "([a-z]{12}|[a-z]{11}-)+",
+    "([A-Za-z]{2,3}(-[A-Za-z]{3}){0,3}|[A-Za-z]{4,8})(-[A-Za-z]{4})?(-([A-Za-z]{2}|[0-9]{3}))?(-([A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*",
+    // a few of something that is a count of single characters, or that has one way to match
+    "(a{1,4}){1,4}b", "((a?){2}){2}b", "((a?){4}){2}b", "((ab?){4}){4}c",
     // a count that only applies to something with one way to match
     "([0-9]{1,3}\\.){3}[0-9]{1,3}", "(\\d+\\.){3}\\d+", "(\\.[0-9]+){0,10}", "(\\d+\\.){10}", "(ab?){10}c",
     // a few repetitions of a repeated item is a few ways, not a catastrophe

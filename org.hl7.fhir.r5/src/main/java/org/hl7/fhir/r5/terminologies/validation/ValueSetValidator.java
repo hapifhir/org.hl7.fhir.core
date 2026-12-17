@@ -183,7 +183,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       // isn't available - see storedExpansionIsTheAnswer), membership is the stored expansion's: only if it was
       // made the way this request needs (StoredExpansionChecker). If it wasn't, there's no answer: the request is
       // refused. A modifier extension in a compose that isn't used doesn't matter
-      boolean stored = storedExpansionIsTheAnswer(valueset, context.isNoTerminologyServer());
+      boolean stored = storedExpansionIsTheAnswer(valueset, context.isNoTerminologyServer(), expansionParameters);
       checkValueSetModifiers(valueset, stored);
       if (stored) {
         StoredExpansionChecker.Problem problem = StoredExpansionChecker.problem(valueset,
@@ -834,16 +834,8 @@ public class ValueSetValidator extends ValueSetProcessBase {
       return requiredSupplements;
     }
     List<String> res = new ArrayList<>(requiredSupplements);
-    for (String s : inheritedSupplements) {
-      if (!res.contains(s)) {
-        res.add(s);
-      }
-    }
-    for (String s : imported) {
-      if (!res.contains(s)) {
-        res.add(s);
-      }
-    }
+    addAllDistinct(res, inheritedSupplements);
+    addAllDistinct(res, imported);
     return res;
   }
 
@@ -1614,7 +1606,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       return false;
     }
     if (expansionAnswers == null) {
-      expansionAnswers = storedExpansionIsTheAnswer(valueset, context.isNoTerminologyServer()) && StoredExpansionChecker.problem(valueset,
+      expansionAnswers = storedExpansionIsTheAnswer(valueset, context.isNoTerminologyServer(), expansionParameters) && StoredExpansionChecker.problem(valueset,
         StoredExpansionChecker.Request.fromParameters(expansionParameters).setActiveOnly(options.isActiveOnly()), false, this::versionsMatch) == null;
     }
     return expansionAnswers;
@@ -2367,7 +2359,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
    * expansion lists is in the value set:
    * - an exclude with no version applies to every version
    * - an exclude with a version applies to that version only
-   * - unless versionsMatch is true: in the request, or (when the request doesn't say) because the includes and excludes
+   * - unless versionsMatch is true: in the request, or in the expansion parameters the value set declares, or (when neither says) because the includes and excludes
    *   are all of one code system, all with versions, and no exclude's version is included - such an exclude would do
    *   nothing, so it applies to every version (ValueSetExpander.checkForExclusionVersionSpecialCase)
    *
@@ -2390,6 +2382,14 @@ public class ValueSetValidator extends ValueSetProcessBase {
     for (Parameters.ParametersParameterComponent p : expansionParameters.getParameter()) {
       if ("versionsMatch".equals(p.getName()) && p.hasValue()) {
         return "true".equals(p.getValue().primitiveValue());
+      }
+    }
+    // the value set can say so itself: the expansion parameters it declares are defaults for the request (as
+    // ValueSetExpander.mergeComposeParameters has it), so that what's in the value set is what its expansion lists
+    for (Extension ext : valueset.getCompose().getExtensionsByUrl(ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, ExtensionDefinitions.EXT_VS_EXP_PARAM_OLD)) {
+      Extension value = ext.getExtensionByUrl("value");
+      if ("versionsMatch".equals(ext.getExtensionString("name")) && value != null && value.hasValue()) {
+        return "true".equals(value.getValue().primitiveValue());
       }
     }
     List<ConceptSetComponent> includes = valueset.getCompose().getInclude();
@@ -3090,16 +3090,8 @@ public class ValueSetValidator extends ValueSetProcessBase {
     ValueSetValidator vsc = new ValueSetValidator(context, opContext.copy(), options, vs, localContext, expansionParameters, tcm, registry);
     vsc.setThrowToServer(throwToServer);
     // this value set's supplements, and those it got from the value sets that import it, apply to the one it imports
-    for (String s : requiredSupplements) {
-      if (!vsc.inheritedSupplements.contains(s)) {
-        vsc.inheritedSupplements.add(s);
-      }
-    }
-    for (String s : inheritedSupplements) {
-      if (!vsc.inheritedSupplements.contains(s)) {
-        vsc.inheritedSupplements.add(s);
-      }
-    }
+    addAllDistinct(vsc.inheritedSupplements, requiredSupplements);
+    addAllDistinct(vsc.inheritedSupplements, inheritedSupplements);
     inner.put(url, vsc);
     return vsc;
   }

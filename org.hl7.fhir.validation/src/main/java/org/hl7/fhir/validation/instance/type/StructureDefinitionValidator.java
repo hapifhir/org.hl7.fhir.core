@@ -721,6 +721,18 @@ public class StructureDefinitionValidator extends BaseValidator {
       }
     }
 
+    if (!snapshot && constraint && base != null && element.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC)) {
+      // a type-specifier decides how an instance is read, so it belongs to the definition of the type. A profile can
+      // replace the type of one that the base has (with a type derived from it: the snapshot generator checks that),
+      // but where the element it constrains has none, it can't have any
+      ElementDefinition bed = base.getSnapshot().getElementById(element.getNamedChildValue("id"));
+      if (bed == null) {
+        bed = base.getSnapshot().getElementByPath(path);
+      }
+      ok = rule(valContext.getFrame(), errors, "2026-12-16", IssueType.BUSINESSRULE, stack, bed == null || bed.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC),
+        I18nConstants.SD_TYPE_SPEC_NOT_IN_BASE, path, base.getVersionedUrl()) && ok;
+    }
+
     if (!snapshot && (element.hasChild("fixed") || element.hasChild("pattern")) && base != null) {
       ElementDefinition ed = getDefinitionFromBase(base, element.getNamedChildValue("id"), element.getNamedChildValue("path"));
       if (ed != null && (ed.hasFixed() || ed.hasPattern())) {

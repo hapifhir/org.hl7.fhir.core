@@ -18,9 +18,12 @@ import java.util.Set;
 
 
 /**
- * NOTE: the first parameter of several of these methods is an IResourceValidator. It is always null, and
- * implementations must not use it: it is there only so that existing implementations keep their signatures
- * (see IResourceValidator). What a call needs to know is in its other parameters
+ * NOTE: the first parameter of several of these methods is an IResourceValidator: the validator that is
+ * making the call. IResourceValidator is the validator's old interface, and it is deprecated: it is how an
+ * implementation reaches the validator's settings when the validator was created the old way (with its own
+ * settings and session), and it throws if the validator wasn't. Implementations written for the current API
+ * should not use it: what a call needs to know is in its other parameters. It can be null, when the call
+ * doesn't come from a validator
  */
 public interface IValidatorResourceFetcher {
 

@@ -47,9 +47,13 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
  *
  * <p>It is still an approximation, in these ways:</p>
  * <ul>
- *   <li>counted repeats: up to {@link #MAX_EXACT_REPEAT} are followed exactly. Above that, a fixed count of
- *   something with a fixed width (<code>[0-9a-f]{8}</code>) is still a fixed width, and anything else is taken
- *   as repeated without limit, so <code>(a+){5}</code> is malicious and <code>(a+){4}</code> is not</li>
+ *   <li>counted repeats: up to {@link #MAX_EXACT_REPEAT} are followed exactly - counting the counted repeats they
+ *   are inside, so <code>(a?){4}</code> is followed exactly and in <code>((a?){4}){4}</code> the inner one is not.
+ *   Above that, a fixed count of something with a fixed width (<code>[0-9a-f]{8}</code>) is still a fixed width
+ *   (and what's repeated is checked on its own for more than one way to match: <code>(a|a){40}</code> is
+ *   malicious), and anything else is taken as repeated without limit, so <code>(a+){5}</code> is malicious and
+ *   <code>(a+){4}</code> is not. The minimum of a repeat of a single character or class is followed exactly up
+ *   to {@link #MAX_EXACT_MINIMUM}, since it is often what tells one alternative from another</li>
  *   <li>a few ways to match the same text isn't reported, only a number of ways that grows without limit under
  *   a repeat: <code>a*a*</code> and <code>.*a.*</code> pass</li>
  *   <li>anchors, word boundaries, lookarounds and backreferences are taken to match anywhere; what's inside
@@ -73,7 +77,9 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
  * work a checker does for all the regexes it is given: a checker is made for a set of regexes that belong together
  * (all those of one validation session, say), so that content with a great many regexes that are expensive to
  * analyse can't take much time. Once the work is used up, no more regexes are analysed. Real content comes nowhere
- * near it - this is a defence against content built to be expensive. A checker also remembers the regexes it has
+ * near it - this is a defence against content built to be expensive. It does mean that content can stop the
+ * regexes that come after from being checked, by putting a few that are expensive to analyse first: whoever is
+ * checking is told ({@link #takeExhaustedNotice()}), and the check is advice to authors, not a defence. A checker also remembers the regexes it has
  * checked, so a regex that turns up many times is analysed once.</p>
  *
  * <p>Everything that takes more time than the length of the regex accounts for is counted as work (charge()): a unit
@@ -140,6 +146,8 @@ public class RegexChecker {
   public static final int MAX_DEPTH = 20;
   /** a counted repeat of up to this many is followed exactly (see above) */
   public static final int MAX_EXACT_REPEAT = 4;
+  /** a minimum count of a single character (or class) is followed exactly up to this many (see above) */
+  public static final int MAX_EXACT_MINIMUM = 16;
 
   /** the size of the automaton, and the work done on the regex, before it is reported as too complex to analyse */
   private static final int MAX_POSITIONS = 1000;
@@ -722,6 +730,8 @@ public class RegexChecker {
     /** -1 for no limit */
     final int max;
     final boolean possessive;
+    /** for Analysis.repeat(): the item repeated without limit, which is analysed on its own when this is a fixed number of a fixed width */
+    Repeat unlimited;
 
     Repeat(Node item, int min, int max, boolean possessive) {
       this.item = item;
@@ -1581,6 +1591,12 @@ public class RegexChecker {
       }
     }
 
+    /**
+     * how many times what is being built is repeated by the counted repeats around it that are followed exactly: a
+     * few of something that is itself a few of something is not a few
+     */
+    private int copies = 1;
+
     private Fragment repeat(Repeat rp, Automaton a) {
       if (rp.possessive) {
         enqueue(rp.item);
@@ -1590,33 +1606,63 @@ public class RegexChecker {
         return new Fragment();
       }
       Fragment f = new Fragment();
-      if (rp.max > 0 && rp.max <= MAX_EXACT_REPEAT) {
-        // exactly: min of them, then the rest optional, each only if the one before is there
-        Fragment optional = new Fragment();
-        for (int k = rp.min; k < rp.max; k++) {
-          optional = concat(a, build(rp.item, a), optional);
-          optional.nullable = true;
+      // exactly, if it's only a few - counting the repeats it is inside, unless it always matches the same number of
+      // characters: (a?){4} is 4 optional things, but ((a?){4}){4} is 16 of them, and has thousands of ways to match
+      boolean fixed = rp.max == rp.min && width(rp.item) >= 0;
+      if (rp.max > 0 && rp.max <= MAX_EXACT_REPEAT && (fixed || (long) copies * rp.max <= MAX_EXACT_REPEAT)) {
+        // min of them, then the rest optional, each only if the one before is there
+        int outer = copies;
+        copies = outer * rp.max;
+        try {
+          Fragment optional = new Fragment();
+          for (int k = rp.min; k < rp.max; k++) {
+            optional = concat(a, build(rp.item, a), optional);
+            optional.nullable = true;
+          }
+          for (int k = 0; k < rp.min; k++) {
+            f = concat(a, f, build(rp.item, a));
+          }
+          return concat(a, f, optional);
+        } finally {
+          copies = outer;
         }
-        for (int k = 0; k < rp.min; k++) {
-          f = concat(a, f, build(rp.item, a));
-        }
-        return concat(a, f, optional);
       }
-      if (rp.max == rp.min && width(rp.item) >= 0) {
-        // a fixed number of things of a fixed width: as good as a few of them
-        for (int k = 0; k < MAX_EXACT_REPEAT; k++) {
+      if (fixed) {
+        // a fixed number of things of a fixed width: as good as a few of them, as far as what's around it goes. But
+        // the item may itself match the same text in more than one way ((a|a){40}: 2 ways each time, 2^40 in all),
+        // and a few copies in a row don't show that. Repeated without limit it does, and with a fixed width nothing
+        // else does: where one repetition ends and the next starts is given. So that is analysed too, on its own
+        if (rp.unlimited == null) {
+          rp.unlimited = new Repeat(rp.item, 0, -1, false);
+        }
+        enqueue(rp.unlimited);
+        for (int k = 0; k < exactMinimum(rp); k++) {
           f = concat(a, f, build(rp.item, a));
         }
         return f;
       }
       // no limit, or too many to follow: any number of them, after the first few
-      for (int k = 1; k < Math.min(rp.min, MAX_EXACT_REPEAT); k++) {
+      for (int k = 1; k < exactMinimum(rp); k++) {
         f = concat(a, f, build(rp.item, a));
       }
       Fragment loop = build(rp.item, a);
       link(a, loop.last, loop.first);
       loop.nullable = loop.nullable || rp.min == 0;
       return concat(a, f, loop);
+    }
+
+    /**
+     * How many of a repeat's minimum are followed exactly, when it is more than a few. For a single character or class,
+     * more of them (fewer inside other counted repeats, so that the automaton stays small): how many there must be is
+     * often what tells one alternative from another ([a-z0-9]{5,8}|[0-9][a-z0-9]{3}), and if 5 or more is taken as 4 or
+     * more, alternatives that can't match the same text look as if they can
+     */
+    private int exactMinimum(Repeat rp) {
+      int limit = MAX_EXACT_REPEAT;
+      if (width(rp.item) == 1) {
+        limit = Math.max(MAX_EXACT_REPEAT, MAX_EXACT_MINIMUM / copies);
+      }
+      return Math.min(rp.min, limit);
     }
 
     /** the characters the node can consume */

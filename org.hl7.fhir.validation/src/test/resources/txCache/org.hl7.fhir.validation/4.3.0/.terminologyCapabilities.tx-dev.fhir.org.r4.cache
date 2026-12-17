@@ -8,7 +8,7 @@
     }],
     "url" : "http://hl7.org/fhir/4.0/StructureDefinition/extension-TerminologyCapabilities.closure"
   }],
-  "url" : "http://tx-dev.fhir.org/r4/TerminologyCapabilities/tx",
+  "url" : "https://tx-dev.fhir.org/r4/TerminologyCapabilities/tx",
   "name" : "FHIRTerminologyServer",
   "title" : "FHIR Terminology Server",
   "status" : "active",
@@ -12507,7 +12507,7 @@
   {
     "uri" : "http://www.ama-assn.org/go/cpt",
     "version" : [{
-      "value" : "2023",
+      "value" : "2027-1",
       "isDefault" : true
     }],
     "content" : "complete"

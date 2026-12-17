@@ -34,6 +34,11 @@ public class TextClientLogger extends BaseClientLogger {
   }
 
   @Override
+  protected String formatNoOutcome() {
+    return "\r\n\r\nNo outcome was recorded for this request" + EOLN;
+  }
+
+  @Override
   protected String formatFailure(String error, long elapsed) {
     return "\r\n\r\nNo Response (" + Utilities.describeDuration(elapsed) + "): \r\n" + EOLN + error + EOLN;
   }

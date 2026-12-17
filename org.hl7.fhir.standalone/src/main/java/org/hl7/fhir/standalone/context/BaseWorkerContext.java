@@ -1036,6 +1036,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       return new ValueSetExpansionOutcome(formatMessage(I18nConstants.ERROR_EXPANDING_VALUESET_RUNNING_WITHOUT_TERMINOLOGY_SERVICES), TerminologyServiceErrorClass.NOSERVICE, false);
     }
     txLog("$expand on " + txCache.summary(vs) + " on " + tc.getAddress());
+    if (txLog != null) {
+      txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
+    }
 
     try {
       // the parameters are built inside the request, so that if the server has lost its cache, they
@@ -1110,6 +1113,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         throw new FHIRException("Unable to find a server to expand '" + url + "'");
       }
       txLog("$expand " + url + " on " + tc.getAddress());
+      if (txLog != null) {
+        txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
+      }
 
       ValueSet result = tc.send(again -> tc.getClient().expandValueset(null, p));
       if (result != null) {
@@ -1277,6 +1283,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   private ValueSetExpansionOutcome expandOnServer(ValueSet vs, Parameters p, CacheToken cacheToken, TerminologyClientContext tc, ValueSetExpansionOutcome res) {
     List<String> allErrors = new ArrayList<>();
     txLog("$expand on " + txCache.summary(vs) + " on " + tc.getAddress());
+    if (txLog != null) {
+      txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
+    }
 
     try {
       // what the dependent resources add to p is taken off again if the server has lost its cache,
@@ -2696,9 +2705,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       if (tccs == null) {
         return false;
       }
-      // an R4 server says what the content is in the cross-version extension
-      String content = tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
-      return !"example".equals(content);
+      return !"example".equals(declaredContent(tccs));
     } catch (Exception e) {
       // not known: send it
       return false;
@@ -2750,8 +2757,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * server expands the compose, and uses an expansion it's sent only when there's no compose, or
    * when a code system the compose includes isn't one it has, or not in the version the compose
    * names. So the expansion is left out when there's a compose and the server lists every code
-   * system the compose names in its TerminologyCapabilities, in the version the compose names if
-   * it names one. When that isn't known, the value set is sent as it is. (The operation's
+   * system the compose names in its TerminologyCapabilities, as complete or a fragment, in the
+   * version the compose names if it names one. When that isn't known, the value set is sent as it is. (The operation's
    * own valueSet goes without its expansion whenever there's a compose: addServerValidationParameters.)
    * VSAC value sets in IG packages carry their expansions: tx.fhir.org was sent 12 MB of them (RxNorm
    * medication value sets) with every new cache, and expanded the compose anyway (2026-12)
@@ -2769,12 +2776,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return cr;
       }
       for (ConceptSetComponent inc : vs.getCompose().getIncludeList()) {
-        if ((inc.hasSystem() && !tc.supportsSystem(systemAndVersion(inc))) || hasUnresolvedImport(inc, vs)) {
+        if ((inc.hasSystem() && !serverCanExpand(tc, systemAndVersion(inc))) || hasUnresolvedImport(inc, vs)) {
           return cr;
         }
       }
       for (ConceptSetComponent exc : vs.getCompose().getExcludeList()) {
-        if ((exc.hasSystem() && !tc.supportsSystem(systemAndVersion(exc))) || hasUnresolvedImport(exc, vs)) {
+        if ((exc.hasSystem() && !serverCanExpand(tc, systemAndVersion(exc))) || hasUnresolvedImport(exc, vs)) {
           return cr;
         }
       }
@@ -2783,6 +2790,26 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       return cr;
     }
     return copyWithoutExpansion(vs);
+  }
+
+  /**
+   * Whether the server can expand an include of the code system (in the version, if one is named): it lists it in
+   * its TerminologyCapabilities, and says that what it has is complete or a fragment. A code system it lists as an
+   * example, as not-present or as a supplement, or without saying what content it has, may not be one it can
+   * expand, and then the expansion it's sent is its only answer
+   */
+  private boolean serverCanExpand(TerminologyClientContext tc, String system) throws IOException {
+    TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs = tc.findSystemDeclaration(system);
+    if (tccs == null) {
+      return false;
+    }
+    String content = declaredContent(tccs);
+    return "complete".equals(content) || "fragment".equals(content);
+  }
+
+  /** what a server says the content of a code system it lists is (an R4 server says it in the cross-version extension). null if it doesn't say */
+  private String declaredContent(TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs) {
+    return tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
   }
 
   /**
@@ -2801,14 +2828,20 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   /**
    * A copy of the value set to send to a terminology server in place of one that has both a compose
-   * and an expansion, where the server is to work from the compose: what identifies the value set,
-   * its extensions (they say how the compose is processed) and the compose. The expansion isn't
+   * and an expansion, where the server is to work from the compose: what identifies the value set
+   * (and where it came from), its implicit rules, its extensions (they say how the compose is processed) and the compose. The expansion isn't
    * copied (it can be megabytes), nor the narrative or the descriptive content, which the server
    * doesn't use
    */
   private ValueSet copyWithoutExpansion(ValueSet vs) {
     ValueSet copy = new ValueSet();
     copy.setId(vs.getId());
+    // (implicit rules decide whether the value set can be used at all, and the package it came from decides
+    // which versions of what it refers to are the ones it means: addDependentResources)
+    if (vs.hasImplicitRulesElement()) {
+      copy.setImplicitRulesElement(vs.getImplicitRulesElement().copy(Base.COPY_NOTHING));
+    }
+    copy.setSourcePackage(vs.getSourcePackage());
     if (vs.hasMeta()) {
       copy.setMeta(vs.getMeta().copy(Base.COPY_NOTHING));
     }

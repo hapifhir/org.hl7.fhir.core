@@ -52,9 +52,10 @@ public class LoggingInterceptor implements Interceptor{
       final Response response;
       try {
         response = chain.proceed(chain.request());
-      } catch (IOException | RuntimeException e) {
+      } catch (IOException | RuntimeException | Error e) {
         // no response to log, but the request has been logged: say what became of it, or the log
-        // shows a request with no answer, and nothing about the time it took to fail
+        // shows a request with no answer, and nothing about the time it took to fail. (An Error too: the
+        // validator's HTTP server catches whatever a request throws, and carries on with the same client)
         logFailure(logger, id, e, start);
         throw e;
       }
@@ -66,7 +67,7 @@ public class LoggingInterceptor implements Interceptor{
         byte[] bodyBytes;
         try {
           bodyBytes = response.body().bytes();
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException | RuntimeException | Error e) {
           // the response started, but reading the body failed (e.g. a read timeout)
           logFailure(logger, id, e, start);
           throw e;
@@ -87,7 +88,7 @@ public class LoggingInterceptor implements Interceptor{
       }
     }
 
-    private static void logFailure(ToolingClientLogger logger, String id, Exception e, long start) {
+    private static void logFailure(ToolingClientLogger logger, String id, Throwable e, long start) {
       if (logger != null) {
         logger.logFailure(id, e.getClass().getSimpleName() + (e.getMessage() != null ? ": " + e.getMessage() : ""), System.currentTimeMillis() - start);
       }
