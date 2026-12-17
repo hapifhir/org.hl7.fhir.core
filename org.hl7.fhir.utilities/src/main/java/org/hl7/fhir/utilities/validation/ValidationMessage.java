@@ -86,8 +86,7 @@ public class ValidationMessage implements Comparator<ValidationMessage>, Compara
     Publisher, // publishing logic: IG publisher, core doing publishing things, kindling etc
     HtmlChecker, // IG publishers's HTML checking
     ProfileComparer, // In the comparison engine
-    TerminologyEngine, // terminology logic including inside the instance validator
-    IPAValidator // in the IPS Validator
+    TerminologyEngine // terminology logic including inside the instance validator
   }
 
   public enum IssueSeverity {

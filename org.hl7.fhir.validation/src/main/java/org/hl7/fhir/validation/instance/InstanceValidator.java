@@ -9466,8 +9466,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public void validate(Object context, List<ValidationMessage> errors, String initialPath, org.hl7.fhir.services.elementmodel.Element element) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      validate(makeFrame(context, errors), initialPath, element);
+      validate(frame, initialPath, element);
     } finally {
       closeFrame();
     }
@@ -9475,8 +9476,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public void validate(Object context, List<ValidationMessage> errors, String initialPath, org.hl7.fhir.services.elementmodel.Element element, String profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      validate(makeFrame(context, errors), initialPath, element, profile);
+      validate(frame, initialPath, element, profile);
     } finally {
       closeFrame();
     }
@@ -9484,8 +9486,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public void validate(Object context, List<ValidationMessage> errors, String initialPath, org.hl7.fhir.services.elementmodel.Element element, List<StructureDefinition> profiles) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      validate(makeFrame(context, errors), initialPath, element, profiles);
+      validate(frame, initialPath, element, profiles);
     } finally {
       closeFrame();
     }
@@ -9493,8 +9496,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, InputStream stream, FhirFormat format) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), stream, format);
+      return validate(frame, stream, format);
     } finally {
       closeFrame();
     }
@@ -9502,8 +9506,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, InputStream stream, FhirFormat format, String profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), stream, format, profile);
+      return validate(frame, stream, format, profile);
     } finally {
       closeFrame();
     }
@@ -9511,8 +9516,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, InputStream stream, FhirFormat format, List<StructureDefinition> profiles) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), stream, format, profiles);
+      return validate(frame, stream, format, profiles);
     } finally {
       closeFrame();
     }
@@ -9520,8 +9526,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.hl7.fhir.model.core.Resource resource) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), resource);
+      return validate(frame, resource);
     } finally {
       closeFrame();
     }
@@ -9529,8 +9536,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.hl7.fhir.model.core.Resource resource, String profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), resource, profile);
+      return validate(frame, resource, profile);
     } finally {
       closeFrame();
     }
@@ -9538,8 +9546,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.hl7.fhir.model.core.Resource resource, List<StructureDefinition> profiles) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), resource, profiles);
+      return validate(frame, resource, profiles);
     } finally {
       closeFrame();
     }
@@ -9547,8 +9556,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Element element) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), element);
+      return validate(frame, element);
     } finally {
       closeFrame();
     }
@@ -9556,8 +9566,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Element element, String profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), element, profile);
+      return validate(frame, element, profile);
     } finally {
       closeFrame();
     }
@@ -9565,8 +9576,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Element element, List<StructureDefinition> profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), element, profile);
+      return validate(frame, element, profile);
     } finally {
       closeFrame();
     }
@@ -9574,8 +9586,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Document document) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), document);
+      return validate(frame, document);
     } finally {
       closeFrame();
     }
@@ -9583,8 +9596,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Document document, String profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), document, profile);
+      return validate(frame, document, profile);
     } finally {
       closeFrame();
     }
@@ -9592,8 +9606,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Document document, List<StructureDefinition> profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), document, profile);
+      return validate(frame, document, profile);
     } finally {
       closeFrame();
     }
@@ -9601,8 +9616,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, JsonObject object) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), object);
+      return validate(frame, object);
     } finally {
       closeFrame();
     }
@@ -9610,8 +9626,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, JsonObject object, String profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), object, profile);
+      return validate(frame, object, profile);
     } finally {
       closeFrame();
     }
@@ -9619,8 +9636,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, JsonObject object, List<StructureDefinition> profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
     try {
-      return validate(makeFrame(context, errors), object, profile);
+      return validate(frame, object, profile);
     } finally {
       closeFrame();
     }

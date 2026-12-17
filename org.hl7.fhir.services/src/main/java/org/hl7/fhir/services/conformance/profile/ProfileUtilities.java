@@ -842,7 +842,7 @@ public class ProfileUtilities {
                 updateFromDefinition(existing, e, profileName, false, url, base, derived, "StructureDefinition.differential.element["+i+"]", mappingDetails, false);
               } else {
                 int insertionPoint = findLastChildForParent(e.getPath(), derived.getSnapshot().getElementList());
-                ElementDefinition outcome = updateURLs(url, webUrl, e.copy(Base.COPY_DATA), true);
+                ElementDefinition outcome = updateURLs(url, webUrl, e.copy(Base.COPY_DATA), derived, true);
                 e.setUserData(UserDataNames.SNAPSHOT_GENERATED_IN_SNAPSHOT, outcome);
                 markExtensions(outcome, true, derived);
                 derived.getSnapshot().getElementList().add(insertionPoint, outcome);
@@ -1369,7 +1369,7 @@ public class ProfileUtilities {
        // don't do this. should already be in snapshot ... addInheritedElementsForSpecialization(snapshot, focus, sd.getBaseDefinition(), path, url, weburl);
        for (ElementDefinition ed : sd.getSnapshot().getElementList()) {
          if (ed.getPath().contains(".")) {
-           ElementDefinition outcome = updateURLs(url, weburl, ed.copy(Base.COPY_DATA), true);
+           ElementDefinition outcome = updateURLs(url, weburl, ed.copy(Base.COPY_DATA), sd, true);
            outcome.setPath(outcome.getPath().replace(sd.getTypeName(), path));
            markExtensions(outcome, false, sd);
            snapshot.getElementList().add(outcome);
@@ -2484,7 +2484,7 @@ public class ProfileUtilities {
    * @param element - the Element to update
    * @return - the updated Element
    */
-  public ElementDefinition updateURLs(String url, String webUrl, ElementDefinition element, boolean processRelatives) {
+  public ElementDefinition updateURLs(String url, String webUrl, ElementDefinition element, StructureDefinition sd, boolean processRelatives) {
     if (element != null) {
       ElementDefinition defn = element;
       if (defn.hasBinding() && defn.getBinding().hasValueSet() && defn.getBinding().getValueSet().startsWith("#"))
@@ -2500,32 +2500,33 @@ public class ProfileUtilities {
         }
       }
       if (webUrl != null) {
+        String sourceDefinitionUrl = sd == null ? null : sd.getUrl();
         // also, must touch up the markdown
         if (element.hasDefinition()) {
           String original = element.getDefinition();
-          element.setDefinition(processRelativeUrls(element.getDefinition(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, processRelatives));
+          element.setDefinition(processRelativeUrls(element.getDefinition(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, sourceDefinitionUrl, processRelatives));
           keepOriginalMarkdown(element.getDefinitionElement(), original);
         }
         if (element.hasComment()) {
           String original = element.getComment();
-          element.setComment(processRelativeUrls(element.getComment(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, processRelatives));
+          element.setComment(processRelativeUrls(element.getComment(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, sourceDefinitionUrl, processRelatives));
           keepOriginalMarkdown(element.getCommentElement(), original);
         }
         if (element.hasRequirements()) {
           String original = element.getRequirements();
-          element.setRequirements(processRelativeUrls(element.getRequirements(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, processRelatives));
+          element.setRequirements(processRelativeUrls(element.getRequirements(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, sourceDefinitionUrl, processRelatives));
           keepOriginalMarkdown(element.getRequirementsElement(), original);
         }
         if (element.hasMeaningWhenMissing()) {
-          element.setMeaningWhenMissing(processRelativeUrls(element.getMeaningWhenMissing(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, processRelatives));
+          element.setMeaningWhenMissing(processRelativeUrls(element.getMeaningWhenMissing(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, sourceDefinitionUrl, processRelatives));
         }
         if (element.hasBinding() && element.getBinding().hasDescription()) {
-          element.getBinding().setDescription(processRelativeUrls(element.getBinding().getDescription(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, processRelatives));
+          element.getBinding().setDescription(processRelativeUrls(element.getBinding().getDescription(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, sourceDefinitionUrl, processRelatives));
         }
         for (Extension ext : element.getExtensionList()) {
           if (ext.hasValueMarkdownType()) {
             MarkdownType md = ext.getValueMarkdownType();
-            md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, processRelatives));
+            md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, sourceDefinitionUrl, processRelatives));
           }
         }
       }
@@ -2535,7 +2536,14 @@ public class ProfileUtilities {
 
   
   public String processRelativeUrls(String markdown, String webUrl, String basePath, List<String> resourceNames, Set<String> localFilenames, boolean processRelatives) {
-    String sourceDefinitionUrl = null; // in order to get page resolution fully ready, this has to be passed in as a parameter
+    return processRelativeUrls(markdown, webUrl, basePath, resourceNames, localFilenames, null, processRelatives);
+  }
+
+  /**
+   * @param sourceDefinitionUrl the url of the StructureDefinition the markdown comes from, if known: relative links are
+   *   resolved against the pages of the package it comes from first (see TargetPageSet)
+   */
+  public String processRelativeUrls(String markdown, String webUrl, String basePath, List<String> resourceNames, Set<String> localFilenames, String sourceDefinitionUrl, boolean processRelatives) {
     if (markdown == null) {
       return "";
     }

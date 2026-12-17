@@ -271,7 +271,7 @@ public class ValueSetProcessBase {
       if (resource.getExperimental() && !experimentalCanDependOn(dependent, dependentStatus)) {
         addToIssues(issues, makeStatusIssue(path, "experimental", I18nConstants.MSG_EXPERIMENTAL, resource));
       } else if (!statusOk) {
-        addToIssues(issues, makeStatusIssue(path, "draft", I18nConstants.MSG_DRAFT, resource));
+        addToIssues(issues, makeStatusIssue(path, "draft", I18nConstants.MSG_DRAFT_SRC_STATUS, resource, dependent));
       }
     } else {
       if (resource.getExperimental()) {
@@ -291,6 +291,18 @@ public class ValueSetProcessBase {
     iss.get(0).setUserData(UserDataNames.tx_status_msg_value, new UriType(resource.getVersionedUrl()));
     ExtensionUtilities.setStringExtension(iss.get(0), ExtensionDefinitions.EXT_ISSUE_MSG_ID, msg);
     
+    return iss;
+  }
+
+  private List<OperationOutcomeIssueComponent> makeStatusIssue(String path, String id, String msg, CanonicalResource resource, CanonicalResource source) {
+    List<OperationOutcomeIssueComponent> iss = makeIssue(IssueSeverity.INFORMATION, IssueType.BUSINESSRULE, null,
+      context.formatMessage(msg, resource.getVersionedUrl(), source.getVersionedUrl(), resource.fhirType(), source.hasStatus() ? source.getStatus().toCode() : "(no status)", source.fhirType()), OpIssueCode.StatusCheck, null, msg);
+
+    // this is a testing hack - see TerminologyServiceTests
+    iss.get(0).setUserData(UserDataNames.tx_status_msg_name, "warning-"+id);
+    iss.get(0).setUserData(UserDataNames.tx_status_msg_value, new UriType(resource.getVersionedUrl()));
+    ExtensionUtilities.setStringExtension(iss.get(0), ExtensionDefinitions.EXT_ISSUE_MSG_ID, msg);
+
     return iss;
   }
   

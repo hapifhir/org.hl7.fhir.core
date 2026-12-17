@@ -257,7 +257,7 @@ public class ValueSetProcessBase {
 
   private List<OperationOutcomeIssueComponent> makeStatusIssue(String path, String id, String msg, CanonicalResource resource, CanonicalResource source) {
     List<OperationOutcomeIssueComponent> iss = makeIssue(IssueSeverity.INFORMATION, IssueType.BUSINESSRULE, null,
-      context.formatMessage(msg, resource.getVersionedUrl(), source.getVersionedUrl(), resource.fhirType(), source.getStatus().toCode(), source.fhirType()), OpIssueCode.StatusCheck, null, msg);
+      context.formatMessage(msg, resource.getVersionedUrl(), source.getVersionedUrl(), resource.fhirType(), source.hasStatus() ? source.getStatus().toCode() : "(no status)", source.fhirType()), OpIssueCode.StatusCheck, null, msg);
 
     // this is a testing hack - see TerminologyServiceTests
     iss.get(0).setUserData(UserDataNames.tx_status_msg_name, "warning-"+id);
