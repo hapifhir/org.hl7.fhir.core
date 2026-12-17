@@ -261,6 +261,8 @@ public class BundleValidator extends BaseValidator {
         } else {
           excluded.add(notes.section);
           warning(hostContext.getFrame(), errors, "2026-12-09", IssueType.INFORMATIONAL, notes.section.line(), notes.section.col(), path, false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_EXCLUDED, PATIENT_NOTES_TITLE);
+          // the sections inside it are left out with it: each is reported where it is too
+          warnExcludedSubSections(hostContext.getFrame(), errors, notes.section, path);
         }
       }
     }
@@ -346,6 +348,17 @@ public class BundleValidator extends BaseValidator {
       findPatientNotes(comp, ENTRY + "[0].resource", false, res);
     }
     return res;
+  }
+
+  /** a warning on each section, at any depth, inside a patient notes section that the signatures leave out */
+  private void warnExcludedSubSections(ValidationFrame frame, List<ValidationMessage> errors, Element parent, String path) {
+    int i = 0;
+    for (Element section : parent.getChildrenByName("section")) {
+      String spath = path + ".section[" + i + "]";
+      i++;
+      warning(frame, errors, "2026-12-18", IssueType.INFORMATIONAL, section.line(), section.col(), spath, false, I18nConstants.BUNDLE_SIGNATURE_PATIENT_NOTES_SECTION_EXCLUDED);
+      warnExcludedSubSections(frame, errors, section, spath);
+    }
   }
 
   private void findPatientNotes(Element parent, String path, boolean nested, List<PatientNotesSection> res) {
@@ -1698,7 +1711,7 @@ public class BundleValidator extends BaseValidator {
     Element when = signature.getNamedChild("when");
     if (when == null) {
       if (provenance == null) {
-        rule(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN);
+        ok = rule(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN) && ok;
       }
     } else if (sigTime != null) {
       ok = checkTimesAgree(frame, errors, stack, sigTime, sigT, when.primitiveValue(), mismatchMsgId) && ok;

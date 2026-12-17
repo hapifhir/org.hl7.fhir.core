@@ -918,16 +918,30 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
   }
 
+  /**
+   * the FHIRPath engine for evaluating or checking an expression outside a validation, with the FHIRPath settings
+   * (double quotes, implicit string conversion, case insensitive types) of the engine's settings, as a call to
+   * validate() sets them (InstanceValidator.applyFHIRPathSettings). The validator is a new one, so the engine is too
+   */
+  private FHIRPathEngine fhirPathEngine() throws FHIRException, IOException {
+    FHIRPathEngine fpe = this.getValidator(null).getFHIRPathEngine();
+    ValidatorSettings settings = getValidatorSettings();
+    fpe.setAllowDoubleQuotes(settings.isAllowDoubleQuotesInFHIRPath());
+    fpe.setDoImplicitStringConversion(settings.isDoImplicitFHIRPathStringConversion());
+    fpe.setFhirPathTypesCaseInsensitive(settings.isFhirPathTypesCaseInsensitive());
+    return fpe;
+  }
+
   public String evaluateFhirPath(String source, String expression) throws FHIRException, IOException {
     Content cnt = igLoader.loadContent(source, "validate", false, true);
-    FHIRPathEngine fpe = this.getValidator(null).getFHIRPathEngine();
+    FHIRPathEngine fpe = fhirPathEngine();
     Element e = Manager.parseSingle(context, new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType());
     ExpressionNode exp = fpe.parse(expression);
     return fpe.evaluateToString(fhirPathContext(), e, e, e, exp);
   }
 
   public String evaluateFhirPath(byte[] resource, FhirFormat format, String expression) throws FHIRException, IOException {
-    FHIRPathEngine fpe = this.getValidator(null).getFHIRPathEngine();
+    FHIRPathEngine fpe = fhirPathEngine();
     Element e = Manager.parseSingle(context, new ByteArrayInputStream(resource), format);
     ExpressionNode exp = fpe.parse(expression);
     return fpe.evaluateToString(fhirPathContext(), e, e, e, exp);
@@ -947,7 +961,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    */
   public OperationOutcome checkFhirPath(String type, String expression) throws IOException {
     List<ValidationMessage> messages = new ArrayList<>();
-    FHIRPathEngine fpe = this.getValidator(null).getFHIRPathEngine();
+    FHIRPathEngine fpe = fhirPathEngine();
     ExpressionNode exp = null;
     try {
       exp = fpe.parse(expression);
@@ -1215,7 +1229,20 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    * session - those go with each call, in the ValidationFrame. See getValidatorSettings
    */
   public InstanceValidator getValidator(FhirFormat format) throws FHIRException, IOException {
-    InstanceValidator validator = new InstanceValidator(context, null, null);
+    return setUpValidator(new InstanceValidator(context, null, null), format);
+  }
+
+  /**
+   * A validator created the old way: it holds settings made from the parameters (as getValidatorSettings(parameters)
+   * makes them) and a session of its own, and is used through the deprecated methods - from one thread, one call at
+   * a time. Use getValidator(format), and pass the settings from getValidatorSettings(parameters) in a ValidationFrame
+   */
+  @Deprecated(forRemoval = true)
+  public InstanceValidator getValidator(FhirFormat format, InstanceValidatorParameters instanceValidatorParameters) throws FHIRException, IOException {
+    return setUpValidator(new InstanceValidator(context, null, null, new ValidatorSession(), getValidatorSettings(instanceValidatorParameters)), format);
+  }
+
+  private InstanceValidator setUpValidator(InstanceValidator validator, FhirFormat format) throws FHIRException, IOException {
     context.getTxClientManager().setUsage("validation");
     if (language != null) {
       if (locale == null) {

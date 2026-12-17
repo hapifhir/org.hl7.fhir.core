@@ -88,7 +88,8 @@ class FHIRBaseToolingClientTests {
   void aCacheIdReplacesOneGivenAsAClientHeader() {
     FHIRBaseToolingClient client = new FHIRBaseToolingClient();
     client.setClientHeaders(List.of(new HTTPHeader("x-cache-id", "from-header"), new HTTPHeader("X-One", "a")));
-    assertEquals("from-header", value(client.generateHeaders(false), "X-Cache-Id"));
+    // a cache id given as a client header is never sent: only the one from setCacheId is
+    assertNull(value(client.generateHeaders(false), "X-Cache-Id"));
     client.setCacheId("cache-1");
     // value() fails if there are two
     assertEquals("cache-1", value(client.generateHeaders(false), "X-Cache-Id"));

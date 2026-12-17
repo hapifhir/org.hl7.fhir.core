@@ -941,12 +941,16 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     if (frame.getSettings().getAiService() == null) {
       return;
     }
-    if (frame.getTextsToCheck().isEmpty()) {
+    // only the texts found since the last check: a call that validates several fragments checks after each one
+    List<CodeAndTextValidationRequest> texts = frame.getTextsToCheck();
+    int from = frame.getTextsChecked();
+    frame.setTextsChecked(texts.size());
+    if (from >= texts.size()) {
       return;
     }
       long aiStartTime = System.nanoTime();
       List<CodeAndTextValidationRequest> list = new ArrayList<>();
-      for (CodeAndTextValidationRequest tt : frame.getTextsToCheck()) {
+      for (CodeAndTextValidationRequest tt : new ArrayList<>(texts.subList(from, texts.size()))) {
         // a copy: these are just for this check, not the validator's own settings (#2850)
         ValidationResult vr = context.validateCode(frame.getSettings().copy().setDisplayWarningMode(false).setLanguages(tt.getLang()), tt.getSystem(), null, tt.getCode(), tt.getText());
         if (!vr.isOk()) {
@@ -982,6 +986,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   protected void clearInternalState(ValidationFrame frame, Element element, List<StructureDefinition> profiles) {
     frame.getSession().getFetchCache().put(element.fhirType() + "/" + element.getIdBase(), element);
     setParents(element);
+    // temporary work around - will be removed in the next round, but we're doing things in order
     applyFHIRPathSettings(frame);
     // Start validation time out tracker; set timeout to global setting (default 0 if null)
     frame.getTimeTracker().initializeValidationTimeout(frame.getSettings().getTimeout() == null ? 0 : frame.getSettings().getTimeout().getTimeoutMillis());
@@ -9405,11 +9410,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
     checkSettings();
     checkSession();
-    singleThreadExecuting = true;
+    // as before the refactor: the resources seen and fetched are forgotten at the start of each call. The profile
+    // lookups and the status warnings last as long as the validator, as they always did
+    singleThreadSession.getFetchCache().clear();
     singleThreadFrame = new ValidationFrame(singleThreadSettings, singleThreadSession, context, errors);
     singleThreadFrame.setNoCheckAggregation(singleThreadNoCheckAggregation);
     singleThreadFrame.setExample(singleThreadExample);
     singleThreadTimeTracker = singleThreadFrame.getTimeTracker();
+    singleThreadExecuting = true;
     return singleThreadFrame;
   }
 
@@ -9647,7 +9655,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   @Deprecated(forRemoval = true)
   public InstanceValidator(@Nonnull IWorkerContext theContext, @Nullable IHostApplicationServices hostServices, @Nullable XVerExtensionManager xverManager, @Nullable ValidatorSession session, @Nonnull ValidatorSettings settings) {
     this(theContext, hostServices, xverManager);
-    singleThreadSession = session;
+    // as before the refactor: a validator created with no session makes its own
+    singleThreadSession = session != null ? session : new ValidatorSession();
     singleThreadSettings = settings;
   }
 
@@ -9783,12 +9792,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   @Deprecated(forRemoval = true)
   public boolean isDoImplicitFHIRPathStringConversion() {
-    return fpe.isDoImplicitStringConversion();
+    checkSettings();
+    return singleThreadSettings.isDoImplicitFHIRPathStringConversion();
   }
 
   @Deprecated(forRemoval = true)
   public void setDoImplicitFHIRPathStringConversion(boolean doImplicitFHIRPathStringConversion) {
-    fpe.setDoImplicitStringConversion(doImplicitFHIRPathStringConversion);
+    checkSettings();
+    singleThreadSettings.setDoImplicitFHIRPathStringConversion(doImplicitFHIRPathStringConversion);
   }
 
   /**
@@ -9797,12 +9808,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
    */
   @Deprecated(forRemoval = true)
   public boolean isFhirPathTypesCaseInsensitive() {
-    return fpe.isFhirPathTypesCaseInsensitive();
+    checkSettings();
+    return singleThreadSettings.isFhirPathTypesCaseInsensitive();
   }
 
   @Deprecated(forRemoval = true)
   public void setFhirPathTypesCaseInsensitive(boolean fhirPathTypesCaseInsensitive) {
-    fpe.setFhirPathTypesCaseInsensitive(fhirPathTypesCaseInsensitive);
+    checkSettings();
+    singleThreadSettings.setFhirPathTypesCaseInsensitive(fhirPathTypesCaseInsensitive);
   }
 
   @Deprecated(forRemoval = true)

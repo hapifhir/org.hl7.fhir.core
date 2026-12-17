@@ -72,6 +72,33 @@ public class ProfileValidator extends BaseValidator {
     fpe.setAllowDoubleQuotes(allowDoubleQuotesInFHIRPath);
   }
 
+  @Deprecated(forRemoval = true)
+  private ValidatorSettings singleThreadSettings;
+  @Deprecated(forRemoval = true)
+  private ValidatorSession singleThreadSession;
+
+  /**
+   * The constructor from before the validator was made thread safe: the settings and the session are kept, and used
+   * by validate(profile, forBuild). Use ProfileValidator(context, xverManager) and validate(frame, profile, forBuild)
+   */
+  @Deprecated(forRemoval = true)
+  public ProfileValidator(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, ValidatorSession session) {
+    this(context, xverManager);
+    singleThreadSettings = settings;
+    singleThreadSession = session != null ? session : new ValidatorSession();
+  }
+
+  /**
+   * Only for a validator made with the deprecated constructor
+   */
+  @Deprecated(forRemoval = true)
+  public List<ValidationMessage> validate(StructureDefinition profile, boolean forBuild) {
+    if (singleThreadSettings == null) {
+      throw new IllegalStateException("This ProfileValidator was not created with settings: use validate(frame, profile, forBuild)");
+    }
+    return validate(new ValidationFrame(singleThreadSettings, singleThreadSession, new ArrayList<>()), profile, forBuild);
+  }
+
   public boolean isCheckAggregation() {
     return checkAggregation;
   }

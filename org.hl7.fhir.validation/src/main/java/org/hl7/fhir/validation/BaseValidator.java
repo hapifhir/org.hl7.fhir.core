@@ -101,10 +101,9 @@ public class BaseValidator {
    *   profiles in the worker context, so whichever call parses an expression first decides it for all),
    *   fhirPathTypesCaseInsensitive (type check and execution) and doImplicitStringConversion (execution). For now
    *   each call sets the three flags on the shared engine as it starts (InstanceValidator.applyFHIRPathSettings),
-   *   which is only right while one call runs at a time. Uses of the engine that are not a call to validate()
-   *   don't set them at all: ValidationEngine.evaluateFhirPath() and checkFhirPath() (the CLI's -fhirpath, and the
-   *   HTTP server's FHIRPath handlers) run with the engine's defaults, whatever the settings say. Parked with the
-   *   rest. The engine also holds other state for one call (location, typeWarnings, traceLog, tracer). Cloning the engine per frame was considered and parked: the engine needs a
+   *   which is only right while one call runs at a time. ValidationEngine.evaluateFhirPath() and checkFhirPath()
+   *   (the CLI's -fhirpath, and the HTTP server's FHIRPath handlers) set them from the engine's settings on the
+   *   engine of a new validator, which nothing else uses. Parked with the rest. The engine also holds other state for one call (location, typeWarnings, traceLog, tracer). Cloning the engine per frame was considered and parked: the engine needs a
    *   per-call object of its own, like ValidationFrame. To be discussed with the HAPI team (hapi-fhir constructs
    *   engines directly; it doesn't subclass FHIRPathEngine).
    * - InstanceValidator additional resources (additionalResourcesTried, additionalResourceNames,
@@ -125,6 +124,26 @@ public class BaseValidator {
    *   - ValidatorSettings.certificates: CertificateScanner adds the certificate files it reads from the certificate
    *     folders to the settings' map as it looks for a key (BundleValidator), and a settings object can be shared
    *     by calls (the IG publisher has one for the build).
+   * - Marks for one call kept on the Elements: InstanceValidator records on an Element that this call has already
+   *   done something to it, as user data keyed by the frame's execution id (or the session id): the base64 check
+   *   (VALIDATION_FLAG_BASE64), the xhtml outcome (XhtmlValidationOutcome), the contained id check
+   *   (validator_contained_Id), the invariants already executed (EXECUTION_ID), and the attachment content
+   *   (AttachmentContent, by session). An Element can be in more than one call at once - one from a shared session's
+   *   fetch cache, say - and then two calls overwrite each other's marks: each can redo work, and repeat messages
+   *   the mark was there to give once. Only a problem with concurrent calls. The marks belong in the
+   *   frame (by Element identity), not on the Element.
+   *
+   * To check (raised in the review of the refactor):
+   * - Bundle entries validated first as a reference target: if entry B is validated as the target of a reference from
+   *   entry A, the tracker's cached result makes InstanceValidator.startInner return early when B's own entry is
+   *   validated, and checkSpecials never runs for it. Looks like it predates the refactor. Is it intended?
+   * - StructureDefinitionValidator: checkOnTypes is now given the outer valContext, not a context whose appContext is
+   *   the invariant element. Does any fetcher or policy advisor depend on the old appContext?
+   * - BasePolicyAdvisorForFullValidation.getImpliedProfilesForResource now uses the resource's context, not the
+   *   validator's. The two differ in cross-version validation: which one is right?
+   * - DateTimeUtil.applyDatePrecision (utilities) maps precision 10 to the date only, and throws for 12. If FHIRPath
+   *   defines 10 and 12 as hour and minute, lowBoundary(10) and lowBoundary(12) are wrong. Predates the refactor (it
+   *   is next to a fix in it).
    *
    * To be decided:
    * - appContext in callbacks: five of the calls the InstanceValidator makes to the policy advisor and the fetcher

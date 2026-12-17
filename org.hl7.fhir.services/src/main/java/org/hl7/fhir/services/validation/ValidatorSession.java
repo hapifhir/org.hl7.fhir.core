@@ -30,6 +30,8 @@ import java.util.Set;
  *       of the session, without the fetcher being asked again. (Before the session existed, the
  *       validator forgot these at the start of every call.)</li>
  *   <li>Every resource that has been validated or fetched stays in memory until the session is closed</li>
+ *   <li>The session tracks status warnings so that applications do not get informed that some particular
+ *       resource is draft more than once in a session</li>
  * </ul>
  * An application that wants none of this - every call starting from nothing, as the validator once
  * did - passes a new session to each call. One that validates a set of resources that refer to each

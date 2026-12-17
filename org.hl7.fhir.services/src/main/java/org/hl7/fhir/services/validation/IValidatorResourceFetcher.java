@@ -24,6 +24,9 @@ import java.util.Set;
  * settings and session), and it throws if the validator wasn't. Implementations written for the current API
  * should not use it: what a call needs to know is in its other parameters. It can be null, when the call
  * doesn't come from a validator
+ *
+ * this interface will have breaking changes or be deprecated in the future - part of the rework of the InstanceValidator refactor
+ *
  */
 public interface IValidatorResourceFetcher {
 

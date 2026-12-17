@@ -211,6 +211,8 @@ public class StructureDefinitionValidator extends BaseValidator {
         List<Element> snapshots = src.getChildrenByName("snapshot");
         boolean logical = "logical".equals(src.getNamedChildValue("kind", false));
         boolean constraint = "constraint".equals(src.getNamedChildValue("derivation", false));
+        // the differential's elements by id, for the snapshot's checks. null when there's no differential: an empty
+        // map is a differential whose elements have no ids
         Map<String, Element> diffById = new HashMap<>();
         for (Element differential : differentials) {
           ok = validateElementList(valContext, errors, differential, stack.push(differential, -1, null, null), false, snapshots.size() > 0, sd, typeName, logical, constraint, src.getNamedChildValue("type", false), src.getNamedChildValue("url", false), src.getNamedChildValue("version", false), src.getNamedChildValue("type", false), base, experimental, null) && ok;
@@ -222,7 +224,7 @@ public class StructureDefinitionValidator extends BaseValidator {
           }
         }
         for (Element snapshotE : snapshots) {
-          ok = validateElementList(valContext, errors, snapshotE, stack.push(snapshotE, -1, null, null), true, true, sd, typeName, logical, constraint, src.getNamedChildValue("type", false), src.getNamedChildValue("url", false), src.getNamedChildValue("version", false), src.getNamedChildValue("type", false), base, experimental, diffById) && ok;
+          ok = validateElementList(valContext, errors, snapshotE, stack.push(snapshotE, -1, null, null), true, true, sd, typeName, logical, constraint, src.getNamedChildValue("type", false), src.getNamedChildValue("url", false), src.getNamedChildValue("version", false), src.getNamedChildValue("type", false), base, experimental, differentials.isEmpty() ? null : diffById) && ok;
         }
         if (!(differentials.isEmpty() && snapshots.isEmpty())) {
           ok = checkPossibleValues(valContext.getFrame(), errors, sd, stack.push(snapshots.isEmpty() ? differentials.get(0) : snapshots.get(0), -1, null, null)) && ok;
@@ -908,7 +910,7 @@ public class StructureDefinitionValidator extends BaseValidator {
       ok = validateElementDefinitionInvariant(valContext, errors, invariant, istack, invariantMap, elements, element, element.getNamedChildValue("path", false), rootPath, profileUrl, profileVersion, profileType, snapshot, base, sd) && ok;
       // the regexes in the expression: in the differential, or in the snapshot when there isn't one (so each is checked once). Unlike the
       // type checking, this needs no context, so it's done for a differential too
-      if (!snapshot || diffById == null || diffById.isEmpty()) {
+      if (!snapshot || diffById == null) {
         checkInvariantRegexes(valContext.getFrame(), errors, invariant, istack, profileUrl, profileVersion);
       }
       cc++;

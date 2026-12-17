@@ -161,6 +161,27 @@ public class ProfileUtilities {
    * the urls and pages associated with an IG. This set of information
    * is used when generating snapshots to process relative page references
    * correctly
+   *
+   * What's going on here is tricky - editors use relative file links in their markdown to refer to documentation - they *have* to.
+   * When the markdown is processed in the IG they're writing, that's fine. When the markdown is inherited into a new IG, and
+   * processed there, those markdown links are broken because relative no longer works.
+   *
+   * this applies to (a) markdown in the base specification and (b) markdown in other guides that are the base for other guides
+   *
+   * So when we generate snapshots, we have to figure out which relative links in markdown need to be made into absolute links in
+   * other dependency IGs.
+   *
+   * You would think it would be simple: look where the markdown came from, and adjusta accordingly. But
+   *   1. we don't always keep track of where it comes from, and different parts of the same markdown come from different places
+   *   2. editors copy/paste between IGs and it mostly works so they expect it work
+   *   3. some older packages were not processed correctly anyway
+   *
+   * So the consequence is that we are provided with a list of IGs, and for each IG, URLs that they define, and pages that they define
+   * We look through this when guessing which IG to point to.
+   *
+   * That sounds like a lot of information - and it is - but the IG publisher already loads all that and bies it to us.
+   * in the absense of it, relative URLs in the snapshots won't be processed and turned into the correct absolute links.
+   * 
    */
   public static class TargetPageSet {
     @Getter @Setter private String webBase;

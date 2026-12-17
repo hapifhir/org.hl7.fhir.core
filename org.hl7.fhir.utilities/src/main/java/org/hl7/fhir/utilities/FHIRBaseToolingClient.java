@@ -175,10 +175,11 @@ public class FHIRBaseToolingClient {
    */
   protected List<HTTPHeader> generateHeaders(boolean hasBody) {
     List<HTTPHeader> headers = new ArrayList<>(clientHeaders);
+    // the cache id only comes from setCacheId: one in the client headers is never sent, so that it goes when the
+    // cache id is cleared (and two are read by the server as a single id it doesn't know)
+    headers.removeIf(h -> CACHE_ID_HEADER.equalsIgnoreCase(h.getName()));
     String cid = cacheId;
     if (!Utilities.noString(cid)) {
-      // one cache id per request: two are read by the server as a single id it doesn't know
-      headers.removeIf(h -> CACHE_ID_HEADER.equalsIgnoreCase(h.getName()));
       headers.add(new HTTPHeader(CACHE_ID_HEADER, cid));
     }
     String ua = userAgent;

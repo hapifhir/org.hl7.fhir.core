@@ -315,9 +315,12 @@ public class ValueSetValidator extends BaseValidator {
    * redundant (a warning), and if both have a display and they differ, the later display is never used (an error).
    * <p>
    * The key includes the version, like the key the expander uses, so the same code from two different
-   * versions of the code system is not a duplicate
+   * versions of the code system is not a duplicate. It also includes the value sets the include imports
+   * (include.valueSet): those filter the codes it lists, so a code is only a duplicate of one that is filtered by
+   * the same value sets. (Under other value sets, which of the two is in the expansion, if either is, depends on
+   * what is in those value sets, which isn't looked at here)
    */
-  private boolean checkDuplicateConcepts(ValidationFrame frame, List<ValidationMessage> errors, List<Element> concepts, NodeStack stack, String system, String version, Map<String, NodeStack> includedConcepts) {
+  private boolean checkDuplicateConcepts(ValidationFrame frame, List<ValidationMessage> errors, List<Element> concepts, NodeStack stack, String system, String version, String valueSets, Map<String, NodeStack> includedConcepts) {
     boolean ok = true;
     String sv = version == null ? system : system+"|"+version;
     int cc = 0;
@@ -325,7 +328,7 @@ public class ValueSetValidator extends BaseValidator {
       String code = concept.getChildValue("code");
       if (code != null) {
         NodeStack ns = stack.push(concept, cc, null, null);
-        NodeStack existing = includedConcepts.putIfAbsent(sv+"#"+code, ns);
+        NodeStack existing = includedConcepts.putIfAbsent(sv+"#"+code+valueSets, ns);
         if (existing != null) {
           String display = concept.getChildValue("display");
           String existingDisplay = existing.getElement().getChildValue("display");
@@ -340,6 +343,21 @@ public class ValueSetValidator extends BaseValidator {
       cc++;
     }
     return ok;
+  }
+
+  /** the value sets an include imports, as part of a key: "" if none, otherwise sorted, so the order doesn't matter */
+  private String includeValueSets(Element include) {
+    List<String> list = new ArrayList<>();
+    for (Element vs : include.getChildrenByName("valueSet")) {
+      if (vs.primitiveValue() != null) {
+        list.add(vs.primitiveValue());
+      }
+    }
+    if (list.isEmpty()) {
+      return "";
+    }
+    Collections.sort(list);
+    return " in " + String.join(" ", list);
   }
 
   /**
@@ -468,7 +486,7 @@ public class ValueSetValidator extends BaseValidator {
     List<Element> concepts = include.getChildrenByName("concept");
     List<Element> filters = include.getChildrenByName("filter");
     if (includedConcepts != null && !Utilities.noString(system)) {
-      ok = checkDuplicateConcepts(valContext.getFrame(), errors, concepts, stack, system, version, includedConcepts) && ok;
+      ok = checkDuplicateConcepts(valContext.getFrame(), errors, concepts, stack, system, version, includeValueSets(include), includedConcepts) && ok;
     }
 
     CodeSystemChecker csChecker = getSystemValidator(valContext.getFrame(), system, errors);
@@ -772,8 +790,10 @@ public class ValueSetValidator extends BaseValidator {
     for (OperationOutcome.OperationOutcomeIssueComponent iss : vv.getIssues()) {
       if (iss.getDetails().hasCoding(TX_ISSUE_TYPE, "invalid-code")) {
         // already handled.
-      } else if (iss.getDetails().hasCoding(TX_ISSUE_TYPE, "invalid-display") && acceptable != null) {
-        // the designation says what the code system's display is, and it's wrong
+      } else if (iss.getDetails().hasCoding(TX_ISSUE_TYPE, "invalid-display") && acceptable != null && iss.getSeverity() != OperationOutcome.IssueSeverity.INFORMATION) {
+        // the designation says what the code system's display is, and it's wrong. An invalid-display issue that is
+        // only information says the display is accepted (see invalidDisplayIssue), as the expansion check reads it:
+        // that is the hint below
         rule(frame, errors, "2026-12-11", IssueType.BUSINESSRULE, acceptableStack, false, I18nConstants.VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID,
           acceptable.getNamedChildValue("value"), system, concept.getChildValue("code"), iss.getDetails().getText());
       } else if (iss.getDetails().hasCoding(TX_ISSUE_TYPE, "invalid-display")) {

@@ -315,6 +315,13 @@ public class ValidationFrame {
   private final Set<Integer> textsToCheckKeys = new HashSet<>();
 
   /**
+   * how many of textsToCheck have been sent to the AI service already. A call that validates several fragments
+   * checks the texts after each one: only the ones the fragment added are sent
+   */
+  @Getter @Setter
+  private int textsChecked;
+
+  /**
    * checks the regexes found in content in this call (see BaseValidator.checkRegex). It limits how much work the
    * validator does on them: once that's used up, the rest of the regexes in the call aren't checked
    */

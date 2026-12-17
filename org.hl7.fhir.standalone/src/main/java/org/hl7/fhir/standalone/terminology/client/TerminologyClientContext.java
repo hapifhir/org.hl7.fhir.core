@@ -145,6 +145,10 @@ public class TerminologyClientContext {
     if (adopted != null) {
       this.cacheId = adopted;
       this.cacheOwned = false;
+      if (client.getCacheId() == null) {
+        // it was given as a client header, which isn't sent (see FHIRBaseToolingClient.generateHeaders)
+        client.setCacheId(adopted);
+      }
     } else {
       this.cacheId = startCache();
       this.cacheOwned = this.cacheId != null;

@@ -52,11 +52,14 @@ import java.util.List;
  * Interface to the instance validator. This takes a resource, in one of many forms, and
  * checks whether it is valid
  *
+ * this interface is deprecated - it will be removed in a future version, but how that will be
+ * done is not yet decided.
+ *
  * @author Grahame Grieve
  *
  */
 
-@Deprecated(forRemoval = true)
+@Deprecated
 public interface IResourceValidator {
 
   IWorkerContext getContext();

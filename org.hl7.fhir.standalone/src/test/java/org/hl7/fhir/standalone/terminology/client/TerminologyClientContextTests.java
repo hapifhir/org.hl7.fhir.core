@@ -227,7 +227,8 @@ public class TerminologyClientContextTests {
     assertEquals(CACHE_ID, ctx.getCacheId(), "the existing cache-id should be adopted");
     assertTrue(ctx.usingCache());
     verify(client, never()).cacheControl(eq(ITerminologyClientN.CacheControlMode.START_CACHE), any());
-    verify(client, never()).setCacheId(any());
+    // a cache id given as a client header isn't sent: it is moved to the client's cache id
+    verify(client).setCacheId(CACHE_ID);
   }
 
   @Test

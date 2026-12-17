@@ -445,6 +445,9 @@ public class ProfileUtilities {
   private List<String> suppressedMappings= new ArrayList<>();
   @Getter @Setter private Parameters parameters;
 
+  // we don't ever make URLs absolute when building the core spec
+  @Getter @Setter private boolean coreBuild;
+
   public ProfileUtilities(IWorkerContext context, List<ValidationMessage> messages, ProfileKnowledgeProvider pkp, FHIRPathEngine fpe) {
     super();
     this.context = context;
@@ -2670,6 +2673,13 @@ public class ProfileUtilities {
   private String likelyPathForSourceURLReference(String url, List<String> resourceNames, Set<String> localFilenames, String baseUrl) {
     if (url == null) {
       return null;
+    }
+    // we never make URLs relative when doing the core build.
+    if (isCoreBuild()) {
+      return null;
+    }
+    if (url.contains("?")) {
+      url = url.substring(0, url.indexOf("?"));
     }
     if (url.contains("#")) {
       url = url.substring(0, url.indexOf("#"));
