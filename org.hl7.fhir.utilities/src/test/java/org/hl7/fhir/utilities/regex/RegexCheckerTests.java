@@ -2,10 +2,11 @@ package org.hl7.fhir.utilities.regex;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.time.Duration;
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
+import java.util.concurrent.TimeUnit;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -19,6 +20,24 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class RegexCheckerTests {
+
+  /** the time allowed for a test of how much work the checker does: about a second on a developer machine */
+  private static final long TIME_LIMIT_SECONDS = 30;
+
+  /**
+   * Work the budget doesn't count only shows as time, so some of these tests time the checker. They time the CPU this
+   * thread uses, not the clock: test classes run in parallel, and on a CI runner with a few cores (and the Jacoco agent)
+   * the clock time was up to 50 times what it is on a developer machine. Work that isn't counted takes minutes, so a
+   * generous limit still catches it
+   */
+  private static void assertTakesLittleTime(Runnable body) {
+    ThreadMXBean threads = ManagementFactory.getThreadMXBean();
+    boolean cpu = threads.isCurrentThreadCpuTimeSupported() && threads.isThreadCpuTimeEnabled();
+    long start = cpu ? threads.getCurrentThreadCpuTime() : System.nanoTime();
+    body.run();
+    long taken = TimeUnit.NANOSECONDS.toMillis((cpu ? threads.getCurrentThreadCpuTime() : System.nanoTime()) - start);
+    assertTrue(taken < TIME_LIMIT_SECONDS * 1000, "took " + taken + " ms" + (cpu ? " of CPU" : "") + ", more than " + TIME_LIMIT_SECONDS + " s");
+  }
 
   /** the regexes the R6 core specification and the extensions pack (5.2.0) use: none has an issue */
   @ParameterizedTest
@@ -149,7 +168,7 @@ class RegexCheckerTests {
     assertOnlyMalicious(new RegexChecker().check(nested(RegexChecker.MAX_DEPTH + 1)), "nested");
     assertOnlyMalicious(new RegexChecker().check("(".repeat(600)), "nested");
     // what's left for the analysis is small enough that it can't take long, however it's built
-    assertTimeout(Duration.ofSeconds(5), () -> {
+    assertTakesLittleTime(() -> {
       for (String regex : hostile()) {
         new RegexChecker().check(regex);
       }
@@ -336,7 +355,7 @@ class RegexCheckerTests {
   @Test
   void budgetLimitsHostileContent() {
     RegexChecker checker = new RegexChecker();
-    assertTimeout(Duration.ofSeconds(10), () -> {
+    assertTakesLittleTime(() -> {
       for (int i = 0; i < 5000; i++) {
         checker.check("(" + ".*".repeat(480) + "){" + i + "}");
       }
@@ -354,7 +373,7 @@ class RegexCheckerTests {
   @MethodSource("repeatedCopies")
   void budgetLimitsWorkOnRepeatedCopies(String body) {
     RegexChecker checker = new RegexChecker();
-    assertTimeout(Duration.ofSeconds(10), () -> {
+    assertTakesLittleTime(() -> {
       for (int i = 0; i < 2000; i++) {
         checker.check("((((((((" + body + "){4}){4}){4}){4}){4}){4}){4}){4}x{" + i + "}");
       }
@@ -379,7 +398,7 @@ class RegexCheckerTests {
   @ValueSource(strings = {"\\p{L}\\p{Lu}\\P{N}[^\\p{P}]", "\\pq", "\\p{Inq%d}", "\\p{Isq%d}", "\\p{sc=q%d}", "\\P{q%d}", "(?i)[\\p{L}\\p{N}%d]"})
   void unicodePropertiesTakeLittleWork(String property) {
     RegexChecker checker = new RegexChecker();
-    assertTimeout(Duration.ofSeconds(5), () -> {
+    assertTakesLittleTime(() -> {
       int n = 0;
       for (int i = 0; i < 2000; i++) {
         StringBuilder regex = new StringBuilder("x{" + i + "}");
@@ -400,7 +419,7 @@ class RegexCheckerTests {
   void budgetLimitsWorkOnPairs() {
     RegexChecker checker = new RegexChecker();
     String shape = "a(?:" + "a|".repeat(469) + "a)";
-    assertTimeout(Duration.ofSeconds(5), () -> {
+    assertTakesLittleTime(() -> {
       for (int i = 0; i < 2000; i++) {
         checker.check(shape + "x{" + i + "}");
       }
