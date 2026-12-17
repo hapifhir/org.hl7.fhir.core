@@ -107,6 +107,8 @@ class LoggingInterceptorTests {
       assertEquals(THREADS * REQUESTS, entries);
     } finally {
       pool.shutdownNow();
+      // or (on Windows) the log can't be deleted with the temporary folder
+      logger.close();
     }
   }
 }

@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities;
 
+import java.io.Closeable;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -34,7 +35,7 @@ import lombok.extern.slf4j.Slf4j;
  * Subclasses only decide what an entry looks like.
  */
 @Slf4j
-public abstract class BaseClientLogger implements ToolingClientLogger {
+public abstract class BaseClientLogger implements ToolingClientLogger, Closeable {
 
   protected static final String EOLN = System.lineSeparator();
 
@@ -125,6 +126,20 @@ public abstract class BaseClientLogger implements ToolingClientLogger {
   @Override
   public void clearLastId() {
     lastId.remove();
+  }
+
+  /**
+   * Closes the file. A logger usually lives as long as the program, but on Windows, a file that is still open
+   * can't be deleted (or moved), so close a logger when its file is wanted before the program ends. Requests still
+   * waiting for their outcome aren't written, and nothing is written after this
+   */
+  @Override
+  public void close() {
+    if (file != null) {
+      synchronized (writeLock) {
+        file.close();
+      }
+    }
   }
 
   /**

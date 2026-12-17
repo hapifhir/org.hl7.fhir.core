@@ -21,6 +21,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -40,6 +41,21 @@ class ClientLoggerTests {
   @TempDir
   Path dir;
 
+  /** the loggers a test made: closed after it, or (on Windows) its files can't be deleted */
+  private final List<BaseClientLogger> loggers = new ArrayList<>();
+
+  private <T extends BaseClientLogger> T keep(T logger) {
+    loggers.add(logger);
+    return logger;
+  }
+
+  @AfterEach
+  void closeLoggers() {
+    for (BaseClientLogger logger : loggers) {
+      logger.close();
+    }
+  }
+
   private static final List<String> REQUEST = List.of("Accept: application/fhir+json", "Authorization: Bearer s3cret-req",
       "Api-Key: s3cret-key", "Cookie: sid=s3cret-cookie");
   private static final List<String> RESPONSE = List.of("Content-Type: application/fhir+json",
@@ -48,7 +64,7 @@ class ClientLoggerTests {
   @Test
   void theHtmlLogMasksSecretsAndEscapes() throws IOException {
     Path fn = dir.resolve("log.html");
-    HTMLClientLogger logger = new HTMLClientLogger(fn.toString());
+    HTMLClientLogger logger = keep(new HTMLClientLogger(fn.toString()));
     String id = logger.logRequest("GET", "http://tx.example.org/r4/ValueSet?url=<x>&a=b", REQUEST, null);
     logger.logResponse(id, "200 <OK>", RESPONSE, null, 0);
     String log = read(fn);
@@ -66,7 +82,7 @@ class ClientLoggerTests {
   @Test
   void theTextLogMasksSecrets() throws IOException {
     Path fn = dir.resolve("log.txt");
-    TextClientLogger logger = new TextClientLogger(fn.toString());
+    TextClientLogger logger = keep(new TextClientLogger(fn.toString()));
     String id = logger.logRequest("GET", "http://tx.example.org/r4/ValueSet?url=<x>&a=b", REQUEST, null);
     logger.logResponse(id, "200 OK", RESPONSE, null, 0);
     String log = read(fn);
@@ -80,7 +96,7 @@ class ClientLoggerTests {
 
   @Test
   void noHeadersIsFine() throws IOException {
-    HTMLClientLogger logger = new HTMLClientLogger(dir.resolve("log2.html").toString());
+    HTMLClientLogger logger = keep(new HTMLClientLogger(dir.resolve("log2.html").toString()));
     assertDoesNotThrow(() -> {
       String id = logger.logRequest("GET", "http://tx.example.org/r4/metadata", null, null);
       logger.logResponse(id, "200 OK", null, null, 0);
@@ -99,7 +115,7 @@ class ClientLoggerTests {
   @Test
   void aRequestIsWrittenWithItsOwnResponse() throws Exception {
     Path fn = dir.resolve("order.html");
-    HTMLClientLogger logger = new HTMLClientLogger(fn.toString());
+    HTMLClientLogger logger = keep(new HTMLClientLogger(fn.toString()));
     String first = logger.logRequest("GET", "http://tx.example.org/first", null, null);
     // (on another thread: a thread makes one request at a time)
     ExecutorService other = Executors.newSingleThreadExecutor();
@@ -127,7 +143,7 @@ class ClientLoggerTests {
   @Test
   void aRequestWithNoOutcomeIsWrittenAtTheThreadsNextRequest() throws Exception {
     Path fn = dir.resolve("orphan.html");
-    HTMLClientLogger logger = new HTMLClientLogger(fn.toString());
+    HTMLClientLogger logger = keep(new HTMLClientLogger(fn.toString()));
     logger.logRequest("GET", "http://tx.example.org/lost", null, null);
     // another thread's request that is waiting isn't this thread's business
     ExecutorService other = Executors.newSingleThreadExecutor();
@@ -150,7 +166,7 @@ class ClientLoggerTests {
 
   @Test
   void theLastIdIsPerThread() throws Exception {
-    HTMLClientLogger logger = new HTMLClientLogger(dir.resolve("perthread.html").toString());
+    HTMLClientLogger logger = keep(new HTMLClientLogger(dir.resolve("perthread.html").toString()));
     String mine = logger.logRequest("GET", "http://tx.example.org/mine", null, null);
     ExecutorService other = Executors.newSingleThreadExecutor();
     try {
@@ -172,13 +188,13 @@ class ClientLoggerTests {
   @Test
   void theHtmlLogIsThreadSafe() throws Exception {
     Path fn = dir.resolve("threads.html");
-    checkThreadSafe(new HTMLClientLogger(fn.toString()), fn, HTML_ENTRY, "\"");
+    checkThreadSafe(keep(new HTMLClientLogger(fn.toString())), fn, HTML_ENTRY, "\"");
   }
 
   @Test
   void theTextLogIsThreadSafe() throws Exception {
     Path fn = dir.resolve("threads.txt");
-    checkThreadSafe(new TextClientLogger(fn.toString()), fn, TEXT_ENTRY, " ");
+    checkThreadSafe(keep(new TextClientLogger(fn.toString())), fn, TEXT_ENTRY, " ");
   }
 
   /**
