@@ -14,11 +14,11 @@ public class ContactPoint50_N {
     org.hl7.fhir.model.core.ContactPoint tgt = new org.hl7.fhir.model.core.ContactPoint();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasSystem())
-      tgt.setSystemElement(convertContactPointSystem(src.getSystemElement()));
+      tgt.setSystemElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getSystemElement(), convertContactPointSystem(src.getSystemElement()), src.fhirType(), "system"));
     if (src.hasValue())
       tgt.setValueElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getValueElement()));
     if (src.hasUse())
-      tgt.setUseElement(convertContactPointUse(src.getUseElement()));
+      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getUseElement(), convertContactPointUse(src.getUseElement()), src.fhirType(), "use"));
     if (src.hasRank())
       tgt.setRankElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getRankElement()));
     if (src.hasPeriod())
@@ -32,11 +32,11 @@ public class ContactPoint50_N {
     org.hl7.fhir.r5.model.ContactPoint tgt = new org.hl7.fhir.r5.model.ContactPoint();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasSystem())
-      tgt.setSystemElement(convertContactPointSystem(src.getSystemElement()));
+      tgt.setSystemElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getSystemElement(), convertContactPointSystem(src.getSystemElement()), src.fhirType(), "system"));
     if (src.hasValue())
       tgt.setValueElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getValueElement()));
     if (src.hasUse())
-      tgt.setUseElement(convertContactPointUse(src.getUseElement()));
+      tgt.setUseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getUseElement(), convertContactPointUse(src.getUseElement()), src.fhirType(), "use"));
     if (src.hasRank())
       tgt.setRankElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getRankElement()));
     if (src.hasPeriod())

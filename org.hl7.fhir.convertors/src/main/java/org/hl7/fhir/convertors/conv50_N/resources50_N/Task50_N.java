@@ -24,15 +24,16 @@ public class Task50_N {
     for (org.hl7.fhir.r5.model.Reference t : src.getPartOf())
       tgt.getPartOfList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertTaskStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertTaskStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasStatusReason())
       tgt.getStatusReasonList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getStatusReason()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "statusReason", tgt.getExtension());
     if (src.hasBusinessStatus())
       tgt.setBusinessStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getBusinessStatus()));
     if (src.hasIntent())
-      tgt.setIntentElement(convertTaskIntent(src.getIntentElement()));
+      tgt.setIntentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getIntentElement(), convertTaskIntent(src.getIntentElement()), src.fhirType(), "intent"));
     if (src.hasPriority())
-      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()));
+      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getPriorityElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()), src.fhirType(), "priority"));
     if (src.hasDoNotPerform())
       tgt.setDoNotPerformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getDoNotPerformElement()));
     if (src.hasCode())
@@ -43,6 +44,9 @@ public class Task50_N {
       Task.TaskFocusComponent tf = tgt.addFocus();
       tf.setValue(Reference50_N.convertReference(src.getFocus()));
     }
+    // R6 has any number of focus values, a Reference or a canonical each: the ones R5's single Reference couldn't
+    // hold came in 6.0 extensions, and follow it
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "focus", tgt.getExtension());
     if (src.hasFor())
       tgt.setFor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getFor()));
     if (src.hasEncounter())
@@ -96,23 +100,32 @@ public class Task50_N {
     for (org.hl7.fhir.model.core.Reference t : src.getPartOfList())
       tgt.getPartOf().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertTaskStatus(src.getStatusElement()));
-    for (org.hl7.fhir.model.core.CodeableReference t : src.getStatusReasonList())
-      tgt.setStatusReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertTaskStatus(src.getStatusElement()), src.fhirType(), "status"));
+    if (src.hasStatusReason())
+      tgt.setStatusReason(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getStatusReasonList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "statusReason", tgt.getExtension()); // R6 allows more than one
     if (src.hasBusinessStatus())
       tgt.setBusinessStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getBusinessStatus()));
     if (src.hasIntent())
-      tgt.setIntentElement(convertTaskIntent(src.getIntentElement()));
+      tgt.setIntentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getIntentElement(), convertTaskIntent(src.getIntentElement()), src.fhirType(), "intent"));
     if (src.hasPriority())
-      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()));
+      tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getPriorityElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()), src.fhirType(), "priority"));
     if (src.hasDoNotPerform())
       tgt.setDoNotPerformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getDoNotPerformElement()));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDownToString(src.getDescriptionElement()));
-    for (org.hl7.fhir.model.core.Task.TaskFocusComponent t : src.getFocusList())
-      tgt.setFocus(convertTaskFocusComponent(t));
+    // R5 has one focus, a Reference: the first R6 focus, if it's a plain Reference; the rest (and a first one that
+    // is a canonical, or has an id or extensions of its own) go in 6.0 extensions
+    java.util.List<org.hl7.fhir.model.core.Task.TaskFocusComponent> focus = src.getFocusList();
+    if (!focus.isEmpty() && focus.get(0).getValue() instanceof org.hl7.fhir.model.core.Reference
+      && !focus.get(0).hasId() && !focus.get(0).hasExtension() && !focus.get(0).hasModifierExtension()) {
+      tgt.setFocus(Reference50_N.convertReference((org.hl7.fhir.model.core.Reference) focus.get(0).getValue()));
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesToR5(src, "focus", 1, tgt.getExtension());
+    } else {
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesToR5(src, "focus", 0, tgt.getExtension());
+    }
     if (src.hasFor())
       tgt.setFor(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getFor()));
     if (src.hasEncounter())
@@ -221,8 +234,7 @@ public class Task50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -233,8 +245,7 @@ public class Task50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -245,8 +256,7 @@ public class Task50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -257,8 +267,7 @@ public class Task50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 

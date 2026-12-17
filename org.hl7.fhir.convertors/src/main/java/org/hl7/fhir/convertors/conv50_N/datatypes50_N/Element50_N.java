@@ -1,5 +1,7 @@
 package org.hl7.fhir.convertors.conv50_N.datatypes50_N;
 
+import org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N;
+
 import java.util.Arrays;
 
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_50_N;
@@ -35,6 +37,7 @@ public class Element50_N {
         }
       }
     }
+    CrossVersionElements50_N.carryToR6(src, tgt, src.getExtension(), tgt.getExtension());
   }
 
   public void copyElement(org.hl7.fhir.model.core.Element src,
@@ -54,5 +57,6 @@ public class Element50_N {
         }
       }
     }
+    CrossVersionElements50_N.carryToR5(src, tgt, src.getExtension(), tgt.getExtension());
   }
 }

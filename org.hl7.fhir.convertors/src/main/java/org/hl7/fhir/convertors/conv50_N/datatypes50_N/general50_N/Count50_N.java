@@ -12,7 +12,7 @@ public class Count50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Count tgt = new org.hl7.fhir.model.core.Count();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    Quantity50_N.copyQuantity(src, tgt); // a profile on Quantity, with no elements of its own
     return tgt;
   }
 
@@ -20,7 +20,7 @@ public class Count50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.Count tgt = new org.hl7.fhir.r5.model.Count();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    Quantity50_N.copyQuantity(src, tgt); // a profile on Quantity, with no elements of its own
     return tgt;
   }
 

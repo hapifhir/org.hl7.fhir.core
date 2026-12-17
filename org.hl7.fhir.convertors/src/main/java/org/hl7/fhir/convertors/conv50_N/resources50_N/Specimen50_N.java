@@ -15,6 +15,23 @@ public class Specimen50_N {
   public static final String PROCESSING_PERFORMER_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Specimen.processing.performer";
   public static final String PROCESSING_DEVICE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Specimen.processing.device";
   public static final String PROCESSING_ADDITIVE_QUANTITY = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Specimen.processing.additive.quantity";
+  public static final String CONTAINER_DEVICE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Specimen.container.device";
+  public static final String PROCESSING_ADDITIVE_TYPE = "http://hl7.org/fhir/6.0/StructureDefinition/extension-Specimen.processing.additive.type";
+
+  // R6 has no Specimen.accessionIdentifier. On the way to R6 it goes last in the identifiers, typed v2-0203#ACSN when it
+  // has no type, so R6 readers see it; and, like any element R6 doesn't have, it is also carried whole in its 5.0
+  // extension. On the way back that extension is the accession identifier, and the identifier made from it is left
+  // out. An R6 identifier typed ACSN (with no extension) stays an identifier
+  public static final String V2_0203 = "http://terminology.hl7.org/CodeSystem/v2-0203";
+
+  static org.hl7.fhir.model.core.Identifier convertAccessionIdentifier(org.hl7.fhir.r5.model.Identifier src) {
+    org.hl7.fhir.model.core.Identifier tgt = org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src);
+    if (!tgt.hasType())
+      tgt.setType(new org.hl7.fhir.model.core.CodeableConcept().addCoding(new org.hl7.fhir.model.core.Coding(V2_0203, "ACSN", "Accession ID")));
+    return tgt;
+  }
+
+
 
   public static org.hl7.fhir.model.core.Specimen convertSpecimen(org.hl7.fhir.r5.model.Specimen src) throws FHIRException {
     if (src == null)
@@ -24,9 +41,9 @@ public class Specimen50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasAccessionIdentifier())
-      tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(src.getAccessionIdentifier()));
+      tgt.getIdentifierList().add(convertAccessionIdentifier(src.getAccessionIdentifier()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertSpecimenStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertSpecimenStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasSubject())
@@ -40,7 +57,7 @@ public class Specimen50_N {
     for (org.hl7.fhir.r5.model.Reference t : src.getRequest())
       tgt.getRequestList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasCombined())
-      tgt.setCombinedElement(convertSpecimenCombined(src.getCombinedElement()));
+      tgt.setCombinedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getCombinedElement(), convertSpecimenCombined(src.getCombinedElement()), src.fhirType(), "combined"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getRole())
       tgt.getRoleList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.r5.model.Specimen.SpecimenFeatureComponent t : src.getFeature())
@@ -55,6 +72,9 @@ public class Specimen50_N {
       tgt.getConditionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
       tgt.getNoteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
+    // R6 elements that R5 couldn't give back were kept whole on the way to R5
+    for (String name : new String[] {"collection"})
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, name, tgt.getExtension());
     return tgt;
   }
 
@@ -63,10 +83,20 @@ public class Specimen50_N {
       return null;
     org.hl7.fhir.r5.model.Specimen tgt = new org.hl7.fhir.r5.model.Specimen();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
-    for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
-      tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
+    java.util.List<org.hl7.fhir.model.core.Identifier> identifiers = src.getIdentifierList();
+    // the accession identifier came back from its extension (copyDomainResource): leave out the identifier made from it
+    int made = -1;
+    if (tgt.hasAccessionIdentifier()) {
+      org.hl7.fhir.model.core.Identifier accession = convertAccessionIdentifier(tgt.getAccessionIdentifier());
+      for (int i = identifiers.size() - 1; i >= 0 && made < 0; i--)
+        if (identifiers.get(i).equalsDeep(accession))
+          made = i;
+    }
+    for (int i = 0; i < identifiers.size(); i++)
+      if (i != made)
+        tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(identifiers.get(i)));
     if (src.hasStatus())
-      tgt.setStatusElement(convertSpecimenStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertSpecimenStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     if (src.hasSubject())
@@ -80,7 +110,7 @@ public class Specimen50_N {
     for (org.hl7.fhir.model.core.Reference t : src.getRequestList())
       tgt.getRequest().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(t));
     if (src.hasCombined())
-      tgt.setCombinedElement(convertSpecimenCombined(src.getCombinedElement()));
+      tgt.setCombinedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getCombinedElement(), convertSpecimenCombined(src.getCombinedElement()), src.fhirType(), "combined"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getRoleList())
       tgt.getRole().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.model.core.Specimen.SpecimenFeatureComponent t : src.getFeatureList())
@@ -95,6 +125,14 @@ public class Specimen50_N {
       tgt.getCondition().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())
       tgt.getNote().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
+    // elements R6 holds more of than R5 (other types, codes, structure): those the R5 resource doesn't give back are
+    // also kept whole
+    String[] kept = new String[] {"collection"};
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasAnyValue(src, kept)) {
+      org.hl7.fhir.model.core.Specimen again = convertSpecimen(tgt);
+      for (String name : kept)
+        org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepR6IfNotRegenerated(src, again, name, tgt.getExtension());
+    }
     return tgt;
   }
 
@@ -129,8 +167,7 @@ public class Specimen50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCollector())
       tgt.setCollector(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getCollector()));
-    if (src.hasCollected())
-      tgt.setCollected(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getCollected()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "collected", tgt, tgt.getExtension());
     if (src.hasDuration())
       tgt.setDuration(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Duration50_N.convertDuration(src.getDuration()));
     if (src.hasQuantity())
@@ -143,8 +180,7 @@ public class Specimen50_N {
       tgt.setProcedure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getProcedure()));
     if (src.hasBodySite())
       tgt.getBodyStructureList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getBodySite()));
-    if (src.hasFastingStatus())
-      tgt.setFastingStatus(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getFastingStatus()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "fastingStatus", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -155,8 +191,7 @@ public class Specimen50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasCollector())
       tgt.setCollector(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getCollector()));
-    if (src.hasCollected())
-      tgt.setCollected(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getCollected()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "collected", tgt, tgt.getExtension());
     if (src.hasDuration())
       tgt.setDuration(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Duration50_N.convertDuration(src.getDuration()));
     if (src.hasQuantity())
@@ -169,8 +204,7 @@ public class Specimen50_N {
       tgt.setProcedure(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getProcedure()));
     for (org.hl7.fhir.model.core.CodeableReference t : src.getBodyStructureList())
       tgt.setBodySite(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
-    if (src.hasFastingStatus())
-      tgt.setFastingStatus(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getFastingStatus()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "fastingStatus", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -189,8 +223,7 @@ public class Specimen50_N {
       tgt.setDevice(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference((org.hl7.fhir.r5.model.CodeableReference) src.getExtensionByUrl(PROCESSING_DEVICE_EXTENSION_URL).getValue()));
     for (org.hl7.fhir.r5.model.Reference t : src.getAdditive())
       tgt.getAdditiveList().add(convertSpecimenProcessingAdditiveComponent(t));
-    if (src.hasTime())
-      tgt.setTime(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTime()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "time", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -209,8 +242,7 @@ public class Specimen50_N {
       tgt.addExtension(PROCESSING_DEVICE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getDevice()));
     for (org.hl7.fhir.model.core.Specimen.SpecimenProcessingAdditiveComponent t : src.getAdditiveList())
       tgt.getAdditive().add(convertSpecimenProcessingAdditiveComponent(t));
-    if (src.hasTime())
-      tgt.setTime(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getTime()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "time", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -218,8 +250,15 @@ public class Specimen50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Specimen.SpecimenProcessingAdditiveComponent tgt = new org.hl7.fhir.model.core.Specimen.SpecimenProcessingAdditiveComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src));
+    if (src.hasExtension(PROCESSING_ADDITIVE_TYPE) && src.getExtensionByUrl(PROCESSING_ADDITIVE_TYPE).getValue() instanceof org.hl7.fhir.r5.model.CodeableReference) {
+      // the R6 additive as it was: its type, and the additive's own id and extensions on the R5 reference
+      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, PROCESSING_ADDITIVE_QUANTITY, PROCESSING_ADDITIVE_TYPE);
+      tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference((org.hl7.fhir.r5.model.CodeableReference) src.getExtensionByUrl(PROCESSING_ADDITIVE_TYPE).getValue()));
+    } else {
+      org.hl7.fhir.r5.model.Reference ref = src.copy();
+      ref.getExtension().removeIf(e -> PROCESSING_ADDITIVE_QUANTITY.equals(e.getUrl()));
+      tgt.setType(new org.hl7.fhir.model.core.CodeableReference().setReference(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(ref)));
+    }
     if (src.hasExtension(PROCESSING_ADDITIVE_QUANTITY))
     tgt.setQuantity(Quantity50_N.convertQuantity(src.getExtensionByUrl(PROCESSING_ADDITIVE_QUANTITY).getValueQuantity()));
     return tgt;
@@ -228,8 +267,19 @@ public class Specimen50_N {
   public static org.hl7.fhir.r5.model.Reference convertSpecimenProcessingAdditiveComponent(org.hl7.fhir.model.core.Specimen.SpecimenProcessingAdditiveComponent src) throws FHIRException {
     if (src == null)
       return null;
-    org.hl7.fhir.r5.model.Reference tgt = org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToRef(src.getType());
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    // R5's additive is a Reference(Substance), R6's a type (CodeableReference) and a quantity: an additive that is
+    // only a reference is R5's reference; any other keeps its type in a 6.0 extension on an empty R5 reference
+    boolean plain = !src.hasId() && !src.hasExtension() && src.hasType() && src.getType().hasReference()
+      && !src.getType().hasConcept() && !src.getType().hasId() && !src.getType().hasExtension();
+    org.hl7.fhir.r5.model.Reference tgt;
+    if (plain) {
+      tgt = org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getType().getReference());
+    } else {
+      tgt = new org.hl7.fhir.r5.model.Reference();
+      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+      if (src.hasType())
+        tgt.addExtension(PROCESSING_ADDITIVE_TYPE, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getType()));
+    }
     if (src.hasQuantity())
       tgt.addExtension(PROCESSING_ADDITIVE_QUANTITY, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getQuantity()));
     return tgt;
@@ -239,7 +289,9 @@ public class Specimen50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.Specimen.SpecimenContainerComponent tgt = new org.hl7.fhir.model.core.Specimen.SpecimenContainerComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, CONTAINER_DEVICE_EXTENSION_URL);
+    if (src.hasExtension(CONTAINER_DEVICE_EXTENSION_URL) && src.getExtensionByUrl(CONTAINER_DEVICE_EXTENSION_URL).getValue() instanceof org.hl7.fhir.r5.model.CodeableReference)
+      tgt.setDevice(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference((org.hl7.fhir.r5.model.CodeableReference) src.getExtensionByUrl(CONTAINER_DEVICE_EXTENSION_URL).getValue()));
     if (src.hasDevice())
       tgt.setDevice(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getDevice()));
     if (src.hasSpecimenQuantity())
@@ -252,8 +304,11 @@ public class Specimen50_N {
       return null;
     org.hl7.fhir.r5.model.Specimen.SpecimenContainerComponent tgt = new org.hl7.fhir.r5.model.Specimen.SpecimenContainerComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasDevice())
+    // R6 device is a CodeableReference, R5's a Reference: anything but a plain reference goes in a 6.0 extension
+    if (src.hasDevice() && org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.isPlain(src.getDevice(), false))
       tgt.setDevice(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceToRef(src.getDevice()));
+    else if (src.hasDevice())
+      tgt.addExtension(CONTAINER_DEVICE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getDevice()));
     if (src.hasSpecimenQuantity())
       tgt.setSpecimenQuantity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getSpecimenQuantity()));
     return tgt;
