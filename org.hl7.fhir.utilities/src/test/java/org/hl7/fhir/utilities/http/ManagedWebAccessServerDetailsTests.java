@@ -1,6 +1,7 @@
 package org.hl7.fhir.utilities.http;
 
 import org.hl7.fhir.utilities.settings.FhirSettingsPOJO;
+import org.hl7.fhir.utilities.settings.OAuthClientCredentialsPOJO;
 import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -82,6 +83,27 @@ class ManagedWebAccessServerDetailsTests {
     assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(token("https://tx.example.org", " "))).isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(ServerDetailsPOJO.builder().url("https://tx.example.org").build())).isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(ServerDetailsPOJO.builder().url("https://tx.example.org").authenticationType("basic").username("u").build())).isInstanceOf(IllegalArgumentException.class);
+  }
+
+  private static ServerDetailsPOJO oauthClientCredentials(String url, OAuthClientCredentialsPOJO credentials) {
+    return ServerDetailsPOJO.builder().url(url).authenticationType("oauth_client_credentials").oauthClientCredentials(credentials).build();
+  }
+
+  @Test
+  void oauthClientCredentialsDetailsAreAcceptedOnlyWhenUsable() throws Exception {
+    loadDefaultSettings();
+    OAuthClientCredentialsPOJO credentials = OAuthClientCredentialsPOJO.builder()
+      .clientId("client").clientSecret("secret").tokenEndpoint("https://auth.example.org/token").build();
+
+    ManagedWebAccess.prependServerDetails(oauthClientCredentials("https://tx.example.org", credentials));
+    assertThat(ManagedWebAccess.fhirAccessor().getHttpAuthHeaderProvider().canRefreshCredentials(new URL("https://tx.example.org/r4/metadata"))).isTrue();
+
+    assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(oauthClientCredentials("https://tx.example.org", null)))
+      .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("oauthClientCredentials");
+    assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(oauthClientCredentials("https://tx.example.org", credentials.toBuilder().clientSecret(" ").build())))
+      .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("clientSecret");
+    assertThatThrownBy(() -> ManagedWebAccess.prependServerDetails(oauthClientCredentials("https://tx.example.org", credentials.toBuilder().tokenEndpoint("http://auth.example.org/token").build())))
+      .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("https");
   }
 
   @Test
