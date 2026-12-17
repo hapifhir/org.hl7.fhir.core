@@ -1,16 +1,26 @@
 package org.hl7.fhir.validation;
 
+import org.hl7.fhir.model.utilities.CodeSystemUtilities;
+import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
+import org.hl7.fhir.validation.service.utils.LaunchContextUtilities;
+import org.hl7.fhir.validation.service.utils.UsageContextUtilities;
 import java.util.*;
 
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.UsageContext;
+import org.hl7.fhir.services.validation.BundleValidationRule;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
+import org.hl7.fhir.services.validation.constants.IdStatus;
 import org.hl7.fhir.utilities.npm.RegistryAnswerCache;
-import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
+import org.hl7.fhir.validation.instance.InstanceValidator.MatchetypeStatus;
+import org.hl7.fhir.validation.instance.ValidationTimeout;
+import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
 import org.hl7.fhir.validation.instance.utils.DigitalSignatureSupport;
+import org.hl7.fhir.validation.service.model.HtmlInMarkdownCheck;
+import org.hl7.fhir.validation.service.utils.QuestionnaireMode;
 import org.hl7.fhir.validation.service.utils.ValidationLevel;
 
 public class ValidatorSettings extends ValidationOptions {
@@ -20,10 +30,10 @@ public class ValidatorSettings extends ValidationOptions {
    */
   public static final int DEFAULT_CODESYSTEM_VALIDATION_SIZE_LIMIT = 1000;
 
-  private Source source; // @configuration
   private ValidationLevel level = ValidationLevel.HINTS; // @configuration
   private Coding jurisdiction; // @configuration
-  private boolean allowExamples; // @configuration
+  /** whether example.org / acme.com URLs are acceptable in references, extension URLs and the like */
+  private boolean allowExamplesInReferences; // @configuration
   private boolean forPublication; // @configuration
   private boolean debug; // @configuration
   private boolean warnOnDraftOrExperimental; // @configuration 
@@ -53,6 +63,72 @@ public class ValidatorSettings extends ValidationOptions {
    */
   @Getter @Setter private int codeSystemValidationSizeLimit = DEFAULT_CODESYSTEM_VALIDATION_SIZE_LIMIT; // @configuration
 
+  /**
+   * Whether a patient notes section (LOINC 51855-5, titled "Patient's Comments") in a document's Composition is left
+   * out of what the signatures on the document sign, so that the patient can add notes without breaking them. This
+   * is a proposal for discussion, not part of the FHIR specification, so it is off unless the application turns it on.
+   * When it is off, the section is signed like the rest of the document
+   */
+  @Getter @Setter private boolean signaturesIgnorePatientComments; // @configuration
+
+  // settings that used to be fields on InstanceValidator / BaseValidator. The validator's own getters and setters delegate here
+  @Getter @Setter private boolean anyExtensionsAllowed; // @configuration
+  @Getter @Setter private boolean errorForUnknownProfiles; // @configuration
+  @Getter @Setter private boolean noInvariantChecks; // @configuration
+  @Getter @Setter private boolean wantInvariantInMessage; // @configuration
+  @Getter @Setter private boolean hintAboutNonMustSupport; // @configuration
+  @Getter @Setter private boolean showMessagesFromReferences; // @configuration
+  @Getter @Setter private boolean wantCheckSnapshotUnchanged; // @configuration
+  @Getter @Setter private boolean noUnicodeBiDiControlChars; // @configuration
+  @Getter @Setter private HtmlInMarkdownCheck htmlInMarkdownCheck; // @configuration
+  @Getter @Setter private boolean allowComments; // @configuration
+  @Getter @Setter private boolean allowDoubleQuotesInFHIRPath; // @configuration
+  @Getter @Setter private IdStatus resourceIdRule; // @configuration
+  @Getter @Setter private boolean allowXsiLocation; // @configuration
+  /** used during the build process to keep the overall volume of messages down */
+  @Getter @Setter private boolean suppressLoincSnomedMessages; // @configuration
+  /** validation time out; null means no time out */
+  @Getter @Setter private ValidationTimeout timeout; // @configuration
+  @Getter @Setter private boolean noBindingMsgSuppressed; // @configuration
+  @Getter @Setter private boolean noExtensibleWarnings; // @configuration
+  @Getter @Setter private boolean noTerminologyChecks; // @configuration
+  @Getter @Setter private boolean securityChecks; // @configuration
+  @Getter @Setter private QuestionnaireMode questionnaireMode; // @configuration
+  @Getter @Setter private boolean logProgress; // @configuration
+  @Getter @Setter private boolean testMode; // @configuration
+  @Getter @Setter private boolean unknownCodeSystemsCauseErrors; // @configuration
+  @Getter @Setter private boolean noExperimentalContent; // @configuration
+  @Getter @Setter private String aiService; // @configuration
+  @Getter @Setter private MatchetypeStatus matchetypeStatus = MatchetypeStatus.Disallowed; // @configuration
+
+  /**
+   * The language the validation is carried out in (the CLI's -language): the working language of a resource
+   * until the resource itself says otherwise (Resource.language), which is the language the displays of its
+   * codes are checked in. Null if none is specified.
+   * <p>
+   * This is not the same thing as the languages of these settings (setLanguages() / withLanguage()), which
+   * go on every terminology request. Setting this doesn't add to them: a terminology request for a resource
+   * is made in the working language of the resource, and this is only what that starts as
+   */
+  @Getter @Setter private String validationLanguage; // @configuration
+  /**
+   * FHIRPath engine settings. The validator's one FHIRPath engine is shared by every call: each call to
+   * validate() sets these on the engine as it starts (see the open issues in BaseValidator)
+   */
+  @Getter @Setter private boolean doImplicitFHIRPathStringConversion; // @configuration
+  /** FHIR type names in FHIRPath is, as and ofType match whatever their case. Strongly discouraged - other FHIRPath engines won't do this */
+  @Getter @Setter private boolean fhirPathTypesCaseInsensitive; // @configuration
+  @Getter @Setter private boolean crumbTrails; // @configuration
+  /** the most messages a validation may produce before it is stopped; null means no limit */
+  @Getter @Setter private ValidatorMaxMessages maxMessages; // @configuration
+  /** the folder the AI code/text checks (see aiService) cache their answers in */
+  @Getter @Setter private String cacheFolder; // @configuration
+  /** extensions with a URL that starts with one of these are allowed even though their definition is not known */
+  @Getter private List<String> extensionDomains = new ArrayList<String>(); // @configuration
+  @Getter private List<BundleValidationRule> bundleValidationRules = new ArrayList<>(); // @configuration
+  /** when set, a Bundle entry whose fullUrl is the canonical URL of its resource must have a fullUrl of [serverBase]/[type]/[id] */
+  @Getter @Setter private String serverBase; // @configuration
+
   @Getter private Set<String> jwtHeaderList = buildJadesHeaders();
 
   /**
@@ -63,12 +139,6 @@ public class ValidatorSettings extends ValidationOptions {
   @Getter @Setter private RegistryAnswerCache registryAnswerCache;
 
 
-  public Source getSource() {
-    return source;
-  }
-  public void setSource(Source source) {
-    this.source = source;
-  }
   public ValidationLevel getLevel() {
     return level;
   }
@@ -81,11 +151,11 @@ public class ValidatorSettings extends ValidationOptions {
   public void setJurisdiction(Coding jurisdiction) {
     this.jurisdiction = jurisdiction;
   }
-  public boolean isAllowExamples() {
-    return allowExamples;
+  public boolean isAllowExamplesInReferences() {
+    return allowExamplesInReferences;
   }
-  public void setAllowExamples(boolean allowExamples) {
-    this.allowExamples = allowExamples;
+  public void setAllowExamplesInReferences(boolean allowExamplesInReferences) {
+    this.allowExamplesInReferences = allowExamplesInReferences;
   }
   public boolean isAssumeValidRestReferences() {
     return assumeValidRestReferences;
@@ -181,4 +251,61 @@ public class ValidatorSettings extends ValidationOptions {
     return stringSet;
   }
 
+
+  /**
+   * takes every setting that the parameters carry. What the settings had for those before is replaced, not added to,
+   * so it gives the same result on a settings object that has been used before as on a new one
+   */
+  public void initializeFromParameters(InstanceValidatorParameters parameters) {
+    setHintAboutNonMustSupport(parameters.isHintAboutNonMustSupport());
+    setAnyExtensionsAllowed(false);
+    getExtensionDomains().clear();
+    for (String extension : parameters.getExtensions()) {
+      if ("any".equals(extension)) {
+        setAnyExtensionsAllowed(true);
+      } else {
+        getExtensionDomains().add(extension);
+      }
+    }
+    setNoInvariantChecks(parameters.isNoInvariants());
+    setWantInvariantInMessage(parameters.isWantInvariantsInMessages());
+
+    setAssumeValidRestReferences(parameters.isAssumeValidRestReferences());
+    setSecurityChecks(parameters.isSecurityChecks());
+    setCrumbTrails(parameters.isCrumbTrails());
+    setEnforceAggregationOutsideBundles(parameters.getEnforceAggregationOutsideBundles());
+
+    setForPublication(parameters.isForPublication());
+    setAllowExamplesInReferences(parameters.isAllowExampleUrls());
+
+    setShowMessagesFromReferences(parameters.isShowMessagesFromReferences());
+
+    getBundleValidationRules().clear();
+    getBundleValidationRules().addAll(parameters.getBundleValidationRules());
+    setQuestionnaireMode(parameters.getQuestionnaireMode());
+    setLevel(parameters.getLevel());
+    setHtmlInMarkdownCheck(parameters.getHtmlInMarkdownCheck());
+    setBpWarnings(parameters.getBestPracticeLevel());
+    setAllowDoubleQuotesInFHIRPath(parameters.isAllowDoubleQuotesInFHIRPath());
+    setNoUnicodeBiDiControlChars(parameters.isNoUnicodeBiDiControlChars());
+    setDoImplicitFHIRPathStringConversion(parameters.isDoImplicitFHIRPathStringConversion());
+    setFhirPathTypesCaseInsensitive(parameters.isFhirPathTypesCaseInsensitive());
+    setJurisdiction(CodeSystemUtilities.readCoding(parameters.getJurisdiction()));
+    getUsageContexts().clear(); // should be empty - the settings are fresh - but this method is public
+    for (String usage : parameters.getUsages()) {
+      getUsageContexts().add(UsageContextUtilities.parseUsageContext(usage));
+    }
+    getLaunchContexts().clear();
+    for (String launchContext : parameters.getLaunchContexts()) {
+      LaunchContextUtilities.addLaunchContext(getLaunchContexts(), launchContext);
+    }
+
+    setUnknownCodeSystemsCauseErrors(parameters.isUnknownCodeSystemsCauseErrors());
+    setNoExperimentalContent(parameters.isNoExperimentalContent());
+    setCodeSystemValidationSizeLimit(parameters.getCodeSystemValidationSizeLimit());
+    setMaxMessages(parameters.getMaxValidationMessages());
+    setTimeout(parameters.getTimeout());
+
+    setResourceIdRule(parameters.getResourceIdRule());
+  }
 }

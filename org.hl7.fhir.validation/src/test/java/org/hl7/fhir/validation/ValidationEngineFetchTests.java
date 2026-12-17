@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation;
 
+import org.hl7.fhir.services.validation.IResourceValidator;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -34,7 +35,6 @@ import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.validation.tests.utilities.TestUtilities;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

@@ -8177,9 +8177,8 @@ public class FHIRPathEngine {
           throw new Error("Unable to find path "+path+" with a content reference of "+ed.getContentReference());          
         } else {
           List<ElementDefinitionMatch> res = getElementDefinition(sd, m.definition.getPath()+path.substring(ed.getPath().length()), allowTypedName, expr);
-          for (ElementDefinitionMatch item : res) {
-            item.sourceDefinition = ed;
-          }
+          // the path continues past the element that holds the content reference, so the match is a child of the
+          // referenced element and keeps its own cardinality; sourceDefinition is only for the referring element itself
           return res;
         }
       }

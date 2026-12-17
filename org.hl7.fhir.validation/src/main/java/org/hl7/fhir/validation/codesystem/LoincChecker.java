@@ -19,8 +19,8 @@ import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyValidatio
 
 public class LoincChecker extends CodeSystemChecker {
 
-  public LoincChecker(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, List<ValidationMessage> errors, ValidatorSession session) {
-    super(context, settings, xverManager, errors, session);
+  public LoincChecker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors) {
+    super(context, xverManager, errors);
   }
   
 

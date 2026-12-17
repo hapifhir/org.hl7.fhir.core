@@ -116,8 +116,11 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
   }
 
   /**
+   * Load a package (and the packages it depends on) into the context.
    *
-   * @param igs
+   * @param igs not used, and can be null. If a list is passed, each ImplementationGuide resource that is loaded is
+   *   added to it, as it always was, but nothing in this library reads the list afterwards: the implementation
+   *   guides are found in the context (IWorkerContext.allImplementationGuides()). The parameter will be removed
    * @param binaries
    * @param src Source of the IG
    *
@@ -188,7 +191,9 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
             getContext().cacheResource(r);
             if (r instanceof ImplementationGuide) {
               canonical = ((ImplementationGuide) r).getUrl();
-              igs.add((ImplementationGuide) r);
+              if (igs != null) {
+                igs.add((ImplementationGuide) r);
+              }
               if (canonical.contains("/ImplementationGuide/")) {
                 Resource r2 = r.copy(Base.COPY_NOTHING);
                 ((ImplementationGuide) r2).setUrl(canonical.substring(0, canonical.indexOf("/ImplementationGuide/")));

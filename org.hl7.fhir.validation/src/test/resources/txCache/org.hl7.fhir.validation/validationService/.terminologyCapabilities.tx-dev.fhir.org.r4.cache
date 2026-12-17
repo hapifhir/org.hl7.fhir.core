@@ -8,7 +8,7 @@
     }],
     "url" : "http://hl7.org/fhir/4.0/StructureDefinition/extension-TerminologyCapabilities.closure"
   }],
-  "url" : "http://tx-dev.fhir.org/r4/TerminologyCapabilities/tx",
+  "url" : "https://tx-dev.fhir.org/r4/TerminologyCapabilities/tx",
   "name" : "FHIRTerminologyServer",
   "title" : "FHIR Terminology Server",
   "status" : "active",
@@ -47,11 +47,11 @@
   {
     "uri" : "http://dicom.nema.org/resources/ontology/DCM",
     "version" : [{
-      "value" : "01",
+      "value" : "2025.3.20250714",
       "isDefault" : true
     },
     {
-      "value" : "2025.3.20250714"
+      "value" : "01"
     }],
     "content" : "complete"
   },
@@ -2458,13 +2458,10 @@
       "value" : "http://snomed.info/sct/83821000000107/version/20261021"
     },
     {
-      "value" : "http://snomed.info/sct/731000124108/version/20240301"
+      "value" : "http://snomed.info/sct/731000124108/version/20250901"
     },
     {
       "value" : "http://snomed.info/sct/731000124108/version/20260901"
-    },
-    {
-      "value" : "http://snomed.info/sct/731000124108/version/20250901"
     },
     {
       "value" : "http://snomed.info/sct/11010000107/version/20261021"
@@ -12510,7 +12507,7 @@
   {
     "uri" : "http://www.ama-assn.org/go/cpt",
     "version" : [{
-      "value" : "2023",
+      "value" : "2027-1",
       "isDefault" : true
     }],
     "content" : "complete"

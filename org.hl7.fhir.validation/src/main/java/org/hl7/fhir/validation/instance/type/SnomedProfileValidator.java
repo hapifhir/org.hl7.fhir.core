@@ -1,5 +1,7 @@
 package org.hl7.fhir.validation.instance.type;
 
+import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.instance.utils.ValidationContext;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -44,46 +46,46 @@ public class SnomedProfileValidator extends BaseValidator {
     super(parent);
   }
 
-  public boolean check(List<ValidationMessage> errors, StructureDefinition sd, NodeStack stack) {
-    rules = new SnomedRules(context, settings);
+  public boolean check(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition sd, NodeStack stack) {
+    rules = new SnomedRules(context, valContext.getFrame().getSettings());
     fixed = new ProfileFixedCodes(sd);
     String path = stack.getLiteralPath();
     String t = sd.getTypeName();
     boolean ok = true;
     switch (t) {
     case "Condition":
-      ok = kind(errors, path, "Condition.code", Kind.CONDITION) && ok;
-      ok = kinds(errors, path, "Condition.bodySite", Kind.BODY_SITE) && ok;
-      laterality(errors, path, "Condition", true);
+      ok = kind(valContext.getFrame(), errors, path, "Condition.code", Kind.CONDITION) && ok;
+      ok = kinds(valContext.getFrame(), errors, path, "Condition.bodySite", Kind.BODY_SITE) && ok;
+      laterality(valContext.getFrame(), errors, path, "Condition", true);
       break;
     case "Procedure":
-      ok = kind(errors, path, "Procedure.code", Kind.PROCEDURE) && ok;
-      ok = kinds(errors, path, "Procedure.bodySite", Kind.BODY_SITE) && ok;
-      planned(errors, path);
-      laterality(errors, path, "Procedure", true);
+      ok = kind(valContext.getFrame(), errors, path, "Procedure.code", Kind.PROCEDURE) && ok;
+      ok = kinds(valContext.getFrame(), errors, path, "Procedure.bodySite", Kind.BODY_SITE) && ok;
+      planned(valContext.getFrame(), errors, path);
+      laterality(valContext.getFrame(), errors, path, "Procedure", true);
       break;
     case "Observation":
-      ok = kind(errors, path, "Observation.code", Kind.OBSERVATION, () -> valueKind("Observation")) && ok;
+      ok = kind(valContext.getFrame(), errors, path, "Observation.code", Kind.OBSERVATION, () -> valueKind("Observation")) && ok;
       for (ElementDefinition comp : fixed.slices("Observation.component")) {
-        ok = kind(errors, path, comp.getId() + ".code", Kind.OBSERVATION, () -> valueKind(comp.getId())) && ok;
+        ok = kind(valContext.getFrame(), errors, path, comp.getId() + ".code", Kind.OBSERVATION, () -> valueKind(comp.getId())) && ok;
       }
-      ok = kind(errors, path, "Observation.bodySite", Kind.BODY_SITE) && ok;
-      laterality(errors, path, "Observation", false);
+      ok = kind(valContext.getFrame(), errors, path, "Observation.bodySite", Kind.BODY_SITE) && ok;
+      laterality(valContext.getFrame(), errors, path, "Observation", false);
       break;
     case "Specimen":
-      ok = kind(errors, path, "Specimen.type", Kind.SPECIMEN) && ok;
-      ok = kind(errors, path, "Specimen.collection.bodySite", Kind.BODY_SITE) && ok;
+      ok = kind(valContext.getFrame(), errors, path, "Specimen.type", Kind.SPECIMEN) && ok;
+      ok = kind(valContext.getFrame(), errors, path, "Specimen.collection.bodySite", Kind.BODY_SITE) && ok;
       break;
     case "AllergyIntolerance":
-      ok = kind(errors, path, "AllergyIntolerance.code", Kind.ALLERGY) && ok;
+      ok = kind(valContext.getFrame(), errors, path, "AllergyIntolerance.code", Kind.ALLERGY) && ok;
       break;
     case "Medication":
     case "MedicationKnowledge":
-      ok = kind(errors, path, t + ".code", Kind.MEDICATION) && ok;
+      ok = kind(valContext.getFrame(), errors, path, t + ".code", Kind.MEDICATION) && ok;
       break;
     default: // MedicationRequest, MedicationStatement, MedicationAdministration, MedicationDispense
       for (String id : new String[] { t + ".medication[x]", t + ".medication[x]:medicationCodeableConcept", t + ".medication" }) {
-        ok = kind(errors, path, id, "MedicationStatement".equals(t) ? Kind.MEDICATION_STATEMENT : Kind.MEDICATION) && ok;
+        ok = kind(valContext.getFrame(), errors, path, id, "MedicationStatement".equals(t) ? Kind.MEDICATION_STATEMENT : Kind.MEDICATION) && ok;
       }
       break;
     }
@@ -101,17 +103,17 @@ public class SnomedProfileValidator extends BaseValidator {
     return id.contains(":") || ed == null || !ed.hasPath() ? id : ed.getPath();
   }
 
-  private boolean report(List<ValidationMessage> errors, String path, String element, SnomedRules.Level level, String messageId, Object... args) {
+  private boolean report(ValidationFrame frame, List<ValidationMessage> errors, String path, String element, SnomedRules.Level level, String messageId, Object... args) {
     String inner = context.formatMessage(messageId, args);
     switch (level) {
     case HINT:
-      hint(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_SCT_FIXED, element, inner);
+      hint(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_SCT_FIXED, element, inner);
       return true;
     case WARNING:
-      warning(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_SCT_FIXED, element, inner);
+      warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_SCT_FIXED, element, inner);
       return true;
     default:
-      return rule(errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_SCT_FIXED, element, inner);
+      return rule(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, path, false, I18nConstants.SD_SCT_FIXED, element, inner);
     }
   }
 
@@ -161,39 +163,39 @@ public class SnomedProfileValidator extends BaseValidator {
     return bool ? (ed.getTypeList().size() == 1 ? ValueKind.YES_NO : ValueKind.UNKNOWN) : ValueKind.RESULT;
   }
 
-  private boolean kind(List<ValidationMessage> errors, String path, String id, Kind kind) {
-    return kind(errors, path, id, kind, null);
+  private boolean kind(ValidationFrame frame, List<ValidationMessage> errors, String path, String id, Kind kind) {
+    return kind(frame, errors, path, id, kind, null);
   }
 
-  private boolean kind(List<ValidationMessage> errors, String path, String id, Kind kind, Supplier<ValueKind> value) {
+  private boolean kind(ValidationFrame frame, List<ValidationMessage> errors, String path, String id, Kind kind, Supplier<ValueKind> value) {
     boolean ok = true;
     for (Coding c : sct(id)) {
       SnomedRules.Judgement j = rules.judge(kind, lookup(c), value);
       if (j != null) {
-        ok = report(errors, path, name(id), j.getLevel(), j.getMessageId(), j.getArgs()) && ok;
+        ok = report(frame, errors, path, name(id), j.getLevel(), j.getMessageId(), j.getArgs()) && ok;
       }
     }
     return ok;
   }
 
   /** a repeating element: itself, and its slices */
-  private boolean kinds(List<ValidationMessage> errors, String path, String id, Kind kind) {
-    boolean ok = kind(errors, path, id, kind);
+  private boolean kinds(ValidationFrame frame, List<ValidationMessage> errors, String path, String id, Kind kind) {
+    boolean ok = kind(frame, errors, path, id, kind);
     for (ElementDefinition s : fixed.slices(id)) {
-      ok = kind(errors, path, s.getId(), kind) && ok;
+      ok = kind(frame, errors, path, s.getId(), kind) && ok;
     }
     return ok;
   }
 
   /** a planned procedure, with the status fixed to completed */
-  private void planned(List<ValidationMessage> errors, String path) {
+  private void planned(ValidationFrame frame, List<ValidationMessage> errors, String path) {
     if (!"completed".equals(fixed.primitive("Procedure.status"))) {
       return;
     }
     for (Coding c : sct("Procedure.code")) {
       Concept concept = lookup(c);
       if (concept != null && concept.isPlanned()) {
-        report(errors, path, "Procedure.code", SnomedRules.Level.WARNING, I18nConstants.SCT_PROCEDURE_PLANNED_DONE, concept.getDesc());
+        report(frame, errors, path, "Procedure.code", SnomedRules.Level.WARNING, I18nConstants.SCT_PROCEDURE_PLANNED_DONE, concept.getDesc());
       }
     }
   }
@@ -223,7 +225,7 @@ public class SnomedProfileValidator extends BaseValidator {
    * refinement) and the laterality extension - must agree, and must be for structures that have
    * a side
    */
-  private void laterality(List<ValidationMessage> errors, String path, String type, boolean useCodeSite) {
+  private void laterality(ValidationFrame frame, List<ValidationMessage> errors, String path, String type, boolean useCodeSite) {
     List<StatedSide> stated = new ArrayList<>();
     String what = type + ".code, " + type + ".bodySite";
     if (useCodeSite) {
@@ -247,7 +249,7 @@ public class SnomedProfileValidator extends BaseValidator {
         Side given = ref == null ? null : SnomedRules.sideOfQualifier(ref[1]);
         if (given != null && given.isStated()) {
           if (concept.getSide() == Side.NONE) {
-            report(errors, path, name(id), SnomedRules.Level.WARNING, I18nConstants.SCT_LATERALITY_NOT_LATERALIZABLE, SnomedRules.sideName(given), concept.getDesc());
+            report(frame, errors, path, name(id), SnomedRules.Level.WARNING, I18nConstants.SCT_LATERALITY_NOT_LATERALIZABLE, SnomedRules.sideName(given), concept.getDesc());
           } else {
             stated.add(new StatedSide(c.getCode(), given));
           }
@@ -265,7 +267,7 @@ public class SnomedProfileValidator extends BaseValidator {
             Side given = SnomedRules.SCT.equals(c.getSystem()) ? SnomedRules.sideOfQualifier(c.getCode()) : null;
             if (given != null && given.isStated()) {
               if (bodySite != null && bodySite.getSide() == Side.NONE) {
-                report(errors, path, name(ed.getId()), SnomedRules.Level.WARNING, I18nConstants.SCT_LATERALITY_NOT_LATERALIZABLE, SnomedRules.sideName(given), bodySite.getDesc());
+                report(frame, errors, path, name(ed.getId()), SnomedRules.Level.WARNING, I18nConstants.SCT_LATERALITY_NOT_LATERALIZABLE, SnomedRules.sideName(given), bodySite.getDesc());
               } else {
                 stated.add(new StatedSide(c.getCode() + " (" + EXT_LATERALITY + ")", given));
               }
@@ -278,7 +280,7 @@ public class SnomedProfileValidator extends BaseValidator {
       StatedSide a = stated.get(0);
       StatedSide b = stated.get(i);
       if (a.side != b.side) {
-        report(errors, path, what, SnomedRules.Level.WARNING, I18nConstants.SCT_LATERALITY_CONFLICT, a.desc, SnomedRules.sideName(a.side), b.desc, SnomedRules.sideName(b.side));
+        report(frame, errors, path, what, SnomedRules.Level.WARNING, I18nConstants.SCT_LATERALITY_CONFLICT, a.desc, SnomedRules.sideName(a.side), b.desc, SnomedRules.sideName(b.side));
         return;
       }
     }

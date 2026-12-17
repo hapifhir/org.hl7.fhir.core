@@ -489,6 +489,7 @@ public abstract class XmlParserBase extends ParserBase implements IParser {
 
 	protected void composeXhtml(String name, XhtmlNode html) throws IOException {
 		if (!Utilities.noString(xhtmlMessage)) {
+			xml.namespace(XhtmlComposer.XHTML_NS, null);
 			xml.enter(XhtmlComposer.XHTML_NS, name);
 			xml.comment(xhtmlMessage, false);
 			xml.exit(XhtmlComposer.XHTML_NS, name);

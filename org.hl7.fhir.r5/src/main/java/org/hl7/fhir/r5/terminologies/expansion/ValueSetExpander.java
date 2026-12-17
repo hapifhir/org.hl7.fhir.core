@@ -166,6 +166,13 @@ public class ValueSetExpander extends ValueSetProcessBase {
   private boolean debug;
   private boolean reportingOnVersionsInContains;
   private Set<String> sources = new HashSet<>();
+  // the supplements the value set that imports this one (and the request) asks for: they apply to this value set's
+  // code systems, as a value set's supplements go down to the value sets it imports, but this one doesn't have to
+  // use them (see importValueSet)
+  private List<String> inheritedSupplements = new ArrayList<>();
+  // the supplements this value set asks for itself, and the request's: requiredSupplements, before seeSupplement
+  // takes the ones that have been used out of it
+  private List<String> askedSupplements = new ArrayList<>();
 
   private AcceptLanguageHeader langs;
   private List<Token> designations = new ArrayList<>();
@@ -384,6 +391,34 @@ public class ValueSetExpander extends ValueSetProcessBase {
       wc.getRoots().add(n);
     }
     return n;
+  }
+
+  /**
+   * Where the value set gives its own display for a code it lists, that is the display in the expansion,
+   * and the code system's display - the one a Coding made from the expansion uses - is returned with it
+   * as a designation (use SNOMED CT 900000000000549004, acceptable). (Not when the value set's display is
+   * in another language: then it isn't standing in for the code system's display.)
+   */
+  private void addCodeSystemDisplay(ValueSetExpansionContainsComponent n, String vsDisplay, String csDisplay, String vsLang, String csLang) {
+    if (n == null || Utilities.noString(vsDisplay) || Utilities.noString(csDisplay) || vsDisplay.equals(csDisplay) || !vsDisplay.equals(n.getDisplay())) {
+      return;
+    }
+    String vl = Utilities.noString(vsLang) ? csLang : vsLang;
+    if (!Utilities.noString(vl) && !Utilities.noString(csLang) && !vl.equals(csLang)) {
+      return;
+    }
+    for (ConceptReferenceDesignationComponent d : n.getDesignation()) {
+      if (ValueSetUtilities.isCodeSystemDisplay(d) && csDisplay.equals(d.getValue())) {
+        return; // already there (a code listed more than once)
+      }
+    }
+    ConceptReferenceDesignationComponent d = new ConceptReferenceDesignationComponent();
+    if (!Utilities.noString(csLang)) {
+      d.setLanguage(csLang);
+    }
+    d.setUse(ValueSetUtilities.codeSystemDisplayUse());
+    d.setValue(csDisplay);
+    n.getDesignation().add(0, d);
   }
 
   private String findParamValue(List<ValueSetExpansionParameterComponent> list, String name) {
@@ -950,7 +985,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     altCodeParams.seeValueSet(source);
     // A stored expansion is used when the compose can't be (see storedExpansionIsTheAnswer); then a modifier
     // extension in the compose doesn't matter
-    boolean useStored = storedExpansionIsTheAnswer(source, noTerminologyServer || context.isNoTerminologyServer());
+    boolean useStored = storedExpansionIsTheAnswer(source, noTerminologyServer || context.isNoTerminologyServer(), expParams);
     checkValueSetModifiers(source, useStored);
     focus = source.copy();
     focus.setIdBase(null);
@@ -967,6 +1002,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     for (Extension s : focus.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
       if (s.hasValue() && s.getValue().primitiveValue() != null) {
         requiredSupplements.add(s.getValue().primitiveValue());
+        askedSupplements.add(s.getValue().primitiveValue());
       }
     }
     if (langs == null && focus.hasLanguage()) {
@@ -1185,6 +1221,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     }
     if ("useSupplement".equals(name)) {
       requiredSupplements.add(value.primitiveValue());
+      askedSupplements.add(value.primitiveValue());
     }
   }
   
@@ -1209,6 +1246,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     for (Extension s : focus.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
       if (s.hasValue() && s.getValue().primitiveValue() != null) {
         requiredSupplements.add(s.getValue().primitiveValue());
+        askedSupplements.add(s.getValue().primitiveValue());
       }
     }
     if (langs == null && focus.hasLanguage()) {
@@ -1529,11 +1567,14 @@ public class ValueSetExpander extends ValueSetProcessBase {
     }
     checkCanonical(exp, vs, focus);
     expParams = expParams.copy();
-    expParams.getParameter().removeIf(pp -> Utilities.existsInList(pp.getName(), "offset", "count"));
+    // the supplements this value set and the request ask for (useSupplement) go down to the imported value set as
+    // supplements that apply there, not ones it has to use: it may not have the code system they supplement
+    expParams.getParameter().removeIf(pp -> Utilities.existsInList(pp.getName(), "offset", "count", "useSupplement"));
     if (noInactive) {
       expParams.addParameter("activeOnly", true);
     }
     ValueSetExpander expander = new ValueSetExpander(context, opContext.copy(), allErrors);
+    addAllDistinct(expander.inheritedSupplements, supplementsInScope());
     ValueSetExpansionOutcome vso = expander.expand(vs, expParams);
     if (vso.getError() != null) {
       addErrors(vso.getAllErrors());
@@ -1577,6 +1618,11 @@ public class ValueSetExpander extends ValueSetProcessBase {
     for (ValueSetExpansionParameterComponent p : evs.getParameter()) {
       if (!existsInParams(exp.getParameter(), p.getName(), p.getValue()))
         exp.getParameter().add(p);
+      // a supplement the imported value set used is used here too (this value set, or the request, may ask for one
+      // that only the value sets it imports use)
+      if ("used-supplement".equals(p.getName()) && p.hasValue() && p.getValue().primitiveValue() != null) {
+        seeSupplement(p.getValue().primitiveValue());
+      }
     }
     if (isValueSetUnionImports(valueSet)) {
       copyExpansion(wc, evs.getContains());
@@ -1676,11 +1722,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
   }
 
   private void addErrors(List<String> errs) {
-    for (String s : errs) {
-      if (!allErrors.contains(s)) {
-        allErrors.add(s);
-      }
-    }
+    addAllDistinct(allErrors, errs);
   }
 
   private int copyImportContains(List<ValueSetExpansionContainsComponent> list, ValueSetExpansionContainsComponent parent, Parameters expParams, List<ValueSet> filter, boolean noInactive, List<ValueSetExpansionPropertyComponent> vsProps, ValueSet vsSrc, ValueSetExpansionComponent exp) throws FHIRException, OperationIsTooCostly {
@@ -1773,7 +1815,8 @@ public class ValueSetExpander extends ValueSetProcessBase {
       }
       noteSupplementsWithCodeSystemUrl(inc.getSystem());
       String version = determineVersion(inc.getSystem(), inc.getVersion(), exp, expParams);
-      CodeSystem cs = context.fetchSupplementedCodeSystem(inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), version, requiredSupplements, valueSet);
+      List<String> csSupplements = supplementsForCodeSystem();
+      CodeSystem cs = context.fetchSupplementedCodeSystem(inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), version, csSupplements, valueSet);
       if (isSupplementWithCodeSystemUrl(cs)) {
         cs = null; // the supplement's version is not a version of the code system it has the url of
       }
@@ -1811,9 +1854,9 @@ public class ValueSetExpander extends ValueSetProcessBase {
             seeSupplement(s);
           }
         }
-        if (!requiredSupplements.isEmpty()) {
+        if (!csSupplements.isEmpty()) {
           List<CodeSystem> additionalSupplements = new ArrayList<>();
-          for (String s : requiredSupplements) {
+          for (String s : csSupplements) {
             CodeSystem scs = context.fetchResource(CodeSystem.class, s, IWorkerContext.VersionResolutionRules.defaultRule());
             // a versioned CodeSystem.supplements (url|version) has to match too, and a supplement that
             // fetchSupplementedCodeSystem already merged must not be merged again (which would also
@@ -1829,6 +1872,29 @@ public class ValueSetExpander extends ValueSetProcessBase {
         doInternalIncludeCodes(inc, exp, expParams, imports, cs, noInactive, valueSet, vspath);
       }
     }
+  }
+
+  /**
+   * The supplements that apply to this value set's code systems: the ones it and the request ask for that haven't
+   * been used yet (requiredSupplements), and those of the value set that imports it
+   */
+  private List<String> supplementsForCodeSystem() {
+    if (inheritedSupplements.isEmpty()) {
+      return requiredSupplements;
+    }
+    List<String> res = new ArrayList<>(requiredSupplements);
+    addAllDistinct(res, inheritedSupplements);
+    return res;
+  }
+
+  /**
+   * The supplements that go down to a value set this one imports: the ones this value set and the request ask for,
+   * used or not, and those of the value set that imports this one
+   */
+  private List<String> supplementsInScope() {
+    List<String> res = new ArrayList<>(askedSupplements);
+    addAllDistinct(res, inheritedSupplements);
+    return res;
   }
 
   private void seeSupplement(String s) {
@@ -2059,9 +2125,10 @@ public class ValueSetExpander extends ValueSetProcessBase {
               continue;
             }
             String vstatus = determineStatus(cs, def);
-            addCode(dwc, inc.getSystem(), cs.getVersion(), ecode, !Utilities.noString(c.getDisplay()) ? c.getDisplay() : def.getDisplay(), c.hasDisplay() ? vsSrc.getLanguage() : cs.getLanguage(),
+            ValueSetExpansionContainsComponent n = addCode(dwc, inc.getSystem(), cs.getVersion(), ecode, !Utilities.noString(c.getDisplay()) ? c.getDisplay() : def.getDisplay(), c.hasDisplay() ? vsSrc.getLanguage() : cs.getLanguage(),
               null, mergeDesignations(cs, def, convertDesignations(c.getDesignation())), expParams, isAbstract, inactive, imports, noInactive, false,
               exp.getProperty(), makeCSProps(def.getDefinition(), def.getProperty()), cs, null, def.getExtension(), c.getExtension(), exp, vstatus);
+            addCodeSystemDisplay(n, c.getDisplay(), def.getDisplay(), vsSrc.getLanguage(), cs.getLanguage());
           }
         }
       }
@@ -2106,11 +2173,13 @@ public class ValueSetExpander extends ValueSetProcessBase {
       } else {
         addCodeAndDescendents(wc, cs, inc.getSystem(), cs.getVersion(), def, null, expParams, imports, null, new AllConceptsFilter(allErrors), noInactive, exp.getProperty(), filters, exp, Integer.MAX_VALUE);
       }
-    } else if ("concept".equals(fc.getProperty()) && fc.getOp() == FilterOperator.ISNOTA) {
+    } else if (("concept".equals(fc.getProperty()) || "code".equals(fc.getProperty())) && fc.getOp() == FilterOperator.ISNOTA) {
       // special: all codes in the target code system that are not under the value
       ConceptDefinitionComponent defEx = filterConcept(cs, fc.getValue());
-      if (defEx == null)
+      if (defEx == null) {
+        // as for is-a: an unknown code doesn't make is-not-a select everything
         throw createTerminologyServiceException("Code '" + fc.getValue() + "' not found in system '" + inc.getSystem() + "'");
+      }
       for (ConceptDefinitionComponent def : cs.getConcept()) {
         if (exclude) {
           excludeCodeAndDescendents(wc, cs, inc.getSystem(), inc.getVersion(), def, null, imports, defEx, new AllConceptsFilter(allErrors), filters, exp, Integer.MAX_VALUE);
@@ -2118,7 +2187,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
           addCodeAndDescendents(wc, cs, inc.getSystem(), cs.getVersion(), def, null, expParams, imports, defEx, new AllConceptsFilter(allErrors), noInactive, exp.getProperty(), filters, exp, Integer.MAX_VALUE);
         }
       }
-    } else if ("concept".equals(fc.getProperty()) && fc.getOp() == FilterOperator.DESCENDENTOF) {
+    } else if (("concept".equals(fc.getProperty()) || "code".equals(fc.getProperty())) && fc.getOp() == FilterOperator.DESCENDENTOF) {
       // special: all codes in the target code system under the value
       ConceptDefinitionComponent def = filterConcept(cs, fc.getValue());
       if (def == null)
@@ -2139,7 +2208,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
           }
         }
       }
-    } else if ("concept".equals(fc.getProperty()) && fc.getOp() == FilterOperator.CHILDOF) {
+    } else if (("concept".equals(fc.getProperty()) || "code".equals(fc.getProperty())) && fc.getOp() == FilterOperator.CHILDOF) {
       // special: all codes in the target code system under the value
       ConceptDefinitionComponent def = filterConcept(cs, fc.getValue());
       if (def == null)

@@ -1,4 +1,4 @@
-package org.hl7.fhir.validation.instance.utils;
+package org.hl7.fhir.services.validation;
 
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -36,6 +36,14 @@ public class ResourceValidationTracker {
 
     public List<ValidationMessage> getOutcomes(StructureDefinition sd) {
         return validations.get(sd.getUrl());
+    }
+
+    /**
+     * forget that a validation was started, because it did not finish. Otherwise the empty record
+     * of a validation in process would be taken later as a validation that found no problems
+     */
+    public void abandonValidating(StructureDefinition sd) {
+        validations.remove(sd.getUrl());
     }
 
     public void storeOutcomes(StructureDefinition sd, List<ValidationMessage> errors) {

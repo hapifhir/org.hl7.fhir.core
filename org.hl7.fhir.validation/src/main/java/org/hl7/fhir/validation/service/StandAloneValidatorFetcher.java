@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.service;
 
+import org.hl7.fhir.services.validation.IResourceValidator;
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -29,7 +30,6 @@ import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.validation.IMessagingServices;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
 import org.hl7.fhir.services.validation.constants.BindingKind;
@@ -169,8 +169,7 @@ public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IV
   }
 
   @Override
-  public ReferenceValidationPolicy policyForReference(IResourceValidator validator,
-                                                      Object appContext,
+  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext,
                                                       String path,
                                                       String url,
                                                       ReferenceDestinationType destinationType) {
@@ -370,11 +369,7 @@ public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IV
   @Override
   public void findResource(Object caller, String url, VersionResolutionRules rules) {
     try {
-      // the caller isn't necessarily a validator - the worker context asks about code systems it
-      // doesn't know, and the server's /canonical about any canonical URL (-autoLoadPackages) - and
-      // resolveURL doesn't use it. Casting it threw a ClassCastException, which was swallowed below,
-      // so nothing was ever found this way
-      resolveURL(caller instanceof IResourceValidator ? (IResourceValidator) caller : null, null, null, url, rules, null, false, null);
+      resolveURL(null, null, null, url, rules, null, false, null);
     } catch (Exception e) {
     }
   }

@@ -30,6 +30,8 @@ package org.hl7.fhir.validation.profile;
  */
 
 
+import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
+import org.hl7.fhir.validation.ValidationFrame;
 import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.List;
@@ -59,10 +61,42 @@ public class ProfileValidator extends BaseValidator {
   private boolean allowDoubleQuotesInFHIRPath = false;
   private FHIRPathEngine fpe;
 
-  public ProfileValidator(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, ValidatorSession session) {
-    super(context, settings, xverManager, session);
+  @Override
+  protected Source messageSource() {
+    return Source.ProfileValidator; // working with StructureDefinitions
+  }
+
+  public ProfileValidator(IWorkerContext context, XVerExtensionManager xverManager) {
+    super(context, xverManager);
     fpe = new FHIRPathEngine(context);
     fpe.setAllowDoubleQuotes(allowDoubleQuotesInFHIRPath);
+  }
+
+  @Deprecated(forRemoval = true)
+  private ValidatorSettings singleThreadSettings;
+  @Deprecated(forRemoval = true)
+  private ValidatorSession singleThreadSession;
+
+  /**
+   * The constructor from before the validator was made thread safe: the settings and the session are kept, and used
+   * by validate(profile, forBuild). Use ProfileValidator(context, xverManager) and validate(frame, profile, forBuild)
+   */
+  @Deprecated(forRemoval = true)
+  public ProfileValidator(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, ValidatorSession session) {
+    this(context, xverManager);
+    singleThreadSettings = settings;
+    singleThreadSession = session != null ? session : new ValidatorSession();
+  }
+
+  /**
+   * Only for a validator made with the deprecated constructor
+   */
+  @Deprecated(forRemoval = true)
+  public List<ValidationMessage> validate(StructureDefinition profile, boolean forBuild) {
+    if (singleThreadSettings == null) {
+      throw new IllegalStateException("This ProfileValidator was not created with settings: use validate(frame, profile, forBuild)");
+    }
+    return validate(new ValidationFrame(singleThreadSettings, singleThreadSession, new ArrayList<>()), profile, forBuild);
   }
 
   public boolean isCheckAggregation() {
@@ -81,27 +115,27 @@ public class ProfileValidator extends BaseValidator {
     this.allowDoubleQuotesInFHIRPath = allowDoubleQuotesInFHIRPath;
   }
 
-  protected boolean rule(List<ValidationMessage> errors, IssueType type, String path, boolean b, String msg) {
+  protected boolean rule(ValidationFrame frame, List<ValidationMessage> errors, IssueType type, String path, boolean b, String msg) {
     String rn = path.contains(".") ? path.substring(0, path.indexOf(".")) : path;
-    return super.ruleHtml(errors, NO_RULE_DATE, type, path, b, msg, "<a href=\""+(rn.toLowerCase())+".html\">"+rn+"</a>: "+Utilities.escapeXml(msg));
+    return super.ruleHtml(frame, errors, NO_RULE_DATE, type, path, b, msg, "<a href=\""+(rn.toLowerCase())+".html\">"+rn+"</a>: "+Utilities.escapeXml(msg));
   }
 
-  public List<ValidationMessage> validate(StructureDefinition profile, boolean forBuild) {
+  public List<ValidationMessage> validate(ValidationFrame frame, StructureDefinition profile, boolean forBuild) {
     List<ValidationMessage> errors = new ArrayList<ValidationMessage>();
     
     // must have a FHIR version- GF#3160
     String s = (profile.getKind() == StructureDefinitionKind.LOGICAL) ? "Logical Models" : "Profiles";
-    warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getUrl(), profile.hasFhirVersion(), s+" SHOULD state the FHIR Version on which they are based");
-    warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getUrl(), profile.hasVersion(), s+" SHOULD state their own version");
+    warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getUrl(), profile.hasFhirVersion(), s+" SHOULD state the FHIR Version on which they are based");
+    warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getUrl(), profile.hasVersion(), s+" SHOULD state their own version");
     
     // extensions must be defined
     for (ElementDefinition ec : profile.getDifferential().getElementList())
-      checkExtensions(profile, errors, "differential", ec);
-    rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, profile.getId(), profile.hasSnapshot(), "missing Snapshot at "+profile.getName()+"."+profile.getName());
+      checkExtensions(frame, profile, errors, "differential", ec);
+    rule(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, profile.getId(), profile.hasSnapshot(), "missing Snapshot at "+profile.getName()+"."+profile.getName());
     for (ElementDefinition ec : profile.getSnapshot().getElementList()) 
-      checkExtensions(profile, errors, "snapshot", ec);
+      checkExtensions(frame, profile, errors, "snapshot", ec);
 
-    if (rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, profile.getId(), profile.hasSnapshot(), "A snapshot is required")) {
+    if (rule(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, profile.getId(), profile.hasSnapshot(), "A snapshot is required")) {
       Hashtable<String, ElementDefinition> snapshotElements = new Hashtable<String, ElementDefinition>();
       for (ElementDefinition ed : profile.getSnapshot().getElementList()) {
         snapshotElements.put(ed.getId(), ed);
@@ -128,7 +162,7 @@ public class ProfileValidator extends BaseValidator {
             if (checkAggregation) {
               for (TypeRefComponent type : snapElement.getTypeList()) {
                 if ("http://hl7.org/fhir/Reference".equals(type.getWorkingCode()) || "http://hl7.org/fhir/canonical".equals(type.getWorkingCode())) {
-                  warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, diffElement.getId(), type.hasAggregation(), "Elements with type Reference or canonical should declare aggregation");
+                  warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, diffElement.getId(), type.hasAggregation(), "Elements with type Reference or canonical should declare aggregation");
                 }
               }
             }
@@ -144,14 +178,14 @@ public class ProfileValidator extends BaseValidator {
     return key.startsWith("txt-");
   }
 
-  private boolean checkExtensions(StructureDefinition profile, List<ValidationMessage> errors, String kind, ElementDefinition ec) {
+  private boolean checkExtensions(ValidationFrame frame, StructureDefinition profile, List<ValidationMessage> errors, String kind, ElementDefinition ec) {
     if (!ec.getTypeList().isEmpty() && "Extension".equals(ec.getTypeList().get(0).getWorkingCode()) && ec.getTypeList().get(0).hasProfile()) {
       String url = ec.getTypeList().get(0).getProfileList().get(0).getValue();
       StructureDefinition defn = context.fetchResource(StructureDefinition.class, url, ExtensionUtilities.getVersionResolutionRules(ec.getTypeList().get(0).getProfileList().get(0)));
       if (defn == null) {
-        defn = getXverExt(profile, errors, url);
+        defn = getXverExt(frame, profile, errors, url);
       }
-      return rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getId(), defn != null, "Unable to find Extension '"+url+"' referenced at "+profile.getUrl()+" "+kind+" "+ec.getPath()+" ("+ec.getSliceName()+")");
+      return rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getId(), defn != null, "Unable to find Extension '"+url+"' referenced at "+profile.getUrl()+" "+kind+" "+ec.getPath()+" ("+ec.getSliceName()+")");
     } else {
       return true;
     }

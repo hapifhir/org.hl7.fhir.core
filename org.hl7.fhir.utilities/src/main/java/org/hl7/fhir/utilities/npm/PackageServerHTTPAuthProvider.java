@@ -47,6 +47,9 @@ public class PackageServerHTTPAuthProvider implements IHTTPAuthenticationProvide
       throw new IllegalArgumentException(("Unexpected request for access headers for " + this.url + " with a request for " + url));
     }
     Map<String, String> headers = new HashMap<>();
+    if (server.getAuthenticationMode() == null) {
+      return headers;
+    }
     switch (server.getAuthenticationMode()) {
       case TOKEN -> {
         String providedToken = server.getToken();

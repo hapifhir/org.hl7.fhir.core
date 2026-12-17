@@ -102,12 +102,6 @@
             <artifactId>commons-io</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>com.google.guava</groupId>
-            <artifactId>guava</artifactId>
-            <scope>test</scope>
-        </dependency>
-
         <!-- JUnit: the terminology service tests are JUnit 4 (Parameterized), run via vintage -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

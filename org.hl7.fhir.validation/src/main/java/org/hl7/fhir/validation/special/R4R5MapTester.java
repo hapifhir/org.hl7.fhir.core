@@ -1,5 +1,8 @@
 package org.hl7.fhir.validation.special;
 
+import org.hl7.fhir.services.validation.IResourceValidator;
+import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.validation.ValidationFrame;
 import java.io.OutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -19,7 +22,6 @@ import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.services.context.IContextResourceLoaderN;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.fml.StructureMapTools;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
 import org.hl7.fhir.services.validation.constants.IdStatus;
@@ -51,6 +53,7 @@ import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.hl7.fhir.validation.ValidatingFHIRPathHostServices;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.ValidatorUtils;
 import org.hl7.fhir.validation.instance.InstanceValidator;
@@ -159,6 +162,8 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
   private List<StructureMap> allMaps;
 
   private InstanceValidator validator;
+  private ValidatorSettings validatorSettings;
+  private final ValidatorSession validatorSession = new ValidatorSession();
 
   private StringBuilder validationLog;
 
@@ -173,7 +178,7 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
 //     context.loadFromPackage(pcm.loadPackage(), null);
     
     loadPackage("hl7.terminology.r5#5.0.0", false);
-    utils = new StructureMapTools(context);
+    utils = ValidatingFHIRPathHostServices.attachTo(new StructureMapTools(context));
     utils.setDebug(false);
         
     loadPackage("hl7.fhir.uv.extensions#dev", maps == null);
@@ -186,16 +191,17 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
     loadPackage("hl7.fhir.r4.core#4.0.1", false);
     loadPackage("hl7.fhir.r4b.core#4.3.0", false);
     
-    validator = new InstanceValidator(context, null, null, null, new ValidatorSettings());
-    validator.setSuppressLoincSnomedMessages(true);
-    validator.setResourceIdRule(IdStatus.REQUIRED);
-    validator.setBestPracticeWarningLevel(BestPracticeWarningLevel.Warning);
-    validator.getExtensionDomains().add("http://hl7.org/fhir/us");
+    validator = new InstanceValidator(context, null, null);
     validator.setFetcher(this);
-    validator.setAllowExamples(true);
-    validator.getSettings().setDebug(false);
-    validator.setForPublication(true);
-    validator.setNoTerminologyChecks(true);
+    validatorSettings = new ValidatorSettings();
+    validatorSettings.setSuppressLoincSnomedMessages(true);
+    validatorSettings.setResourceIdRule(IdStatus.REQUIRED);
+    validatorSettings.setBpWarnings(BestPracticeWarningLevel.Warning);
+    validatorSettings.getExtensionDomains().add("http://hl7.org/fhir/us");
+    validatorSettings.setAllowExamplesInReferences(true);
+    validatorSettings.setDebug(false);
+    validatorSettings.setForPublication(true);
+    validatorSettings.setNoTerminologyChecks(true);
     context.setExpansionParameters(new Parameters());
     
     log("Load R4 Examples");
@@ -369,7 +375,7 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
 
     try {
       List<ValidationMessage> r5validationErrors = new ArrayList<ValidationMessage>();
-      validator.validate(null, r5validationErrors, r5);
+      validator.validate(new ValidationFrame(validatorSettings, validatorSession, r5validationErrors), r5);
       boolean valid = true;
       for (ValidationMessage vm : r5validationErrors) {
         if (vm.isError()) {
