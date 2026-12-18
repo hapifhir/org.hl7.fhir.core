@@ -6,6 +6,9 @@ import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ValidatedFragment;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEngineSettings;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
 import org.hl7.fhir.services.validation.ResourceValidationTracker;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.utilities.regex.RegexChecker;
@@ -340,5 +343,37 @@ public class ValidationFrame {
    */
   @Getter
   private final Map<Element, ResourceValidationTracker> resourceTrackers = new HashMap<>();
+
+  /** the engine the FHIRPath settings were made from, and the settings for this call (see newFHIRPathFrame): made when first needed */
+  private FHIRPathEngine fhirPathEngine;
+  private FHIRPathEngineSettings fhirPathSettings;
+
+  /**
+   * A new FHIRPath frame for one use of the engine in this call: the engine's settings, with this call's FHIRPath
+   * settings (double quotes, implicit string conversion, case-insensitive type names) and this call's settings as the
+   * terminology options. The validator never uses an engine without a frame, so the engine's own settings are never
+   * changed, and two calls on the same validator can have different settings.
+   * <p>
+   * A new frame each time, so each evaluation has its own type warnings and trace log - unless it's inside another
+   * one (an invariant that uses conformsTo(), say), when it uses the outer one's frame (see
+   * ValidationContext.getFHIRPathFrame), and so adds to its trace log.
+   * <p>
+   * A call is on one validator, so there is one engine: the validator's. The settings are made from it the first time
+   * and kept, so another engine is an error rather than being given settings that weren't made from it
+   */
+  public FHIRPathEvaluationFrame newFHIRPathFrame(FHIRPathEngine engine) {
+    if (fhirPathSettings == null) {
+      FHIRPathEngineSettings fps = engine.getSettings().copy();
+      fps.setAllowDoubleQuotes(settings.isAllowDoubleQuotesInFHIRPath());
+      fps.setDoImplicitStringConversion(settings.isDoImplicitFHIRPathStringConversion());
+      fps.setFhirPathTypesCaseInsensitive(settings.isFhirPathTypesCaseInsensitive());
+      fps.setTerminologyServiceOptions(settings);
+      fhirPathEngine = engine;
+      fhirPathSettings = fps;
+    } else if (engine != fhirPathEngine) {
+      throw new IllegalStateException("A validation call's FHIRPath frames must all be for the validator's engine");
+    }
+    return new FHIRPathEvaluationFrame(fhirPathSettings);
+  }
 
 }

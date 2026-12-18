@@ -262,3 +262,30 @@ v: {
 
 }
 -------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://www.ama-assn.org/go/cpt",
+  "code" : "33249"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Insertion or replacement of permanent implantable defibrillator system, with transvenous lead(s), single or dual chamber",
+  "code" : "33249",
+  "system" : "http://www.ama-assn.org/go/cpt",
+  "version" : "2027-1",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://www.ama-assn.org/go/cpt/vs|2027-1: Validate \"[http://www.ama-assn.org/go/cpt#33249 (\"undefined\")]\"\n1ms http://www.ama-assn.org/go/cpt/vs|2027-1: Check \"http://www.ama-assn.org/go/cpt#33249\"\n1ms http://www.ama-assn.org/go/cpt/vs|2027-1: CodeSystem found: http://www.ama-assn.org/go/cpt|2027-1 for http://www.ama-assn.org/go/cpt|2027-1\n1ms http://www.ama-assn.org/go/cpt/vs|2027-1: check code in (http://www.ama-assn.org/go/cpt) at Coding\n3ms http://www.ama-assn.org/go/cpt/vs|2027-1: Code \"33249\" found in http://www.ama-assn.org/go/cpt|2027-1",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------

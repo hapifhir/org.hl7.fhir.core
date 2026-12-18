@@ -2,6 +2,8 @@ package org.hl7.fhir.validation.instance.utils;
 
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
 import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 
@@ -31,6 +33,10 @@ public class ValidationContext {
   private Map<String, List<ValidationMessage>> sliceRecords;
   private Set<String> internalRefs;
   private boolean matchetype;
+  // the FHIRPath frame of the evaluation this validation is inside (an invariant that uses conformsTo(), say), or null.
+  // Contexts made from this one get it too, so everything evaluated in the nested validation adds to the outer
+  // evaluation's trace log
+  private FHIRPathEvaluationFrame fhirPathFrame;
 
   public ValidationContext(ValidationFrame frame) {
     if (frame == null) {
@@ -160,6 +166,7 @@ public class ValidationContext {
     res.version = version;      
     res.matchetype = matchetype;
     res.internalRefs = setupInternalRefs(element);
+    res.fhirPathFrame = fhirPathFrame;
     res.dump("forContained");
     return res;
   }
@@ -173,6 +180,7 @@ public class ValidationContext {
     res.version = version;  
     res.matchetype = matchetype;
     res.internalRefs = setupInternalRefs(element);
+    res.fhirPathFrame = fhirPathFrame;
     res.dump("forEntry");
     return res;
   }
@@ -187,6 +195,7 @@ public class ValidationContext {
     res.groupingResource = groupingResource;
     res.internalRefs = internalRefs;
     res.sliceRecords = sliceRecords != null ? sliceRecords : new HashMap<String, List<ValidationMessage>>();
+    res.fhirPathFrame = fhirPathFrame;
     res.dump("forProfile "+profile.getUrl());
     return res;
   }
@@ -200,6 +209,7 @@ public class ValidationContext {
     res.checkSpecials = false;  
     res.matchetype = matchetype;
     res.internalRefs = setupInternalRefs(resource);
+    res.fhirPathFrame = fhirPathFrame;
     res.dump("forLocalReference "+profile.getUrl());
     res.version = version;
     return res;
@@ -219,6 +229,7 @@ public class ValidationContext {
     res.version = version;  
     res.matchetype = matchetype;
     res.internalRefs = setupInternalRefs(resource);
+    res.fhirPathFrame = fhirPathFrame;
     res.dump("forRemoteReference "+profile.getUrl());
     return res;
   }
@@ -234,6 +245,7 @@ public class ValidationContext {
     res.matchetype = matchetype;
     res.internalRefs = internalRefs;
     res.sliceRecords = new HashMap<String, List<ValidationMessage>>();
+    res.fhirPathFrame = fhirPathFrame;
     res.dump("forSlicing");
     return res;
   }
@@ -249,6 +261,23 @@ public class ValidationContext {
 
   public Set<String> getInternalRefs() {
     return internalRefs;
+  }
+
+  /**
+   * The FHIRPath frame for one use of the engine: the frame of the evaluation this validation is inside, if it is
+   * inside one, so that what it logs adds to that one's trace log; otherwise a new frame for this call (see
+   * ValidationFrame.newFHIRPathFrame)
+   */
+  public FHIRPathEvaluationFrame getFHIRPathFrame(FHIRPathEngine engine) {
+    return fhirPathFrame != null ? fhirPathFrame : frame.newFHIRPathFrame(engine);
+  }
+
+  /**
+   * For a validation inside a FHIRPath evaluation (conformsTo()): the evaluation's frame
+   */
+  public ValidationContext setFHIRPathFrame(FHIRPathEvaluationFrame fhirPathFrame) {
+    this.fhirPathFrame = fhirPathFrame;
+    return this;
   }
 
   public boolean isMatchetype() {

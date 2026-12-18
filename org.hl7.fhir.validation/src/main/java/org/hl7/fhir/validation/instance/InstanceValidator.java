@@ -78,6 +78,7 @@ import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.CollectionStatus;
 import org.hl7.fhir.services.fhirpath.FHIRLexer.FHIRLexerException;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
 import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
 import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses.TypedElementDefinition;
 import org.hl7.fhir.services.fhirpath.IHostApplicationServices;
@@ -187,10 +188,20 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   private static final HashSet<String> ID_EXEMPT_LIST = new HashSet<>(Arrays.asList("id", "base64Binary", "markdown"));
   private static final HashSet<String> RESOURCE_X_POINTS = new HashSet<>(Arrays.asList("Bundle.entry.resource", "Bundle.entry.response.outcome", "DomainResource.contained", "Parameters.parameter.resource", "Parameters.parameter.part.resource"));
   
+  /**
+   * The validator's host services. The engine calls the versions of the evaluation callbacks that take the frame, and
+   * they pass it on to the application's host services, so that an evaluation they make adds to the same trace log.
+   * The versions without a frame are only for callers outside the engine: they use a frame with the engine's settings
+   */
   private class ValidatorHostServices implements IHostApplicationServices {
 
     @Override
     public List<Base> resolveConstant(FHIRPathEngine engine, Object appContext, String name, FHIRPathConstantEvaluationMode mode) throws PathEngineException {
+      return resolveConstant(engine, appContext, new FHIRPathEvaluationFrame(engine.getSettings()), name, mode);
+    }
+
+    @Override
+    public List<Base> resolveConstant(FHIRPathEngine engine, Object appContext, FHIRPathEvaluationFrame frame, String name, FHIRPathConstantEvaluationMode mode) throws PathEngineException {
       ValidationContext c = (ValidationContext) appContext;
       if (mode == FHIRPathConstantEvaluationMode.EXPLICIT && "profile".equals(name)) {
         List<Base> b = new ArrayList<>();
@@ -200,7 +211,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         return b;
       }
       if (externalHostServices != null)
-        return externalHostServices.resolveConstant(engine, c.getAppContext(), name, mode);
+        return externalHostServices.resolveConstant(engine, c.getAppContext(), frame, name, mode);
       else
         return new ArrayList<Base>();
     }
@@ -274,12 +285,19 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     @Override
     public List<Base> executeFunction(FHIRPathEngine engine, Object appContext, List<Base> focus, String functionName, List<List<Base>> parameters) {
+      return executeFunction(engine, appContext, new FHIRPathEvaluationFrame(engine.getSettings()), focus, functionName, parameters);
+    }
+
+    @Override
+    public List<Base> executeFunction(FHIRPathEngine engine, Object appContext, FHIRPathEvaluationFrame frame, List<Base> focus, String functionName, List<List<Base>> parameters) {
       switch (functionName) {
       case "slice": return executeSlice(engine, appContext, focus, parameters);case "getResourceKey" : return executeResourceKey(focus);
       case "getReferenceKey" : return executeReferenceKey(null, focus, parameters);
       default: 
         if (externalHostServices != null) {
-          return externalHostServices.executeFunction(engine, appContext, focus, functionName, parameters);
+          // the application's own context object, as the other callbacks pass it, not the validator's
+          Object ac = appContext instanceof ValidationContext ? ((ValidationContext) appContext).getAppContext() : appContext;
+          return externalHostServices.executeFunction(engine, ac, frame, focus, functionName, parameters);
         } else {
           throw new Error(context.formatMessage(I18nConstants.NOT_DONE_YET_VALIDATORHOSTSERVICESEXECUTEFUNCTION));
         }
@@ -364,6 +382,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     @Override
     public Base resolveReference(FHIRPathEngine engine, Object appContext, String url, Identifier identifier, Base refContext) throws FHIRException {
+      return resolveReference(engine, appContext, new FHIRPathEvaluationFrame(engine.getSettings()), url, identifier, refContext);
+    }
+
+    @Override
+    public Base resolveReference(FHIRPathEngine engine, Object appContext, FHIRPathEvaluationFrame frame, String url, Identifier identifier, Base refContext) throws FHIRException {
       ValidationContext c = (ValidationContext) appContext;
 
       if (refContext != null && refContext.hasUserData(UserDataNames.validator_bundle_resolution)) {
@@ -394,7 +417,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
 
       if (externalHostServices != null) {
-        return setParentsBase(externalHostServices.resolveReference(engine, c.getAppContext(), url, identifier, refContext));
+        return setParentsBase(externalHostServices.resolveReference(engine, c.getAppContext(), frame, url, identifier, refContext));
       } else if (fetcher != null) {
         // through the fetch cache of the validation, like the reference validation - invariants such as 
         // 'http://.../ConceptMap/x'.resolve() may resolve the same URL many times. Like there, only
@@ -420,6 +443,16 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
    
     @Override
     public boolean conformsToProfile(FHIRPathEngine engine, Object appContext, Base item, String url) throws FHIRException {
+      return conformsToProfile(engine, appContext, new FHIRPathEvaluationFrame(engine.getSettings()), item, url);
+    }
+
+    /**
+     * Validates the item against the profile (or the IG's profiles). The validation is inside the evaluation that
+     * called conformsTo(), so it uses that evaluation's frame (see ValidationContext.getFHIRPathFrame): what its
+     * invariants log goes into the same trace log
+     */
+    @Override
+    public boolean conformsToProfile(FHIRPathEngine engine, Object appContext, FHIRPathEvaluationFrame frame, Base item, String url) throws FHIRException {
       ValidationContext ctxt = (ValidationContext) appContext;
       StructureDefinition sd =profileUtilities.findProfileStr(url, null);
       if (sd == null) {
@@ -429,16 +462,16 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (ig == null) {
           throw new FHIRException(context.formatMessage(I18nConstants.UNABLE_TO_RESOLVE_, url));
         }
-        return conformsToImplementationGuide(ctxt, item, ig, url);
+        return conformsToImplementationGuide(ctxt, frame, item, ig, url);
       }
-      return conformsToStructureDefinition(ctxt, item, sd, url);
+      return conformsToStructureDefinition(ctxt, frame, item, sd, url);
     }
 
     /**
      * The item conforms to the IG unless it fails one of the profiles that the IG makes apply to it (see
      * ImplementationGuideProfileSelector) - so with no profiles, it conforms
      */
-    private boolean conformsToImplementationGuide(ValidationContext ctxt, Base item, ImplementationGuide ig, String url) throws FHIRException {
+    private boolean conformsToImplementationGuide(ValidationContext ctxt, FHIRPathEvaluationFrame frame, Base item, ImplementationGuide ig, String url) throws FHIRException {
       Base target = item;
       if (item instanceof Resource) {
         try {
@@ -451,12 +484,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
       boolean ok = true;
       for (StructureDefinition sd : igProfileSelector().profilesFor(ig, target, ctxt.getFrame().getSettings())) {
-        ok = conformsToStructureDefinition(ctxt, target, sd, url) && ok;
+        ok = conformsToStructureDefinition(ctxt, frame, target, sd, url) && ok;
       }
       return ok;
     }
 
-    private boolean conformsToStructureDefinition(ValidationContext ctxt, Base item, StructureDefinition sd, String url) throws FHIRException {
+    private boolean conformsToStructureDefinition(ValidationContext ctxt, FHIRPathEvaluationFrame frame, Base item, StructureDefinition sd, String url) throws FHIRException {
       InstanceValidator self = InstanceValidator.this;
       List<ValidationMessage> valerrors = new ArrayList<ValidationMessage>();
       ValidationMode mode = new ValidationMode(ValidationInformation.ValidationReason.Expression, ValidationInformation.ProfileSource.FromExpression);
@@ -464,7 +497,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         try {
           Element e = new ObjectConverter(context).convert((Resource) item);
           setParents(e);
-          self.validateResource(new ValidationContext(ctxt.getFrame(), e), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null,
+          self.validateResource(new ValidationContext(ctxt.getFrame(), e).setFHIRPathFrame(frame), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null,
               mode, false, false);
         } catch (IOException e1) {
           throw new FHIRException(e1);
@@ -472,14 +505,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       } else if (item instanceof Element) {
         Element e = (Element) item;
         if (e.getSpecial() == SpecialElement.CONTAINED) {
-          self.validateResource(new ValidationContext(ctxt.getFrame(), e, ctxt.getRootResource(), ctxt.getGroupingResource()), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
+          self.validateResource(new ValidationContext(ctxt.getFrame(), e, ctxt.getRootResource(), ctxt.getGroupingResource()).setFHIRPathFrame(frame), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
         } else if (e.getSpecial() != null) {
           // the entry is in the grouping resource (the Bundle) - which is the root when the Bundle is what's being
           // validated, but not when the check is made from inside one of its entries (#2749)
           Element grouping = ctxt.getGroupingResource() != null ? ctxt.getGroupingResource() : ctxt.getRootResource();
-          self.validateResource(new ValidationContext(ctxt.getFrame(), e, e, grouping), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
+          self.validateResource(new ValidationContext(ctxt.getFrame(), e, e, grouping).setFHIRPathFrame(frame), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
         } else {
-          self.validateResource(new ValidationContext(ctxt.getFrame(), e), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
+          self.validateResource(new ValidationContext(ctxt.getFrame(), e).setFHIRPathFrame(frame), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
         }
       } else
         throw new NotImplementedException(context.formatMessage(I18nConstants.NOT_DONE_YET_VALIDATORHOSTSERVICESCONFORMSTOPROFILE_WHEN_ITEM_IS_NOT_AN_ELEMENT));
@@ -499,6 +532,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     @Override
     public ValueSet resolveValueSet(FHIRPathEngine engine, Object appContext, String url) {
+      return resolveValueSet(engine, appContext, new FHIRPathEvaluationFrame(engine.getSettings()), url);
+    }
+
+    @Override
+    public ValueSet resolveValueSet(FHIRPathEngine engine, Object appContext, FHIRPathEvaluationFrame frame, String url) {
       ValidationContext c = (ValidationContext) appContext;
       if (c.getProfile() != null && url.startsWith("#")) {
         for (Resource r : c.getProfile().getContained()) {
@@ -621,14 +659,18 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
 
   /**
-   * The FHIRPath engine is shared by every call, but three of its flags are settings, which belong to the call.
-   * Each call sets them as it starts. That is only right while one call runs at a time - see the open issues
-   * in BaseValidator
+   * What trace() logged in a FHIRPath frame since mark (its log's length before the evaluation), as the engine's
+   * forLog() gave it: " (...)", or "" if nothing. The frame can be one that an outer evaluation is using (an invariant
+   * inside conformsTo()), so only what was added since the mark is this evaluation's (with what anything nested in it
+   * logged)
    */
-  private void applyFHIRPathSettings(ValidationFrame frame) {
-    fpe.setAllowDoubleQuotes(frame.getSettings().isAllowDoubleQuotesInFHIRPath());
-    fpe.setDoImplicitStringConversion(frame.getSettings().isDoImplicitFHIRPathStringConversion());
-    fpe.setFhirPathTypesCaseInsensitive(frame.getSettings().isFhirPathTypesCaseInsensitive());
+  private static String traceSince(FHIRPathEvaluationFrame fpFrame, int mark) {
+    String log = fpFrame.getTraceLog();
+    String s = log.substring(Math.min(mark, log.length()));
+    if (s.startsWith("; ")) {
+      s = s.substring(2);
+    }
+    return s.isEmpty() ? "" : " (" + s + ")";
   }
 
   private boolean allowUnknownExtension(ValidationFrame frame, String url) {
@@ -986,8 +1028,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   protected void clearInternalState(ValidationFrame frame, Element element, List<StructureDefinition> profiles) {
     frame.getSession().getFetchCache().put(element.fhirType() + "/" + element.getIdBase(), element);
     setParents(element);
-    // temporary work around - will be removed in the next round, but we're doing things in order
-    applyFHIRPathSettings(frame);
     // Start validation time out tracker; set timeout to global setting (default 0 if null)
     frame.getTimeTracker().initializeValidationTimeout(frame.getSettings().getTimeout() == null ? 0 : frame.getSettings().getTimeout().getTimeoutMillis());
   }
@@ -2782,7 +2822,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           contexts.append("p:" + ctxt.getExpression());
           // The context is all elements that match the FHIRPath query found in the expression.
           ExpressionNode expr = parseExpression(valContext.getFrame(), ctxt, ctxt.getExpression(), false);
-          List<Base> res = fpe.evaluate(valContext, resource, valContext.getRootResource(), resource, expr);
+          List<Base> res = fpe.evaluate(valContext, valContext.getFHIRPathFrame(fpe), resource, valContext.getRootResource(), resource, expr);
           if (res.contains(container)) {
             ok = true;
           }
@@ -2807,7 +2847,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       if (definition.hasContextInvariant()) {
         for (StringType s : definition.getContextInvariantList()) {
           ExpressionNode expr = parseExpression(valContext.getFrame(), s, s.getValue(), false);
-          if (!fpe.evaluateToBoolean(valContext, resource, valContext.getRootResource(), container, expr)) {
+          if (!fpe.evaluateToBoolean(valContext, valContext.getFHIRPathFrame(fpe), resource, valContext.getRootResource(), container, expr)) {
             if (definition.hasUserData(XVerExtensionManager.XVER_EXT_MARKER)) {
               warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, container.line(), container.col(), stack.getLiteralPath(), false, I18nConstants.PROFILE_EXT_NOT_HERE, extensionUrlVersioned, s.getValue());
               return true;
@@ -2828,13 +2868,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     String key = UserDataNames.validator_expression_cache+(scoped ? "|"+expr : "");
     ExpressionNode expression = (ExpressionNode) ctxt.getUserData(key);
     if (expression == null) {
-      expression = fpe.parse(expr);
+      expression = fpe.parse(frame.newFHIRPathFrame(fpe), expr);
       ctxt.setUserData(key, expression);
     } else {
       // this check ran in production for a few weeks in Nov 2026 and never fired, so it only runs in debug mode now
       // (kept rather than retired, in case something unimagined turns up)
       if (frame.getSettings().isDebug()) {
-        ExpressionNode exprNew = fpe.parse(expr);
+        ExpressionNode exprNew = fpe.parse(frame.newFHIRPathFrame(fpe), expr);
         if (!exprNew.toString().equals(expression.toString())) {
           throw new Error("The cached FHIRPath expression ["+expression.toString()+"] does not match the current one ["+exprNew.toString()+"], so there is a bug in the caching somewhere");
         }
@@ -5146,7 +5186,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           try {
             ExpressionNode expr = parseExpression(valContext.getFrame(), ex, expression, false);
             if (type != null) {
-              fpe.check(null, resource.fhirType(), resource.fhirType(), type, expr);
+              fpe.check(null, valContext.getFHIRPathFrame(fpe), resource.fhirType(), resource.fhirType(), type, expr);
             }
           } catch (Exception e) {
             ok = rule(valContext.getFrame(), errors, "2025-05-17", IssueType.INVALID, stack, false, I18nConstants.TEXT_LINK_SELECTOR_INVALID, expression, e.getMessage()) && ok;            
@@ -5772,7 +5812,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       throw new FHIRException(context.formatMessage(I18nConstants.DISCRIMINATOR_BAD_PATH, e.getMessage(), fp), e);
     }
     long t2 = System.nanoTime();
-    ted = fpe.evaluateDefinition(expr, profile, new TypedElementDefinition(element), srcProfile, dontFollowReference);
+    ted = fpe.evaluateDefinition(frame.newFHIRPathFrame(fpe), expr, profile, new TypedElementDefinition(element), srcProfile, dontFollowReference);
     frame.getTimeTracker().sd(t2);
     if (ted != null)
       elements.add(ted.getElement());
@@ -5797,7 +5837,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         }
         expr = parseExpression(frame, type, fp, true);
         t2 = System.nanoTime();
-        ted = fpe.evaluateDefinition(expr, profile, new TypedElementDefinition(element), srcProfile, dontFollowReference);
+        ted = fpe.evaluateDefinition(frame.newFHIRPathFrame(fpe), expr, profile, new TypedElementDefinition(element), srcProfile, dontFollowReference);
         frame.getTimeTracker().sd(t2);
         if (ted != null)
           elements.add(ted.getElement());
@@ -6491,13 +6531,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private boolean evaluateSlicingExpression(ValidationContext valContext, Element element, String path, StructureDefinition profile, ExpressionNode n) throws FHIRException {
-    String msg;
     boolean pass;
     try {
       long t = System.nanoTime();
-      pass = fpe.evaluateToBoolean(valContext.forProfile(profile), valContext.getResource(), valContext.getRootResource(), element, n);
+      ValidationContext sliceContext = valContext.forProfile(profile);
+      pass = fpe.evaluateToBoolean(sliceContext, sliceContext.getFHIRPathFrame(fpe), valContext.getResource(), valContext.getRootResource(), element, n);
       valContext.getFrame().getTimeTracker().fpe(t);
-      msg = fpe.forLog();
     } catch (Exception ex) {
       if (STACK_TRACE) ex.printStackTrace();
       throw new FHIRException(context.formatMessage(I18nConstants.PROBLEM_EVALUATING_SLICING_EXPRESSION_FOR_ELEMENT_IN_PROFILE__PATH__FHIRPATH___, profile.getVersionedUrl(), path, n, ex.getMessage()));
@@ -8889,7 +8928,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       long t = System.nanoTime();
       try {
         String expr = FHIRPathExpressionFixer.fixExpr(inv.getExpression(), inv.getKey(), context.getFHIRVersion());
-        n = fpe.parse(expr);
+        n = fpe.parse(valContext.getFrame().newFHIRPathFrame(fpe), expr);
       } catch (FHIRException e) {
         ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, false, I18nConstants.PROBLEM_PROCESSING_EXPRESSION__IN_PROFILE__PATH__, inv.getExpression(), profile.getVersionedUrl(), path, e.getMessage()) && ok;
         return false;
@@ -8904,9 +8943,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     String msg;
     try {
       long t = System.nanoTime();
-      invOK = fpe.evaluateToBoolean(valContext, resource, valContext.getRootResource(), element, n);
+      FHIRPathEvaluationFrame fpFrame = valContext.getFHIRPathFrame(fpe);
+      int mark = fpFrame.getTraceLog().length();
+      invOK = fpe.evaluateToBoolean(valContext, fpFrame, resource, valContext.getRootResource(), element, n);
       valContext.getFrame().getTimeTracker().fpe(t);
-      msg = fpe.forLog();
+      msg = traceSince(fpFrame, mark);
     } catch (Exception ex) {
       invOK = false;
       msg = /*ex.getClass().getName()+": "+*/ ex.getMessage();

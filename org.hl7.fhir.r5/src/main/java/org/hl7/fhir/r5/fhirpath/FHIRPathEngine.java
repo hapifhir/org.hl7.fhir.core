@@ -99,21 +99,73 @@ import javax.annotation.Nullable;
 
 
 /**
- * 
+ * The FHIRPath engine: parses FHIRPath expressions, checks their types, and evaluates them.
+ *
+ * <h2>Threads</h2>
+ *
+ * An engine can be used on more than one thread at once, as long as every use passes its own
+ * {@link FHIRPathEvaluationFrame}: the overloads of parse, check, checkOnTypes, evaluate, evaluateToBoolean,
+ * evaluateToString and evaluateDefinition that take one. A frame has its own copy of the settings, the type warnings
+ * of its last check, and a trace log, which the application clears when it chooses. A frame is for one thread: don't
+ * share it between threads. The engine passes the frame to the host application services when it calls them during
+ * an evaluation (see IHostApplicationServices).
+ *
+ * <p>The settings on the engine itself (getSettings(), and the setters such as setAllowPolymorphicNames,
+ * setLegacyMode or setMaxExecutionMillis) only exist for legacy, single threaded use. The methods that don't take a
+ * frame make a new one from the engine's settings for each call. They are not safe to use in multi-threaded mode:
+ * don't use them, or change the engine's settings, once threads are using the engine. Make each thread's frame from
+ * settings that don't change after that (for example, a copy made when the engine was set up).
+ *
+ * <p>The engine's other properties - the host application services (setHostServices) and the debug tracer
+ * (setTracer) - are used by every evaluation. In multi-threaded mode they can't be changed once use has started:
+ * set them first, then share the engine. The host application services must themselves be safe to call from more
+ * than one thread.
+ *
  * @author Grahame Grieve
  *
  */
 @Slf4j
 public class FHIRPathEngine {
+  // bounds the parser's recursion, so that a hostile or broken expression - e.g. "(".repeat(4000) - gets a
+  // parse error, not a StackOverflowError. Real expressions don't go much deeper than 15-20
+  private static final int MAX_PARSE_DEPTH = 100;
+  private static final int MAX_OPERATOR_CHAIN = 1000;
+  /** the most rounds repeat() can go: each round adds what the expression finds for the items the last one added */
+  public static final int MAX_REPEAT_ROUNDS = 1000;
+  /** the longest an evaluation can take (ms): an expression comes from content (e.g. an invariant), and can be written so it doesn't end */
+  public static final long MAX_EXECUTION_MILLIS = 60000;
 
   public static class FHIRPathAnalysis {
     private Set<String> primitiveTypes = new HashSet<String>();
     private Map<String, StructureDefinition> allTypes = new HashMap<String, StructureDefinition>();
+    /** the FHIR type names, by their lower case form (see fhirTypeName) */
+    private Map<String, String> fhirTypeNamesByLowerCase = new HashMap<>();
+    /** every specialization in the context, for finding a type's descendants (see addTypeAndDescendents) */
+    private List<StructureDefinition> specializations;
     private ContextUtilities cu;
   }
 
-  public class ExtensionDefinition {
+  public interface IDebugTracer {
+    /**
+     * When an expression node is evaluated during execution
+     *
+     * @param argument
+     * @param focus
+     * @return
+     */
+    public void traceExpression(ExecutionContext context, List<Base> focus, List<Base> result, ExpressionNode exp);
 
+    /**
+     * When an Operation expression node is evaluated during execution
+     *
+     * @param argument
+     * @param focus
+     * @return
+     */
+    public void traceOperationExpression(ExecutionContext context, List<Base> focus, List<Base> result, ExpressionNode exp);
+  }
+
+  public class ExtensionDefinition {
     private boolean root;
     private StructureDefinition sd;
     private ElementDefinition ed;
@@ -159,58 +211,207 @@ public class FHIRPathEngine {
 
   }
 
+  /**
+   * Settings for the FHIRPath engine. Some are about how the engine is being used (SQL on FHIR, the terminology
+   * service options), and the others allow variations from FHIRPath, for content
+   * written for older engines or older versions of FHIR. The engine has a getter and a setter for each of them too
+   *
+   * Threading: you can share the FHIRPathEngineSettings across threads, as long as you don't change any settings.
+   *  Note that each frame makes its own copy of the settings
+   */
+  public static class FHIRPathEngineSettings {
+    /**
+     * FHIRPath says that a choice element such as Observation.value[x] is named with a plain `value`, but authors find
+     * it easy to write Observation.valueString. If this is false (the default), that's an error; if it's true, it's read
+     * as (Observation.value as String)
+     */
+    @Getter @Setter private boolean allowPolymorphicNames;
+
+    /**
+     * Whether the string functions (contains(), startsWith(), endsWith(), indexOf(), length(), lower(), upper(),
+     * toChars(), matches(), matchesFull(), replace() and replaceMatches()) also work on a focus that isn't a string, by
+     * converting it to one first. FHIRPath says they only work on strings. False by default
+     */
+    @Getter @Setter private boolean doImplicitStringConversion;
+
+    /**
+     * FHIRPath says that what `as` and as() apply to must be a single item. If this is true, it can be a collection,
+     * which they filter (like ofType()). The engine sets this to true when it's made for a version of FHIR before R5,
+     * because content for those versions assumes it
+     */
+    @Getter @Setter private boolean doNotEnforceAsSingletonRule;
+
+    /**
+     * Whether FHIR type names in is, as and ofType match whatever their case: String is FHIR.string, as is FHIR.sTRING
+     * (see resolveTypeName). Off by default, as FHIRPath says: type names are case sensitive, and an unqualified name
+     * that isn't a FHIR type is a System type. This is for content written for engines that didn't do that - it
+     * won't work with other FHIRPath engines. It has no other effect
+     */
+    @Getter @Setter private boolean fhirPathTypesCaseInsensitive;
+
+    /**
+     * Whether an expression can call a function that neither FHIRPath nor the host application services know. If this
+     * is false (the default), parsing the expression fails
+     */
+    @Getter @Setter private boolean allowUknownFunctions;
+
+    /**
+     * Some R2 and R3 constraints assume that != is true when one side is empty, where FHIRPath says the result is
+     * empty. If this is true, != works that way; set it when running constraints from R2 or R3. That is its only
+     * effect, and it might be renamed in the future
+     */
+    @Getter @Setter private boolean legacyMode;
+
+    /**
+     * How long matches() and matchesFull() can run a regex for before it is stopped, in milliseconds
+     */
+    @Getter @Setter private long regexTimeoutMillis = 500;
+
+    /**
+     * How long an evaluation can take, in milliseconds (MAX_EXECUTION_MILLIS unless set). An expression comes from
+     * content (an invariant, say), and can be written so that it doesn't end
+     */
+    @Getter @Setter private long maxExecutionMillis = MAX_EXECUTION_MILLIS;
+
+    /**
+     * The engine asks the host application services about a name that isn't an element, in case it's an implicit
+     * constant. If this is true, it asks them first, and a constant they know hides any element with that name
+     */
+    @Getter @Setter private boolean checkWithHostServicesBeforeHand;
+
+    /**
+     * FHIRPath strings are in single quotes. If this is true, double quotes can be used as well, as some
+     * implementations allow
+     */
+    @Getter @Setter private boolean allowDoubleQuotes;
+
+    /**
+     * Turn this on when checking expressions for SQL on FHIR: then the type check warns when a choice element is used
+     * without ofType() (a column needs a single type), and when ofType() is used on something that isn't a choice
+     */
+    @Getter @Setter private boolean emitSQLonFHIRWarning;
+
+    /**
+     * The terminology service options passed to the server for the terminology operations the engine needs, in memberOf(),
+     * entryIn() and resourcesIn()
+     */
+    @Getter @Setter private ValidationOptions terminologyServiceOptions = new ValidationOptions(FhirPublication.R5);
+
+    /**
+     * @deprecated this has never had any effect. Liquid uses the lexer's liquid mode (FHIRLexer.setLiquidMode)
+     */
+    @Deprecated(forRemoval = true) @Getter @Setter private boolean liquidMode;
+
+    /**
+     * Build a settings object with the right default options for the given version of FHIR.
+     *
+     * @param version
+     * @return
+     */
+    public static FHIRPathEngineSettings forVersion(String version) {
+      FHIRPathEngineSettings res = new FHIRPathEngineSettings();
+      if (!VersionUtilities.isR5Plus(version)) {
+        res.doNotEnforceAsSingletonRule = true;
+      }
+      return res;
+    }
+
+    /**
+     * @return a copy of these settings, that changes to these settings don't affect. The terminology service options
+     *   are shared, not copied: they are copied when they change (see ValidationOptions.withX)
+     */
+    public FHIRPathEngineSettings copy() {
+      FHIRPathEngineSettings res = new FHIRPathEngineSettings();
+      res.allowPolymorphicNames = allowPolymorphicNames;
+      res.doImplicitStringConversion = doImplicitStringConversion;
+      res.doNotEnforceAsSingletonRule = doNotEnforceAsSingletonRule;
+      res.fhirPathTypesCaseInsensitive = fhirPathTypesCaseInsensitive;
+      res.allowUknownFunctions = allowUknownFunctions;
+      res.legacyMode = legacyMode;
+      res.regexTimeoutMillis = regexTimeoutMillis;
+      res.maxExecutionMillis = maxExecutionMillis;
+      res.checkWithHostServicesBeforeHand = checkWithHostServicesBeforeHand;
+      res.allowDoubleQuotes = allowDoubleQuotes;
+      res.emitSQLonFHIRWarning = emitSQLonFHIRWarning;
+      res.terminologyServiceOptions = terminologyServiceOptions;
+      res.liquidMode = liquidMode;
+      return res;
+    }
+  }
+
+  /**
+   * A single thread context for use of the FHIRPathEngine.
+   *
+   * A frame is intended for a single use of the FHIRPathEngine
+   * but can be reused. Note that 'single use' would assume at least
+   * parse, check, execute, but there are other ways to make use of the engine
+   *
+   * A frame cannot be shared between concurrent uses of the FHIRPathEngine
+   * and is intended for use in a single thread.
+   *
+   * Note that the frame makes its own copy of the settings and they are
+   * immutable after construction (not changed in the engine, and not visible
+   * outside, unless you play games with reflection). The location is the frame's,
+   * not a setting: it's where the expression is, and can change between uses
+   */
+  public static class FHIRPathEvaluationFrame {
+    private final FHIRPathEngineSettings settings;
+    /**
+     * If this has a value, it is added to every error message, to help a user find the expression when it is in some
+     * bigger document
+     */
+    @Getter @Setter private String location;
+    private List<IssueMessage> typeWarnings = new ArrayList<>();
+    private final StringBuilder traceLog = new StringBuilder();
+
+    /**
+     * Construct a Frame, and make a copy of the settings
+     * @param settings
+     */
+    public FHIRPathEvaluationFrame(FHIRPathEngineSettings settings) {
+      this.settings = settings.copy();
+    }
+
+    /**
+     * @return the type warnings from the last check() or checkOnTypes() that used this frame: each one starts with none
+     */
+    public List<IssueMessage> getTypeWarnings() {
+      return Collections.unmodifiableList(typeWarnings);
+    }
+
+    /**
+     * @return what trace() has logged in the evaluations that used this frame since it was made or last cleared ("" if
+     *   nothing). The engine never clears it - an evaluation can be inside another one (a host application service
+     *   can evaluate FHIRPath again with the same frame) - so the application decides when to, with clearTraceLog().
+     *   The log is cut at the string limit of the run that fills it, and then ends with an ellipsis, and nothing more
+     *   is added until it's cleared
+     */
+    public String getTraceLog() {
+      return traceLog.toString();
+    }
+
+    /**
+     * Empties the trace log (see getTraceLog)
+     */
+    public void clearTraceLog() {
+      traceLog.setLength(0);
+    }
+  }
+
   private enum Equality { Null, True, False }
   
   private IWorkerContext worker;
   private IHostApplicationServices hostServices;
   private IDebugTracer tracer;
-  private StringBuilder traceLog = new StringBuilder();
-  private boolean legacyMode; // some R2 and R3 constraints assume that != is valid for empty sets, so when running for R2/R3, this is set ot true
-  private ValidationOptions terminologyServiceOptions = new ValidationOptions(FhirPublication.R5);
-  private String location; // for error messages
-  private boolean allowPolymorphicNames;
-  private boolean doImplicitStringConversion;
-  private boolean liquidMode; // in liquid mode, || terminates the expression and hands the parser back to the host
-  private boolean doNotEnforceAsSingletonRule;
-  private boolean fhirPathTypesCaseInsensitive; // see resolveTypeName
-  private Map<String, String> fhirTypeNamesByLowerCase; // see fhirTypeName
-  private FHIRPathAnalysis analysis;
+  private final FHIRPathAnalysis analysis;
   private ProfileUtilities profileUtilities;
-  @Getter @Setter private boolean allowUknownFunctions;
 
-  /*
-   * The FHIRPath engine consults with the HostApplicationServices when an element fails to
-   * resolve, in case it's an implicit constant being referred to. it can also do that beforehand,
-   * in which case the constant will override any element of the given name. But it will only
-   * do that if CheckWithHostServicesBeforeHand is true
+  /**
+   * Default Settings for the FHIRPathEngine
    */
-  private boolean checkWithHostServicesBeforeHand;
-  private boolean allowDoubleQuotes;
-  private List<IssueMessage> typeWarnings = new ArrayList<>();
-  private boolean emitSQLonFHIRWarning;
-  @Getter @Setter
-  private long regexTimeoutMillis = 500;
-
-  public interface IDebugTracer {
-
-    /**
-     * When an expression node is evaluated during execution
-     * 
-     * @param argument
-     * @param focus
-     * @return
-     */
-    public void traceExpression(ExecutionContext context, List<Base> focus, List<Base> result, ExpressionNode exp);
-
-    /**
-     * When an Operation expression node is evaluated during execution
-     * 
-     * @param argument
-     * @param focus
-     * @return
-     */
-    public void traceOperationExpression(ExecutionContext context, List<Base> focus, List<Base> result, ExpressionNode exp);
-  }
+  @Getter private final FHIRPathEngineSettings settings;
+  /** the location for the frames the methods without a frame make (see setLocation): legacy, single-threaded use only */
+  private String location;
 
   /**
    * @param worker - used when validating paths (@check), and used doing value set membership when executing tests (once that's defined)
@@ -223,28 +424,27 @@ public class FHIRPathEngine {
     super();
     this.worker = worker;
     profileUtilities = utilities;
-    analysis = (FHIRPathAnalysis) worker.retrieveAnalysis(this.getClass());
-    if (analysis == null) {
+    FHIRPathAnalysis a = (FHIRPathAnalysis) worker.retrieveAnalysis(this.getClass());
+    if (a == null) {
       long definitionsVersion = worker.getDefinitionsVersion();
-      analysis = new FHIRPathAnalysis();
-      for (StructureDefinition sd : worker.fetchSpecializations()) {
+      a = new FHIRPathAnalysis();
+      a.specializations = Collections.unmodifiableList(worker.fetchSpecializations());
+      for (StructureDefinition sd : a.specializations) {
         if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && sd.getKind() != StructureDefinitionKind.LOGICAL) {
-          analysis.allTypes.put(sd.getName(), sd);
+          a.allTypes.put(sd.getName(), sd);
+          if (sd.hasType()) {
+            a.fhirTypeNamesByLowerCase.putIfAbsent(sd.getType().toLowerCase(java.util.Locale.ROOT), sd.getType());
+          }
         }
         if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE) {
-          analysis.primitiveTypes.add(sd.getName());
+          a.primitiveTypes.add(sd.getName());
         }
       }
-      analysis.cu = new ContextUtilities(worker);
-      worker.storeAnalysis(this.getClass(), analysis, definitionsVersion);
+      a.cu = new ContextUtilities(worker);
+      worker.storeAnalysis(this.getClass(), a, definitionsVersion);
     }
-    initFlags();
-  }
-
-  private void initFlags() {
-    if (!VersionUtilities.isR5Plus(worker.getVersion())) {
-      doNotEnforceAsSingletonRule = true;
-    }
+    analysis = a;
+    settings = FHIRPathEngineSettings.forVersion(worker.getVersion());
   }
 
   // --- 3 methods to override in children -------------------------------------------------------
@@ -268,15 +468,6 @@ public class FHIRPathEngine {
     this.tracer = tracer;
   }
 
-  public String getLocation() {
-    return location;
-  }
-
-
-  public void setLocation(String location) {
-    this.location = location;
-  }
-
 
   /**
    * Given an item, return all the children that conform to the pattern described in name
@@ -286,15 +477,21 @@ public class FHIRPathEngine {
    *  - a name with a type replacement e.g. valueCodeableConcept
    *  - * which means all children
    *  - ** which means all descendants
-   *  
+   *
+   *  thbis would be removed as unused, except that it's protected - something out there uses it?
    * @param item
    * @param name
    * @param result
    * @throws FHIRException 
    */
+  @Deprecated
   protected void getChildrenByName(Base item, String name, List<Base> result) throws FHIRException {
+    getChildrenByName(legacyFrame(), item, name, result);
+  }
+
+  private void getChildrenByName(FHIRPathEvaluationFrame frame, Base item, String name, List<Base> result) throws FHIRException {
     String tn = null;
-    if (isAllowPolymorphicNames()) {
+    if (frame.settings.allowPolymorphicNames) {
       // we'll look to see whether we have a polymorphic name 
       for (Property p : item.children()) {
         if (p.getName().endsWith("[x]")) {
@@ -323,71 +520,6 @@ public class FHIRPathEngine {
     }
     return v;
   }
-  public boolean isLegacyMode() {
-    return legacyMode;
-  }
-
-
-  public void setLegacyMode(boolean legacyMode) {
-    this.legacyMode = legacyMode;
-  }
-
-
-  public boolean isDoImplicitStringConversion() {
-    return doImplicitStringConversion;
-  }
-
-  public void setDoImplicitStringConversion(boolean doImplicitStringConversion) {
-    this.doImplicitStringConversion = doImplicitStringConversion;
-  }
-
-  public boolean isDoNotEnforceAsSingletonRule() {
-    return doNotEnforceAsSingletonRule;
-  }
-
-  public void setDoNotEnforceAsSingletonRule(boolean doNotEnforceAsSingletonRule) {
-    this.doNotEnforceAsSingletonRule = doNotEnforceAsSingletonRule;
-  }
-
-  /**
-   * Whether FHIR type names in is, as and ofType match whatever their case: String is FHIR.string, as is FHIR.sTRING
-   * (see resolveTypeName). Off by default, as FHIRPath says: type names are case sensitive, and an unqualified name
-   * that isn't a FHIR type is a System type. This is for content written for engines that didn't do that - it
-   * won't work with other FHIRPath engines. It has no other effect
-   */
-  public boolean isFhirPathTypesCaseInsensitive() {
-    return fhirPathTypesCaseInsensitive;
-  }
-
-  public void setFhirPathTypesCaseInsensitive(boolean fhirPathTypesCaseInsensitive) {
-    this.fhirPathTypesCaseInsensitive = fhirPathTypesCaseInsensitive;
-  }
-
-  /** @deprecated use isFhirPathTypesCaseInsensitive */
-  @Deprecated
-  public boolean isDoNotEnforceAsCaseSensitive() {
-    return fhirPathTypesCaseInsensitive;
-  }
-
-  /** @deprecated use setFhirPathTypesCaseInsensitive */
-  @Deprecated
-  public void setDoNotEnforceAsCaseSensitive(boolean doNotEnforceAsCaseSensitive) {
-    this.fhirPathTypesCaseInsensitive = doNotEnforceAsCaseSensitive;
-  }
-
-  /**
-   * The FHIRPath engine consults with the HostApplicationServices when an element fails to
-   * resolve, in case it's an implicit constant being referred to. it can also do that beforehand,
-   * in which case the constant will override any element of the given name. But it will only
-   * do that if checkWithHostServicesBeforeHand is true
-   */
-  public boolean isCheckWithHostServicesBeforeHand() {
-    return checkWithHostServicesBeforeHand;
-  }
-
-  public void setCheckWithHostServicesBeforeHand(boolean checkWithHostServicesBeforeHand) {
-    this.checkWithHostServicesBeforeHand = checkWithHostServicesBeforeHand;
-  }
 // --- public API -------------------------------------------------------
   /**
    * Parse a path for later use using execute
@@ -401,12 +533,20 @@ public class FHIRPathEngine {
     return parse(path, null);
   }
 
+  public ExpressionNode parse(FHIRPathEvaluationFrame frame, String path) throws FHIRLexerException {
+    return parse(frame, path, null);
+  }
+
   public ExpressionNode parse(String path, String name) throws FHIRLexerException {
-    FHIRLexer lexer = new FHIRLexer(path, name, false, allowDoubleQuotes);
+    return parse(legacyFrame(), path, name);
+  }
+
+  public ExpressionNode parse(FHIRPathEvaluationFrame frame, String path, String name) throws FHIRLexerException {
+    FHIRLexer lexer = new FHIRLexer(path, name, false, frame.settings.allowDoubleQuotes);
     if (lexer.done()) {
       throw lexer.error("Path cannot be empty");
     }
-    ExpressionNode result = parseExpression(lexer, true, 0);
+    ExpressionNode result = parseExpression(frame, lexer, true, 0);
     if (!lexer.done()) {
       throw lexer.error("Premature ExpressionNode termination at unexpected token \""+lexer.getCurrent()+"\"");
     }
@@ -430,7 +570,17 @@ public class FHIRPathEngine {
     }
 
   }
-  
+
+  /**
+   * Parse a path for later use using execute, but allow the path to be part of some other syntax (e.g. a Liquid expression)
+   *
+   * @param lexer
+   * @return
+   * @throws FHIRLexerException
+   */
+  public ExpressionNodeWithOffset parsePartialExpression(FHIRLexer lexer) throws FHIRLexerException {
+    return parsePartialExpression(legacyFrame(), lexer);
+  }
   /**
    * Parse a path for later use using execute, but allow the path to be part of some other syntax (e.g. a Liquid expression)
    * 
@@ -438,15 +588,26 @@ public class FHIRPathEngine {
    * @return
    * @throws FHIRLexerException
    */
-  public ExpressionNodeWithOffset parsePartialExpression(FHIRLexer lexer) throws FHIRLexerException {
+  public ExpressionNodeWithOffset parsePartialExpression(FHIRPathEvaluationFrame frame, FHIRLexer lexer) throws FHIRLexerException {
     if (lexer.done()) {
       throw lexer.error("Path cannot be empty");
     }
-    ExpressionNode result = parseExpression(lexer, true, 0);
+    ExpressionNode result = parseExpression(frame, lexer, true, 0);
     result.check();
     return new ExpressionNodeWithOffset(lexer.getCurrentStart(), result);    
   }
-  
+
+  /**
+   * Parse a path for later use using execute
+   *
+   * @param path
+   * @return
+   * @throws PathEngineException
+   * @throws Exception
+   */
+  public ExpressionNodeWithOffset parsePartial(String path, int i) throws FHIRLexerException {
+    return parsePartial(legacyFrame(), path, i);
+  }
   /**
    * Parse a path for later use using execute
    * 
@@ -455,16 +616,26 @@ public class FHIRPathEngine {
    * @throws PathEngineException 
    * @throws Exception
    */
-  public ExpressionNodeWithOffset parsePartial(String path, int i) throws FHIRLexerException {
-    FHIRLexer lexer = new FHIRLexer(path, i, allowDoubleQuotes);
+  public ExpressionNodeWithOffset parsePartial(FHIRPathEvaluationFrame frame, String path, int i) throws FHIRLexerException {
+    FHIRLexer lexer = new FHIRLexer(path, i, frame.settings.allowDoubleQuotes);
     if (lexer.done()) {
       throw lexer.error("Path cannot be empty");
     }
-    ExpressionNode result = parseExpression(lexer, true, 0);
+    ExpressionNode result = parseExpression(frame, lexer, true, 0);
     result.check();
     return new ExpressionNodeWithOffset(lexer.getCurrentStart(), result);    
   }
 
+  /**
+   * Parse a path that is part of some other syntax
+   *
+   * @return
+   * @throws PathEngineException
+   * @throws Exception
+   */
+  public ExpressionNode parse(FHIRLexer lexer) throws FHIRLexerException {
+    return parse(legacyFrame(), lexer);
+  }
   /**
    * Parse a path that is part of some other syntax
    *  
@@ -472,20 +643,10 @@ public class FHIRPathEngine {
    * @throws PathEngineException 
    * @throws Exception
    */
-  public ExpressionNode parse(FHIRLexer lexer) throws FHIRLexerException {
-    ExpressionNode result = parseExpression(lexer, true, 0);
+  public ExpressionNode parse(FHIRPathEvaluationFrame frame, FHIRLexer lexer) throws FHIRLexerException {
+    ExpressionNode result = parseExpression(frame, lexer, true, 0);
     result.check();
     return result;    
-  }
-
-  /**
-   * The type warnings found by the last check() or checkOnTypes() (checkOnTypes also hands them back), which are
-   * then forgotten. Each check() starts with none
-   */
-  public List<IssueMessage> takeTypeWarnings() {
-    List<IssueMessage> res = new ArrayList<>(typeWarnings);
-    typeWarnings.clear();
-    return res;
   }
 
   /**
@@ -501,33 +662,63 @@ public class FHIRPathEngine {
    * @if the path is not valid
    */
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, String context, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
-    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
-    return check(appContext, rootResourceType, resourceType, context, expr, null);
+    return check(appContext, legacyFrame(), rootResourceType, resourceType, context, expr);
   }
 
   /**
    * check that paths referred to in the ExpressionNode are valid
-   * 
+   *
    * xPathStartsWithValueRef is a hack work around for the fact that FHIR Path sometimes needs a different starting point than the xpath
-   * 
+   *
    * returns a list of the possible types that might be returned by executing the ExpressionNode against a particular context
-   * 
+   *
    * @param context - the logical type against which this path is applied
    * @throws DefinitionException
-   * @throws PathEngineException 
+   * @throws PathEngineException
+   * @if the path is not valid
+   */
+  public TypeDetails check(Object appContext, FHIRPathEvaluationFrame frame, String rootResourceType, String resourceType, String context, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
+    return check(appContext, frame, rootResourceType, resourceType, context, expr, null);
+  }
+
+  /**
+   * check that paths referred to in the ExpressionNode are valid
+   *
+   * xPathStartsWithValueRef is a hack work around for the fact that FHIR Path sometimes needs a different starting point than the xpath
+   *
+   * returns a list of the possible types that might be returned by executing the ExpressionNode against a particular context
+   *
+   * @param context - the logical type against which this path is applied
+   * @throws DefinitionException
+   * @throws PathEngineException
    * @if the path is not valid
    */
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, String context, ExpressionNode expr, Set<ElementDefinition> elementDependencies) throws FHIRLexerException, PathEngineException, DefinitionException {
-    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
+    return check(appContext, legacyFrame(), rootResourceType, resourceType, context, expr, elementDependencies);
+}
+  /**
+   * check that paths referred to in the ExpressionNode are valid
+   *
+   * xPathStartsWithValueRef is a hack work around for the fact that FHIR Path sometimes needs a different starting point than the xpath
+   *
+   * returns a list of the possible types that might be returned by executing the ExpressionNode against a particular context
+   *
+   * @param context - the logical type against which this path is applied
+   * @throws DefinitionException
+   * @throws PathEngineException
+   * @if the path is not valid
+   */
+  public TypeDetails check(Object appContext, FHIRPathEvaluationFrame frame, String rootResourceType, String resourceType, String context, ExpressionNode expr, Set<ElementDefinition> elementDependencies) throws FHIRLexerException, PathEngineException, DefinitionException {
+    frame.typeWarnings.clear();
 
-    // if context is a path that refers to a type, do that conversion now 
-    TypeDetails types; 
+    // if context is a path that refers to a type, do that conversion now
+    TypeDetails types;
     if (context == null) {
       types = null; // this is a special case; the first path reference will have to resolve to something in the context
     } else if (!context.contains(".")) {
       StructureDefinition sd = worker.fetchTypeDefinition(context);
       if (sd == null) {
-        throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, context);        
+        throw makeException(frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, context);
       }
       types = new TypeDetails(CollectionStatus.SINGLETON, sd.getUrl());
     } else {
@@ -537,45 +728,60 @@ public class FHIRPathEngine {
       }
       StructureDefinition sd = analysis.cu.findType(ctxt);
       if (sd == null) {
-        throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, context);
+        throw makeException(frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, context);
       }
-      List<ElementDefinitionMatch> edl = getElementDefinition(sd, context, true, expr);
-      if (edl.isEmpty()) {
-        throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT_ELEMENT, context);
+      List<ElementDefinitionMatch> edl = getElementDefinition(frame, sd, context, true, expr);
+      if (edl.size() == 0) {
+        throw makeException(frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT_ELEMENT, context);
       }
       if (edl.size() > 1) {
         throw new Error("Not handled here yet");
       }
       ElementDefinitionMatch ed = edl.get(0);
-      if (ed.fixedType != null) { 
+      if (ed.fixedType != null) {
         types = new TypeDetails(CollectionStatus.SINGLETON, ed.fixedType);
-      } else if (ed.getDefinition().getType().isEmpty() || isAbstractType(ed.getDefinition().getType())) { 
-        types = new TypeDetails(CollectionStatus.SINGLETON, ctxt+"#"+context);
+      } else if (ed.getDefinition().getType().isEmpty() || isAbstractType(ed.getDefinition().getType())) {
+        types = new TypeDetails(CollectionStatus.SINGLETON, ctxt + "#" + context);
       } else {
         types = new TypeDetails(CollectionStatus.SINGLETON);
-        for (TypeRefComponent t : ed.getDefinition().getType()) { 
+        for (TypeRefComponent t : ed.getDefinition().getType()) {
           types.addType(t.getCode());
         }
       }
     }
 
-    return executeType(new ExecutionTypeContext(appContext, rootResourceType, resourceType, types, types), types, expr, elementDependencies, true, false, expr);
+    return executeType(new ExecutionTypeContext(frame, appContext, rootResourceType, resourceType, types, types, limitsFor(frame, appContext)), types, expr, elementDependencies, true, false, expr);
   }
-  
+
   /**
    * check that paths referred to in the ExpressionNode are valid
-   * 
+   *
    * xPathStartsWithValueRef is a hack work around for the fact that FHIR Path sometimes needs a different starting point than the xpath
-   * 
+   *
    * returns a list of the possible types that might be returned by executing the ExpressionNode against a particular context
-   * 
+   *
    * @param context - the logical type against which this path is applied
    * @throws DefinitionException
-   * @throws PathEngineException 
+   * @throws PathEngineException
    * @if the path is not valid
    */
   public TypeDetails checkOnTypes(Object appContext, String rootResourceType, String resourceType, List<String> typeList, ExpressionNode expr, List<IssueMessage> warnings) throws FHIRLexerException, PathEngineException, DefinitionException {
-    typeWarnings.clear();
+    return checkOnTypes(appContext, legacyFrame(), rootResourceType, resourceType, typeList, expr, warnings);
+  }
+    /**
+     * check that paths referred to in the ExpressionNode are valid
+     *
+     * xPathStartsWithValueRef is a hack work around for the fact that FHIR Path sometimes needs a different starting point than the xpath
+     *
+     * returns a list of the possible types that might be returned by executing the ExpressionNode against a particular context
+     *
+     * @param context - the logical type against which this path is applied
+     * @throws DefinitionException
+     * @throws PathEngineException
+     * @if the path is not valid
+     */
+  public TypeDetails checkOnTypes(Object appContext, FHIRPathEvaluationFrame frame, String rootResourceType, String resourceType, List<String> typeList, ExpressionNode expr, List<IssueMessage> warnings) throws FHIRLexerException, PathEngineException, DefinitionException {
+    frame.typeWarnings.clear();
 
     // if context is a path that refers to a type, do that conversion now 
     TypeDetails types = new TypeDetails(CollectionStatus.SINGLETON);
@@ -583,7 +789,7 @@ public class FHIRPathEngine {
       if (!t.contains(".")) {
         StructureDefinition sd = worker.fetchTypeDefinition(t);
         if (sd == null) {
-          throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, t);        
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, t);        
         }
         types.addType(sd.getUrl());
       } else {
@@ -601,13 +807,13 @@ public class FHIRPathEngine {
         }
         StructureDefinition sd = analysis.cu.findType(ctxt);
         if (sd == null) {
-          throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, t);
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, t);
         }
         String tn = checkTypeName ? sd.getSnapshot().getElementFirstRep().getPath() : t;          
 
-        List<ElementDefinitionMatch> edl = getElementDefinition(sd, tn, true, expr);
+        List<ElementDefinitionMatch> edl = getElementDefinition(frame, sd, tn, true, expr);
         if (edl.size() == 0) {
-          throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT_ELEMENT, t);
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT_ELEMENT, t);
         }
         if (edl.size() > 1) {
           throw new Error("not handled here either");
@@ -624,38 +830,58 @@ public class FHIRPathEngine {
         }
       }
     }
-    TypeDetails res = executeType(new ExecutionTypeContext(appContext, rootResourceType, resourceType, types, types), types, expr, null, true, false, expr);
-    warnings.addAll(typeWarnings);
+    TypeDetails res = executeType(new ExecutionTypeContext(frame, appContext, rootResourceType, resourceType, types, types, limitsFor(frame, appContext)), types, expr, null, true, false, expr);
+    warnings.addAll(frame.typeWarnings);
     return res;
   }
 
   public TypeDetails checkOnTypes(Object appContext, String rootResourceType, String resourceType, TypeDetails types, ExpressionNode expr, List<IssueMessage> warnings) throws FHIRLexerException, PathEngineException, DefinitionException {
-    typeWarnings.clear();
-    TypeDetails res = executeType(new ExecutionTypeContext(appContext, rootResourceType, resourceType, types, types), types, expr, null, true, false, expr);
-    warnings.addAll(typeWarnings);
+    return checkOnTypes(appContext, legacyFrame(), rootResourceType, resourceType, types, expr, warnings);
+  }
+
+  public TypeDetails checkOnTypes(Object appContext, FHIRPathEvaluationFrame frame, String rootResourceType, String resourceType, TypeDetails types, ExpressionNode expr, List<IssueMessage> warnings) throws FHIRLexerException, PathEngineException, DefinitionException {
+    frame.typeWarnings.clear();
+    TypeDetails res = executeType(new ExecutionTypeContext(frame, appContext, rootResourceType, resourceType, types, types, limitsFor(frame, appContext)), types, expr, null, true, false, expr);
+    warnings.addAll(frame.typeWarnings);
     return res;
   }
-  
+
   public TypeDetails checkOnTypes(Object appContext, String rootResourceType, String resourceType, TypeDetails types, ExpressionNode expr, List<IssueMessage> warnings, boolean canBeNone) throws FHIRLexerException, PathEngineException, DefinitionException {
-    typeWarnings.clear();
-    TypeDetails res = executeType(new ExecutionTypeContext(appContext, rootResourceType, resourceType, types, types), types, expr, null, true, canBeNone, expr);
-    warnings.addAll(typeWarnings);
+    return checkOnTypes(appContext, legacyFrame(), rootResourceType, resourceType, types, expr, warnings, canBeNone);
+  }
+  public TypeDetails checkOnTypes(Object appContext, FHIRPathEvaluationFrame frame, String rootResourceType, String resourceType, TypeDetails types, ExpressionNode expr, List<IssueMessage> warnings, boolean canBeNone) throws FHIRLexerException, PathEngineException, DefinitionException {
+    frame.typeWarnings.clear();
+    TypeDetails res = executeType(new ExecutionTypeContext(frame, appContext, rootResourceType, resourceType, types, types, limitsFor(frame, appContext)), types, expr, null, true, canBeNone, expr);
+    warnings.addAll(frame.typeWarnings);
     return res;
   }
-  
   /**
    * check that paths referred to in the ExpressionNode are valid
-   * 
+   *
    * xPathStartsWithValueRef is a hack work around for the fact that FHIR Path sometimes needs a different starting point than the xpath
-   * 
+   *
    * returns a list of the possible types that might be returned by executing the ExpressionNode against a particular context
-   * 
+   *
    * @throws DefinitionException
-   * @throws PathEngineException 
+   * @throws PathEngineException
    * @if the path is not valid
    */
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, List<String> resourceTypes, ExpressionNode expr, Set<ElementDefinition> elementDependencies) throws FHIRLexerException, PathEngineException, DefinitionException {
-    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
+    return check(appContext, legacyFrame(), rootResourceType, resourceType, resourceTypes, expr, elementDependencies);
+  }
+    /**
+     * check that paths referred to in the ExpressionNode are valid
+     *
+     * xPathStartsWithValueRef is a hack work around for the fact that FHIR Path sometimes needs a different starting point than the xpath
+     *
+     * returns a list of the possible types that might be returned by executing the ExpressionNode against a particular context
+     *
+     * @throws DefinitionException
+     * @throws PathEngineException
+     * @if the path is not valid
+     */
+  public TypeDetails check(Object appContext, FHIRPathEvaluationFrame frame, String rootResourceType, String resourceType, List<String> resourceTypes, ExpressionNode expr, Set<ElementDefinition> elementDependencies) throws FHIRLexerException, PathEngineException, DefinitionException {
+    frame.typeWarnings.clear();
 
     // if context is a path that refers to a type, do that conversion now 
     TypeDetails types = null;
@@ -667,13 +893,13 @@ public class FHIRPathEngine {
       }
     }
 
-    return executeType(new ExecutionTypeContext(appContext, rootResourceType, resourceType, types, types), types, expr, elementDependencies, true, false, expr);
+    return executeType(new ExecutionTypeContext(frame, appContext, rootResourceType, resourceType, types, types, limitsFor(frame, appContext)), types, expr, elementDependencies, true, false, expr);
   }
 
-  private FHIRException makeExceptionPlural(Integer num, ExpressionNode holder, String constName, Object... args) {
+  private FHIRException makeExceptionPlural(FHIRPathEvaluationFrame frame, Integer num, ExpressionNode holder, String constName, Object... args) {
     String fmt = worker.formatMessagePlural(num, constName, args);
-    if (location != null) {
-      fmt = fmt + " "+worker.formatMessagePlural(num, I18nConstants.FHIRPATH_LOCATION, location);
+    if (frame.location != null) {
+      fmt = fmt + " "+worker.formatMessagePlural(num, I18nConstants.FHIRPATH_LOCATION, frame.location);
     }
     if (holder != null) {      
        return new PathEngineException(fmt, constName, holder.getStart(), holder.toString());
@@ -682,10 +908,10 @@ public class FHIRPathEngine {
     }
   }
   
-  private FHIRException makeException(ExpressionNode holder, String constName, Object... args) {
+  private FHIRException makeException(FHIRPathEvaluationFrame frame, ExpressionNode holder, String constName, Object... args) {
     String fmt = worker.formatMessage(constName, args);
-    if (location != null) {
-      fmt = fmt + " "+worker.formatMessage(I18nConstants.FHIRPATH_LOCATION, location);
+    if (frame.location != null) {
+      fmt = fmt + " "+worker.formatMessage(I18nConstants.FHIRPATH_LOCATION, frame.location);
     }
     if (holder != null) {      
        return new PathEngineException(fmt, constName, holder.getStart(), holder.toString());
@@ -695,15 +921,18 @@ public class FHIRPathEngine {
   }
 
   public TypeDetails check(Object appContext, String rootResourceType, StructureDefinition sd, String context, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
-    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
+    return check(appContext, legacyFrame(), rootResourceType, sd, context, expr);
+  }
+  public TypeDetails check(Object appContext, FHIRPathEvaluationFrame frame, String rootResourceType, StructureDefinition sd, String context, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
+    frame.typeWarnings.clear();
     // if context is a path that refers to a type, do that conversion now 
     TypeDetails types; 
     if (!context.contains(".")) {
       types = new TypeDetails(CollectionStatus.SINGLETON, sd.getUrl());
     } else {
-      List<ElementDefinitionMatch> edl = getElementDefinition(sd, context, true, expr);
-      if (edl.isEmpty()) {
-        throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT_ELEMENT, context);
+      List<ElementDefinitionMatch> edl = getElementDefinition(frame, sd, context, true, expr);
+      if (edl.size() == 0) {
+        throw makeException(frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT_ELEMENT, context);
       }
       if (edl.size() > 1) {
         throw new Error("Unhandled case?");
@@ -721,19 +950,26 @@ public class FHIRPathEngine {
       }
     }
 
-    return executeType(new ExecutionTypeContext(appContext, rootResourceType, sd.getUrl(), types, types), types, expr, null, true, false, expr);
+    return executeType(new ExecutionTypeContext(frame, appContext, rootResourceType, sd.getUrl(), types, types, limitsFor(frame, appContext)), types, expr, null, true, false, expr);
   }
 
   public TypeDetails check(Object appContext, String rootResourceType, StructureDefinition sd, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
-    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
+    return check(appContext, legacyFrame(), rootResourceType, sd, expr);
+  }
+
+  public TypeDetails check(Object appContext, FHIRPathEvaluationFrame frame, String rootResourceType, StructureDefinition sd, ExpressionNode expr) throws FHIRLexerException, PathEngineException, DefinitionException {
+    frame.typeWarnings.clear();
     // if context is a path that refers to a type, do that conversion now 
     TypeDetails types = null; // this is a special case; the first path reference will have to resolve to something in the context
-    return executeType(new ExecutionTypeContext(appContext, rootResourceType, sd == null ? null : sd.getUrl(), null, types), types, expr, null, true, false, expr);
+    return executeType(new ExecutionTypeContext(frame, appContext, rootResourceType, sd == null ? null : sd.getUrl(), null, types, limitsFor(frame, appContext)), types, expr, null, true, false, expr);
   }
 
   public TypeDetails check(Object appContext, String rootResourceType, String resourceType, String context, String expr) throws FHIRLexerException, PathEngineException, DefinitionException {
-    typeWarnings.clear(); // the warnings are this check's (see takeTypeWarnings)
-    return check(appContext, rootResourceType, resourceType, context, parse(expr));
+    return check(appContext, legacyFrame(), rootResourceType, resourceType, context, expr);
+  }
+  public TypeDetails check(Object appContext, FHIRPathEvaluationFrame frame, String rootResourceType, String resourceType, String context, String expr) throws FHIRLexerException, PathEngineException, DefinitionException {
+    frame.typeWarnings.clear();
+    return check(appContext, frame, rootResourceType, resourceType, context, parse(frame, expr));
   }
 
   private @Nullable Integer compareDateTimeElements(Base theL, Base theR, boolean theEquivalenceTest) {
@@ -808,12 +1044,7 @@ public class FHIRPathEngine {
    * @
    */
   public List<Base> evaluate(Base base, ExpressionNode ExpressionNode) throws FHIRException {
-    List<Base> list = new ArrayList<Base>();
-    if (base != null) {
-      list.add(base);
-    }
-    traceLog = new StringBuilder();
-    return execute(new ExecutionContext(null, base != null && base.isResource() ? base : null, base != null && base.isResource() ? base : null, base, base), list, ExpressionNode, true);
+    return evaluate(null, legacyFrame(), base, ExpressionNode);
   }
 
 
@@ -827,12 +1058,19 @@ public class FHIRPathEngine {
    * @
    */
   public List<Base> evaluate(Object appContext, Base base, ExpressionNode ExpressionNode) throws FHIRException {
-    List<Base> list = new ArrayList<Base>();
-    if (base != null) {
-      list.add(base);
-    }
-    traceLog = new StringBuilder();
-    return execute(new ExecutionContext(appContext, base != null && base.isResource() ? base : null, base != null && base.isResource() ? base : null, base, base), list, ExpressionNode, true);
+    return evaluate(appContext, legacyFrame(), base, ExpressionNode);
+  }
+
+  /**
+   * evaluate a path and return the matching elements
+   *
+   * @param frame - the settings to use, and where the trace log goes
+   * @param base - the object against which the path is being evaluated
+   * @param ExpressionNode - the parsed ExpressionNode statement to use
+   */
+  public List<Base> evaluate(Object appContext, FHIRPathEvaluationFrame frame, Base base, ExpressionNode ExpressionNode) throws FHIRException {
+    Base resource = base != null && base.isResource() ? base : null;
+    return evaluate(appContext, frame, resource, resource, base, ExpressionNode, null);
   }
   
   /**
@@ -845,13 +1083,18 @@ public class FHIRPathEngine {
    * @
    */
   public List<Base> evaluate(Base base, String path) throws FHIRException {
-    ExpressionNode exp = parse(path);
-    List<Base> list = new ArrayList<Base>();
-    if (base != null) {
-      list.add(base);
-    }
-    traceLog = new StringBuilder();
-    return execute(new ExecutionContext(null, base!=null && base.isResource() ? base : null, base!=null && base.isResource() ? base : null, base, base), list, exp, true);
+    return evaluate(null, legacyFrame(), base, path);
+  }
+
+  /**
+   * evaluate a path and return the matching elements
+   *
+   * @param frame - the settings to use, and where the trace log goes
+   * @param base - the object against which the path is being evaluated
+   * @param path - the FHIR Path statement to use
+   */
+  public List<Base> evaluate(Object appContext, FHIRPathEvaluationFrame frame, Base base, String path) throws FHIRException {
+    return evaluate(appContext, frame, base, parse(frame, path));
   }
 
   /**
@@ -864,12 +1107,7 @@ public class FHIRPathEngine {
    * @
    */
   public List<Base> evaluate(Object appContext, Resource focusResource, Resource rootResource, Base base, ExpressionNode ExpressionNode) throws FHIRException {
-    List<Base> list = new ArrayList<Base>();
-    if (base != null) {
-      list.add(base);
-    }
-    traceLog = new StringBuilder();
-    return execute(new ExecutionContext(appContext, focusResource, rootResource, base, base), list, ExpressionNode, true);
+    return evaluate(appContext, legacyFrame(), focusResource, rootResource, base, ExpressionNode, null);
   }
 
   /**
@@ -882,7 +1120,18 @@ public class FHIRPathEngine {
    * @
    */
   public List<Base> evaluate(Object appContext, Base focusResource, Base rootResource, Base base, ExpressionNode expressionNode) throws FHIRException {
-    return evaluate(appContext, focusResource, rootResource, base, expressionNode, null);
+    return evaluate(appContext, legacyFrame(), focusResource, rootResource, base, expressionNode, null);
+  }
+
+  /**
+   * evaluate a path and return the matching elements
+   *
+   * @param frame - the settings to use, and where the trace log goes
+   * @param base - the object against which the path is being evaluated
+   * @param expressionNode - the parsed ExpressionNode statement to use
+   */
+  public List<Base> evaluate(Object appContext, FHIRPathEvaluationFrame frame, Base focusResource, Base rootResource, Base base, ExpressionNode expressionNode) throws FHIRException {
+    return evaluate(appContext, frame, focusResource, rootResource, base, expressionNode, null);
   }
 
   /**
@@ -898,12 +1147,21 @@ public class FHIRPathEngine {
    * @param variables - variables to define before evaluation; may be null
    */
   public List<Base> evaluate(Object appContext, Base focusResource, Base rootResource, Base base, ExpressionNode expressionNode, Map<String, List<Base>> variables) throws FHIRException {
+    return evaluate(appContext, legacyFrame(), focusResource, rootResource, base, expressionNode, variables);
+  }
+
+  /**
+   * evaluate a path with a set of variables already in scope, and return the matching elements (see above)
+   *
+   * @param frame - the settings to use, and where the trace log goes
+   * @param variables - variables to define before evaluation; may be null
+   */
+  public List<Base> evaluate(Object appContext, FHIRPathEvaluationFrame frame, Base focusResource, Base rootResource, Base base, ExpressionNode expressionNode, Map<String, List<Base>> variables) throws FHIRException {
     List<Base> list = new ArrayList<Base>();
     if (base != null) {
       list.add(base);
     }
-    traceLog = new StringBuilder();
-    ExecutionContext context = new ExecutionContext(appContext, focusResource, rootResource, base, base);
+    ExecutionContext context = new ExecutionContext(frame, appContext, focusResource, rootResource, base, base, null);
     if (variables != null) {
       for (Map.Entry<String, List<Base>> e : variables.entrySet()) {
         context.setDefinedVariable(e.getKey(), e.getValue());
@@ -922,13 +1180,18 @@ public class FHIRPathEngine {
    * @
    */
   public List<Base> evaluate(Object appContext, Resource focusResource, Resource rootResource, Base base, String path) throws FHIRException {
-    ExpressionNode exp = parse(path);
-    List<Base> list = new ArrayList<Base>();
-    if (base != null) {
-      list.add(base);
-    }
-    traceLog = new StringBuilder();
-    return execute(new ExecutionContext(appContext, focusResource, rootResource, base, base), list, exp, true);
+    return evaluate(appContext, legacyFrame(), focusResource, rootResource, base, path);
+  }
+
+  /**
+   * evaluate a path and return the matching elements
+   *
+   * @param frame - the settings to use, and where the trace log goes
+   * @param base - the object against which the path is being evaluated
+   * @param path - the FHIR Path statement to use
+   */
+  public List<Base> evaluate(Object appContext, FHIRPathEvaluationFrame frame, Base focusResource, Base rootResource, Base base, String path) throws FHIRException {
+    return evaluate(appContext, frame, focusResource, rootResource, base, parse(frame, path), null);
   }
 
   /**
@@ -992,6 +1255,38 @@ public class FHIRPathEngine {
   }
 
   /**
+   * evaluate a path and return true or false (e.g. for an invariant)
+   *
+   * @param frame - the settings to use, and where the trace log goes
+   * @param base - the object against which the path is being evaluated
+   * @param path - the FHIR Path statement to use
+   */
+  public boolean evaluateToBoolean(Object appInfo, FHIRPathEvaluationFrame frame, Base focusResource, Base rootResource, Base base, String path) throws FHIRException {
+    return convertToBoolean(evaluate(appInfo, frame, focusResource, rootResource, base, path));
+  }
+
+  /**
+   * evaluate a path and return true or false (e.g. for an invariant)
+   *
+   * @param frame - the settings to use, and where the trace log goes
+   * @param base - the object against which the path is being evaluated
+   * @param node - the parsed expression to use
+   */
+  public boolean evaluateToBoolean(Object appInfo, FHIRPathEvaluationFrame frame, Base focusResource, Base rootResource, Base base, ExpressionNode node) throws FHIRException {
+    return convertToBoolean(evaluate(appInfo, frame, focusResource, rootResource, base, node));
+  }
+
+  /**
+   * evaluate a path with a set of variables already in scope, and return true or false
+   *
+   * @param frame - the settings to use, and where the trace log goes
+   * @param variables - variables to define before evaluation; may be null
+   */
+  public boolean evaluateToBoolean(Object appInfo, FHIRPathEvaluationFrame frame, Base focusResource, Base rootResource, Base base, ExpressionNode node, Map<String, List<Base>> variables) throws FHIRException {
+    return convertToBoolean(evaluate(appInfo, frame, focusResource, rootResource, base, node, variables));
+  }
+
+  /**
    * evaluate a path and a string containing the outcome (for display)
    * 
    * @param base - the object against which the path is being evaluated
@@ -1004,9 +1299,29 @@ public class FHIRPathEngine {
     return convertToString(evaluate(base, path));
   }
 
+  /**
+   * evaluate a path and return a string describing the outcome
+   *
+   * @param frame - the settings to use, and where the trace log goes
+   * @param base - the object against which the path is being evaluated
+   * @param path - the FHIR Path statement to use
+   */
+  public String evaluateToString(Object appInfo, FHIRPathEvaluationFrame frame, Base base, String path) throws FHIRException {
+    return convertToString(frame, evaluate(appInfo, frame, base, path));
+  }
+
   public String evaluateToString(Object appInfo, Base focusResource, Base rootResource, Base base, ExpressionNode node) throws FHIRException {
+    return evaluateToString(appInfo, legacyFrame(), focusResource, rootResource, base, node);
+  }
+
+  /**
+   * evaluate a path and return a string describing the outcome
+   *
+   * @param frame - the settings to use, and where the trace log goes
+   */
+  public String evaluateToString(Object appInfo, FHIRPathEvaluationFrame frame, Base focusResource, Base rootResource, Base base, ExpressionNode node) throws FHIRException {
     // the string the run makes is limited as the strings it makes along the way are
-    return convertToString(evaluate(appInfo, focusResource, rootResource, base, node), limitsFor(appInfo).getMaxStringLength());
+    return convertToString(frame, evaluate(appInfo, frame, focusResource, rootResource, base, node), limitsFor(frame, appInfo).getMaxStringLength());
   }
 
   /**
@@ -1019,11 +1334,19 @@ public class FHIRPathEngine {
     return convertToString(items, org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_STRING_LENGTH);
   }
 
+  public String convertToString(FHIRPathEvaluationFrame frame, List<Base> items) {
+    return convertToString(frame, items, org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_STRING_LENGTH);
+  }
+
   /**
    * as convertToString(items), but no more than maxLength characters (0 or less: no limit): a collection of strings can
    * add up to far more than any one of them
    */
   public String convertToString(List<Base> items, int maxLength) {
+    return convertToString(legacyFrame(), items, maxLength);
+  }
+
+  public String convertToString(FHIRPathEvaluationFrame frame, List<Base> items, int maxLength) {
     StringBuilder b = new StringBuilder();
     boolean first = true;
     for (Base item : items) {
@@ -1035,7 +1358,7 @@ public class FHIRPathEngine {
 
       b.append(convertToString(item));
       if (maxLength > 0 && b.length() > maxLength) {
-        throw makeException(null, I18nConstants.FHIRPATH_STRING_TOO_LONG, Integer.toString(maxLength));
+        throw makeException(frame, null, I18nConstants.FHIRPATH_STRING_TOO_LONG, Integer.toString(maxLength));
       }
     }
     return b.toString();
@@ -1088,6 +1411,7 @@ public class FHIRPathEngine {
    */
   private void addToLog(ExecutionContext context, String name, List<Base> contents) {
     if (hostServices == null || !hostServices.log(name, contents)) {
+      StringBuilder traceLog = context.frame.traceLog;
       int max = context.getExecutionLimits().getMaxStringLength();
       if (logIsFull(traceLog, max)) {
         return;
@@ -1125,14 +1449,6 @@ public class FHIRPathEngine {
     return true;
   }
 
-  public String forLog() {
-    if (traceLog.length() > 0) {
-      return " ("+ traceLog.toString()+")";
-    } else {
-      return "";
-    }
-  }
-
   public class ExecutionContext extends org.hl7.fhir.utilities.LimitedExecutionContext {
     private Object appInfo;
     private Base focusResource;
@@ -1142,14 +1458,16 @@ public class FHIRPathEngine {
     private List<Base> total;
     private int index;
     private Map<String, List<Base>> definedVariables;
+    private final FHIRPathEvaluationFrame frame;
 
     public ExecutionContext(Object appInfo, Base resource, Base rootResource, Base context, Base thisItem) {
-      this(appInfo, resource, rootResource, context, thisItem, null);
+      this(legacyFrame(), appInfo, resource, rootResource, context, thisItem, null);
     }
 
     /** limits: the run's, for a context within a run; null to take them from the app context, or make new ones */
-    private ExecutionContext(Object appInfo, Base resource, Base rootResource, Base context, Base thisItem, org.hl7.fhir.utilities.ExecutionLimits limits) {
-      super(limits != null ? limits : FHIRPathEngine.this.limitsFor(appInfo));
+    private ExecutionContext(FHIRPathEvaluationFrame frame, Object appInfo, Base resource, Base rootResource, Base context, Base thisItem, org.hl7.fhir.utilities.ExecutionLimits limits) {
+      super(limits != null ? limits : FHIRPathEngine.this.limitsFor(frame, appInfo));
+      this.frame = frame;
       this.appInfo = appInfo;
       this.context = context;
       this.focusResource = resource; 
@@ -1207,7 +1525,7 @@ public class FHIRPathEngine {
     }
   }
 
-  private static class ExecutionTypeContext {
+  private static class ExecutionTypeContext extends org.hl7.fhir.utilities.LimitedExecutionContext {
     private Object appInfo; 
     private String resource;
     private TypeDetails context;
@@ -1215,9 +1533,11 @@ public class FHIRPathEngine {
     private TypeDetails total;
     private Map<String, TypeDetails> definedVariables;
     private String rootResource;
+    private FHIRPathEvaluationFrame frame;
 
-    public ExecutionTypeContext(Object appInfo, String rootResource, String resource, TypeDetails context, TypeDetails thisItem) {
-      super();
+    public ExecutionTypeContext(FHIRPathEvaluationFrame frame, Object appInfo, String rootResource, String resource, TypeDetails context, TypeDetails thisItem, org.hl7.fhir.utilities.ExecutionLimits limits) {
+      super(limits);
+      this.frame = frame;
       this.appInfo = appInfo;
       this.rootResource = rootResource;
       this.resource = resource;
@@ -1257,26 +1577,7 @@ public class FHIRPathEngine {
     }
   }
 
-  // bounds the parser's recursion, so that a hostile or broken expression - e.g. "(".repeat(4000) - gets a
-  // parse error, not a StackOverflowError. Real expressions don't go much deeper than 15-20
-  private static final int MAX_PARSE_DEPTH = 100;
-  private static final int MAX_OPERATOR_CHAIN = 1000;
-  /** the most rounds repeat() can go: each round adds what the expression finds for the items the last one added */
-  public static final int MAX_REPEAT_ROUNDS = 1000;
-  /** the longest an evaluation can take (ms): an expression comes from content (e.g. an invariant), and can be written so it doesn't end */
-  public static final long MAX_EXECUTION_MILLIS = 60000;
-  private long maxExecutionMillis = MAX_EXECUTION_MILLIS;
-
-  public long getMaxExecutionMillis() {
-    return maxExecutionMillis;
-  }
-
-  /** how long an evaluation can take (ms); MAX_EXECUTION_MILLIS unless set */
-  public void setMaxExecutionMillis(long maxExecutionMillis) {
-    this.maxExecutionMillis = maxExecutionMillis;
-  }
-
-  private ExpressionNode parseExpression(FHIRLexer lexer, boolean proximal, int depth) throws FHIRLexerException {
+  private ExpressionNode parseExpression(FHIRPathEvaluationFrame frame, FHIRLexer lexer, boolean proximal, int depth) throws FHIRLexerException {
     if (depth > MAX_PARSE_DEPTH) {
       throw lexer.error("The expression is nested too deeply (more than "+MAX_PARSE_DEPTH+" levels)");
     }
@@ -1351,7 +1652,7 @@ public class FHIRPathEngine {
     } else if ("(".equals(lexer.getCurrent())) {
       lexer.next();
       result.setKind(Kind.Group);
-      result.setGroup(parseExpression(lexer, true, depth + 1));
+      result.setGroup(parseExpression(frame, lexer, true, depth + 1));
       if (!")".equals(lexer.getCurrent())) {
         throw lexer.error("Found "+lexer.getCurrent()+" expecting a \")\"");
       }
@@ -1378,7 +1679,7 @@ public class FHIRPathEngine {
           if (hostServices != null) {
             details = hostServices.resolveFunction(this, result.getName());
           }
-          if (details == null && !allowUknownFunctions) {
+          if (details == null && !frame.settings.allowUknownFunctions) {
             throw lexer.error("The name "+result.getName()+" is not a known function name");
           }
           f = Function.Custom;
@@ -1387,7 +1688,7 @@ public class FHIRPathEngine {
         result.setFunction(f);
         lexer.next();
         while (!")".equals(lexer.getCurrent())) { 
-          result.getParameters().add(parseExpression(lexer, true, depth + 1));
+          result.getParameters().add(parseExpression(frame, lexer, true, depth + 1));
           if (",".equals(lexer.getCurrent())) {
             lexer.next();
           } else if (!")".equals(lexer.getCurrent())) {
@@ -1407,7 +1708,7 @@ public class FHIRPathEngine {
       item.setFunction(ExpressionNode.Function.Item);
       item.setStart(lexer.getCurrentStartLocation().copy());
       lexer.next();
-      item.getParameters().add(parseExpression(lexer, true, depth + 1));
+      item.getParameters().add(parseExpression(frame, lexer, true, depth + 1));
       if (!"]".equals(lexer.getCurrent())) {
         throw lexer.error("The token "+lexer.getCurrent()+" is not expected here - a \"]\" expected");
       }
@@ -1418,7 +1719,7 @@ public class FHIRPathEngine {
     }
     if (".".equals(lexer.getCurrent())) {
       lexer.next();
-      focus.setInner(parseExpression(lexer, false, depth + 1));
+      focus.setInner(parseExpression(frame, lexer, false, depth + 1));
     }
     if (wrapper != null && proximal && lexer.isOp()) {
       // a sign applies to its operand, not to the operators after it: -1 + 2 is (-1) + 2, not -(1 + 2). So the unary
@@ -1446,7 +1747,7 @@ public class FHIRPathEngine {
         focus.setOpStart(lexer.getCurrentStartLocation().copy());
         focus.setOpEnd(lexer.getCurrentLocation().copy());
         lexer.next();
-        focus.setOpNext(parseExpression(lexer, false, depth + 1));
+        focus.setOpNext(parseExpression(frame, lexer, false, depth + 1));
         focus = focus.getOpNext();
       }
       result = organisePrecedence(lexer, result);
@@ -1735,12 +2036,12 @@ public class FHIRPathEngine {
 
   /**
    * The limits of an evaluation: those of the app context, if it's the context of a run of another engine (Liquid's,
-   * when Liquid runs FHIRPath), so that the whole run has one budget; otherwise new ones, from this engine's settings
+   * when Liquid runs FHIRPath), so that the whole run has one budget; otherwise new ones, from the frame's settings
    */
-  private org.hl7.fhir.utilities.ExecutionLimits limitsFor(Object appInfo) {
+  private org.hl7.fhir.utilities.ExecutionLimits limitsFor(FHIRPathEvaluationFrame frame, Object appInfo) {
     org.hl7.fhir.utilities.ExecutionLimits limits = org.hl7.fhir.utilities.LimitedExecutionContext.limitsOf(appInfo);
     if (limits == null) {
-      return makeExecutionLimits();
+      return makeExecutionLimits(frame.settings);
     }
     // an evaluation in a run that's under way: the clock is read now (once per evaluation), so one that starts after
     // the run is out of time is refused at once, not some checks later (see ExecutionLimits.isOutOfTime)
@@ -1750,7 +2051,11 @@ public class FHIRPathEngine {
 
   /** a budget for a run, from this engine's settings (Liquid makes the budget for a template's run with this) */
   public org.hl7.fhir.utilities.ExecutionLimits makeExecutionLimits() {
-    return new org.hl7.fhir.utilities.ExecutionLimits(maxExecutionMillis, org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_DEPTH,
+    return makeExecutionLimits(settings);
+  }
+
+  private static org.hl7.fhir.utilities.ExecutionLimits makeExecutionLimits(FHIRPathEngineSettings settings) {
+    return new org.hl7.fhir.utilities.ExecutionLimits(settings.maxExecutionMillis, org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_DEPTH,
         org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_ITEMS, org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_STRING_LENGTH);
   }
 
@@ -1772,17 +2077,28 @@ public class FHIRPathEngine {
   private void checkLimits(ExecutionContext context, ExpressionNode exp, List<Base> list, int work) {
     org.hl7.fhir.utilities.ExecutionLimits limits = context.getExecutionLimits();
     if (limits.isOutOfTime(work)) {
-      throw makeException(exp, I18nConstants.FHIRPATH_TIMEOUT, limits.maxSeconds());
+      throw makeException(context.frame, exp, I18nConstants.FHIRPATH_TIMEOUT, limits.maxSeconds());
     }
     if (list != null && limits.isTooManyItems(list.size())) {
-      throw makeException(exp, I18nConstants.FHIRPATH_TOO_MANY_ITEMS, Integer.toString(limits.getMaxItems()));
+      throw makeException(context.frame, exp, I18nConstants.FHIRPATH_TOO_MANY_ITEMS, Integer.toString(limits.getMaxItems()));
+    }
+  }
+
+  /**
+   * The type check of an expression has a time limit, like running it: working out the type of descendants() means
+   * going through every element of every type it can find inside the focus, and for a type that can contain resources
+   * that's the whole model, every time descendants() is used
+   */
+  private void checkTypeLimits(FHIRPathEvaluationFrame frame, org.hl7.fhir.utilities.ExecutionLimits limits, ExpressionNode exp) {
+    if (limits.isOutOfTime()) {
+      throw makeException(frame, exp, I18nConstants.FHIRPATH_CHECK_TIMEOUT, limits.maxSeconds());
     }
   }
 
   /** checks the length of a string about to be made (+, &, replace() - each can double a string) */
   private void checkLength(ExecutionContext context, ExpressionNode exp, long length) {
     if (context.getExecutionLimits().isTooLong(length)) {
-      throw makeException(exp, I18nConstants.FHIRPATH_STRING_TOO_LONG, Integer.toString(context.getExecutionLimits().getMaxStringLength()));
+      throw makeException(context.frame, exp, I18nConstants.FHIRPATH_STRING_TOO_LONG, Integer.toString(context.getExecutionLimits().getMaxStringLength()));
     }
   }
 
@@ -1862,7 +2178,7 @@ public class FHIRPathEngine {
       ExpressionNode last = exp;
       while (next != null) {
         context = contextForParameter(inContext);
-        List<Base> work2 = preOperate(work, last.getOperation(), exp);
+        List<Base> work2 = preOperate(context, work, last.getOperation(), exp);
         if (work2 != null) {
           work = work2;
         }
@@ -1899,7 +2215,7 @@ public class FHIRPathEngine {
   }
 
 
-  private List<Base> preOperate(List<Base> left, Operation operation, ExpressionNode expr) throws PathEngineException {
+  private List<Base> preOperate(ExecutionContext context, List<Base> left, Operation operation, ExpressionNode expr) throws PathEngineException {
     if (left.size() == 0) {
       return null;
     }
@@ -1909,7 +2225,7 @@ public class FHIRPathEngine {
     case Or:
       return isBoolean(left, true) ? makeBoolean(true) : null;
     case Implies:
-      Equality v = asBool(left, expr); 
+      Equality v = asBool(context, left, expr); 
       return v == Equality.False ? makeBoolean(true) : null;
     default: 
       return null;
@@ -1971,6 +2287,7 @@ public class FHIRPathEngine {
 
   private TypeDetails executeType(ExecutionTypeContext inContext, TypeDetails focus, ExpressionNode exp, Set<ElementDefinition> elementDependencies, boolean atEntry, boolean canBeNone, ExpressionNode container) throws PathEngineException, DefinitionException {
     ExecutionTypeContext context = contextForParameter(inContext);
+    checkTypeLimits(context.frame, context.getExecutionLimits(), exp);
     TypeDetails result = new TypeDetails(null);
     switch (exp.getKind()) {
     case Name:
@@ -1988,13 +2305,13 @@ public class FHIRPathEngine {
         }
         if (result.hasNoTypes()) {
           if (!canBeNone) { 
-            throw makeException(exp, I18nConstants.FHIRPATH_UNKNOWN_NAME, exp.getName(), focus.describe());
+            throw makeException(inContext.frame, exp, I18nConstants.FHIRPATH_UNKNOWN_NAME, exp.getName(), focus.describe());
           } else {
             // return result;
           }
         }
       }
-      doSQLOnFHIRCheck(result, exp);
+      doSQLOnFHIRCheck(inContext, result, exp);
       break;
     case Function:
       result.update(evaluateFunctionType(context, focus, exp, elementDependencies, container));
@@ -2010,7 +2327,9 @@ public class FHIRPathEngine {
     case Group:
       result.update(executeType(context, focus, exp.getGroup(), elementDependencies, atEntry, canBeNone, exp));
     }
-    exp.setTypes(result);
+    if (exp.getTypes() == null) {
+      exp.setTypesIfAbsent(result.copy()); // a copy: the caller can change result
+    }
 
     if (exp.getInner() != null) {
       result = executeType(context, result, exp.getInner(), elementDependencies, false, false, exp);
@@ -2040,14 +2359,16 @@ public class FHIRPathEngine {
             work = executeType(changeThis(context, nThis), isSameTypes(focus, context.thisItem) ? nThis : focus, next, elementDependencies, atEntry, canBeNone, exp);
           }
         }
-        result = operateTypes(result, last.getOperation(), work, last);
+        result = operateTypes(context, result, last.getOperation(), work, last);
         if (guardSubject != null) {
           guard = combineTypeGuards(last.getOperation(), guard, typeGuardForOperand(next, guardSubject, focus), guardSubject);
         }
         last = next;
         next = next.getOpNext();
       }
-      exp.setOpTypes(result);
+      if (exp.getOpTypes() == null) {
+        exp.setOpTypesIfAbsent(result.copy()); // a copy: the caller can change result
+      }
     }
     return result;
   }
@@ -2317,15 +2638,15 @@ public class FHIRPathEngine {
     return res;
   }
 
-  private void doSQLOnFHIRCheck(TypeDetails focus, ExpressionNode expr) {
-    if (emitSQLonFHIRWarning) {
+  private void doSQLOnFHIRCheck(ExecutionTypeContext context, TypeDetails focus, ExpressionNode expr) {
+    if (context.frame.settings.emitSQLonFHIRWarning) {
       // special Logic for SQL-on-FHIR:
       if (focus.isChoice()) {
         if (expr.getInner() == null || expr.getInner().getFunction() != Function.OfType) {
-          typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_CHOICE_NO_TYPE_SPECIFIER, expr.toString()), I18nConstants.FHIRPATH_CHOICE_NO_TYPE_SPECIFIER));
+          context.frame.typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_CHOICE_NO_TYPE_SPECIFIER, expr.toString()), I18nConstants.FHIRPATH_CHOICE_NO_TYPE_SPECIFIER));
         }
       } else if (expr.getInner() != null && expr.getInner().getFunction() == Function.OfType) {
-        typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_CHOICE_SPURIOUS_TYPE_SPECIFIER, expr.toString()), I18nConstants.FHIRPATH_CHOICE_SPURIOUS_TYPE_SPECIFIER));
+        context.frame.typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_CHOICE_SPURIOUS_TYPE_SPECIFIER, expr.toString()), I18nConstants.FHIRPATH_CHOICE_SPURIOUS_TYPE_SPECIFIER));
       }
     }
   }
@@ -2344,13 +2665,13 @@ public class FHIRPathEngine {
       }
       return resolveConstant(context, c.getValue(), mode, expr);
     } else if (c.getValue().startsWith("@")) {
-      return new ArrayList<Base>(Arrays.asList(processDateConstant(context.appInfo, c.getValue().substring(1), expr)));
+      return new ArrayList<Base>(Arrays.asList(processDateConstant(context, c.getValue().substring(1), expr)));
     } else {
-      throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONSTANT, c.getValue());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONSTANT, c.getValue());
     }
   }
 
-  private Base processDateConstant(Object appInfo, String value, ExpressionNode expr) throws PathEngineException {
+  private Base processDateConstant(ExecutionContext context, String value, ExpressionNode expr) throws PathEngineException {
     String date = null;
     String time = null;
     String tz = null;
@@ -2397,7 +2718,7 @@ public class FHIRPathEngine {
 
     if (date == null) {
       if (tz != null) {
-        throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, value);
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, value);
       } else {
         TimeType tt = new TimeType(time);
         tt.setPrecision(temp);
@@ -2437,12 +2758,12 @@ public class FHIRPathEngine {
       return new ArrayList<Base>(Arrays.asList(new StringType("http://unitsofmeasure.org").noExtensions()));
     } else if (s.equals("%resource")) {
       if (context.focusResource == null) {
-        throw makeException(expr, I18nConstants.FHIRPATH_CANNOT_USE, "%resource", "no focus resource");
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_CANNOT_USE, "%resource", "no focus resource");
       }
       return new ArrayList<Base>(Arrays.asList(context.focusResource));
     } else if (s.equals("%rootResource")) {
       if (context.rootResource == null) {
-        throw makeException(expr, I18nConstants.FHIRPATH_CANNOT_USE, "%rootResource", "no focus rootResource");
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_CANNOT_USE, "%rootResource", "no focus rootResource");
       }
       return new ArrayList<Base>(Arrays.asList(context.rootResource));
     } else if (s.equals("%context")) {
@@ -2456,9 +2777,9 @@ public class FHIRPathEngine {
     } else if (s.startsWith("%`ext-")) {
       return new ArrayList<Base>(Arrays.asList(new StringType("http://hl7.org/fhir/StructureDefinition/"+s.substring(6, s.length()-1)).noExtensions()));
     } else if (hostServices == null) {
-      throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONSTANT, s);
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONSTANT, s);
     } else {
-      return hostServices.resolveConstant(this, context.appInfo, mode == FHIRPathConstantEvaluationMode.EXPLICIT ? s.substring(1) : s, mode);
+      return hostServices.resolveConstant(this, context.appInfo, context.frame, mode == FHIRPathConstantEvaluationMode.EXPLICIT ? s.substring(1) : s, mode);
     }
   }
 
@@ -2525,47 +2846,47 @@ public class FHIRPathEngine {
     switch (operation) {
     case Equals: return opEquals(left, right, holder);
     case Equivalent: return opEquivalent(context, left, right, holder);
-    case NotEquals: return opNotEquals(left, right, holder);
+    case NotEquals: return opNotEquals(context, left, right, holder);
     case NotEquivalent: return opNotEquivalent(context, left, right, holder);
-    case LessThan: return opLessThan(left, right, holder);
-    case Greater: return opGreater(left, right, holder);
-    case LessOrEqual: return opLessOrEqual(left, right, holder);
-    case GreaterOrEqual: return opGreaterOrEqual(left, right, holder);
+    case LessThan: return opLessThan(context, left, right, holder);
+    case Greater: return opGreater(context, left, right, holder);
+    case LessOrEqual: return opLessOrEqual(context, left, right, holder);
+    case GreaterOrEqual: return opGreaterOrEqual(context, left, right, holder);
     case Union: return opUnion(context, left, right, holder);
-    case In: return opIn(left, right, holder);
+    case In: return opIn(context, left, right, holder);
     case MemberOf: return opMemberOf(context, left, right, holder);
     case Contains: return opContains(context, left, right, holder);
-    case Or:  return opOr(left, right, holder);
-    case And:  return opAnd(left, right, holder);
-    case Xor: return opXor(left, right, holder);
-    case Implies: return opImplies(left, right, holder);
+    case Or:  return opOr(context, left, right, holder);
+    case And:  return opAnd(context, left, right, holder);
+    case Xor: return opXor(context, left, right, holder);
+    case Implies: return opImplies(context, left, right, holder);
     case Plus: return opPlus(context, left, right, holder);
-    case Times: return opTimes(left, right, holder);
-    case Minus: return opMinus(left, right, holder);
+    case Times: return opTimes(context, left, right, holder);
+    case Minus: return opMinus(context, left, right, holder);
     case Concatenate: return opConcatenate(context, left, right, holder);
-    case DivideBy: return opDivideBy(left, right, holder);
-    case Div: return opDiv(left, right, holder);
-    case Mod: return opMod(left, right, holder);
-    case Is: return opIs(left, right, holder);
-    case As: return opAs(left, right, holder);
+    case DivideBy: return opDivideBy(context, left, right, holder);
+    case Div: return opDiv(context, left, right, holder);
+    case Mod: return opMod(context, left, right, holder);
+    case Is: return opIs(context, left, right, holder);
+    case As: return opAs(context, left, right, holder);
     default: 
       throw new Error("Not Done Yet: "+operation.toCode());
     }
   }
 
-  private List<Base> opAs(List<Base> left, List<Base> right, ExpressionNode expr) {
+  private List<Base> opAs(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) {
     List<Base> result = new ArrayList<>();
     if (right.size() != 1) {
       return result;
     } else {
-      String tn = convertToString(right);
-      if (resolveTypeName(tn) == null) {
+      String tn = convertToString(context.frame, right);
+      if (resolveTypeName(context.frame, tn) == null) {
         throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_INVALID_TYPE, tn), I18nConstants.FHIRPATH_INVALID_TYPE);
       }
-      if (!doNotEnforceAsSingletonRule && left.size() > 1) {
+      if (!context.frame.settings.doNotEnforceAsSingletonRule && left.size() > 1) {
         throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_AS_COLLECTION, left.size(), expr.toString()), I18nConstants.FHIRPATH_AS_COLLECTION); 
       }
-      String rtn = resolveTypeName(tn);
+      String rtn = resolveTypeName(context.frame, tn);
       for (Base nextLeft : left) {
         if (isOfResolvedType(nextLeft, rtn, false)) {
           result.add(nextLeft);
@@ -2588,13 +2909,13 @@ public class FHIRPathEngine {
    *
    * @return the qualified name (System.X, FHIR.x, CDA.x), or null if there's no such type
    */
-  private String resolveTypeName(String tn) {
+  private String resolveTypeName(FHIRPathEvaluationFrame frame, String tn) {
     if (tn == null) {
       return null;
     }
     int i = tn.indexOf('.');
     if (i < 0) {
-      String f = fhirTypeName(tn);
+      String f = fhirTypeName(frame, tn);
       if (f != null) {
         return "FHIR." + f;
       }
@@ -2605,7 +2926,7 @@ public class FHIRPathEngine {
     if ("System".equals(ns)) {
       return SYSTEM_TYPE_NAMES.contains(n) ? tn : null;
     } else if ("FHIR".equals(ns)) {
-      String f = fhirTypeName(n);
+      String f = fhirTypeName(frame, n);
       return f == null ? null : "FHIR." + f;
     } else if ("CDA".equals(ns)) {
       return isKnownType(tn) ? tn : null;
@@ -2615,7 +2936,7 @@ public class FHIRPathEngine {
   }
 
   /** The FHIR type with the name n (whatever its case, if fhirPathTypesCaseInsensitive is set), or null */
-  private String fhirTypeName(String n) {
+  private String fhirTypeName(FHIRPathEvaluationFrame frame, String n) {
     if (Utilities.noString(n) || n.contains(".")) {
       return null;
     }
@@ -2627,19 +2948,10 @@ public class FHIRPathEngine {
     } catch (Exception e) {
       // not a type
     }
-    if (!fhirPathTypesCaseInsensitive) {
+    if (!frame.settings.fhirPathTypesCaseInsensitive) {
       return null;
     }
-    if (fhirTypeNamesByLowerCase == null) {
-      Map<String, String> map = new HashMap<>();
-      for (StructureDefinition sd : worker.fetchResourcesByType(StructureDefinition.class)) {
-        if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && sd.getKind() != StructureDefinitionKind.LOGICAL && sd.hasType()) {
-          map.putIfAbsent(sd.getType().toLowerCase(java.util.Locale.ROOT), sd.getType());
-        }
-      }
-      fhirTypeNamesByLowerCase = map;
-    }
-    return fhirTypeNamesByLowerCase.get(n.toLowerCase(java.util.Locale.ROOT));
+    return analysis.fhirTypeNamesByLowerCase.get(n.toLowerCase(java.util.Locale.ROOT));
   }
 
   /**
@@ -2709,14 +3021,14 @@ public class FHIRPathEngine {
     }
   }
 
-  private List<Base> opIs(List<Base> left, List<Base> right, ExpressionNode expr) {
+  private List<Base> opIs(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) {
     List<Base> result = new ArrayList<Base>();
     if (left.size() == 0 || right.size() == 0) {
     } else if (left.size() != 1 || right.size() != 1) 
       result.add(new BooleanType(false).noExtensions());
     else {
-      String tn = convertToString(right);
-      String rtn = resolveTypeName(tn);
+      String tn = convertToString(context.frame, right);
+      String rtn = resolveTypeName(context.frame, tn);
       Base b = left.get(0);
       boolean is;
       if (rtn == null) {
@@ -2732,20 +3044,20 @@ public class FHIRPathEngine {
   }
 
 
-  private void checkCardinalityForComparabilitySame(TypeDetails left, Operation operation, TypeDetails right, ExpressionNode expr) {
+  private void checkCardinalityForComparabilitySame(ExecutionTypeContext context, TypeDetails left, Operation operation, TypeDetails right, ExpressionNode expr) {
     if (left.isList() && !right.isList()) {
-      typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_LEFT, expr.toString()), I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_LEFT));
+      context.frame.typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_LEFT, expr.toString()), I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_LEFT));
     } else if (!left.isList() && right.isList()) {
-      typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_RIGHT, expr.toString()), I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_RIGHT));
+      context.frame.typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_RIGHT, expr.toString()), I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_RIGHT));
     }
   }
 
-  private void checkCardinalityForSingle(TypeDetails left, Operation operation, TypeDetails right, ExpressionNode expr) {
+  private void checkCardinalityForSingle(ExecutionTypeContext context, TypeDetails left, Operation operation, TypeDetails right, ExpressionNode expr) {
     if (left.isList()) {
-      typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_LEFT, expr.toString()), I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_LEFT));
+      context.frame.typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_LEFT, expr.toString()), I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_LEFT));
     } 
     if (right.isList()) {
-      typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_RIGHT, expr.toString()), I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_RIGHT));
+      context.frame.typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_RIGHT, expr.toString()), I18nConstants.FHIRPATH_COLLECTION_STATUS_OPERATION_RIGHT));
     }
   }
   
@@ -2888,37 +3200,37 @@ public class FHIRPathEngine {
     }
   }
 
-  private TypeDetails operateTypes(TypeDetails left, Operation operation, TypeDetails right, ExpressionNode expr) {
+  private TypeDetails operateTypes(ExecutionTypeContext context, TypeDetails left, Operation operation, TypeDetails right, ExpressionNode expr) {
     switch (operation) {
     case Equals: 
-      checkCardinalityForComparabilitySame(left, operation, right, expr);
+      checkCardinalityForComparabilitySame(context, left, operation, right, expr);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case Equivalent: 
-      checkCardinalityForComparabilitySame(left, operation, right, expr);
+      checkCardinalityForComparabilitySame(context, left, operation, right, expr);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case NotEquals: 
-      checkCardinalityForComparabilitySame(left, operation, right, expr);
+      checkCardinalityForComparabilitySame(context, left, operation, right, expr);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case NotEquivalent: 
-      checkCardinalityForComparabilitySame(left, operation, right, expr);
+      checkCardinalityForComparabilitySame(context, left, operation, right, expr);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case LessThan: 
-      checkCardinalityForSingle(left, operation, right, expr);
+      checkCardinalityForSingle(context, left, operation, right, expr);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case Greater: 
-      checkCardinalityForSingle(left, operation, right, expr);
+      checkCardinalityForSingle(context, left, operation, right, expr);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case LessOrEqual: 
-      checkCardinalityForSingle(left, operation, right, expr);
+      checkCardinalityForSingle(context, left, operation, right, expr);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case GreaterOrEqual: 
-      checkCardinalityForSingle(left, operation, right, expr);
+      checkCardinalityForSingle(context, left, operation, right, expr);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case Is: 
-      checkCardinalityForSingle(left, operation, right, expr);
+      checkCardinalityForSingle(context, left, operation, right, expr);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case As: 
-      checkCardinalityForSingle(left, operation, right, expr);
+      checkCardinalityForSingle(context, left, operation, right, expr);
       TypeDetails td = new TypeDetails(CollectionStatus.SINGLETON, right.getTypes());
       if (td.typesHaveTargets()) {
         td.addTargets(left.getTargets());
@@ -2936,7 +3248,7 @@ public class FHIRPathEngine {
     case Minus:
     case Div:
     case Mod:
-      checkCardinalityForSingle(left, operation, right, expr);
+      checkCardinalityForSingle(context, left, operation, right, expr);
       return arithmeticTypes(left, operation, right, expr);
     case In: return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case MemberOf: return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
@@ -2976,8 +3288,8 @@ public class FHIRPathEngine {
     }
   }
 
-  private List<Base> opNotEquals(List<Base> left, List<Base> right, ExpressionNode expr) {
-    if (!legacyMode && (left.size() == 0 || right.size() == 0)) {
+  private List<Base> opNotEquals(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) {
+    if (!context.frame.settings.legacyMode && (left.size() == 0 || right.size() == 0)) {
       return new ArrayList<Base>();
     }
 
@@ -3564,7 +3876,7 @@ public class FHIRPathEngine {
     return unit;
   }
 
-  private List<Base> opLessThan(List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
+  private List<Base> opLessThan(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
     if (left.size() == 0 || right.size() == 0) 
       return new ArrayList<Base>();
     if (hasNoPrimitiveValue(left) || hasNoPrimitiveValue(right)) {
@@ -3593,7 +3905,7 @@ public class FHIRPathEngine {
           return makeBoolean(i < 0);
         }
       } else {
-        throw makeException(expr, I18nConstants.FHIRPATH_CANT_COMPARE, l.fhirType(), r.fhirType());
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_CANT_COMPARE, l.fhirType(), r.fhirType());
       }
     } else if (left.size() == 1 && right.size() == 1 && left.get(0).fhirType().equals("Quantity") && right.get(0).fhirType().equals("Quantity") ) {
       Integer c = compareQuantities(left.get(0), right.get(0));
@@ -3602,7 +3914,7 @@ public class FHIRPathEngine {
     return new ArrayList<Base>();
   }
 
-  private List<Base> opGreater(List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
+  private List<Base> opGreater(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
     if (left.size() == 0 || right.size() == 0) 
       return new ArrayList<Base>();
     if (hasNoPrimitiveValue(left) || hasNoPrimitiveValue(right)) {
@@ -3630,7 +3942,7 @@ public class FHIRPathEngine {
           return makeBoolean(i > 0);
         }
       } else {
-        throw makeException(expr, I18nConstants.FHIRPATH_CANT_COMPARE, l.fhirType(), r.fhirType());
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_CANT_COMPARE, l.fhirType(), r.fhirType());
       }
     } else if (left.size() == 1 && right.size() == 1 && left.get(0).fhirType().equals("Quantity") && right.get(0).fhirType().equals("Quantity") ) {
       Integer c = compareQuantities(left.get(0), right.get(0));
@@ -3639,7 +3951,7 @@ public class FHIRPathEngine {
     return new ArrayList<Base>();
   }
 
-  private List<Base> opLessOrEqual(List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
+  private List<Base> opLessOrEqual(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
     if (left.size() == 0 || right.size() == 0) { 
       return new ArrayList<Base>();
     }
@@ -3668,7 +3980,7 @@ public class FHIRPathEngine {
           return makeBoolean(i <= 0);
         }
       } else {
-        throw makeException(expr, I18nConstants.FHIRPATH_CANT_COMPARE, l.fhirType(), r.fhirType());
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_CANT_COMPARE, l.fhirType(), r.fhirType());
       }
     } else if (left.size() == 1 && right.size() == 1 && left.get(0).fhirType().equals("Quantity") && right.get(0).fhirType().equals("Quantity") ) {
       Integer c = compareQuantities(left.get(0), right.get(0));
@@ -3677,7 +3989,7 @@ public class FHIRPathEngine {
     return new ArrayList<Base>();
   }
 
-  private List<Base> opGreaterOrEqual(List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
+  private List<Base> opGreaterOrEqual(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
     if (left.size() == 0 || right.size() == 0) { 
       return new ArrayList<Base>();
     }
@@ -3706,7 +4018,7 @@ public class FHIRPathEngine {
           return makeBoolean(i >= 0);
         }
       } else {
-        throw makeException(expr, I18nConstants.FHIRPATH_CANT_COMPARE, l.fhirType(), r.fhirType());
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_CANT_COMPARE, l.fhirType(), r.fhirType());
       }
     } else if (left.size() == 1 && right.size() == 1 && left.get(0).fhirType().equals("Quantity") && right.get(0).fhirType().equals("Quantity") ) {
       Integer c = compareQuantities(left.get(0), right.get(0));
@@ -3717,7 +4029,7 @@ public class FHIRPathEngine {
 
   private List<Base> opMemberOf(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
     String url = right.get(0).primitiveValue();
-    ValueSet vs = hostServices != null ? hostServices.resolveValueSet(this, context.appInfo, url) : worker.findTxResource(ValueSet.class, url, IWorkerContext.VersionResolutionRules.defaultRule());
+    ValueSet vs = hostServices != null ? hostServices.resolveValueSet(this, context.appInfo, context.frame, url) : worker.findTxResource(ValueSet.class, url, IWorkerContext.VersionResolutionRules.defaultRule());
     if (vs == null) {
       // no value set, no answer
       return new ArrayList<Base>();
@@ -3726,7 +4038,7 @@ public class FHIRPathEngine {
     boolean unknown = false;
     for (Base l : left) {
       checkLimits(context, expr, null);
-      Boolean member = membership(l, vs);
+      Boolean member = membership(context, l, vs);
       if (member == null) {
         unknown = true;
       } else if (member) {
@@ -3742,14 +4054,14 @@ public class FHIRPathEngine {
    * and so on (#2664). memberOf() is empty then, not false. A value that isn't a code, Coding or
    * CodeableConcept is never a member
    */
-  private Boolean membership(Base l, ValueSet vs) {
+  private Boolean membership(ExecutionContext context, Base l, ValueSet vs) {
     ValidationResult vr;
     if (Utilities.existsInList(l.fhirType(), "code", "string", "uri")) {
-      vr = worker.validateCode(terminologyServiceOptions.withGuessSystem(), TypeConvertor.castToCoding(l), vs);
+      vr = worker.validateCode(context.frame.settings.terminologyServiceOptions.withGuessSystem(), TypeConvertor.castToCoding(l), vs);
     } else if (l.fhirType().equals("Coding")) {
-      vr = worker.validateCode(terminologyServiceOptions, TypeConvertor.castToCoding(l), vs);
+      vr = worker.validateCode(context.frame.settings.terminologyServiceOptions, TypeConvertor.castToCoding(l), vs);
     } else if (l.fhirType().equals("CodeableConcept")) {
-      vr = worker.validateCode(terminologyServiceOptions, TypeConvertor.castToCodeableConcept(l), vs);
+      vr = worker.validateCode(context.frame.settings.terminologyServiceOptions, TypeConvertor.castToCodeableConcept(l), vs);
     } else {
       return false;
     }
@@ -3772,7 +4084,7 @@ public class FHIRPathEngine {
     return false;
   }
 
-  private List<Base> opIn(List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
+  private List<Base> opIn(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws FHIRException {
     if (left.size() == 0) { 
       return new ArrayList<Base>();
     }
@@ -3780,7 +4092,7 @@ public class FHIRPathEngine {
       return makeBoolean(false);
     }
     if (left.size() > 1) {
-      throw makeExceptionPlural(left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "in", convertToString(left));
+      throw makeExceptionPlural(context.frame, left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "in", convertToString(context.frame, left));
     }
     boolean ans = true;
     for (Base l : left) {
@@ -3831,16 +4143,16 @@ public class FHIRPathEngine {
       return new ArrayList<Base>();
     }
     if (left.size() > 1) {
-      throw makeExceptionPlural(left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "+", convertToString(left));
+      throw makeExceptionPlural(context.frame, left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "+", convertToString(context.frame, left));
     }
     if (!left.get(0).isPrimitive() && !isQuantityValue(left.get(0))) {
-      throw makeException(expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "+", left.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "+", left.get(0).fhirType());
     }
     if (right.size() > 1) {
-      throw makeExceptionPlural(right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "+");
+      throw makeExceptionPlural(context.frame, right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "+");
     }
     if (!right.get(0).isPrimitive() &&  !((left.get(0).isDateTime() || left.get(0).hasType("date", "dateTime", "instant", "time") || left.get(0).hasType("integer", "decimal") || left.get(0).hasType("Quantity")) && right.get(0).hasType("Quantity"))) {
-      throw makeException(expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "+", right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "+", right.get(0).fhirType());
     }
 
     List<Base> result = new ArrayList<Base>();
@@ -3884,7 +4196,7 @@ public class FHIRPathEngine {
         addIfNotNull(result, rdt); // we only want the time part
       }
     } else {
-      throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "+", left.get(0).fhirType(), right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "+", left.get(0).fhirType(), right.get(0).fhirType());
     }
     return result;
   }
@@ -4049,23 +4361,23 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     return result;
   }
 
-  private List<Base> opTimes(List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
+  private List<Base> opTimes(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
     if (left.size() == 0 || right.size() == 0) {
       return new ArrayList<Base>();
     }
     if (left.size() > 1) {
-      throw makeExceptionPlural(left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "*", convertToString(left));
+      throw makeExceptionPlural(context.frame, left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "*", convertToString(context.frame, left));
     }
     var lq = makeQuantity(left.get(0));
     if (!left.get(0).isPrimitive() && !(lq instanceof Quantity)) {
-      throw makeException(expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "*", left.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "*", left.get(0).fhirType());
     }
     var rq = makeQuantity(right.get(0));
     if (right.size() > 1) {
-      throw makeExceptionPlural(right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "*");
+      throw makeExceptionPlural(context.frame, right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "*");
     }
     if (!right.get(0).isPrimitive() && !(rq instanceof Quantity)) {
-      throw makeException(expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "*", right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "*", right.get(0).fhirType());
     }
 
     List<Base> result = new ArrayList<Base>();
@@ -4101,7 +4413,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         throw new PathEngineException(e.getMessage(), null, expr.getOpStart(), expr.toString(), e); // #TODO: i18n
       }
     } else {
-      throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "*", left.get(0).fhirType(), right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "*", left.get(0).fhirType(), right.get(0).fhirType());
     }
     return result;
   }
@@ -4109,16 +4421,16 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> opConcatenate(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
     if (left.size() > 1) {
-      throw makeExceptionPlural(left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "&", convertToString(left));
+      throw makeExceptionPlural(context.frame, left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "&", convertToString(context.frame, left));
     }
     if (left.size() > 0 && !left.get(0).hasType(FHIR_TYPES_STRING)) {
-      throw makeException(expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "&", left.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "&", left.get(0).fhirType());
     }
     if (right.size() > 1) {
-      throw makeExceptionPlural(right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "&");
+      throw makeExceptionPlural(context.frame, right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "&");
     }
     if (right.size() > 0 && !right.get(0).hasType(FHIR_TYPES_STRING)) {
-      throw makeException(expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "&", right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "&", right.get(0).fhirType());
     }
 
     List<Base> result = new ArrayList<Base>();
@@ -4157,9 +4469,9 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   }
 
 
-  private List<Base> opAnd(List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
-    Equality l = asBool(left, expr);
-    Equality r = asBool(right, expr);
+  private List<Base> opAnd(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
+    Equality l = asBool(context, left, expr);
+    Equality r = asBool(context, right, expr);
     switch (l) {
     case False: return makeBoolean(false);
     case Null:
@@ -4182,9 +4494,9 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     return list.size() == 1 && list.get(0) instanceof BooleanType && ((BooleanType) list.get(0)).booleanValue() == b;
   }
 
-  private List<Base> opOr(List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
-    Equality l = asBool(left, expr);
-    Equality r = asBool(right, expr);
+  private List<Base> opOr(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
+    Equality l = asBool(context, left, expr);
+    Equality r = asBool(context, right, expr);
     switch (l) {
     case True: return makeBoolean(true);
     case Null:
@@ -4203,9 +4515,9 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     return makeNull();
   }
 
-  private List<Base> opXor(List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
-    Equality l = asBool(left, expr);
-    Equality r = asBool(right, expr);
+  private List<Base> opXor(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
+    Equality l = asBool(context, left, expr);
+    Equality r = asBool(context, right, expr);
     switch (l) {
     case True: 
       switch (r) {
@@ -4225,13 +4537,13 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     return makeNull();
   }
 
-  private List<Base> opImplies(List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
-    Equality eq = asBool(left, expr);
+  private List<Base> opImplies(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
+    Equality eq = asBool(context, left, expr);
     if (eq == Equality.False) { 
       return makeBoolean(true);
     } else if (right.size() == 0) {
       return makeNull();
-    } else switch (asBool(right, expr)) {
+    } else switch (asBool(context, right, expr)) {
     case False: return eq == Equality.Null ? makeNull() : makeBoolean(false);
     case Null: return makeNull();
     case True: return makeBoolean(true);
@@ -4240,21 +4552,21 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   }
 
 
-  private List<Base> opMinus(List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
+  private List<Base> opMinus(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
     if (left.size() == 0 || right.size() == 0) { 
       return new ArrayList<Base>();
     }
     if (left.size() > 1) {
-      throw makeExceptionPlural(left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "-", convertToString(left));
+      throw makeExceptionPlural(context.frame, left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "-", convertToString(context.frame, left));
     }
     if (!left.get(0).isPrimitive() && !left.get(0).hasType("Quantity")) {
-      throw makeException(expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "-", left.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "-", left.get(0).fhirType());
     }
     if (right.size() > 1) {
-      throw makeExceptionPlural(right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "-");
+      throw makeExceptionPlural(context.frame, right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "-");
     }
     if (!right.get(0).isPrimitive() &&  !((left.get(0).isDateTime() || left.get(0).hasType("date", "dateTime", "instant", "time") || left.get(0).hasType("integer", "decimal") || left.get(0).hasType("Quantity")) && right.get(0).hasType("Quantity"))) {
-      throw makeException(expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "-", right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "-", right.get(0).fhirType());
     }
 
     List<Base> result = new ArrayList<Base>();
@@ -4296,28 +4608,28 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         addIfNotNull(result, rdt); // we only want the time part
       }
     } else {
-      throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "-", left.get(0).fhirType(), right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "-", left.get(0).fhirType(), right.get(0).fhirType());
     }
     return result;
   }
 
-  private List<Base> opDivideBy(List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
+  private List<Base> opDivideBy(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
     if (left.size() == 0 || right.size() == 0) {
       return new ArrayList<Base>();
     }
     if (left.size() > 1) {
-      throw makeExceptionPlural(left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "/", convertToString(left));
+      throw makeExceptionPlural(context.frame, left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "/", convertToString(context.frame, left));
     }
     var lq = makeQuantity(left.get(0));
     if (!left.get(0).isPrimitive() && !(lq instanceof Quantity)) {
-      throw makeException(expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "/", left.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "/", left.get(0).fhirType());
     }
     if (right.size() > 1) {
-      throw makeExceptionPlural(right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "/");
+      throw makeExceptionPlural(context.frame, right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "/");
     }
     var rq = makeQuantity(right.get(0));
     if (!right.get(0).isPrimitive() && !(rq instanceof Quantity)) {
-      throw makeException(expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "/", right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "/", right.get(0).fhirType());
     }
 
     List<Base> result = new ArrayList<Base>();
@@ -4357,26 +4669,26 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         // just return nothing
       }
     } else {
-      throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "/", left.get(0).fhirType(), right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "/", left.get(0).fhirType(), right.get(0).fhirType());
     }
     return result;
   }
 
-  private List<Base> opDiv(List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
+  private List<Base> opDiv(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
     if (left.size() == 0 || right.size() == 0) { 
       return new ArrayList<Base>();
     }
     if (left.size() > 1) {
-      throw makeExceptionPlural(left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "div", convertToString(left));
+      throw makeExceptionPlural(context.frame, left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "div", convertToString(context.frame, left));
     }
     if (!left.get(0).isPrimitive()) {
-      throw makeException(expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "div", left.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "div", left.get(0).fhirType());
     }
     if (right.size() > 1) {
-      throw makeExceptionPlural(right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "div");
+      throw makeExceptionPlural(context.frame, right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "div");
     }
     if (!right.get(0).isPrimitive()) {
-      throw makeException(expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "div", right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "div", right.get(0).fhirType());
     }
 
     List<Base> result = new ArrayList<Base>();
@@ -4405,25 +4717,25 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         // not a number, or a quotient too big for an Integer: just return nothing
       }
     } else {
-      throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "div", left.get(0).fhirType(), right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "div", left.get(0).fhirType(), right.get(0).fhirType());
     }
     return result;
   }
 
-  private List<Base> opMod(List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
+  private List<Base> opMod(ExecutionContext context, List<Base> left, List<Base> right, ExpressionNode expr) throws PathEngineException {
     if (left.size() == 0 || right.size() == 0) {
       return new ArrayList<Base>();
     } if (left.size() > 1) {
-      throw makeExceptionPlural(left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "mod", convertToString(left));
+      throw makeExceptionPlural(context.frame, left.size(), expr, I18nConstants.FHIRPATH_LEFT_VALUE, "mod", convertToString(context.frame, left));
     }
     if (!left.get(0).isPrimitive()) {
-      throw makeException(expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "mod", left.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_LEFT_VALUE_WRONG_TYPE, "mod", left.get(0).fhirType());
     }
     if (right.size() > 1) {
-      throw makeExceptionPlural(right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "mod");
+      throw makeExceptionPlural(context.frame, right.size(), expr, I18nConstants.FHIRPATH_RIGHT_VALUE, "mod");
     }
     if (!right.get(0).isPrimitive()) {
-      throw makeException(expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "mod", right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_RIGHT_VALUE_WRONG_TYPE, "mod", right.get(0).fhirType());
     }
 
     List<Base> result = new ArrayList<Base>();
@@ -4451,7 +4763,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         // not a number: just return nothing (as div does)
       }
     } else {
-      throw makeException(expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "mod", left.get(0).fhirType(), right.get(0).fhirType());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_OP_INCOMPATIBLE, "mod", left.get(0).fhirType(), right.get(0).fhirType());
     }
     return result;
   }
@@ -4494,12 +4806,12 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String);
     } else if (s.equals("%resource")) {
       if (context.resource == null) {
-        throw makeException(expr, I18nConstants.FHIRPATH_CANNOT_USE, "%resource", "no focus resource");
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_CANNOT_USE, "%resource", "no focus resource");
       }
       return new TypeDetails(CollectionStatus.SINGLETON, context.resource);
     } else if (s.equals("%rootResource")) {
       if (context.rootResource == null) {
-        throw makeException(expr, I18nConstants.FHIRPATH_CANNOT_USE, "%rootResource", "no focus rootResource");
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_CANNOT_USE, "%rootResource", "no focus rootResource");
       }
       return new TypeDetails(CollectionStatus.SINGLETON, context.rootResource);
     } else if (s.equals("%context")) {
@@ -4518,14 +4830,14 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       String varName = s.substring(1);
       if (context.hasDefinedVariable(varName))
         return context.getDefinedVariable(varName);
-      throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONSTANT, s);
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONSTANT, s);
     } else {
       String varName = s.substring(1);
       if (context.hasDefinedVariable(varName))
         return context.getDefinedVariable(varName);
       TypeDetails v = hostServices.resolveConstantType(this, context.appInfo, mode == FHIRPathConstantEvaluationMode.EXPLICIT ? s.substring(1) : s, mode);
       if (v == null) {
-        throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_CONSTANT, s); 
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONSTANT, s); 
       } else {
         return v;
       }
@@ -4534,9 +4846,9 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> execute(ExecutionContext context, Base item, ExpressionNode exp, boolean atEntry) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    if (atEntry && context.appInfo != null && hostServices != null && checkWithHostServicesBeforeHand) {
+    if (atEntry && context.appInfo != null && hostServices != null && context.frame.settings.checkWithHostServicesBeforeHand) {
       // we'll see if the name matches a constant known by the context.
-      List<Base> temp = hostServices.resolveConstant(this, context.appInfo, exp.getName(), FHIRPathConstantEvaluationMode.IMPLICIT_BEFORE);
+      List<Base> temp = hostServices.resolveConstant(this, context.appInfo, context.frame, exp.getName(), FHIRPathConstantEvaluationMode.IMPLICIT_BEFORE);
       if (!temp.isEmpty()) {
         result.addAll(temp);
         return result;
@@ -4559,12 +4871,12 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         }
       }
     } else {
-      getChildrenByName(item, exp.getName(), result);
+      getChildrenByName(context.frame, item, exp.getName(), result);
     }
     if (atEntry && context.appInfo != null && hostServices != null && result.isEmpty()) {
       // well, we didn't get a match on the name - we'll see if the name matches a constant known by the context.
       // (if the name does match, and the user wants to get the constant value, they'll have to try harder...
-      result.addAll(hostServices.resolveConstant(this, context.appInfo, exp.getName(), FHIRPathConstantEvaluationMode.IMPLICIT_AFTER));
+      result.addAll(hostServices.resolveConstant(this, context.appInfo, context.frame, exp.getName(), FHIRPathConstantEvaluationMode.IMPLICIT_AFTER));
     }
     return result;
   }	
@@ -4573,16 +4885,15 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     return null;
   }
 
-
   private TypeDetails executeContextType(ExecutionTypeContext context, String name, ExpressionNode expr, FHIRPathConstantEvaluationMode mode) throws PathEngineException, DefinitionException {
     if (hostServices == null) {
-      throw makeException(expr, I18nConstants.FHIRPATH_HO_HOST_SERVICES, "Context Reference");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_HO_HOST_SERVICES, "Context Reference");
     }
     return hostServices.resolveConstantType(this, context.appInfo, name, mode);
   }
 
   private TypeDetails executeType(String type, ExpressionNode exp, boolean atEntry, TypeDetails focus, Set<ElementDefinition> elementDependencies, ExecutionTypeContext inContext) throws PathEngineException, DefinitionException {
-    if (atEntry && inContext.appInfo != null && hostServices != null && checkWithHostServicesBeforeHand) {
+    if (atEntry && inContext.appInfo != null && hostServices != null && inContext.frame.settings.checkWithHostServicesBeforeHand) {
       // we'll see if the name matches a constant known by the context.
       TypeDetails td = hostServices.resolveConstantType(this, inContext.appInfo, exp.getName(), FHIRPathConstantEvaluationMode.IMPLICIT_BEFORE);
       if (td != null && !td.hasNoTypes()) {
@@ -4594,7 +4905,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     }
 
     TypeDetails result = new TypeDetails(focus.getCollectionStatus());
-    getChildTypesByName(type, exp.getName(), result, exp, focus, elementDependencies);
+    getChildTypesByName(inContext.frame, type, exp.getName(), result, exp, focus, elementDependencies, inContext.getExecutionLimits());
     if (atEntry && inContext.appInfo != null && hostServices != null && result.hasNoTypes()) {
       // well, we didn't get a match on the name - we'll see if the name matches a constant known by the context.
       // (if the name does match, and the user wants to get the constant value, they'll have to try harder...
@@ -4692,7 +5003,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     }
     if (exp.getFunction() == Function.First || exp.getFunction() == Function.Last || exp.getFunction() == Function.Tail || exp.getFunction() == Function.Skip || exp.getFunction() == Function.Take) {
       if (focus.getCollectionStatus() == CollectionStatus.SINGLETON) {
-        typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_NOT_A_COLLECTION, container.toString()), I18nConstants.FHIRPATH_NOT_A_COLLECTION));
+        context.frame.typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_NOT_A_COLLECTION, container.toString()), I18nConstants.FHIRPATH_NOT_A_COLLECTION));
 
       }
     }
@@ -4702,15 +5013,15 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     case Not : 
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case Exists : { 
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     }
     case SubsetOf : {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, comparableTypes(focus.toUnordered())); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, comparableTypes(focus.toUnordered()));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean); 
     }
     case SupersetOf : {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, comparableTypes(focus)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, comparableTypes(focus));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean); 
     }
     case IsDistinct : 
@@ -4720,7 +5031,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     case Count : 
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer);
     case Where : 
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean));
       // special case: where the focus is Reference, and the parameter to where is resolve() "is", we will suck up the target types
       if (focus.hasType("Reference")) {
         boolean canRestrictTargets = !exp.getParameters().isEmpty();
@@ -4751,20 +5062,20 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     case Select : 
       return paramTypes.get(0);
     case All : 
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case Repeat : 
       return paramTypes.get(0); 
     case Aggregate : 
       return anything(focus.getCollectionStatus());
     case Item : {
-      checkOrdered(focus, "item", exp);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer)); 
+      checkOrdered(context, focus, "item", exp);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer));
       return focus.toSingleton(); 
     }
     case As : {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
-      String tn = checkType(focus, exp);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
+      String tn = checkType(context, focus, exp);
       TypeDetails td = new TypeDetails(CollectionStatus.SINGLETON, tn);
       if (td.typesHaveTargets()) {
         td.addTargets(focus.getTargets());
@@ -4772,8 +5083,8 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return td;
     }
     case OfType : { 
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
-      String tn = checkType(focus, exp);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
+      String tn = checkType(context, focus, exp);
       TypeDetails td = new TypeDetails(CollectionStatus.SINGLETON, tn);
       if (td.typesHaveTargets()) {
         td.addTargets(focus.getTargets());
@@ -4796,31 +5107,31 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       }
     }
     case Is : {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean); 
     }
     case Single :
       return focus.toSingleton();
     case First : {
-      checkOrdered(focus, "first", exp);
+      checkOrdered(context, focus, "first", exp);
       return focus.toSingleton();
     }
     case Last : {
-      checkOrdered(focus, "last", exp);
+      checkOrdered(context, focus, "last", exp);
       return focus.toSingleton();
     }
     case Tail : {
-      checkOrdered(focus, "tail", exp);
+      checkOrdered(context, focus, "tail", exp);
       return focus;
     }
     case Skip : {
-      checkOrdered(focus, "skip", exp);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer)); 
+      checkOrdered(context, focus, "skip", exp);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer));
       return focus;
     }
     case Take : {
-      checkOrdered(focus, "take", exp);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer)); 
+      checkOrdered(context, focus, "take", exp);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer));
       return focus;
     }
     case Union : {
@@ -4837,8 +5148,8 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     }
     case Iif : {
       TypeDetails types = new TypeDetails(null);
-      checkSingleton(focus, "iif", exp);       
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean));       
+      checkSingleton(context, focus, "iif", exp);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean));
       types.update(paramTypes.get(1));
       if (paramTypes.size() > 2) {
         types.update(paramTypes.get(2));
@@ -4846,81 +5157,81 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return types;
     }
     case Lower : {
-      checkContextString(focus, "lower", exp, true);
+      checkContextString(context, focus, "lower", exp, true);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String); 
     }
     case Upper : {
-      checkContextString(focus, "upper", exp, true);
+      checkContextString(context, focus, "upper", exp, true);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String); 
     }
     case ToChars : {
-      checkContextString(focus, "toChars", exp, true);
+      checkContextString(context, focus, "toChars", exp, true);
       return new TypeDetails(CollectionStatus.ORDERED, TypeDetails.FP_String); 
     }
     case IndexOf : {
-      checkContextString(focus, "indexOf", exp, true);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkContextString(context, focus, "indexOf", exp, true);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer); 
     }
     case Substring : {
-      checkContextString(focus, "subString", exp, true);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer)); 
+      checkContextString(context, focus, "subString", exp, true);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String); 
     }
     case StartsWith : {
-      checkContextString(focus, "startsWith", exp, true);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkContextString(context, focus, "startsWith", exp, true);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean); 
     }
     case EndsWith : {
-      checkContextString(focus, "endsWith", exp, true);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkContextString(context, focus, "endsWith", exp, true);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean); 
     }
     case Matches : {
-      checkContextString(focus, "matches", exp, true);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkContextString(context, focus, "matches", exp, true);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean); 
     }
     case MatchesFull : {
-      checkContextString(focus, "matches", exp, true);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkContextString(context, focus, "matches", exp, true);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean); 
     }
     case ReplaceMatches : {
-      checkContextString(focus, "replaceMatches", exp, true);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkContextString(context, focus, "replaceMatches", exp, true);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String); 
     }
     case Contains : {
-      checkContextString(focus, "contains", exp, true);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkContextString(context, focus, "contains", exp, true);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     }
     case Replace : {
-      checkContextString(focus, "replace", exp, true);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkContextString(context, focus, "replace", exp, true);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String);
     }
     case Length : { 
-      checkContextPrimitive(focus, "length", false, exp);
+      checkContextPrimitive(context, focus, "length", false, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer);
     }
     case Children : 
-      return childTypes(focus, "*", exp);
+      return childTypes(context.frame, focus, "*", exp, context.getExecutionLimits());
     case Descendants : 
-      return childTypes(focus, "**", exp);
+      return childTypes(context.frame, focus, "**", exp, context.getExecutionLimits());
     case MemberOf : {
-      checkContextCoded(focus, "memberOf", exp);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkContextCoded(context, focus, "memberOf", exp);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     }
     case Trace : {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return focus; 
     }
     case DefineVariable : {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.UNORDERED, TypeDetails.FP_String)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.UNORDERED, TypeDetails.FP_String));
       // set the type of the variable
       // Actually evaluate the value of the first parameter (to get the name of the variable if possible)
       // and if have that, set it into the context
@@ -4939,7 +5250,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return focus; 
     }
     case Check : {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return focus; 
     }
     case Today : 
@@ -4947,11 +5258,11 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     case Now : 
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_DateTime);
     case Resolve : {
-      checkContextReference(focus, "resolve", exp);
+      checkContextReference(context, focus, "resolve", exp);
       return new TypeDetails(focus.getCollectionStatus(), "Resource"); 
     }
     case Extension : {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       ExpressionNode p = exp.getParameters().get(0);
       if (p.getKind() == Kind.Constant && p.getConstant() != null) {
         String url = exp.getParameters().get(0).getConstant().primitiveValue();
@@ -4973,7 +5284,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
             }
           }
           if (res.isEmpty()) {
-            typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_UNKNOWN_EXTENSION, url), I18nConstants.FHIRPATH_UNKNOWN_EXTENSION));            
+            context.frame.typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_UNKNOWN_EXTENSION, url), I18nConstants.FHIRPATH_UNKNOWN_EXTENSION));
           } else {
             return res;
           }
@@ -4982,7 +5293,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
           if (ed != null) {
             return new TypeDetails(CollectionStatus.ORDERED, new ProfiledType(ed.sd.getUrl()));
           } else {
-            typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_UNKNOWN_EXTENSION, url), I18nConstants.FHIRPATH_UNKNOWN_EXTENSION));
+            context.frame.typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_UNKNOWN_EXTENSION, url), I18nConstants.FHIRPATH_UNKNOWN_EXTENSION));
           }
         }
         return new TypeDetails(CollectionStatus.ORDERED, "Extension");
@@ -5007,60 +5318,60 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     case Comparable : 
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     case Encode:
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String);
     case Decode:
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String);
     case Escape:
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String);
     case Unescape:
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String);
     case Trim:
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String);
     case Split:
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.ORDERED, TypeDetails.FP_String);
     case Join:
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String);
     case ToInteger : {
-      checkContextPrimitive(focus, "toInteger", true, exp);
+      checkContextPrimitive(context, focus, "toInteger", true, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer);
     }
     case ToDecimal : {
-      checkContextPrimitive(focus, "toDecimal", true, exp);
+      checkContextPrimitive(context, focus, "toDecimal", true, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Decimal);
     }
     case ToString : {
-      checkContextPrimitive(focus, "toString", true, exp);
+      checkContextPrimitive(context, focus, "toString", true, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String);
     }
     case ToQuantity : {
-      checkContextPrimitive(focus, "toQuantity", true, exp);
+      checkContextPrimitive(context, focus, "toQuantity", true, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Quantity);
     }
     case ToBoolean : {
-      checkContextPrimitive(focus, "toBoolean", false, exp);
+      checkContextPrimitive(context, focus, "toBoolean", false, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     }
     case ToDate : {
-      checkContextPrimitive(focus, "toDate", false, exp);
+      checkContextPrimitive(context, focus, "toDate", false, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_DateTime);
     }
     case ToDateTime : {
-      checkContextPrimitive(focus, "ToDateTime", false, exp);
+      checkContextPrimitive(context, focus, "ToDateTime", false, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_DateTime);
     }
     case ToTime : {
-      checkContextPrimitive(focus, "ToTime", false, exp);
+      checkContextPrimitive(context, focus, "ToTime", false, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Time);
     }
     case ConvertsToString : 
     case ConvertsToQuantity :{
-      checkContextPrimitive(focus, exp.getFunction().toCode(), true, exp);
+      checkContextPrimitive(context, focus, exp.getFunction().toCode(), true, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     } 
     case ConvertsToInteger : 
@@ -5069,22 +5380,22 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     case ConvertsToDate : 
     case ConvertsToTime : 
     case ConvertsToBoolean : {
-      checkContextPrimitive(focus, exp.getFunction().toCode(), false, exp);
+      checkContextPrimitive(context, focus, exp.getFunction().toCode(), false, exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     }
     case ConformsTo: {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String)); 
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);       
     }
     case Abs : {
-      checkContextNumerical(focus, "abs", exp);
+      checkContextNumerical(context, focus, "abs", exp);
       return new TypeDetails(CollectionStatus.SINGLETON, focus.getTypes());       
     }
     case Sort :
       return new TypeDetails(CollectionStatus.ORDERED, focus.getTypes());       
     case Coalesce : {
       TypeDetails types = new TypeDetails(null);
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes);
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes);
       for (var t : paramTypes) {
         types.update(t);
       }
@@ -5093,14 +5404,14 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     case Truncate :
     case Floor : 
     case Ceiling : {
-      checkContextDecimal(focus, exp.getFunction().toCode(), exp);
+      checkContextDecimal(context, focus, exp.getFunction().toCode(), exp);
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer);       
     }  
 
     case Round :{
-      checkContextDecimal(focus, "round", exp);
+      checkContextDecimal(context, focus, "round", exp);
       if (paramTypes.size() > 0) {
-        checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer));
+        checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer));
       }
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Decimal);       
     } 
@@ -5108,25 +5419,25 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     case Exp : 
     case Ln : 
     case Sqrt : {
-      checkContextNumerical(focus, exp.getFunction().toCode(), exp);      
+      checkContextNumerical(context, focus, exp.getFunction().toCode(), exp);      
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Decimal);       
     }
     case Log :  {
-      checkContextNumerical(focus, exp.getFunction().toCode(), exp);      
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_NUMBERS));
+      checkContextNumerical(context, focus, exp.getFunction().toCode(), exp);      
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_NUMBERS));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Decimal);       
     }
     case Power : {
-      checkContextNumerical(focus, exp.getFunction().toCode(), exp);      
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_NUMBERS));
+      checkContextNumerical(context, focus, exp.getFunction().toCode(), exp);      
+      checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_NUMBERS));
       return new TypeDetails(CollectionStatus.SINGLETON, focus.getTypes());       
     }
 
     case LowBoundary:
     case HighBoundary: {
-      checkContextContinuous(focus, exp.getFunction().toCode(), exp, true);      
+      checkContextContinuous(context, focus, exp.getFunction().toCode(), exp, true);      
       if (paramTypes.size() > 0) {
-        checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer));
+        checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer));
       }
       if ((focus.hasType("date") || focus.hasType("datetime") || focus.hasType("instant"))) {
         return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Decimal, TypeDetails.FP_DateTime);       
@@ -5139,38 +5450,38 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       }
     }
     case Precision: {
-      checkContextContinuous(focus, exp.getFunction().toCode(), exp, false);      
+      checkContextContinuous(context, focus, exp.getFunction().toCode(), exp, false);      
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer);       
     }
       case hasTemplateIdOf: {
-        checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
+        checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
         return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
       }
       case Debug: {
         return focus;
       }
       case Section: {
-        checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String),
+        checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String),
           new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer, TypeDetails.FP_String));
         return new TypeDetails(CollectionStatus.ORDERED, TypeDetails.FHIR_NS+"Composition#Composition.section");
       }
       case Entry: {
-        checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String),
+        checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String),
           new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer, TypeDetails.FP_String));
         return new TypeDetails(CollectionStatus.ORDERED, "Resource");
       }
       case EntryIn: {
-        checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String),
+        checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String),
           new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Integer, TypeDetails.FP_String));
         return new TypeDetails(CollectionStatus.ORDERED, "Resource");
       }
       case Resources: {
-        checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String),
+        checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String),
           new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
         return new TypeDetails(CollectionStatus.ORDERED, documentResourceType(exp, 2));
       }
       case ResourcesIn: {
-        checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String),
+        checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String),
           new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
         return new TypeDetails(CollectionStatus.ORDERED, documentResourceType(exp, 1));
       }
@@ -5182,10 +5493,10 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
       }
       case HasCoding: {
-        checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String),
+        checkParamTypes(context, exp, exp.getFunction().toCode(), paramTypes, new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String), new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String),
           new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_String));
         if (!focus.hasNoTypes() && !focus.hasType(worker, "Coding") && !focus.hasType(worker, "CodeableConcept")) {
-          throw makeException(exp, I18nConstants.FHIRPATH_DOC_CODING_ONLY, exp.getFunction().toCode(), focus.describe());
+          throw makeException(context.frame, exp, I18nConstants.FHIRPATH_DOC_CODING_ONLY, exp.getFunction().toCode(), focus.describe());
         }
         return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
       }
@@ -5218,7 +5529,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     return null;
   }
 
-  private String checkType(TypeDetails focus, ExpressionNode exp) {
+  private String checkType(ExecutionTypeContext context, TypeDetails focus, ExpressionNode exp) {
     String tn;
     if (exp.getParameters().get(0).getInner() != null) {
       tn = exp.getParameters().get(0).getName()+"."+exp.getParameters().get(0).getInner().getName();
@@ -5226,7 +5537,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       tn = exp.getParameters().get(0).getName();
     }
     // resolved as is, as and ofType resolve it (resolveTypeName): an unknown name is left as a FHIR type name
-    String rtn = resolveTypeName(tn);
+    String rtn = resolveTypeName(context.frame, tn);
     tn = rtn != null ? rtn : tn.contains(".") ? tn : "FHIR." + tn;
     if (tn.startsWith("System.")) {
       tn = TypeDetails.FP_NS + tn; // as TypeDetails names System types (http://hl7.org/fhirpath/System.String)
@@ -5237,7 +5548,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     }
     
     if (typeCastIsImpossible(focus, tn)) {
-      typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_OFTYPE_IMPOSSIBLE, focus.describeMin(), tn, exp.toString()), I18nConstants.FHIRPATH_OFTYPE_IMPOSSIBLE));
+      context.frame.typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_OFTYPE_IMPOSSIBLE, focus.describeMin(), tn, exp.toString()), I18nConstants.FHIRPATH_OFTYPE_IMPOSSIBLE));
     }
     return tn;
   }
@@ -5293,7 +5604,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     return res;
   }
 
-  private void checkParamTypes(ExpressionNode expr, String funcName,List<TypeDetails> paramTypes, TypeDetails... typeSet) throws PathEngineException {
+  private void checkParamTypes(ExecutionTypeContext context, ExpressionNode expr, String funcName,List<TypeDetails> paramTypes, TypeDetails... typeSet) throws PathEngineException {
     int i = 0;
     for (TypeDetails pt : typeSet) {
       if (i == paramTypes.size()) {
@@ -5303,82 +5614,82 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       i++;
       for (String a : actual.getTypes()) {
         if (!pt.hasType(worker, a)) {
-          throw makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, funcName, i, a, pt.toString());
+          throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, funcName, i, a, pt.toString());
         }
       }
       if (actual.getCollectionStatus() != CollectionStatus.SINGLETON && pt.getCollectionStatus() == CollectionStatus.SINGLETON) {
-        typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_COLLECTION_STATUS_PARAMETER, funcName, i, expr.toString()), I18nConstants.FHIRPATH_COLLECTION_STATUS_PARAMETER));
+        context.frame.typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_COLLECTION_STATUS_PARAMETER, funcName, i, expr.toString()), I18nConstants.FHIRPATH_COLLECTION_STATUS_PARAMETER));
       }
     }
   }
 
-  private void checkSingleton(TypeDetails focus, String name, ExpressionNode expr) throws PathEngineException {
+  private void checkSingleton(ExecutionTypeContext context, TypeDetails focus, String name, ExpressionNode expr) throws PathEngineException {
     if (focus.getCollectionStatus() != CollectionStatus.SINGLETON) {
-      typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_COLLECTION_STATUS_CONTEXT, name, expr.toString()), I18nConstants.FHIRPATH_COLLECTION_STATUS_CONTEXT));
+      context.frame.typeWarnings.add(new IssueMessage(worker.formatMessage(I18nConstants.FHIRPATH_COLLECTION_STATUS_CONTEXT, name, expr.toString()), I18nConstants.FHIRPATH_COLLECTION_STATUS_CONTEXT));
     }
   }
 
-  private void checkOrdered(TypeDetails focus, String name, ExpressionNode expr) throws PathEngineException {
+  private void checkOrdered(ExecutionTypeContext context, TypeDetails focus, String name, ExpressionNode expr) throws PathEngineException {
     if (focus.getCollectionStatus() == CollectionStatus.UNORDERED) {
-      throw makeException(expr, I18nConstants.FHIRPATH_ORDERED_ONLY, name);
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_ORDERED_ONLY, name);
     }
   }
 
-  private void checkContextReference(TypeDetails focus, String name, ExpressionNode expr) throws PathEngineException {
+  private void checkContextReference(ExecutionTypeContext context, TypeDetails focus, String name, ExpressionNode expr) throws PathEngineException {
     if (!focus.hasType(worker, "string") && !focus.hasType(worker, "uri") && !focus.hasType(worker, "url") && !focus.hasType(worker, "Reference") && !focus.hasType(worker, "canonical")) {
-      throw makeException(expr, I18nConstants.FHIRPATH_REFERENCE_ONLY, name, focus.describe());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_REFERENCE_ONLY, name, focus.describe());
     }
   }
 
 
-  private void checkContextCoded(TypeDetails focus, String name, ExpressionNode expr) throws PathEngineException {
+  private void checkContextCoded(ExecutionTypeContext context, TypeDetails focus, String name, ExpressionNode expr) throws PathEngineException {
     if (!focus.hasType(worker, "string") && !focus.hasType(worker, "code") && !focus.hasType(worker, "uri") && !focus.hasType(worker, "Coding") && !focus.hasType(worker, "CodeableConcept")) {
-      throw makeException(expr, I18nConstants.FHIRPATH_CODED_ONLY, name, focus.describe());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_CODED_ONLY, name, focus.describe());
     }
   }
 
 
-  private void checkContextString(TypeDetails focus, String name, ExpressionNode expr, boolean sing) throws PathEngineException {
+  private void checkContextString(ExecutionTypeContext context, TypeDetails focus, String name, ExpressionNode expr, boolean sing) throws PathEngineException {
     if (!focus.hasNoTypes() && !focus.hasType(worker, "string") && !focus.hasType(worker, "code") && !focus.hasType(worker, "uri") && !focus.hasType(worker, "url") && !focus.hasType(worker, "canonical") && !focus.hasType(worker, "id")) {
-      throw makeException(expr, sing ? I18nConstants.FHIRPATH_STRING_SING_ONLY : I18nConstants.FHIRPATH_STRING_ORD_ONLY, name, focus.describe());
+      throw makeException(context.frame, expr, sing ? I18nConstants.FHIRPATH_STRING_SING_ONLY : I18nConstants.FHIRPATH_STRING_ORD_ONLY, name, focus.describe());
     }
   }
 
 
-  private void checkContextPrimitive(TypeDetails focus, String name, boolean canQty, ExpressionNode expr) throws PathEngineException {
+  private void checkContextPrimitive(ExecutionTypeContext context, TypeDetails focus, String name, boolean canQty, ExpressionNode expr) throws PathEngineException {
     if (!focus.hasNoTypes()) {
       if (canQty) {
         if (!focus.hasType(analysis.primitiveTypes) && !focus.hasType("Quantity")) {
-          throw makeExceptionPlural(focus.getTypes().size(), expr, I18nConstants.FHIRPATH_PRIMITIVE_ONLY, name, focus.describe(), "Quantity, "+analysis.primitiveTypes.toString());
+          throw makeExceptionPlural(context.frame, focus.getTypes().size(), expr, I18nConstants.FHIRPATH_PRIMITIVE_ONLY, name, focus.describe(), "Quantity, "+analysis.primitiveTypes.toString());
         }
       } else if (!focus.hasType(analysis.primitiveTypes)) {
-        throw makeExceptionPlural(focus.getTypes().size(), expr, I18nConstants.FHIRPATH_PRIMITIVE_ONLY, name, focus.describe(), analysis.primitiveTypes.toString());
+        throw makeExceptionPlural(context.frame, focus.getTypes().size(), expr, I18nConstants.FHIRPATH_PRIMITIVE_ONLY, name, focus.describe(), analysis.primitiveTypes.toString());
       }
     }
   }
 
-  private void checkContextNumerical(TypeDetails focus, String name, ExpressionNode expr) throws PathEngineException {
+  private void checkContextNumerical(ExecutionTypeContext context, TypeDetails focus, String name, ExpressionNode expr) throws PathEngineException {
     if (!focus.hasNoTypes() && !focus.hasType("integer")  && !focus.hasType("decimal") && !focus.hasType("Quantity")) {
-      throw makeException(expr, I18nConstants.FHIRPATH_NUMERICAL_ONLY, name, focus.describe());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_NUMERICAL_ONLY, name, focus.describe());
     }    
   }
 
-  private void checkContextDecimal(TypeDetails focus, String name, ExpressionNode expr) throws PathEngineException {
+  private void checkContextDecimal(ExecutionTypeContext context, TypeDetails focus, String name, ExpressionNode expr) throws PathEngineException {
     if (!focus.hasNoTypes() && !focus.hasType("decimal") && !focus.hasType("integer")) {
-      throw makeException(expr, I18nConstants.FHIRPATH_DECIMAL_ONLY, name, focus.describe());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_DECIMAL_ONLY, name, focus.describe());
     }    
   }
 
-  private void checkContextContinuous(TypeDetails focus, String name, ExpressionNode expr, boolean allowInteger) throws PathEngineException {
+  private void checkContextContinuous(ExecutionTypeContext context, TypeDetails focus, String name, ExpressionNode expr, boolean allowInteger) throws PathEngineException {
     if (!focus.hasNoTypes() && !focus.hasType("decimal") && !focus.hasType("date") && !focus.hasType("dateTime") && !focus.hasType("time") && !focus.hasType("Quantity") && !(allowInteger && focus.hasType("integer"))) {
-      throw makeException(expr, I18nConstants.FHIRPATH_CONTINUOUS_ONLY, name, focus.describe());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_CONTINUOUS_ONLY, name, focus.describe());
     }    
   }
 
-  private TypeDetails childTypes(TypeDetails focus, String mask, ExpressionNode expr) throws PathEngineException, DefinitionException {
+  private TypeDetails childTypes(FHIRPathEvaluationFrame frame, TypeDetails focus, String mask, ExpressionNode expr, org.hl7.fhir.utilities.ExecutionLimits limits) throws PathEngineException, DefinitionException {
     TypeDetails result = new TypeDetails(CollectionStatus.UNORDERED);
     for (String f : focus.getTypes()) {
-      getChildTypesByName(f, mask, result, expr, null, null);
+      getChildTypesByName(frame, f, mask, result, expr, null, null, limits);
     }
     return result;
   }
@@ -5524,7 +5835,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
           params.add(execute(context, baseToList(context.thisItem), p, true));
         }
       }
-      return hostServices.executeFunction(this, context.appInfo, focus, exp.getName(), params);
+      return hostServices.executeFunction(this, context.appInfo, context.frame, focus, exp.getName(), params);
     }
     default:
       throw new Error("not Implemented yet");
@@ -5534,7 +5845,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   private List<Base> funcHasTemplateIdOf(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
     List<Base> result = new ArrayList<Base>();
     List<Base> swb = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
-    String sw = convertToString(swb);
+    String sw = convertToString(context.frame, swb);
 
     StructureDefinition sd = this.profileUtilities.findProfileStr(sw, null); // no source for tracking CDA refs
     if (focus.size() == 1 && sd != null) {
@@ -5583,7 +5894,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new ArrayList<Base>();
     }
     if (focus.size() != 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "sqrt", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "sqrt", focus.size());
     }
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
@@ -5595,7 +5906,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         // just return nothing
       }
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "sqrt", "(focus)", base.fhirType(), "integer or decimal");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "sqrt", "(focus)", base.fhirType(), "integer or decimal");
     }
     return result;
   }
@@ -5606,7 +5917,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new ArrayList<Base>();
     }
     if (focus.size() != 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "abs", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "abs", focus.size());
     }
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
@@ -5621,7 +5932,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       Quantity qty = makeQuantity(base);
       result.add(qty.copy().setValue(qty.getValue().abs()));
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "abs", "(focus)", base.fhirType(), "integer or decimal");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "abs", "(focus)", base.fhirType(), "integer or decimal");
     }
     return result;
   }
@@ -5632,7 +5943,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new ArrayList<Base>();
     }
     if (focus.size() != 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "ceiling", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "ceiling", focus.size());
     }
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
@@ -5643,7 +5954,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         // just return nothing
       }
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "ceiling", "(focus)", base.fhirType(), "integer or decimal");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "ceiling", "(focus)", base.fhirType(), "integer or decimal");
     }
     return result;
   }
@@ -5653,7 +5964,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new ArrayList<Base>();
     }
     if (focus.size() != 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "floor", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "floor", focus.size());
     }
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
@@ -5665,7 +5976,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         // just return nothing
       }
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "floor", "(focus)", base.fhirType(), "integer or decimal");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "floor", "(focus)", base.fhirType(), "integer or decimal");
     }
     return result;
   }
@@ -5676,7 +5987,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new ArrayList<Base>();
     }
     if (focus.size() > 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "exp", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "exp", focus.size());
     }
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
@@ -5689,7 +6000,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       }
 
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "exp", "(focus)", base.fhirType(), "integer or decimal");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "exp", "(focus)", base.fhirType(), "integer or decimal");
     }
     return result;  
   }
@@ -5700,7 +6011,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new ArrayList<Base>();
     }
     if (focus.size() != 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "ln", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "ln", focus.size());
     }
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
@@ -5712,7 +6023,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         // just return nothing
       }        
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "ln", "(focus)", base.fhirType(), "integer or decimal");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "ln", "(focus)", base.fhirType(), "integer or decimal");
     }
     return result;
   }
@@ -5723,7 +6034,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new ArrayList<Base>();
     }
     if (focus.size() != 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "log", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "log", focus.size());
     }
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
@@ -5734,7 +6045,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         return new ArrayList<Base>();
       }
       if (n1.size() != 1) {
-        throw makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "log", "0", "Multiple Values", "integer or decimal");
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "log", "0", "Multiple Values", "integer or decimal");
       }
       Double e = Double.parseDouble(n1.get(0).primitiveValue());
       Double d = Double.parseDouble(base.primitiveValue());
@@ -5744,7 +6055,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         // just return nothing
       }
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "log", "(focus)", base.fhirType(), "integer or decimal");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "log", "(focus)", base.fhirType(), "integer or decimal");
     }
     return result;
   }
@@ -5758,7 +6069,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new ArrayList<Base>();
     }
     if (focus.size() != 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "power", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "power", focus.size());
     }
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
@@ -5769,7 +6080,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         return new ArrayList<Base>();
       }
       if (n1.size() != 1) {
-        throw makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "power", "0", "Multiple Values", "integer or decimal");
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "power", "0", "Multiple Values", "integer or decimal");
       }
       Double e = Double.parseDouble(n1.get(0).primitiveValue());
       Double d = Double.parseDouble(base.primitiveValue());
@@ -5779,7 +6090,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         // just return nothing
       }
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "power", "(focus)", base.fhirType(), "integer or decimal");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "power", "(focus)", base.fhirType(), "integer or decimal");
     }
     return result;
   }
@@ -5789,7 +6100,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new ArrayList<Base>();
     }
     if (focus.size() != 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "truncate", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "truncate", focus.size());
     }
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
@@ -5800,7 +6111,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       }
       result.add(new IntegerType(s).noExtensions());
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "sqrt", "(focus)", base.fhirType(), "integer or decimal");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "truncate", "(focus)", base.fhirType(), "integer or decimal");
     }
     return result;
   }
@@ -5810,13 +6121,13 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return makeNull();
     }
     if (focus.size() > 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "lowBoundary", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "lowBoundary", focus.size());
     }
     Integer precision = null;
     if (expr.getParameters().size() > 0) {
       List<Base> n1 = execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true);
       if (n1.size() != 1) {
-        throw makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "lowBoundary", "0", "Multiple Values", "integer");
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "lowBoundary", "0", "Multiple Values", "integer");
       }
       precision = Integer.parseInt(n1.get(0).primitiveValue());
     }
@@ -5846,7 +6157,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         result.add(v);
       }
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "sqrt", "(focus)", base.fhirType(), "decimal or date");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "lowBoundary", "(focus)", base.fhirType(), "decimal or date");
     }
     return result;
   }
@@ -5856,13 +6167,13 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return makeNull();
     }
     if (focus.size() > 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "highBoundary", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "highBoundary", focus.size());
     }
     Integer precision = null;
     if (expr.getParameters().size() > 0) {
       List<Base> n1 = execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true);
       if (n1.size() != 1) {
-        throw makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "lowBoundary", "0", "Multiple Values", "integer");
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "lowBoundary", "0", "Multiple Values", "integer");
       }
       precision = Integer.parseInt(n1.get(0).primitiveValue());
     }
@@ -5892,7 +6203,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         result.add(v);
       }
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "sqrt", "(focus)", base.fhirType(), "decimal or date");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "highBoundary", "(focus)", base.fhirType(), "decimal or date");
     }
     return result;
   }
@@ -5902,7 +6213,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new ArrayList<Base>();
     }
     if (focus.size() != 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "highBoundary", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "highBoundary", focus.size());
     }
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
@@ -5913,7 +6224,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     } else if (base.hasType("time")) {
       result.add(new IntegerType(DateTimeUtil.getTimePrecision(base.primitiveValue())).noExtensions());
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "sqrt", "(focus)", base.fhirType(), "decimal or date");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "precision", "(focus)", base.fhirType(), "decimal or date");
     }
     return result;
   }
@@ -5923,7 +6234,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       return new ArrayList<Base>();
     }
     if (focus.size() != 1) {
-      throw makeExceptionPlural(focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "round", focus.size());
+      throw makeExceptionPlural(context.frame, focus.size(), expr, I18nConstants.FHIRPATH_FOCUS, "round", focus.size());
     }
     Base base = focus.get(0);
     List<Base> result = new ArrayList<Base>();
@@ -5932,7 +6243,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       if (expr.getParameters().size() == 1) {
         List<Base> n1 = execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true);
         if (n1.size() != 1) {
-          throw makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "round", "0", "Multiple Values", "integer");
+          throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "round", "0", "Multiple Values", "integer");
         }
         i = precisionValue(n1.get(0).primitiveValue());
       }
@@ -5942,7 +6253,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         result.add(new DecimalType(d.setScale(i, RoundingMode.HALF_UP)).noExtensions());
       }
     } else {
-      makeException(expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "round", "(focus)", base.fhirType(), "integer or decimal");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_WRONG_PARAM_TYPE, "round", "(focus)", base.fhirType(), "integer or decimal");
     }
     return result;
   }
@@ -5952,7 +6263,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (expr.getParameters().size() == 1) {
       List<Base> n1 = execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true);
       if (!n1.isEmpty()) {
-        name =convertToString(n1);
+        name =convertToString(context.frame, n1);
       }
     }
     CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
@@ -5974,7 +6285,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   private void checkLimitsNow(ExecutionContext context, ExpressionNode exp) {
     org.hl7.fhir.utilities.ExecutionLimits limits = context.getExecutionLimits();
     if (limits.isOutOfTimeNow()) {
-      throw makeException(exp, I18nConstants.FHIRPATH_TIMEOUT, limits.maxSeconds());
+      throw makeException(context.frame, exp, I18nConstants.FHIRPATH_TIMEOUT, limits.maxSeconds());
     }
   }
 
@@ -6036,7 +6347,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     }
     DocumentFunctions df = documentFunctions(context, expr);
     String vs = df.valueSet("entryIn", docParam(p, 0));
-    return df.entryIn(context.appInfo, terminologyServiceOptions, context.rootResource, context.focusResource, focus, "entryIn", vs,
+    return df.entryIn(context.appInfo, context.frame.settings.terminologyServiceOptions, context.rootResource, context.focusResource, focus, "entryIn", vs,
       df.bounds("entryIn", docParam(p, 1), docParam(p, 2), DocumentFunctions.Bounds.ANY));
   }
 
@@ -6057,7 +6368,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     }
     DocumentFunctions df = documentFunctions(context, expr);
     String vs = df.valueSet("resourcesIn", docParam(p, 0));
-    return df.resourcesIn(context.appInfo, terminologyServiceOptions, context.rootResource, context.focusResource, focus, "resourcesIn", vs,
+    return df.resourcesIn(context.appInfo, context.frame.settings.terminologyServiceOptions, context.rootResource, context.focusResource, focus, "resourcesIn", vs,
       df.resourceType("resourcesIn", docParam(p, 1)));
   }
 
@@ -6394,7 +6705,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       for (Base item : focus) {
         pc.clear();
         pc.add(item);
-        Equality eq = asBool(execute(changeThis(context, item), pc, exp.getParameters().get(0), true), exp);
+        Equality eq = asBool(context, execute(changeThis(context, item), pc, exp.getParameters().get(0), true), exp);
         if (eq != Equality.True) {
           all = false;
           break;
@@ -6417,7 +6728,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
 
   private ExecutionContext changeThis(ExecutionContext context, Base newThis) {
-    ExecutionContext newContext = new ExecutionContext(context.appInfo, context.focusResource, context.rootResource, context.context, newThis, context.getExecutionLimits());
+    ExecutionContext newContext = new ExecutionContext(context.frame, context.appInfo, context.focusResource, context.rootResource, context.context, newThis, context.getExecutionLimits());
     // append all of the defined variables from the context into the new context
     if (context.definedVariables != null) {
       for (String s : context.definedVariables.keySet()) {
@@ -6428,7 +6739,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   }
 
   private ExecutionContext contextForParameter(ExecutionContext context) {
-    ExecutionContext newContext = new ExecutionContext(context.appInfo, context.focusResource, context.rootResource, context.context, context.thisItem, context.getExecutionLimits());
+    ExecutionContext newContext = new ExecutionContext(context.frame, context.appInfo, context.focusResource, context.rootResource, context.context, context.thisItem, context.getExecutionLimits());
     newContext.total = context.total;
     newContext.index = context.index;
     // append all of the defined variables from the context into the new context
@@ -6441,7 +6752,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   }
 
   private ExecutionTypeContext changeThis(ExecutionTypeContext context, TypeDetails newThis) {
-    ExecutionTypeContext newContext = new ExecutionTypeContext(context.appInfo, context.rootResource, context.resource, context.context, newThis);
+    ExecutionTypeContext newContext = new ExecutionTypeContext(context.frame, context.appInfo, context.rootResource, context.resource, context.context, newThis, context.getExecutionLimits());
     // append all of the defined variables from the context into the new context
     if (context.definedVariables != null) {
       for (String s : context.definedVariables.keySet()) {
@@ -6452,7 +6763,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   }
 
   private ExecutionTypeContext contextForParameter(ExecutionTypeContext context) {
-    ExecutionTypeContext newContext = new ExecutionTypeContext(context.appInfo, context.rootResource, context.resource, context.context, context.thisItem);
+    ExecutionTypeContext newContext = new ExecutionTypeContext(context.frame, context.appInfo, context.rootResource, context.resource, context.context, context.thisItem, context.getExecutionLimits());
     // append all of the defined variables from the context into the new context
     if (context.definedVariables != null) {
       for (String s : context.definedVariables.keySet()) {
@@ -6483,7 +6794,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     }
 
     String url = nl.get(0).primitiveValue();
-    ValueSet vs = hostServices != null ? hostServices.resolveValueSet(this, context.appInfo, url) : worker.findTxResource(ValueSet.class, url, ExtensionUtilities.getVersionResolutionRulesBase(nl.get(0)));
+    ValueSet vs = hostServices != null ? hostServices.resolveValueSet(this, context.appInfo, context.frame, url) : worker.findTxResource(ValueSet.class, url, ExtensionUtilities.getVersionResolutionRulesBase(nl.get(0)));
     if (vs == null) {
       return new ArrayList<Base>();
     }
@@ -6491,7 +6802,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (!Utilities.existsInList(l.fhirType(), "code", "string", "uri", "Coding", "CodeableConcept")) {
       return new ArrayList<Base>();
     }
-    Boolean member = membership(l, vs);
+    Boolean member = membership(context, l, vs);
     return member == null ? new ArrayList<Base>() : makeBoolean(member);
   }
 
@@ -6505,7 +6816,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     while (more) {
       added.clear();
       for (Base item : current) {
-        getChildrenByName(item, "*", added);
+        getChildrenByName(context.frame, item, "*", added);
         checkLimits(context, exp, added);
       }
       more = !added.isEmpty();
@@ -6521,7 +6832,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   private List<Base> funcChildren(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
     for (Base b : focus) {
-      getChildrenByName(b, "*", result);
+      getChildrenByName(context.frame, b, "*", result);
     }
     return result;
   }
@@ -6530,14 +6841,14 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   private List<Base> funcReplace(ExecutionContext context, List<Base> focus, ExpressionNode expr) throws FHIRException, PathEngineException {
     List<Base> result = new ArrayList<Base>();
     List<Base> tB = execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true);
-    String t = convertToString(tB);
+    String t = convertToString(context.frame, tB);
     List<Base> rB = execute(context, baseToList(context.thisItem), expr.getParameters().get(1), true);
-    String r = convertToString(rB);
+    String r = convertToString(context.frame, rB);
 
     if (focus.size() == 0 || tB.size() == 0 || rB.size() == 0) {
       //
     } else if (focus.size() == 1) {
-      if (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) {
+      if (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion) {
         String f = convertToString(focus.get(0));
         if (Utilities.noString(f)) {
           result.add(new StringType("").noExtensions());
@@ -6548,7 +6859,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         }
       }
     } else {
-      throw makeException(expr, I18nConstants.FHIRPATH_NO_COLLECTION, "replace", focus.size());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_NO_COLLECTION, "replace", focus.size());
     }
     return result;
   }
@@ -6557,19 +6868,19 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   private List<Base> funcReplaceMatches(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
     List<Base> regexB = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
-    String regex = convertToString(regexB);
+    String regex = convertToString(context.frame, regexB);
     List<Base> replB = execute(context, baseToList(context.thisItem), exp.getParameters().get(1), true);
-    String repl = convertToString(replB);
+    String repl = convertToString(context.frame, replB);
 
     if (focus.size() == 0 || regexB.size() == 0 || replB.size() == 0) {
       // no-op
     } else if (focus.size() == 1 && !Utilities.noString(regex)) {
       String f = convertToString(focus.get(0));
-      if ((focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) && f != null) {
+      if ((focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion) && f != null) {
         try {
           String replaced = RegexTimeout.replaceAllWithLimit(f, regex, repl, context.getExecutionLimits().getMaxStringLength());
           if (replaced == null) {
-            throw makeException(exp, I18nConstants.FHIRPATH_STRING_TOO_LONG, Integer.toString(context.getExecutionLimits().getMaxStringLength()));
+            throw makeException(context.frame, exp, I18nConstants.FHIRPATH_STRING_TOO_LONG, Integer.toString(context.getExecutionLimits().getMaxStringLength()));
           }
           result.add(new StringType(replaced).noExtensions());
         } catch (TimeoutException te) {
@@ -6586,7 +6897,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   private List<Base> funcEndsWith(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
     List<Base> swb = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
-    String sw = convertToString(swb);
+    String sw = convertToString(context.frame, swb);
 
     if (focus.size() == 0) {
       //
@@ -6594,7 +6905,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       //
     } else if (Utilities.noString(sw)) {
       result.add(new BooleanType(true).noExtensions());
-    } else if (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) {
+    } else if (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion) {
       String s = convertToString(focus.get(0));
       if (focus.size() == 1 && !Utilities.noString(sw) && s != null) {
         result.add(new BooleanType(s.endsWith(sw)).noExtensions());
@@ -6618,7 +6929,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     }
 
     if (result.size() > 1) {
-      throw makeException(exp, I18nConstants.FHIRPATH_NO_COLLECTION, "toString", result.size());
+      throw makeException(context.frame, exp, I18nConstants.FHIRPATH_NO_COLLECTION, "toString", result.size());
     }
     return result;
   }
@@ -6690,7 +7001,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   private List<Base> funcToDateTime(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() > 1) {
-      throw makeException(expr, I18nConstants.FHIRPATH_NO_COLLECTION, "toDateTime", focus.size());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_NO_COLLECTION, "toDateTime", focus.size());
     }
     if (focus.size() == 0) {
       return result;
@@ -6722,12 +7033,12 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     //  List<Base> result = new ArrayList<Base>();
     //  result.add(new BooleanType(convertToBoolean(focus)).noExtensions());
     //  return result;
-    throw makeException(expr, I18nConstants.FHIRPATH_NOT_IMPLEMENTED, "toTime");
+    throw makeException(context.frame, expr, I18nConstants.FHIRPATH_NOT_IMPLEMENTED, "toTime");
   }
 
 
   private List<Base> funcToDecimal(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
-    String s = convertToString(focus);
+    String s = convertToString(context.frame, focus);
     List<Base> result = new ArrayList<Base>();
     if (Utilities.isDecimal(s, true) && isNormalSizeDecimal(s)) {
       result.add(new DecimalType(s).noExtensions());
@@ -6744,11 +7055,11 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> funcIif(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     if (focus.size() > 1) {
-      throw makeException(exp, I18nConstants.FHIRPATH_NO_COLLECTION, "iif", focus.size());    
+      throw makeException(context.frame, exp, I18nConstants.FHIRPATH_NO_COLLECTION, "iif", focus.size());    
     }
     
     List<Base> n1 = execute(focus.isEmpty() ? context : changeThis(context, focus.get(0)), focus, exp.getParameters().get(0), true);
-    Equality v = asBool(n1, exp);
+    Equality v = asBool(context, n1, exp);
     if (v == Equality.True) {
       return execute(context, focus, exp.getParameters().get(1), true);
     } else if (exp.getParameters().size() < 3) {
@@ -6833,7 +7144,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (focus.size() == 1) {
       return focus;
     }
-    throw makeException(expr, I18nConstants.FHIRPATH_NO_COLLECTION, "single", focus.size());
+    throw makeException(context.frame, expr, I18nConstants.FHIRPATH_NO_COLLECTION, "single", focus.size());
   }
 
 
@@ -6846,12 +7157,12 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
     ExpressionNode texp = expr.getParameters().get(0);
     if (texp.getKind() != Kind.Name) {
-      throw makeException(expr, I18nConstants.FHIRPATH_PARAM_WRONG, texp.getKind(), "0", "is");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_PARAM_WRONG, texp.getKind(), "0", "is");
     }
     if (texp.getInner() != null && texp.getInner().getKind() != Kind.Name) {
-        throw makeException(expr, I18nConstants.FHIRPATH_PARAM_WRONG, texp.getKind(), "1", "is");
+        throw makeException(context.frame, expr, I18nConstants.FHIRPATH_PARAM_WRONG, texp.getKind(), "1", "is");
     }
-    String rtn = resolveTypeName(texp.getInner() != null ? texp.getName() + "." + texp.getInner().getName() : texp.getName());
+    String rtn = resolveTypeName(context.frame, texp.getInner() != null ? texp.getName() + "." + texp.getInner().getName() : texp.getName());
     if (rtn == null) {
       return makeBoolean(false);
     }
@@ -6904,12 +7215,12 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     } else {
       tn = expr.getParameters().get(0).getName();
     }
-    String rtn = resolveTypeName(tn);
+    String rtn = resolveTypeName(context.frame, tn);
     if (rtn == null) {
       throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_INVALID_TYPE, tn), I18nConstants.FHIRPATH_INVALID_TYPE);
     }
     tn = rtn;
-    if (!doNotEnforceAsSingletonRule && focus.size() > 1) {
+    if (!context.frame.settings.doNotEnforceAsSingletonRule && focus.size() > 1) {
       throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_AS_COLLECTION, focus.size(), expr.toString()), I18nConstants.FHIRPATH_AS_COLLECTION); 
     }
     
@@ -6949,7 +7260,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     } else {
       tn = expr.getParameters().get(0).getName();
     }
-    String rtn = resolveTypeName(tn);
+    String rtn = resolveTypeName(context.frame, tn);
     if (rtn == null) {
       throw new PathEngineException(worker.formatMessage(I18nConstants.FHIRPATH_INVALID_TYPE, tn), I18nConstants.FHIRPATH_INVALID_TYPE); 
     }
@@ -7016,7 +7327,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     while (more) {
       rounds++;
       if (rounds > MAX_REPEAT_ROUNDS) {
-        throw makeException(exp, I18nConstants.FHIRPATH_REPEAT_TOO_MANY_ROUNDS, Integer.toString(MAX_REPEAT_ROUNDS));
+        throw makeException(context.frame, exp, I18nConstants.FHIRPATH_REPEAT_TOO_MANY_ROUNDS, Integer.toString(MAX_REPEAT_ROUNDS));
       }
       added.clear();
       List<Base> pc = new ArrayList<Base>();
@@ -7210,7 +7521,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       if (exp.getParameters().size() == 1) {
         pc.clear();
         pc.add(f);
-        Equality v = asBool(execute(changeThis(context, f), pc, exp.getParameters().get(0), true), exp);
+        Equality v = asBool(context, execute(changeThis(context, f), pc, exp.getParameters().get(0), true), exp);
         if (v == Equality.True) {
           empty = false;
         }
@@ -7264,7 +7575,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
           }
         } else if (hostServices != null) {
           try {
-            res = hostServices.resolveReference(this, context.appInfo, url, id, refContext);
+            res = hostServices.resolveReference(this, context.appInfo, context.frame, url, id, refContext);
           } catch (Exception e) {
             res = null;
           }
@@ -7285,12 +7596,12 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
     for (Base item : focus) {
       List<Base> ext = new ArrayList<Base>();
-      getChildrenByName(item, "extension", ext);
-      getChildrenByName(item, "modifierExtension", ext);
+      getChildrenByName(context.frame, item, "extension", ext);
+      getChildrenByName(context.frame, item, "modifierExtension", ext);
       for (Base ex : ext) {
         List<Base> vl = new ArrayList<Base>();
-        getChildrenByName(ex, "url", vl);
-        if (convertToString(vl).equals(url)) {
+        getChildrenByName(context.frame, ex, "url", vl);
+        if (convertToString(context.frame, vl).equals(url)) {
           result.add(ex);
         }
       }
@@ -7307,7 +7618,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         pc.clear();
         pc.add(item);
         List<Base> res = execute(context, pc, exp.getParameters().get(0), true);
-        Equality v = asBool(res, exp);
+        Equality v = asBool(context, res, exp);
         if (v != Equality.False) {
           all = false;
           break;
@@ -7341,7 +7652,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         pc.clear();
         pc.add(item);
         List<Base> res = execute(context, pc, exp.getParameters().get(0), true);
-        Equality v = asBool(res, exp);
+        Equality v = asBool(context, res, exp);
         if (v == Equality.False) {
           any = true;
           break;
@@ -7375,7 +7686,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         pc.clear();
         pc.add(item);
         List<Base> res = execute(context, pc, exp.getParameters().get(0), true);
-        Equality v = asBool(res, exp);
+        Equality v = asBool(context, res, exp);
         if (v != Equality.True) {
           all = false;
           break;
@@ -7408,7 +7719,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         pc.clear();
         pc.add(item);
         List<Base> res = execute(context, pc, exp.getParameters().get(0), true);
-        Equality v = asBool(res, exp);
+        Equality v = asBool(context, res, exp);
         if (v == Equality.True) {
           any = true;
           break;
@@ -7468,7 +7779,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (!convertToBoolean(n1)) {
       List<Base> n2 = execute(context, focus, expr.getParameters().get(1), true);
       String name = n2.get(0).primitiveValue();
-      throw makeException(expr, I18nConstants.FHIRPATH_CHECK_FAILED, name);
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_CHECK_FAILED, name);
     }
     return focus;
   }
@@ -7514,19 +7825,19 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   private List<Base> funcMatches(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
     List<Base> swb = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
-    String sw = convertToString(swb);
+    String sw = convertToString(context.frame, swb);
 
     if (focus.size() == 0 || swb.size() == 0) {
       //
     } else if (focus.size() == 1 && !Utilities.noString(sw)) {
-      if (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) {
+      if (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion) {
         String st = convertToString(focus.get(0));
         if (Utilities.noString(st)) {
           result.add(new BooleanType(false).noExtensions());
         } else {
           boolean ok;
           try {
-            ok = RegexTimeout.find(st, "(?s)" + sw, regexTimeoutMillis);
+            ok = RegexTimeout.find(st, "(?s)" + sw, context.frame.settings.regexTimeoutMillis);
           } catch (TimeoutException e) {
             throw new FHIRException("Timeout evaluating regex: " + sw, e);
           }
@@ -7541,17 +7852,17 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> funcMatchesFull(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    String sw = convertToString(execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true));
+    String sw = convertToString(context.frame, execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true));
 
     if (focus.size() == 1 && !Utilities.noString(sw)) {
-      if (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) {
+      if (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion) {
         String st = convertToString(focus.get(0));
         if (Utilities.noString(st)) {
           result.add(new BooleanType(false).noExtensions());
         } else {
           boolean ok;
           try {
-            boolean matched = RegexTimeout.matches(st, "(?s)" + sw, regexTimeoutMillis);
+            boolean matched = RegexTimeout.matches(st, "(?s)" + sw, context.frame.settings.regexTimeoutMillis);
             ok = matched;
           } catch (TimeoutException e) {
             throw new FHIRException("Timeout evaluating regex: " + sw, e);
@@ -7568,7 +7879,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   private List<Base> funcContains(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
     List<Base> swb = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
-    String sw = convertToString(swb);
+    String sw = convertToString(context.frame, swb);
 
     if (focus.size() != 1) {
       //
@@ -7576,7 +7887,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         //
     } else if (Utilities.noString(sw)) {
       result.add(new BooleanType(true).noExtensions());
-    } else if (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) {
+    } else if (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion) {
       String st = convertToString(focus.get(0));
       if (Utilities.noString(st)) {
         result.add(new BooleanType(false).noExtensions());
@@ -7595,7 +7906,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> funcLength(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
     List<Base> result = new ArrayList<Base>();
-    if (focus.size() == 1 && (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion)) {
+    if (focus.size() == 1 && (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion)) {
       String s = convertToString(focus.get(0));
       if (s != null) {
         result.add(new IntegerType(s.length()).noExtensions());
@@ -7622,7 +7933,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   private List<Base> funcStartsWith(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
     List<Base> swb = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
-    String sw = convertToString(swb);
+    String sw = convertToString(context.frame, swb);
 
     if (focus.size() == 0) {
       // no result
@@ -7630,7 +7941,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       // no result
     } else if (Utilities.noString(sw)) {
       result.add(new BooleanType(true).noExtensions());
-    } else if (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) {
+    } else if (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion) {
       String s = convertToString(focus.get(0));
       if (s == null) {
         result.add(new BooleanType(false).noExtensions());
@@ -7643,7 +7954,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> funcLower(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    if (focus.size() == 1 && (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion)) {
+    if (focus.size() == 1 && (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion)) {
       String s = convertToString(focus.get(0));
       if (!Utilities.noString(s)) { 
         result.add(new StringType(s.toLowerCase()).noExtensions());
@@ -7654,7 +7965,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> funcUpper(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    if (focus.size() == 1 && (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion)) {
+    if (focus.size() == 1 && (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion)) {
       String s = convertToString(focus.get(0));
       if (!Utilities.noString(s)) { 
         result.add(new StringType(s.toUpperCase()).noExtensions());
@@ -7665,7 +7976,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> funcToChars(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    if (focus.size() == 1 && (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion)) {
+    if (focus.size() == 1 && (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion)) {
       String s = convertToString(focus.get(0));
       if (s != null) {
         for (char c : s.toCharArray()) {  
@@ -7684,12 +7995,12 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     }
 
     List<Base> swb = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
-    String sw = convertToString(swb);
+    String sw = convertToString(context.frame, swb);
     if (swb.size() == 0) {
       // no result
     } else if (Utilities.noString(sw)) {
       result.add(new IntegerType(0).noExtensions());
-    } else if (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) {
+    } else if (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion) {
       String s = convertToString(focus.get(0));
       if (s == null) {
         result.add(new IntegerType(0).noExtensions());
@@ -7726,7 +8037,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       }
     }
 
-    if (focus.size() == 1 && (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion)) {
+    if (focus.size() == 1 && (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion)) {
       String sw = convertToString(focus.get(0));
       String s;
       if (sw == null || i1 < 0 || i1 >= sw.length()) {
@@ -7743,7 +8054,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   }
 
   private List<Base> funcToInteger(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
-    String s = convertToString(focus);
+    String s = convertToString(context.frame, focus);
     List<Base> result = new ArrayList<Base>();
     if (Utilities.isInteger(s)) {
       try {
@@ -7825,7 +8136,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   private List<Base> funcToDate(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() > 1) {
-      throw makeException(expr, I18nConstants.FHIRPATH_NO_COLLECTION, "toDate", focus.size());
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_NO_COLLECTION, "toDate", focus.size());
     }
     if (focus.size() == 1) {
       String s = asFHIRPathDate(focus.get(0));
@@ -7856,14 +8167,14 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> funcConformsTo(ExecutionContext context, List<Base> focus, ExpressionNode expr) throws FHIRException {
     if (hostServices == null) {
-      throw makeException(expr, I18nConstants.FHIRPATH_HO_HOST_SERVICES, "conformsTo");
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_HO_HOST_SERVICES, "conformsTo");
     }
     List<Base> result = new ArrayList<Base>();
     if (focus.size() != 1) {
       result.add(new BooleanType(false).noExtensions());
     } else {
-      String url = convertToString(execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true));
-      result.add(new BooleanType(hostServices.conformsToProfile(this, context.appInfo,  focus.get(0), url)).noExtensions());
+      String url = convertToString(context.frame, execute(context, baseToList(context.thisItem), expr.getParameters().get(0), true));
+      result.add(new BooleanType(hostServices.conformsToProfile(this, context.appInfo, context.frame, focus.get(0), url)).noExtensions());
     }
     return result;
   }
@@ -8148,7 +8459,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     for (Base item : focus) {
       pc.clear();
       pc.add(item);
-      Equality v = asBool(execute(changeThis(context, item), pc, exp.getParameters().get(0), true), exp);
+      Equality v = asBool(context, execute(changeThis(context, item), pc, exp.getParameters().get(0), true), exp);
       if (v == Equality.True) {
         result.add(item);
       } 
@@ -8186,7 +8497,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> funcItem(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    String s = convertToString(execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true));
+    String s = convertToString(context.frame, execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true));
     if (Utilities.isInteger(s) && Integer.parseInt(s) >= 0 && Integer.parseInt(s) < focus.size()) {
       result.add(focus.get(Integer.parseInt(s)));
     } 
@@ -8201,7 +8512,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private List<Base> funcNot(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws PathEngineException {
     List<Base> result = new ArrayList<Base>();  
-    Equality v = asBool(focus, exp);
+    Equality v = asBool(context, focus, exp);
     if (v != Equality.Null) {
       result.add(new BooleanType(v != Equality.True).noExtensions());
     } 
@@ -8229,9 +8540,10 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   }
 
-  private void getChildTypesByName(String type, String name, TypeDetails result, ExpressionNode expr, TypeDetails focus, Set<ElementDefinition> elementDependencies) throws PathEngineException, DefinitionException {
+  private void getChildTypesByName(FHIRPathEvaluationFrame frame, String type, String name, TypeDetails result, ExpressionNode expr, TypeDetails focus, Set<ElementDefinition> elementDependencies, org.hl7.fhir.utilities.ExecutionLimits limits) throws PathEngineException, DefinitionException {
+    checkTypeLimits(frame, limits, expr);
     if (Utilities.noString(type)) {
-      throw makeException(expr, I18nConstants.FHIRPATH_NO_TYPE, "", "getChildTypesByName");
+      throw makeException(frame, expr, I18nConstants.FHIRPATH_NO_TYPE, "", "getChildTypesByName");
     } 
     if (type.equals("http://hl7.org/fhir/StructureDefinition/xhtml")) {
       return;
@@ -8270,33 +8582,33 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         if (url.startsWith(TypeDetails.FP_NS)) {
           return;
         } else {
-          throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_TYPE, url, "getChildTypesByName#1");          
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_UNKNOWN_TYPE, url, "getChildTypesByName#1");          
         }
       }
       List<StructureDefinition> sdl = new ArrayList<StructureDefinition>();
       ElementDefinitionMatch m = null;
       if (type.contains("#")) {
-        List<ElementDefinitionMatch> list = getElementDefinition(sd, type.substring(type.indexOf("#")+1), false, expr);
+        List<ElementDefinitionMatch> list = getElementDefinition(frame, sd, type.substring(type.indexOf("#")+1), false, expr);
         m = list.size() == 1 ? list.get(0) : null;
       }
       if (m != null && hasDataType(m.definition)) {
         if (m.fixedType != null)  {
           StructureDefinition dt = profileUtilities.findProfileStr(ProfileUtilities.sdNs(m.fixedType, null), sd);
           if (dt == null) {
-            throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_TYPE, ProfileUtilities.sdNs(m.fixedType, null), "getChildTypesByName#2");
+            throw makeException(frame, expr, I18nConstants.FHIRPATH_UNKNOWN_TYPE, ProfileUtilities.sdNs(m.fixedType, null), "getChildTypesByName#2");
           }
           sdl.add(dt);
         } else
           for (TypeRefComponent t : m.definition.getType()) {
             StructureDefinition dt = profileUtilities.findProfileStr(ProfileUtilities.sdNs(t.getCode(), null), null); // #TODO: Version correctness
             if (dt == null) {
-              throw makeException(expr, I18nConstants.FHIRPATH_UNKNOWN_TYPE, ProfileUtilities.sdNs(t.getCode(), null), "getChildTypesByName#3");
+              throw makeException(frame, expr, I18nConstants.FHIRPATH_UNKNOWN_TYPE, ProfileUtilities.sdNs(t.getCode(), null), "getChildTypesByName#3");
             }
-            addTypeAndDescendents(sdl, dt, analysis.cu.allStructures());
+            addTypeAndDescendents(sdl, dt, analysis.specializations);
             // also add any descendant types
           }
       } else {
-        addTypeAndDescendents(sdl, sd, analysis.cu.allStructures());
+        addTypeAndDescendents(sdl, sd, analysis.specializations);
         if (type.contains("#")) {
           tail = type.substring(type.indexOf("#")+1);
           if (tail.contains(".")) {
@@ -8312,6 +8624,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         if (name.equals("**")) {
           assert(result.getCollectionStatus() == CollectionStatus.UNORDERED);
           for (ElementDefinition ed : sdi.getSnapshot().getElement()) {
+            checkTypeLimits(frame, limits, expr);
             if (ed.getPath().startsWith(path)) {
               if (ed.hasContentReference()) {
                 String cpath = ed.getContentReference();
@@ -8326,7 +8639,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
                   if (elementDependencies != null) {
                     elementDependencies.add(ed);
                   }
-                  getChildTypesByName(result.addType(tn), "**", result, expr, null, elementDependencies);
+                  getChildTypesByName(frame, result.addType(tn), "**", result, expr, null, elementDependencies, limits);
                 }
               } else {
                 for (TypeRefComponent t : ed.getType()) {
@@ -8343,14 +8656,14 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
                           if (elementDependencies != null) {
                             elementDependencies.add(ed);
                           }
-                          getChildTypesByName(result.addType(rn), "**", result, expr, null, elementDependencies);
+                          getChildTypesByName(frame, result.addType(rn), "**", result, expr, null, elementDependencies, limits);
                         }                  
                       }
                     } else if (!result.hasType(worker, tn)) {
                       if (elementDependencies != null) {
                         elementDependencies.add(ed);
                       }
-                      getChildTypesByName(result.addType(tn), "**", result, expr, null, elementDependencies);
+                      getChildTypesByName(frame, result.addType(tn), "**", result, expr, null, elementDependencies, limits);
                     }
                   }
                 }
@@ -8389,7 +8702,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         } else {
           path = sdi.getSnapshot().getElement().get(0).getPath()+tail+"."+name;
 
-          List<ElementDefinitionMatch> edl = getElementDefinition(sdi, path, isAllowPolymorphicNames(), expr);
+          List<ElementDefinitionMatch> edl = getElementDefinition(frame, sdi, path, frame.settings.allowPolymorphicNames, expr);
           for (ElementDefinitionMatch ed : edl) {
             if (ed.getDefinition().isChoice()) {
               result.setChoice(true);
@@ -8488,6 +8801,10 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
 
   public List<ElementDefinitionMatch> getElementDefinition(StructureDefinition sd, String path, boolean allowTypedName, ExpressionNode expr) throws PathEngineException {
+    return getElementDefinition(legacyFrame(), sd, path, allowTypedName, expr);
+  }
+
+  private List<ElementDefinitionMatch> getElementDefinition(FHIRPathEvaluationFrame frame, StructureDefinition sd, String path, boolean allowTypedName, ExpressionNode expr) throws PathEngineException {
     for (ElementDefinition ed : sd.getSnapshot().getElement()) {
       if (ed.getPath().equals(path)) {
         if (ed.hasContentReference()) {
@@ -8521,25 +8838,25 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
           for (TypeRefComponent tr : ed.getType()) {
             StructureDefinition nsd = profileUtilities.findProfileStr(ProfileUtilities.sdNs(tr.getCode(), null), sd);
             if (nsd == null) { 
-              throw makeException(expr, I18nConstants.FHIRPATH_NO_TYPE, ed.getType().get(0).getCode(), "getElementDefinition");
+              throw makeException(frame, expr, I18nConstants.FHIRPATH_NO_TYPE, ed.getType().get(0).getCode(), "getElementDefinition");
             }
-            List<ElementDefinitionMatch> edl = getElementDefinition(nsd, nsd.getId()+path.substring(ed.getPath().length()), allowTypedName, expr);
+            List<ElementDefinitionMatch> edl = getElementDefinition(frame, nsd, nsd.getId()+path.substring(ed.getPath().length()), allowTypedName, expr);
             list.addAll(edl);
           }
           return list;
         }
         StructureDefinition nsd = profileUtilities.findProfileStr(ProfileUtilities.sdNs(ed.getType().get(0).getCode(), null), sd);
         if (nsd == null) { 
-          throw makeException(expr, I18nConstants.FHIRPATH_NO_TYPE, ed.getType().get(0).getCode(), "getElementDefinition");
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_NO_TYPE, ed.getType().get(0).getCode(), "getElementDefinition");
         }
-        return getElementDefinition(nsd, nsd.getId()+path.substring(ed.getPath().length()), allowTypedName, expr);
+        return getElementDefinition(frame, nsd, nsd.getId()+path.substring(ed.getPath().length()), allowTypedName, expr);
       }
       if (ed.hasContentReference() && path.startsWith(ed.getPath()+".")) {
         ElementDefinitionMatch m = getElementDefinitionById(sd, ed.getContentReference());
         if (m == null) {
           throw new Error("Unable to find path "+path+" with a content reference of "+ed.getContentReference());          
         } else {
-          List<ElementDefinitionMatch> res = getElementDefinition(sd, m.definition.getPath()+path.substring(ed.getPath().length()), allowTypedName, expr);
+          List<ElementDefinitionMatch> res = getElementDefinition(frame, sd, m.definition.getPath()+path.substring(ed.getPath().length()), allowTypedName, expr);
           // the path continues past the element that holds the content reference, so the match is a child of the
           // referenced element and keeps its own cardinality; sourceDefinition is only for the referring element itself
           return res;
@@ -8600,23 +8917,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     }
     return null;
   }
-
-
-  public boolean hasLog() {
-    return traceLog != null && traceLog.length() > 0;
-  }
-
-
-  public String takeLog() {
-    if (!hasLog()) {
-      return "";
-    }
-    String s = traceLog.toString();
-    traceLog = new StringBuilder();
-    return s;
-  }
-
-
+  
   /** given an element definition in a profile, what element contains the differentiating fixed 
    * for the element, given the differentiating expression. The expression is only allowed to 
    * use a subset of FHIRPath
@@ -8628,6 +8929,13 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
    * @throws DefinitionException 
    */
   public TypedElementDefinition evaluateDefinition(ExpressionNode expr, StructureDefinition profile, TypedElementDefinition element, StructureDefinition source, boolean dontWalkIntoReferences) throws DefinitionException {
+    return evaluateDefinition(legacyFrame(), expr, profile, element, source, dontWalkIntoReferences);
+  }
+
+  /**
+   * as evaluateDefinition(expr, profile, element, source, dontWalkIntoReferences), with the settings of the frame
+   */
+  public TypedElementDefinition evaluateDefinition(FHIRPathEvaluationFrame frame, ExpressionNode expr, StructureDefinition profile, TypedElementDefinition element, StructureDefinition source, boolean dontWalkIntoReferences) throws DefinitionException {
     StructureDefinition sd = profile;
     TypedElementDefinition focus = null;
     boolean okToNotResolve = false;
@@ -8636,7 +8944,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       if (element.getElement().hasSlicing()) {
         ElementDefinition slice = pickMandatorySlice(sd, element.getElement());
         if (slice == null) {
-          throw makeException(expr, I18nConstants.FHIRPATH_DISCRIMINATOR_NAME_ALREADY_SLICED, element.getElement().getId());
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_NAME_ALREADY_SLICED, element.getElement().getId());
         }
         element = new TypedElementDefinition(slice);
       }
@@ -8649,9 +8957,9 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         // if that's empty, get the children of the type
         if (childDefinitions.getList().isEmpty()) {
 
-          sd = fetchStructureByType(element, expr);
+          sd = fetchStructureByType(frame, element, expr);
           if (sd == null) {
-            throw makeException(expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_CANT_FIND, element.getElement().getType().get(0).getProfile(), element.getElement().getId());
+            throw makeException(frame, expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_CANT_FIND, element.getElement().getType().get(0).getProfile(), element.getElement().getId());
           }
           childDefinitions = profileUtilities.getChildMap(sd, sd.getSnapshot().getElementFirstRep(), false);
         }
@@ -8665,20 +8973,20 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     } else if (expr.getKind() == Kind.Function) {
       if ("resolve".equals(expr.getName())) {
         if (element.getTypes().size() == 0) {
-          throw makeException(expr, I18nConstants.FHIRPATH_DISCRIMINATOR_RESOLVE_NO_TYPE, element.getElement().getId());
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_RESOLVE_NO_TYPE, element.getElement().getId());
         }
         if (element.getTypes().size() > 1) {
-          throw makeExceptionPlural(element.getTypes().size(), expr, I18nConstants.FHIRPATH_DISCRIMINATOR_RESOLVE_MULTIPLE_TYPES, element.getElement().getId());
+          throw makeExceptionPlural(frame, element.getTypes().size(), expr, I18nConstants.FHIRPATH_DISCRIMINATOR_RESOLVE_MULTIPLE_TYPES, element.getElement().getId());
         }
         if (!element.getTypes().get(0).hasTarget()) {
-          throw makeException(expr, I18nConstants.FHIRPATH_DISCRIMINATOR_RESOLVE_NOT_REFERENCE, element.getElement().getId(), element.getElement().getType().get(0).getCode()+")");
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_RESOLVE_NOT_REFERENCE, element.getElement().getId(), element.getElement().getType().get(0).getCode()+")");
         }
         if (element.getTypes().get(0).getTargetProfile().size() > 1) {
-          throw makeExceptionPlural(element.getTypes().get(0).getTargetProfile().size(), expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGET, element.getElement().getId());
+          throw makeExceptionPlural(frame, element.getTypes().get(0).getTargetProfile().size(), expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGET, element.getElement().getId());
         }
         sd = profileUtilities.findProfile(element.getTypes().get(0).getTargetProfile().get(0), profile);
         if (sd == null) {
-          throw makeException(expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_CANT_FIND, element.getTypes().get(0).getTargetProfile(), element.getElement().getId());
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_CANT_FIND, element.getTypes().get(0).getTargetProfile(), element.getElement().getId());
         }
         focus = new TypedElementDefinition(sd.getSnapshot().getElementFirstRep());
       } else if ("extension".equals(expr.getName())) {
@@ -8701,16 +9009,16 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
           }
         }
         if (focus == null) { 
-          throw makeException(expr, I18nConstants.FHIRPATH_DISCRIMINATOR_CANT_FIND_EXTENSION, expr.toString(), targetUrl, element.getElement().getId(), sd.getUrl());
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_CANT_FIND_EXTENSION, expr.toString(), targetUrl, element.getElement().getId(), sd.getUrl());
         }
       } else if ("ofType".equals(expr.getName())) {
         if (!element.getElement().hasType()) {
-          throw makeException(expr, I18nConstants.FHIRPATH_DISCRIMINATOR_TYPE_NONE, element.getElement().getId());
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_TYPE_NONE, element.getElement().getId());
         }
         List<String> atn = new ArrayList<>();
         for (TypeRefComponent tr : element.getTypes()) {
           if (!tr.hasCode()) {
-            throw makeException(expr, I18nConstants.FHIRPATH_DISCRIMINATOR_NO_CODE, element.getElement().getId());
+            throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_NO_CODE, element.getElement().getId());
           }
           atn.add(tr.getCode());
         }
@@ -8724,19 +9032,19 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
           }
         }
       } else {
-        throw makeException(expr, I18nConstants.FHIRPATH_DISCRIMINATOR_BAD_NAME, expr.getName());
+        throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_BAD_NAME, expr.getName());
       }
     } else if (expr.getKind() == Kind.Group) {
-      throw makeException(expr, I18nConstants.FHIRPATH_DISCRIMINATOR_BAD_SYNTAX_GROUP, expr.toString());
+      throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_BAD_SYNTAX_GROUP, expr.toString());
     } else if (expr.getKind() == Kind.Constant) {
-      throw makeException(expr, I18nConstants.FHIRPATH_DISCRIMINATOR_BAD_SYNTAX_CONST);
+      throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_BAD_SYNTAX_CONST);
     }
 
     if (focus == null) { 
       if (okToNotResolve) {
         return null;
       } else {
-        throw makeException(expr, I18nConstants.FHIRPATH_DISCRIMINATOR_CANT_FIND, expr.toString(), source.getUrl(), element.getElement().getId(), profile.getUrl());
+        throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_CANT_FIND, expr.toString(), source.getUrl(), element.getElement().getId(), profile.getUrl());
       }
     } else {
       // gdg 26-02-2022. If we're walking towards a resolve() and we're on a reference, and  we try to walk into the reference
@@ -8749,7 +9057,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       if (next == null) {
         return focus;
       } else {
-        return evaluateDefinition(next, sd, focus, profile, dontWalkIntoReferences);
+        return evaluateDefinition(frame, next, sd, focus, profile, dontWalkIntoReferences);
       }
     }
   }
@@ -8765,15 +9073,15 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   }
 
 
-  private StructureDefinition fetchStructureByType(TypedElementDefinition ed, ExpressionNode expr) throws DefinitionException {
+  private StructureDefinition fetchStructureByType(FHIRPathEvaluationFrame frame, TypedElementDefinition ed, ExpressionNode expr) throws DefinitionException {
     if (ed.getTypes().size() == 0) {
-      throw makeException(expr, I18nConstants.FHIRPATH_DISCRIMINATOR_NOTYPE, ed.getElement().getId());
+      throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_NOTYPE, ed.getElement().getId());
     }
     if (ed.getTypes().size() > 1) {
-      throw makeExceptionPlural(ed.getTypes().size(), expr, I18nConstants.FHIRPATH_DISCRIMINATOR_MULTIPLE_TYPES, ed.getElement().getId());
+      throw makeExceptionPlural(frame, ed.getTypes().size(), expr, I18nConstants.FHIRPATH_DISCRIMINATOR_MULTIPLE_TYPES, ed.getElement().getId());
     }
     if (ed.getTypes().get(0).getProfile().size() > 1) {
-      throw makeExceptionPlural(ed.getTypes().get(0).getProfile().size(), expr, I18nConstants.FHIRPATH_DISCRIMINATOR_MULTIPLE_PROFILES, ed.getElement().getId());
+      throw makeExceptionPlural(frame, ed.getTypes().get(0).getProfile().size(), expr, I18nConstants.FHIRPATH_DISCRIMINATOR_MULTIPLE_PROFILES, ed.getElement().getId());
     }
     if (ed.getTypes().get(0).hasProfile()) { 
       return profileUtilities.findProfile(ed.getTypes().get(0).getProfile().get(0), ed.getSrc());
@@ -8801,7 +9109,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     return path.substring(path.lastIndexOf(".") + 1);
   }
 
-  private Equality asBool(List<Base> items, ExpressionNode expr) throws PathEngineException {
+  private Equality asBool(ExecutionContext context, List<Base> items, ExpressionNode expr) throws PathEngineException {
     if (items.size() == 0) {
       return Equality.Null;
     } else if (items.size() == 1 && items.get(0).isBooleanPrimitive()) {
@@ -8809,7 +9117,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     } else if (items.size() == 1) {
       return Equality.True; 
     } else {
-      throw makeException(expr, I18nConstants.FHIRPATH_UNABLE_BOOLEAN, convertToString(items));
+      throw makeException(context.frame, expr, I18nConstants.FHIRPATH_UNABLE_BOOLEAN, convertToString(context.frame, items));
     }
   }
 
@@ -8879,48 +9187,272 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
   }
 
 
-  public ValidationOptions getTerminologyServiceOptions() {
-    return terminologyServiceOptions;
-  }
-
-
   public IWorkerContext getWorker() {
     return worker;
-  }
-
-  public boolean isAllowPolymorphicNames() {
-    return allowPolymorphicNames;
-  }
-
-  public void setAllowPolymorphicNames(boolean allowPolymorphicNames) {
-    this.allowPolymorphicNames = allowPolymorphicNames;
-  }
-
-  public boolean isLiquidMode() {
-    return liquidMode;
-  }
-
-  public void setLiquidMode(boolean liquidMode) {
-    this.liquidMode = liquidMode;
   }
 
   public ProfileUtilities getProfileUtilities() {
     return profileUtilities;
   }
 
+  // --- settings: each one is a setting in FHIRPathEngineSettings (see getSettings()) ------------------------------
+
+  /**
+   * FHIRPath says that a choice element such as Observation.value[x] is named with a plain `value`, but authors find
+   * it easy to write Observation.valueString. If this is false (the default), that's an error; if it's true, it's read
+   * as (Observation.value as String)
+   */
+  public boolean isAllowPolymorphicNames() {
+    return settings.isAllowPolymorphicNames();
+  }
+
+  /**
+   * FHIRPath says that a choice element such as Observation.value[x] is named with a plain `value`, but authors find
+   * it easy to write Observation.valueString. If this is false (the default), that's an error; if it's true, it's read
+   * as (Observation.value as String)
+   */
+  public void setAllowPolymorphicNames(boolean allowPolymorphicNames) {
+    settings.setAllowPolymorphicNames(allowPolymorphicNames);
+  }
+
+  /**
+   * Whether the string functions (contains(), startsWith(), endsWith(), indexOf(), length(), lower(), upper(),
+   * toChars(), matches(), matchesFull(), replace() and replaceMatches()) also work on a focus that isn't a string, by
+   * converting it to one first. FHIRPath says they only work on strings. False by default
+   */
+  public boolean isDoImplicitStringConversion() {
+    return settings.isDoImplicitStringConversion();
+  }
+
+  /**
+   * Whether the string functions (contains(), startsWith(), endsWith(), indexOf(), length(), lower(), upper(),
+   * toChars(), matches(), matchesFull(), replace() and replaceMatches()) also work on a focus that isn't a string, by
+   * converting it to one first. FHIRPath says they only work on strings. False by default
+   */
+  public void setDoImplicitStringConversion(boolean doImplicitStringConversion) {
+    settings.setDoImplicitStringConversion(doImplicitStringConversion);
+  }
+
+  /**
+   * FHIRPath says that what `as` and as() apply to must be a single item. If this is true, it can be a collection,
+   * which they filter (like ofType()). The engine sets this to true when it's made for a version of FHIR before R5,
+   * because content for those versions assumes it
+   */
+  public boolean isDoNotEnforceAsSingletonRule() {
+    return settings.isDoNotEnforceAsSingletonRule();
+  }
+
+  /**
+   * FHIRPath says that what `as` and as() apply to must be a single item. If this is true, it can be a collection,
+   * which they filter (like ofType()). The engine sets this to true when it's made for a version of FHIR before R5,
+   * because content for those versions assumes it
+   */
+  public void setDoNotEnforceAsSingletonRule(boolean doNotEnforceAsSingletonRule) {
+    settings.setDoNotEnforceAsSingletonRule(doNotEnforceAsSingletonRule);
+  }
+
+  /**
+   * Whether FHIR type names in is, as and ofType match whatever their case: String is FHIR.string, as is FHIR.sTRING
+   * (see resolveTypeName). Off by default, as FHIRPath says: type names are case sensitive, and an unqualified name
+   * that isn't a FHIR type is a System type. This is for content written for engines that didn't do that - it
+   * won't work with other FHIRPath engines. It has no other effect
+   */
+  public boolean isFhirPathTypesCaseInsensitive() {
+    return settings.isFhirPathTypesCaseInsensitive();
+  }
+
+  /**
+   * Whether FHIR type names in is, as and ofType match whatever their case: String is FHIR.string, as is FHIR.sTRING
+   * (see resolveTypeName). Off by default, as FHIRPath says: type names are case sensitive, and an unqualified name
+   * that isn't a FHIR type is a System type. This is for content written for engines that didn't do that - it
+   * won't work with other FHIRPath engines. It has no other effect
+   */
+  public void setFhirPathTypesCaseInsensitive(boolean fhirPathTypesCaseInsensitive) {
+    settings.setFhirPathTypesCaseInsensitive(fhirPathTypesCaseInsensitive);
+  }
+
+  /** @deprecated use isFhirPathTypesCaseInsensitive */
+  @Deprecated
+  public boolean isDoNotEnforceAsCaseSensitive() {
+    return settings.isFhirPathTypesCaseInsensitive();
+  }
+
+  /** @deprecated use setFhirPathTypesCaseInsensitive */
+  @Deprecated
+  public void setDoNotEnforceAsCaseSensitive(boolean doNotEnforceAsCaseSensitive) {
+    settings.setFhirPathTypesCaseInsensitive(doNotEnforceAsCaseSensitive);
+  }
+
+  /**
+   * Whether an expression can call a function that neither FHIRPath nor the host application services know. If this
+   * is false (the default), parsing the expression fails
+   */
+  public boolean isAllowUknownFunctions() {
+    return settings.isAllowUknownFunctions();
+  }
+
+  /**
+   * Whether an expression can call a function that neither FHIRPath nor the host application services know. If this
+   * is false (the default), parsing the expression fails
+   */
+  public void setAllowUknownFunctions(boolean allowUknownFunctions) {
+    settings.setAllowUknownFunctions(allowUknownFunctions);
+  }
+
+  /**
+   * Some R2 and R3 constraints assume that != is true when one side is empty, where FHIRPath says the result is
+   * empty. If this is true, != works that way; set it when running constraints from R2 or R3. That is its only
+   * effect, and it might be renamed in the future
+   */
+  public boolean isLegacyMode() {
+    return settings.isLegacyMode();
+  }
+
+  /**
+   * Some R2 and R3 constraints assume that != is true when one side is empty, where FHIRPath says the result is
+   * empty. If this is true, != works that way; set it when running constraints from R2 or R3. That is its only
+   * effect, and it might be renamed in the future
+   */
+  public void setLegacyMode(boolean legacyMode) {
+    settings.setLegacyMode(legacyMode);
+  }
+
+  /**
+   * If this has a value, it is added to every error message, to help a user find the expression when it is in some
+   * bigger document
+   */
+  public String getLocation() {
+    return location;
+  }
+
+  /**
+   * If this has a value, it is added to every error message, to help a user find the expression when it is in some
+   * bigger document
+   */
+  public void setLocation(String location) {
+    this.location = location;
+  }
+
+  /**
+   * A frame for the methods that don't take one: the engine's settings, and the engine's location. For legacy,
+   * single-threaded use only (see the class javadoc)
+   */
+  private FHIRPathEvaluationFrame legacyFrame() {
+    FHIRPathEvaluationFrame frame = new FHIRPathEvaluationFrame(settings);
+    frame.location = location;
+    return frame;
+  }
+
+  /**
+   * How long matches() and matchesFull() can run a regex for before it is stopped, in milliseconds
+   */
+  public long getRegexTimeoutMillis() {
+    return settings.getRegexTimeoutMillis();
+  }
+
+  /**
+   * How long matches() and matchesFull() can run a regex for before it is stopped, in milliseconds
+   */
+  public void setRegexTimeoutMillis(long regexTimeoutMillis) {
+    settings.setRegexTimeoutMillis(regexTimeoutMillis);
+  }
+
+  /**
+   * The engine asks the host application services about a name that isn't an element, in case it's an implicit
+   * constant. If this is true, it asks them first, and a constant they know hides any element with that name
+   */
+  public boolean isCheckWithHostServicesBeforeHand() {
+    return settings.isCheckWithHostServicesBeforeHand();
+  }
+
+  /**
+   * The engine asks the host application services about a name that isn't an element, in case it's an implicit
+   * constant. If this is true, it asks them first, and a constant they know hides any element with that name
+   */
+  public void setCheckWithHostServicesBeforeHand(boolean checkWithHostServicesBeforeHand) {
+    settings.setCheckWithHostServicesBeforeHand(checkWithHostServicesBeforeHand);
+  }
+
+  /**
+   * FHIRPath strings are in single quotes. If this is true, double quotes can be used as well, as some
+   * implementations allow
+   */
   public boolean isAllowDoubleQuotes() {
-    return allowDoubleQuotes;
+    return settings.isAllowDoubleQuotes();
   }
+
+  /**
+   * FHIRPath strings are in single quotes. If this is true, double quotes can be used as well, as some
+   * implementations allow
+   */
   public void setAllowDoubleQuotes(boolean allowDoubleQuotes) {
-    this.allowDoubleQuotes = allowDoubleQuotes;    
+    settings.setAllowDoubleQuotes(allowDoubleQuotes);
   }
 
+  /**
+   * Turn this on when checking expressions for SQL on FHIR: then the type check warns when a choice element is used
+   * without ofType() (a column needs a single type), and when ofType() is used on something that isn't a choice
+   */
   public boolean isEmitSQLonFHIRWarning() {
-    return emitSQLonFHIRWarning;
+    return settings.isEmitSQLonFHIRWarning();
   }
 
+  /**
+   * Turn this on when checking expressions for SQL on FHIR: then the type check warns when a choice element is used
+   * without ofType() (a column needs a single type), and when ofType() is used on something that isn't a choice
+   */
   public void setEmitSQLonFHIRWarning(boolean emitSQLonFHIRWarning) {
-    this.emitSQLonFHIRWarning = emitSQLonFHIRWarning;
+    settings.setEmitSQLonFHIRWarning(emitSQLonFHIRWarning);
   }
-  
+
+  /**
+   * The terminology service options passed to the server for the terminology operations the engine needs, in memberOf(),
+   * entryIn() and resourcesIn()
+   */
+  public ValidationOptions getTerminologyServiceOptions() {
+    return settings.getTerminologyServiceOptions();
+  }
+
+  /**
+   * The terminology service options passed to the server for the terminology operations the engine needs, in memberOf(),
+   * entryIn() and resourcesIn()
+   */
+  public void setTerminologyServiceOptions(ValidationOptions terminologyServiceOptions) {
+    settings.setTerminologyServiceOptions(terminologyServiceOptions);
+  }
+
+  /**
+   * @deprecated this has never had any effect. Liquid uses the lexer's liquid mode (FHIRLexer.setLiquidMode)
+   */
+  @Deprecated(forRemoval = true)
+  @SuppressWarnings("removal")
+  public boolean isLiquidMode() {
+    return settings.isLiquidMode();
+  }
+
+  /**
+   * @deprecated this has never had any effect. Liquid uses the lexer's liquid mode (FHIRLexer.setLiquidMode)
+   */
+  @Deprecated(forRemoval = true)
+  @SuppressWarnings("removal")
+  public void setLiquidMode(boolean liquidMode) {
+    settings.setLiquidMode(liquidMode);
+  }
+
+  /**
+   * How long an evaluation can take, in milliseconds (MAX_EXECUTION_MILLIS unless set). An expression comes from
+   * content (an invariant, say), and can be written so that it doesn't end
+   */
+  public long getMaxExecutionMillis() {
+    return settings.getMaxExecutionMillis();
+  }
+
+  /**
+   * How long an evaluation can take, in milliseconds (MAX_EXECUTION_MILLIS unless set). An expression comes from
+   * content (an invariant, say), and can be written so that it doesn't end
+   */
+  public void setMaxExecutionMillis(long maxExecutionMillis) {
+    settings.setMaxExecutionMillis(maxExecutionMillis);
+  }
+
 }

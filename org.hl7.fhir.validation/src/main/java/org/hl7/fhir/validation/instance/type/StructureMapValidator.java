@@ -369,7 +369,8 @@ public class StructureMapValidator extends BaseValidator {
       } else {
         // Determine the datatype of the constant value using FHIRPath
         try {
-          td = fpe.check(constantVars, (String)null, (String)null, null, fpe.parse(value));
+          FHIRPathEngine.FHIRPathEvaluationFrame fpFrame = valContext.getFHIRPathFrame(fpe);
+          td = fpe.check(constantVars, fpFrame, (String)null, (String)null, (String)null, fpe.parse(fpFrame, value));
           if (td.getTypes().size() == 1) {
             type = TypeDetails.FhirTypeName(td.getType());
             if (type != null && td.getType().startsWith(TypeDetails.FP_NS)) {
@@ -991,7 +992,7 @@ public class StructureMapValidator extends BaseValidator {
     case "evaluate":
       ok = validateEvaluateTransform(frame, errors, target, stack, variables, params, contextVariable);
       if (ok) {
-        type = inferEvaluateType(variables, params, contextVariable);
+        type = inferEvaluateType(frame, variables, params, contextVariable);
       }
       break;
     case "cc":
@@ -1104,7 +1105,7 @@ public class StructureMapValidator extends BaseValidator {
             // the first parameter is the context to actually use for the evaluation
             contextVariable = variables.getVariable(params.get(0).getChildValue("value"));
           }
-          checkEvaluateExpression(variables, expression, value, contextVariable);
+          checkEvaluateExpression(frame, variables, expression, value, contextVariable);
         } catch (Exception e) {
           ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, expression.line(), expression.col(), stack.getLiteralPath(), false, I18nConstants.SM_TARGET_TRANSFORM_EXPRESSION_ERROR, e.getMessage());
         }
@@ -1113,10 +1114,10 @@ public class StructureMapValidator extends BaseValidator {
     return ok;
   }
 
-  private String inferEvaluateType(VariableSet variables, List<Element> params, VariableDefn contextVariable) {
+  private String inferEvaluateType(ValidationFrame frame, VariableSet variables, List<Element> params, VariableDefn contextVariable) {
     try {
       Element expression = params.get(params.size() - 1);
-      TypeDetails details = checkEvaluateExpression(variables, expression, expression.getChildValue("value"), contextVariable);
+      TypeDetails details = checkEvaluateExpression(frame, variables, expression, expression.getChildValue("value"), contextVariable);
       if (details.getTypes().size() == 1) {
         String type = TypeDetails.FhirTypeName(details.getType());
         if (type != null && details.getType().startsWith(TypeDetails.FP_NS)) {
@@ -1133,12 +1134,13 @@ public class StructureMapValidator extends BaseValidator {
     return null;
   }
 
-  private TypeDetails checkEvaluateExpression(VariableSet variables, Element expression, String value, VariableDefn contextVariable) throws Exception {
-    fpe.setLocation(expression.getPath());
+  private TypeDetails checkEvaluateExpression(ValidationFrame frame, VariableSet variables, Element expression, String value, VariableDefn contextVariable) throws Exception {
+    FHIRPathEngine.FHIRPathEvaluationFrame fpFrame = frame.newFHIRPathFrame(fpe);
+    fpFrame.setLocation(expression.getPath());
     if (contextVariable == null) {
-      return fpe.check(variables, (String) null, (String) null, null, fpe.parse(value));
+      return fpe.check(variables, fpFrame, (String) null, (String) null, (String) null, fpe.parse(fpFrame, value));
     }
-    return fpe.check(variables, null, contextVariable.getSd().getUrl(), contextVariable.getEd().getPath(), fpe.parse(value));
+    return fpe.check(variables, fpFrame, null, contextVariable.getSd().getUrl(), contextVariable.getEd().getPath(), fpe.parse(fpFrame, value));
   }
 
   private boolean validateTranslateTransform(ValidationFrame frame, List<ValidationMessage> errors, Element src, Element target, NodeStack stack, VariableSet variables, List<Element> params,

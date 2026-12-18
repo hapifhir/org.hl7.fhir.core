@@ -91,21 +91,22 @@ public class BaseValidator {
    * Open issues from the threading refactor (sorting the validator's fields into validation infrastructure, settings,
    * session and instance). Remove each entry when it is resolved.
    *
-   * - FHIRPathEngine.setLocation: StructureMapValidator.checkEvaluateExpression sets the location on the engine it
-   *   shares with the InstanceValidator and everything else that uses getFHIRPathEngine(), and nothing clears it.
-   *   It is state for one call, held on a shared engine: a later FHIRPath error from anywhere else reports the stale
-   *   StructureMap location, and it can't work with more than one thread. The location must be passed with the call
-   *   (or added to the exception by the caller) instead.
-   * - FHIRPathEngine settings: the validator's one engine is shared by every call, but three of its flags come from
-   *   ValidatorSettings, which are per call: allowDoubleQuotes (parse only; parsed expressions are cached on the
-   *   profiles in the worker context, so whichever call parses an expression first decides it for all),
-   *   fhirPathTypesCaseInsensitive (type check and execution) and doImplicitStringConversion (execution). For now
-   *   each call sets the three flags on the shared engine as it starts (InstanceValidator.applyFHIRPathSettings),
-   *   which is only right while one call runs at a time. ValidationEngine.evaluateFhirPath() and checkFhirPath()
-   *   (the CLI's -fhirpath, and the HTTP server's FHIRPath handlers) set them from the engine's settings on the
-   *   engine of a new validator, which nothing else uses. Parked with the rest. The engine also holds other state for one call (location, typeWarnings, traceLog, tracer). Cloning the engine per frame was considered and parked: the engine needs a
-   *   per-call object of its own, like ValidationFrame. To be discussed with the HAPI team (hapi-fhir constructs
-   *   engines directly; it doesn't subclass FHIRPathEngine).
+   * - Parsed FHIRPath expressions are cached on the definitions they come from (invariants, slicing discriminators,
+   *   extension contexts: InstanceValidator.parseExpression and checkInvariant), and the definitions are shared by
+   *   every call. allowDoubleQuotesInFHIRPath is a setting of the call and changes what parses, so whichever call
+   *   parses an expression first decides for all of them. The cache key should include the setting, or the parse be
+   *   checked against the call's settings.
+   * - Todo: the validator's engine without a frame. Every use of the engine inside a call to validate() passes a
+   *   FHIRPath frame from the ValidationFrame (ValidationFrame.newFHIRPathFrame, ValidationContext.getFHIRPathFrame),
+   *   so the engine's own settings are never changed. But InstanceValidator.getFHIRPathEngine() hands the engine to
+   *   code outside a call, which uses the methods without a frame, and so the engine's settings rather than any
+   *   call's: ValidationEngine (evaluateFhirPath, checkFhirPath, the matchetype comparisons), ValidatorUtils
+   *   .messagesToOutcome (from Scanner), MatchetypeValidator and ScoringEngine (given the engine when they're made),
+   *   and the IG publisher (PublisherIGLoader, PublisherGenerator, ProfileTestCaseExecutor). That's safe as long as
+   *   nothing changes the engine's settings once validation has started, but they should move to frames too.
+   * - ViewDefinitionValidator (VersionEvaluationContext) and ProfileValidator make engines of their own, and use them
+   *   without frames, with the engine's settings. They should make frames as the InstanceValidator does, with the
+   *   call's settings (ProfileValidator has a field of its own for allowDoubleQuotes - see the defects below).
    * - InstanceValidator additional resources (additionalResourcesTried, additionalResourceNames,
    *   additionalResourcesWarned): the registry of approved additional resources is read from the network the first
    *   time it is needed, and the result kept on the validator. Nothing guards that: two threads can both read it, and
@@ -115,8 +116,6 @@ public class BaseValidator {
    *   ImplementationGuideProfileSelector keeps its caches (closures, igProfiles, constraints, allProfiles) in plain
    *   IdentityHashMaps and a lazily filled list. Not safe for more than one thread.
    * - Caches on shared objects that a call to validate() writes to, in plain collections with no guard:
-   *   - ProfileUtilities.childMapCache (HashMap): the validator has one ProfileUtilities, and validateElement asks it
-   *     for the children of each element it validates.
    *   - ContextUtilities.oidCache, allStructuresList, canonicalResourceNames, concreteResourceNames (BaseValidator.cu,
    *     one for the validator; canonicalResourceTypes is already a ConcurrentHashMap).
    *   - ValidationEngine.resolvedUrls, and StandAloneValidatorFetcher.urlList, pidList, pidMap and knownFiles: the
@@ -144,6 +143,30 @@ public class BaseValidator {
    * - DateTimeUtil.applyDatePrecision (utilities) maps precision 10 to the date only, and throws for 12. If FHIRPath
    *   defines 10 and 12 as hour and minute, lowBoundary(10) and lowBoundary(12) are wrong. Predates the refactor (it
    *   is next to a fix in it).
+   * - Needs fixing: InstanceValidator.checkNarrative checks the types of a narrative link's selector expression with
+   *   fpe.check(), which hands back no type warnings, so they are never reported. Only an exception (as an invalid
+   *   selector) is. It should use checkOnTypes with a warnings list, and report them, as the StructureDefinition
+   *   invariants do
+   * - FHIRPathEngineSettings.copy() shares the terminologyServiceOptions (a ValidationOptions) between the settings
+   *   and every frame made from them, which is only safe if nobody changes it. ValidationOptions has withX methods
+   *   that copy it, but also setX methods (setLanguages, setGuessSystem, setActiveOnly and others, and the Lombok
+   *   setter for externalSource) that change it in place, so a change made through the engine's settings can reach a
+   *   frame that's in use on another thread. Either copy() copies the options, or ValidationOptions becomes immutable
+   * - ProfileUtilities.propertyCache (a HashMap) and sortedPropertyCache (an IdentityHashMap) aren't thread safe.
+   *   The element model parsers read and fill them (through getCachedPropertyList and getCachedSortedPropertyList,
+   *   from Property.getChildProperties and the XML parser), and the validator shares its ProfileUtilities, so two
+   *   threads parsing at once can corrupt them. They should be concurrent maps, filled with get then putIfAbsent, as
+   *   childMapCache now is. (ContextUtilities.oidCache, a HashMap, has the same problem)
+   * - The generated model getters write when they're read: with Configuration's default (status 0, auto-create),
+   *   getX() stores a new empty component when X isn't set (e.g. StructureDefinition.getSnapshot()), getXList()
+   *   stores a new empty list, and getXFirstRep() adds an element to an empty list. So reading a shared resource -
+   *   a StructureDefinition from the context, or the resource being validated - through the typed getters changes
+   *   it, and that's a data race when two threads read it at once. Mostly harmless (both threads store an empty
+   *   object, and hasX() sees the same either way), but getXFirstRep() on an empty list can have two threads adding
+   *   to the same list (e.g. ProfileUtilities.getChildMap calls sd.getSnapshot().getElementFirstRep(), which adds an
+   *   element to a StructureDefinition that has no snapshot). Not FHIRPath's alone: the validator, the renderers and
+   *   everything else that reads shared definitions does this. Either code that reads shared resources uses hasX()
+   *   first, or the getters stop auto-creating (which would break callers that rely on it)
    *
    * To be decided:
    * - appContext in callbacks: five of the calls the InstanceValidator makes to the policy advisor and the fetcher
@@ -157,6 +180,8 @@ public class BaseValidator {
    *
    * Defects found and left as they were:
    * - allowDoubleQuotesInFHIRPath: ProfileValidator keeps a field of its own for this, apart from the settings.
+   * - InstanceValidator.checkInvariant builds the failure message from the trace log, then appends
+   *   " (log: " + msg + ")" to msg itself, so the trace (and the invariant, if isWantInvariantInMessage) appears twice.
    */
 
   public final static String URI_REGEX_XVER = "((http|https):\\/\\/([A-Za-z0-9\\\\\\.\\:\\%\\$\\-_]*\\/)*?)?($$)\\/[A-Za-z0-9\\-\\.]{1,64}(\\/_history\\/[A-Za-z0-9\\-\\.]{1,64})?";

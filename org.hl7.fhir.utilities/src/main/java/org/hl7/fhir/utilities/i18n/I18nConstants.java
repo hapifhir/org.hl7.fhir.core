@@ -1740,6 +1740,7 @@ public class I18nConstants {
   public static final String NEGATION_REFUTED_NO_INFO = "NEGATION_REFUTED_NO_INFO";
   public static final String NEGATION_ALLERGY_REACTION = "NEGATION_ALLERGY_REACTION";
   public static final String NEGATION_ALLERGY_REACTION_NO_INFO = "NEGATION_ALLERGY_REACTION_NO_INFO";
+  public static final String FHIRPATH_CHECK_TIMEOUT = "FHIRPATH_CHECK_TIMEOUT";
   public static final String FHIRPATH_TIMEOUT = "FHIRPATH_TIMEOUT";
   public static final String FHIRPATH_REPEAT_TOO_MANY_ROUNDS = "FHIRPATH_REPEAT_TOO_MANY_ROUNDS";
   public static final String LIQUID_TOO_DEEP = "LIQUID_TOO_DEEP";

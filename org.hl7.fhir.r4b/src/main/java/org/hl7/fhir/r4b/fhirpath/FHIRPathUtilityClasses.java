@@ -7,13 +7,15 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.Element;
 import org.hl7.fhir.r4b.model.ElementDefinition;
+import org.hl7.fhir.r4b.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r4b.model.Property;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.model.StringType;
-import org.hl7.fhir.r4b.model.ElementDefinition.TypeRefComponent;
+import org.hl7.fhir.r4b.model.StructureDefinition;
 import org.hl7.fhir.utilities.Utilities;
 
 public class FHIRPathUtilityClasses {
+
 
   public static class FHIRConstant extends Base {
 
@@ -55,6 +57,7 @@ public class FHIRPathUtilityClasses {
     public Base copy() {
       throw new Error("Not Implemented");
     }
+
   }
 
   public static class ClassTypeInfo extends Base {
@@ -124,11 +127,17 @@ public class FHIRPathUtilityClasses {
   public static class TypedElementDefinition {
     private ElementDefinition element;
     private String type;
+    private StructureDefinition src;
 
-    public TypedElementDefinition(ElementDefinition element, String type) {
+    public TypedElementDefinition(StructureDefinition src, ElementDefinition element, String type) {
       super();
       this.element = element;
       this.type = type;
+      this.src = src;
+    }
+
+    public TypedElementDefinition(ElementDefinition element, String type) {
+      this(null, element, type);
     }
 
     public TypedElementDefinition(ElementDefinition element) {
@@ -167,8 +176,11 @@ public class FHIRPathUtilityClasses {
       }
     }
 
+    public StructureDefinition getSrc() {
+      return src;
+    }
   }
-  
+
   public static class FunctionDetails {
     private String description;
     private int minParameters;
@@ -194,5 +206,4 @@ public class FHIRPathUtilityClasses {
     }
 
   }
-
 }

@@ -111,7 +111,7 @@ class StructureMapConstantCheckTests {
     when(details.getTypes()).thenReturn(Set.of(TypeDetails.FP_String));
     when(details.getType()).thenReturn(null);
     doReturn(details).when(engine).check(
-        any(), isNull(String.class), isNull(String.class), isNull(String.class), any(ExpressionNode.class));
+        any(), any(FHIRPathEngine.FHIRPathEvaluationFrame.class), isNull(String.class), isNull(String.class), isNull(String.class), any(ExpressionNode.class));
     StructureMapValidator validator = newValidator(context, engine);
     List<ValidationMessage> errors = new ArrayList<>();
 
@@ -136,7 +136,7 @@ class StructureMapConstantCheckTests {
 
     ArgumentCaptor<StructureMapValidator.VariableSet> variables =
         ArgumentCaptor.forClass(StructureMapValidator.VariableSet.class);
-    verify(engine, times(2)).check(variables.capture(),
+    verify(engine, times(2)).check(variables.capture(), any(FHIRPathEngine.FHIRPathEvaluationFrame.class),
         isNull(String.class), isNull(String.class), isNull(String.class), any(ExpressionNode.class));
     for (String name : List.of("first", "second")) {
       StructureMapValidator.VariableDefn constant = variables.getValue().getVariable(name);
@@ -174,7 +174,7 @@ class StructureMapConstantCheckTests {
     SimpleWorkerContext context = contexts.get(version);
     FHIRPathEngine engine = spy(new FHIRPathEngine(context));
     doThrow(new DefinitionException("Invalid type definition")).when(engine).check(
-        any(), isNull(String.class), isNull(String.class), isNull(String.class), any(ExpressionNode.class));
+        any(), any(FHIRPathEngine.FHIRPathEvaluationFrame.class), isNull(String.class), isNull(String.class), isNull(String.class), any(ExpressionNode.class));
     StructureMapValidator validator = newValidator(context, engine);
     List<ValidationMessage> errors = new ArrayList<>();
 
@@ -195,7 +195,7 @@ class StructureMapConstantCheckTests {
     FHIRPathEngine engine = spy(new FHIRPathEngine(context));
     IllegalStateException failure = new IllegalStateException("Unexpected engine failure");
     doThrow(failure).when(engine).check(
-        any(), isNull(String.class), isNull(String.class), isNull(String.class), any(ExpressionNode.class));
+        any(), any(FHIRPathEngine.FHIRPathEvaluationFrame.class), isNull(String.class), isNull(String.class), isNull(String.class), any(ExpressionNode.class));
     StructureMapValidator validator = newValidator(context, engine);
 
     assertSame(failure, assertThrows(IllegalStateException.class, () -> validator.validateStructureMap(
