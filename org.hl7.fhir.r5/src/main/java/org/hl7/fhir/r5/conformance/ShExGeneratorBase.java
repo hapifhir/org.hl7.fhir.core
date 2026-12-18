@@ -29,10 +29,6 @@ package org.hl7.fhir.r5.conformance;
 
  */
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.ImmutablePair;
@@ -43,8 +39,11 @@ import org.hl7.fhir.r5.fhirpath.ExpressionNode;
 import org.hl7.fhir.r5.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpansionOutcome;
-
 import org.stringtemplate.v4.ST;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.*;
 
 
 @Slf4j

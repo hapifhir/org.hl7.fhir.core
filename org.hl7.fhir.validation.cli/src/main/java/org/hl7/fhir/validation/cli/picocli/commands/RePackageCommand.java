@@ -1,7 +1,6 @@
 package org.hl7.fhir.validation.cli.picocli.commands;
 
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_50;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N;
 import org.hl7.fhir.instance.model.api.IBaseResource;
@@ -23,7 +22,6 @@ import org.hl7.fhir.validation.special.PackageReGenerator.ExpansionPackageGenera
 import org.hl7.fhir.validation.special.PackageReGenerator.ExpansionPackageGeneratorScope;
 import picocli.CommandLine;
 
-import javax.annotation.Nonnull;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,6 +30,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import javax.annotation.Nonnull;
 
 /**
  * Command to regenerate FHIR packages with terminology and conformance resources.

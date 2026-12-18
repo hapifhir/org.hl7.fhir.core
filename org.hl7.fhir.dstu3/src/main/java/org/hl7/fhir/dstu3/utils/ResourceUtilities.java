@@ -31,9 +31,6 @@ package org.hl7.fhir.dstu3.utils;
 
 
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.dstu3.context.IWorkerContext;
 import org.hl7.fhir.dstu3.model.Base;
 import org.hl7.fhir.dstu3.model.Bundle;
@@ -59,6 +56,9 @@ import org.hl7.fhir.dstu3.model.Type;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Decoration utilities for various resource types

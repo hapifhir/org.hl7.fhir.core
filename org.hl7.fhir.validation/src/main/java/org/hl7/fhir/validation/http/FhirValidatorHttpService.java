@@ -6,17 +6,17 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import org.hl7.fhir.model.IModelContext;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.validation.ValidationEngine;
 import org.hl7.fhir.validation.instance.ResourcePercentageLogger;
 
 import java.io.*;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
-import java.util.*;
 import java.util.regex.Pattern;
+import java.util.*;
 
 /**
  * HTTP service wrapper for the FHIR validator using ValidationEngine and IGLoader directly

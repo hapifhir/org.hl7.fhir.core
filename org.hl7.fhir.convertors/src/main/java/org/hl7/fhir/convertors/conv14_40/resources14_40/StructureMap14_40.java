@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv14_40.resources14_40;
 
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.convertors.context.ConversionContext14_40;
 import org.hl7.fhir.convertors.conv14_40.VersionConvertor_14_40;
 import org.hl7.fhir.convertors.conv14_40.datatypes14_40.complextypes14_40.CodeableConcept14_40;
@@ -17,6 +15,8 @@ import org.hl7.fhir.dstu2016may.model.StructureMap.StructureMapContextType;
 import org.hl7.fhir.dstu2016may.model.StructureMap.StructureMapListMode;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Enumeration;
+
+import java.util.stream.Collectors;
 
 public class StructureMap14_40 {
 

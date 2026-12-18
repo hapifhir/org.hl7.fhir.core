@@ -32,11 +32,11 @@ package org.hl7.fhir.validation.instance.utils;
 import ca.uhn.fhir.rest.server.exceptions.UnprocessableEntityException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.Questionnaire.EnableWhenBehavior;
 import org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemComponent;
 import org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemEnableWhenComponent;
 import org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemOperator;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
@@ -45,8 +45,8 @@ import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses.FHIRConstant;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.validation.instance.type.QuestionnaireValidator.QuestionnaireWithContext;
 
-import java.util.*;
 import java.util.stream.Collectors;
+import java.util.*;
 
 /**
  * Evaluates Questionnaire.item.enableWhen against a QuestionnaireResponse.

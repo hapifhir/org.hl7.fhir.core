@@ -364,4 +364,3 @@ public class XhtmlNodeTest {
     Assertions.assertEquals("http://snomed.info/id/{attribute}", x.getElement("a").getAttribute("href"));
   }
 }
-

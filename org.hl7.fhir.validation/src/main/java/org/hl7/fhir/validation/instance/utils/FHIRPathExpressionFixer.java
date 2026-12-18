@@ -75,8 +75,13 @@ public class FHIRPathExpressionFixer {
     // fixes to string functions in FHIRPath
     // ref-1
     String ref1R5 = "reference.startsWith('#').not() or (reference.substring(1).trace('url') in %rootResource.contained.id.trace('ids')) or (reference='#' and %rootResource!=%resource)"; // R5
-    // '#/' is the Bundle the resource is in (a signing Provenance's target): resolved by the validator
-    preEld(ref1R5, "reference.exists() implies (reference = '#/' or "+ref1R5+")");
+    // '#/' is the Bundle the resource is in (a signing Provenance's target): resolved by the validator.
+    // '#' is also allowed anywhere in a Provenance, so that a signing Provenance can refer to what contains it
+    String ref1R5Fixed = "reference.exists() implies (reference = '#/' or "+ref1R5.replace("(reference='#' and %rootResource!=%resource)", "(reference='#' and (%rootResource!=%resource or %resource is Provenance))")+")";
+    // both published forms of the R5 expression get the same fix
+    preEld(ref1R5, ref1R5Fixed);
+    // R5 as published (and R6 before signatures): reference.exists()  implies (...), with two spaces
+    preEld("reference.exists()  implies ("+ref1R5+")", ref1R5Fixed);
     String ref1R4 = "reference.startsWith('#').not() or (reference.substring(1).trace('url') in %rootResource.contained.id.trace('ids'))"; // R4/R4B
     preEld(ref1R4, "reference.exists() implies (reference = '#' or reference = '#/' or ("+ref1R4+"))");
     preEld("reference.startsWith('#').not() or (reference.substring(1).trace('url') in %resource.contained.id.trace('ids'))", // STU3

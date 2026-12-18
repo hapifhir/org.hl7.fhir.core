@@ -1,25 +1,25 @@
 package org.hl7.fhir.services.testfactory;
 
-import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
+import org.hl7.fhir.model.utilities.formats.FhirFormat;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.model.*;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.liquid.BaseTableWrapper;
-import org.hl7.fhir.model.*;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.profilemodel.PEBuilder;
 import org.hl7.fhir.services.profilemodel.PEBuilder.PEElementPropertiesPolicy;
 import org.hl7.fhir.services.profilemodel.PEDefinition;
 import org.hl7.fhir.services.profilemodel.PEType;
+import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.services.testfactory.TestDataFactory.DataTable;
 import org.hl7.fhir.services.testfactory.dataprovider.BaseDataTableProvider;
 import org.hl7.fhir.services.testfactory.dataprovider.TableDataProvider;
-import org.hl7.fhir.model.utilities.ValueSetUtilities;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.json.JsonException;
@@ -32,8 +32,8 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
-import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.*;
 
 /**
  *  

@@ -1,7 +1,6 @@
 package org.hl7.fhir.r4b.utils;
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.Configuration;
 import org.hl7.fhir.r4b.model.EnumFactory;
 import org.hl7.fhir.r4b.model.Enumeration;

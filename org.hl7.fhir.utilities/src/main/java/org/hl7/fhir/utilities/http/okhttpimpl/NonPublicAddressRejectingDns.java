@@ -1,13 +1,12 @@
 package org.hl7.fhir.utilities.http.okhttpimpl;
 
+import okhttp3.Dns;
+import org.hl7.fhir.utilities.http.ManagedWebAccessUtils;
+
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.List;
-
-import okhttp3.Dns;
-import org.hl7.fhir.utilities.http.ManagedWebAccessUtils;
-
 import javax.annotation.Nonnull;
 
 

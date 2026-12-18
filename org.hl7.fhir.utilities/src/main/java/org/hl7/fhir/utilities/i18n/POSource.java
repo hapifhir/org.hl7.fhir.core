@@ -1,19 +1,18 @@
 package org.hl7.fhir.utilities.i18n;
 
-import java.io.File;
+import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-import org.hl7.fhir.utilities.FileUtilities;
-import org.hl7.fhir.utilities.Utilities;
-
 import static org.hl7.fhir.utilities.i18n.POUtilities.isOutdated;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 @Slf4j
 public class POSource {

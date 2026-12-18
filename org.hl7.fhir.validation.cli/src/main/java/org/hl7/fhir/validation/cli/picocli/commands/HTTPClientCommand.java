@@ -6,6 +6,7 @@ import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.validation.cli.picocli.options.InstanceValidatorOptions;
+import org.hl7.fhir.validation.http.ParamNames;
 import org.hl7.fhir.validation.service.ValidationOutputRenderSummary;
 import org.hl7.fhir.validation.service.ValidationOutputRenderUtilities;
 import picocli.CommandLine;
@@ -19,8 +20,6 @@ import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.concurrent.Callable;
-
-import org.hl7.fhir.validation.http.ParamNames;
 
 /**
  * HTTP client command for interacting with the FHIR validator HTTP server.

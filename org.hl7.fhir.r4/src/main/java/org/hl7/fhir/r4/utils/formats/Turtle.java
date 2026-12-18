@@ -29,6 +29,11 @@ package org.hl7.fhir.r4.utils.formats;
   
  */
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.turtle.TurtleIRIUtil;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
@@ -41,11 +46,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-
-import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.turtle.TurtleIRIUtil;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 @Deprecated(forRemoval = true)
 @SuppressFBWarnings("EC_UNRELATED_TYPES")

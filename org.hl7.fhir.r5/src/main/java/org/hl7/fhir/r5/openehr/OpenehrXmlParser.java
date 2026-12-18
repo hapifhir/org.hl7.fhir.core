@@ -34,14 +34,14 @@ package org.hl7.fhir.r5.openehr;
 
 
 
-import org.hl7.fhir.r5.model.*;
-import org.xmlpull.v1.*;
-import org.hl7.fhir.utilities.xml.IXMLWriter;
-import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.r5.model.*;
+import org.hl7.fhir.utilities.xml.IXMLWriter;
+import org.xmlpull.v1.*;
 
-import javax.xml.XMLConstants;
 import java.io.IOException;
+import javax.xml.XMLConstants;
 
 /**
  * OpenEHR type names are ALL_CAPS (e.g., COMPOSITION, ADDRESS, UUID). Methods here

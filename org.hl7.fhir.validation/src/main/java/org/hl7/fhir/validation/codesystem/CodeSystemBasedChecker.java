@@ -1,33 +1,31 @@
 package org.hl7.fhir.validation.codesystem;
 
-import java.util.EnumSet;
-import java.util.List;
-
-import javax.annotation.Nonnull;
-
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.core.CodeSystem;
-import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.CodeSystem.CodeSystemFilterComponent;
 import org.hl7.fhir.model.core.CodeSystem.PropertyComponent;
+import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Enumerations.FilterOperator;
-import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
-import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.CodeValidationRule;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyFilterType;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyOperation;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyValidationRules;
 
+import java.util.EnumSet;
+import java.util.List;
+
 public class CodeSystemBasedChecker extends CodeSystemChecker {
 
   private CodeSystem cs;
 
-  public CodeSystemBasedChecker(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, List<ValidationMessage> errors, CodeSystem cs, ValidatorSession session) {
-    super(context, settings, xverManager, errors, session);
+  private final boolean forPublication; // ValidatorSettings.forPublication, for the validation this checker is part of
+
+  public CodeSystemBasedChecker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors, CodeSystem cs, boolean forPublication) {
+    super(context, xverManager, errors);
+    this.forPublication = forPublication;
     this.cs = cs;
   }
 
@@ -66,7 +64,7 @@ public class CodeSystemBasedChecker extends CodeSystemChecker {
           case CODE: 
             // the definitions say " a code that identifies a concept defined in the code system" -> ValidCode.
             // but many people have ignored that and defined a property as 'code' because it's from a list of values that are otherwise undefined
-            boolean external = !settings.isForPublication() || cs.getWebPath() == null || Utilities.isAbsoluteUrl(cs.getWebPath());
+            boolean external = !forPublication || cs.getWebPath() == null || Utilities.isAbsoluteUrl(cs.getWebPath());
             return new PropertyValidationRules(PropertyFilterType.Code, external ? CodeValidationRule.Warning : CodeValidationRule.Error, ops); // valid code... the definitions say that, but people were missing that in the pastm 
           case CODING: return new PropertyValidationRules(PropertyFilterType.Coding, null, ops);
           case DATETIME: return new PropertyValidationRules(PropertyFilterType.DateTime, null, ops);

@@ -1,8 +1,5 @@
 package org.hl7.fhir.elementmodel;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.model.core.Coding;
@@ -11,6 +8,9 @@ import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.i18n.LanguageFileProducer.TranslationUnit;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The translation units generated for a code system supplement: one per display, definition and designation,

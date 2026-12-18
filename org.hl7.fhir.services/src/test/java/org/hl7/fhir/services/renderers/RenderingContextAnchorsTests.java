@@ -1,19 +1,19 @@
 package org.hl7.fhir.services.renderers;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.hl7.fhir.services.renderers.utils.RenderingContext;
+import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
+import org.hl7.fhir.services.renderers.utils.RenderingContext.ResourceRendererMode;
+import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
-import org.hl7.fhir.services.renderers.utils.RenderingContext;
-import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
-import org.hl7.fhir.services.renderers.utils.RenderingContext.ResourceRendererMode;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RenderingContextAnchorsTests {
 

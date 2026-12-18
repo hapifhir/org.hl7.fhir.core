@@ -1,15 +1,14 @@
 package org.hl7.fhir.r5.renderers;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.DomainResource;
 import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.renderers.utils.RenderingContext;
 import org.hl7.fhir.r5.renderers.utils.ResourceWrapper;
-
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class RendererFactory {

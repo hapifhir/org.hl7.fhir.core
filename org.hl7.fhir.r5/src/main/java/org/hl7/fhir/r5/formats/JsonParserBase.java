@@ -59,28 +59,17 @@ POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.math.BigDecimal;
-import java.util.regex.Pattern;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import com.google.gson.*;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.instance.model.api.IIdType;
-import org.hl7.fhir.r5.model.DecimalType;
 import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.model.DataType;
+import org.hl7.fhir.r5.model.DecimalType;
 import org.hl7.fhir.r5.model.DomainResource;
 import org.hl7.fhir.r5.model.Element;
 import org.hl7.fhir.r5.model.IdType;
-import org.hl7.fhir.r5.model.NamedElementExtension;
 import org.hl7.fhir.r5.model.PrimitiveType;
 import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.model.StringType;
@@ -91,7 +80,14 @@ import org.hl7.fhir.utilities.json.JsonTrackingParser;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
-import org.hl7.fhir.utilities.xml.IXMLWriter;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * General parser for JSON content. You instantiate an JsonParser of these, but you 
@@ -409,7 +405,7 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
 
 	protected void composeXhtml(String name, XhtmlNode html) throws IOException {
 		if (!Utilities.noString(xhtmlMessage)) {
-      prop(name, "<div>!-- "+xhtmlMessage+" --></div>");
+      prop(name, "<div xmlns=\"http://www.w3.org/1999/xhtml\"><!-- "+xhtmlMessage+" --></div>");
 		} else {
 		XhtmlComposer comp = new XhtmlComposer(XhtmlComposer.XML, htmlPretty);
 		prop(name, comp.compose(html));

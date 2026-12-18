@@ -1298,6 +1298,9 @@ public class RenderingI18nContext extends I18nBase {
   public static final String DATA_REND_AFTER_SLEEP = "DATA_REND_AFTER_SLEEP";
   public static final String DATA_REND_IMMEDIATE = "DATA_REND_IMMEDIATE";
   public static final String VALUE_SET_OTHER_DISPLAY = "VALUE_SET_OTHER_DISPLAY";
+  public static final String VALUE_SET_VS_DISPLAY = "VALUE_SET_VS_DISPLAY";
+  public static final String VALUE_SET_VS_DISPLAY_LANG = "VALUE_SET_VS_DISPLAY_LANG";
+  public static final String VALUE_SET_CS_DISPLAY = "VALUE_SET_CS_DISPLAY";
   public static final String GENERAL_VALUE_BOUNDED = "GENERAL_VALUE_BOUNDED";
   public static final String GENERAL_VALUE_MAX = "GENERAL_VALUE_MAX";
   public static final String GENERAL_VALUE_MIN = "GENERAL_VALUE_MIN";

@@ -1,11 +1,11 @@
 package org.hl7.fhir.validation.cli.picocli;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
 import org.hl7.fhir.validation.cli.picocli.options.TerminologyClientOptions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * -authorise-non-conformant-tx-servers must set the flags on the TerminologyClientContext that

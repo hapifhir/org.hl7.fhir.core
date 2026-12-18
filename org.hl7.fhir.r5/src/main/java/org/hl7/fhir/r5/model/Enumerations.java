@@ -32,9 +32,9 @@ package org.hl7.fhir.r5.model;
 // Generated on Thu, Mar 23, 2023 19:59+1100 for FHIR v5.0.0
 
 
+import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.*;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.exceptions.FHIRException;
 
 public class Enumerations {
 
@@ -21829,4 +21829,3 @@ The primary difference between a medicationstatement and a medicationadministrat
 
 
 }
-

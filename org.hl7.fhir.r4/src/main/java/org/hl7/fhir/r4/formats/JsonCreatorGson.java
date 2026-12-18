@@ -29,11 +29,11 @@ package org.hl7.fhir.r4.formats;
   
  */
 
+import com.google.gson.stream.JsonWriter;
+
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.math.BigDecimal;
-
-import com.google.gson.stream.JsonWriter;
 
 public class JsonCreatorGson implements JsonCreator {
 

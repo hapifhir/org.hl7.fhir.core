@@ -29,13 +29,13 @@ package org.hl7.fhir.dstu2016may.model;
   
  */
 
+import org.hl7.fhir.utilities.Utilities;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import org.hl7.fhir.utilities.Utilities;
 
 public class ExpressionNode {
 

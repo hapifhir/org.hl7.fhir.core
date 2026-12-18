@@ -1,11 +1,11 @@
 package org.hl7.fhir.validation.service.utils;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.File;
 import java.io.FilenameFilter;
 import java.io.IOException;
-
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 public class AsteriskFilter implements FilenameFilter {
 

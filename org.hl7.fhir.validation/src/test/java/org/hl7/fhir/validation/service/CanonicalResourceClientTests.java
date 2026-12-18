@@ -3,10 +3,8 @@ package org.hl7.fhir.validation.service;
 import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.VersionUtil;
-
 import org.hl7.fhir.validation.instance.utils.CanonicalResourceClient;
 import org.junit.jupiter.api.Test;
-
 
 import java.net.URISyntaxException;
 

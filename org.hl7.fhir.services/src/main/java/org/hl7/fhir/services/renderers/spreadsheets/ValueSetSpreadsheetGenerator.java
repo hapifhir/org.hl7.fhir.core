@@ -1,10 +1,10 @@
 package org.hl7.fhir.services.renderers.spreadsheets;
 
 import org.apache.poi.ss.usermodel.Sheet;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.core.CanonicalType;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.ValueSet.*;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.renderers.RendererFactory;
 
 import java.io.IOException;

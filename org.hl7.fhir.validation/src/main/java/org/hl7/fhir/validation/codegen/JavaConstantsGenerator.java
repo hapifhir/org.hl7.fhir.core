@@ -1,13 +1,13 @@
 package org.hl7.fhir.validation.codegen;
 
-import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.utilities.VersionUtilities;
+
+import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
 
 public class JavaConstantsGenerator extends JavaBaseGenerator {
 

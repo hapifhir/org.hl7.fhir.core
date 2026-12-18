@@ -1,14 +1,14 @@
 package org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N;
 
-import org.hl7.fhir.convertors.conv43_N.datatypes43_N.Utilities43_N;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
 import org.hl7.fhir.convertors.context.ConversionContext43_N;
+import org.hl7.fhir.convertors.conv43_N.datatypes43_N.Utilities43_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.Property;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /**
  * R4B copy of {@link org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N}. R4B elements

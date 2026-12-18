@@ -31,9 +31,9 @@ package org.hl7.fhir.utilities.xml;
 
 
 
-import java.io.IOException;
-
 import org.hl7.fhir.utilities.ElementDecoration;
+
+import java.io.IOException;
 
 
 /**

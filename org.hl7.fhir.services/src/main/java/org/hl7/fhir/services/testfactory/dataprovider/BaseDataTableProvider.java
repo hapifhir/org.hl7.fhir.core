@@ -1,6 +1,7 @@
 package org.hl7.fhir.services.testfactory.dataprovider;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;

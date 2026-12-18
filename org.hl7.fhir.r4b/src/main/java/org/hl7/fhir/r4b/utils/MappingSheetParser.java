@@ -1,16 +1,6 @@
 package org.hl7.fhir.r4b.utils;
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4b.formats.IParser.OutputStyle;
-import org.hl7.fhir.r4b.formats.JsonParser;
 import org.hl7.fhir.r4b.model.CanonicalResource;
 import org.hl7.fhir.r4b.model.ConceptMap;
 import org.hl7.fhir.r4b.model.ConceptMap.ConceptMapEquivalence;
@@ -30,12 +20,15 @@ import org.hl7.fhir.r4b.model.StructureMap.StructureMapGroupRuleSourceComponent;
 import org.hl7.fhir.r4b.model.StructureMap.StructureMapGroupRuleTargetComponent;
 import org.hl7.fhir.r4b.model.StructureMap.StructureMapTransform;
 import org.hl7.fhir.r4b.model.UrlType;
-import org.hl7.fhir.r4b.utils.structuremap.StructureMapUtilities;
 import org.hl7.fhir.utilities.CSVReader;
-import org.hl7.fhir.utilities.FileUtilities;
-
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 @Deprecated(forRemoval = true)

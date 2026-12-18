@@ -23,7 +23,7 @@ git worktree add --detach "$WT/head" <head>
 ## 2. Run SpotBugs in each, one after the other, in the background
 
 ```bash
-mvn -B -fae -DskipTests -Danimal.sniffer.skip=true -pl '!org.hl7.fhir.report' \
+mvn -B -fae -DskipTests -pl '!org.hl7.fhir.report' \
     package spotbugs:spotbugs > spotbugs.log 2>&1
 ```
 

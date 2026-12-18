@@ -1,4 +1,4 @@
-package org.hl7.fhir.validation.instance.utils;
+package org.hl7.fhir.services.validation;
 
 import org.hl7.fhir.model.core.CanonicalResource;
 

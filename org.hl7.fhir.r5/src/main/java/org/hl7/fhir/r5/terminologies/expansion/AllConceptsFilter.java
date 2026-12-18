@@ -1,9 +1,9 @@
 package org.hl7.fhir.r5.terminologies.expansion;
 
-import java.util.List;
-
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
+
+import java.util.List;
 
 
 

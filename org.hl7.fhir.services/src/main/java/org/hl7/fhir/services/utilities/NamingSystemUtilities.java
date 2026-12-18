@@ -1,7 +1,7 @@
 package org.hl7.fhir.services.utilities;
 
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.core.NamingSystem;
+import org.hl7.fhir.services.context.IWorkerContext;
 
 import java.util.HashMap;
 import java.util.List;

@@ -1,8 +1,5 @@
 package org.hl7.fhir.utilities;
 
-import static org.apache.commons.lang3.StringUtils.defaultIfBlank;
-import static org.apache.commons.lang3.StringUtils.left;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,14 +29,15 @@ import static org.apache.commons.lang3.StringUtils.left;
   
  */
 
-
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.util.Date;
 import java.util.Properties;
 
-import org.hl7.fhir.utilities.Utilities;
+import static org.apache.commons.lang3.StringUtils.defaultIfBlank;
+import static org.apache.commons.lang3.StringUtils.left;
+
 
 /**
  * Used internally by HAPI to log the version of the HAPI FHIR framework

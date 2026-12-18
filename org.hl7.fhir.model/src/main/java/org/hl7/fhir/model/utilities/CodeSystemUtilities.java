@@ -34,19 +34,19 @@ import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.CodeSystem.*;
-import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
-import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
+import org.hl7.fhir.utilities.*;
 
+import java.util.concurrent.TimeoutException;
+import java.util.*;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.*;
-import java.util.concurrent.TimeoutException;
 
 @Slf4j
 public class CodeSystemUtilities extends TerminologyUtilities {
@@ -970,15 +970,18 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     }
     ret.setUserData(UserDataNames.tx_known_supplements, b.toString());
 
-    // index each supplement by code, rather than searching it for every concept in the code system
+    // index each supplement by code, rather than searching it for every concept in the code system. A supplement
+    // has the case sensitivity of the code system it supplements, whatever it says itself: if the code system is
+    // not case sensitive, the supplement's codes are its codes whatever case the supplement writes them in
+    boolean caseSensitive = cs.getCaseSensitive();
     List<Map<String, ConceptDefinitionComponent>> supplementIndexes = new ArrayList<>();
     for (CodeSystem sup : supplements) {
       Map<String, ConceptDefinitionComponent> index = new HashMap<>();
-      indexCodes(index, sup.getConceptList());
+      indexCodes(index, sup.getConceptList(), caseSensitive);
       supplementIndexes.add(index);
     }
     for (ConceptDefinitionComponent t : ret.getConceptList()) {
-      mergeSupplements(ret, t, supplements, supplementIndexes);
+      mergeSupplements(ret, t, supplements, supplementIndexes, caseSensitive);
     }
     // the copy shares the original's user data, so its cross-links still lead to the original
     // concepts, which have none of the supplement content - link the copy's own concepts instead
@@ -996,12 +999,22 @@ public class CodeSystemUtilities extends TerminologyUtilities {
   }
 
   // the first concept with the code wins, in the same order that findCode() searches
-  private static void indexCodes(Map<String, ConceptDefinitionComponent> index, List<ConceptDefinitionComponent> list) {
+  private static void indexCodes(Map<String, ConceptDefinitionComponent> index, List<ConceptDefinitionComponent> list, boolean caseSensitive) {
     for (ConceptDefinitionComponent c : list) {
       if (c.hasCode()) {
-        index.putIfAbsent(c.getCode(), c);
+        index.putIfAbsent(supplementIndexKey(c.getCode(), caseSensitive), c);
       }
-      indexCodes(index, c.getConceptList());
+      indexCodes(index, c.getConceptList(), caseSensitive);
+    }
+  }
+
+  // how a code is looked up in a supplement: as it is when the code system is case sensitive, and whatever
+  // case it is written in when it isn't
+  private static String supplementIndexKey(String code, boolean caseSensitive) {
+    if (code == null || caseSensitive) {
+      return code;
+    } else {
+      return code.toLowerCase(Locale.ROOT);
     }
   }
 
@@ -1019,10 +1032,10 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     return d;
   }
 
-  private static void mergeSupplements(CodeSystem ret, ConceptDefinitionComponent fdef, List<CodeSystem> supplements, List<Map<String, ConceptDefinitionComponent>> supplementIndexes) {
+  private static void mergeSupplements(CodeSystem ret, ConceptDefinitionComponent fdef, List<CodeSystem> supplements, List<Map<String, ConceptDefinitionComponent>> supplementIndexes, boolean caseSensitive) {
     for (int i = 0; i < supplements.size(); i++) {
       CodeSystem cs = supplements.get(i);
-      ConceptDefinitionComponent def = supplementIndexes.get(i).get(fdef.getCode());
+      ConceptDefinitionComponent def = supplementIndexes.get(i).get(supplementIndexKey(fdef.getCode(), caseSensitive));
       if (def != null) {
         for (Extension ext : def.getExtension()) {
           fdef.addExtension(ext.copy(EnumSet.of(Base.CopyObjectOptions.USER_DATA)));
@@ -1050,7 +1063,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     // the children once, with all the supplements (not once for each supplement, which merged each
     // supplement's content into a child as many times as there are supplements, and more below that)
     for (ConceptDefinitionComponent t : fdef.getConceptList()) {
-      mergeSupplements(ret, t, supplements, supplementIndexes);
+      mergeSupplements(ret, t, supplements, supplementIndexes, caseSensitive);
     }
   }
 
@@ -1512,4 +1525,3 @@ public class CodeSystemUtilities extends TerminologyUtilities {
   }
 
 }
-

@@ -10,6 +10,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.instance.utils.UrlUtil;
 import org.hl7.fhir.validation.instance.utils.ValidationContext;
@@ -50,29 +51,29 @@ public class XhtmlValidator extends BaseValidator {
     boolean ok = true;
  // check that the namespace is there and correct.
     String ns = xhtml.getNsDecl();
-    ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, FormatUtilities.XHTML_NS.equals(ns), I18nConstants.XHTML_XHTML_NS_INVALID, ns, FormatUtilities.XHTML_NS) && ok;
+    ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, FormatUtilities.XHTML_NS.equals(ns), I18nConstants.XHTML_XHTML_NS_INVALID, ns, FormatUtilities.XHTML_NS) && ok;
     // check that inner namespaces are all correct
-    ok = checkInnerNS(errors, e, path, xhtml.getChildNodes()) && ok;
-    ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, "div".equals(xhtml.getName()), I18nConstants.XHTML_XHTML_NAME_INVALID, xhtml.getName()) && ok;
+    ok = checkInnerNS(valContext.getFrame(), errors, e, path, xhtml.getChildNodes()) && ok;
+    ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, "div".equals(xhtml.getName()), I18nConstants.XHTML_XHTML_NAME_INVALID, xhtml.getName()) && ok;
     // check that no illegal elements and attributes have been used
-    ok = checkInnerNames(errors, e, path, xhtml.getChildNodes(), false) && ok;
-    ok = checkUrls(errors, e, path, xhtml.getChildNodes()) && ok;
-    ok = checkXhtmlStructure(e.getName(), xhtml) && ok;
-    checkMixedLangs(errors, e, path, xhtml.getChildNodes());
-    checkForDuplicateIds(errors, e, path, xhtml.getChildNodes());
+    ok = checkInnerNames(valContext.getFrame(), errors, e, path, xhtml.getChildNodes(), false) && ok;
+    ok = checkUrls(valContext.getFrame(), errors, e, path, xhtml.getChildNodes()) && ok;
+    ok = checkXhtmlStructure(valContext.getFrame(), e.getName(), xhtml) && ok;
+    checkMixedLangs(valContext.getFrame(), errors, e, path, xhtml.getChildNodes());
+    checkForDuplicateIds(valContext.getFrame(), errors, e, path, xhtml.getChildNodes());
     return ok;
   }
   
-  private boolean checkXhtmlStructure(String path, XhtmlNode x) {
+  private boolean checkXhtmlStructure(ValidationFrame frame, String path, XhtmlNode x) {
     boolean ok = true;
     for (XhtmlNode c : x.getChildNodes()) {
       switch (c.getNodeType()) {
       case Document: 
-        ok = rule(errors, "2025-06-16", IssueType.STRUCTURE, stack, false, I18nConstants.XHTML_XHTML_BAD_ELEMENT_TYPE, c.getNodeType().toCode(), path) && ok;
+        ok = rule(frame, errors, "2025-06-16", IssueType.STRUCTURE, stack, false, I18nConstants.XHTML_XHTML_BAD_ELEMENT_TYPE, c.getNodeType().toCode(), path) && ok;
       case DocType: 
       case Instruction:
         if (x.getNodeType() != NodeType.Document) {
-          ok = rule(errors, "2025-06-16", IssueType.STRUCTURE, stack, false, I18nConstants.XHTML_XHTML_BAD_ELEMENT_TYPE, c.getNodeType().toCode(), path) && ok;
+          ok = rule(frame, errors, "2025-06-16", IssueType.STRUCTURE, stack, false, I18nConstants.XHTML_XHTML_BAD_ELEMENT_TYPE, c.getNodeType().toCode(), path) && ok;
         }
         break;
       case Comment: 
@@ -82,72 +83,72 @@ public class XhtmlValidator extends BaseValidator {
         switch (c.getName()) {
         // switch mode to para:
         case "p": case "h1": case "h2":case "h3": case "h4":  case "h5": case "h6": case "pre": case "address":
-          ok = pRules(cpath, c) && ok;
+          ok = pRules(frame, cpath, c) && ok;
           break;
         // implicitly switch mode to para
         case "br": case "img": case "hr":
-          ok = noChildren(cpath, c) && ok;
+          ok = noChildren(frame, cpath, c) && ok;
           break;
         case "a": case "b": case "em": case "i": case "strong": case "small": case "big": case "sub": 
         case "sup": case "code": case "tt": case "dfn": case "q": case "var": case "abbr": case "acronym":
         case "cite": case "bdo": case "kbd": case "samp":
-          ok = pRules(cpath, c) && ok;
-          ok = noRecursion(cpath, c) && ok;
+          ok = pRules(frame, cpath, c) && ok;
+          ok = noRecursion(frame, cpath, c) && ok;
           break;
         case "span": 
-          ok = pRules(cpath, c) && ok;
+          ok = pRules(frame, cpath, c) && ok;
           break;
         case "div": case "blockquote":
           // no rules
           break;
         case "table":
-          ok = onlyChildren(cpath, c, "tbody", "tr", "caption", "thead", "tfoot", "col", "colgroup") && ok;
+          ok = onlyChildren(frame, cpath, c, "tbody", "tr", "caption", "thead", "tfoot", "col", "colgroup") && ok;
           break;
         case "tr":
-          ok = parent(cpath, c, x, "table", "thead", "tfoot", "tbody") && ok;
-          ok = onlyChildren(cpath, c, "td", "th") && ok;
+          ok = parent(frame, cpath, c, x, "table", "thead", "tfoot", "tbody") && ok;
+          ok = onlyChildren(frame, cpath, c, "td", "th") && ok;
           break;
         case "tbody": case "thead": case "tfoot":
-          ok = parent(cpath, c, x, "table") && ok;
-          ok = onlyChildren(cpath, c, "tr") && ok;
+          ok = parent(frame, cpath, c, x, "table") && ok;
+          ok = onlyChildren(frame, cpath, c, "tr") && ok;
           break;
         case "ul": case "ol":
-          ok = onlyChildren(cpath, c, "li") && ok;
+          ok = onlyChildren(frame, cpath, c, "li") && ok;
           break;
         case "caption":
-          ok = pRules(cpath, c);
-          ok = parent(cpath, c, x, "table") && ok;
+          ok = pRules(frame, cpath, c);
+          ok = parent(frame, cpath, c, x, "table") && ok;
           break;
         case "colgroup":
-          ok = parent(cpath, c, x, "table") && ok;
+          ok = parent(frame, cpath, c, x, "table") && ok;
           break;
         case "col":
-          ok = parent(cpath, c, x, "colgroup", "table") && ok;
+          ok = parent(frame, cpath, c, x, "colgroup", "table") && ok;
           break;
         case "th": case "td":
-          ok = parent(cpath, c, x, "tr", "thead", "tfoot") && ok;
+          ok = parent(frame, cpath, c, x, "tr", "thead", "tfoot") && ok;
           break;
         case "li":
-          ok = parent(cpath, c, x, "ul", "ol") && ok;
+          ok = parent(frame, cpath, c, x, "ul", "ol") && ok;
           break;
         case "dl" : 
-          ok = onlyChildren(cpath, c, "dd", "dt") && ok;
+          ok = onlyChildren(frame, cpath, c, "dd", "dt") && ok;
           break;
         case "dd" : case "dt": 
-          ok = pRules(cpath, c) && ok;
-          ok = parent(cpath, c, x, "dl") && ok;
+          ok = pRules(frame, cpath, c) && ok;
+          ok = parent(frame, cpath, c, x, "dl") && ok;
           break;
         case "map" : 
-          ok = onlyChildren(cpath, c, "area") && ok;
+          ok = onlyChildren(frame, cpath, c, "area") && ok;
           break;
         case "area" : 
-          ok = noChildren(cpath, c) && ok;
+          ok = noChildren(frame, cpath, c) && ok;
           break;
         default:
           // nothing
         }
         if (c.hasChildren()) {
-          ok = checkXhtmlStructure(cpath, c) && ok;
+          ok = checkXhtmlStructure(frame, cpath, c) && ok;
         }
         break;
       default:
@@ -157,30 +158,30 @@ public class XhtmlValidator extends BaseValidator {
     return ok;
   }
  
-  private boolean pRules( String path, XhtmlNode x) {
+  private boolean pRules(ValidationFrame frame,  String path, XhtmlNode x) {
     List<String> list = new ArrayList<>();
     findDescendents(list, x.getName(), x, new HashSet<>(Arrays.asList("div", "pre", "table", "ul", "ol")));
-    return rule(errors, "2025-06-16", IssueType.STRUCTURE, stack, list.isEmpty(), I18nConstants.XHTML_XHTML_BLOCK_IN_PARA, x.getName(), path, CommaSeparatedStringBuilder.join(",", list));
+    return rule(frame, errors, "2025-06-16", IssueType.STRUCTURE, stack, list.isEmpty(), I18nConstants.XHTML_XHTML_BLOCK_IN_PARA, x.getName(), path, CommaSeparatedStringBuilder.join(",", list));
     // "Found block structures inside a paragraph/text element {0} at {1}: {2}";
   } 
 
-  private boolean noRecursion(String path, XhtmlNode x, String... names) {
+  private boolean noRecursion(ValidationFrame frame, String path, XhtmlNode x, String... names) {
     List<String> list = new ArrayList<>();
     findDescendents(list, x.getName(), x, new HashSet<>(Arrays.asList(x.getName())));
-    return rule(errors, "2025-06-16", IssueType.STRUCTURE, stack, list.isEmpty(), I18nConstants.XHTML_XHTML_NO_RECURSION, x.getName(), path, CommaSeparatedStringBuilder.join(",", list));
+    return rule(frame, errors, "2025-06-16", IssueType.STRUCTURE, stack, list.isEmpty(), I18nConstants.XHTML_XHTML_NO_RECURSION, x.getName(), path, CommaSeparatedStringBuilder.join(",", list));
   } 
 
-  private boolean noChildren(String path, XhtmlNode x) {
-    return rule(errors, "2025-06-16", IssueType.STRUCTURE, stack, !x.hasChildren(), I18nConstants.XHTML_XHTML_NO_CHILDREN, x.getName(), path);
+  private boolean noChildren(ValidationFrame frame, String path, XhtmlNode x) {
+    return rule(frame, errors, "2025-06-16", IssueType.STRUCTURE, stack, !x.hasChildren(), I18nConstants.XHTML_XHTML_NO_CHILDREN, x.getName(), path);
     // "Elements of type {0} cannot have children";
   }
 
-  private boolean parent(String path, XhtmlNode x, XhtmlNode parent, String... names) {
-    return rule(errors, "2025-06-16", IssueType.STRUCTURE, stack, Utilities.existsInList(parent.getName(), names), I18nConstants.XHTML_XHTML_OUT_OF_PLACE, x.getName(), CommaSeparatedStringBuilder.join("|", names), parent.getName(), path);
+  private boolean parent(ValidationFrame frame, String path, XhtmlNode x, XhtmlNode parent, String... names) {
+    return rule(frame, errors, "2025-06-16", IssueType.STRUCTURE, stack, Utilities.existsInList(parent.getName(), names), I18nConstants.XHTML_XHTML_OUT_OF_PLACE, x.getName(), CommaSeparatedStringBuilder.join("|", names), parent.getName(), path);
     // "Elements of type {0} must be in a {1}, not a {2} at {3}";
   }
 
-  private boolean onlyChildren(String path, XhtmlNode x, String... names) {
+  private boolean onlyChildren(ValidationFrame frame, String path, XhtmlNode x, String... names) {
     Set<String> set = new HashSet<>(Arrays.asList(names));
     List<String> list = new ArrayList<>();
     for (XhtmlNode c : x.getChildNodes()) {
@@ -190,7 +191,7 @@ public class XhtmlValidator extends BaseValidator {
         list.add(c.getName());
       }
     }
-    return rule(errors, "2025-06-16", IssueType.STRUCTURE, stack, list.isEmpty(), I18nConstants.XHTML_XHTML_ILLEGAL_CHILDREN, x.getName(), path, CommaSeparatedStringBuilder.join(",", list));
+    return rule(frame, errors, "2025-06-16", IssueType.STRUCTURE, stack, list.isEmpty(), I18nConstants.XHTML_XHTML_ILLEGAL_CHILDREN, x.getName(), path, CommaSeparatedStringBuilder.join(",", list));
     // "Elements of type {0} at {1} cannot have the following children: {2}";
   }
 
@@ -211,19 +212,19 @@ public class XhtmlValidator extends BaseValidator {
 
 
 
-  private boolean checkInnerNS(List<ValidationMessage> errors, Element e, String path, List<XhtmlNode> list) {
+  private boolean checkInnerNS(ValidationFrame frame, List<ValidationMessage> errors, Element e, String path, List<XhtmlNode> list) {
     boolean ok = true;
     for (XhtmlNode node : list) {
       if (node.getNodeType() == NodeType.Element) {
         String ns = node.getNsDecl();
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, ns == null || FormatUtilities.XHTML_NS.equals(ns), I18nConstants.XHTML_XHTML_NS_INVALID, ns, FormatUtilities.XHTML_NS) && ok;
-        checkInnerNS(errors, e, path, node.getChildNodes());
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, ns == null || FormatUtilities.XHTML_NS.equals(ns), I18nConstants.XHTML_XHTML_NS_INVALID, ns, FormatUtilities.XHTML_NS) && ok;
+        checkInnerNS(frame, errors, e, path, node.getChildNodes());
       }
     }
     return ok;
   }
 
-  private void checkForDuplicateIds(List<ValidationMessage> errors, Element e, String path, List<XhtmlNode> list) {
+  private void checkForDuplicateIds(ValidationFrame frame, List<ValidationMessage> errors, Element e, String path, List<XhtmlNode> list) {
     Set<String> ids = new HashSet<>();
     Map<String, Integer> duplicates = new HashMap<>();
     scanXhtmlIds(list, ids, duplicates);
@@ -232,7 +233,7 @@ public class XhtmlValidator extends BaseValidator {
       for (String k : Utilities.sorted(duplicates.keySet())) {
         summary.add(k+" ("+duplicates.get(k)+"x)");      
       }
-      warning(errors, "2025-06-12", IssueType.BUSINESSRULE, e.line(), e.col(), path, false, I18nConstants.XHTML_XHTML_DUPLICATE_IDS, CommaSeparatedStringBuilder.join(", ", summary));
+      warning(frame, errors, "2025-06-12", IssueType.BUSINESSRULE, e.line(), e.col(), path, false, I18nConstants.XHTML_XHTML_DUPLICATE_IDS, CommaSeparatedStringBuilder.join(", ", summary));
     }
   }
   
@@ -265,7 +266,7 @@ public class XhtmlValidator extends BaseValidator {
   }
 
   
-  private void checkMixedLangs(List<ValidationMessage> errors, Element e, String path, List<XhtmlNode> list) {
+  private void checkMixedLangs(ValidationFrame frame, List<ValidationMessage> errors, Element e, String path, List<XhtmlNode> list) {
     Set<String> langs = new HashSet<>();
     boolean nonLangContent = false;
     for (XhtmlNode node : list) {
@@ -275,7 +276,7 @@ public class XhtmlValidator extends BaseValidator {
         nonLangContent = true;
       }
     }
-    warning(errors, "2025-06-07", IssueType.BUSINESSRULE, e.line(), e.col(), path, langs.isEmpty() ||!nonLangContent, I18nConstants.XHTML_XHTML_MIXED_LANG, CommaSeparatedStringBuilder.join(", ", langs));
+    warning(frame, errors, "2025-06-07", IssueType.BUSINESSRULE, e.line(), e.col(), path, langs.isEmpty() ||!nonLangContent, I18nConstants.XHTML_XHTML_MIXED_LANG, CommaSeparatedStringBuilder.join(", ", langs));
   }
   
 
@@ -283,56 +284,56 @@ public class XhtmlValidator extends BaseValidator {
     return node.hasAttribute("xml:lang");
   }
 
-  private boolean checkInnerNames(List<ValidationMessage> errors, Element e, String path, List<XhtmlNode> list, boolean inPara) {
+  private boolean checkInnerNames(ValidationFrame frame, List<ValidationMessage> errors, Element e, String path, List<XhtmlNode> list, boolean inPara) {
     boolean ok = true;
     for (XhtmlNode node : list) {
       if (node.getNodeType() == NodeType.Comment) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !node.getContent().regionMatches(true, 0, "DOCTYPE", 0, 7), I18nConstants.XHTML_XHTML_DOCTYPE_ILLEGAL) && ok;
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !node.getContent().regionMatches(true, 0, "DOCTYPE", 0, 7), I18nConstants.XHTML_XHTML_DOCTYPE_ILLEGAL) && ok;
       }
       if (node.getNodeType() == NodeType.Element) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, HTML_ELEMENTS.contains(node.getName()), I18nConstants.XHTML_XHTML_ELEMENT_ILLEGAL, node.getName()) && ok;
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, HTML_ELEMENTS.contains(node.getName()), I18nConstants.XHTML_XHTML_ELEMENT_ILLEGAL, node.getName()) && ok;
         
         for (String an : node.getAttributes().keySet()) {
           boolean bok = an.startsWith("xmlns") || HTML_ATTRIBUTES.contains(an) || HTML_COMBO_LIST.contains(node.getName() + "." + an);          
           if (!bok) {
             if ("xml:space".equals(an)) {
-              hint(errors, "2024-08-03", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.XHTML_XHTML_ATTRIBUTE_XML_SPACE, an, node.getName());              
+              hint(frame, errors, "2024-08-03", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.XHTML_XHTML_ATTRIBUTE_XML_SPACE, an, node.getName());              
             } else {
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.XHTML_XHTML_ATTRIBUTE_ILLEGAL, an, node.getName()) && ok;
+              ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.XHTML_XHTML_ATTRIBUTE_ILLEGAL, an, node.getName()) && ok;
             }
           }
         }
         
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !(inPara && HTML_BLOCK_LIST.contains(node.getName())) , I18nConstants.XHTML_XHTML_ELEMENT_ILLEGAL_IN_PARA, node.getName()) && ok;
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !(inPara && HTML_BLOCK_LIST.contains(node.getName())) , I18nConstants.XHTML_XHTML_ELEMENT_ILLEGAL_IN_PARA, node.getName()) && ok;
         
-        ok = checkInnerNames(errors, e, path, node.getChildNodes(), inPara || "p".equals(node.getName())) && ok;
+        ok = checkInnerNames(frame, errors, e, path, node.getChildNodes(), inPara || "p".equals(node.getName())) && ok;
       }
     }
     return ok;
   }
 
-  private boolean checkUrls(List<ValidationMessage> errors, Element e, String path, List<XhtmlNode> list) {
+  private boolean checkUrls(ValidationFrame frame, List<ValidationMessage> errors, Element e, String path, List<XhtmlNode> list) {
     boolean ok = true;
     for (XhtmlNode node : list) {
       if (node.getNodeType() == NodeType.Element) {
         // every attribute narrative allows whose value is a URL (img.usemap is a #name, not a URL)
         if ("a".equals(node.getName()) || "area".equals(node.getName())) {
-          ok = checkUrl(errors, e, path, node.getAttribute("href")) && ok;
+          ok = checkUrl(frame, errors, e, path, node.getAttribute("href")) && ok;
         } else if ("img".equals(node.getName())) {
-          ok = checkUrl(errors, e, path, node.getAttribute("src")) && ok;
-          ok = checkUrl(errors, e, path, node.getAttribute("longdesc")) && ok;
+          ok = checkUrl(frame, errors, e, path, node.getAttribute("src")) && ok;
+          ok = checkUrl(frame, errors, e, path, node.getAttribute("longdesc")) && ok;
         } else if ("blockquote".equals(node.getName()) || "q".equals(node.getName())) {
-          ok = checkUrl(errors, e, path, node.getAttribute("cite")) && ok;
+          ok = checkUrl(frame, errors, e, path, node.getAttribute("cite")) && ok;
         }
-        ok = checkUrls(errors, e, path, node.getChildNodes()) && ok;
+        ok = checkUrls(frame, errors, e, path, node.getChildNodes()) && ok;
       }
     }
     return ok;
   }
 
-  private boolean checkUrl(List<ValidationMessage> errors, Element e, String path, String url) {
+  private boolean checkUrl(ValidationFrame frame, List<ValidationMessage> errors, Element e, String path, String url) {
     String msg = UrlUtil.checkValidUrl(url, context);
-    return rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, msg == null, I18nConstants.XHTML_URL_INVALID, url, msg);
+    return rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, msg == null, I18nConstants.XHTML_URL_INVALID, url, msg);
   }
   
 }

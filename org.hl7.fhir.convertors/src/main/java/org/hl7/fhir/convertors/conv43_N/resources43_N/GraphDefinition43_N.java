@@ -5,7 +5,6 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.CodeableConcep
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.metadata43_N.ContactDetail43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.metadata43_N.UsageContext43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.*;
-import org.hl7.fhir.convertors.conv43_N.resources43_N.Enumerations43_N;
 import org.hl7.fhir.exceptions.FHIRException;
 
 /*

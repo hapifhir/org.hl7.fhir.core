@@ -1,6 +1,7 @@
 package org.hl7.fhir.utilities;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
 import java.util.UUID;
 
 public class UUIDUtilities {

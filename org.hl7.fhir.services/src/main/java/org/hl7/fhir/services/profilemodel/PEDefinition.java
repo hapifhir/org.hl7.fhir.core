@@ -29,12 +29,12 @@ package org.hl7.fhir.services.profilemodel;
   */
 
 import org.hl7.fhir.exceptions.DefinitionException;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.DataType;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 
@@ -422,5 +422,3 @@ public abstract class PEDefinition {
   }
 
 }
-
-

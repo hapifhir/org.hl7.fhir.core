@@ -1,7 +1,5 @@
 package org.hl7.fhir.r4.model;
 
-import java.math.BigDecimal;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,15 +30,15 @@ import java.math.BigDecimal;
 */
 
 // Generated on Tue, May 12, 2020 07:26+1000 for FHIR v4.0.1
-import java.util.List;
-
+import ca.uhn.fhir.model.api.annotation.Child;
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import ca.uhn.fhir.model.api.annotation.Description;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.ICompositeType;
 import org.hl7.fhir.utilities.Utilities;
 
-import ca.uhn.fhir.model.api.annotation.Child;
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
-import ca.uhn.fhir.model.api.annotation.Description;
+import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * A measured amount (or an amount that can potentially be measured). Note that

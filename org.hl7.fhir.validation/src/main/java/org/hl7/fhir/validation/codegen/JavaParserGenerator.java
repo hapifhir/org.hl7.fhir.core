@@ -28,12 +28,12 @@ POSSIBILITY OF SUCH DAMAGE.
 
  */
 
+import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
+
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
-
-import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 
 public class JavaParserGenerator extends JavaBaseGenerator {
 
@@ -84,9 +84,9 @@ public class JavaParserGenerator extends JavaBaseGenerator {
       // whether the registration overrides resources with the same names in the base specification
       // is the choice of the application performing the registration
       if (isR6()) {
-        register.append("    modelContext.getContextInformation().registerResource(\""+escapeJavaString(analysis.getName())+"\", packageName, overridesBase, new ParserBase.CustomResourceHandler(new "+jname+"JsonParserFactory(), overridesBase));\r\n");
+        register.append("    modelContext.getContextInformation().registerResource(\""+escapeJavaString(analysis.getName())+"\", packageName, overridesBase, new ParserBase.CustomResourceHandler(new "+jname+"JsonParserFactory(), overridesBase));\n");
       } else {
-        register.append("    registry.registerCustomResource(\""+escapeJavaString(analysis.getName())+"\", new "+jname+"JsonParserFactory(), overridesBase);\r\n");
+        register.append("    registry.registerCustomResource(\""+escapeJavaString(analysis.getName())+"\", new "+jname+"JsonParserFactory(), overridesBase);\n");
       }
     }
   }

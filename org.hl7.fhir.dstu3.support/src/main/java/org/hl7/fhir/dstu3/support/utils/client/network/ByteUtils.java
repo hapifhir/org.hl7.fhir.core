@@ -1,16 +1,17 @@
 package org.hl7.fhir.dstu3.support.utils.client.network;
 
+import org.hl7.fhir.dstu3.formats.IParser;
+import org.hl7.fhir.dstu3.formats.JsonParser;
+import org.hl7.fhir.dstu3.formats.XmlParser;
+import org.hl7.fhir.dstu3.model.Narrative;
+import org.hl7.fhir.dstu3.model.Resource;
+import org.hl7.fhir.dstu3.support.utils.client.EFhirClientException;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
-
-import org.hl7.fhir.dstu3.formats.IParser;
-import org.hl7.fhir.dstu3.formats.JsonParser;
-import org.hl7.fhir.dstu3.formats.XmlParser;
-import org.hl7.fhir.dstu3.model.Resource;
-import org.hl7.fhir.dstu3.support.utils.client.EFhirClientException;
 
 public class ByteUtils {
 
@@ -20,15 +21,25 @@ public class ByteUtils {
     try {
       baos = new ByteArrayOutputStream();
       IParser parser = null;
+      // noXhtml (a terminology operation): the narrative is left out altogether, the text
+      // element with it. A server has no use for it, and an IG's code system can carry
+      // megabytes of it
       if (isJson) {
-        parser = new JsonParser();
+        parser = noXhtml ? new JsonParser() {
+          @Override
+          protected void composeNarrative(String name, Narrative element) {
+            // not sent
+          }
+        } : new JsonParser();
       } else {
-        parser = new XmlParser();
+        parser = noXhtml ? new XmlParser() {
+          @Override
+          protected void composeNarrative(String name, Narrative element) {
+            // not sent
+          }
+        } : new XmlParser();
       }
       parser.setOutputStyle(pretty ? IParser.OutputStyle.PRETTY : IParser.OutputStyle.NORMAL);
-      if (noXhtml) {
-        parser.setSuppressXhtml("Narrative removed");
-      }      
       parser.compose(baos, resource);
       baos.close();
       byteArray = baos.toByteArray();

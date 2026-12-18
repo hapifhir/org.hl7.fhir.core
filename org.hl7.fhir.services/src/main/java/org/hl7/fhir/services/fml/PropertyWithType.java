@@ -1,8 +1,8 @@
 package org.hl7.fhir.services.fml;
 
 
-import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.services.elementmodel.Property;
+import org.hl7.fhir.services.fhirpath.TypeDetails;
 
 public class PropertyWithType {
   private String path;

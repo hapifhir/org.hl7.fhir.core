@@ -31,11 +31,11 @@ package org.hl7.fhir.utilities;
 
 
 
-import java.util.Map.Entry;
-
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+
+import java.util.Map.Entry;
 
 public class JsonMerger {
 

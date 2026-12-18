@@ -1,7 +1,20 @@
 package org.hl7.fhir.test;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.ElementDefinition;
+import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.liquid.LiquidEngine;
+import org.hl7.fhir.services.testfactory.ProfileBasedFactory;
+import org.hl7.fhir.services.testfactory.TestDataFactory;
+import org.hl7.fhir.services.testfactory.dataprovider.TableDataProvider;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.standalone.testing.TestingUtilities;
+import org.hl7.fhir.utilities.json.model.JsonArray;
+import org.hl7.fhir.utilities.json.model.JsonObject;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.io.IOException;
@@ -14,21 +27,8 @@ import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Locale;
 
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.services.liquid.LiquidEngine;
-import org.hl7.fhir.model.core.ElementDefinition;
-import org.hl7.fhir.model.core.StructureDefinition;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.standalone.testing.TestingUtilities;
-import org.hl7.fhir.services.testfactory.ProfileBasedFactory;
-import org.hl7.fhir.services.testfactory.TestDataFactory;
-import org.hl7.fhir.services.testfactory.dataprovider.TableDataProvider;
-import org.hl7.fhir.utilities.json.model.JsonArray;
-import org.hl7.fhir.utilities.json.model.JsonObject;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A test data factory runs Liquid templates and FHIRPath mappings, and walks profiles, all from content: the whole

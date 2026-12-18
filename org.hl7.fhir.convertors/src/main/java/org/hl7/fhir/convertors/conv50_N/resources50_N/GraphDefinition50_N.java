@@ -4,7 +4,6 @@ import org.hl7.fhir.convertors.context.ConversionContext50_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.api.GraphDefinition;
 import org.hl7.fhir.model.core.CodeType;
-import org.hl7.fhir.model.core.UriType;
 import org.hl7.fhir.r5.model.Enumeration;
 import org.hl7.fhir.r5.model.Enumerations;
 

@@ -1,13 +1,13 @@
 package org.hl7.fhir.core.generator.analysis;
 
+import org.hl7.fhir.core.generator.engine.Definitions;
+import org.hl7.fhir.r5.model.SearchParameter;
+import org.hl7.fhir.r5.model.StructureDefinition;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.core.generator.engine.Definitions;
-import org.hl7.fhir.r5.model.SearchParameter;
-import org.hl7.fhir.r5.model.StructureDefinition;
 
 public class Analysis {
 

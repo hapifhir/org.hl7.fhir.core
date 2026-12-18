@@ -1,11 +1,5 @@
 package org.hl7.fhir.convertors.rendering;
 
-import java.io.IOException;
-import org.hl7.fhir.model.ModelContext;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.Locale;
-
 import org.hl7.fhir.convertors.context.ContextResourceLoaderFactory;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_50;
 import org.hl7.fhir.convertors.loaders.loaderR5.NullLoaderKnowledgeProviderR5;
@@ -32,37 +26,43 @@ import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import java.io.IOException;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 
-class R4RenderingTestCases {
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class R4RenderingTests {
 
   @Test
-  void test()  {
-    assertDoesNotThrow(() -> {
-      Patient patient = makePatient();
-      org.hl7.fhir.r5.model.Resource r5p = VersionConvertorFactory_40_50.convertResource(patient);
+  void test() throws Exception {
+    Patient patient = makePatient();
+    org.hl7.fhir.r5.model.Resource r5p = VersionConvertorFactory_40_50.convertResource(patient);
 
-      RenderingContext rc = makeContext("5.0.0", FhirPublication.R5);
-      XhtmlNode x = new XhtmlNode(NodeType.Element, "div");
-      ResourceRenderer pr = new RendererFactory().factory(r5p.fhirType(), rc);
-      pr.buildNarrative(new Renderer.RenderingStatus(), x, ResourceWrapper.forResource(rc, r5p));
-      String html = new XhtmlComposer(false, true).compose(x);
-      System.out.println(html);
-    });
+    RenderingContext rc = makeContext("5.0.0", FhirPublication.R5);
+    XhtmlNode x = new XhtmlNode(NodeType.Element, "div");
+    ResourceRenderer pr = new RendererFactory().factory(r5p.fhirType(), rc);
+    pr.buildNarrative(new Renderer.RenderingStatus(), x, ResourceWrapper.forResource(rc, r5p));
+    checkPatientNarrative(new XhtmlComposer(false, true).compose(x));
   }
 
   @Test
-  void testR4() {
-    assertDoesNotThrow(() -> {
-      Patient patient = makePatient();
-      RenderingContext rc = makeContext("4.0.1", FhirPublication.R4);
+  void testR4() throws Exception {
+    Patient patient = makePatient();
+    RenderingContext rc = makeContext("4.0.1", FhirPublication.R4);
 
-      XhtmlNode x = new XhtmlNode(NodeType.Element, "div");
-      ResourceRenderer pr = new RendererFactory().factory(patient.fhirType(), rc);
-      pr.buildNarrative(new Renderer.RenderingStatus(), x, ResourceWrapperR4.forResource(rc, patient));
-      String html = new XhtmlComposer(false, true).compose(x);
-      System.out.println(html);
-    });
+    XhtmlNode x = new XhtmlNode(NodeType.Element, "div");
+    ResourceRenderer pr = new RendererFactory().factory(patient.fhirType(), rc);
+    pr.buildNarrative(new Renderer.RenderingStatus(), x, ResourceWrapperR4.forResource(rc, patient));
+    checkPatientNarrative(new XhtmlComposer(false, true).compose(x));
+  }
+
+  /** the narrative has what the patient has: name, gender, identifier, address, and the contact */
+  private void checkPatientNarrative(String html) {
+    for (String s : new String[] { "Tomas Geens", "male", "eadnr#123456", "Geheime straat 10", "Voornaam Achternaam", "ph: 123" }) {
+      assertTrue(html.contains(s), "The narrative should contain '" + s + "': " + html);
+    }
   }
 
   public Patient makePatient() {

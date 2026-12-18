@@ -1,12 +1,12 @@
 package org.hl7.fhir.utils.sql;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-
 import org.hl7.fhir.model.core.Patient;
 import org.hl7.fhir.services.sql.StorageSqlite3;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Unit tests for the key-resolution behaviour of

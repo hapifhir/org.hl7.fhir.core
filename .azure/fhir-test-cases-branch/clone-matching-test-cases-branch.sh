@@ -74,7 +74,7 @@ git clone --depth 1 --branch "${BRANCH}" "${TEST_CASES_REPO}" "${TEST_CASES_DIR}
 TEST_CASES_COMMIT="$(git -C "${TEST_CASES_DIR}" rev-parse HEAD)"
 
 mvn_evaluate() {
-  mvn -q -N -Dmaven.repo.local="${MAVEN_REPO}" help:evaluate -DforceStdout -f "$1" -Dexpression="$2"
+  mvn --batch-mode -q -N -Dmaven.repo.local="${MAVEN_REPO}" help:evaluate -DforceStdout -f "$1" -Dexpression="$2"
 }
 TEST_CASES_VERSION="$(mvn_evaluate "${TEST_CASES_DIR}/pom.xml" project.version)"
 EXPECTED_VERSION="$(mvn_evaluate pom.xml validator_test_case_version)"

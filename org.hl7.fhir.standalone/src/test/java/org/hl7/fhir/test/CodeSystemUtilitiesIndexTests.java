@@ -1,8 +1,5 @@
 package org.hl7.fhir.test;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.model.core.CodeType;
@@ -10,6 +7,9 @@ import org.hl7.fhir.model.utilities.CodeSystemUtilities;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities.CodeSystemNavigator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * CodeSystemNavigator and mergeSupplements look concepts up through indexes rather than by searching the code

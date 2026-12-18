@@ -28,11 +28,6 @@ package org.hl7.fhir.r5.profilemodel;
   POSSIBILITY OF SUCH DAMAGE.
   */
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
 import org.hl7.fhir.r5.model.DataType;
@@ -42,6 +37,11 @@ import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public abstract class PEDefinition {
 
@@ -422,5 +422,3 @@ public abstract class PEDefinition {
   }
 
 }
-
-

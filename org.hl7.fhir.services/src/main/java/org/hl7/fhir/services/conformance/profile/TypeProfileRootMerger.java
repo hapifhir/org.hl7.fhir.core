@@ -1,11 +1,5 @@
 package org.hl7.fhir.services.conformance.profile;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
-
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.BaseDateTimeType;
 import org.hl7.fhir.model.core.CanonicalType;
@@ -28,6 +22,12 @@ import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * When an element in a profile is given a data type profile (type.profile), the constraints that the data type

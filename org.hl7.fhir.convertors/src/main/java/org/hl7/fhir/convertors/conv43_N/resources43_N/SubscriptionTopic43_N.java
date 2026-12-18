@@ -12,15 +12,13 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.MarkDown43_N
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Uri43_N;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
+import org.hl7.fhir.model.core.SubscriptionTopic.InteractionTrigger;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.r4b.model.BooleanType;
 import org.hl7.fhir.r4b.model.Extension;
 import org.hl7.fhir.r4b.model.MarkdownType;
 import org.hl7.fhir.r4b.model.UriType;
-import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
-import org.hl7.fhir.model.core.Enumerations.SearchComparator;
-import org.hl7.fhir.model.core.Enumerations.SearchModifierCode;
-import org.hl7.fhir.model.core.SubscriptionTopic.InteractionTrigger;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

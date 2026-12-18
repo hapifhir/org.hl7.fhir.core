@@ -1,12 +1,12 @@
 package org.hl7.fhir.services.terminology;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ValueSetExpansionOutcomeTests {
 

@@ -44,11 +44,8 @@ import org.hl7.fhir.model.core.IdType;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.StringType;
 import org.hl7.fhir.model.core.UriType;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.fml.StructureMap;
 import org.hl7.fhir.model.fml.StructureMap.StructureMapTransformVS;
-import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 
 import java.util.ArrayList;

@@ -1,15 +1,6 @@
 package org.hl7.fhir.r5.conformance.profile;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Collections;
-import java.util.Set;
-import java.util.Stack;
-
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
 import org.hl7.fhir.r5.context.IWorkerContext;
@@ -21,10 +12,8 @@ import org.hl7.fhir.r5.model.CodeType;
 import org.hl7.fhir.r5.model.DataType;
 import org.hl7.fhir.r5.model.DateTimeType;
 import org.hl7.fhir.r5.model.ElementDefinition;
-import org.hl7.fhir.r5.model.ElementDefinition.DiscriminatorType;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionSlicingComponent;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionSlicingDiscriminatorComponent;
-import org.hl7.fhir.r5.model.ElementDefinition.SlicingRules;
 import org.hl7.fhir.r5.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r5.model.Extension;
 import org.hl7.fhir.r5.model.Property;
@@ -32,12 +21,16 @@ import org.hl7.fhir.r5.model.Quantity;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionDifferentialComponent;
 import org.hl7.fhir.r5.utils.DefinitionNavigator;
-
-import org.hl7.fhir.r5.utils.TypesUtilities;
-import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Stack;
 
 /**
  * when a slice is encountered, it may have additional details defined after the slice that must be merged into 
@@ -410,7 +403,7 @@ public class SnapshotGenerationPreProcessor {
       for (CanonicalType st : source.getValueAlternatives()) {
         boolean exists = false;
         for (CanonicalType st2 : base.getValueAlternatives()) {
-          exists = exists || st.equals(st2);
+          exists = exists || st.equalsDeep(st2);
         }
         if (exists) {
           merged.getValueAlternatives().add(st.copy());
@@ -514,11 +507,11 @@ public class SnapshotGenerationPreProcessor {
         tr.getTargetProfile().add(ct.copy());
       }
     }
-    if (t1.hasAggregation() && t2.hasAggregation() && !t1.getAggregation().equals(t2.getAggregation())) {
+    if (t1.hasAggregation() && t2.hasAggregation() && !Base.compareDeep(t1.getAggregation(), t2.getAggregation(), false)) {
       throw new FHIRException(context.formatMessage(I18nConstants.SD_ADDITIONAL_BASE_INCOMPATIBLE_VALUES, vurl, path+".type["+tr.getWorkingCode()+"].aggregation", t1.getAggregation(), t2.getAggregation()));
     }
     if (t1.hasVersioning() && t2.hasVersioning() && t1.getVersioning() != t2.getVersioning()) {
-      throw new FHIRException(context.formatMessage(I18nConstants.SD_ADDITIONAL_BASE_INCOMPATIBLE_VALUES, vurl, path+".type["+tr.getWorkingCode()+"].aggregation", t1.getVersioning(), t2.getVersioning()));
+      throw new FHIRException(context.formatMessage(I18nConstants.SD_ADDITIONAL_BASE_INCOMPATIBLE_VALUES, vurl, path+".type["+tr.getWorkingCode()+"].versioning", t1.getVersioning(), t2.getVersioning()));
     }
     return tr;
   }
@@ -554,7 +547,7 @@ public class SnapshotGenerationPreProcessor {
     for (T st : base) {
       boolean exists = false;
       for (T st2 : merged) {
-        exists = exists || st.equals(st2);
+        exists = exists || st.equalsDeep(st2);
       }
       if (!exists) {
         merged.add((T) st.copy());        

@@ -1,11 +1,11 @@
 package org.hl7.fhir.test.profiles;
 
 
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.model.core.Observation;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
-import org.hl7.fhir.model.core.Observation;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.testing.CompareUtilities;
 import org.hl7.fhir.standalone.testing.TestPackageLoader;
 import org.hl7.fhir.standalone.testing.TestingUtilities;

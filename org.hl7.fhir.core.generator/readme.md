@@ -39,3 +39,8 @@ arguments described above.
 
 From the command line: mvn -f org.hl7.fhir.core.generator/pom.xml compile. The sibling modules it
 depends on have to be in the local repository first, so run mvn install at the root beforehand.
+
+The parent version in this module's pom.xml has to match the version of the root pom. Because this
+module isn't in the root pom's <modules>, release version bumps don't update it, so update it by
+hand after each release. If it doesn't match, Maven can't resolve the parent pom and every build of
+this module fails, including mvn -f org.hl7.fhir.core.generator/pom.xml spotless:apply -P SPOTLESS.

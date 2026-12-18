@@ -15,11 +15,17 @@ import java.security.KeyStore;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
-import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import java.util.*;
 
+/**
+ * Finds the certificate (or key) for a kid, in the certificate files and folders the user gave the validator.
+ * <p>
+ * This reads the file system directly, not through ManagedFileAccess, and that is deliberate: the folders are paths
+ * the user provided for exactly this purpose, and they may be outside the folders ManagedFileAccess otherwise allows
+ */
 @Slf4j
 public class CertificateScanner {
     

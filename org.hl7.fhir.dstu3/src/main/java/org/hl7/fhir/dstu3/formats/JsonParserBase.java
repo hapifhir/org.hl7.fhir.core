@@ -59,13 +59,10 @@ POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.math.BigDecimal;
-import java.util.List;
-
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException;
 import org.hl7.fhir.dstu3.model.DomainResource;
 import org.hl7.fhir.dstu3.model.Element;
 import org.hl7.fhir.dstu3.model.IdType;
@@ -80,10 +77,12 @@ import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.math.BigDecimal;
+import java.util.List;
 /**
  * General parser for JSON content. You instantiate an JsonParser of these, but you 
  * actually use parse or parseGeneral defined on this class
@@ -261,7 +260,7 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
 
 	protected void composeXhtml(String name, XhtmlNode html) throws IOException {
 		if (!Utilities.noString(xhtmlMessage)) {
-      prop(name, "<div>!-- "+xhtmlMessage+" --></div>");
+      prop(name, "<div xmlns=\"http://www.w3.org/1999/xhtml\"><!-- "+xhtmlMessage+" --></div>");
 		} else {
 		XhtmlComposer comp = new XhtmlComposer(XhtmlComposer.XML, htmlPretty);
 		prop(name, comp.compose(html));

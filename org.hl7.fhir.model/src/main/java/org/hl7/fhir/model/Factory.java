@@ -31,17 +31,17 @@ package org.hl7.fhir.model;
 
 
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.ContactPoint.ContactPointSystem;
+import org.hl7.fhir.model.core.Narrative.NarrativeStatus;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.xhtml.XhtmlParser;
+
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.text.ParseException;
 import java.util.UUID;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.ContactPoint.ContactPointSystem;
-import org.hl7.fhir.model.core.Narrative.NarrativeStatus;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 
 /*
 Copyright (c) 2011+, HL7, Inc

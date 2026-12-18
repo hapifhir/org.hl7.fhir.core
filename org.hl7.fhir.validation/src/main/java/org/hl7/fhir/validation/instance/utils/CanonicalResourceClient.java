@@ -9,8 +9,8 @@ import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.validation.service.utils.Common;
 
-import javax.annotation.Nonnull;
 import java.net.URISyntaxException;
+import javax.annotation.Nonnull;
 
 public class CanonicalResourceClient {
   private final IWorkerContext context;

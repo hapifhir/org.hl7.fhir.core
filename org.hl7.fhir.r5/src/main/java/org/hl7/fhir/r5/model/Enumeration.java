@@ -31,14 +31,12 @@ package org.hl7.fhir.r5.model;
 
 
 
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import org.hl7.fhir.instance.model.api.IBaseEnumeration;
+
 import java.io.IOException;
 import java.io.ObjectInput;
 import java.io.ObjectOutput;
-import java.util.ArrayList;
-
-import org.hl7.fhir.instance.model.api.IBaseEnumeration;
-
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 
 /*
 Copyright (c) 2011+, HL7, Inc

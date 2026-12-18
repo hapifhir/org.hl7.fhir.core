@@ -2,11 +2,11 @@ package org.hl7.fhir.services.terminology;
 
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
 
 import java.util.ArrayList;
 import java.util.List;
-import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 
 
 /**

@@ -29,11 +29,11 @@ package org.hl7.fhir.services.utilities;
   
  */
 
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.TextStreamWriter;
 
 import java.io.ByteArrayOutputStream;

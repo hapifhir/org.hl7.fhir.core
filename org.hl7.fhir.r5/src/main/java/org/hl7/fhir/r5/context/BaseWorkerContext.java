@@ -1,8 +1,5 @@
 package org.hl7.fhir.r5.context;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.io.File;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,7 +29,73 @@ import java.io.File;
   
  */
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.fhir.ucum.UcumService;
+import org.hl7.fhir.exceptions.DefinitionException;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.exceptions.TerminologyServiceException;
+import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
+import org.hl7.fhir.r5.extensions.ExtensionUtilities;
+import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
+import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent;
+import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
+import org.hl7.fhir.r5.model.Enumerations.PublicationStatus;
+import org.hl7.fhir.r5.model.NamingSystem.NamingSystemIdentifierType;
+import org.hl7.fhir.r5.model.NamingSystem.NamingSystemType;
+import org.hl7.fhir.r5.model.NamingSystem.NamingSystemUniqueIdComponent;
+import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
+import org.hl7.fhir.r5.model.Parameters.ParametersParameterComponent;
+import org.hl7.fhir.r5.model.StructureDefinition.TypeDerivationRule;
+import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
+import org.hl7.fhir.r5.model.ValueSet.ValueSetComposeComponent;
+import org.hl7.fhir.r5.model.*;
+import org.hl7.fhir.r5.profilemodel.PEBuilder;
+import org.hl7.fhir.r5.profilemodel.PEBuilder.PEElementPropertiesPolicy;
+import org.hl7.fhir.r5.renderers.OperationOutcomeRenderer;
+import org.hl7.fhir.r5.terminologies.CodeSystemUtilities;
+import org.hl7.fhir.r5.terminologies.ImplicitValueSets;
+import org.hl7.fhir.r5.terminologies.ValueSetUtilities;
+import org.hl7.fhir.r5.terminologies.client.TerminologyClient5R5;
+import org.hl7.fhir.r5.terminologies.client.TerminologyClientContext;
+import org.hl7.fhir.r5.terminologies.client.TerminologyClientManager;
+import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpander;
+import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpansionOutcome;
+import org.hl7.fhir.r5.terminologies.subsumption.SubsumptionException;
+import org.hl7.fhir.r5.terminologies.subsumption.SubsumptionOutcome;
+import org.hl7.fhir.r5.terminologies.subsumption.TerminologySubsumptionTester;
+import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache.CacheToken;
+import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache.SourcedCodeSystem;
+import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache.SourcedValueSet;
+import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext.TerminologyServiceProtectionException;
+import org.hl7.fhir.r5.terminologies.utilities.*;
+import org.hl7.fhir.r5.terminologies.validation.VSCheckerException;
+import org.hl7.fhir.r5.terminologies.validation.ValueSetValidator;
+import org.hl7.fhir.r5.utils.OperationOutcomeUtilities;
+import org.hl7.fhir.r5.utils.PackageHackerR5;
+import org.hl7.fhir.r5.utils.ResourceUtilities;
+import org.hl7.fhir.r5.utils.client.EFhirClientException;
+import org.hl7.fhir.r5.utils.validation.ValidationContextCarrier;
+import org.hl7.fhir.utilities.ExpansionParameterRules;
+import org.hl7.fhir.utilities.UserDataNames;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.i18n.I18nBase;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.i18n.subtag.LanguageSubtagRegistry;
+import org.hl7.fhir.utilities.i18n.subtag.LanguageSubtagRegistryLoader;
+import org.hl7.fhir.utilities.logging.ILoggingService.LogCategory;
+import org.hl7.fhir.utilities.npm.NpmPackage;
+import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
+import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
+import org.hl7.fhir.utilities.validation.ValidationOptions;
+import org.hl7.fhir.utilities.*;
 
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.sql.Connection;
@@ -50,74 +113,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
-
-import lombok.Getter;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 import javax.annotation.Nonnull;
-
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.fhir.ucum.UcumService;
-import org.hl7.fhir.exceptions.DefinitionException;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.exceptions.TerminologyServiceException;
-import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.utilities.ExpansionParameterRules;
-import org.hl7.fhir.utilities.logging.ILoggingService.LogCategory;
-import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
-import org.hl7.fhir.r5.extensions.ExtensionUtilities;
-import org.hl7.fhir.r5.model.*;
-import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
-import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent;
-import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
-import org.hl7.fhir.r5.model.Enumerations.PublicationStatus;
-import org.hl7.fhir.r5.model.NamingSystem.NamingSystemIdentifierType;
-import org.hl7.fhir.r5.model.NamingSystem.NamingSystemType;
-import org.hl7.fhir.r5.model.NamingSystem.NamingSystemUniqueIdComponent;
-import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
-import org.hl7.fhir.r5.model.Parameters.ParametersParameterComponent;
-import org.hl7.fhir.r5.model.StructureDefinition.TypeDerivationRule;
-import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
-import org.hl7.fhir.r5.model.ValueSet.ValueSetComposeComponent;
-import org.hl7.fhir.r5.profilemodel.PEBuilder;
-import org.hl7.fhir.r5.profilemodel.PEBuilder.PEElementPropertiesPolicy;
-import org.hl7.fhir.r5.renderers.OperationOutcomeRenderer;
-import org.hl7.fhir.r5.terminologies.CodeSystemUtilities;
-import org.hl7.fhir.r5.terminologies.ImplicitValueSets;
-import org.hl7.fhir.r5.terminologies.ValueSetUtilities;
-import org.hl7.fhir.r5.terminologies.client.TerminologyClientContext;
-import org.hl7.fhir.r5.terminologies.client.TerminologyClientManager;
-import org.hl7.fhir.r5.terminologies.client.TerminologyClient5R5;
-import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpander;
-import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpansionOutcome;
-import org.hl7.fhir.r5.terminologies.subsumption.SubsumptionException;
-import org.hl7.fhir.r5.terminologies.subsumption.SubsumptionOutcome;
-import org.hl7.fhir.r5.terminologies.subsumption.TerminologySubsumptionTester;
-import org.hl7.fhir.r5.terminologies.utilities.*;
-import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache.CacheToken;
-import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache.SourcedCodeSystem;
-import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache.SourcedValueSet;
-import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext.TerminologyServiceProtectionException;
-import org.hl7.fhir.r5.terminologies.validation.VSCheckerException;
-import org.hl7.fhir.r5.terminologies.validation.ValueSetValidator;
-import org.hl7.fhir.r5.utils.OperationOutcomeUtilities;
-import org.hl7.fhir.r5.utils.PackageHackerR5;
-import org.hl7.fhir.r5.utils.ResourceUtilities;
-
-import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.r5.utils.client.EFhirClientException;
-import org.hl7.fhir.r5.utils.validation.ValidationContextCarrier;
-import org.hl7.fhir.utilities.*;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.i18n.I18nBase;
-import org.hl7.fhir.utilities.i18n.I18nConstants;
-import org.hl7.fhir.utilities.i18n.subtag.LanguageSubtagRegistry;
-import org.hl7.fhir.utilities.i18n.subtag.LanguageSubtagRegistryLoader;
-import org.hl7.fhir.utilities.npm.NpmPackage;
-import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
-import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
-import org.hl7.fhir.utilities.validation.ValidationOptions;
 
 @Slf4j
 
@@ -1016,6 +1012,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       return new ValueSetExpansionOutcome(formatMessage(I18nConstants.ERROR_EXPANDING_VALUESET_RUNNING_WITHOUT_TERMINOLOGY_SERVICES), TerminologyServiceErrorClass.NOSERVICE, false);
     }
     txLog("$expand on " + txCache.summary(vs) + " on " + tc.getAddress());
+    if (txLog != null) {
+      txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
+    }
 
     try {
       // the parameters are built inside the request, so that if the server has lost its cache, they
@@ -1090,6 +1089,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         throw new FHIRException("Unable to find a server to expand '" + url + "'");
       }
       txLog("$expand " + url + " on " + tc.getAddress());
+      if (txLog != null) {
+        txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
+      }
 
       ValueSet result = tc.send(again -> tc.getClient().expandValueset(null, p));
       if (result != null) {
@@ -1252,6 +1254,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   private ValueSetExpansionOutcome expandOnServer(ValueSet vs, Parameters p, CacheToken cacheToken, TerminologyClientContext tc, ValueSetExpansionOutcome res) {
     List<String> allErrors = new ArrayList<>();
     txLog("$expand on " + txCache.summary(vs) + " on " + tc.getAddress());
+    if (txLog != null) {
+      txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
+    }
 
     try {
       // what the dependent resources add to p is taken off again if the server has lost its cache,
@@ -2310,8 +2315,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
       } else {
         if (vs.hasCompose() && vs.hasExpansion()) {
-          vs = vs.copy();
-          vs.setExpansion(null);
+          vs = copyWithoutExpansion(vs);
         }
         pin.addParameter().setName("valueSet").setResource(vs);
         if (terminologyClientContext != null) {
@@ -2468,9 +2472,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       if (tccs == null) {
         return false;
       }
-      // an R4 server says what the content is in the cross-version extension
-      String content = tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
-      return !"example".equals(content);
+      return !"example".equals(declaredContent(tccs));
     } catch (Exception e) {
       // not known: send it
       return false;
@@ -2512,9 +2514,157 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       addToParams = true;
     }
     if (addToParams) {
-      pin.addParameter().setName("tx-resource").setResource(cr);
+      pin.addParameter().setName("tx-resource").setResource(withoutUnusedExpansion(tc, cr));
     }
     return cache;
+  }
+
+  /**
+   * A value set sent as a tx-resource, without its expansion when the server won't use it: the
+   * server expands the compose, and uses an expansion it's sent only when there's no compose, or
+   * when a code system the compose includes isn't one it has, or not in the version the compose
+   * names. So the expansion is left out when there's a compose and the server lists every code
+   * system the compose names in its TerminologyCapabilities, as complete or a fragment, in the
+   * version the compose names if it names one. When that isn't known, the value set is sent as it is. (The operation's
+   * own valueSet goes without its expansion whenever there's a compose: addServerValidationParameters.)
+   * VSAC value sets in IG packages carry their expansions: tx.fhir.org was sent 12 MB of them (RxNorm
+   * medication value sets) with every new cache, and expanded the compose anyway (2026-12)
+   */
+  private CanonicalResource withoutUnusedExpansion(TerminologyClientContext tc, CanonicalResource cr) {
+    if (!(cr instanceof ValueSet) || tc == null) {
+      return cr;
+    }
+    ValueSet vs = (ValueSet) cr;
+    if (!vs.hasCompose() || !vs.hasExpansion()) {
+      return cr;
+    }
+    try {
+      if (tc.getTxCapabilities() == null) {
+        return cr;
+      }
+      for (ConceptSetComponent inc : vs.getCompose().getInclude()) {
+        if ((inc.hasSystem() && !serverCanExpand(tc, systemAndVersion(inc))) || hasUnresolvedImport(inc, vs)) {
+          return cr;
+        }
+      }
+      for (ConceptSetComponent exc : vs.getCompose().getExclude()) {
+        if ((exc.hasSystem() && !serverCanExpand(tc, systemAndVersion(exc))) || hasUnresolvedImport(exc, vs)) {
+          return cr;
+        }
+      }
+    } catch (Exception e) {
+      // not known: send it as it is
+      return cr;
+    }
+    return copyWithoutExpansion(vs);
+  }
+
+  /**
+   * Whether the server can expand an include of the code system (in the version, if one is named): it lists it in
+   * its TerminologyCapabilities, and says that what it has is complete or a fragment. A code system it lists as an
+   * example, as not-present or as a supplement, or without saying what content it has, may not be one it can
+   * expand, and then the expansion it's sent is its only answer
+   */
+  private boolean serverCanExpand(TerminologyClientContext tc, String system) throws IOException {
+    TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs = tc.findSystemDeclaration(system);
+    if (tccs == null) {
+      return false;
+    }
+    String content = declaredContent(tccs);
+    return "complete".equals(content) || "fragment".equals(content);
+  }
+
+  /** what a server says the content of a code system it lists is (an R4 server says it in the cross-version extension). null if it doesn't say */
+  private String declaredContent(TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs) {
+    return tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
+  }
+
+  /**
+   * true if the include (or exclude) imports a value set we don't have, so that it isn't sent either
+   * (addDependentResources): the server may not have that value set, and then the expansion is all it
+   * has to go on
+   */
+  private boolean hasUnresolvedImport(ConceptSetComponent inc, ValueSet src) {
+    for (CanonicalType c : inc.getValueSet()) {
+      if (fetchResource(ValueSet.class, c.getValue(), ExtensionUtilities.getVersionResolutionRules(c), null, src) == null) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * A copy of the value set to send to a terminology server in place of one that has both a compose
+   * and an expansion, where the server is to work from the compose: what identifies the value set
+   * (and where it came from), its implicit rules, its extensions (they say how the compose is processed) and the compose. The expansion isn't
+   * copied (it can be megabytes), nor the narrative or the descriptive content, which the server
+   * doesn't use
+   */
+  private ValueSet copyWithoutExpansion(ValueSet vs) {
+    ValueSet copy = new ValueSet();
+    copy.setId(vs.getId());
+    // (implicit rules decide whether the value set can be used at all, and the package it came from decides
+    // which versions of what it refers to are the ones it means: addDependentResources)
+    if (vs.hasImplicitRulesElement()) {
+      copy.setImplicitRulesElement(vs.getImplicitRulesElement().copy());
+    }
+    copy.setSourcePackage(vs.getSourcePackage());
+    if (vs.hasMeta()) {
+      copy.setMeta(vs.getMeta().copy());
+    }
+    if (vs.hasLanguageElement()) {
+      copy.setLanguageElement(vs.getLanguageElement().copy());
+    }
+    for (Resource r : vs.getContained()) {
+      copy.addContained(r.copy());
+    }
+    for (Extension e : vs.getExtension()) {
+      copy.addExtension(e.copy());
+    }
+    for (Extension e : vs.getModifierExtension()) {
+      copy.addModifierExtension(e.copy());
+    }
+    if (vs.hasUrlElement()) {
+      copy.setUrlElement(vs.getUrlElement().copy());
+    }
+    for (Identifier id : vs.getIdentifier()) {
+      copy.addIdentifier(id.copy());
+    }
+    if (vs.hasVersionElement()) {
+      copy.setVersionElement(vs.getVersionElement().copy());
+    }
+    if (vs.hasVersionAlgorithm()) {
+      copy.setVersionAlgorithm(vs.getVersionAlgorithm().copy());
+    }
+    if (vs.hasNameElement()) {
+      copy.setNameElement(vs.getNameElement().copy());
+    }
+    if (vs.hasTitleElement()) {
+      copy.setTitleElement(vs.getTitleElement().copy());
+    }
+    if (vs.hasStatusElement()) {
+      copy.setStatusElement(vs.getStatusElement().copy());
+    }
+    if (vs.hasExperimentalElement()) {
+      copy.setExperimentalElement(vs.getExperimentalElement().copy());
+    }
+    if (vs.hasDateElement()) {
+      copy.setDateElement(vs.getDateElement().copy());
+    }
+    if (vs.hasImmutableElement()) {
+      copy.setImmutableElement(vs.getImmutableElement().copy());
+    }
+    if (vs.hasCompose()) {
+      copy.setCompose(vs.getCompose().copy());
+    }
+    if (vs.hasScope()) {
+      copy.setScope(vs.getScope().copy());
+    }
+    return copy;
+  }
+
+  private String systemAndVersion(ConceptSetComponent inc) {
+    return inc.hasVersion() ? inc.getSystem()+"|"+inc.getVersion() : inc.getSystem();
   }
 
   private boolean hasCanonicalResource(Parameters pin, String name, String vUrl) {
@@ -4024,6 +4174,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   private <T extends Resource> T doFindTxResource(Class<T> class_, String canonical, VersionResolutionRules rules) {
+    if (canonical == null || canonical.startsWith("#")) {
+      // a reference to a contained resource (#id) is resolved in the resource that makes it, by whoever has that
+      // resource: it's not a canonical url, and a terminology server can't know anything about it
+      return null;
+    }
     // well, we haven't found it locally. We're going look it up
     if (class_ == ValueSet.class) {
       ValueSet ivs = new ImplicitValueSets(getExpansionParameters()).generateImplicitValueSet(canonical);

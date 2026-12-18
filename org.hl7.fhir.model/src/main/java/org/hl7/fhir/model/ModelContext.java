@@ -1,11 +1,11 @@
 package org.hl7.fhir.model;
 
-import javax.annotation.Nonnull;
-
 import org.hl7.fhir.model.api.ApiRegistration;
 import org.hl7.fhir.model.fml.FmlRegistration;
 import org.hl7.fhir.model.testing.TestingRegistration;
 import org.hl7.fhir.model.tools.ToolsRegistration;
+
+import javax.annotation.Nonnull;
 
 public class ModelContext implements IModelContext  {
 
