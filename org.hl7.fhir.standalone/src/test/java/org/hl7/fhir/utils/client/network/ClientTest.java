@@ -9,7 +9,7 @@ import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.client.ByteUtils;
 import org.hl7.fhir.services.client.Client;
 import org.hl7.fhir.services.client.ResourceRequest;
-import org.hl7.fhir.services.utilities.HTMLClientLogger;
+
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.HTMLClientLogger;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;

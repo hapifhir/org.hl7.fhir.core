@@ -58,6 +58,7 @@ import org.hl7.fhir.r4b.model.StructureMap;
 import org.hl7.fhir.r4b.model.StructureMap.StructureMapModelMode;
 import org.hl7.fhir.r4b.model.StructureMap.StructureMapStructureComponent;
 import org.hl7.fhir.r4b.terminologies.TerminologyClient;
+import org.hl7.fhir.r4b.utils.validation.IResourceValidator;
 import org.hl7.fhir.r4b.utils.XVerExtensionManager;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.HTMLClientLogger;

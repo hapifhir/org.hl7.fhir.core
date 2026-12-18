@@ -45,6 +45,11 @@ import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.http.HTTPHeader;
 
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.util.EnumSet;
+import java.util.Map;
+
 /**
  * A client for an R3 terminology server, for the R5 worker context.
  * <p>

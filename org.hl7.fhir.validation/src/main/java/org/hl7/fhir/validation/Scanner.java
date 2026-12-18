@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.ImplementationGuide;
@@ -44,7 +45,8 @@ public class Scanner {
 
   private static final int BUFFER_SIZE = 4096;
 
-  @Getter private final SimpleWorkerContext context;
+  @Getter
+  private final SimpleWorkerContext context;
   @Getter private final InstanceValidator validator;
   @Getter private final ValidatorSettings settings; // what each validation in the scan is run with
   @Getter private final IgLoader igLoader;

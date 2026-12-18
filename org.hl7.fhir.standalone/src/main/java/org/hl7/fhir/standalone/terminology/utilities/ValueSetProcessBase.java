@@ -20,7 +20,7 @@ import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.terminology.OpIssueCode;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.standalone.context.BaseWorkerContext;
-import org.hl7.fhir.standalone.context.ContextUtilities;
+
 import org.hl7.fhir.standalone.terminology.expansion.OperationIsTooCostly;
 import org.hl7.fhir.standalone.terminology.validation.VSCheckerException;
 import org.hl7.fhir.utilities.UserDataNames;
