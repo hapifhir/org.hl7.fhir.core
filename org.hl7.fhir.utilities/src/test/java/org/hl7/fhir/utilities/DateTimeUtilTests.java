@@ -137,4 +137,29 @@ public class DateTimeUtilTests {
     assertEquals(17, DateTimeUtil.getDatePrecision("1900-06-06T14:00:00.000-10:00"));
   }
 
+  /** the boundary at a precision ends at its last digit (it used to keep the separator after it: 10:30:59.) */
+  @ParameterizedTest
+  @MethodSource("boundaries")
+  void boundaryAtPrecision(String which, String value, int precision, String expected) {
+    String result;
+    switch (which) {
+      case "lowDate": result = DateTimeUtil.lowBoundaryForDate(value, precision); break;
+      case "highDate": result = DateTimeUtil.highBoundaryForDate(value, precision); break;
+      case "lowTime": result = DateTimeUtil.lowBoundaryForTime(value, precision); break;
+      default: result = DateTimeUtil.highBoundaryForTime(value, precision); break;
+    }
+    assertEquals(expected, result);
+  }
+
+  private static Stream<Arguments> boundaries() {
+    return Stream.of(
+      Arguments.of("lowDate", "2014-01-01T08:05:00Z", 14, "2014-01-01T08:05:00Z"),
+      Arguments.of("highDate", "2014-01-01T08:05-05:00", 14, "2014-01-01T08:05:59-05:00"),
+      Arguments.of("lowDate", "2014", 17, "2014-01-01T00:00:00.000+14:00"),
+      Arguments.of("highDate", "2016-02", 10, "2016-02-29"),
+      Arguments.of("lowTime", "10", 2, "10"),
+      Arguments.of("lowTime", "10", 4, "10:00"),
+      Arguments.of("highTime", "10:30", 6, "10:30:59"),
+      Arguments.of("highTime", "10:30:00", 9, "10:30:00.999"));
+  }
 }

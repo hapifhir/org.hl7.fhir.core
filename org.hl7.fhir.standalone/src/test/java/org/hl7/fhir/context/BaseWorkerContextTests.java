@@ -71,6 +71,11 @@ public class BaseWorkerContextTests {
     }
 
     @Override
+    public IResourceValidator newValidator() throws FHIRException {
+      return null;
+    }
+
+    @Override
     public IPackageCacheManager packageManager() {
       return null;
     }
@@ -80,10 +85,6 @@ public class BaseWorkerContextTests {
 
     }
 
-    @Override
-    public IResourceValidator newValidator() throws FHIRException {
-      return null;
-    }
     @Override
     public PackageLoadController getPackageLoadController() {
       return null;
@@ -305,10 +306,6 @@ public class BaseWorkerContextTests {
       }
 
       @Override
-      public IResourceValidator newValidator() throws FHIRException {
-        return null;
-      }
-      @Override
       public PackageLoadController getPackageLoadController() {
         return null;
       }
@@ -376,6 +373,11 @@ public class BaseWorkerContextTests {
       @Override
       public <T extends Resource> List<T> fetchResourceVersions(Class<T> class_, String url) {
         return new ArrayList<>();
+      }
+
+      @Override
+      public IResourceValidator newValidator() throws FHIRException {
+        return null;
       }
 
     };

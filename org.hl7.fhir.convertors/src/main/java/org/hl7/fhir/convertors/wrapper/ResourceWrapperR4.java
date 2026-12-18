@@ -29,7 +29,7 @@ import java.util.Locale;
  * up the R5 context once; then you can create instances of these to wrap the objects you
  * want rendered on the fly. (is thread safe)
  * 
- * See test case for how to use this: @org.hl7.fhir.convertors.rendering.R4RenderingTestCases (testR4 method)
+ * See test case for how to use this: @org.hl7.fhir.convertors.rendering.R4RenderingTests (testR4 method)
  * 
  */
 public class ResourceWrapperR4 extends ResourceWrapper {

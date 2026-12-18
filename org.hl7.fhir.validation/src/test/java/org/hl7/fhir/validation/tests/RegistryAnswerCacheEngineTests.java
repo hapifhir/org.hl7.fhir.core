@@ -1,8 +1,8 @@
 package org.hl7.fhir.validation.tests;
 
-import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.utilities.npm.RegistryAnswerCache;
 import org.hl7.fhir.validation.ValidationEngine;
+import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 import org.hl7.fhir.validation.tests.utilities.TestUtilities;
 import org.junit.jupiter.api.Test;
 
@@ -20,12 +20,13 @@ class RegistryAnswerCacheEngineTests {
     ValidationEngine engine = TestUtilities.getValidationEngineNoTxServer("hl7.fhir.r5.core#5.0.0", "5.0.0");
     RegistryAnswerCache answers = engine.getRegistryAnswerCache();
     assertNotNull(answers);
-    assertSame(answers, engine.getValidator(FhirFormat.JSON).getSettings().getRegistryAnswerCache());
-    assertSame(answers, engine.getValidator(FhirFormat.XML).getSettings().getRegistryAnswerCache());
-    assertSame(answers, new ValidationEngine(engine).getValidator(FhirFormat.JSON).getSettings().getRegistryAnswerCache());
+    // the settings for any call (with the default parameters, or a call's own) get the engine's cache
+    assertSame(answers, engine.getValidatorSettings().getRegistryAnswerCache());
+    assertSame(answers, engine.getValidatorSettings(new InstanceValidatorParameters()).getRegistryAnswerCache());
+    assertSame(answers, new ValidationEngine(engine).getValidatorSettings().getRegistryAnswerCache());
 
     RegistryAnswerCache hosts = new RegistryAnswerCache();
     engine.setRegistryAnswerCache(hosts);
-    assertSame(hosts, engine.getValidator(FhirFormat.JSON).getSettings().getRegistryAnswerCache());
+    assertSame(hosts, engine.getValidatorSettings().getRegistryAnswerCache());
   }
 }

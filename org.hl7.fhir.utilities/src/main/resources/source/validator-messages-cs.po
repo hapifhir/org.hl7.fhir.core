@@ -7606,11 +7606,6 @@ msgstr ""
 msgid "Validation process exceeded maximum allowed time of {0}ms, set by {1}. Returned validation messages may be incomplete or inaccurate."
 msgstr ""
 
-# VALIDATION_VAL_GLOBAL_PROFILE_UNKNOWN
-#: VALIDATION_VAL_GLOBAL_PROFILE_UNKNOWN
-msgid "Global Profile reference ''{0}'' from IG {1} could not be resolved, so has not been checked"
-msgstr ""
-
 # VALIDATION_VAL_ILLEGAL_TYPE_CONSTRAINT
 #: VALIDATION_VAL_ILLEGAL_TYPE_CONSTRAINT
 msgid "Invalid constraint in profile {0} at path {1} - cannot constrain to type {2} from base types {3}"
@@ -7674,11 +7669,6 @@ msgstr ""
 # VALIDATION_VAL_PROFILE_SIGNPOST_DEP
 #: VALIDATION_VAL_PROFILE_SIGNPOST_DEP
 msgid "Validate resource against profile {0} (per http://hl7.org/fhir/StructureDefinition/structuredefinition-dependencies in {1})"
-msgstr ""
-
-# VALIDATION_VAL_PROFILE_SIGNPOST_GLOBAL
-#: VALIDATION_VAL_PROFILE_SIGNPOST_GLOBAL
-msgid "Validate resource against profile {0} - a global profile in {1}"
 msgstr ""
 
 # VALIDATION_VAL_PROFILE_SIGNPOST_META

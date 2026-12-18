@@ -1,12 +1,12 @@
 package org.hl7.fhir.validation.instance.advisor;
 
+import org.hl7.fhir.services.validation.IResourceValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.validation.IMessagingServices;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.constants.BindingKind;
 import org.hl7.fhir.services.validation.constants.ContainedReferenceValidationPolicy;
@@ -152,8 +152,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
 
   
   @Override
-  public ReferenceValidationPolicy policyForReference(IResourceValidator validator,
-                                                      Object appContext,
+  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext,
                                                       String path,
                                                       String url,
                                                       ReferenceDestinationType destinationType) {
@@ -165,8 +164,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
   }
 
   @Override
-  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator,
-                                                               Object appContext,
+  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, Object appContext,
                                                                StructureDefinition structure,
                                                                ElementDefinition element,
                                                                String containerType,
@@ -182,8 +180,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
   }
 
   @Override
-  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator,
-      Object appContext,
+  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
       StructureDefinition type,
       String path) {
     if (base != null) {
@@ -194,8 +191,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
   }
 
   @Override
-  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator,
-                                                      Object appContext,
+  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
                                                       StructureDefinition structure,
                                                       ElementDefinition element,
                                                       String path) {
@@ -207,8 +203,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
   }
   
   @Override
-  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator,
-                                                        Object appContext,
+  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, Object appContext,
                                                         String stackPath,
                                                         ElementDefinition definition,
                                                         StructureDefinition structure,
@@ -224,8 +219,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
   }
 
   @Override
-  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator,
-                                                        Object appContext,
+  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
                                                         String stackPath,
                                                         ElementDefinition definition,
                                                         StructureDefinition structure,

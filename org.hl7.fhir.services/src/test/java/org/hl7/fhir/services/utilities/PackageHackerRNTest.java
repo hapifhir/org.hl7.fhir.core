@@ -8,6 +8,8 @@ import org.hl7.fhir.model.core.PackageInformation;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.UriType;
 import org.hl7.fhir.model.core.UrlType;
+import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -228,5 +230,34 @@ class PackageHackerRNTest {
     StructureDefinition sd = makeResourceWithId("string");
     PackageHackerRN.fixPackageResource(sd, null);
     assertEquals("id", sd.getSnapshot().getElementList().get(0).getTypeFirstRep().getExtensionString(ExtensionDefinitions.EXT_FHIR_TYPE));
+  }
+
+  private ValueSet makeDesignationUse() {
+    ValueSet vs = new ValueSet();
+    vs.setUrl("http://hl7.org/fhir/ValueSet/designation-use");
+    vs.setVersion("5.0.0");
+    ConceptSetComponent inc = vs.getCompose().addInclude().setSystem("http://snomed.info/sct");
+    inc.addConcept().setCode("900000000000003001");
+    inc.addConcept().setCode("900000000000013009");
+    return vs;
+  }
+
+  @Test
+  void fixesDesignationUse() {
+    ValueSet vs = makeDesignationUse();
+    PackageHackerRN.fixLoadedResource(vs);
+    PackageHackerRN.fixLoadedResource(vs); // idempotent
+    ConceptSetComponent inc = vs.getCompose().getIncludeList().get(0);
+    assertEquals(3, inc.getConceptList().size());
+    assertEquals("900000000000549004", inc.getConceptList().get(2).getCode());
+    assertEquals("Acceptable", inc.getConceptList().get(2).getDisplay());
+  }
+
+  @Test
+  void leavesOtherValueSetsAlone() {
+    ValueSet vs = makeDesignationUse();
+    vs.setUrl("http://example.org/ValueSet/other");
+    PackageHackerRN.fixLoadedResource(vs);
+    assertEquals(2, vs.getCompose().getIncludeList().get(0).getConceptList().size());
   }
 }

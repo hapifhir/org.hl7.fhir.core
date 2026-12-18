@@ -51,12 +51,10 @@ import org.hl7.fhir.model.fml.StructureMap.StructureMapStructureComponent;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
 import org.hl7.fhir.model.utilities.formats.IParser;
 import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
-import org.hl7.fhir.services.client.TerminologyClientR6;
-import org.hl7.fhir.services.context.*;
-import org.hl7.fhir.services.utilities.HTMLClientLogger;
-import org.hl7.fhir.services.utilities.PackageHackerRN;
-import org.hl7.fhir.services.utilities.TextClientLogger;
 import org.hl7.fhir.services.validation.IResourceValidator;
+import org.hl7.fhir.utilities.HTMLClientLogger;
+import org.hl7.fhir.services.utilities.PackageHackerRN;
+import org.hl7.fhir.utilities.TextClientLogger;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
@@ -94,6 +92,12 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     IContextResourceLoaderN makeLoaderN(IModelContext context, String version);
   }
 
+  @Deprecated(forRemoval = true)
+  public interface IValidatorFactory {
+    IResourceValidator makeValidator(IWorkerContext ctxt, ValidatorSession session) throws FHIRException;
+    IResourceValidator makeValidator(IWorkerContext ctxts, XVerExtensionManager xverManager, ValidatorSession session) throws FHIRException;
+  }
+
   public class InternalCanonicalResourceProxy extends CanonicalResourceProxy {
 
     public InternalCanonicalResourceProxy(String type, String id, String url, String version) {
@@ -107,11 +111,6 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
 
   }
 
-  public interface IValidatorFactory {
-    IResourceValidator makeValidator(IWorkerContext ctxt, ValidatorSession session) throws FHIRException;
-    IResourceValidator makeValidator(IWorkerContext ctxts, XVerExtensionManager xverManager, ValidatorSession session) throws FHIRException;
-  }
-
   public interface ILoadFilter {
     boolean isOkToLoad(Resource resource);
     boolean isOkToLoad(String resourceType);
@@ -121,7 +120,6 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   private String revision;
   private String date;
   private boolean progress;
-  @Getter @Setter private IValidatorFactory validatorFactory;
 
   @Getter private final List<String> loadedPackages = new ArrayList<>();
   private boolean canNoTS;
@@ -130,6 +128,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   private IPackageCacheManager packageCacheManager;
   @Getter @Setter private ILoaderFactory loaderFactory;
   @Getter PackageLoadController packageLoadController;
+  @Getter @Setter private IValidatorFactory validatorFactory;
 
   private SimpleWorkerContext(IModelContext context) throws IOException, FHIRException {
     super(context);
@@ -942,12 +941,11 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     return packageCacheManager != null;
   }
 
-
+  @Deprecated(forRemoval = true)
   @Override
   public IResourceValidator newValidator() throws FHIRException {
     if (validatorFactory == null)
       throw new Error(formatMessage(I18nConstants.NO_VALIDATOR_CONFIGURED));
     return validatorFactory.makeValidator(this, xverManager, null).setJurisdiction(JurisdictionUtilities.getJurisdictionCodingFromLocale(Locale.getDefault().getCountry()));
   }
-
 }

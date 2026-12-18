@@ -11,11 +11,10 @@ import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
 import org.hl7.fhir.r5.model.BooleanType;
 import org.hl7.fhir.r5.model.CanonicalResource;
+import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.DataType;
 import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
-import org.hl7.fhir.r5.model.Enumerations.PublicationStatus;
-import org.hl7.fhir.r5.model.Extension;
 import org.hl7.fhir.r5.model.OperationOutcome.IssueType;
 import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.r5.model.Parameters;
@@ -29,8 +28,9 @@ import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.r5.terminologies.expansion.OperationIsTooCostly;
 import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpansionOutcome;
 import org.hl7.fhir.r5.terminologies.validation.VSCheckerException;
-import org.hl7.fhir.utilities.StandardsStatus;
 import org.hl7.fhir.utilities.UserDataNames;
+
+import org.hl7.fhir.r5.utils.DependencyStatus;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -222,31 +222,59 @@ public class ValueSetProcessBase {
     return list;
   }
   
+  /**
+   * Only experimental content can depend on experimental content - though that doesn't matter when what depends on
+   * it is deprecated, withdrawn or retired
+   */
+  private boolean experimentalCanDependOn(CanonicalResource source, DependencyStatus sourceStatus) {
+    return source.getExperimental() || sourceStatus.isEnded();
+  }
+
+  /**
+   * Reports that source depends on a resource whose status it shouldn't depend on (see DependencyStatus.canDependOn), at most
+   * one issue for a resource: deprecated, withdrawn or retired first, then experimental, then draft.
+   *
+   * When the resource is the one in use itself (resource == source: the value set being validated against), what
+   * depends on it is whatever is using it (externalSource), if that is known. A value set that is deprecated,
+   * withdrawn or retired is reported unless that says otherwise; one that is draft or experimental is not reported.
+   *
+   * When it isn't known what depends on the resource at all, everything is reported
+   */
   public void checkCanonical(List<OperationOutcomeIssueComponent> issues, String path, CanonicalResource resource, CanonicalResource source) {
-    if (source == null) {
-      source = this.externalSource;
+    if (resource == null) {
+      return;
     }
-    if (resource != null) {
-      StandardsStatus standardsStatus = ExtensionUtilities.getStandardsStatus(resource);
-      if (standardsStatus == StandardsStatus.DEPRECATED) {
+    boolean self = source == resource;
+    CanonicalResource dependent = self || source == null ? this.externalSource : source;
+    DependencyStatus status = DependencyStatus.of(resource);
+    DependencyStatus dependentStatus = dependent == null ? null : DependencyStatus.of(dependent);
+    boolean statusOk = dependentStatus == null ? status == DependencyStatus.ACTIVE : dependentStatus.canDependOn(status);
+
+    if (status == DependencyStatus.DEPRECATED) {
+      if (!statusOk) {
         addToIssues(issues, makeStatusIssue(path, "deprecated", I18nConstants.MSG_DEPRECATED, resource));
-      } else if (standardsStatus == StandardsStatus.WITHDRAWN) {
+      }
+    } else if (status == DependencyStatus.WITHDRAWN) {
+      if (!statusOk) {
         addToIssues(issues, makeStatusIssue(path, "withdrawn", I18nConstants.MSG_WITHDRAWN, resource));
-      } else if (resource.getStatus() == PublicationStatus.RETIRED) {
+      }
+    } else if (status == DependencyStatus.RETIRED) {
+      if (!statusOk) {
         addToIssues(issues, makeStatusIssue(path, "retired", I18nConstants.MSG_RETIRED, resource));
-      } else if (source != null) {
-        if (resource.getExperimental() && !source.getExperimental()) {
-          addToIssues(issues, makeStatusIssue(path, "experimental", I18nConstants.MSG_EXPERIMENTAL, resource));
-        } else if ((resource.getStatus() == PublicationStatus.DRAFT || standardsStatus == StandardsStatus.DRAFT)
-            && !(source.getStatus() == PublicationStatus.DRAFT || ExtensionUtilities.getStandardsStatus(source) == StandardsStatus.DRAFT)) {
-          addToIssues(issues, makeStatusIssue(path, "draft", I18nConstants.MSG_DRAFT, resource));
-        }
-      } else {
-        if (resource.getExperimental()) {
-          addToIssues(issues, makeStatusIssue(path, "experimental", I18nConstants.MSG_EXPERIMENTAL, resource));
-        } else if ((resource.getStatus() == PublicationStatus.DRAFT || standardsStatus == StandardsStatus.DRAFT)) {
-          addToIssues(issues, makeStatusIssue(path, "draft", I18nConstants.MSG_DRAFT, resource));
-        }
+      }
+    } else if (self) {
+      // nothing is said about a draft or experimental value set that is the one in use
+    } else if (dependent != null) {
+      if (resource.getExperimental() && !experimentalCanDependOn(dependent, dependentStatus)) {
+        addToIssues(issues, makeStatusIssue(path, "experimental", I18nConstants.MSG_EXPERIMENTAL, resource));
+      } else if (!statusOk) {
+        addToIssues(issues, makeStatusIssue(path, "draft", I18nConstants.MSG_DRAFT_SRC_STATUS, resource, dependent));
+      }
+    } else {
+      if (resource.getExperimental()) {
+        addToIssues(issues, makeStatusIssue(path, "experimental", I18nConstants.MSG_EXPERIMENTAL, resource));
+      } else if (status == DependencyStatus.DRAFT) {
+        addToIssues(issues, makeStatusIssue(path, "draft", I18nConstants.MSG_DRAFT, resource));
       }
     }
   }
@@ -260,6 +288,18 @@ public class ValueSetProcessBase {
     iss.get(0).setUserData(UserDataNames.tx_status_msg_value, new UriType(resource.getVersionedUrl()));
     ExtensionUtilities.setStringExtension(iss.get(0), ExtensionDefinitions.EXT_ISSUE_MSG_ID, msg);
     
+    return iss;
+  }
+
+  private List<OperationOutcomeIssueComponent> makeStatusIssue(String path, String id, String msg, CanonicalResource resource, CanonicalResource source) {
+    List<OperationOutcomeIssueComponent> iss = makeIssue(IssueSeverity.INFORMATION, IssueType.BUSINESSRULE, null,
+      context.formatMessage(msg, resource.getVersionedUrl(), source.getVersionedUrl(), resource.fhirType(), source.hasStatus() ? source.getStatus().toCode() : "(no status)", source.fhirType()), OpIssueCode.StatusCheck, null, msg);
+
+    // this is a testing hack - see TerminologyServiceTests
+    iss.get(0).setUserData(UserDataNames.tx_status_msg_name, "warning-"+id);
+    iss.get(0).setUserData(UserDataNames.tx_status_msg_value, new UriType(resource.getVersionedUrl()));
+    ExtensionUtilities.setStringExtension(iss.get(0), ExtensionDefinitions.EXT_ISSUE_MSG_ID, msg);
+
     return iss;
   }
   
@@ -277,31 +317,35 @@ public class ValueSetProcessBase {
     }    
   }
 
+  /**
+   * As checkCanonical for issues, for an expansion: the value set being expanded (source) depends on resource, and
+   * what is found goes in the expansion's parameters. The value set being expanded itself (resource == source) is
+   * reported if it is deprecated, withdrawn or retired
+   */
   public void checkCanonical(ValueSetExpansionComponent params, CanonicalResource resource, ValueSet source) {
-    if (resource != null) {
-      StandardsStatus standardsStatus = ExtensionUtilities.getStandardsStatus(resource);
-      if (standardsStatus == StandardsStatus.DEPRECATED) {
-        if (!params.hasParameterValue("warning-deprecated", resource.getVersionedUrl())) {
-          params.addParameter("warning-deprecated", new UriType(resource.getVersionedUrl()));
-        } 
-      } else if (standardsStatus == StandardsStatus.WITHDRAWN) {
-        if (!params.hasParameterValue("warning-withdrawn", resource.getVersionedUrl())) {
-          params.addParameter("warning-withdrawn", new UriType(resource.getVersionedUrl()));
-        } 
-      } else if (resource.getStatus() == PublicationStatus.RETIRED) {
-        if (!params.hasParameterValue("warning-retired", resource.getVersionedUrl())) {
-          params.addParameter("warning-retired", new UriType(resource.getVersionedUrl()));
-        } 
-      } else if (resource.getExperimental() && !source.getExperimental()) {
-        if (!params.hasParameterValue("warning-experimental", resource.getVersionedUrl())) {
-          params.addParameter("warning-experimental", new UriType(resource.getVersionedUrl()));
-        }         
-      } else if ((resource.getStatus() == PublicationStatus.DRAFT || standardsStatus == StandardsStatus.DRAFT)
-          && !(source.getStatus() == PublicationStatus.DRAFT || ExtensionUtilities.getStandardsStatus(source) == StandardsStatus.DRAFT)) {
-        if (!params.hasParameterValue("warning-draft", resource.getVersionedUrl())) {
-          params.addParameter("warning-draft", new UriType(resource.getVersionedUrl()));
-        }         
-      }
+    if (resource == null) {
+      return;
+    }
+    boolean self = source == resource;
+    DependencyStatus status = DependencyStatus.of(resource);
+    DependencyStatus sourceStatus = self ? null : DependencyStatus.of(source);
+    boolean statusOk = sourceStatus == null ? status == DependencyStatus.ACTIVE : sourceStatus.canDependOn(status);
+    String name = null;
+    if (status == DependencyStatus.DEPRECATED) {
+      name = statusOk ? null : "warning-deprecated";
+    } else if (status == DependencyStatus.WITHDRAWN) {
+      name = statusOk ? null : "warning-withdrawn";
+    } else if (status == DependencyStatus.RETIRED) {
+      name = statusOk ? null : "warning-retired";
+    } else if (self) {
+      // nothing is said about a draft or experimental value set that is the one being expanded
+    } else if (resource.getExperimental() && !experimentalCanDependOn(source, sourceStatus)) {
+      name = "warning-experimental";
+    } else if (!statusOk) {
+      name = "warning-draft";
+    }
+    if (name != null && !params.hasParameterValue(name, resource.getVersionedUrl())) {
+      params.addParameter(name, new UriType(resource.getVersionedUrl()));
     }
   }
 
@@ -435,15 +479,26 @@ public class ValueSetProcessBase {
     return ModifierExtensionFinder.find(compose) != null;
   }
 
+  /** adds each of the items that isn't in the list already, in order */
+  protected static <T> void addAllDistinct(List<T> list, java.util.Collection<? extends T> items) {
+    for (T item : items) {
+      if (!list.contains(item)) {
+        list.add(item);
+      }
+    }
+  }
+
   /**
    * Whether a value set's stored expansion (ValueSet.expansion) is what the value set has in it - for expanding it,
    * and for checking a code is in it. The compose overrides the stored expansion: a stored expansion may have been
    * made from other code system versions, or just be wrong, and there's no telling without expanding the compose.
    * So it's used only when the compose can't be: there isn't one, it has a modifier extension (none are
-   * understood), or a code system it includes isn't available (not here, and there's no terminology server to ask)
+   * understood), or a code system it includes, or a value set it imports, isn't available (not here, and there's no terminology server to ask)
    * (#2664). Whether it can answer a particular request is then StoredExpansionChecker's question
+   *
+   * @param expParams the parameters of the request (for the versions of imported value sets they pin). Can be null
    */
-  protected boolean storedExpansionIsTheAnswer(ValueSet vs, boolean noServer) {
+  protected boolean storedExpansionIsTheAnswer(ValueSet vs, boolean noServer, Parameters expParams) {
     if (!vs.hasExpansion()) {
       return false;
     }
@@ -460,28 +515,46 @@ public class ValueSetProcessBase {
           return true;
         }
       }
+      if (noServer) {
+        // the same goes for a value set it imports
+        for (CanonicalType uri : inc.getValueSet()) {
+          // (the version of it the request's default-valueset-version picks, as everywhere else an import is followed)
+          String url = expParams == null ? getCu().pinValueSet(uri.getValue()) : getCu().pinValueSet(uri.getValue(), expParams);
+          if (context.findTxResource(ValueSet.class, url, ExtensionUtilities.getVersionResolutionRules(uri), null, vs) == null) {
+            return true;
+          }
+        }
+      }
     }
     return false;
   }
 
   /**
    * As checkValueSetModifiers, for a code system: each supplement merged into it is checked as itself (the
-   * issue names the supplement, and the path is in the supplement), and then the code system
+   * issue names the supplement, and the path is in the supplement), and then the code system.
+   *
+   * A supplement has the case sensitivity of the code system it supplements. It needn't state caseSensitive, but
+   * one that does, and says something else, can't be used: the request is refused in the same way
    */
   @SuppressWarnings("unchecked")
   protected void checkCodeSystemModifiers(CodeSystem cs) {
     if (cs == null) {
       return;
     }
+    CodeSystem base = cs.hasUserData(UserDataNames.CS_SUPPLEMENT_BASE) ? (CodeSystem) cs.getUserData(UserDataNames.CS_SUPPLEMENT_BASE) : cs;
     if (cs.hasUserData(UserDataNames.CS_SUPPLEMENT_LIST)) {
       for (CodeSystem supplement : (List<CodeSystem>) cs.getUserData(UserDataNames.CS_SUPPLEMENT_LIST)) {
         checkOneCodeSystemModifiers(supplement);
+        if (supplement.hasCaseSensitive() && supplement.getCaseSensitive() != base.getCaseSensitive()) {
+          throw failWithRequestIssue(IssueType.INVALID, OpIssueCode.InvalidData, "CodeSystem.caseSensitive", I18nConstants.CODESYSTEM_CS_SUPP_CASE_SENSITIVE,
+              supplement.getVersionedUrl(), String.valueOf(supplement.getCaseSensitive()), base.getVersionedUrl(), String.valueOf(base.getCaseSensitive()));
+        }
       }
     }
     // a code system with supplements merged in is a new copy each time (CodeSystemUtilities.mergeSupplements):
     // look at the code system it was made from, and the supplements, each of which caches what was found in it.
     // What the merge adds comes from the supplements, so the copy has nothing in it that they don't
-    checkOneCodeSystemModifiers(cs.hasUserData(UserDataNames.CS_SUPPLEMENT_BASE) ? (CodeSystem) cs.getUserData(UserDataNames.CS_SUPPLEMENT_BASE) : cs);
+    checkOneCodeSystemModifiers(base);
   }
 
   private void checkOneCodeSystemModifiers(CodeSystem cs) {

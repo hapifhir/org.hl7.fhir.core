@@ -34,26 +34,25 @@ import java.util.*;
  * Very Simple RESTful client. This is purely for use in the standalone tools
  * jar packages. It doesn't support many features, only what the tools need.
  * <p>
- * To use, initialize class and set base service URI as follows:
+ * To use, create it with the address of the server and a user agent:
  *
- * <pre>
- * <code>
- * FHIRSimpleClient fhirClient = new FHIRSimpleClient();
- * fhirClient.initialize("http://my.fhir.domain/myServiceRoot");
- * </code>
- * </pre>
+ * <pre><code>
+ * FHIRToolingClient fhirClient = new FHIRToolingClient("http://my.fhir.domain/myServiceRoot", "fhir/my-tool");
+ * </code></pre>
  * <p>
  * Default Accept and Content-Type headers are application/fhir+xml and
  * application/fhir+json.
  * <p>
- * These can be changed by invoking the following setter functions:
- *
- * <pre>
- * <code>
- * setPreferredResourceFormat()
- * setPreferredFeedFormat()
- * </code>
- * </pre>
+ * The format can be changed with setPreferredResourceFormat(), before the client is frozen.
+ * <p>
+ * <b>Threads and freezing.</b> A client is set up first, and then used, and it can be used by several threads
+ * at once. A client that is shared is frozen (freeze()): after that, every setter of its configuration - the
+ * client headers, the format, the languages, the request id provider, the timeouts, the maximum record count,
+ * the network client, the address - throws an IllegalStateException. Some things can change at any time,
+ * frozen or not: the cache id (setCacheId), which the server issues and can lose while the client is in use,
+ * and the user agent, logger, retry count and timeout factor, which a worker context passes on to its clients
+ * whenever the application sets them. A terminology client manager freezes every client it owns.
+ * See FHIRBaseToolingClient
  * <p>
  * TODO Review all sad paths.
  *
@@ -69,38 +68,46 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   private String base;
   private ResourceAddress resourceAddress;
-  @Setter
-  private ResourceFormat preferredResourceFormat;
+  private volatile ResourceFormat preferredResourceFormat;
   private int maxResultSetSize = -1;// _count
   @Getter
-  @Setter
-  private Client client = new Client();
-  private List<HTTPHeader> headers = new ArrayList<>();
+  private volatile Client client = new Client();
 
-  @Getter @Setter
-  private String userAgent;
-  @Setter
-  private String acceptLanguage;
 
-  @Getter @Setter
-  private ITerminologyRequestIdProvider requestIdProvider;
 
-  @Setter
-  private String contentLanguage;
-  private int useCount;
   
   // Pass endpoint for client - URI
   public FHIRToolingClient(String baseServiceUrl, String userAgent) throws URISyntaxException {
     preferredResourceFormat = ResourceFormat.RESOURCE_JSON;
-    this.userAgent = userAgent;
+    setUserAgent(userAgent);
     initialize(baseServiceUrl);
   }
 
+  /**
+   * The address of the server. Part of the client's configuration: throws an IllegalStateException once the client is frozen (see freeze())
+   */
   public void initialize(String baseServiceUrl) throws URISyntaxException {
+    checkNotFrozen("address");
     base = baseServiceUrl;
     client.setBase(base);
     resourceAddress = new ResourceAddress(baseServiceUrl);
     this.maxResultSetSize = -1;
+  }
+
+  /**
+   * The format (JSON or XML) of requests, and the one asked for in responses. Part of the client's configuration: throws an IllegalStateException once the client is frozen (see freeze())
+   */
+  public void setPreferredResourceFormat(ResourceFormat preferredResourceFormat) {
+    checkNotFrozen("format");
+    this.preferredResourceFormat = preferredResourceFormat;
+  }
+
+  /**
+   * The object that makes the HTTP requests (replaced in tests). Part of the client's configuration: throws an IllegalStateException once the client is frozen (see freeze())
+   */
+  public void setClient(Client client) {
+    checkNotFrozen("network client");
+    this.client = client;
   }
 
   public String getPreferredResourceFormat() {
@@ -111,7 +118,11 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
     return maxResultSetSize;
   }
 
+  /**
+   * The maximum number of results to ask for (_count). Part of the client's configuration: throws an IllegalStateException once the client is frozen (see freeze())
+   */
   public void setMaximumRecordCount(int maxResultSetSize) {
+    checkNotFrozen("maximum record count");
     this.maxResultSetSize = maxResultSetSize;
   }
 
@@ -638,6 +649,9 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
     return client.getLogger();
   }
 
+  /**
+   * Where requests and responses are logged. Can be set at any time, frozen or not: it takes effect for the requests that follow
+   */
   public void setLogger(ToolingClientLogger logger) {
     client.setLogger(logger);
   }
@@ -646,38 +660,14 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
     return client.getRetryCount();
   }
 
+  /**
+   * How many times a failed request is tried again. Can be set at any time, frozen or not: it takes effect for the requests that follow
+   */
   public void setRetryCount(int retryCount) {
     client.setRetryCount(retryCount);
   }
 
-  public void setClientHeaders(Iterable<HTTPHeader> headers) {
-    this.headers = new ArrayList<>();
-    headers.forEach(this.headers::add);
-  }
 
-  private Iterable<HTTPHeader> generateHeaders(boolean hasBody) {
-    // Add any other headers
-    List<HTTPHeader> headers = new ArrayList<>(this.headers);
-    if (!Utilities.noString(userAgent)) {
-      headers.add(new HTTPHeader("User-Agent",userAgent));
-    }
-
-    if (!Utilities.noString(acceptLanguage)) {
-      headers.add(new HTTPHeader("Accept-Language", acceptLanguage));
-    }
-
-    if (hasBody && !Utilities.noString(contentLanguage)) {
-      headers.add(new HTTPHeader("Content-Language",contentLanguage));
-    }
-    if (requestIdProvider != null) {
-      String header = requestIdProvider.getRequestId();
-      if (header != null) {
-        headers.add(new HTTPHeader("X-Request-Id", header));
-      }
-    }
-
-    return headers;
-  }
 
   public String getServerVersion() {
     return getCapabilitiesStatementQuick().getSoftware().getVersion();
@@ -704,13 +694,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
     return (T) result.getPayload();
   }
 
-  public int getUseCount() {
-    return useCount;
-  }
 
-  private void recordUse() {
-    useCount++;    
-  }
 
   public Parameters subsumes(Map<String, String> params) {
     recordUse();

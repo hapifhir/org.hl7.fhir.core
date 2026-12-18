@@ -134,8 +134,7 @@ public interface IValidationPolicyAdvisor {
   public enum ResourceValidationAction {
     BaseType,
     StatedProfiles,
-    MetaProfiles,
-    GlobalProfiles
+    MetaProfiles
   }
 
   EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator,

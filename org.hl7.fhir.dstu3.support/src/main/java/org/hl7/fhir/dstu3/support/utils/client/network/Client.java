@@ -17,8 +17,8 @@ public class Client {
 
   public static final String DEFAULT_CHARSET = "UTF-8";
   private static final long DEFAULT_TIMEOUT = 5000;
-  private ToolingClientLogger logger;
-  private int retryCount;
+  private volatile ToolingClientLogger logger;
+  private volatile int retryCount;
   private long timeout = DEFAULT_TIMEOUT;
   private String base;
   

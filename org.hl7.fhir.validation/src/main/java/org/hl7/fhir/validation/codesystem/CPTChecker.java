@@ -16,8 +16,8 @@ import javax.annotation.Nonnull;
 
 public class CPTChecker extends CodeSystemChecker {
 
-  public CPTChecker(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, List<ValidationMessage> errors, ValidatorSession session) {
-    super(context, settings, xverManager, errors, session);
+  public CPTChecker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors) {
+    super(context, xverManager, errors);
   }
   
   @Override

@@ -1,5 +1,12 @@
 package org.hl7.fhir.validation.codesystem;
 
+import org.hl7.fhir.validation.ValidationFrame;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+
+import javax.annotation.Nonnull;
+
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.validation.ValidatorSession;
@@ -26,8 +33,8 @@ public class SnomedCTChecker extends CodeSystemChecker {
   private boolean hasTag = false;
   private List<String> tags = new ArrayList<>();
   
-  public SnomedCTChecker(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, List<ValidationMessage> errors, ValidatorSession session) {
-    super(context, settings, xverManager, errors, session);
+  public SnomedCTChecker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors) {
+    super(context, xverManager, errors);
   }
   
   public void checkConcept(String code, String display) {
@@ -49,9 +56,9 @@ public class SnomedCTChecker extends CodeSystemChecker {
       }      
     }
   }
-  public void finish(Element inc, NodeStack stack) {
-    super.finish(inc, stack);
-    hint(errors, "2023-07-21", IssueType.BUSINESSRULE, inc.line(), inc.col(), stack.getLiteralPath(), !(noTag && hasTag), I18nConstants.VALUESET_CONCEPT_DISPLAY_SCT_TAG_MIXED, tags.toString(), noTags.toString());           
+  public void finish(ValidationFrame frame, Element inc, NodeStack stack) {
+    super.finish(frame, inc, stack);
+    hint(frame, errors, "2023-07-21", IssueType.BUSINESSRULE, inc.line(), inc.col(), stack.getLiteralPath(), !(noTag && hasTag), I18nConstants.VALUESET_CONCEPT_DISPLAY_SCT_TAG_MIXED, tags.toString(), noTags.toString());           
   }
 
   @Override

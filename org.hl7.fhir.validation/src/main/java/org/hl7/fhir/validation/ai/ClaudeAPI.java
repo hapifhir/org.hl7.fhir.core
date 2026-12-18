@@ -17,7 +17,7 @@ import java.util.List;
 public class ClaudeAPI extends AIAPI {
 
   private static final String API_URL = "https://api.anthropic.com/v1/messages";
-  private static final String MODEL = "claude-3-5-sonnet-20241022";
+  private static final String MODEL = "claude-sonnet-5-5";
   private String model;
 
   protected ClaudeAPI(JsonObject config) {
@@ -52,7 +52,7 @@ public class ClaudeAPI extends AIAPI {
       }
 
       StringBuilder systemPrompt = new StringBuilder();
-      for (String s : config.forceArray("prompt").asStrings()) {
+      for (String s : config.forceArray("system-prompt").asStrings()) {
         systemPrompt.append(s);
         systemPrompt.append("\n");
       }

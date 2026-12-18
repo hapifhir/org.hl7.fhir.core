@@ -41,6 +41,12 @@ public class CIBuildClient {
    **/
   private final Map<String, String> ciPackageUrls = new HashMap<>();
 
+  /**
+   * Why the list of builds (qas.json) couldn't be read, the last time it was asked for; null when it
+   * was read. Without it, there are no builds to load, and the error says why
+   */
+  private String ciQueryError;
+
   public CIBuildClient() {
    this(DEFAULT_ROOT_URL, DEFAULT_CI_QUERY_INTERVAL, false);
   }
@@ -135,14 +141,14 @@ public class CIBuildClient {
       String npid = id.substring(0, id.lastIndexOf("."));
       String url = ciPackageUrls.get(npid);
       if (url == null) {
-        throw new FHIRException("The package '" + id + "' has no entry on the current build server (" + ciPackageUrls + ")");        
+        throw new FHIRException(noEntryMessage(id));
       } else {
         url = Utilities.pathURL(url, id+".tgz");
         InputStream stream = fetchFromUrlSpecific(url);
         return new BasePackageCacheManager.InputStreamWithSrc(stream, url, "current");
       }
     } else {
-      throw new FHIRException("The package '" + id + "' has no entry on the current build server (" + ciPackageUrls + ")");
+      throw new FHIRException(noEntryMessage(id));
     }
   }
 
@@ -156,17 +162,32 @@ public class CIBuildClient {
     }
   }
 
+  /**
+   * The error for a package the build server has no build of: or, when the list of builds couldn't
+   * be read, that it couldn't, and why - the server not being reachable isn't the package's fault
+   */
+  private String noEntryMessage(String id) {
+    if (ciQueryError != null) {
+      return "Unable to load the package '" + id + "' from the current build server: the list of builds at " + rootUrl + "/ig/qas.json could not be read (" + ciQueryError + ")";
+    } else {
+      return "The package '" + id + "' has no entry on the current build server (" + rootUrl + ")";
+    }
+  }
+
   private void checkCIServerQueried() {
     if (System.currentTimeMillis() - ciLastQueriedTimeStamp > ciQueryInterval) {
       try {
         updateFromCIServer();
+        ciQueryError = null;
       } catch (Exception e) {
         try {
           // we always pause a second and try again - the most common reason to be here is that the file was being changed on the server
           Thread.sleep(1000);
           updateFromCIServer();
+          ciQueryError = null;
         } catch (Exception e2) {
-          log.debug("Error connecting to build server - running without build (" + e2.getMessage() + ")");
+          ciQueryError = e2.getMessage() == null ? e2.getClass().getSimpleName() : e2.getMessage();
+          log.debug("Error connecting to build server - running without build (" + ciQueryError + ")");
         }
       }
     }

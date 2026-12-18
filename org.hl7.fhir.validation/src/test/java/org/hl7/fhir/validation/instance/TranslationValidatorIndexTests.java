@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance;
 
+import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.ConceptMap;
@@ -9,6 +10,7 @@ import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.junit.jupiter.api.Test;
@@ -34,12 +36,12 @@ class TranslationValidatorIndexTests {
   }
 
   private static List<ValidationMessage> check(SimpleWorkerContext ctxt, String source, String target) {
-    TranslationValidator tv = new TranslationValidator(new BaseValidator(ctxt, new ValidatorSettings(), null, null));
+    TranslationValidator tv = new TranslationValidator(new BaseValidator(ctxt, null));
     CodeableConcept cc = new CodeableConcept(ctxt.getModelContext());
     cc.addCoding().setSystem(source).setCode("x");
     cc.addCoding().setSystem(target).setCode("y");
     List<ValidationMessage> errors = new ArrayList<>();
-    tv.checkCodeableConcept(errors, org.mockito.Mockito.mock(NodeStack.class), cc);
+    tv.checkCodeableConcept(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors), errors, org.mockito.Mockito.mock(NodeStack.class), cc);
     return errors;
   }
 

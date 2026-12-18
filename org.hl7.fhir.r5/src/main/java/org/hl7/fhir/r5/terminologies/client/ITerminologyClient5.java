@@ -43,6 +43,18 @@ import java.io.IOException;
 import java.util.EnumSet;
 import java.util.Map;
 
+/**
+ * A terminology server, as the worker context uses it, whatever version of FHIR the server speaks.
+ * <p>
+ * <b>Threads and freezing.</b> A client is set up first, and then used, and it is used by every thread that uses
+ * the worker context. Its configuration - the client headers, the format, the languages, the request id provider -
+ * is set before it is shared, and once it is frozen (freeze()) the setters for those throw an IllegalStateException.
+ * A terminology client manager freezes every client it owns, so code that is handed a client by a manager (or by a
+ * TerminologyClientContext) can't reconfigure it. What can still be set, at any time and from any thread, is the
+ * cache id (setCacheId), which changes while the client is in use, and the user agent, logger, retry count and
+ * timeout factor, which the worker context passes on whenever the application sets them. Each setter says which
+ * kind it is.
+ */
 public interface ITerminologyClient5 {
   public enum CacheControlMode {START_CACHE, END_CACHE;
 
@@ -77,12 +89,27 @@ public interface ITerminologyClient5 {
    * resources to front-load on start, or be null.
    */
   Parameters cacheControl(CacheControlMode mode, Parameters body) throws FHIRException, IOException;
+  /**
+   * Multiplies the default timeouts. Can be set at any time, frozen or not: it takes effect for the requests that follow
+   */
   ITerminologyClient5 setTimeoutFactor(int i) throws FHIRException;
   ToolingClientLogger getLogger();
+  /**
+   * Where requests and responses are logged. Can be set at any time, frozen or not: it takes effect for the requests that follow
+   */
   ITerminologyClient5 setLogger(ToolingClientLogger txLog) throws FHIRException;
   int getRetryCount() throws FHIRException;
+  /**
+   * How many times a failed request is tried again. Can be set at any time, frozen or not: it takes effect for the requests that follow
+   */
   ITerminologyClient5 setRetryCount(int retryCount) throws FHIRException;
+  /**
+   * The format (JSON or XML) of requests and responses. Part of the client's configuration: throws an IllegalStateException once the client is frozen (see freeze())
+   */
   ITerminologyClient5 setFormat(ResourceFormat fmt) throws FHIRException;
+  /**
+   * What supplies the X-Request-Id header of each request. Part of the client's configuration: throws an IllegalStateException once the client is frozen (see freeze())
+   */
   ITerminologyClient5 setRequestIdProvider(ITerminologyRequestIdProvider provider) throws FHIRException;
   CapabilityStatement getCapabilitiesStatement() throws FHIRException;
   CapabilityStatement getCapabilitiesStatementQuick() throws FHIRException;
@@ -94,15 +121,46 @@ public interface ITerminologyClient5 {
   CanonicalResource read(String type, String id);
   Iterable<HTTPHeader> getClientHeaders();
 
-  // setClientHeaders resets the client headers completely,
-  // it is intended to be used at startup
+  /**
+   * Replaces the client headers completely. For use while the client is being set up: once the client is
+   * frozen, this throws an IllegalStateException. The cache id is not a client header - see setCacheId
+   */
   ITerminologyClient5 setClientHeaders(ClientHeaders clientHeaders);
-  // Add a single persistent client header (e.g. x-cache-id) without replacing the rest.
-  // note that setClientHeaders will clear any headers added this way
+
+  /**
+   * Adds a single client header, without replacing the rest (setClientHeaders clears any headers added this way).
+   * For use while the client is being set up: once the client is frozen, this throws an IllegalStateException
+   */
   ITerminologyClient5 addClientHeader(HTTPHeader header);
 
+  /**
+   * The id of the cache the server keeps for this client (null for none), sent on every request as the
+   * X-Cache-Id header. Unlike the rest of the client's configuration this changes while the client is in use -
+   * the server issues the id, and can lose it - so it can be set at any time, from any thread, frozen or not
+   */
+  ITerminologyClient5 setCacheId(String cacheId);
+  String getCacheId();
+
+  /**
+   * The client is set up, and is about to be shared between threads: from now on, changing its configuration
+   * (headers, format, languages, request id provider) throws an IllegalStateException. The cache id, the user
+   * agent, the logger, the retry count and the timeout factor can still be set. A terminology client manager
+   * freezes every client it owns
+   */
+  void freeze();
+  boolean isFrozen();
+
+  /**
+   * The User-Agent header of every request. Can be set at any time, frozen or not: it takes effect for the requests that follow
+   */
   ITerminologyClient5 setUserAgent(String userAgent);
+  /**
+   * The Accept-Language header of every request. Part of the client's configuration: throws an IllegalStateException once the client is frozen (see freeze())
+   */
   ITerminologyClient5 setAcceptLanguage(String lang);
+  /**
+   * The Content-Language header of every request that has a body. Part of the client's configuration: throws an IllegalStateException once the client is frozen (see freeze())
+   */
   ITerminologyClient5 setContentLanguage(String lang);
   String getUserAgent();
   int getUseCount();

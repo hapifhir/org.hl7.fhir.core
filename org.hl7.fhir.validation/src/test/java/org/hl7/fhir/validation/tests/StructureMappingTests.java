@@ -17,7 +17,6 @@ import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.hl7.fhir.validation.ValidationEngine;
-import org.hl7.fhir.validation.instance.InstanceValidatorFactory;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -78,9 +77,6 @@ public class StructureMappingTests {
         System.out.println("generate snapshot for " + sd.getUrl());
         new ContextUtilities(context).generateSnapshot(sd);
       }
-    }
-    if (context.getValidatorFactory() == null) {
-      context.setValidatorFactory(new InstanceValidatorFactory());
     }
   }
 

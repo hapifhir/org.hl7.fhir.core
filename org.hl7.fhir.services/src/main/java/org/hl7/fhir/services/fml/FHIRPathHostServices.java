@@ -1,6 +1,10 @@
 package org.hl7.fhir.services.fml;
 
-import org.apache.commons.lang3.NotImplementedException;
+import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses;
+import org.hl7.fhir.services.fhirpath.IHostApplicationServices;
+import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.PathEngineException;
 import org.hl7.fhir.model.Base;
@@ -8,14 +12,7 @@ import org.hl7.fhir.model.core.Identifier;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.VersionResolutionRules;
-import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses;
-import org.hl7.fhir.services.fhirpath.IHostApplicationServices;
-import org.hl7.fhir.services.fhirpath.TypeDetails;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
-import org.hl7.fhir.utilities.validation.ValidationMessage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -87,26 +84,13 @@ public class FHIRPathHostServices implements IHostApplicationServices {
     return structureMapTools.getServices().resolveReference(appContext, url);
   }
 
-  private boolean noErrorValidationMessages(List<ValidationMessage> valerrors) {
-    boolean ok = true;
-    for (ValidationMessage v : valerrors)
-      ok = ok && !v.getLevel().isError();
-    return ok;
-  }
-
+  /**
+   * These host services have no validator, so they can't evaluate conformsTo(). Code that can reach a validator
+   * uses a subclass that overrides this, and gives it to the StructureMapTools with setHostServices()
+   */
   @Override
   public boolean conformsToProfile(FHIRPathEngine engine, Object appContext, Base item, String url) throws FHIRException {
-    IResourceValidator val = engine.getWorker().newValidator();
-    List<ValidationMessage> valerrors = new ArrayList<ValidationMessage>();
-    if (item instanceof Resource) {
-      val.validate(appContext, valerrors, (Resource) item, url);
-      return noErrorValidationMessages(valerrors);
-    }
-    if (item instanceof Element) {
-      val.validate(appContext, valerrors, null, (Element) item, url);
-      return noErrorValidationMessages(valerrors);
-    }
-    throw new NotImplementedException("Not done yet (FHIRPathHostServices.conformsToProfile), when item is not element or not resource");
+    throw new FHIRException("Unable to evaluate conformsTo('"+url+"'): no validation service is provided");
   }
 
   @Override

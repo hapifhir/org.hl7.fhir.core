@@ -3,6 +3,8 @@ package org.hl7.fhir.r4b.utils.client.network;
 import org.hl7.fhir.r4b.formats.IParser;
 import org.hl7.fhir.r4b.formats.JsonParser;
 import org.hl7.fhir.r4b.formats.XmlParser;
+import org.hl7.fhir.r4b.model.Bundle;
+import org.hl7.fhir.r4b.model.Narrative;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.utils.client.EFhirClientException;
 
@@ -20,15 +22,25 @@ public class ByteUtils {
     try {
       baos = new ByteArrayOutputStream();
       IParser parser = null;
+      // noXhtml (a terminology operation): the narrative is left out altogether, the text
+      // element with it. A server has no use for it, and an IG's code system can carry
+      // megabytes of it
       if (isJson) {
-        parser = new JsonParser();
+        parser = noXhtml ? new JsonParser() {
+          @Override
+          protected void composeNarrative(String name, Narrative element) {
+            // not sent
+          }
+        } : new JsonParser();
       } else {
-        parser = new XmlParser();
+        parser = noXhtml ? new XmlParser() {
+          @Override
+          protected void composeNarrative(String name, Narrative element) {
+            // not sent
+          }
+        } : new XmlParser();
       }
       parser.setOutputStyle(pretty ? IParser.OutputStyle.PRETTY : IParser.OutputStyle.NORMAL);
-      if (noXhtml) {
-        parser.setSuppressXhtml("Narrative removed");
-      }      
       parser.compose(baos, resource);
       baos.close();
       byteArray = baos.toByteArray();

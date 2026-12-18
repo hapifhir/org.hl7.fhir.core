@@ -79,7 +79,7 @@ paths:
         Every query parameter is optional, but an **unrecognised** parameter name is an error:
         the request fails with `400` and an `OperationOutcome` reading
         `Unable to process param <name>=<value>`. The same `400` is returned when a value cannot
-        be parsed (`bestPractice`, `resourceIdRule`, and the three numeric
+        be parsed (`bestPractice`, `resourceIdRule`, `displayWarnings`, and the three numeric
         parameters).
 
         Enum values are case sensitive where the underlying enum is matched by name
@@ -190,6 +190,14 @@ paths:
             Treat an unknown code system behind a required binding as an error instead of a
             warning.
           schema: { type: boolean, default: false }
+        - name: displayWarnings
+          in: query
+          description: >-
+            Whether a display that isn't a valid display for its code is a warning (`true`) or an
+            error (`false`). When it's not given, the server's own setting applies
+            (`-display-issues-are-warnings` when the server is started). Any value other than `true`
+            or `false` is a `400`.
+          schema: { type: boolean }
         - name: forPublication
           in: query
           description: Also check conformance with the `Shareable*` profiles.

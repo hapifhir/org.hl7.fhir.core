@@ -1,5 +1,12 @@
 package org.hl7.fhir.validation.codesystem;
 
+import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
+import org.hl7.fhir.validation.ValidationFrame;
+import java.util.EnumSet;
+import java.util.List;
+
+import javax.annotation.Nonnull;
+
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.validation.ValidatorSession;
@@ -27,8 +34,13 @@ public abstract class CodeSystemChecker extends BaseValidator {
   private boolean hasDisplay = false;
   protected List<ValidationMessage> errors;
 
-  protected CodeSystemChecker(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, List<ValidationMessage> errors, ValidatorSession session) {
-    super(context, settings, xverManager, session);
+  @Override
+  protected Source messageSource() {
+    return Source.TerminologyEngine; // terminology logic, inside the instance validator
+  }
+
+  protected CodeSystemChecker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors) {
+    super(context, xverManager);
     this.errors = errors;
   }
 
@@ -40,8 +52,8 @@ public abstract class CodeSystemChecker extends BaseValidator {
     }      
   }
 
-  public void finish(Element inc, NodeStack stack) {
-    hint(errors, "2023-07-21", IssueType.BUSINESSRULE, inc.line(), inc.col(), stack.getLiteralPath(), !(noDisplay && hasDisplay), I18nConstants.VALUESET_CONCEPT_DISPLAY_PRESENCE_MIXED);           
+  public void finish(ValidationFrame frame, Element inc, NodeStack stack) {
+    hint(frame, errors, "2023-07-21", IssueType.BUSINESSRULE, inc.line(), inc.col(), stack.getLiteralPath(), !(noDisplay && hasDisplay), I18nConstants.VALUESET_CONCEPT_DISPLAY_PRESENCE_MIXED);           
   }
 
   /** 

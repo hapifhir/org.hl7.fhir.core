@@ -4337,7 +4337,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       sdMapCache.put(url, sdCache); 
       String webroot = sd.getUserString(UserDataNames.render_webroot); 
       for (ElementDefinition e : sd.getSnapshot().getElement()) { 
-        context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, e, false); 
+        context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, e, sd, false); 
         sdCache.put(e.getId(), e); 
       } 
     } 

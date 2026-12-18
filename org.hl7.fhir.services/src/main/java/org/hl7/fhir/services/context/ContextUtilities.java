@@ -4,6 +4,9 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities.TargetPageSet;
+import org.hl7.fhir.services.xver.XVerExtensionManager;
+import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
@@ -52,9 +55,9 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
   @Getter
   @Setter
   private Set<String> localFileNames;
-  @Getter
-  @Setter
-  private Set<String> masterSourceNames;
+
+  @Getter private List<TargetPageSet> targetPageSets = new ArrayList<>();
+
 
   public ContextUtilities(IWorkerContext context) {
     super();
@@ -273,7 +276,7 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
       pu.setForPublication(context.isForPublication());
       pu.setSuppressedMappings(suppressedMappings);
       pu.setLocalFileNames(localFileNames);
-      pu.setMasterSourceFileNames(masterSourceNames);
+      pu.getTargetPageSets().addAll(targetPageSets);
       if (xverManager == null) {
         xverManager = XVerExtensionManagerFactory.createExtensionManager(context);
       }

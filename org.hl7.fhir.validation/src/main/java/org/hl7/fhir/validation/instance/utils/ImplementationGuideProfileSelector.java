@@ -5,10 +5,7 @@ import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.Enumerations.BindingStrength;
 import org.hl7.fhir.model.core.ImplementationGuide.ImplementationGuideDefinitionResourceComponent;
 import org.hl7.fhir.model.core.ImplementationGuide.ImplementationGuideDependsOnComponent;
-import org.hl7.fhir.model.core.ImplementationGuide.ImplementationGuideGlobalComponent;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.utilities.Utilities;
@@ -25,13 +22,14 @@ import java.util.*;
  *
  * A profile applies to a resource when, in the IG or any of its dependencies (as far as they are loaded):
  * <ul>
- *   <li>it is a global profile for the resource's type, or</li>
  *   <li>it is a profile on the resource's type that constrains the resource's code (code, vaccineCode or medication), and
  *   the resource's code meets every one of those constraints. The constraints are: a fixed or pattern CodeableConcept on
  *   the code (each of its codings must be in the resource's code); a required binding on the code (the code must be in the
  *   value set); and slices on code.coding with min &gt;= 1 that fix (or pattern) a Coding, or its system (and code) - the
  *   resource's code must have a coding with that system (and code) - or that have a required binding</li>
  * </ul>
+ *
+ * ImplementationGuide.global is not considered: the validator ignores global profiles altogether.
  *
  * (An IG can also map profiles to resources with the profile-mapping extension; no IG does that yet, so it is ignored.)
  *
@@ -42,16 +40,14 @@ public class ImplementationGuideProfileSelector {
   private static final String[] CODE_ELEMENTS = { "code", "vaccineCode", "medication" };
 
   private final IWorkerContext context;
-  private final ProfileUtilities profileUtilities;
 
   private final Map<ImplementationGuide, List<ImplementationGuide>> closures = new IdentityHashMap<>();
   private final Map<ImplementationGuide, List<StructureDefinition>> igProfiles = new IdentityHashMap<>();
   private final Map<StructureDefinition, List<CodeConstraint>> constraints = new IdentityHashMap<>();
   private List<StructureDefinition> allProfiles;
 
-  public ImplementationGuideProfileSelector(IWorkerContext context, ProfileUtilities profileUtilities) {
+  public ImplementationGuideProfileSelector(IWorkerContext context) {
     this.context = context;
-    this.profileUtilities = profileUtilities;
   }
 
   /**
@@ -77,14 +73,6 @@ public class ImplementationGuideProfileSelector {
     String type = resource.fhirType();
     List<CodeableConcept> codes = null;
     for (ImplementationGuide g : closure(ig)) {
-      for (ImplementationGuideGlobalComponent gl : g.getGlobalList()) {
-        if (type.equals(gl.getType())) {
-          StructureDefinition sd = profileUtilities.findProfile(gl.getProfileElement(), g);
-          if (sd != null) {
-            result.putIfAbsent(sd.getVersionedUrl(), sd);
-          }
-        }
-      }
       for (StructureDefinition sd : profilesOf(g)) {
         if (type.equals(sd.getType()) && !result.containsKey(sd.getVersionedUrl())) {
           List<CodeConstraint> cl = codeConstraints(sd);

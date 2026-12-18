@@ -33,6 +33,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.*;
 
 
+/**
+ * The terminology servers a worker context uses: the master server, and whatever other servers the ecosystem
+ * routes requests to. Each is held as a TerminologyClientContext.
+ * <p>
+ * <b>The manager owns its clients, and they are frozen.</b> A client given to setMasterClient(), and every client
+ * the manager creates for another server, is frozen (see ITerminologyClient5.freeze()), because it is shared by every thread
+ * using the worker context. Set a client up - client headers, format, languages, request id provider - before
+ * giving it to the manager: afterwards those setters throw an IllegalStateException, whoever calls them. What can
+ * still be changed is what this class passes on to the master client - setUserAgent(), setLogger() and
+ * setRetryCount() - and the cache id, which the contexts look after.
+ */
 public class TerminologyClientManager implements ITerminologyClientManager {
 
   private ImplicitValueSets implicitValueSets;

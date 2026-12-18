@@ -236,6 +236,8 @@ To report files that don't meet the standards, without changing them:
 mvn spotless:check -P SPOTLESS
 ```
 
+The [Spotless workflow](.github/workflows/spotless.yml) runs this check, and the one for the core generator, on every pull request.
+
 `org.hl7.fhir.core.generator` isn't a module of the root pom, so run Spotless for it separately. This also covers its templates in `configuration/` and `add-ons-config*/`:
 ```
 mvn -f org.hl7.fhir.core.generator/pom.xml spotless:apply -P SPOTLESS

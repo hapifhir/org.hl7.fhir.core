@@ -79,12 +79,10 @@ class ContextUtilitiesTypeNamesTest {
   }
 
   static Stream<Arguments> lookups() {
-    // both copies of ContextUtilities, and whether the names are limited to the context's FHIR version
+    // the ContextUtilities type name lookups, and whether the names are limited to the context's FHIR version
     return Stream.of(
       Arguments.of("services getTypeNames", (Function<SimpleWorkerContext, Collection<String>>) c -> new org.hl7.fhir.services.context.ContextUtilities(c).getTypeNames(), false),
-      Arguments.of("services getTypeNameSet", (Function<SimpleWorkerContext, Collection<String>>) c -> new org.hl7.fhir.services.context.ContextUtilities(c).getTypeNameSet(), true),
-      Arguments.of("standalone getTypeNames", (Function<SimpleWorkerContext, Collection<String>>) c -> new org.hl7.fhir.standalone.context.ContextUtilities(c).getTypeNames(), false),
-      Arguments.of("standalone getTypeNameSet", (Function<SimpleWorkerContext, Collection<String>>) c -> new org.hl7.fhir.standalone.context.ContextUtilities(c).getTypeNameSet(), true));
+      Arguments.of("services getTypeNameSet", (Function<SimpleWorkerContext, Collection<String>>) c -> new org.hl7.fhir.services.context.ContextUtilities(c).getTypeNameSet(), true));
   }
 
   @ParameterizedTest(name = "{0}")

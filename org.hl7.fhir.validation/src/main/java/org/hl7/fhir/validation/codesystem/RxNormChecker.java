@@ -16,8 +16,8 @@ import javax.annotation.Nonnull;
 
 public class RxNormChecker extends CodeSystemChecker {
 
-  public RxNormChecker(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, List<ValidationMessage> errors, ValidatorSession session) {
-    super(context, settings, xverManager, errors, session);
+  public RxNormChecker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors) {
+    super(context, xverManager, errors);
   }
   
 

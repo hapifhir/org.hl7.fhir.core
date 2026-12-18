@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.type;
 
+import org.hl7.fhir.validation.instance.utils.ValidationContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -42,11 +43,11 @@ public class NegationValidator extends BaseValidator {
     super(parent);
   }
 
-  public void validate(List<ValidationMessage> errors, Element element, NodeStack stack) {
+  public void validate(ValidationContext valContext, List<ValidationMessage> errors, Element element, NodeStack stack) {
     if (!"AllergyIntolerance".equals(element.fhirType()) && !"Condition".equals(element.fhirType())) {
       return;
     }
-    rules = new SnomedRules(context, settings);
+    rules = new SnomedRules(context, valContext.getFrame().getSettings());
     Element code = element.getNamedChild("code", false);
     if (code == null) {
       return;
@@ -61,14 +62,14 @@ public class NegationValidator extends BaseValidator {
       }
       String desc = coding.getNamedChildValue("display", false) == null ? c : c + " ('" + coding.getNamedChildValue("display", false) + "')";
       if (isRefuted(element)) {
-        warning(errors, RULE_DATE, IssueType.BUSINESSRULE, code.line(), code.col(), codeStack.getLiteralPath(), false,
+        warning(valContext.getFrame(), errors, RULE_DATE, IssueType.BUSINESSRULE, code.line(), code.col(), codeStack.getLiteralPath(), false,
           neg == Negation.KNOWN_ABSENT ? I18nConstants.NEGATION_REFUTED : I18nConstants.NEGATION_REFUTED_NO_INFO, desc);
       }
       if ("AllergyIntolerance".equals(element.fhirType())) {
         List<Element> reactions = element.getChildren("reaction");
         if (!reactions.isEmpty()) {
           Element r = reactions.get(0);
-          warning(errors, RULE_DATE, IssueType.BUSINESSRULE, r.line(), r.col(), stack.push(r, 0, null, null).getLiteralPath(), false,
+          warning(valContext.getFrame(), errors, RULE_DATE, IssueType.BUSINESSRULE, r.line(), r.col(), stack.push(r, 0, null, null).getLiteralPath(), false,
             neg == Negation.KNOWN_ABSENT ? I18nConstants.NEGATION_ALLERGY_REACTION : I18nConstants.NEGATION_ALLERGY_REACTION_NO_INFO, desc);
         }
       }

@@ -391,7 +391,7 @@ public class SnapshotGenerationPreProcessor {
       for (CanonicalType st : source.getValueAlternativesList()) {
         boolean exists = false;
         for (CanonicalType st2 : base.getValueAlternativesList()) {
-          exists = exists || st.equals(st2);
+          exists = exists || st.equalsDeep(st2);
         }
         if (exists) {
           merged.getValueAlternativesList().add(st.copy(Base.COPY_DATA));
@@ -495,11 +495,11 @@ public class SnapshotGenerationPreProcessor {
         tr.getTargetProfileList().add(ct.copy(Base.COPY_DATA));
       }
     }
-    if (t1.hasAggregation() && t2.hasAggregation() && !t1.getAggregationList().equals(t2.getAggregationList())) {
+    if (t1.hasAggregation() && t2.hasAggregation() && !Base.compareDeep(t1.getAggregationList(), t2.getAggregationList(), false)) {
       throw new FHIRException(context.formatMessage(I18nConstants.SD_ADDITIONAL_BASE_INCOMPATIBLE_VALUES, vurl, path+".type["+tr.getWorkingCode()+"].aggregation", t1.getAggregationList(), t2.getAggregationList()));
     }
     if (t1.hasVersioning() && t2.hasVersioning() && t1.getVersioning() != t2.getVersioning()) {
-      throw new FHIRException(context.formatMessage(I18nConstants.SD_ADDITIONAL_BASE_INCOMPATIBLE_VALUES, vurl, path+".type["+tr.getWorkingCode()+"].aggregation", t1.getVersioning(), t2.getVersioning()));
+      throw new FHIRException(context.formatMessage(I18nConstants.SD_ADDITIONAL_BASE_INCOMPATIBLE_VALUES, vurl, path+".type["+tr.getWorkingCode()+"].versioning", t1.getVersioning(), t2.getVersioning()));
     }
     return tr;
   }
@@ -535,7 +535,7 @@ public class SnapshotGenerationPreProcessor {
     for (T st : base) {
       boolean exists = false;
       for (T st2 : merged) {
-        exists = exists || st.equals(st2);
+        exists = exists || st.equalsDeep(st2);
       }
       if (!exists) {
         merged.add((T) st.copy(Base.COPY_DATA));        

@@ -43,6 +43,14 @@ import java.util.Map;
 
  */
 
+/**
+ * A client for an R6 terminology server, for the R6 worker context.
+ * <p>
+ * Set it up, then share it: once it is frozen (freeze(), which a terminology client manager does to every client
+ * it owns) its client headers, format, languages and request id provider can't be changed - the setters throw an
+ * IllegalStateException. The cache id, user agent, logger, retry count and timeout factor still can.
+ * See ITerminologyClientN
+ */
 public class TerminologyClientR6 implements ITerminologyClientN {
 
   public static class TerminologyClientR6Factory implements ITerminologyClientFactoryN {
@@ -68,7 +76,8 @@ public class TerminologyClientR6 implements ITerminologyClientN {
   }
 
   private final FHIRToolingClient client;
-  private ClientHeaders clientHeaders;
+  // replaced, never changed: see addClientHeader
+  private volatile ClientHeaders clientHeaders;
   private String id;
 
   public TerminologyClientR6(IModelContext context, String id, String address, String userAgent) throws URISyntaxException {
@@ -250,20 +259,43 @@ public class TerminologyClientR6 implements ITerminologyClientN {
 
   @Override
   public ITerminologyClientN setClientHeaders(ClientHeaders clientHeaders) {
-    this.clientHeaders = clientHeaders;
-    this.client.setClientHeaders(this.clientHeaders.headers());
+    // the client refuses if it is frozen, so ask it first
+    this.client.setClientHeaders(clientHeaders == null ? null : clientHeaders.headers());
+    this.clientHeaders = clientHeaders == null ? new ClientHeaders() : new ClientHeaders(clientHeaders.headers());
     this.client.setVersionInMimeTypes(true);
     return this;
   }
 
   @Override
   public ITerminologyClientN addClientHeader(HTTPHeader header) {
-    if (this.clientHeaders == null) {
-      this.clientHeaders = new ClientHeaders();
-    }
-    this.clientHeaders.addHeader(header);
-    this.client.setClientHeaders(this.clientHeaders.headers());
+    ClientHeaders current = this.clientHeaders;
+    ClientHeaders next = current == null ? new ClientHeaders() : new ClientHeaders(current.headers());
+    next.addHeader(header);
+    // the client refuses if it is frozen, so ask it first
+    this.client.setClientHeaders(next.headers());
+    this.clientHeaders = next;
     return this;
+  }
+
+  @Override
+  public ITerminologyClientN setCacheId(String cacheId) {
+    client.setCacheId(cacheId);
+    return this;
+  }
+
+  @Override
+  public String getCacheId() {
+    return client.getCacheId();
+  }
+
+  @Override
+  public void freeze() {
+    client.freeze();
+  }
+
+  @Override
+  public boolean isFrozen() {
+    return client.isFrozen();
   }
 
   @Override

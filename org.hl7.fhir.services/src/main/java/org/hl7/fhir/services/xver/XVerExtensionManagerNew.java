@@ -38,6 +38,10 @@ public class XVerExtensionManagerNew extends XVerExtensionManager {
     }
 
     String sourceVersion = VersionUtilities.getNameForVersion(context.getFHIRVersion()).toLowerCase();
+    if ("r6".equals(sourceVersion)) {
+      // there are no hl7.fhir.uv.xver-*.r6 packages yet: use the r5 ones for now
+      sourceVersion = "r5";
+    }
     String pid = "hl7.fhir.uv.xver-"+targetVersion+"."+sourceVersion;
     if (!context.hasPackage(pid, XVER_VERSION_RELEASE)) {
       if (!context.getManager().canLoadPackages()) {

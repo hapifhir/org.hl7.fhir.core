@@ -43,6 +43,23 @@ import java.util.*;
 @Slf4j
 public class ValueSetUtilities extends TerminologyUtilities {
 
+  /**
+   * The designation use that marks a designation as the code system's display for the code, where the value set
+   * gives its own display (decided by the terminology committee): SNOMED CT 900000000000549004 (Acceptable)
+   */
+  public static final String CS_DISPLAY_USE_SYSTEM = "http://snomed.info/sct";
+  public static final String CS_DISPLAY_USE_CODE = "900000000000549004";
+
+  /** whether the designation gives the code system's display for the code (see CS_DISPLAY_USE_CODE) */
+  public static boolean isCodeSystemDisplay(ConceptReferenceDesignationComponent d) {
+    return d != null && d.hasUse() && CS_DISPLAY_USE_SYSTEM.equals(d.getUse().getSystem()) && CS_DISPLAY_USE_CODE.equals(d.getUse().getCode());
+  }
+
+  /** the use of a designation that gives the code system's display (see CS_DISPLAY_USE_CODE) */
+  public static Coding codeSystemDisplayUse() {
+    return new Coding().setSystem(CS_DISPLAY_USE_SYSTEM).setCode(CS_DISPLAY_USE_CODE);
+  }
+
   public static class ValueSetSorter implements Comparator<ValueSet> {
 
     @Override
