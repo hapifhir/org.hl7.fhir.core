@@ -1,6 +1,5 @@
 package org.hl7.fhir.validation.instance.type;
 
-import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
@@ -25,6 +24,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.instance.utils.ValidationContext;
 

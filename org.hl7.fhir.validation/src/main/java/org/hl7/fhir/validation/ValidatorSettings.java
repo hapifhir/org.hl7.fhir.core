@@ -1,15 +1,10 @@
 package org.hl7.fhir.validation;
 
-import org.hl7.fhir.model.utilities.CodeSystemUtilities;
-import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
-import org.hl7.fhir.validation.service.utils.LaunchContextUtilities;
-import org.hl7.fhir.validation.service.utils.UsageContextUtilities;
-import java.util.*;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.UsageContext;
+import org.hl7.fhir.model.utilities.CodeSystemUtilities;
 import org.hl7.fhir.services.validation.BundleValidationRule;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
 import org.hl7.fhir.services.validation.constants.IdStatus;
@@ -20,7 +15,10 @@ import org.hl7.fhir.validation.instance.ValidationTimeout;
 import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
 import org.hl7.fhir.validation.instance.utils.DigitalSignatureSupport;
 import org.hl7.fhir.validation.service.model.HtmlInMarkdownCheck;
+import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
+import org.hl7.fhir.validation.service.utils.LaunchContextUtilities;
 import org.hl7.fhir.validation.service.utils.QuestionnaireMode;
+import org.hl7.fhir.validation.service.utils.UsageContextUtilities;
 import org.hl7.fhir.validation.service.utils.ValidationLevel;
 
 import java.util.*;

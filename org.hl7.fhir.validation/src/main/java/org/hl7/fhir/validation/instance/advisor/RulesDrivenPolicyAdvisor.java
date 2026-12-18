@@ -1,12 +1,12 @@
 package org.hl7.fhir.validation.instance.advisor;
 
-import org.hl7.fhir.services.validation.IResourceValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.validation.IMessagingServices;
+import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.constants.BindingKind;
 import org.hl7.fhir.services.validation.constants.ContainedReferenceValidationPolicy;

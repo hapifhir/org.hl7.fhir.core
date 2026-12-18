@@ -1,9 +1,5 @@
 package org.hl7.fhir.conversion.tests;
 
-import org.hl7.fhir.services.validation.ValidatorSession;
-import org.hl7.fhir.validation.ValidatorSettings;
-import org.hl7.fhir.validation.instance.InstanceValidator;
-import org.hl7.fhir.validation.ValidationFrame;
 import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.convertors.loaders.XVersionLoader;
 import org.hl7.fhir.convertors.misc.ProfileVersionAdaptor;
@@ -33,6 +29,7 @@ import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.ResourceRendererMode;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
+import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
@@ -43,6 +40,9 @@ import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.xml.XMLUtil;
+import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.ValidatorSettings;
+import org.hl7.fhir.validation.instance.InstanceValidator;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -55,7 +55,6 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 public class SnapShotGenerationXTests {
 

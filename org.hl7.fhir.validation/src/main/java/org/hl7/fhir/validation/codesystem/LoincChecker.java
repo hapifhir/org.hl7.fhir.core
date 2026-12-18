@@ -1,11 +1,9 @@
 package org.hl7.fhir.validation.codesystem;
 
 import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
-import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.CodeValidationRule;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyFilterType;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyOperation;
@@ -13,7 +11,6 @@ import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyValidatio
 
 import java.util.EnumSet;
 import java.util.List;
-import javax.annotation.Nonnull;
 
 public class LoincChecker extends CodeSystemChecker {
 

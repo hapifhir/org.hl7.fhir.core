@@ -1,16 +1,13 @@
 package org.hl7.fhir.services.client;
 
 import lombok.Getter;
-import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.utilities.FHIRBaseToolingClient;
-import org.hl7.fhir.utilities.ITerminologyRequestIdProvider;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

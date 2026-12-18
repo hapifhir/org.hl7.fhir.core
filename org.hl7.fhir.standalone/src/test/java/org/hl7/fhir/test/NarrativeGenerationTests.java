@@ -56,8 +56,8 @@ import org.xml.sax.SAXException;
 
 import java.io.IOException;
 import java.time.ZoneId;
-import java.util.*;
 import java.util.stream.Stream;
+import java.util.*;
 import javax.xml.parsers.ParserConfigurationException;
 
 public class NarrativeGenerationTests {

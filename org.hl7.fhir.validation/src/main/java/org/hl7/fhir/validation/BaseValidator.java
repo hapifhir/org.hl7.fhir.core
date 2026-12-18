@@ -1,7 +1,6 @@
 package org.hl7.fhir.validation;
 
 
-import org.hl7.fhir.services.validation.IResourceValidator;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.NameValuePair;
@@ -9,12 +8,11 @@ import org.apache.http.client.utils.URLEncodedUtils;
 import org.hl7.fhir.convertors.factory.*;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.utilities.ImplicitValueSets;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
@@ -23,9 +21,9 @@ import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.JsonParser;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
+import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.validation.constants.ReferenceValidationPolicy;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.services.xver.XVerExtensionManager.XVerExtensionStatus;
@@ -52,7 +50,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 import java.util.*;
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;

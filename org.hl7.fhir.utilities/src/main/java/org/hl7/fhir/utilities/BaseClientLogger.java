@@ -1,5 +1,8 @@
 package org.hl7.fhir.utilities;
 
+import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.Closeable;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -9,10 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * The common part of the loggers that record the requests a terminology (or other FHIR) client makes in a file.

@@ -1,6 +1,5 @@
 package org.hl7.fhir.validation.instance.type;
 
-import org.hl7.fhir.validation.ValidationFrame;
 import ca.uhn.fhir.util.ObjectUtil;
 import org.fhir.ucum.Decimal;
 import org.fhir.ucum.Pair;
@@ -37,6 +36,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.instance.utils.EnableWhenEvaluator;
 import org.hl7.fhir.validation.instance.utils.EnableWhenEvaluator.EnableWhenOutcome;
 import org.hl7.fhir.validation.instance.utils.EnableWhenEvaluator.ExpressionOutcome;

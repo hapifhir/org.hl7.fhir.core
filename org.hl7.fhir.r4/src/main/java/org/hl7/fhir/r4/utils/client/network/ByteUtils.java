@@ -3,8 +3,8 @@ package org.hl7.fhir.r4.utils.client.network;
 import org.hl7.fhir.r4.formats.IParser;
 import org.hl7.fhir.r4.formats.JsonParser;
 import org.hl7.fhir.r4.formats.XmlParser;
-import org.hl7.fhir.r4.model.Resource;
 import org.hl7.fhir.r4.model.Narrative;
+import org.hl7.fhir.r4.model.Resource;
 import org.hl7.fhir.r4.utils.client.EFhirClientException;
 
 import java.io.ByteArrayOutputStream;

@@ -2,6 +2,7 @@ package org.hl7.fhir.formats;
 
 import org.hl7.fhir.model.utilities.formats.JsonCreatorCanonical;
 import org.hl7.fhir.model.utilities.formats.JsonNumberCanonicalizer;
+import org.hl7.fhir.utilities.json.JsonUtilities;
 import org.hl7.fhir.utilities.json.model.JsonArray;
 import org.hl7.fhir.utilities.json.model.JsonElement;
 import org.hl7.fhir.utilities.json.model.JsonObject;
@@ -17,7 +18,6 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import org.hl7.fhir.utilities.json.JsonUtilities;
 
 public class CanonicalJsonTest {
 

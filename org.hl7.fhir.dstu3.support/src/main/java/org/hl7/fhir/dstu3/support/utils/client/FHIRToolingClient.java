@@ -1,7 +1,5 @@
 package org.hl7.fhir.dstu3.support.utils.client;
 
-import lombok.Getter;
-import lombok.Setter;
 import org.hl7.fhir.dstu3.model.Bundle;
 import org.hl7.fhir.dstu3.model.CapabilityStatement;
 import org.hl7.fhir.dstu3.model.CodeSystem;
@@ -18,7 +16,6 @@ import org.hl7.fhir.dstu3.support.utils.client.network.ByteUtils;
 import org.hl7.fhir.dstu3.support.utils.client.network.Client;
 import org.hl7.fhir.dstu3.support.utils.client.network.ResourceRequest;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.hl7.fhir.utilities.*;
 
 import java.io.IOException;

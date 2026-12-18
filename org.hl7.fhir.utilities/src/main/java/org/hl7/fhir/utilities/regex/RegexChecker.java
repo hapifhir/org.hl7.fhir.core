@@ -1,5 +1,7 @@
 package org.hl7.fhir.utilities.regex;
 
+import org.hl7.fhir.utilities.i18n.I18nConstants;
+
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collections;
@@ -11,8 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.IntPredicate;
-
-import org.hl7.fhir.utilities.i18n.I18nConstants;
 
 /**
  * Inspects a regular expression - one from content: a FHIRPath matches(), matchesFull() or replaceMatches(), or

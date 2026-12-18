@@ -1,11 +1,10 @@
 package org.hl7.fhir.services.client;
 
 import org.hl7.fhir.model.IModelContext;
+import org.hl7.fhir.model.core.Narrative;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
-import org.hl7.fhir.model.core.Resource;
-import org.hl7.fhir.model.core.Narrative;
 import org.hl7.fhir.model.utilities.formats.IParser;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 

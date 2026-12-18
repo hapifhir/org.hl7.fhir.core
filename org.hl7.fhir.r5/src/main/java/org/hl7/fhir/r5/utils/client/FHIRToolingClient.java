@@ -30,7 +30,6 @@ package org.hl7.fhir.r5.utils.client;
 */
 
 import lombok.Getter;
-import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.Bundle;
 import org.hl7.fhir.r5.model.OperationOutcome;
@@ -41,10 +40,8 @@ import org.hl7.fhir.r5.utils.client.network.ByteUtils;
 import org.hl7.fhir.r5.utils.client.network.Client;
 import org.hl7.fhir.r5.utils.client.network.ResourceRequest;
 import org.hl7.fhir.utilities.FHIRBaseToolingClient;
-import org.hl7.fhir.utilities.ITerminologyRequestIdProvider;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
