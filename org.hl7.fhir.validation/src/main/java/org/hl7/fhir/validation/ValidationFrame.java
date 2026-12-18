@@ -359,21 +359,36 @@ public class ValidationFrame {
    * ValidationContext.getFHIRPathFrame), and so adds to its trace log.
    * <p>
    * A call is on one validator, so there is one engine: the validator's. The settings are made from it the first time
-   * and kept, so another engine is an error rather than being given settings that weren't made from it
+   * and kept, so another engine is an error rather than being given settings that weren't made from it. An engine a
+   * validator makes for itself uses newFHIRPathFrameForOwnEngine
    */
   public FHIRPathEvaluationFrame newFHIRPathFrame(FHIRPathEngine engine) {
     if (fhirPathSettings == null) {
-      FHIRPathEngineSettings fps = engine.getSettings().copy();
-      fps.setAllowDoubleQuotes(settings.isAllowDoubleQuotesInFHIRPath());
-      fps.setDoImplicitStringConversion(settings.isDoImplicitFHIRPathStringConversion());
-      fps.setFhirPathTypesCaseInsensitive(settings.isFhirPathTypesCaseInsensitive());
-      fps.setTerminologyServiceOptions(settings);
       fhirPathEngine = engine;
-      fhirPathSettings = fps;
+      fhirPathSettings = withCallSettings(engine);
     } else if (engine != fhirPathEngine) {
       throw new IllegalStateException("A validation call's FHIRPath frames must all be for the validator's engine");
     }
     return new FHIRPathEvaluationFrame(fhirPathSettings);
+  }
+
+  /**
+   * A new FHIRPath frame for an engine a validator made for itself, rather than the validator's engine (the
+   * ViewDefinitionValidator's, which has the SQL on FHIR host services): that engine's settings, with this call's
+   * FHIRPath settings, as newFHIRPathFrame. The settings are made each time, not kept
+   */
+  public FHIRPathEvaluationFrame newFHIRPathFrameForOwnEngine(FHIRPathEngine engine) {
+    return new FHIRPathEvaluationFrame(withCallSettings(engine));
+  }
+
+  /** a copy of the engine's settings, with this call's FHIRPath settings and this call's settings as the terminology options */
+  private FHIRPathEngineSettings withCallSettings(FHIRPathEngine engine) {
+    FHIRPathEngineSettings fps = engine.getSettings().copy();
+    fps.setAllowDoubleQuotes(settings.isAllowDoubleQuotesInFHIRPath());
+    fps.setDoImplicitStringConversion(settings.isDoImplicitFHIRPathStringConversion());
+    fps.setFhirPathTypesCaseInsensitive(settings.isFhirPathTypesCaseInsensitive());
+    fps.setTerminologyServiceOptions(settings);
+    return fps;
   }
 
 }

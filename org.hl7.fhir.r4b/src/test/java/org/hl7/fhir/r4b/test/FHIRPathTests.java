@@ -39,6 +39,7 @@ import java.util.stream.Stream;
 import java.util.*;
 import javax.xml.parsers.ParserConfigurationException;
 
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class FHIRPathTests {
