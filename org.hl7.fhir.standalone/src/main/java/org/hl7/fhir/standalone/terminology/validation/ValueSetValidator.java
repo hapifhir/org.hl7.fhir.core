@@ -28,7 +28,6 @@ import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.elementmodel.LanguageUtils;
 import org.hl7.fhir.services.terminology.*;
 import org.hl7.fhir.standalone.context.BaseWorkerContext;
-
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientManager;
 import org.hl7.fhir.standalone.terminology.expansion.KnownProperties;
 import org.hl7.fhir.standalone.terminology.expansion.PropertyFilter;
