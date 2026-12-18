@@ -31,18 +31,15 @@ package org.hl7.fhir.r5.openehr;
 
 // Generated on Thu, Mar 23, 2023 19:59+1100 for FHIR v5.0.0
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import org.hl7.fhir.r5.openehr.Enumerations.*;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r5.model.*;
-import org.hl7.fhir.instance.model.api.ICompositeType;
 import ca.uhn.fhir.model.api.annotation.Child;
-import ca.uhn.fhir.model.api.annotation.ChildOrder;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.Description;
-import ca.uhn.fhir.model.api.annotation.Block;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.instance.model.api.ICompositeType;
+import org.hl7.fhir.r5.model.*;
+import org.hl7.fhir.r5.openehr.Enumerations.*;
+
+import java.util.List;
 
 /**
  * Entry subtype for all clinical data in the past or present, i.e. which (by the time it is recorded) has already occurred. OBSERVATION data is expressed using the class HISTORY<T>, which guarantees that it is situated in time. OBSERVATION is used for all notionally objective (i.e. measured in some way) observations of phenomena, and patient-reported phenomena, e.g. pain. Not to be used for recording opinion or future statements of any kind, including instructions, intentions, plans etc.
@@ -265,4 +262,3 @@ public class OBSERVATION extends CARE_ENTRY implements ICompositeType {
 
 
 }
-

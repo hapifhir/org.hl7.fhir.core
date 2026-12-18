@@ -29,13 +29,13 @@ package org.hl7.fhir.r4b.terminologies;
   
  */
 
+import org.hl7.fhir.r4b.model.Parameters;
+import org.hl7.fhir.r4b.model.ValueSet;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-
-import org.hl7.fhir.r4b.model.Parameters;
-import org.hl7.fhir.r4b.model.ValueSet;
 
 
 @Deprecated(forRemoval = true)

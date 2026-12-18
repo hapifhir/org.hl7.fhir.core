@@ -31,6 +31,8 @@ package org.hl7.fhir.model.utilities.formats;
 
 
 
+import org.hl7.fhir.utilities.json.JsonUtilities;
+
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.math.BigDecimal;
@@ -38,7 +40,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Stack;
-import org.hl7.fhir.utilities.json.JsonUtilities;
 
 
 public class JsonCreatorCanonical implements JsonCreator {

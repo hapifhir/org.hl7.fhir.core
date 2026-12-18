@@ -10,7 +10,6 @@ import org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.Coding;
-import org.hl7.fhir.model.core.Evidence;
 import org.hl7.fhir.r5.model.Enumeration;
 import org.hl7.fhir.r5.model.Enumerations;
 import org.hl7.fhir.r5.model.RelatedArtifact;

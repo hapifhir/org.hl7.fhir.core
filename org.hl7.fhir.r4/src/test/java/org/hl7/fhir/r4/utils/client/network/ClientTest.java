@@ -1,8 +1,8 @@
 package org.hl7.fhir.r4.utils.client.network;
 
 import okhttp3.HttpUrl;
-import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
 import org.hl7.fhir.r4.context.HTMLClientLogger;
 import org.hl7.fhir.r4.formats.JsonParser;

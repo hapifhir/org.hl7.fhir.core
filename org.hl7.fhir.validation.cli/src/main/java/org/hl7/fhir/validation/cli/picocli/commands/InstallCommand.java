@@ -6,10 +6,10 @@ import org.hl7.fhir.validation.service.ValidationService;
 import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 import picocli.CommandLine;
 
-import javax.annotation.Nonnull;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.Callable;
+import javax.annotation.Nonnull;
 
 @Slf4j
 @CommandLine.Command(name = "install",

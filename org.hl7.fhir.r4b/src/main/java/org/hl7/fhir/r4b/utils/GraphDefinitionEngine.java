@@ -1,5 +1,26 @@
 package org.hl7.fhir.r4b.utils;
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.instance.model.api.IBaseResource;
+import org.hl7.fhir.r4b.context.IWorkerContext;
+import org.hl7.fhir.r4b.fhirpath.ExpressionNode;
+import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.r4b.model.Base;
+import org.hl7.fhir.r4b.model.Bundle;
+import org.hl7.fhir.r4b.model.Bundle.BundleEntryComponent;
+import org.hl7.fhir.r4b.model.GraphDefinition;
+import org.hl7.fhir.r4b.model.GraphDefinition.GraphDefinitionLinkComponent;
+import org.hl7.fhir.r4b.model.GraphDefinition.GraphDefinitionLinkTargetComponent;
+import org.hl7.fhir.r4b.model.Reference;
+import org.hl7.fhir.r4b.model.Resource;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.graphql.Argument;
+import org.hl7.fhir.utilities.graphql.EGraphEngine;
+import org.hl7.fhir.utilities.graphql.EGraphQLException;
+import org.hl7.fhir.utilities.graphql.IGraphQLStorageServices;
+import org.hl7.fhir.utilities.graphql.IGraphQLStorageServices.ReferenceResolution;
+import org.hl7.fhir.utilities.graphql.StringValue;
+
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.util.ArrayList;
@@ -7,31 +28,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4b.context.IWorkerContext;
-import org.hl7.fhir.r4b.fhirpath.ExpressionNode;
-import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.r4b.model.Base;
-import org.hl7.fhir.r4b.model.Bundle;
-import org.hl7.fhir.r4b.model.Expression;
-import org.hl7.fhir.r4b.model.Bundle.BundleEntryComponent;
-import org.hl7.fhir.r4b.model.GraphDefinition;
-import org.hl7.fhir.r4b.model.GraphDefinition.GraphDefinitionLinkComponent;
-import org.hl7.fhir.r4b.model.GraphDefinition.GraphDefinitionLinkTargetComponent;
-import org.hl7.fhir.r4b.model.Reference;
-import org.hl7.fhir.r4b.model.Resource;
-import org.hl7.fhir.r4b.model.StringType;
-
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.graphql.Argument;
-import org.hl7.fhir.utilities.graphql.EGraphEngine;
-import org.hl7.fhir.utilities.graphql.EGraphQLException;
-import org.hl7.fhir.utilities.graphql.GraphQLResponse;
-import org.hl7.fhir.utilities.graphql.IGraphQLStorageServices;
-import org.hl7.fhir.utilities.graphql.IGraphQLStorageServices.ReferenceResolution;
-import org.hl7.fhir.utilities.graphql.StringValue;
-import org.hl7.fhir.instance.model.api.IBaseResource;
 
 
 @Deprecated(forRemoval = true)

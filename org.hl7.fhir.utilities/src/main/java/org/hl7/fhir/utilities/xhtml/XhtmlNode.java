@@ -1,7 +1,5 @@
 package org.hl7.fhir.utilities.xhtml;
 
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -31,9 +29,12 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
   
  */
 
-
-
+import ca.uhn.fhir.model.primitive.XhtmlDt;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.instance.model.api.IBaseXhtml;
+import org.hl7.fhir.utilities.Utilities;
+
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -44,11 +45,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.instance.model.api.IBaseXhtml;
-import org.hl7.fhir.utilities.Utilities;
-
-import ca.uhn.fhir.model.primitive.XhtmlDt;
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 @ca.uhn.fhir.model.api.annotation.DatatypeDef(name="xhtml")
 public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {

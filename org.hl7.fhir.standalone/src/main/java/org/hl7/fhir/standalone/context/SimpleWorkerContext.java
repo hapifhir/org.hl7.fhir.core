@@ -31,8 +31,8 @@ package org.hl7.fhir.standalone.context;
 
 import ca.uhn.fhir.parser.DataFormatException;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import lombok.*;
 import lombok.extern.slf4j.Slf4j;
+import lombok.*;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.hl7.fhir.exceptions.DefinitionException;
@@ -41,26 +41,28 @@ import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.exceptions.TerminologyServiceException;
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.ModelContext;
+import org.hl7.fhir.model.core.Bundle.BundleEntryComponent;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.Bundle.BundleEntryComponent;
 import org.hl7.fhir.model.fml.StructureMap;
 import org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVS;
 import org.hl7.fhir.model.fml.StructureMap.StructureMapStructureComponent;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
 import org.hl7.fhir.model.utilities.formats.IParser;
-import org.hl7.fhir.services.context.*;
 import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
-import org.hl7.fhir.services.validation.IResourceValidator;
-import org.hl7.fhir.utilities.HTMLClientLogger;
+import org.hl7.fhir.services.client.TerminologyClientR6;
+import org.hl7.fhir.services.context.CanonicalResourceProxy;
+import org.hl7.fhir.services.context.IContextResourceLoaderN;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.context.PackageResourceLoader;
 import org.hl7.fhir.services.utilities.PackageHackerRN;
-import org.hl7.fhir.utilities.TextClientLogger;
+import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
-import org.hl7.fhir.services.client.TerminologyClientR6;
-import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.utilities.HTMLClientLogger;
+import org.hl7.fhir.utilities.TextClientLogger;
 import org.hl7.fhir.utilities.filesystem.CSFileInputStream;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
@@ -71,11 +73,12 @@ import org.hl7.fhir.utilities.npm.IPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.npm.NpmPackage.PackageResourceInformation;
 import org.hl7.fhir.utilities.npm.PackageLoadController;
+import org.hl7.fhir.utilities.*;
 
 import java.io.*;
-import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import java.util.*;
 
 /**
  * This is a stand alone implementation of worker context for use inside a tool.
@@ -951,4 +954,3 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     return validatorFactory.makeValidator(this, xverManager, null).setJurisdiction(JurisdictionUtilities.getJurisdictionCodingFromLocale(Locale.getDefault().getCountry()));
   }
 }
-

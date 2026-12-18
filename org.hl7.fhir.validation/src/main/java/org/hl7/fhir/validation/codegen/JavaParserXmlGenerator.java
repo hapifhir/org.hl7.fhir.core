@@ -27,23 +27,23 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
 */
+import org.hl7.fhir.model.core.ElementDefinition;
+import org.hl7.fhir.model.core.ElementDefinition.PropertyRepresentation;
+import org.hl7.fhir.model.core.Extension;
+import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
+import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.utilities.UserDataNames;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.validation.codegen.JavaParserJsonGenerator.TypeSpecifier;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map.Entry;
-
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.core.ElementDefinition;
-import org.hl7.fhir.model.core.ElementDefinition.PropertyRepresentation;
-import org.hl7.fhir.model.core.Extension;
-import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
-import org.hl7.fhir.model.core.ValueSet;
-import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.validation.codegen.JavaParserJsonGenerator.TypeSpecifier;
 
 public class JavaParserXmlGenerator extends JavaBaseGenerator {
 

@@ -1,32 +1,22 @@
 package org.hl7.fhir.r4b.renderers.spreadsheets;
 
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.util.List;
-
-import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
-import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.r4b.context.IWorkerContext;
-import org.hl7.fhir.r4b.context.SimpleWorkerContext;
 import org.hl7.fhir.r4b.model.CanonicalType;
 import org.hl7.fhir.r4b.model.CodeSystem;
 import org.hl7.fhir.r4b.model.CodeSystem.CodeSystemFilterComponent;
 import org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r4b.model.CodeSystem.PropertyComponent;
-import org.hl7.fhir.r4b.model.ElementDefinition;
 import org.hl7.fhir.r4b.model.Enumeration;
 import org.hl7.fhir.r4b.model.Enumerations.FilterOperator;
-import org.hl7.fhir.r4b.model.ValueSet;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent;
-import org.hl7.fhir.r4b.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ValueSetExpansionParameterComponent;
-import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionMappingComponent;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-import org.hl7.fhir.utilities.i18n.I18nConstants;
+
+import java.io.IOException;
+import java.util.List;
 
 @Deprecated(forRemoval = true)
 public class CodeSystemSpreadsheetGenerator extends CanonicalSpreadsheetGenerator {

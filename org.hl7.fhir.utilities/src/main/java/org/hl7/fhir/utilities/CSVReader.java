@@ -1,7 +1,5 @@
 package org.hl7.fhir.utilities;
 
-import java.io.ByteArrayInputStream;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -31,8 +29,9 @@ import java.io.ByteArrayInputStream;
   
  */
 
+import org.hl7.fhir.exceptions.FHIRException;
 
-
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -40,8 +39,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-import org.hl7.fhir.exceptions.FHIRException;
 
 /**
  * Baseclass for readers that read data from files in comma separated file format

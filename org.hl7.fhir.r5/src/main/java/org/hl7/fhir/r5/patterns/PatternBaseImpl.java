@@ -31,14 +31,14 @@ package org.hl7.fhir.r5.patterns;
 
 
 
-import java.util.List;
-
 import org.hl7.fhir.r5.model.Annotation;
 import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.model.DomainResource;
 import org.hl7.fhir.r5.model.Element;
 import org.hl7.fhir.r5.model.Extension;
 import org.hl7.fhir.r5.model.Resource;
+
+import java.util.List;
 
 public class PatternBaseImpl implements PatternBase {
 

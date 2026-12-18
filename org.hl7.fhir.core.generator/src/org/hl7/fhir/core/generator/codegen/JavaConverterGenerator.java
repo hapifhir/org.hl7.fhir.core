@@ -1,14 +1,5 @@
 package org.hl7.fhir.core.generator.codegen;
 
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import org.hl7.fhir.core.generator.analysis.Analysis;
 import org.hl7.fhir.core.generator.analysis.EnumInfo;
 import org.hl7.fhir.core.generator.analysis.TypeInfo;
@@ -20,6 +11,14 @@ import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.OutputStreamWriter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Generates the R5 <-> R6 conversion code (conv50_N) in the same idiom as the hand-maintained

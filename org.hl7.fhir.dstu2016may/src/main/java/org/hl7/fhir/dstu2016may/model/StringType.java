@@ -29,9 +29,8 @@ package org.hl7.fhir.dstu2016may.model;
   
  */
 
-import org.apache.commons.lang3.StringUtils;
-
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * Primitive type "string" in FHIR - any sequence of unicode characters less

@@ -33,10 +33,10 @@ package org.hl7.fhir.r5.utils.client;
   
 */
 
+import org.hl7.fhir.r5.model.OperationOutcome;
+
 import java.util.ArrayList;
 import java.util.List;
-
-import org.hl7.fhir.r5.model.OperationOutcome;
 /**
  * FHIR client exception.
  * 

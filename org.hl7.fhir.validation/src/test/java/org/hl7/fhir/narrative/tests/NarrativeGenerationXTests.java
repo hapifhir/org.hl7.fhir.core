@@ -47,12 +47,12 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
 
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.ZoneId;
-import java.util.*;
 import java.util.stream.Stream;
+import java.util.*;
+import javax.xml.parsers.ParserConfigurationException;
 
 public class NarrativeGenerationXTests {
 

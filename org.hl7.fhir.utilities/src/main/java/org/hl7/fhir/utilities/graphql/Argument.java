@@ -31,13 +31,13 @@ package org.hl7.fhir.utilities.graphql;
 
 
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Argument {
   public enum ArgumentListStatus {NOT_SPECIFIED, SINGLETON, REPEATING}

@@ -1,14 +1,5 @@
 package org.hl7.fhir.support.archetypes;
 
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -38,7 +29,6 @@ import javax.xml.parsers.DocumentBuilderFactory;
   
  */
 
-
 import org.apache.commons.lang3.CharUtils;
 import org.hl7.fhir.dstu3.formats.IParser.OutputStyle;
 import org.hl7.fhir.dstu3.formats.XmlParser;
@@ -48,6 +38,14 @@ import org.hl7.fhir.dstu3.model.StructureDefinition;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.w3c.dom.Element;
+
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 
 @SuppressWarnings("checkstyle:systemout")
 public class ADLImporter {

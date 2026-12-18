@@ -3,12 +3,12 @@ package org.hl7.fhir.test;
 import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.model.*;
 import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.ITypeParser;
 import org.hl7.fhir.services.terminology.ExpansionOptions;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
@@ -26,13 +26,13 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
 
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import javax.xml.parsers.ParserConfigurationException;
 
 public class VocabTests {
 

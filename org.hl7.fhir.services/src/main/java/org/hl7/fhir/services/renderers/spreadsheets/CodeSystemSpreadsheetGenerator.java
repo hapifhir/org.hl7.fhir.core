@@ -1,7 +1,6 @@
 package org.hl7.fhir.services.renderers.spreadsheets;
 
 import org.apache.poi.ss.usermodel.Sheet;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.core.CanonicalType;
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.CodeSystem.CodeSystemFilterComponent;
@@ -13,6 +12,7 @@ import org.hl7.fhir.model.core.ValueSet.ConceptReferenceComponent;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetFilterComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionParameterComponent;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.renderers.RendererFactory;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 

@@ -1,11 +1,11 @@
 package org.hl7.fhir.r5.terminologies.expansion;
 
+import org.hl7.fhir.r5.model.CodeSystem;
+import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import org.hl7.fhir.r5.model.CodeSystem;
-import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
 
 /**
  * concept / code not-in: the concepts whose code is not one of the listed codes (comma separated).

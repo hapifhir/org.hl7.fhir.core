@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv40_50.datatypes40_50.special40_50;
 
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.convertors.VersionConvertorConstants;
 import org.hl7.fhir.convertors.context.ConversionContext40_50;
 import org.hl7.fhir.convertors.conv40_50.datatypes40_50.BackboneElement40_50;
@@ -27,6 +25,8 @@ import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.model.ElementDefinition;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingAdditionalComponent;
 import org.hl7.fhir.r5.model.UsageContext;
+
+import java.util.stream.Collectors;
 
 public class ElementDefinition40_50 {
   

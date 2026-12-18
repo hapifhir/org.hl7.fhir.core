@@ -1,9 +1,9 @@
 package org.hl7.fhir.convertors.loaders.loaderR5;
 
-import java.io.IOException;
-import java.util.HashSet;
-import java.util.Set;
-
+import com.google.gson.JsonSyntaxException;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.r5.context.IContextResourceLoader;
@@ -26,11 +26,9 @@ import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.npm.NpmPackage.PackageResourceInformation;
 
-import com.google.gson.JsonSyntaxException;
-
-import lombok.Getter;
-import lombok.Setter;
-import lombok.experimental.Accessors;
+import java.io.IOException;
+import java.util.HashSet;
+import java.util.Set;
 
 @Accessors(chain = true)
 public abstract class BaseLoaderR5 implements IContextResourceLoader {

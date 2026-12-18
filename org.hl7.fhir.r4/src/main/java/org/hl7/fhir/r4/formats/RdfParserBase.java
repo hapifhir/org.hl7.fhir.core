@@ -29,10 +29,6 @@ package org.hl7.fhir.r4.formats;
   
  */
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4.model.CodeType;
 import org.hl7.fhir.r4.model.CodeableConcept;
@@ -45,6 +41,10 @@ import org.hl7.fhir.r4.utils.formats.Turtle.Complex;
 import org.hl7.fhir.r4.utils.formats.Turtle.Section;
 import org.hl7.fhir.r4.utils.formats.Turtle.Subject;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 public abstract class RdfParserBase extends ParserBase implements IParser {
 

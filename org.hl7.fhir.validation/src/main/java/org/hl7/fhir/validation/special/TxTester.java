@@ -1,17 +1,7 @@
 package org.hl7.fhir.validation.special;
 
+import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.text.SimpleDateFormat;
-import java.util.*;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.regex.Pattern;
-
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.convertors.txClient.TerminologyClientFactory;
@@ -21,33 +11,30 @@ import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.ModelContext;
-import org.hl7.fhir.services.client.ClientHeaders;
-import org.hl7.fhir.services.client.EFhirClientException;
-import org.hl7.fhir.services.client.ITerminologyClientN;
-import org.hl7.fhir.services.client.ResourceFormat;
 import org.hl7.fhir.model.core.Bundle;
 import org.hl7.fhir.model.core.Bundle.BundleEntryComponent;
 import org.hl7.fhir.model.core.CapabilityStatement;
-import org.hl7.fhir.model.core.DateTimeType;
-import org.hl7.fhir.model.core.Period;
 import org.hl7.fhir.model.core.ConceptMap;
+import org.hl7.fhir.model.core.DateTimeType;
 import org.hl7.fhir.model.core.OperationOutcome;
 import org.hl7.fhir.model.core.Parameters;
+import org.hl7.fhir.model.core.Period;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.StringType;
 import org.hl7.fhir.model.core.TerminologyCapabilities;
+import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.testing.TestReport;
 import org.hl7.fhir.model.testing.TestReport.TestReportActionResultValueSet;
 import org.hl7.fhir.model.testing.TestReport.TestReportParticipantTypeValueSet;
 import org.hl7.fhir.model.testing.TestReport.TestReportResultValueSet;
 import org.hl7.fhir.model.testing.TestReport.TestReportStatusValueSet;
 import org.hl7.fhir.model.testing.TestReport.TestReportTestComponent;
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
-
+import org.hl7.fhir.services.client.ClientHeaders;
+import org.hl7.fhir.services.client.EFhirClientException;
+import org.hl7.fhir.services.client.ITerminologyClientN;
+import org.hl7.fhir.services.client.ResourceFormat;
 import org.hl7.fhir.services.testing.CompareUtilities;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.hl7.fhir.utilities.http.HTTPResult;
@@ -57,6 +44,18 @@ import org.hl7.fhir.utilities.json.JsonException;
 import org.hl7.fhir.utilities.json.model.JsonArray;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
+import org.hl7.fhir.utilities.*;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.text.SimpleDateFormat;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Pattern;
+import java.util.*;
 
 @Slf4j
 public class TxTester implements ITerminologyRequestIdProvider {

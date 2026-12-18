@@ -1,8 +1,5 @@
 package org.hl7.fhir.support.packages;
 
-import java.io.File;
-import java.io.IOException;
-
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
@@ -10,6 +7,9 @@ import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.npm.NpmPackage;
+
+import java.io.File;
+import java.io.IOException;
 
 @SuppressWarnings("checkstyle:systemout")
 public class CorePackageTools {

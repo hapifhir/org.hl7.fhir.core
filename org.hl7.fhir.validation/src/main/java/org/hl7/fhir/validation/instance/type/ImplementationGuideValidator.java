@@ -1,6 +1,5 @@
 package org.hl7.fhir.validation.instance.type;
 
-import org.hl7.fhir.validation.ValidationFrame;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.model.core.ImplementationGuide;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
@@ -15,15 +14,16 @@ import org.hl7.fhir.utilities.npm.*;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.instance.utils.ValidationContext;
 
-import javax.annotation.Nonnull;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nonnull;
 
 public class ImplementationGuideValidator extends BaseValidator {
 

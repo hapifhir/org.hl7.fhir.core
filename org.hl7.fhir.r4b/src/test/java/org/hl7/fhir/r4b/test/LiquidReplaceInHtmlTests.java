@@ -1,15 +1,15 @@
 package org.hl7.fhir.r4b.test;
 
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
-
 import org.hl7.fhir.r4b.context.SimpleWorkerContext;
 import org.hl7.fhir.r4b.utils.LiquidEngine;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * LiquidEngine.replaceInHtml runs on narrative the author wrote (the IG publisher puts in {{site.data.fhir.path}} before

@@ -1,5 +1,27 @@
 package org.hl7.fhir.standalone.terminology.client;
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.IModelContext;
+import org.hl7.fhir.model.core.CapabilityStatement;
+import org.hl7.fhir.model.core.IdType;
+import org.hl7.fhir.model.core.OperationOutcome;
+import org.hl7.fhir.model.core.Parameters;
+import org.hl7.fhir.model.core.StringType;
+import org.hl7.fhir.model.core.TerminologyCapabilities;
+import org.hl7.fhir.services.client.EFhirClientException;
+import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
+import org.hl7.fhir.services.client.ITerminologyClientN;
+import org.hl7.fhir.utilities.http.HTTPHeader;
+import org.hl7.fhir.utilities.logging.ILoggingService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -14,28 +36,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.services.client.EFhirClientException;
-import org.hl7.fhir.services.client.ITerminologyClientN;
-import org.hl7.fhir.model.core.OperationOutcome;
-import org.hl7.fhir.model.core.StringType;
-import org.hl7.fhir.model.core.CapabilityStatement;
-import org.hl7.fhir.model.core.IdType;
-import org.hl7.fhir.model.core.Parameters;
-import org.hl7.fhir.model.core.TerminologyCapabilities;
-import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
-import org.hl7.fhir.utilities.http.HTTPHeader;
-import org.hl7.fhir.utilities.logging.ILoggingService;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for the $cache-control client logic in TerminologyClientContext:

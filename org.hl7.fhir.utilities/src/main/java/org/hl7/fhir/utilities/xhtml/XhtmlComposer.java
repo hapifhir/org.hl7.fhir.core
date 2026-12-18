@@ -31,18 +31,17 @@ package org.hl7.fhir.utilities.xhtml;
 
 
 
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.xml.IXMLWriter;
+import org.w3c.dom.Element;
+
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
-import java.io.StringWriter;
 import java.io.Writer;
 import java.util.List;
 import java.util.Set;
-
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.xml.IXMLWriter;
-import org.w3c.dom.Element;
 
 public class XhtmlComposer {
 

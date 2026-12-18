@@ -1,8 +1,8 @@
 package org.hl7.fhir.validation.special;
 
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestComponent;
 import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestResourceComponent;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.junit.jupiter.api.Test;
 

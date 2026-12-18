@@ -5,10 +5,10 @@ import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.core.DataType;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.formats.ParserType;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.xmlpull.v1.XmlPullParserException;
 
 import java.io.File;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;

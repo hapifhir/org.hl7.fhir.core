@@ -1,10 +1,6 @@
 package org.hl7.fhir.convertors.baseAdaptors;
 
-import javax.annotation.Nullable;
-
-import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_40_N;
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_50_N;
-import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
@@ -22,6 +18,7 @@ import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 /**
  * this class maps the RN base to an R5 implementation

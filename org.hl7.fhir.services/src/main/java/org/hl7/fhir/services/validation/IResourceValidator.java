@@ -31,13 +31,11 @@ package org.hl7.fhir.services.validation;
 
 
 import org.hl7.fhir.exceptions.FHIRException;
-
+import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.UsageContext;
-import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
 import org.hl7.fhir.services.validation.constants.CheckDisplayOption;
 import org.hl7.fhir.services.validation.constants.IdStatus;

@@ -1,8 +1,5 @@
 package org.hl7.fhir.services.utilities;
 
-import java.util.List;
-import java.util.Objects;
-
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.CanonicalType;
@@ -16,17 +13,20 @@ import org.hl7.fhir.model.core.Extension;
 import org.hl7.fhir.model.core.MarkdownType;
 import org.hl7.fhir.model.core.PackageInformation;
 import org.hl7.fhir.model.core.StructureDefinition;
-import org.hl7.fhir.model.core.ValueSet;
-import org.hl7.fhir.model.utilities.ValueSetUtilities;
-import org.hl7.fhir.model.core.ValueSet.ConceptReferenceComponent;
-import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.core.UriType;
 import org.hl7.fhir.model.core.UrlType;
+import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.model.core.ValueSet.ConceptReferenceComponent;
+import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.services.context.CanonicalResourceProxy;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
+
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Work arounds for problems in published packages that can't (practically) be fixed in the packages themselves.

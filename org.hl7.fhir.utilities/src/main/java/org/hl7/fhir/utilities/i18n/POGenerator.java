@@ -1,6 +1,14 @@
 package org.hl7.fhir.utilities.i18n;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.IniFile;
+import org.hl7.fhir.utilities.StringPair;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.filesystem.DirectoryVisitor;
+import org.hl7.fhir.utilities.filesystem.DirectoryVisitor.IDirectoryVisitorImplementation;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -14,14 +22,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import org.hl7.fhir.utilities.FileUtilities;
-import org.hl7.fhir.utilities.IniFile;
-import org.hl7.fhir.utilities.StringPair;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.filesystem.DirectoryVisitor;
-import org.hl7.fhir.utilities.filesystem.DirectoryVisitor.IDirectoryVisitorImplementation;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 import static org.hl7.fhir.utilities.i18n.POUtilities.isOutdated;
 import static org.hl7.fhir.utilities.i18n.POUtilities.tagAsOutdated;

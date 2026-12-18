@@ -31,8 +31,6 @@ package org.hl7.fhir.r5.utils.formats;
 
 
 
-import java.util.Stack;
-
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -50,6 +48,7 @@ import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.LocatorImpl;
 import org.xml.sax.helpers.XMLFilterImpl;
 
+import java.util.Stack;
 import javax.xml.XMLConstants;
 
 // http://javacoalface.blogspot.com.au/2011/04/line-and-column-numbers-in-xml-dom.html

@@ -29,9 +29,9 @@ package org.hl7.fhir.services.conformance;
 
  */
 
+import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.TurtleParser;
-import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.utilities.VersionUtilities;
 
 import java.util.List;

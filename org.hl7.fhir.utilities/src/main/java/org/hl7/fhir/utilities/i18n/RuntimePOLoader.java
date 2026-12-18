@@ -1,5 +1,8 @@
 package org.hl7.fhir.utilities.i18n;
 
+import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -18,9 +21,6 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.TreeSet;
-
-import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 /**
  * Runtime loader for editor-supplied {@code .po} translation files. Lets a

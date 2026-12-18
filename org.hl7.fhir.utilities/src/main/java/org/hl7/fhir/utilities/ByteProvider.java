@@ -1,11 +1,11 @@
 package org.hl7.fhir.utilities;
 
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 
 public abstract class ByteProvider {

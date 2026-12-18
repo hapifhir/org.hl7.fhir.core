@@ -1,18 +1,14 @@
 package org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Quantity40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.BackboneElement40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Ratio40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Quantity40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.SimpleQuantity40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Timing40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Boolean40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Integer40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.core.CodeableReference;
 
 public class Dosage40_N {
   public static org.hl7.fhir.model.core.Dosage convertDosage(org.hl7.fhir.r4.model.Dosage src) throws FHIRException {

@@ -1,8 +1,8 @@
 package org.hl7.fhir.convertors.advisors.impl;
 
-import javax.annotation.Nonnull;
-
 import org.hl7.fhir.convertors.advisors.interfaces.BaseAdvisor30;
+
+import javax.annotation.Nonnull;
 
 public class BaseAdvisor_14_30 extends BaseAdvisor30<org.hl7.fhir.dstu2016may.model.Extension> {
 

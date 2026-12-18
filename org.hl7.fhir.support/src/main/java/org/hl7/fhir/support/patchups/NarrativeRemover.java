@@ -29,13 +29,13 @@ package org.hl7.fhir.support.patchups;
   
  */
 
-import java.io.File;
-import java.io.IOException;
-
 import org.hl7.fhir.r4.formats.JsonParser;
 import org.hl7.fhir.r4.model.DomainResource;
 import org.hl7.fhir.r4.model.Resource;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.File;
+import java.io.IOException;
 
 @Deprecated(forRemoval = true)
 @SuppressWarnings("checkstyle:systemout")

@@ -1,16 +1,5 @@
 package org.hl7.fhir.model.core;
 
-import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.model.Base.CopyObjectOptions;
-import org.hl7.fhir.model.Base;
-import java.util.EnumSet;
-
-import java.util.Calendar;
-
-import org.hl7.fhir.utilities.Utilities;
-
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -40,7 +29,16 @@ import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
   
  */
 
+import org.hl7.fhir.model.IModelContext;
+import org.hl7.fhir.model.Base.CopyObjectOptions;
+import org.hl7.fhir.model.Base;
+import java.util.EnumSet;
 
+import java.util.Calendar;
+
+import org.hl7.fhir.utilities.Utilities;
+
+import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.parser.DataFormatException;

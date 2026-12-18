@@ -1,18 +1,17 @@
 package org.hl7.fhir.dstu3.support.utils.client.network;
 
+import org.hl7.fhir.dstu3.model.Bundle;
+import org.hl7.fhir.dstu3.model.Resource;
+import org.hl7.fhir.dstu3.support.utils.client.EFhirClientException;
+import org.hl7.fhir.utilities.ToolingClientLogger;
+import org.hl7.fhir.utilities.http.HTTPHeader;
+import org.hl7.fhir.utilities.http.HTTPRequest;
+
 import java.io.IOException;
 import java.net.URI;
 import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-
-import org.hl7.fhir.dstu3.model.Bundle;
-import org.hl7.fhir.dstu3.model.Resource;
-import org.hl7.fhir.dstu3.support.utils.client.EFhirClientException;
-import org.hl7.fhir.utilities.ToolingClientLogger;
-
-import org.hl7.fhir.utilities.http.HTTPHeader;
-import org.hl7.fhir.utilities.http.HTTPRequest;
 
 public class Client {
 

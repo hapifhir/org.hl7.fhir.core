@@ -1,9 +1,9 @@
 package org.hl7.fhir.services.terminology;
 
-import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.DomainResource;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 
 import java.util.ArrayList;

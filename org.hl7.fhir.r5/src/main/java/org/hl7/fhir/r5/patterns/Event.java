@@ -1,13 +1,5 @@
 package org.hl7.fhir.r5.patterns;
 
-
-
-
-import java.util.Date;
-import java.util.List;
-
-import org.hl7.fhir.exceptions.FHIRException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -38,8 +30,8 @@ import org.hl7.fhir.exceptions.FHIRException;
 */
 
 // Generated on Wed, May 8, 2019 10:40+1000 for FHIR v4.1.0
+import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.Annotation;
-import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.model.BooleanType;
 import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.CodeableConcept;
@@ -54,6 +46,9 @@ import org.hl7.fhir.r5.model.PrimitiveType;
 import org.hl7.fhir.r5.model.Reference;
 import org.hl7.fhir.r5.model.Timing;
 import org.hl7.fhir.r5.model.UriType;
+
+import java.util.Date;
+import java.util.List;
 /**
  * A pattern to be followed by resources that represent the performance of some activity, possibly in accordance with a request or service definition.
  */

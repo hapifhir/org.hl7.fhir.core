@@ -1,12 +1,12 @@
 package org.hl7.fhir.validation.service;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.hl7.fhir.validation.instance.advisor.TextDrivenPolicyAdvisor;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 
-import org.hl7.fhir.validation.instance.advisor.TextDrivenPolicyAdvisor;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DisabledValidationPolicyAdvisorTests {
 

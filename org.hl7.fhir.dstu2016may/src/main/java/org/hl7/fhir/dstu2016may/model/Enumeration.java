@@ -29,13 +29,12 @@ package org.hl7.fhir.dstu2016may.model;
   
  */
 
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import org.hl7.fhir.instance.model.api.IBaseEnumeration;
+
 import java.io.IOException;
 import java.io.ObjectInput;
 import java.io.ObjectOutput;
-
-import org.hl7.fhir.instance.model.api.IBaseEnumeration;
-
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 
 /*
 Copyright (c) 2011+, HL7, Inc

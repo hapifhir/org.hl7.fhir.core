@@ -1,21 +1,21 @@
 package org.hl7.fhir.test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.ModelContext;
+import org.hl7.fhir.model.core.Patient;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.liquid.LiquidEngine;
 import org.hl7.fhir.services.liquid.LiquidEngine.LiquidDocument;
-import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.core.Patient;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * FHIRPath and Liquid come from content (invariants, narrative templates, pages), and can be written so they never

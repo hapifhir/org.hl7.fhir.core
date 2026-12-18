@@ -3,7 +3,6 @@ package org.hl7.fhir.dstu2016may.utils;
 import org.hl7.fhir.dstu2016may.model.Base;
 import org.hl7.fhir.dstu2016may.model.ExpressionNode;
 import org.hl7.fhir.dstu2016may.model.ExpressionNode.TypeDetails;
-import org.hl7.fhir.dstu2016may.model.Type;
 import org.hl7.fhir.exceptions.PathEngineException;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 

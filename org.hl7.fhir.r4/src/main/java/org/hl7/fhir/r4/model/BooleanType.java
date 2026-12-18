@@ -29,10 +29,9 @@ package org.hl7.fhir.r4.model;
   
  */
 
-import org.hl7.fhir.instance.model.api.IBaseBooleanDatatype;
-
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.parser.DataFormatException;
+import org.hl7.fhir.instance.model.api.IBaseBooleanDatatype;
 
 /**
  * Primitive type "boolean" in FHIR "true" or "false"

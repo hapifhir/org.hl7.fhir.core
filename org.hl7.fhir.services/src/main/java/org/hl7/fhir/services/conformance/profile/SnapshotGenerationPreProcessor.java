@@ -1,19 +1,17 @@
 package org.hl7.fhir.services.conformance.profile;
 
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.services.utilities.DefinitionNavigator;
-import org.hl7.fhir.services.utilities.TypesUtilities;
-import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.Property;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.*;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionDifferentialComponent;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.utilities.DefinitionNavigator;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;

@@ -19,8 +19,8 @@ import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.profilemodel.PEBuilder;
 import org.hl7.fhir.services.profilemodel.PEBuilder.PEElementPropertiesPolicy;
 import org.hl7.fhir.services.profilemodel.PEInstance;
-import org.hl7.fhir.services.profilemodel.gen.*;
 import org.hl7.fhir.services.profilemodel.gen.ValueSet;
+import org.hl7.fhir.services.profilemodel.gen.*;
 
 import java.util.ArrayList;
 import java.util.Date;

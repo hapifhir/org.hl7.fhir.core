@@ -7,7 +7,6 @@ import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionPropertyComponent;
-import org.hl7.fhir.standalone.terminology.providers.CodeSystemProvider;
 
 import java.util.List;
 

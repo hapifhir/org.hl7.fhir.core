@@ -34,9 +34,8 @@ package org.hl7.fhir.r5.openapi;
 
 
 
-import org.hl7.fhir.utilities.Utilities;
-
 import com.google.gson.JsonObject;
+import org.hl7.fhir.utilities.Utilities;
 
 
 public class InfoWriter extends BaseWriter {

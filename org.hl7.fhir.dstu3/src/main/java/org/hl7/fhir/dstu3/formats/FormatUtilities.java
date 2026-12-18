@@ -61,13 +61,11 @@ POSSIBILITY OF SUCH DAMAGE.
 */
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.math.BigDecimal;
-import java.net.URI;
-
 import org.apache.commons.codec.binary.Base64;
-import org.hl7.fhir.dstu3.formats.FhirFormat;
 import org.hl7.fhir.utilities.regex.RegexConstants;
 
+import java.math.BigDecimal;
+import java.net.URI;
 import javax.xml.XMLConstants;
 
 public abstract class FormatUtilities {

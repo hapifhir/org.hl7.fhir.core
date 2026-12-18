@@ -34,8 +34,6 @@ package org.hl7.fhir.services.openapi;
 
 
 import com.google.gson.JsonObject;
-import org.hl7.fhir.services.openapi.BaseWriter;
-import org.hl7.fhir.services.openapi.MediaTypeObjectWriter;
 
 
 public class RequestBodyWriter extends BaseWriter {

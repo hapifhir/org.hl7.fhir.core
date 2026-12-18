@@ -1,6 +1,5 @@
 package org.hl7.fhir.utilities.tests.execution;
 
-import java.io.PrintStream;
 
 import org.hl7.fhir.utilities.tests.execution.junit5.JUnit5ModuleTestExecutor;
 import org.slf4j.Logger;

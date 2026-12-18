@@ -1,12 +1,5 @@
 package org.hl7.fhir.dstu3.support.utils.client;
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.*;
-
-import lombok.Getter;
-import lombok.Setter;
 import org.hl7.fhir.dstu3.model.Bundle;
 import org.hl7.fhir.dstu3.model.CapabilityStatement;
 import org.hl7.fhir.dstu3.model.CodeSystem;
@@ -25,7 +18,10 @@ import org.hl7.fhir.dstu3.support.utils.client.network.ResourceRequest;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.*;
 
-import org.hl7.fhir.utilities.http.HTTPHeader;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.*;
 
 /**
  * Very Simple RESTful client. This is purely for use in the standalone
@@ -687,4 +683,3 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
   }
   
 }
-

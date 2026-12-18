@@ -1,9 +1,9 @@
 package org.hl7.fhir.r5.comparison;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ResourceComparerTest {
 

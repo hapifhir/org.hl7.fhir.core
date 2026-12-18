@@ -31,19 +31,18 @@ package org.hl7.fhir.utilities.http;
 
 
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.*;
-import java.util.function.BinaryOperator;
-
 import lombok.Getter;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.utilities.VersionUtil;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.settings.FhirSettingsPOJO;
 import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.function.BinaryOperator;
+import java.util.*;
 
 import static org.hl7.fhir.utilities.Utilities.existsInList;
 

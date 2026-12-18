@@ -28,12 +28,12 @@ POSSIBILITY OF SUCH DAMAGE.
 
  */
 
+import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
+
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
-
-import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 
 public class JavaParserGenerator extends JavaBaseGenerator {
 

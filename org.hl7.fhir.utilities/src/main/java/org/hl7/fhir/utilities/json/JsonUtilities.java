@@ -1,14 +1,5 @@
 package org.hl7.fhir.utilities.json;
 
-import java.io.IOException;
-import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map.Entry;
-
-import org.hl7.fhir.utilities.Utilities;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -38,13 +29,19 @@ import org.hl7.fhir.utilities.Utilities;
   
  */
 
-
-
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import org.hl7.fhir.utilities.Utilities;
+
+import java.io.IOException;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map.Entry;
 
 public class JsonUtilities {
 

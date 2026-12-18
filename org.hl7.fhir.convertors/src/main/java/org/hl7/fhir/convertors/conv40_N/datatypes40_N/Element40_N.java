@@ -1,10 +1,10 @@
 package org.hl7.fhir.convertors.conv40_N.datatypes40_N;
 
-import java.util.Arrays;
-
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Extension40_N;
 import org.hl7.fhir.exceptions.FHIRException;
+
+import java.util.Arrays;
 
 public class Element40_N {
 

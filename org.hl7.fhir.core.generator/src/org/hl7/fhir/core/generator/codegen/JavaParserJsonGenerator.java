@@ -28,10 +28,6 @@ POSSIBILITY OF SUCH DAMAGE.
 
  */
 
-import java.io.IOException;
-import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
-
 import org.hl7.fhir.core.generator.analysis.Analysis;
 import org.hl7.fhir.core.generator.analysis.EnumInfo;
 import org.hl7.fhir.core.generator.analysis.TypeInfo;
@@ -39,6 +35,10 @@ import org.hl7.fhir.core.generator.engine.Definitions;
 import org.hl7.fhir.r5.model.ElementDefinition;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r5.model.ValueSet;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
 
 public class JavaParserJsonGenerator extends JavaBaseGenerator {
 

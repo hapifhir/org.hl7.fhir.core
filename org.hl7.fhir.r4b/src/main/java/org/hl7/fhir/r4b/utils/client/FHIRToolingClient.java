@@ -1,10 +1,5 @@
 package org.hl7.fhir.r4b.utils.client;
 
-import lombok.Getter;
-import lombok.Setter;
-
-import org.hl7.fhir.exceptions.FHIRException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -34,15 +29,16 @@ import org.hl7.fhir.exceptions.FHIRException;
   
 */
 
-import org.hl7.fhir.r4b.model.*;
+import lombok.Getter;
+import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.model.Parameters.ParametersParameterComponent;
+import org.hl7.fhir.r4b.model.*;
 import org.hl7.fhir.r4b.utils.client.network.ByteUtils;
 import org.hl7.fhir.r4b.utils.client.network.Client;
 import org.hl7.fhir.r4b.utils.client.network.ResourceRequest;
 import org.hl7.fhir.utilities.FHIRBaseToolingClient;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.http.HTTPHeader;
 
 import java.io.IOException;
 import java.net.URI;

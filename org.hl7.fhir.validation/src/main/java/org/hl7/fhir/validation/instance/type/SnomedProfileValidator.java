@@ -1,13 +1,12 @@
 package org.hl7.fhir.validation.instance.type;
 
-import org.hl7.fhir.validation.ValidationFrame;
-import org.hl7.fhir.validation.instance.utils.ValidationContext;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.instance.utils.ProfileFixedCodes;
 import org.hl7.fhir.validation.instance.utils.SnomedRules;
@@ -15,6 +14,7 @@ import org.hl7.fhir.validation.instance.utils.SnomedRules.Concept;
 import org.hl7.fhir.validation.instance.utils.SnomedRules.Kind;
 import org.hl7.fhir.validation.instance.utils.SnomedRules.Side;
 import org.hl7.fhir.validation.instance.utils.SnomedRules.ValueKind;
+import org.hl7.fhir.validation.instance.utils.ValidationContext;
 
 import java.util.ArrayList;
 import java.util.List;

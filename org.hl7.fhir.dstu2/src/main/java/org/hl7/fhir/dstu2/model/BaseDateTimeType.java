@@ -37,11 +37,11 @@ import org.apache.commons.lang3.time.DateUtils;
 import org.apache.commons.lang3.time.FastDateFormat;
 import org.hl7.fhir.utilities.DateTimeUtil;
 
-import javax.annotation.Nullable;
 import java.text.ParseException;
-import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
+import java.util.*;
+import javax.annotation.Nullable;
 
 import static ca.uhn.fhir.model.api.TemporalPrecisionEnum.*;
 

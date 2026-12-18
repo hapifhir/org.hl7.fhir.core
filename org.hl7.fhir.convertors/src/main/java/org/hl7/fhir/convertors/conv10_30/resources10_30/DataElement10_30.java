@@ -1,8 +1,5 @@
 package org.hl7.fhir.convertors.conv10_30.resources10_30;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.convertors.context.ConversionContext10_30;
 import org.hl7.fhir.convertors.conv10_30.VersionConvertor_10_30;
 import org.hl7.fhir.convertors.conv10_30.datatypes10_30.ElementDefinition10_30;
@@ -17,6 +14,9 @@ import org.hl7.fhir.convertors.conv10_30.datatypes10_30.primitivetypes10_30.Uri1
 import org.hl7.fhir.dstu2.model.DataElement;
 import org.hl7.fhir.dstu2.model.Enumeration;
 import org.hl7.fhir.exceptions.FHIRException;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class DataElement10_30 {
 

@@ -1,10 +1,10 @@
 package org.hl7.fhir.utilities.tests;
 
+import org.hl7.fhir.utilities.ToolingClientLogger;
+
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import org.hl7.fhir.utilities.ToolingClientLogger;
 
 
 public class CacheVerificationLogger implements ToolingClientLogger {

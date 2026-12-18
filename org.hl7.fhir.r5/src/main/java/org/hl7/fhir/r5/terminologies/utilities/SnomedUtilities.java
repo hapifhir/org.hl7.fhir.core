@@ -2,7 +2,6 @@ package org.hl7.fhir.r5.terminologies.utilities;
 
 import org.hl7.fhir.r5.model.Parameters;
 import org.hl7.fhir.r5.model.Parameters.ParametersParameterComponent;
-
 import org.hl7.fhir.utilities.Utilities;
 
 
@@ -118,5 +117,3 @@ public class SnomedUtilities {
     return null;
   }
 }
-
-

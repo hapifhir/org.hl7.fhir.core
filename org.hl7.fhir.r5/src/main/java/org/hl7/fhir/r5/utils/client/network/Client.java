@@ -2,13 +2,12 @@ package org.hl7.fhir.r5.utils.client.network;
 
 import lombok.Getter;
 import lombok.Setter;
-
 import org.hl7.fhir.r5.model.Bundle;
 import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.utils.client.EFhirClientException;
 import org.hl7.fhir.utilities.ToolingClientLogger;
-import org.hl7.fhir.utilities.http.HTTPRequest;
 import org.hl7.fhir.utilities.http.HTTPHeader;
+import org.hl7.fhir.utilities.http.HTTPRequest;
 
 import java.io.IOException;
 import java.net.URI;

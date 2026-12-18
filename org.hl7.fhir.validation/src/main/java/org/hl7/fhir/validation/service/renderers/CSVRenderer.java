@@ -1,10 +1,10 @@
 package org.hl7.fhir.validation.service.renderers;
 
-import java.io.File;
-
+import org.hl7.fhir.model.core.OperationOutcome;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.core.OperationOutcome;
+
+import java.io.File;
 
 public class CSVRenderer extends ValidationOutputRenderer {
 
