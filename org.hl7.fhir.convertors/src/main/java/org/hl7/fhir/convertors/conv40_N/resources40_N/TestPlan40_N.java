@@ -1,18 +1,10 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
-import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.metadata40_N.ContactDetail40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.metadata40_N.Expression40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.metadata40_N.UsageContext40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.*;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Coding40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.metadata40_N.ContactDetail40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.metadata40_N.UsageContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.*;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;

@@ -1,12 +1,6 @@
 package org.hl7.fhir.r4.utils.client;
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.*;
-
 import lombok.Getter;
-import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.CapabilityStatement;
@@ -25,11 +19,13 @@ import org.hl7.fhir.r4.utils.client.network.ByteUtils;
 import org.hl7.fhir.r4.utils.client.network.Client;
 import org.hl7.fhir.r4.utils.client.network.ResourceRequest;
 import org.hl7.fhir.utilities.FHIRBaseToolingClient;
-import org.hl7.fhir.utilities.ITerminologyRequestIdProvider;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.Utilities;
 
-import org.hl7.fhir.utilities.http.HTTPHeader;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.*;
 
 /**
  * Very Simple RESTful client. This is purely for use in the standalone tools

@@ -1,10 +1,10 @@
 package org.hl7.fhir.test.rendering;
 
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.core.Consent;
 import org.hl7.fhir.model.core.Consent.ConsentState;
 import org.hl7.fhir.model.core.Reference;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.renderers.RendererFactory;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;

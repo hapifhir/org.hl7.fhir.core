@@ -1,9 +1,5 @@
 package org.hl7.fhir.r4.formats;
 
-import java.io.IOException;
-
-import org.hl7.fhir.exceptions.FHIRFormatError;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -34,14 +30,16 @@ import org.hl7.fhir.exceptions.FHIRFormatError;
 */
 
 // Generated on Thu, Dec 13, 2018 14:07+1100 for FHIR v4.0.0
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4.model.*;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.json.JsonTrackingParser.PresentedBigDecimal;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonElement;
+import java.io.IOException;
 
 public class JsonParser extends JsonParserBase {
 

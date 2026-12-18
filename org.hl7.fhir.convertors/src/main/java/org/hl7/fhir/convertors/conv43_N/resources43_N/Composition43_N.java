@@ -2,7 +2,6 @@ package org.hl7.fhir.convertors.conv43_N.resources43_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.CodeableConcept43_N;
-import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Coding43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Identifier43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Period43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Code43_N;
@@ -11,7 +10,6 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Narrative43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Reference43_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4b.model.Composition;
 import org.hl7.fhir.model.core.*;
 
 /*

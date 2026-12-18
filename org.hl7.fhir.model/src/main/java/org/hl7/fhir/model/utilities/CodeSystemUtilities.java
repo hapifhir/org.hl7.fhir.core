@@ -34,19 +34,19 @@ import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.CodeSystem.*;
-import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
-import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
+import org.hl7.fhir.utilities.*;
 
+import java.util.concurrent.TimeoutException;
+import java.util.*;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.*;
-import java.util.concurrent.TimeoutException;
 
 @Slf4j
 public class CodeSystemUtilities extends TerminologyUtilities {
@@ -1525,4 +1525,3 @@ public class CodeSystemUtilities extends TerminologyUtilities {
   }
 
 }
-

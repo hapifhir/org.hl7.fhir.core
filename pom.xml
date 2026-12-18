@@ -1075,9 +1075,13 @@
                  org.hl7.fhir.core.generator isn't a module of this pom, so run it there separately:
                    mvn -f org.hl7.fhir.core.generator/pom.xml spotless:apply -P SPOTLESS
                  Spotless isn't bound to a build phase, so other goals run with this profile do nothing extra.
-                 The only standard applied is LF line endings in .java files. This includes generated code:
-                 the generators write LF too. combine.self="override" drops the formatting steps hapi-fhir
-                 configures. -->
+                 Standards applied to .java files:
+                 - LF line endings, in all .java files including generated code. The generators write LF too.
+                 - Unused imports removed and imports ordered as in hapi-fhir: other imports, then java and
+                   javax, then static imports. The folders that hold code from the current generators are
+                   excluded (see .claude/rules/generated-code.md), and so are the core generator's templates.
+                   Those folders also hold some hand-written files, which are skipped too (see the excludes).
+                 combine.self="override" drops hapi-fhir's other formatting steps (Palantir, tabs, whitespace). -->
             <id>SPOTLESS</id>
             <build>
                 <plugins>
@@ -1089,13 +1093,57 @@
                         <configuration combine.self="override">
                             <lineEndings>UNIX</lineEndings>
                             <java>
-                                <!-- configuration/ and add-ons-config*/ hold the core generator's templates. -->
                                 <includes>
                                     <include>src/**/*.java</include>
-                                    <include>configuration/**/*.java</include>
-                                    <include>add-ons-config*/**/*.java</include>
                                 </includes>
+                                <excludes>
+                                    <!-- Code from the current generators, see .claude/rules/generated-code.md.
+                                         Older versions (r4, r4b, r5 and so on) are maintained by hand, so they
+                                         aren't excluded, apart from ig-codegen's r5/igs/testing output.
+                                         Known gap: these excludes cover whole folders, so the hand-written files
+                                         in them (files without the "// This file is generated code" first line,
+                                         such as model/core/BooleanType.java and
+                                         r5/igs/testing/renderers/TestPlanRenderer.java) don't get the import steps.
+                                         Keep these excludes in sync with the first eight <format> includes below,
+                                         and with the generated-code paths in .claude/rules/generated-code.md. -->
+                                    <exclude>src/main/java/org/hl7/fhir/model/core/**</exclude>
+                                    <exclude>src/main/java/org/hl7/fhir/model/extensions/**</exclude>
+                                    <exclude>src/main/java/org/hl7/fhir/model/api/**</exclude>
+                                    <exclude>src/main/java/org/hl7/fhir/model/fml/**</exclude>
+                                    <exclude>src/main/java/org/hl7/fhir/model/testing/**</exclude>
+                                    <exclude>src/main/java/org/hl7/fhir/model/tools/**</exclude>
+                                    <exclude>src/*/java/org/hl7/fhir/r5/igs/testing/**</exclude>
+                                    <exclude>src/test/java/org/hl7/fhir/testing/**</exclude>
+                                </excludes>
+                                <!-- Same import steps as the hapi-fhir parent pom. -->
+                                <removeUnusedImports/>
+                                <importOrder>
+                                    <wildcardsLast>true</wildcardsLast>
+                                    <order>,java|javax,\#</order>
+                                </importOrder>
                             </java>
+                            <formats>
+                                <!-- Line endings only for files the import steps must not touch:
+                                     - Generated code excluded above. Keep these includes in sync with the
+                                       <excludes> in <java>, or files will lose LF normalisation.
+                                     - configuration/ and add-ons-config*/ hold the core generator's templates.
+                                       Their imports are used by the code generated into them, so they would
+                                       look unused. -->
+                                <format>
+                                    <includes>
+                                        <include>src/main/java/org/hl7/fhir/model/core/**/*.java</include>
+                                        <include>src/main/java/org/hl7/fhir/model/extensions/**/*.java</include>
+                                        <include>src/main/java/org/hl7/fhir/model/api/**/*.java</include>
+                                        <include>src/main/java/org/hl7/fhir/model/fml/**/*.java</include>
+                                        <include>src/main/java/org/hl7/fhir/model/testing/**/*.java</include>
+                                        <include>src/main/java/org/hl7/fhir/model/tools/**/*.java</include>
+                                        <include>src/*/java/org/hl7/fhir/r5/igs/testing/**/*.java</include>
+                                        <include>src/test/java/org/hl7/fhir/testing/**/*.java</include>
+                                        <include>configuration/**/*.java</include>
+                                        <include>add-ons-config*/**/*.java</include>
+                                    </includes>
+                                </format>
+                            </formats>
                         </configuration>
                     </plugin>
                 </plugins>

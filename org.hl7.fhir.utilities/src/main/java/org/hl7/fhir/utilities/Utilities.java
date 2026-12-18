@@ -1,8 +1,13 @@
 package org.hl7.fhir.utilities;
 
-import static org.apache.commons.lang3.StringUtils.isBlank;
-
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.apache.http.client.utils.URLEncodedUtils;
+import org.apache.http.message.BasicNameValuePair;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.regex.RegexConstants;
+import org.hl7.fhir.utilities.settings.FhirSettings;
+
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.IOException;
@@ -26,17 +31,9 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import javax.annotation.Nullable;
 
-import org.apache.http.client.utils.URLEncodedUtils;
-import org.apache.http.message.BasicNameValuePair;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.regex.RegexConstants;
-import org.hl7.fhir.utilities.settings.FhirSettings;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 
 public class Utilities {
 

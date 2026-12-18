@@ -1,13 +1,13 @@
 package org.hl7.fhir.r5.context;
 
-import java.util.*;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.utilities.*;
+
+import java.util.*;
 
 /**
  * This manages a cached list of resources, and provides high speed access by URL / URL+version, and assumes that patch version doesn't matter for access

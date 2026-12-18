@@ -1,13 +1,13 @@
 package org.hl7.fhir.r5.elementmodel;
 
-import java.util.List;
-
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.model.NamingSystem;
 import org.hl7.fhir.r5.model.NamingSystem.NamingSystemIdentifierType;
 import org.hl7.fhir.r5.model.NamingSystem.NamingSystemType;
 import org.hl7.fhir.r5.terminologies.NamingSystemUtilities;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.List;
 
 /**
  * An RDF (Turtle) Concept IRI is the RDF-equivalent of a FHIR Coding 

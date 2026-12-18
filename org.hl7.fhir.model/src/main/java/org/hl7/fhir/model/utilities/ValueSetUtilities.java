@@ -2,13 +2,11 @@ package org.hl7.fhir.model.utilities;
 
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
-import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
 import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
-import org.hl7.fhir.model.core.ValueSet.*;
 import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.core.ValueSet.*;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.utilities.*;
 
 import java.util.*;

@@ -3,7 +3,6 @@ package org.hl7.fhir.r4b.utils.client.network;
 import org.hl7.fhir.r4b.formats.IParser;
 import org.hl7.fhir.r4b.formats.JsonParser;
 import org.hl7.fhir.r4b.formats.XmlParser;
-import org.hl7.fhir.r4b.model.Bundle;
 import org.hl7.fhir.r4b.model.Narrative;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.utils.client.EFhirClientException;

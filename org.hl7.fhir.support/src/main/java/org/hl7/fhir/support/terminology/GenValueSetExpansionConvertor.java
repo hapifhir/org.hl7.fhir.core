@@ -1,7 +1,5 @@
 package org.hl7.fhir.support.terminology;
 
-import java.io.IOException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -31,7 +29,6 @@ import java.io.IOException;
   
  */
 
-
 import org.hl7.fhir.dstu2.formats.IParser.OutputStyle;
 import org.hl7.fhir.dstu2.formats.JsonParser;
 import org.hl7.fhir.dstu2.formats.XmlParser;
@@ -41,7 +38,8 @@ import org.hl7.fhir.dstu2.model.Resource;
 import org.hl7.fhir.dstu2.model.ValueSet;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.IOException;
 
 @SuppressWarnings("checkstyle:systemout")
 public class GenValueSetExpansionConvertor {

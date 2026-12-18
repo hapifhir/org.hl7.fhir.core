@@ -1,12 +1,11 @@
 package org.hl7.fhir.r5.terminologies;
 
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.CodeableConcept;
 import org.hl7.fhir.r5.model.Coding;
-
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.List;
 
 
 public class JurisdictionUtilities {
@@ -6033,4 +6032,3 @@ public class JurisdictionUtilities {
     list.add(cc);    
   }
 }
-

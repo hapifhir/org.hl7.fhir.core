@@ -32,12 +32,11 @@ package org.hl7.fhir.r4b.formats;
 
 // Generated on Mon, Jun 13, 2022 17:19+0300 for FHIR v4.3.0
 
-import org.hl7.fhir.r4b.model.*;
-import org.hl7.fhir.r4b.model.Enumerations.FHIRVersion;
-import org.xmlpull.v1.*;
-import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4b.model.*;
+import org.hl7.fhir.utilities.Utilities;
+import org.xmlpull.v1.*;
+
 import java.io.IOException;
 
 public class XmlParser extends XmlParserBase {

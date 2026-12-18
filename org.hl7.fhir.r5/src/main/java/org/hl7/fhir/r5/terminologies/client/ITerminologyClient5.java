@@ -35,13 +35,13 @@ import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.utils.client.ResourceFormat;
 import org.hl7.fhir.r5.utils.client.network.ClientHeaders;
 import org.hl7.fhir.utilities.FhirPublication;
+import org.hl7.fhir.utilities.ITerminologyRequestIdProvider;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.http.HTTPHeader;
 
 import java.io.IOException;
 import java.util.EnumSet;
 import java.util.Map;
-import org.hl7.fhir.utilities.ITerminologyRequestIdProvider;
 
 /**
  * A terminology server, as the worker context uses it, whatever version of FHIR the server speaks.

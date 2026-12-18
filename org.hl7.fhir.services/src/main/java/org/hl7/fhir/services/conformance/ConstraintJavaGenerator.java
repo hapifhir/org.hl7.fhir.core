@@ -32,8 +32,8 @@ package org.hl7.fhir.services.conformance;
 
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 

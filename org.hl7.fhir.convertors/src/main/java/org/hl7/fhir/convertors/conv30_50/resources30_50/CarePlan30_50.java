@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv30_50.resources30_50;
 
-import java.util.List;
-
 import org.hl7.fhir.convertors.context.ConversionContext30_50;
 import org.hl7.fhir.convertors.conv30_50.datatypes30_50.Reference30_50;
 import org.hl7.fhir.convertors.conv30_50.datatypes30_50.complextypes30_50.Annotation30_50;
@@ -15,6 +13,8 @@ import org.hl7.fhir.dstu3.model.Reference;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.CodeableReference;
 import org.hl7.fhir.r5.model.Enumerations;
+
+import java.util.List;
 
 public class CarePlan30_50 {
 

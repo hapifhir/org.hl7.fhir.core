@@ -1,5 +1,8 @@
 package org.hl7.fhir.spotbugs.fixtures;
 
+import org.apache.commons.lang3.RegExUtils;
+import org.hl7.fhir.utilities.regex.RegexUtils;
+
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
@@ -8,9 +11,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-
-import org.apache.commons.lang3.RegExUtils;
-import org.hl7.fhir.utilities.regex.RegexUtils;
 
 public class LambdaFixture {
 

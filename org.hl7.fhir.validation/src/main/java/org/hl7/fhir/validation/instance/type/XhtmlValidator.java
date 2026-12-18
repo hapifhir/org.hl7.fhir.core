@@ -1,6 +1,5 @@
 package org.hl7.fhir.validation.instance.type;
 
-import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.model.utilities.formats.FormatUtilities;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
@@ -11,6 +10,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.instance.utils.UrlUtil;
 import org.hl7.fhir.validation.instance.utils.ValidationContext;

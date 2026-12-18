@@ -1,15 +1,14 @@
 package org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N;
 
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
-
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Code40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Decimal40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Uri40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4.model.Quantity;
 import org.hl7.fhir.model.core.Enumerations;
+import org.hl7.fhir.r4.model.Quantity;
 
 public class Quantity40_N {
   public static org.hl7.fhir.model.core.Quantity convertQuantity(org.hl7.fhir.r4.model.Quantity src) throws FHIRException {

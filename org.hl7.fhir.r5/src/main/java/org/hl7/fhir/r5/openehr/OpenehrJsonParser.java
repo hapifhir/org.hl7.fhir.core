@@ -34,17 +34,15 @@ package org.hl7.fhir.r5.openehr;
 
 
 
-import java.io.IOException;
-
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-
 import org.hl7.fhir.r5.formats.JsonCreator;
 import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.utilities.Utilities;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import java.io.IOException;
 
 public class OpenehrJsonParser extends org.hl7.fhir.r5.formats.JsonParser {
  

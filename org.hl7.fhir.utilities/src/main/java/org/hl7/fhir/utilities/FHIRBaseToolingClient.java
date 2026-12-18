@@ -1,10 +1,10 @@
 package org.hl7.fhir.utilities;
 
+import org.hl7.fhir.utilities.http.HTTPHeader;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import org.hl7.fhir.utilities.http.HTTPHeader;
 
 /**
  * What the FHIRToolingClient of every FHIR version has in common: how the client is configured, and the

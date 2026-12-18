@@ -29,10 +29,6 @@ package org.hl7.fhir.dstu2016may.utils;
   
  */
 
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-
 import org.hl7.fhir.dstu2016may.formats.IParser;
 import org.hl7.fhir.dstu2016may.formats.ParserType;
 import org.hl7.fhir.dstu2016may.model.CodeSystem;
@@ -47,6 +43,10 @@ import org.hl7.fhir.dstu2016may.model.ValueSet;
 import org.hl7.fhir.dstu2016may.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.dstu2016may.model.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.dstu2016may.utils.ValueSetExpander.ValueSetExpansionOutcome;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * This is the standard interface used for access to underlying FHIR services

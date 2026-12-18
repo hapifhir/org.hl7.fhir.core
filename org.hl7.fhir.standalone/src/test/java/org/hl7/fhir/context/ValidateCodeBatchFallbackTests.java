@@ -1,25 +1,25 @@
 package org.hl7.fhir.context;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Coding;
-import org.hl7.fhir.services.terminology.CodingValidationRequest;
 import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.services.terminology.CodingValidationRequest;
+import org.hl7.fhir.services.terminology.ValidationContextCarrier;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.standalone.terminology.validation.ValueSetValidator;
 import org.hl7.fhir.standalone.terminology.validation.VSCheckerException;
+import org.hl7.fhir.standalone.terminology.validation.ValueSetValidator;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
-import org.hl7.fhir.services.terminology.ValidationContextCarrier;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * R6 counterpart of the org.hl7.fhir.r5 test of the same name.

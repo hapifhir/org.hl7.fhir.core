@@ -1,13 +1,12 @@
 package org.hl7.fhir.elementmodel;
 
 import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.core.Bundle;
+import org.hl7.fhir.model.core.Composition;
+import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.utilities.formats.JsonCreatorDirect;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.utilities.formats.IParser;
-import org.hl7.fhir.model.core.Resource;
-import org.hl7.fhir.model.core.Bundle;
-import org.hl7.fhir.model.core.Composition;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.LanguageUtils;
 import org.hl7.fhir.services.testing.CompareUtilities;

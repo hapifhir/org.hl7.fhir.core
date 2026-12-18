@@ -1,17 +1,17 @@
 package org.hl7.fhir.r5.utils.client.network;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-
 import org.hl7.fhir.r5.model.OperationOutcome;
+import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.hl7.fhir.utilities.http.HTTPHeaderUtil;
 import org.hl7.fhir.utilities.http.HTTPRequest;
-import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.hl7.fhir.utilities.http.HTTPResult;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 class FhirRequestBuilderTest {
 

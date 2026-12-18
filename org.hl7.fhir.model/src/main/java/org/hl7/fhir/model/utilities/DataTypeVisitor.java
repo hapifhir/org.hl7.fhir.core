@@ -1,8 +1,8 @@
 package org.hl7.fhir.model.utilities;
 
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.core.DataType;
 import org.hl7.fhir.model.Property;
+import org.hl7.fhir.model.core.DataType;
 import org.hl7.fhir.model.core.Resource;
 
 

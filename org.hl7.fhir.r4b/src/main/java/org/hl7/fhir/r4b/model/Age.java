@@ -30,23 +30,12 @@ package org.hl7.fhir.r4b.model;
 
 // Generated on Fri, Apr 22, 2022 11:20+1000 for FHIR v4.3.0-cibuild
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import org.hl7.fhir.r4b.model.Enumerations.*;
-import org.hl7.fhir.instance.model.api.IBaseDatatypeElement;
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.ICompositeType;
-import org.hl7.fhir.r4b.model.Age;
-import org.hl7.fhir.r4b.model.Base;
-import org.hl7.fhir.r4b.model.Property;
-import org.hl7.fhir.r4b.model.Quantity;
+import org.hl7.fhir.r4b.model.Enumerations.*;
 
-import ca.uhn.fhir.model.api.annotation.Child;
-import ca.uhn.fhir.model.api.annotation.ChildOrder;
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
-import ca.uhn.fhir.model.api.annotation.Description;
-import ca.uhn.fhir.model.api.annotation.Block;
+import java.util.List;
 
 /**
  * Base StructureDefinition for Age Type: A duration of time during which an

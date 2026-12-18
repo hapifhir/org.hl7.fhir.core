@@ -1,15 +1,14 @@
 package org.hl7.fhir.support.packages;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.DirectoryVisitor;
 import org.hl7.fhir.utilities.filesystem.DirectoryVisitor.IDirectoryVisitorImplementation;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.npm.NpmPackage;
+
+import java.io.File;
+import java.io.IOException;
 
 @SuppressWarnings("checkstyle:systemout")
 public class SpecMapUnpacker {

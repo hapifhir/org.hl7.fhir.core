@@ -29,9 +29,9 @@ package org.hl7.fhir.r4.model;
   
  */
 
-import java.net.URI;
-
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+
+import java.net.URI;
 
 @DatatypeDef(name = "uuid", profileOf = UriType.class)
 public class UuidType extends UriType {

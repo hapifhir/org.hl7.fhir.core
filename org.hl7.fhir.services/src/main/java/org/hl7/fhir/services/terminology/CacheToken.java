@@ -2,7 +2,6 @@ package org.hl7.fhir.services.terminology;
 
 import lombok.Getter;
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class CacheToken {
   @Getter @Setter

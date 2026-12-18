@@ -1,13 +1,13 @@
 package org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N;
 
+import org.hl7.fhir.convertors.VersionConvertorConstants;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.DosageDetails;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.convertors.VersionConvertorConstants;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.core.DosageDetails;
 
 /**
  * R4 has a list of Dosage (MedicationRequest.dosageInstruction etc); R6 has a single DosageDetails, which has steps,

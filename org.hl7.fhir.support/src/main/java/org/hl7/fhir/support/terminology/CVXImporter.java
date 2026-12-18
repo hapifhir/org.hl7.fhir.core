@@ -1,16 +1,6 @@
 package org.hl7.fhir.support.terminology;
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.sql.SQLException;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-
-import javax.xml.parsers.ParserConfigurationException;
-
 import org.fhir.ucum.Utilities;
-import org.hl7.fhir.support.terminology.CVXImporter.CVXSorter;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4.formats.IParser.OutputStyle;
@@ -21,12 +11,18 @@ import org.hl7.fhir.r4.model.CodeType;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.StringType;
-import org.hl7.fhir.r4.terminologies.CodeSystemUtilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.support.terminology.CVXImporter.CVXSorter;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.Comparator;
+import javax.xml.parsers.ParserConfigurationException;
 
 /**
  * To use this class, download the CVX definitions from 

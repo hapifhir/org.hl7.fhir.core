@@ -1,12 +1,12 @@
 package org.hl7.fhir.r5.terminologies;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.hl7.fhir.r5.model.Enumerations.FHIRVersion;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.r5.model.Enumerations.FHIRVersion;
 
 
 

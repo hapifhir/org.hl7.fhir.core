@@ -29,8 +29,6 @@ package org.hl7.fhir.r4b.utils;
   
  */
 
-import java.util.List;
-
 import org.hl7.fhir.r4b.model.Bundle;
 import org.hl7.fhir.r4b.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r4b.model.Bundle.BundleLinkComponent;
@@ -51,6 +49,8 @@ import org.hl7.fhir.r4b.model.ResourceType;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
+
+import java.util.List;
 
 /**
  * Decoration utilities for various resource types

@@ -29,9 +29,6 @@ package org.hl7.fhir.dstu2.utils;
   
  */
 
-import java.util.List;
-import java.util.Locale;
-
 import org.hl7.fhir.dstu2.formats.IParser;
 import org.hl7.fhir.dstu2.formats.ParserType;
 import org.hl7.fhir.dstu2.model.CodeableConcept;
@@ -44,6 +41,9 @@ import org.hl7.fhir.dstu2.model.ValueSet.ConceptDefinitionComponent;
 import org.hl7.fhir.dstu2.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.dstu2.model.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
+
+import java.util.List;
+import java.util.Locale;
 
 /**
  * This is the standard interface used for access to underlying FHIR services

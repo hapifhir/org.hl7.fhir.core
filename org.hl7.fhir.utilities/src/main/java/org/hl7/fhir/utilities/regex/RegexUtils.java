@@ -1,6 +1,7 @@
 package org.hl7.fhir.utilities.regex;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
 import java.util.regex.Pattern;
 
 public final class RegexUtils {

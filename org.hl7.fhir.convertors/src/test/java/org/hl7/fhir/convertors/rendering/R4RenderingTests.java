@@ -1,11 +1,5 @@
 package org.hl7.fhir.convertors.rendering;
 
-import java.io.IOException;
-import org.hl7.fhir.model.ModelContext;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.Locale;
-
 import org.hl7.fhir.convertors.context.ContextResourceLoaderFactory;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_50;
 import org.hl7.fhir.convertors.loaders.loaderR5.NullLoaderKnowledgeProviderR5;
@@ -31,6 +25,11 @@ import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

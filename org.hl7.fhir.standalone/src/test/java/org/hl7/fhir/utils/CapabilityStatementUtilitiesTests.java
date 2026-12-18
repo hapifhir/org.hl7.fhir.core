@@ -2,13 +2,13 @@ package org.hl7.fhir.utils;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CapabilityStatement;
+import org.hl7.fhir.model.core.Enumeration;
+import org.hl7.fhir.model.core.formats.XmlParser;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.*;
 import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.Enumeration;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.utilities.formats.IParser;
-import org.hl7.fhir.model.core.formats.XmlParser;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.utilities.CapabilityStatementUtilities;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.junit.jupiter.api.Assertions;

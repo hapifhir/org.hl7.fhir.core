@@ -2,15 +2,10 @@ package org.hl7.fhir.model;
 
 import lombok.Getter;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.api.ApiRegistration;
 import org.hl7.fhir.model.core.Constants;
 import org.hl7.fhir.model.core.CoreResourceNameList;
 import org.hl7.fhir.model.core.formats.ParserBase;
-import org.hl7.fhir.model.fml.FmlRegistration;
-import org.hl7.fhir.model.testing.TestingRegistration;
-import org.hl7.fhir.model.tools.ToolsRegistration;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -20,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.annotation.Nonnull;
 
 public class ModelContextInformation {
 

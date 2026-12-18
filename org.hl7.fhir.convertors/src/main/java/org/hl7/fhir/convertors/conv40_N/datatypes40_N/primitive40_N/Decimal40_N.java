@@ -1,7 +1,7 @@
 package org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N;
 
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Quantity40_N;
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Quantity40_N;
 import org.hl7.fhir.exceptions.FHIRException;
 
 public class Decimal40_N {

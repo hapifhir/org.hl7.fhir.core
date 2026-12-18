@@ -1,10 +1,5 @@
 package org.hl7.fhir.r4.test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.io.IOException;
-import java.util.List;
-
 import org.hl7.fhir.r4.context.SimpleWorkerContext;
 import org.hl7.fhir.r4.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r4.model.Base;
@@ -14,6 +9,11 @@ import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.io.IOException;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * htmlChecks() on content inside a &lt;p&gt;: a &lt;p&gt; can contain only inline content. The same cases are in

@@ -1,10 +1,10 @@
 package org.hl7.fhir.validation.instance.utils;
 
+import org.hl7.fhir.utilities.validation.ValidationMessage;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.utilities.validation.ValidationMessage;
 
 /**
  * Remembers, for one message list, the position of the first message for each (message, stripped location).

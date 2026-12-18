@@ -1,15 +1,12 @@
 package org.hl7.fhir.r5.terminologies;
 
 import org.hl7.fhir.r5.context.IWorkerContext;
-import org.hl7.fhir.r5.context.SimpleWorkerContext;
 import org.hl7.fhir.r5.model.NamingSystem;
-import org.hl7.fhir.r5.renderers.utils.RenderingContext;
 import org.hl7.fhir.r5.utils.ResourceSorters;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 public class NamingSystemUtilities {
   private static Map<String, NamingSystem> systemUrlMap(IWorkerContext context) {

@@ -29,10 +29,10 @@ package org.hl7.fhir.r4.utils;
   
  */
 
+import org.hl7.fhir.utilities.Utilities;
+
 import java.util.ArrayList;
 import java.util.List;
-
-import org.hl7.fhir.utilities.Utilities;
 
 public class TypesUtilities {
 

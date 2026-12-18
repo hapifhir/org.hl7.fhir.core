@@ -29,11 +29,11 @@ POSSIBILITY OF SUCH DAMAGE.
 package org.hl7.fhir.test.misc;
 
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.utilities.formats.IParser;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
-import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.utilities.formats.IParser;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 

@@ -6,8 +6,8 @@ import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.Utilities;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Convert XHTML to GFM flavoured markdown

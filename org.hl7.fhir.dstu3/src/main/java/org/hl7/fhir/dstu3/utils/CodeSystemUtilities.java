@@ -31,8 +31,6 @@ package org.hl7.fhir.dstu3.utils;
 
 
 
-import java.util.List;
-
 import org.hl7.fhir.dstu3.model.BooleanType;
 import org.hl7.fhir.dstu3.model.CodeSystem;
 import org.hl7.fhir.dstu3.model.CodeSystem.ConceptDefinitionComponent;
@@ -46,6 +44,8 @@ import org.hl7.fhir.dstu3.model.UriType;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.List;
 
 public class CodeSystemUtilities {
 

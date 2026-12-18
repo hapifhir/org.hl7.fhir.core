@@ -4,7 +4,6 @@ import org.apache.poi.util.IOUtils;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.IBaseReference;
 import org.hl7.fhir.instance.model.api.IBaseResource;
-import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.core.Bundle;
 import org.hl7.fhir.model.core.Bundle.BundleEntryComponent;
 import org.hl7.fhir.model.core.Bundle.BundleLinkComponent;
@@ -12,6 +11,7 @@ import org.hl7.fhir.model.core.Bundle.LinkRelationTypes;
 import org.hl7.fhir.model.core.Bundle.SearchEntryMode;
 import org.hl7.fhir.model.core.DomainResource;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.services.testing.CompareUtilities;
 import org.hl7.fhir.services.utilities.GraphQLEngine;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
@@ -29,12 +29,12 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
 
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
+import javax.xml.parsers.ParserConfigurationException;
 
 public class GraphQLEngineTests implements IGraphQLStorageServices {
 

@@ -1,11 +1,11 @@
 package org.hl7.fhir.utilities.json.model;
 
+import org.hl7.fhir.utilities.json.JsonException;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.utilities.json.JsonException;
 
 public abstract class JsonElement {
 

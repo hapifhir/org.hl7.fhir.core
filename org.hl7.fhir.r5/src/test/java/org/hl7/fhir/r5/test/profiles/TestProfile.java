@@ -12,26 +12,23 @@ package org.hl7.fhir.r5.test.profiles;
  * purposes, all without asking permission. See Other Information below.
  *
  */
-import java.util.List;
-import java.util.ArrayList;
-import javax.annotation.Nullable;
-import java.util.Date;
-
-
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.profilemodel.PEBuilder;
-import org.hl7.fhir.r5.profilemodel.PEInstance;
 import org.hl7.fhir.r5.profilemodel.PEBuilder.PEElementPropertiesPolicy;
-import org.hl7.fhir.r5.profilemodel.gen.PEGeneratedBase;
-import org.hl7.fhir.r5.profilemodel.gen.Min;
-import org.hl7.fhir.r5.profilemodel.gen.Max;
-import org.hl7.fhir.r5.profilemodel.gen.Label;
-import org.hl7.fhir.r5.profilemodel.gen.Doco;
+import org.hl7.fhir.r5.profilemodel.PEInstance;
 import org.hl7.fhir.r5.profilemodel.gen.BindingStrength;
-import org.hl7.fhir.r5.profilemodel.gen.ValueSet;
-import org.hl7.fhir.r5.profilemodel.gen.MustSupport;
 import org.hl7.fhir.r5.profilemodel.gen.Definition;
+import org.hl7.fhir.r5.profilemodel.gen.Doco;
+import org.hl7.fhir.r5.profilemodel.gen.Max;
+import org.hl7.fhir.r5.profilemodel.gen.Min;
+import org.hl7.fhir.r5.profilemodel.gen.MustSupport;
+import org.hl7.fhir.r5.profilemodel.gen.PEGeneratedBase;
+import org.hl7.fhir.r5.profilemodel.gen.ValueSet;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 
 /*

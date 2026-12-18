@@ -1,29 +1,8 @@
 package org.hl7.fhir.validation.special;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-
 import org.hl7.fhir.model.core.CanonicalType;
 import org.hl7.fhir.model.core.CapabilityStatement;
-import org.hl7.fhir.model.core.Extension;
-import org.hl7.fhir.model.core.OperationOutcome;
-import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
-import org.hl7.fhir.model.core.Parameters;
-import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
-import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent;
-import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemVersionComponent;
-import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemVersionFilterComponent;
-import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesExpansionParameterComponent;
-import org.hl7.fhir.model.core.Resource;
-import org.hl7.fhir.model.core.StringType;
-import org.hl7.fhir.model.core.TerminologyCapabilities;
-import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestComponent;
 import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestResourceComponent;
 import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestResourceOperationComponent;
@@ -31,21 +10,35 @@ import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestResour
 import org.hl7.fhir.model.core.CapabilityStatement.ResourceInteractionComponent;
 import org.hl7.fhir.model.core.CapabilityStatement.SystemInteractionComponent;
 import org.hl7.fhir.model.core.CodeType;
+import org.hl7.fhir.model.core.CodeableConcept;
+import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.ConceptMap;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.model.core.ConceptMap.SourceElementComponent;
-import org.hl7.fhir.model.core.CodeableConcept;
-import org.hl7.fhir.model.core.Coding;
-import org.hl7.fhir.model.core.Enumeration;
+import org.hl7.fhir.model.core.Extension;
+import org.hl7.fhir.model.core.OperationOutcome;
+import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
+import org.hl7.fhir.model.core.Parameters;
+import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
+import org.hl7.fhir.model.core.StringType;
+import org.hl7.fhir.model.core.TerminologyCapabilities;
+import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent;
+import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemVersionComponent;
+import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemVersionFilterComponent;
+import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesExpansionParameterComponent;
+import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.ValueSet.ConceptPropertyComponent;
 import org.hl7.fhir.model.core.ValueSet.ConceptReferenceDesignationComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionParameterComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionPropertyComponent;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-import org.hl7.fhir.utilities.json.JsonException;
 import org.hl7.fhir.validation.special.TxTesterSorters.CodeTypeSorter;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 
 public class TxTesterSorters {
 

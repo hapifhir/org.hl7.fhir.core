@@ -29,14 +29,6 @@ package org.hl7.fhir.r4b.conformance;
   
  */
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;
@@ -49,8 +41,15 @@ import org.hl7.fhir.r4b.model.Enumerations;
 import org.hl7.fhir.r4b.model.StructureDefinition;
 import org.hl7.fhir.r4b.model.ValueSet;
 import org.hl7.fhir.r4b.terminologies.ValueSetExpander;
-
 import org.stringtemplate.v4.ST;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
 
 
 @Deprecated(forRemoval = true)

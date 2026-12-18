@@ -1,7 +1,5 @@
 package org.hl7.fhir.validation.tests;
 
-import org.hl7.fhir.services.validation.ValidatorSession;
-import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Patient;
 import org.hl7.fhir.model.core.Resource;
@@ -20,6 +18,7 @@ import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.ResourceRendererMode;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
 import org.hl7.fhir.services.testing.CompareUtilities;
+import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -27,6 +26,7 @@ import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.ValidatorUtils;
 import org.hl7.fhir.validation.instance.InstanceValidator;

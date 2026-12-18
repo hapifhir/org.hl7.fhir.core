@@ -1,10 +1,5 @@
 package org.hl7.fhir.validation;
 
-import org.hl7.fhir.services.validation.ValidatorSession;
-import org.hl7.fhir.validation.instance.InstanceValidator;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
@@ -13,7 +8,12 @@ import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fml.FHIRPathHostServices;
 import org.hl7.fhir.services.fml.StructureMapTools;
+import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.hl7.fhir.validation.instance.InstanceValidator;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The FHIRPath host services for StructureMapTools, with a validator, so that conformsTo() works in

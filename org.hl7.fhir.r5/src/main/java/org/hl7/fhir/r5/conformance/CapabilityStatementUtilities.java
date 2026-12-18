@@ -3,11 +3,9 @@ package org.hl7.fhir.r5.conformance;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
-import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.Enumeration;
-
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.utilities.Utilities;
 
 import java.util.*;

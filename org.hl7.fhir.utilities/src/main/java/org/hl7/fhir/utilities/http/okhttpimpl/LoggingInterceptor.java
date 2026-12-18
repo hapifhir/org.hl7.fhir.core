@@ -5,11 +5,11 @@ import okhttp3.*;
 import okio.Buffer;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 
-import javax.annotation.Nonnull;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nonnull;
 
 public class LoggingInterceptor implements Interceptor{
 

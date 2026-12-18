@@ -1,12 +1,12 @@
 package org.hl7.fhir.utilities.i18n;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.subtag.LanguageSubtagRegistry;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class LanguageTag {
 

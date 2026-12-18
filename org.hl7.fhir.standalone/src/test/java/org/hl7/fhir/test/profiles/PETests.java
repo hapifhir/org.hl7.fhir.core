@@ -28,12 +28,12 @@ package org.hl7.fhir.test.profiles;
   POSSIBILITY OF SUCH DAMAGE.
   */
 
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.Observation;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.profilemodel.PEBuilder;
 import org.hl7.fhir.services.profilemodel.PEBuilder.PEElementPropertiesPolicy;
 import org.hl7.fhir.services.profilemodel.PEDefinition;

@@ -59,11 +59,11 @@ POSSIBILITY OF SUCH DAMAGE.
 */
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.math.BigDecimal;
-import java.net.URI;
-
 import org.apache.commons.codec.binary.Base64;
 import org.hl7.fhir.utilities.regex.RegexConstants;
+
+import java.math.BigDecimal;
+import java.net.URI;
 
 public abstract class FormatUtilities {
   public static final String FHIR_NS = "http://hl7.org/fhir";

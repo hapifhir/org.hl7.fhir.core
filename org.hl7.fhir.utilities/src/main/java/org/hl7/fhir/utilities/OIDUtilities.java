@@ -1,15 +1,15 @@
 package org.hl7.fhir.utilities;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.regex.RegexUtils;
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.regex.RegexUtils;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

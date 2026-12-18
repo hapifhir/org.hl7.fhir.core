@@ -9,7 +9,6 @@ import picocli.CommandLine;
 
 import java.util.List;
 import java.util.concurrent.Callable;
-
 import javax.annotation.Nonnull;
 
 import static org.hl7.fhir.validation.cli.picocli.options.ValidationEngineOptionsConvertor.getTxServerFromOption;
