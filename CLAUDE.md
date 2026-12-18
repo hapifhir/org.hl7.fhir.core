@@ -4,6 +4,7 @@ This is a Java project using Maven and JUnit 5. Tests use parameterized tests, @
 
 ## Module map
 
+- `org.hl7.fhir.spotbugs`: custom SpotBugs detectors, currently `RegexUsageDetector`, loaded into every SpotBugs analysis. Build-time only, not deployed, and not analysed itself. See "Regex usage detector" in `README.md`.
 - `org.hl7.fhir.utilities`: shared utilities. Every other module depends on it.
 - `org.hl7.fhir.dstu2`, `dstu2016may`, `dstu3`, `r4`, `r4b`, `r5`: per-version models plus their FHIRPath, terminology, renderers and context code. These models used to be generated; they are now maintained by hand.
 - `org.hl7.fhir.dstu3.support`: DSTU3 worker context (`SimpleWorkerContext`), terminology (value set expansion and checking), `ProfileUtilities`, `NarrativeGenerator` and the DSTU3 `FHIRToolingClient`, moved out of `org.hl7.fhir.dstu3`. Used by `convertors` and `validation`, and by fhir-ig-publisher.

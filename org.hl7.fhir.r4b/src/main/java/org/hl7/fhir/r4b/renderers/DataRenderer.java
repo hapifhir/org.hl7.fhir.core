@@ -4,6 +4,7 @@ import static java.time.temporal.ChronoField.DAY_OF_MONTH;
 import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
 import static java.time.temporal.ChronoField.YEAR;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
@@ -126,8 +127,6 @@ public class DataRenderer extends Renderer {
         String link = text.substring(text.indexOf("[[[") + 3, text.indexOf("]]]"));
         String right = text.substring(text.indexOf("]]]") + 3);
         String url = link;
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] parts = link.split("\\#");
         StructureDefinition p = getContext().getWorker().fetchResource(StructureDefinition.class, parts[0]);
         if (p == null)
@@ -157,11 +156,11 @@ public class DataRenderer extends Renderer {
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "fixed-width, safe")
   protected void smartAddText(XhtmlNode p, String text) {
     if (text == null)
       return;
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //fixed-width, safe
     String[] lines = text.split("\\r\\n");
     for (int i = 0; i < lines.length; i++) {
@@ -207,8 +206,6 @@ public class DataRenderer extends Renderer {
 
   public static String describeVersion(String version) {
     if (version.startsWith("http://snomed.info/sct")) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] p = version.split("\\/");
       String ed = null;
       String dt = "";

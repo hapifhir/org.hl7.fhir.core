@@ -48,10 +48,11 @@ public class ChatGPTAPI extends AIAPI {
         CodeAndTextValidationRequest req = chunk.get(i);
         prompt.append(String.format(config.asString("item"),
             Integer.toString(i + 1), req.getText(), getSystemName(req.getSystem()), req.getCode(), req.getDisplay(), req.getContext(), req.getLang()));
+        prompt.append("\n");
       }
 
       StringBuilder systemPrompt = new StringBuilder();
-      for (String s : config.forceArray("prompt").asStrings()) {
+      for (String s : config.forceArray("system-prompt").asStrings()) {
         systemPrompt.append(s);
         systemPrompt.append("\n");
       }

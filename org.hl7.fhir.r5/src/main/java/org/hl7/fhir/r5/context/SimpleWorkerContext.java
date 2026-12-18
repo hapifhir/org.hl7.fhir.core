@@ -29,6 +29,7 @@ package org.hl7.fhir.r5.context;
   
  */
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.ByteArrayInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -70,6 +71,8 @@ import org.hl7.fhir.r5.terminologies.JurisdictionUtilities;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClient5;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClientFactory5;
 import org.hl7.fhir.r5.terminologies.client.TerminologyClient5R5;
+import org.hl7.fhir.utilities.HTMLClientLogger;
+import org.hl7.fhir.utilities.TextClientLogger;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.r5.utils.xver.XVerExtensionManager;
 import org.hl7.fhir.r5.utils.PackageHackerR5;
@@ -729,11 +732,11 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
 		zip.close();
 	}
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private void readVersionInfo(InputStream stream) throws IOException, DefinitionException {
     byte[] bytes = IOUtils.toByteArray(stream);
     binaries.put("version.info", new BytesProvider(bytes));
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] vi = new String(bytes).split("\\r?\\n");
     for (String s : vi) {

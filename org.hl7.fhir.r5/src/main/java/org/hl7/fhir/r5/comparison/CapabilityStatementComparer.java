@@ -224,8 +224,6 @@ public class CapabilityStatementComparer extends CanonicalResourceComparer {
     for (Coding lc : l.getCoding()) {
       boolean m = false;
       for (Coding rc : r.getCoding()) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean codingMatches = lc.matches(rc);
         if (codingMatches) {
           matches.add(rc);
@@ -245,8 +243,6 @@ public class CapabilityStatementComparer extends CanonicalResourceComparer {
 
   private CodeableConcept findInList(List<CodeableConcept> list, CodeableConcept item) {
     for (CodeableConcept t : list) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean conceptMatches = t.matches(item);
       if (conceptMatches) {
         return t;
@@ -351,8 +347,6 @@ public class CapabilityStatementComparer extends CanonicalResourceComparer {
     for (CodeableConcept cd : src) {
       boolean add = true;
       for (CodeableConcept t : tgt) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean conceptMatches = t.matches(cd);
         if (conceptMatches) {
           add = false;
@@ -388,8 +382,6 @@ public class CapabilityStatementComparer extends CanonicalResourceComparer {
     for (CodeableConcept cd : src) {
       boolean remove = false;
       for (CodeableConcept t : tgt) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean conceptMatches = t.matches(cd);
         if (conceptMatches) {
           remove = true;

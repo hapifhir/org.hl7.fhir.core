@@ -31,6 +31,7 @@ package org.hl7.fhir.utilities.turtle;
 
 
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
@@ -1203,6 +1204,7 @@ public class Turtle {
   }
 
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "bounded, optional non-overlapping group, safe")
   private TTLComplex parseComplex(Lexer lexer) throws FHIRFormatError {
     parseDepth++;
     try {
@@ -1267,7 +1269,6 @@ public class Turtle {
               lexer.token("@");
               String lang = lexer.word();
 
-              @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
               //bounded, optional non-overlapping group, safe
               boolean matchesLangRegex = !lang.matches(LANG_REGEX);
               if (matchesLangRegex) {

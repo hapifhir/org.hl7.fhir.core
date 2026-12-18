@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.i18n;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -395,7 +396,7 @@ public class POGenerator {
   }
 
   // names are Pattern.quote()d, so the only regex syntax is the fixed suffix
-  @SuppressWarnings("checkstyle:patternUsage")
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "names are Pattern.quote()d, so the only regex syntax is the fixed suffix")
   private void scanJavaSource(String path, boolean core, List<ConstantDefinition> consts, String... names) throws FileNotFoundException, IOException {
     JavaScanner scanner = new JavaScanner();
     scanner.core = core;
@@ -418,8 +419,8 @@ public class POGenerator {
   private class JavascriptScanner implements IDirectoryVisitorImplementation {
     // a quoted string with no quotes or whitespace in it. The closing quote isn't consumed, so
     // an occurrence that starts on it is still found (as String.contains would)
-    @SuppressWarnings("checkstyle:patternUsage")
-    private final Pattern quoted = Pattern.compile("(['\"`])([^'\"`\\s]+)(?=\\1)");
+    @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "fixed pattern with a backreference to a single quote character and a bounded negated character class, no user input")
+    private static final Pattern QUOTED = Pattern.compile("(['\"`])([^'\"`\\s]+)(?=\\1)");
     private Map<String, List<PropertyValue>> defs;
 
     @Override
@@ -430,7 +431,7 @@ public class POGenerator {
     @Override
     public boolean visitFile(File file) throws IOException {
       String source = FileUtilities.fileToString(file);
-      Matcher m = quoted.matcher(source);
+      Matcher m = QUOTED.matcher(source);
       while (m.find()) {
         List<PropertyValue> pvs = defs.get(m.group(2));
         if (pvs != null) {
@@ -459,8 +460,6 @@ public class POGenerator {
     for (String line : FileUtilities.fileToLines(path)) {
       if (line.contains("public static final String") && !line.trim().startsWith("//")) {
         int i = line.indexOf("public static final String") + "public static final String".length();
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] p = line.substring(i).split("\\=");
         if (p.length == 2) {
           String n = p[0].trim();
@@ -647,11 +646,7 @@ public class POGenerator {
 
   private void savePropertiesFile(String tgt, List<POObject> objects) throws IOException {
     String nameLine = FileUtilities.fileToLines(tgt).get(0);
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = nameLine.substring(1).trim().split("\\=");
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] names = parts[1].split("\\,");
     List<String> pluralKeywords = new ArrayList<>();
     for (String n : names) {

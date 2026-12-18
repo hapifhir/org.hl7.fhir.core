@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import org.hl7.fhir.utilities.json.JsonUtilities;
 
 public class CanonicalJsonTest {
 
@@ -60,6 +61,51 @@ public class CanonicalJsonTest {
     osw.close();
     String output = new String(ba.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
     Assertions.assertEquals("{\"s\":\"a\u00a0b\u2028c\\b\\f\\u0001\u00e9\\\"\\\\\"}", output);
+  }
+
+  @Test
+  public void testLexicalNumbers() throws IOException {
+    // lexical canonicalization (the JAdES proposal): a number given as text is written as given
+    Assertions.assertEquals("{\"n\":1.10}", lexical("1.10"));
+    Assertions.assertEquals("{\"n\":-0.0}", lexical("-0.0"));
+    Assertions.assertEquals("{\"n\":1E+2}", lexical("1E+2"));
+    // without it, as RFC 8785 has it
+    ByteArrayOutputStream ba = new ByteArrayOutputStream();
+    OutputStreamWriter osw = new OutputStreamWriter(ba);
+    JsonCreatorCanonical json = new JsonCreatorCanonical(osw);
+    json.beginObject();
+    json.name("n");
+    json.valueNum("1.10");
+    json.endObject();
+    json.finish();
+    osw.close();
+    Assertions.assertEquals("{\"n\":1.1}", new String(ba.toByteArray()));
+  }
+
+  @Test
+  public void testLexicalNumbersMustBeJson() {
+    // things BigDecimal reads that aren't JSON numbers: written as given, the output wouldn't be JSON
+    for (String v : new String[] {"+1", ".5", "1.", "01", "-", "1e", "1,2", " 1", "0x10", "NaN", ""}) {
+      Assertions.assertThrows(NumberFormatException.class, () -> lexical(v), v);
+      Assertions.assertFalse(JsonUtilities.isJsonNumber(v), v);
+    }
+    for (String v : new String[] {"0", "-0", "10", "1.0", "0.5", "-1.25e-10", "1E5", "123456789012345678901234567890.10"}) {
+      Assertions.assertTrue(JsonUtilities.isJsonNumber(v), v);
+    }
+  }
+
+  private String lexical(String number) throws IOException {
+    ByteArrayOutputStream ba = new ByteArrayOutputStream();
+    OutputStreamWriter osw = new OutputStreamWriter(ba);
+    JsonCreatorCanonical json = new JsonCreatorCanonical(osw);
+    json.setLexical(true);
+    json.beginObject();
+    json.name("n");
+    json.valueNum(number);
+    json.endObject();
+    json.finish();
+    osw.close();
+    return new String(ba.toByteArray());
   }
 
   private void writeObject(JsonCreatorCanonical json, JsonObject object) throws IOException {

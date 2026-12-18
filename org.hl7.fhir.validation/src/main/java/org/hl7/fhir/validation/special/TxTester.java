@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.special;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -46,7 +47,6 @@ import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 
 import org.hl7.fhir.services.testing.CompareUtilities;
-import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
 import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.HTTPHeader;
@@ -1207,19 +1207,18 @@ public class TxTester implements ITerminologyRequestIdProvider {
         // sent via the cache, not on each request.
         String cid = suiteCacheId(suite.asString("name"), setup);
         List<Resource> effectiveSetup = cid != null ? Collections.emptyList() : setup;
-        // Set this thread's client headers for the request: the suite cache-id (if
-        // caching this suite) and/or the test's own header. We always set (even to
-        // empty), because the thread is reused across tests from the pool - leaving
+        // Set this thread's client for the request: the suite cache-id (if caching
+        // this suite) and the test's own header, if any. We always set both (even to
+        // nothing), because the thread is reused across tests from the pool - leaving
         // a previous test's cache-id or header in place would leak it to the next
-        // request. setClientHeaders replaces the whole set. (Per-thread - no race.)
+        // request. setClientHeaders replaces the whole set. The cache-id isn't a client
+        // header: the client only sends the one given to setCacheId. (Per-thread - no race.)
         List<HTTPHeader> hdrs = new ArrayList<>();
-        if (cid != null) {
-          hdrs.add(new HTTPHeader(TerminologyClientContext.CACHE_ID_HEADER, cid));
-        }
         if (header != null) {
           hdrs.add(header);
         }
         client().setClientHeaders(new ClientHeaders(hdrs));
+        client().setCacheId(cid);
         conversionLogger.suiteName.set(suite.asString("name"));
         conversionLogger.testName.set(testName);
         String reqFile = chooseParam(test, "request", modes);
@@ -1428,8 +1427,7 @@ public class TxTester implements ITerminologyRequestIdProvider {
     return new URI(server).getHost();
   }
 
-  @SuppressWarnings("checkstyle:patternUsage")
-  //a fixed literal reviewed here; never user input
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "a fixed literal reviewed here; never user input")
   private static final Pattern FOLDER_NAME = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]*");
 
   /**
@@ -1442,8 +1440,6 @@ public class TxTester implements ITerminologyRequestIdProvider {
    *
    * @return what is wrong with the name, or null if it is fine
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //False positive: Matcher.matches() on pattern which has been independently reviewed
   public static String checkFolderName(String name) {
     if (Utilities.noString(name)) {
       return "No name provided";
@@ -1973,9 +1969,10 @@ public class TxTester implements ITerminologyRequestIdProvider {
       return;
     }
     try {
-      client().setClientHeaders(new ClientHeaders(List.of(new HTTPHeader(TerminologyClientContext.CACHE_ID_HEADER, cacheId))));
-      client().cacheControl(ITerminologyClientN.CacheControlMode.END_CACHE, null);
       client().setClientHeaders(new ClientHeaders());
+      client().setCacheId(cacheId);
+      client().cacheControl(ITerminologyClientN.CacheControlMode.END_CACHE, null);
+      client().setCacheId(null);
     } catch (Exception e) {
       // best effort
     }

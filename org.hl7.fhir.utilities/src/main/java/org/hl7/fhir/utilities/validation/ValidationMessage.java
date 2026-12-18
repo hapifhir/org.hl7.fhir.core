@@ -78,21 +78,15 @@ import org.hl7.fhir.utilities.Utilities;
 public class ValidationMessage implements Comparator<ValidationMessage>, Comparable<ValidationMessage> {
 
   public enum Source {
-    ExampleValidator, 
-    ProfileValidator, 
-    ResourceValidator, 
-    InstanceValidator,
-    MatchetypeValidator,
-    Template,
-    Schema, 
-    Schematron, 
-    Publisher,
-    HtmlChecker,
-    Ontology, 
-    ProfileComparer, 
-    TerminologyEngine,
-    QuestionnaireResponseValidator, 
-    IPAValidator
+    ProfileValidator, // Profile and Context Utilities, working with StructureDefinitions
+    ResourceValidator, // Kindling's build time Resource Definition validator
+    InstanceValidator, // The instance validation
+    MatchetypeValidator, // matchetype validation in the instance validator
+    Template, // IG publisher template manager
+    Publisher, // publishing logic: IG publisher, core doing publishing things, kindling etc
+    HtmlChecker, // IG publishers's HTML checking
+    ProfileComparer, // In the comparison engine
+    TerminologyEngine // terminology logic including inside the instance validator
   }
 
   public enum IssueSeverity {

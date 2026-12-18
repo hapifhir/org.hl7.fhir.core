@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.exceptions.FHIRException;
 
@@ -58,8 +59,6 @@ public class VersionUtilities {
     private String label;
 
     public SemVer(String ver) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] p = ver.split("\\.");
       if (p.length > 0) {
         major = p[0];
@@ -399,8 +398,6 @@ public class VersionUtilities {
   }
 
   private static String getMajMinPriv(String version) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p = version.split("\\.");
     return p[0] + "." + p[1];
   }
@@ -420,8 +417,6 @@ public class VersionUtilities {
     if (!isSemVer(version, true)) {
       return null;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p = version.split("\\.");
     return p[0] + "." + p[1] + (p.length >= 3 ? "." + p[2] : ".0");
   }
@@ -437,8 +432,6 @@ public class VersionUtilities {
   }
 
   private static String getPatchPriv(String version) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p = version.split("\\.");
     return p.length >= 3 ? p[2] : "0";
   }
@@ -642,8 +635,6 @@ public class VersionUtilities {
   }
 
   private static int[] splitParts(String v) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p = v.split("\\.");
     return Arrays.stream(p).mapToInt(Integer::parseInt).toArray();
   }
@@ -884,8 +875,6 @@ public class VersionUtilities {
       return null;
     }
     if (pid.startsWith("hl7.fhir.r")) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] p = pid.split("\\.");
       return versionFromCode(p[2]);
     }
@@ -1327,18 +1316,15 @@ public class VersionUtilities {
     }
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //anchored, safe
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, safe")
   public static boolean isAnInteger(String version) {
     return version != null && version.matches("^\\d+$");
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, safe")
   public static boolean appearsToBeDate(String version) {
     if (version == null || version.isEmpty()) return false;
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String datePart = version.split("T")[0];
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //anchored, safe
     boolean isDate = datePart.matches("^\\d{4}-?\\d{2}(-?\\d{2})?$");
     return isDate;
@@ -1362,8 +1348,6 @@ public class VersionUtilities {
   }
 
   public static String normaliseDateString(String date) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] dateParts = date.split("T");
     return dateParts[0].replace("-", "");
   }

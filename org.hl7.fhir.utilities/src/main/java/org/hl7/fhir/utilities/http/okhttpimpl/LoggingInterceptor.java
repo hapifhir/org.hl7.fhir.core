@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.http.okhttpimpl;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import okhttp3.*;
 import okio.Buffer;
 import org.hl7.fhir.utilities.ToolingClientLogger;
@@ -12,7 +13,7 @@ import java.util.Map;
 
 public class LoggingInterceptor implements Interceptor{
 
-    private ToolingClientLogger logger;
+    private volatile ToolingClientLogger logger;
 
     public LoggingInterceptor(ToolingClientLogger logger) {
       this.logger = logger;
@@ -23,12 +24,12 @@ public class LoggingInterceptor implements Interceptor{
       return this;
     }
 
+    @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "single literal character split")
     @Override
     public Response intercept(@Nonnull Interceptor.Chain chain) throws IOException {
       // Log Request
       Request request = chain.request();
       List<String> hdrs = new ArrayList<>();
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //single literal character split
       String[] headerLines = request.headers().toString().split("\\n");
 
@@ -41,19 +42,21 @@ public class LoggingInterceptor implements Interceptor{
         request.body().writeTo(buf);
         cnt = buf.readByteArray();
       }
-      if (logger != null) {
-        logger.logRequest(request.method(), request.url().toString(), hdrs, cnt);
-      }
+      // the logger is shared between threads: the id ties the response (or failure) to this request
+      // read the field once, so that the request and its outcome go to the same logger
+      final ToolingClientLogger logger = this.logger;
+      final String id = logger == null ? null : logger.logRequest(request.method(), request.url().toString(), hdrs, cnt);
 
       // Log Response
       long start = System.currentTimeMillis();
       final Response response;
       try {
         response = chain.proceed(chain.request());
-      } catch (IOException | RuntimeException e) {
+      } catch (IOException | RuntimeException | Error e) {
         // no response to log, but the request has been logged: say what became of it, or the log
-        // shows a request with no answer, and nothing about the time it took to fail
-        logFailure(e, start);
+        // shows a request with no answer, and nothing about the time it took to fail. (An Error too: the
+        // validator's HTTP server catches whatever a request throws, and carries on with the same client)
+        logFailure(logger, id, e, start);
         throw e;
       }
 
@@ -64,9 +67,9 @@ public class LoggingInterceptor implements Interceptor{
         byte[] bodyBytes;
         try {
           bodyBytes = response.body().bytes();
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException | RuntimeException | Error e) {
           // the response started, but reading the body failed (e.g. a read timeout)
-          logFailure(e, start);
+          logFailure(logger, id, e, start);
           throw e;
         }
 
@@ -77,7 +80,7 @@ public class LoggingInterceptor implements Interceptor{
 
         if (logger != null) {
           long responseTimeInMillis = response.receivedResponseAtMillis() - response.sentRequestAtMillis();
-          logger.logResponse(Integer.toString(response.code()), headerList, bodyBytes, responseTimeInMillis);
+          logger.logResponse(id, Integer.toString(response.code()), headerList, bodyBytes, responseTimeInMillis);
         }
 
         // Reading byte[] clears body. Need to recreate.
@@ -85,9 +88,9 @@ public class LoggingInterceptor implements Interceptor{
       }
     }
 
-    private void logFailure(Exception e, long start) {
+    private static void logFailure(ToolingClientLogger logger, String id, Throwable e, long start) {
       if (logger != null) {
-        logger.logFailure(e.getClass().getSimpleName() + (e.getMessage() != null ? ": " + e.getMessage() : ""), System.currentTimeMillis() - start);
+        logger.logFailure(id, e.getClass().getSimpleName() + (e.getMessage() != null ? ": " + e.getMessage() : ""), System.currentTimeMillis() - start);
       }
     }
 }

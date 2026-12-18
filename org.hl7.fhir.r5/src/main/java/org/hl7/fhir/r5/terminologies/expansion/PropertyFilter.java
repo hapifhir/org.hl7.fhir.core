@@ -71,8 +71,6 @@ public class PropertyFilter extends ConceptFilter {
         case GENERALIZES:
           throw fail("not supported yet: " + filter.getOp().toCode());
         case IN:
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] primitiveInParts = filter.getValue().split("\\,");
           return Utilities.existsInListTrimmed(value, primitiveInParts);
         case ISA:
@@ -80,16 +78,12 @@ public class PropertyFilter extends ConceptFilter {
         case ISNOTA:
           throw fail("not supported yet: " + filter.getOp().toCode());
         case NOTIN:
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] primitiveNotInParts = filter.getValue().split("\\,");
           return !Utilities.existsInListTrimmed(value, primitiveNotInParts);
         case NULL:
           throw fail("not supported yet: " + filter.getOp().toCode());
         case REGEX:
           try {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from the ValueSet filter value - user-supplied at runtime
             boolean matches = RegexTimeout.matches(value, filter.getValue());
             return value != null && matches;
           } catch (TimeoutException e) {
@@ -110,8 +104,6 @@ public class PropertyFilter extends ConceptFilter {
         case GENERALIZES:
           throw fail("not supported yet: " + filter.getOp().toCode());
         case IN:
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] codingInParts = filter.getValue().split("\\,");
           return CodingUtilities.filterInList(c, codingInParts);
         case ISA:
@@ -119,8 +111,6 @@ public class PropertyFilter extends ConceptFilter {
         case ISNOTA:
           throw fail("not supported yet: " + filter.getOp().toCode());
         case NOTIN:
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] codingNotInParts = filter.getValue().split("\\,");
           return !CodingUtilities.filterInList(c, codingNotInParts);
         case NULL:

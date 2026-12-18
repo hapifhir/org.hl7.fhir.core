@@ -12,8 +12,8 @@ import org.hl7.fhir.validation.ValidatorSettings;
 
 public class GeneralCodeSystemChecker extends CodeSystemChecker {
 
-  public GeneralCodeSystemChecker(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, List<ValidationMessage> errors, ValidatorSession session) {
-    super(context, settings, xverManager, errors, session);
+  public GeneralCodeSystemChecker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors) {
+    super(context, xverManager, errors);
     // TODO Auto-generated constructor stub
   }
 

@@ -280,7 +280,17 @@ public class ValueSetRenderer extends TerminologyRenderer {
     if (displang == null) {
       displang = findParamValue(vs.getExpansion().getParameterList(), "displayLanguage");
     }
-    if (displang == null) {
+    // where the value set gives its own displays, the expansion says what the code system's displays are
+    // (designations with use 'acceptable'): then the display is the value set's, and the code system's has its own column
+    boolean doCSDisplay = hasCodeSystemDisplays(vs.getExpansion().getContainsList());
+    if (doCSDisplay) {
+      if (displang == null) {
+        tdDisp.b().tx(context.formatPhrase(RenderingI18nContext.VALUE_SET_VS_DISPLAY));
+      } else {
+        tdDisp.b().tx(context.formatPhrase(RenderingI18nContext.VALUE_SET_VS_DISPLAY_LANG, displang));
+      }
+      tr.td().b().tx(context.formatPhrase(RenderingI18nContext.VALUE_SET_CS_DISPLAY));
+    } else if (displang == null) {
       tdDisp.b().tx(context.formatPhrase(RenderingI18nContext.TX_DISPLAY));
     } else {
       tdDisp.b().tx(context.formatPhrase(RenderingI18nContext.TX_DISPLAY_LANG, displang));
@@ -325,7 +335,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
     }
 
     for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContainsList()) {
-      addExpansionRowToTable(t, vs, c, 1, doLevel, doDefinition, doInactive, doVersion, maps, langs, designations, doDesignations, properties, res);
+      addExpansionRowToTable(t, vs, c, 1, doLevel, doDefinition, doInactive, doVersion, doCSDisplay, maps, langs, designations, doDesignations, properties, res);
     }
 
     // now, build observed languages
@@ -547,8 +557,6 @@ public class ValueSetRenderer extends TerminologyRenderer {
     Multimap<String, String> versions = HashMultimap.create();
     for (ValueSetExpansionParameterComponent p : expansion.getParameterList()) {
       if (p.getName().equals(mode) && p.hasValue()) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] parts = ((PrimitiveType) p.getValue()).asStringValue().split("\\|");
         if (parts.length == 2 && !Utilities.noString(parts[0]))
           versions.put(parts[0], parts[1]);
@@ -660,8 +668,6 @@ public class ValueSetRenderer extends TerminologyRenderer {
       if ((p.getName().startsWith("used-") || p.getName().equals("version")) && p.hasValue() && !vlist.contains(p.getValue().primitiveValue())) {
         String name = p.getName().equals("version") ? "system" : p.getName().substring(5);
         vlist.add(p.getValue().primitiveValue());
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] parts = ((PrimitiveType) p.getValue()).asStringValue().split("\\|");
         if (parts.length == 2 && !Utilities.noString(parts[0]))
           versions.put(name+"|"+parts[0], parts[1]);
@@ -719,8 +725,6 @@ public class ValueSetRenderer extends TerminologyRenderer {
     u = u.substring(u.indexOf("|")+1);
     // TODO Auto-generated method stub
     if (u.equals("http://snomed.info/sct")) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = v.split("\\/");
       if (parts.length >= 5) {
         String m = describeModule(parts[4]);
@@ -913,7 +917,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
       if (d == null) {
         for (ConceptReferenceDesignationComponent dd : c.getDesignationList()) {
           String l = dd.getLanguage();
-          if (lang.equals(l)) {
+          if (lang.equals(l) && dd != getCodeSystemDisplayDesignation(c)) {
             d = dd.getValue();
           }
         }
@@ -1009,6 +1013,9 @@ public class ValueSetRenderer extends TerminologyRenderer {
     }
     if (context.getDesignationMode() != DesignationMode.NONE) {
       for (ConceptReferenceDesignationComponent d : c.getDesignationList()) {
+        if (d == getCodeSystemDisplayDesignation(c)) {
+          continue; // it has its own column
+        }
         String lang = d.getLanguage();
         if (!Utilities.noString(lang)) {
           if (!langs.contains(lang)) {
@@ -1030,6 +1037,33 @@ public class ValueSetRenderer extends TerminologyRenderer {
     for (ValueSetExpansionContainsComponent cc : c.getContainsList()) {
       scanForDesignations(vs, cc, langs, designations);
     }
+  }
+
+  /**
+   * The designation that gives the code system's display for the code, which has its own column: the first, if
+   * there's more than one (any others are shown with the other designations)
+   */
+  private ConceptReferenceDesignationComponent getCodeSystemDisplayDesignation(ValueSetExpansionContainsComponent c) {
+    for (ConceptReferenceDesignationComponent d : c.getDesignationList()) {
+      if (ValueSetUtilities.isCodeSystemDisplay(d) && d.hasValue()) {
+        return d;
+      }
+    }
+    return null;
+  }
+
+  private String getCodeSystemDisplay(ValueSetExpansionContainsComponent c) {
+    ConceptReferenceDesignationComponent d = getCodeSystemDisplayDesignation(c);
+    return d == null ? null : d.getValue();
+  }
+
+  private boolean hasCodeSystemDisplays(List<ValueSetExpansionContainsComponent> list) {
+    for (ValueSetExpansionContainsComponent c : list) {
+      if (getCodeSystemDisplay(c) != null || hasCodeSystemDisplays(c.getContainsList())) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private boolean isBaseLang(ValueSet vs, String lang) {
@@ -1060,7 +1094,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
     }    
   }
 
-  private void addExpansionRowToTable(XhtmlNode t, ValueSet vs, ValueSetExpansionContainsComponent c, int i, boolean doLevel, boolean doDefinition, boolean doInactive, boolean doVersion, List<UsedConceptMap> maps, List<String> langs, Map<String, String> designations, boolean doDesignations, Map<String, String> properties, ResourceWrapper res) throws FHIRFormatError, DefinitionException, IOException {
+  private void addExpansionRowToTable(XhtmlNode t, ValueSet vs, ValueSetExpansionContainsComponent c, int i, boolean doLevel, boolean doDefinition, boolean doInactive, boolean doVersion, boolean doCSDisplay, List<UsedConceptMap> maps, List<String> langs, Map<String, String> designations, boolean doDesignations, Map<String, String> properties, ResourceWrapper res) throws FHIRFormatError, DefinitionException, IOException {
     XhtmlNode tr = t.tr();
     if (ValueSetUtilities.isDeprecated(vs, c)) {
       tr.setAttribute("style", "background-color: #ffeeee");
@@ -1092,6 +1126,13 @@ public class ValueSetRenderer extends TerminologyRenderer {
     td = tr.td();
     if (c.hasDisplayElement())
       td.addText(c.getDisplay());
+    if (doCSDisplay) {
+      td = tr.td();
+      String csd = getCodeSystemDisplay(c);
+      if (csd != null) {
+        td.addText(csd);
+      }
+    }
 
     if (doInactive) {
       td = tr.td();
@@ -1118,6 +1159,11 @@ public class ValueSetRenderer extends TerminologyRenderer {
         td.addText(ps);        
       }
     }
+    if (doDesignations) {
+      addDesignationsToRow(c, designations, tr);
+      addLangaugesToRow(c, langs, tr);
+    }
+    // (the maps come after the designations and languages, as their headings do)
     for (UsedConceptMap m : maps) {
       td = tr.td();
       List<TargetElementComponentWrapper> mappings = findMappingsForCode(c.getCode(), m.getMap());
@@ -1133,10 +1179,6 @@ public class ValueSetRenderer extends TerminologyRenderer {
           td.i().tx("("+mapping.comp.getComment()+")");
       }
     }
-    if (doDesignations) {
-      addDesignationsToRow(c, designations, tr);
-      addLangaugesToRow(c, langs, tr);
-    }
 
     if (context.forPublisher()) {
       XhtmlNode ispan = tr.td().spanClss("copy-text-inline");
@@ -1147,7 +1189,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
       ispan.button("btn-copy", "copy", context.formatPhrase(RenderingI18nContext.STRUC_DEF_COPY_CODING)).attribute("data-clipboard-text", xml).tx(" ");
     }
     for (ValueSetExpansionContainsComponent cc : c.getContainsList()) {
-      addExpansionRowToTable(t, vs, cc, i+1, doLevel, doDefinition, doInactive, doVersion, maps, langs, designations, doDesignations, properties, res);
+      addExpansionRowToTable(t, vs, cc, i+1, doLevel, doDefinition, doInactive, doVersion, doCSDisplay, maps, langs, designations, doDesignations, properties, res);
     }
   }
 

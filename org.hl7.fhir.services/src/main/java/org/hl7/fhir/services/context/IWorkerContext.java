@@ -985,8 +985,6 @@ public interface IWorkerContext {
    * @throws FHIRException
    * @
    */
-  @Deprecated
-  public IResourceValidator newValidator() throws FHIRException;
 
   ITerminologyClientManager getTerminologyClientManager();
 
@@ -1009,4 +1007,17 @@ public interface IWorkerContext {
   @Deprecated
   public PEBuilder getProfiledElementBuilder(PEBuilder.PEElementPropertiesPolicy elementProps, boolean fixedProps);
 
+
+  /**
+   * Get a validator that can check whether a resource is valid
+   *
+   * this is deprecated because there's lots of properties to set on the validator;
+   * the functions using this need to be changed to use the validator directly
+   *
+   * @return a prepared generator
+   * @throws FHIRException
+   * @
+   */
+  @Deprecated
+  public IResourceValidator newValidator() throws FHIRException;
 }

@@ -60,6 +60,7 @@ POSSIBILITY OF SUCH DAMAGE.
 
 */
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.math.BigDecimal;
 import java.net.URI;
 
@@ -99,8 +100,8 @@ public abstract class FormatUtilities {
     return new String(encodeBase64);
   }
   
+	@SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
 	public static boolean isValidId(String tail) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //bounded character class, safe
     boolean isValid = tail.matches(RegexConstants.ID_REGEX);
     return isValid;

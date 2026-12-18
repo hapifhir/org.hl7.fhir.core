@@ -51,10 +51,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Stream;
 
 public class NarrativeGenerationXTests {
@@ -138,7 +135,6 @@ public class NarrativeGenerationXTests {
       // TODO Auto-generated method stub
       return null;
     }
-
   }
 
   public static class TestTypeParser implements ITypeParser {

@@ -51,8 +51,6 @@ public class KnownProperties {
    * @return whether the filter (on one of these properties, with a supported operator) selects a
    * concept that has this value for the property (null: no value)
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //single literal character split
   public static boolean selects(ConceptSetFilterComponent filter, String value) {
     String fv = filter.getValue();
     switch (filter.getOp()) {
@@ -69,8 +67,6 @@ public class KnownProperties {
         return false;
       }
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from the ValueSet filter value - user-supplied at runtime
         boolean matched = RegexTimeout.matches(value, fv);
         return matched;
       } catch (TimeoutException e) {

@@ -110,6 +110,15 @@ public class StructureMapTools {
   private boolean exceptionsForChecks = true;
   private boolean debug;
 
+  /**
+   * Replace the FHIRPath host services that the constructor set up, e.g. with ones that can
+   * evaluate conformsTo(), which the default ones can't. Returns this
+   */
+  public StructureMapTools setHostServices(FHIRPathHostServices hostServices) {
+    fpe.setHostServices(hostServices);
+    return this;
+  }
+
   public StructureMapTools(IWorkerContext worker, ITransformerServices services, ProfileKnowledgeProvider pkp) {
     super();
     this.worker = worker;
@@ -2251,8 +2260,6 @@ public class StructureMapTools {
           throw new FHIRException("Unable to translate - cannot find map " + conceptMapUrl);
       } else {
         if (conceptMapUrl.contains("#")) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] p = conceptMapUrl.split("\\#");
           StructureMap mapU = worker.fetchResource(StructureMap.class, p[0], VersionResolutionRules.defaultRule());
           for (Resource r : mapU.getContainedList()) {

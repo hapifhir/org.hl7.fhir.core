@@ -13,7 +13,7 @@ import org.hl7.fhir.model.utilities.VersionAlgorithm;
 import org.hl7.fhir.services.terminology.*;
 import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
 import org.hl7.fhir.standalone.context.BaseWorkerContext;
-import org.hl7.fhir.standalone.context.ContextUtilities;
+import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.elementmodel.LanguageUtils;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
@@ -110,6 +110,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
   }
 
   private ValueSet valueset;
+  private List<ConceptSetComponent> allIncludes; // see allIncludes()
   private Map<String, ValueSetValidator> inner = new HashMap<>();
   private ValidationOptions options;
   private ValidationContextCarrier localContext;
@@ -119,6 +120,8 @@ public class ValueSetValidator extends ValueSetProcessBase {
   @Getter
   @Setter
   private Set<String> unknownSystems;
+  // the version of the code system that the include being checked resolved to (see codeInValueSet)
+  private String includeResolvedVersion;
   private Boolean expansionAnswers; // see expansionAnswers()
   private Set<String> unknownValueSets = new HashSet<>();
   @Setter
@@ -126,6 +129,12 @@ public class ValueSetValidator extends ValueSetProcessBase {
   private boolean throwToServer;
   // required supplements to code systems we have no full copy of, which the server applies when it checks their codes
   private Set<String> serverAppliedSupplements = new HashSet<>();
+  // the supplements the value sets that import this one ask for (see getVs): they apply to this value set's code
+  // systems too, since a value set's supplements go down to the value sets it imports, but this one doesn't have to
+  // use them
+  private List<String> inheritedSupplements = new ArrayList<>();
+  // the supplements the value sets this one imports ask for, by code system (see supplementsInScope)
+  private Map<String, List<String>> importedSupplements = new HashMap<>();
   private LanguageSubtagRegistry registry;
   private Set<String> checkedVersionCombinations = new HashSet<>();
 
@@ -166,7 +175,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       // isn't available - see storedExpansionIsTheAnswer), membership is the stored expansion's: only if it was
       // made the way this request needs (StoredExpansionChecker). If it wasn't, there's no answer: the request is
       // refused. A modifier extension in a compose that isn't used doesn't matter
-      boolean stored = storedExpansionIsTheAnswer(valueset, context.isNoTerminologyServer());
+      boolean stored = storedExpansionIsTheAnswer(valueset, context.isNoTerminologyServer(), expansionParameters);
       checkValueSetModifiers(valueset, stored);
       if (stored) {
         StoredExpansionChecker.Problem problem = StoredExpansionChecker.problem(valueset,
@@ -177,11 +186,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
       expansionAnswers = stored; // what expansionAnswers() works out: if there's a problem, the request was refused
       opContext.seeContext(contextName(valueset));
-      for (Extension s : valueset.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
-        if (s.hasValue() && s.getValue().primitiveValue() != null) {
-          requiredSupplements.add(s.getValue().primitiveValue());
-        }
-      }
+      addOwnSupplements(valueset, requiredSupplements);
 
       if (!requiredSupplements.isEmpty()) {
         for (ConceptSetComponent inc : valueset.getCompose().getIncludeList()) {
@@ -780,8 +785,82 @@ public class ValueSetValidator extends ValueSetProcessBase {
     return null;
   }
 
+  /**
+   * The supplements a value set asks for itself: with the valueset-supplement extension, and with useSupplement in a
+   * valueset-expansion-parameter on its compose (as the expander reads it)
+   */
+  private static void addOwnSupplements(ValueSet vs, List<String> list) {
+    for (Extension s : vs.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
+      if (s.hasValue() && s.getValue().primitiveValue() != null && !list.contains(s.getValue().primitiveValue())) {
+        list.add(s.getValue().primitiveValue());
+      }
+    }
+    if (vs.hasCompose()) {
+      for (Extension ext : vs.getCompose().getExtensionsByUrl(ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, ExtensionDefinitions.EXT_VS_EXP_PARAM_OLD)) {
+        Extension value = ext.getExtensionByUrl("value");
+        if ("useSupplement".equals(ext.getExtensionString("name")) && value != null && value.hasValue() && value.getValue().primitiveValue() != null
+            && !list.contains(value.getValue().primitiveValue())) {
+          list.add(value.getValue().primitiveValue());
+        }
+      }
+    }
+  }
+
+  /**
+   * The supplements that apply to a code system here: the value set's own (and the request's), and those of the value
+   * sets that import this one. Where the value set doesn't include the code system itself, so that its codes are only
+   * reached through the value sets it imports, the supplements those value sets ask for apply too: they apply to their
+   * codes, as $expand shows them. A value set's supplements go down to the value sets it imports, and not up to the
+   * value set that imports it, or across to that one's own includes (tx-ecosystem supplement-scope suite)
+   */
+  private List<String> supplementsInScope(String system) {
+    List<String> imported = valueset == null || system == null ? null : importedSupplements.get(system);
+    if (imported == null && valueset != null && system != null) {
+      imported = new ArrayList<>();
+      if (!includesSystem(valueset, system)) {
+        collectImportedSupplements(valueset, imported, new HashSet<>());
+      }
+      importedSupplements.put(system, imported);
+    }
+    if (inheritedSupplements.isEmpty() && (imported == null || imported.isEmpty())) {
+      return requiredSupplements;
+    }
+    List<String> res = new ArrayList<>(requiredSupplements);
+    addAllDistinct(res, inheritedSupplements);
+    addAllDistinct(res, imported);
+    return res;
+  }
+
+  private static boolean includesSystem(ValueSet vs, String system) {
+    for (ConceptSetComponent inc : vs.getCompose().getIncludeList()) {
+      if (system.equals(inc.getSystem())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private void collectImportedSupplements(ValueSet vs, List<String> list, Set<ValueSet> visited) {
+    if (!visited.add(vs)) {
+      return;
+    }
+    for (ConceptSetComponent inc : vs.getCompose().getIncludeList()) {
+      for (CanonicalType uri : inc.getValueSetList()) {
+        // looked up here, not through getVs: that reports one that can't be found, when the code is checked against it.
+        // As in collectIncludes, an import is resolved from the value set that makes it
+        ValueSet ivs = context.findTxResource(ValueSet.class, getCu().pinValueSet(uri.getValue(), expansionParameters),
+          ExtensionUtilities.getVersionResolutionRules(uri), null, vs);
+        if (ivs != null) {
+          addOwnSupplements(ivs, list);
+          collectImportedSupplements(ivs, list, visited);
+        }
+      }
+    }
+  }
+
   public CodeSystem resolveCodeSystem(String system, String version, Element ctxt, Resource source) {
     noteSupplementsWithCodeSystemUrl(system);
+    List<String> supplements = supplementsInScope(system);
     for (CodeSystem t : localSystems) {
       if (t.getUrl().equals(system) && versionsMatch(version, t.getVersion())) {
         checkCodeSystemModifiers(t);
@@ -789,7 +868,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
     }
     VersionResolutionRules rules = ExtensionUtilities.getVersionResolutionRules(ctxt);
-    CodeSystem cs = context.fetchSupplementedCodeSystem(system, rules, version, requiredSupplements, source);
+    CodeSystem cs = context.fetchSupplementedCodeSystem(system, rules, version, supplements, source);
     if (cs == null) {
       cs = findSpecialCodeSystem(system, version);
     }
@@ -800,8 +879,6 @@ public class ValueSetValidator extends ValueSetProcessBase {
     }
     if (cs != null) {
       if (cs.hasUserData("supplements.installed")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] installedSupplements = cs.getUserString("supplements.installed").split("\\,");
         for (String s : installedSupplements) {
           seeUsedSupplement(s);
@@ -811,9 +888,9 @@ public class ValueSetValidator extends ValueSetProcessBase {
 
     // cs may be null - the code system could not be resolved. There is then nothing to
     // merge supplements into, and no cs.getUrl() to compare them against (see #2540)
-    if (cs != null && !requiredSupplements.isEmpty()) {
+    if (cs != null && !supplements.isEmpty()) {
       List<CodeSystem> additionalSupplements = new ArrayList<>();
-      for (String s : requiredSupplements) {
+      for (String s : supplements) {
         CodeSystem scs = context.fetchResource(CodeSystem.class, s, VersionResolutionRules.defaultRule());
         // a versioned CodeSystem.supplements (url|version) has to match too, and a supplement that
         // fetchSupplementedCodeSystem already merged must not be merged again (which would also
@@ -1064,14 +1141,14 @@ public class ValueSetValidator extends ValueSetProcessBase {
           if (cs.getContent() == CodeSystemContentMode.NOTPRESENT) {
             throw new VSCheckerException(warningMessage, null, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED);
           }
-          if (!options.isExampleOK() && !inExpansion && cs.getContent() != CodeSystemContentMode.FRAGMENT) { // we're going to give it a go if it's a fragment
+          if (!options.isCheckCodeSystemExampleContent() && !inExpansion && cs.getContent() != CodeSystemContentMode.FRAGMENT) { // we're going to give it a go if it's a fragment
             throw new VSCheckerException(warningMessage, null, true);
           }
         }
 
         if (cs != null /*&& (cs.getContent() == CodeSystemContentMode.COMPLETE || cs.getContent() == CodeSystemContentMode.FRAGMENT)*/) {
           if (!(cs.getContent() == CodeSystemContentMode.COMPLETE || cs.getContent() == CodeSystemContentMode.FRAGMENT ||
-              (options.isExampleOK() && cs.getContent() == CodeSystemContentMode.EXAMPLE))) {
+              (options.isCheckCodeSystemExampleContent() && cs.getContent() == CodeSystemContentMode.EXAMPLE))) {
             if (inInclude) {
               ConceptReferenceComponent cc = findInInclude(code);
               if (cc != null) {
@@ -1167,7 +1244,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
                 valueset.getVersionedUrl() : "(unidentified)", "'" + code.toString() + "'");
               res.addMessage(msg).setSeverity(IssueSeverity.ERROR);
               res.getIssues().addAll(makeIssue(IssueSeverity.ERROR, IssueType.CODEINVALID, path + ".code", msg, OpIssueCode.NotInVS, null, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_ONE));
-              addInvalidValueSetIssues(res);
+              addInvalidValueSetIssues(res, system, code.getCode());
               res.mineIssues(res.getIssues());
               res.setUnknownSystems(unknownSystems);
             }
@@ -1187,11 +1264,32 @@ public class ValueSetValidator extends ValueSetProcessBase {
           res = new ValidationResult(system, wv, null, null);
         }
       } else if ((res != null && !res.isOk())) {
-        String msg = context.formatMessagePlural(1, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_, valueset.getVersionedUrl(), "'"+code.toString()+"'");
-        res.addMessage(msg);
-        res.getIssues().addAll(makeIssue(IssueSeverity.ERROR, IssueType.CODEINVALID, path+".code", msg, OpIssueCode.NotInVS, null, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_ONE));
-        addInvalidValueSetIssues(res);
-        res.mineIssues(res.getIssues());
+        // the code isn't in the code system (the version of it that was used). But an include of a code system, or
+        // a version of it, that isn't known might have it: then whether it's in the value set can't be said, and
+        // that's what is reported, not that it isn't in the value set
+        ValidationProcessInfo vsInfo = new ValidationProcessInfo();
+        // (unknownSystems is shared with the other codings of the request, so what it already holds says nothing
+        // about this coding: only what this check finds counts)
+        Set<String> unknownBefore = unknownSystems == null ? new HashSet<>() : new HashSet<>(unknownSystems);
+        Boolean ok = codeInValueSet(path, system, wv, code.getVersion(), code.getCode(), code.getDisplay(), vsInfo);
+        if (ok == null && (vsInfo.getErr() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED || (unknownSystems != null && !unknownBefore.containsAll(unknownSystems)))) {
+          for (OperationOutcomeIssueComponent iss : vsInfo.getIssues()) {
+            if (!hasIssue(res.getIssues(), iss.getDetails().getText())) {
+              res.getIssues().add(iss);
+              if (iss.getSeverity() == OperationOutcome.IssueSeverity.ERROR) {
+                res.addMessage(iss.getDetails().getText());
+              }
+            }
+          }
+          res.setErrorClass(TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED);
+          res.mineIssues(res.getIssues());
+        } else {
+          String msg = context.formatMessagePlural(1, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_, valueset.getVersionedUrl(), "'"+code.toString()+"'");
+          res.addMessage(msg);
+          res.getIssues().addAll(makeIssue(IssueSeverity.ERROR, IssueType.CODEINVALID, path+".code", msg, OpIssueCode.NotInVS, null, I18nConstants.NONE_OF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET_ONE));
+          addInvalidValueSetIssues(res, system, code.getCode());
+          res.mineIssues(res.getIssues());
+        }
       }
     }
     if (res != null && res.isOk()) { // check that there aren't issues that should make it fail anyway
@@ -1239,18 +1337,30 @@ public class ValueSetValidator extends ValueSetProcessBase {
   }
 
   /**
-   * The code isn't in the value set: if the value set itself is invalid - it names codes that its
-   * (complete) code systems don't have, either listed or as the value of a concept filter - say so
-   * too, since that may be why. The value set can't be expanded (see ValueSetExpander), and the
-   * internal terminology server treats that as an error
+   * The code isn't in the value set: if the value set is invalid in a way that may be why - it names
+   * a code that its (complete) code system doesn't have, either listed or as the value of a concept
+   * filter - say so too. The value set can't be expanded (see ValueSetExpander), and the internal
+   * terminology server treats that as an error.
+   *
+   * This is not a check of the whole value set: it looks at what could have made this code fail,
+   * so what it costs doesn't depend on how many codes the value set lists. So:
+   * - only the includes for the code's system (no system: any include). An include for another
+   *   code system couldn't have matched, whatever is wrong with it
+   * - of the codes an include lists, only the code itself: another listed code that isn't in the
+   *   code system is not why this one failed
+   * - every filter of those includes: a filter on a code that isn't in the code system matches
+   *   nothing, which may be why
+   *
+   * @param system the system of the code that failed (may be null)
+   * @param code the code that failed
    */
-  private void addInvalidValueSetIssues(ValidationResult res) {
-    if (valueset == null || !valueset.hasCompose()) {
+  private void addInvalidValueSetIssues(ValidationResult res, String system, String code) {
+    if (valueset == null || !valueset.hasCompose() || code == null) {
       return;
     }
     for (ConceptSetComponent inc : valueset.getCompose().getIncludeList()) {
       opContext.deadCheck("addInvalidValueSetIssues");
-      if (!inc.hasSystem()) {
+      if (!inc.hasSystem() || (system != null && !system.equals(inc.getSystem()))) {
         continue;
       }
       CodeSystem cs = resolveCodeSystem(inc.getSystem(), inc.getVersion(), inc, valueset);
@@ -1258,7 +1368,12 @@ public class ValueSetValidator extends ValueSetProcessBase {
         continue;
       }
       List<String> reasons = new ArrayList<>();
+      Set<String> seen = new HashSet<>();
       for (ConceptReferenceComponent c : inc.getConceptList()) {
+        boolean same = cs.getCaseSensitive() ? code.equals(c.getCode()) : code.equalsIgnoreCase(c.getCode());
+        if (!same || !seen.add(c.getCode())) {
+          continue;
+        }
         if (CodeSystemUtilities.findCodeOrAltCode(cs.getConceptList(), c.getCode()) == null && CodeSystemUtilities.findReservedCodeConcept(cs, c.getCode()) == null
             && findCodeAnyCase(cs, c.getCode()) == null) {
           reasons.add(context.formatMessage(I18nConstants.VALUESET_INVALID_INCLUDE_UNKNOWN_CODE, c.getCode(), cs.getVersionedUrl()));
@@ -1266,7 +1381,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
       for (ConceptSetFilterComponent f : inc.getFilterList()) {
         if (f.hasValue() && Utilities.existsInList(f.getProperty(), "concept", "code") && f.getOp() != null
-            && Utilities.existsInList(f.getOp().toCode(), "=", "is-a", "descendent-of", "child-of", "descendent-leaf", "generalizes")
+            && Utilities.existsInList(f.getOp().toCode(), "=", "is-a", "is-not-a", "descendent-of", "child-of", "descendent-leaf", "generalizes")
             && CodeSystemUtilities.findCodeOrAltCode(cs.getConceptList(), f.getValue()) == null && findCodeAnyCase(cs, f.getValue()) == null) {
           reasons.add(context.formatMessage(I18nConstants.VALUESET_INVALID_FILTER_UNKNOWN_CODE, f.getProperty(), f.getOp().toCode(), f.getValue(), cs.getVersionedUrl()));
         }
@@ -1283,8 +1398,10 @@ public class ValueSetValidator extends ValueSetProcessBase {
     if (valueset == null) {
       return null;
     }
+    // the includes of the value sets it imports count too: a version one of them names is a version the value set uses
+    List<ConceptSetComponent> includes = allIncludes();
     if (version != null) {
-      for (ConceptSetComponent inc : valueset.getCompose().getIncludeList()) {
+      for (ConceptSetComponent inc : includes) {
         if (version.equals(inc.getVersion())) {
           return version;
         }
@@ -1292,8 +1409,12 @@ public class ValueSetValidator extends ValueSetProcessBase {
     }
 
     String v = null;
+    boolean anyVersion = false;
     List<ConceptSetComponent> list = new ArrayList<>();
-    for (ConceptSetComponent inc : valueset.getCompose().getIncludeList()) {
+    for (ConceptSetComponent inc : includes) {
+      if (inc.hasSystem() && inc.getSystem().equals(system) && !inc.hasVersion()) {
+        anyVersion = true;
+      }
       if (inc.hasSystem() && inc.getSystem().equals(system) && inc.hasVersion()) {
         if (v == null || VersionUtilities.isThisOrLater(v, inc.getVersion(), VersionUtilities.VersionPrecision.PATCH)) {
           v = inc.getVersion();
@@ -1323,7 +1444,10 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
     }
     if (list.isEmpty()) {
-      return v;
+      // none of the versions the value set names has the code. If it also includes the code system
+      // without a version (any version), that include may: no version is implied, and the includes
+      // decide between them (they're a union)
+      return anyVersion ? null : v;
     } else {
       if (list.size() > 1) {
         list.sort((a, b) -> -VersionUtilities.compareVersionsGeneral(a.getVersion(), b.getVersion()));
@@ -1331,6 +1455,36 @@ public class ValueSetValidator extends ValueSetProcessBase {
       return list.get(0).getVersion();
     }
   }
+  /**
+   * The includes of the value set and of all the value sets it imports, directly or not. Worked out once: the
+   * value set and the expansion parameters are fixed for the life of the validator, and a value set with many
+   * imports is asked about every code
+   */
+  private List<ConceptSetComponent> allIncludes() {
+    if (allIncludes == null) {
+      List<ConceptSetComponent> includes = new ArrayList<>();
+      collectIncludes(valueset, includes, new HashSet<>());
+      allIncludes = includes;
+    }
+    return allIncludes;
+  }
+
+  private void collectIncludes(ValueSet vs, List<ConceptSetComponent> includes, Set<ValueSet> visited) {
+    if (vs == null || !visited.add(vs)) {
+      return;
+    }
+    for (ConceptSetComponent inc : vs.getCompose().getIncludeList()) {
+      includes.add(inc);
+      // the imported value sets are looked up here, not through getVs: that reports one that can't be found, when the
+      // code is checked against it. As there, an import is resolved from the value set that makes it
+      for (UriType uri : inc.getValueSetList()) {
+        collectIncludes(context.findTxResource(ValueSet.class, getCu().pinValueSet(uri.getValue(), expansionParameters),
+          ExtensionUtilities.getVersionResolutionRules(uri), null, vs), includes, visited);
+      }
+    }
+  }
+
+
 
   private boolean hasDesignationValue(ConceptDefinitionComponent cd, String display) {
     for (ConceptDefinitionDesignationComponent d : cd.getDesignationList()) {
@@ -1504,7 +1658,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
     }
     if (expansionAnswers == null) {
       // the compose overrides the expansion: the expansion is only used when the compose can't be
-      expansionAnswers = storedExpansionIsTheAnswer(valueset, context.isNoTerminologyServer()) && StoredExpansionChecker.problem(valueset,
+      expansionAnswers = storedExpansionIsTheAnswer(valueset, context.isNoTerminologyServer(), expansionParameters) && StoredExpansionChecker.problem(valueset,
         StoredExpansionChecker.Request.fromParameters(expansionParameters).setActiveOnly(options.isActiveOnly()), false, this::versionsMatch) == null;
     }
     return expansionAnswers;
@@ -2188,15 +2342,39 @@ public class ValueSetValidator extends ValueSetProcessBase {
 
       int i = 0;
       int c = 0;
+      String foundVersion = null;
+      // what an include that can't be checked (its code system, or that version of it, isn't known) reports is
+      // held back: it's only why the code can't be found if no other include has it
+      List<OperationOutcomeIssueComponent> uncheckedIncludeIssues = new ArrayList<>();
+      Set<String> uncheckedIncludeSystems = new HashSet<>();
       for (ConceptSetComponent vsi : valueset.getCompose().getIncludeList()) {
-        if ((determinedVersion == null || determinedVersion.equals(vsi.getVersion())) && shouldUseThisVersion(vsi, vsi.getSystem(), version)) {
+        // an include with no version is any version of the code system, so it's considered whatever version was picked
+        if ((determinedVersion == null || !vsi.hasVersion() || determinedVersion.equals(vsi.getVersion())) && shouldUseThisVersion(vsi, vsi.getSystem(), version)) {
+          int issueCount = info.getIssues().size();
+          Set<String> unknownBefore = unknownSystems == null ? null : new HashSet<>(unknownSystems);
+          includeResolvedVersion = null;
           Boolean ok = inComponent(path, vsi, i, system, version, instanceVersion, code, display,valueset.getCompose().getIncludeList().size() == 1, info, vspath + ".include[" + c + "]", info.getIssues(), false);
           i++;
           c++;
+          if (ok == null) {
+            List<OperationOutcomeIssueComponent> added = info.getIssues().subList(issueCount, info.getIssues().size());
+            uncheckedIncludeIssues.addAll(added);
+            added.clear();
+            if (unknownBefore != null) {
+              for (String us : unknownSystems) {
+                if (!unknownBefore.contains(us)) {
+                  uncheckedIncludeSystems.add(us);
+                }
+              }
+            }
+          }
           if (ok == null && result != null && result == false) {
             result = null;
           } else if (ok != null && ok) {
             result = true;
+            // the version the code was found in, if that's known: the version of the code system the include
+            // resolved to (which is what the expansion keys its exclusions by), or else the include's, or the coding's
+            foundVersion = includeResolvedVersion != null ? includeResolvedVersion : vsi.hasVersion() ? vsi.getVersion() : instanceVersion;
             break;
           }
         }
@@ -2204,7 +2382,8 @@ public class ValueSetValidator extends ValueSetProcessBase {
       i = valueset.getCompose().getIncludeList().size();
       c = 0;
       for (ConceptSetComponent vsi : valueset.getCompose().getExcludeList()) {
-        if (determinedVersion == null || determinedVersion.equals(vsi.getVersion())) {
+        // as for an include: an exclude with no version is any version of the code system, so it applies whatever version was picked
+        if ((determinedVersion == null || !vsi.hasVersion() || determinedVersion.equals(vsi.getVersion())) && excludeAppliesToVersion(vsi, foundVersion)) {
           Boolean nok = inComponent(path, vsi, i, system, version, instanceVersion, code, display,valueset.getCompose().getExcludeList().size() == 1, info, vspath + ".exclude[" + c + "]", info.getIssues(), true);
           i++;
           c++;
@@ -2215,9 +2394,81 @@ public class ValueSetValidator extends ValueSetProcessBase {
           }
         }
       }
+      if (result == null || !result) {
+        info.getIssues().addAll(uncheckedIncludeIssues);
+      } else if (unknownSystems != null) {
+        // an include has the code: the unknown code systems of the includes that couldn't be checked didn't decide anything
+        unknownSystems.removeAll(uncheckedIncludeSystems);
+      }
     } 
 
     return result;
+  }
+
+  /**
+   * Whether an exclude that names a version of a code system applies to a code found in another version of it - as
+   * the expansion has it (ValueSetExpander: exclusions are keyed by version, unless versionsMatch), so that a code the
+   * expansion lists is in the value set:
+   * - an exclude with no version applies to every version
+   * - an exclude with a version applies to that version only
+   * - unless versionsMatch is true: in the request, or in the expansion parameters the value set declares, or (when neither says) because the includes and excludes
+   *   are all of one code system, all with versions, and no exclude's version is included - such an exclude would do
+   *   nothing, so it applies to every version (ValueSetExpander.checkForExclusionVersionSpecialCase)
+   *
+   * @param exc the exclude
+   * @param foundVersion the version the code was found in (by an include), if that's known
+   */
+  private boolean excludeAppliesToVersion(ConceptSetComponent exc, String foundVersion) {
+    if (!exc.hasVersion() || foundVersion == null || foundVersion.equals(exc.getVersion())) {
+      return true;
+    }
+    // the exclude may name the version less exactly than the code system has it (1.0 for 1.0.0)
+    CodeSystem cs = exc.hasSystem() ? context.fetchCodeSystem(exc.getSystem(), VersionResolutionRules.defaultRule(), exc.getVersion(), valueset) : null;
+    if (cs != null && foundVersion.equals(cs.getVersion())) {
+      return true;
+    }
+    return excludesIgnoreVersion();
+  }
+
+  private boolean excludesIgnoreVersion() {
+    for (Parameters.ParametersParameterComponent p : expansionParameters.getParameterList()) {
+      if ("versionsMatch".equals(p.getName()) && p.hasValue()) {
+        return "true".equals(p.getValue().primitiveValue());
+      }
+    }
+    // the value set can say so itself: the expansion parameters it declares are defaults for the request (as
+    // ValueSetExpander.mergeComposeParameters has it), so that what's in the value set is what its expansion lists
+    for (Extension ext : valueset.getCompose().getExtensionsByUrl(ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, ExtensionDefinitions.EXT_VS_EXP_PARAM_OLD)) {
+      Extension value = ext.getExtensionByUrl("value");
+      if ("versionsMatch".equals(ext.getExtensionString("name")) && value != null && value.hasValue()) {
+        return "true".equals(value.getValue().primitiveValue());
+      }
+    }
+    List<ConceptSetComponent> includes = valueset.getCompose().getIncludeList();
+    List<ConceptSetComponent> excludes = valueset.getCompose().getExcludeList();
+    if (includes.isEmpty() || excludes.isEmpty()) {
+      return false;
+    }
+    String system = includes.get(0).getSystem();
+    if (system == null) {
+      return false;
+    }
+    for (ConceptSetComponent inc : includes) {
+      if (!system.equals(inc.getSystem()) || !inc.hasVersion()) {
+        return false;
+      }
+    }
+    for (ConceptSetComponent exc : excludes) {
+      if (!system.equals(exc.getSystem()) || !exc.hasVersion()) {
+        return false;
+      }
+      for (ConceptSetComponent inc : includes) {
+        if (exc.getVersion().equals(inc.getVersion())) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   private boolean shouldUseThisVersion(ConceptSetComponent vsi, String system, String version) {
@@ -2373,13 +2624,18 @@ public class ValueSetValidator extends ValueSetProcessBase {
     if (result == null && valueset != null && system != null) {
       Set<String> impliedVersions = new HashSet<>();
       Set<Element> impliedElements = new HashSet<>();
+      boolean anyVersion = false;
       for (ConceptSetComponent inc : valueset.getCompose().getIncludeList()) {
         if (system.equals(inc.getSystem()) && inc.hasVersion()) {
           impliedVersions.add(inc.getVersion());
           impliedElements.add(inc);
+        } else if (system.equals(inc.getSystem())) {
+          anyVersion = true;
         }
       }
-      if (impliedVersions.size() == 1) {
+      // an include of the code system with no version is any version of it, so one version named
+      // by another include doesn't imply the version
+      if (impliedVersions.size() == 1 && !anyVersion) {
         result = impliedVersions.iterator().next();
         vssrc.setElement(impliedElements.iterator().next());
       }
@@ -2497,6 +2753,9 @@ public class ValueSetValidator extends ValueSetProcessBase {
     VersionAlgorithm va = csa == null ? VersionAlgorithm.Unknown : VersionAlgorithm.fromType(csa.getVersionAlgorithm());
     String actualVersion = determineVersion(path, system, vsi, vsi.getVersion(), instanceVersion, issues, va);
     CodeSystem cs = resolveCodeSystem(system, actualVersion, null, valueset);
+    if (!excluding && cs != null && cs.hasVersion()) {
+      includeResolvedVersion = cs.getVersion();
+    }
     if (cs == null || (cs.getContent() != CodeSystemContentMode.COMPLETE && cs.getContent() != CodeSystemContentMode.FRAGMENT)) {
       if (throwToServer) {
         // make up a transient value set with
@@ -2639,6 +2898,9 @@ public class ValueSetValidator extends ValueSetProcessBase {
     }
     if ("concept".equals(f.getProperty()))
       return codeInConceptFilter(cs, f, code);
+    else if ("code".equals(f.getProperty()) && (f.getOp() == FilterOperator.ISA || f.getOp() == FilterOperator.ISNOTA || f.getOp() == FilterOperator.DESCENDENTOF || f.getOp() == FilterOperator.CHILDOF))
+      // the hierarchy filters work on the code itself, so 'code' is taken to mean 'concept' - as the expander does
+      return codeInConceptFilter(cs, f, code);
     else if ("code".equals(f.getProperty()) && f.getOp() == FilterOperator.REGEX)
       return codeInRegexFilter(cs, f, code);
     else if ("code".equals(f.getProperty()) && f.getOp() == FilterOperator.EQUAL)
@@ -2688,8 +2950,6 @@ public class ValueSetValidator extends ValueSetProcessBase {
       if (f.getValue() == null) {
         return false;
       }
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] values = f.getValue().split("\\,");
       d = CodeSystemUtilities.getProperty(cs, code, f.getProperty());
       if (d != null) {
@@ -2705,8 +2965,6 @@ public class ValueSetValidator extends ValueSetProcessBase {
       if (f.getValue() == null) {
         return true;
       }
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] splitValues = f.getValue().split("\\,");
       values = splitValues;
       d = CodeSystemUtilities.getProperty(cs, code, f.getProperty());
@@ -2739,8 +2997,6 @@ public class ValueSetValidator extends ValueSetProcessBase {
   }
   private boolean regexMatchSafe(String value, String regex) {
     try {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: RegexTimeout.matches is safe for user-supplied regular expressions
       boolean matched = RegexTimeout.matches(value, regex);
       return matched;
     } catch (TimeoutException e) {
@@ -2757,7 +3013,13 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
       DataType d = CodeSystemUtilities.getProperty(cs, code, f.getProperty());
       return d != null && f.getValue().equals(d.primitiveValue());
-    case ISNOTA: return !codeInConceptIsAFilter(cs, f, code, false);
+    case ISNOTA:
+      // a filter on a code the code system doesn't have selects nothing, as is-a on it does - not every code (the
+      // value set is invalid: see addInvalidValueSetIssues)
+      if (f.getValue() == null || findCodeInConcept(cs.getConceptList(), f.getValue(), cs.getCaseSensitive(), altCodeParams) == null) {
+        return false;
+      }
+      return !codeInConceptIsAFilter(cs, f, code, false);
     case DESCENDENTOF: return codeInConceptIsAFilter(cs, f, code, true); 
     case CHILDOF: return codeInConceptChildOfFilter(cs, f, code);
     case IN: return codeInList(cs, f, code);
@@ -2774,8 +3036,6 @@ public class ValueSetValidator extends ValueSetProcessBase {
     if (f.getValue() == null || code == null) {
       return false;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] listed = f.getValue().split("\\,");
     for (String v : listed) {
       if (code.equals(codeSystemForm(cs, v.trim()))) {
@@ -2882,6 +3142,9 @@ public class ValueSetValidator extends ValueSetProcessBase {
     }
     ValueSetValidator vsc = new ValueSetValidator(context, opContext.copy(), options, vs, localContext, expansionParameters, tcm, registry);
     vsc.setThrowToServer(throwToServer);
+    // this value set's supplements, and those it got from the value sets that import it, apply to the one it imports
+    addAllDistinct(vsc.inheritedSupplements, requiredSupplements);
+    addAllDistinct(vsc.inheritedSupplements, inheritedSupplements);
     inner.put(url, vsc);
     return vsc;
   }
@@ -2891,6 +3154,8 @@ public class ValueSetValidator extends ValueSetProcessBase {
     if (vs == null) {
       return false;
     } else {
+      // the imported value set's unknown code systems are this one's: they're what its answer was caused by
+      vs.setUnknownSystems(unknownSystems);
       Boolean ok = vs.codeInValueSet(path, system, version, instanceVersion, code, display, info);
       return ok;
     }

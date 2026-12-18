@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.http.okhttpimpl;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.regex.Pattern;
 
 /**
@@ -19,8 +20,7 @@ public class NonCanonicalIPMatcher {
    * Must only be used with {@link java.util.regex.Matcher#matches()}: under
    * {@link java.util.regex.Matcher#find()} the first alternative backtracks in polynomial time.
    */
-  @SuppressWarnings("checkstyle:patternUsage")
-  //fixed literal mirroring OkHttp; linear when anchored to the whole input (first class excludes ':', so only one split point), polynomial under an unanchored find - NEVER USE FIND
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "fixed literal mirroring OkHttp; linear when anchored to the whole input (first class excludes ':', so only one split point), polynomial under an unanchored find - NEVER USE FIND")
   private static final Pattern OKHTTP_IP_LITERAL = Pattern.compile("([0-9a-fA-F]*:[0-9a-fA-F:.]*)|([\\d.]+)");
 
   private NonCanonicalIPMatcher() {
@@ -34,8 +34,6 @@ public class NonCanonicalIPMatcher {
    * Guava's {@code InetAddresses.isInetAddress} has already rejected; a {@code true} result then
    * means the host is a non-canonical IP literal that bypasses DNS-based validation.
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //Matcher.matches() on the precompiled OKHTTP_IP_LITERAL - nothing is compiled per call; anchored, so linear
   public static boolean isNonCanonicalIPHost(String host) {
     return OKHTTP_IP_LITERAL.matcher(host).matches();
   }

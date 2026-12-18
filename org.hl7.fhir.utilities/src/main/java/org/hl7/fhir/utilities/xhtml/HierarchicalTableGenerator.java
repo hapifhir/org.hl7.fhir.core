@@ -271,8 +271,6 @@ public class HierarchicalTableGenerator {
       if (attributes == null) {
         return null;
       } else {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] classes = attributes.get("class").split("\\ ");
         for (String clazz : classes) {
           if (KNOWN_ROLES.contains(clazz)) {
@@ -1751,7 +1749,6 @@ public class HierarchicalTableGenerator {
    * A "class" in the piece's attributes is merged with its classList, not overwritten by it (or vice versa).
    */
   // StringUtils.split splits on whitespace without a regex; the check is textual and can't tell it from String.split
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
   private void applyPieceAttributes(XhtmlNode node, Piece p) {
     Set<String> classes = new LinkedHashSet<>();
     if (p.classList != null) {

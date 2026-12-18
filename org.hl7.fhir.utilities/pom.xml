@@ -30,6 +30,12 @@
             <artifactId>jsr305</artifactId>
         </dependency>
 
+        <!-- ManagedWebAccessUtils uses it (InetAddresses): declared here, so it doesn't depend on hapi-fhir-base bringing it in -->
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+        </dependency>
+
         <!-- Commons -->
         <dependency>
             <groupId>org.apache.commons</groupId>

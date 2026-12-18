@@ -38,6 +38,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Stack;
+import org.hl7.fhir.utilities.json.JsonUtilities;
 
 
 public class JsonCreatorCanonical implements JsonCreator {
@@ -57,11 +58,23 @@ public class JsonCreatorCanonical implements JsonCreator {
     }
   }
 
+  // numbers given as text (valueNum) are written as given, not as RFC 8785 has them: the lexical-preserving
+  // canonicalization of the JAdES proposal (for discussion), where 1.10 stays 1.10
+  private boolean lexical;
+
+  public void setLexical(boolean lexical) {
+    this.lexical = lexical;
+  }
+
   private class JsonCanPresentedNumberValue extends JsonCanValue {
     private String value;
     private JsonCanPresentedNumberValue(String name, String value) {
       super(name);
-      this.value = canonicaliseDecimal(value);  
+      if (lexical && !JsonUtilities.isJsonNumber(value)) {
+        // written as given, it has to be a number as JSON has them, or what's written isn't JSON
+        throw new NumberFormatException("'" + value + "' is not a JSON number");
+      }
+      this.value = lexical ? value : canonicaliseDecimal(value);  
     }
     
   }

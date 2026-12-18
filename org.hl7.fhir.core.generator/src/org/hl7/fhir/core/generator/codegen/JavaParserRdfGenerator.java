@@ -54,10 +54,10 @@ public class JavaParserRdfGenerator extends JavaBaseGenerator {
     generateComposer(analysis);
     if (!analysis.isAbstract()) {
       if (analysis.getStructure().getKind() == StructureDefinitionKind.COMPLEXTYPE) {
-        regt.add(analysis.getStructure(), definitions, "    } else if (value instanceof "+analysis.getClassName()+") {\r\n      compose"+analysis.getClassName()+"(parent, parentType, name, ("+analysis.getClassName()+")value, index);\r\n");
+        regt.add(analysis.getStructure(), definitions, "    } else if (value instanceof "+analysis.getClassName()+") {\n      compose"+analysis.getClassName()+"(parent, parentType, name, ("+analysis.getClassName()+")value, index);\n");
       }
       if (analysis.getStructure().getKind() == StructureDefinitionKind.RESOURCE) {
-        reg.add(analysis.getStructure(), definitions, "    } else if (resource instanceof "+analysis.getClassName()+") {\r\n      compose"+analysis.getClassName()+"(parent, null, \""+escapeJavaString(analysis.getName())+"\", ("+analysis.getClassName()+")resource, -1);\r\n");
+        reg.add(analysis.getStructure(), definitions, "    } else if (resource instanceof "+analysis.getClassName()+") {\n      compose"+analysis.getClassName()+"(parent, null, \""+escapeJavaString(analysis.getName())+"\", ("+analysis.getClassName()+")resource, -1);\n");
       }
     }
   }
@@ -96,37 +96,37 @@ public class JavaParserRdfGenerator extends JavaBaseGenerator {
     String stn = (ti == analysis.getRootType() ? tn : analysis.getClassName()+"."+tn);
     String pfx = (ti.getDefn().isInlineType()) && !tn.startsWith(analysis.getClassName()) ? analysis.getClassName() : "";
     
-    composer.append("  protected void compose"+pfx+tn+"(Complex parent, String parentType, String name, "+stn+" element, int index) {\r\n");
-    composer.append("    if (element == null || element.isEmpty()) \r\n");
-    composer.append("      return;\r\n");
-    composer.append("    Complex t;\r\n");
-    composer.append("    if (Utilities.noString(parentType))\r\n");
-    composer.append("      t = parent;\r\n");
-    composer.append("    else {\r\n");
-    composer.append("      t = parent.predicate(\"fhir:\"+name,index > -1);\r\n");
-    composer.append("    }\r\n");
-    composer.append("    compose"+ti.getAncestorName()+"(t, \""+escapeJavaString(ti.getDefn().getName())+"\", name, element, index);\r\n");
+    composer.append("  protected void compose"+pfx+tn+"(Complex parent, String parentType, String name, "+stn+" element, int index) {\n");
+    composer.append("    if (element == null || element.isEmpty()) \n");
+    composer.append("      return;\n");
+    composer.append("    Complex t;\n");
+    composer.append("    if (Utilities.noString(parentType))\n");
+    composer.append("      t = parent;\n");
+    composer.append("    else {\n");
+    composer.append("      t = parent.predicate(\"fhir:\"+name,index > -1);\n");
+    composer.append("    }\n");
+    composer.append("    compose"+ti.getAncestorName()+"(t, \""+escapeJavaString(ti.getDefn().getName())+"\", name, element, index);\n");
     if (tn.equals("Coding")) 
-      composer.append("    decorateCoding(t, element);\r\n");
+      composer.append("    decorateCoding(t, element);\n");
     else if (tn.equals("CodeableConcept")) 
-      composer.append("    decorateCodeableConcept(t, element);\r\n");
+      composer.append("    decorateCodeableConcept(t, element);\n");
 
     for (ElementDefinition ed : ti.getChildren()) {
       genElement(analysis, ti, ed, matchingInheritedElement(ti.getInheritedChildren(), ed, analysis.getName()));
     }
-    composer.append("  }\r\n\r\n");    
+    composer.append("  }\n\n");    
   }
 
   private void genInnerAbstractComposer(Analysis analysis, TypeInfo ti) throws IOException, Exception {
     String tn = ti.getName();
 
-    composer.append("  protected void compose"+tn+"(Complex t, String parentType, String name, "+tn+" element, int index) {\r\n");
-    composer.append("    compose"+ti.getAncestorName()+"(t, parentType, name, element, index);\r\n");
+    composer.append("  protected void compose"+tn+"(Complex t, String parentType, String name, "+tn+" element, int index) {\n");
+    composer.append("    compose"+ti.getAncestorName()+"(t, parentType, name, element, index);\n");
 
     for (ElementDefinition ed : ti.getChildren()) {
       genElement(analysis, ti, ed, null);
     }
-    composer.append("  }\r\n\r\n");    
+    composer.append("  }\n\n");    
   }
 
   private void genElement(Analysis analysis, TypeInfo ti, ElementDefinition ed, ElementDefinition inh) throws Exception {
@@ -180,17 +180,17 @@ public class JavaParserRdfGenerator extends JavaBaseGenerator {
 //      if (gname.endsWith("Element()") && !gname.equals("getElement()"))
 //        gname = gname.substring(0, gname.length()-9)+"()";
       gname = gname.substring(0, gname.length()-2)+"List()";
-      composer.append("    for (int i = 0; i < element."+gname+".size(); i++) {\r\n");
-      composer.append("      compose"+pfx+tname+"(t, \""+escapeJavaString(ti.getName())+"\", \""+escapeJavaString(name)+"\", element."+gname+".get(i), i);\r\n");
-      composer.append("    }\r\n");
+      composer.append("    for (int i = 0; i < element."+gname+".size(); i++) {\n");
+      composer.append("      compose"+pfx+tname+"(t, \""+escapeJavaString(ti.getName())+"\", \""+escapeJavaString(name)+"\", element."+gname+".get(i), i);\n");
+      composer.append("    }\n");
     } else if (inh != null && inh.unbounded()) {
-      composer.append("    if (element.has"+gname.substring(3).replace("ReferenceElement_", "ReferenceElement")+") {\r\n");
-      composer.append("      compose"+pfx+tname+"(t, \""+escapeJavaString(ti.getName())+"\", \""+escapeJavaString(name)+"\", element."+gname.replace("()", "FirstRep()")+", -1);\r\n");
-      composer.append("    }\r\n");
+      composer.append("    if (element.has"+gname.substring(3).replace("ReferenceElement_", "ReferenceElement")+") {\n");
+      composer.append("      compose"+pfx+tname+"(t, \""+escapeJavaString(ti.getName())+"\", \""+escapeJavaString(name)+"\", element."+gname.replace("()", "FirstRep()")+", -1);\n");
+      composer.append("    }\n");
     } else {
-      composer.append("    if (element.has"+gname.substring(3).replace("ReferenceElement_", "ReferenceElement")+") {\r\n");
-      composer.append("      compose"+pfx+tname+"(t, \""+escapeJavaString(ti.getName())+"\", \""+escapeJavaString(name)+"\", element."+gname+", -1);\r\n");
-      composer.append("    }\r\n");
+      composer.append("    if (element.has"+gname.substring(3).replace("ReferenceElement_", "ReferenceElement")+") {\n");
+      composer.append("      compose"+pfx+tname+"(t, \""+escapeJavaString(ti.getName())+"\", \""+escapeJavaString(name)+"\", element."+gname+", -1);\n");
+      composer.append("    }\n");
     }
   }
 
@@ -261,32 +261,32 @@ public class JavaParserRdfGenerator extends JavaBaseGenerator {
 //  }
 //
 //  private void finishComposer() throws Exception {
-//    composer.append("  @Override\r\n");
-//    composer.append("  protected void composeResource(Complex parent, Resource resource) {\r\n");
+//    composer.append("  @Override\n");
+//    composer.append("  protected void composeResource(Complex parent, Resource resource) {\n");
 //    composer.append("    "+reg.toString().substring(9));
-//    composer.append("    else\r\n");
-//    composer.append("      throw new Error(\"Unhandled resource type \"+resource.getClass().getName());\r\n");
-//    composer.append("  }\r\n\r\n");
+//    composer.append("    else\n");
+//    composer.append("      throw new Error(\"Unhandled resource type \"+resource.getClass().getName());\n");
+//    composer.append("  }\n\n");
 //
-//    composer.append("  protected void composeType(Complex parent, String parentType, String name, Type value, int index) {\r\n");
-//    composer.append("    if (value == null)\r\n");
-//    composer.append("      return;\r\n");
+//    composer.append("  protected void composeType(Complex parent, String parentType, String name, Type value, int index) {\n");
+//    composer.append("    if (value == null)\n");
+//    composer.append("      return;\n");
 //    composer.append(regtn.toString());
-//    composer.append("    else\r\n");
-//    composer.append("      throw new Error(\"Unhandled type\");\r\n");
-//    composer.append("  }\r\n\r\n");
+//    composer.append("    else\n");
+//    composer.append("      throw new Error(\"Unhandled type\");\n");
+//    composer.append("  }\n\n");
 //    //
-//    //    composer.append("  private boolean nameIsTypeName(XmlPullParser xpp, String prefix) {\r\n");
+//    //    composer.append("  private boolean nameIsTypeName(XmlPullParser xpp, String prefix) {\n");
 //    //    composer.append("    "+regn.toString());
-//    //    composer.append("    return false;\r\n");
-//    //    composer.append("  }\r\n");
+//    //    composer.append("    return false;\n");
+//    //    composer.append("  }\n");
 //    //    
 //  }
 //
 //
 //  public void finish() throws IOException {
-//    composer.append("}\r\n");
-//    composer.append("\r\n");
+//    composer.append("}\n");
+//    composer.append("\n");
 //    flush();
 //  }
 //  private String getPrimitiveTypeModelName(String code) {

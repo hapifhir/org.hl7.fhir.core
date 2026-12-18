@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -115,8 +116,11 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
   }
 
   /**
+   * Load a package (and the packages it depends on) into the context.
    *
-   * @param igs
+   * @param igs not used, and can be null. If a list is passed, each ImplementationGuide resource that is loaded is
+   *   added to it, as it always was, but nothing in this library reads the list afterwards: the implementation
+   *   guides are found in the context (IWorkerContext.allImplementationGuides()). The parameter will be removed
    * @param binaries
    * @param src Source of the IG
    *
@@ -126,6 +130,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
    *
    * @see IgLoader#loadIgSource(String, boolean, boolean) loadIgSource for detailed description of the src parameter
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored package name pattern, safe")
   public void loadIg(List<ImplementationGuide> igs,
                      Map<String, ByteProvider> binaries,
                      String src,
@@ -133,7 +138,6 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
 
     final SourceWithFHIRVersion sourceWithFHIRVersion = new SourceWithFHIRVersion(src);
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //anchored package name pattern, safe
     NpmPackage npm = sourceWithFHIRVersion.getSource().matches(FilesystemPackageCacheManager.PACKAGE_VERSION_REGEX_OPT) && !ManagedFileAccess.file(sourceWithFHIRVersion.getSource()).exists() ? getPackageCacheManager().loadPackage(sourceWithFHIRVersion.getSource(), null) : null;
     if (npm == null && ManagedFileAccess.file(sourceWithFHIRVersion.getSource()).exists()) {
@@ -187,7 +191,9 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
             getContext().cacheResource(r);
             if (r instanceof ImplementationGuide) {
               canonical = ((ImplementationGuide) r).getUrl();
-              igs.add((ImplementationGuide) r);
+              if (igs != null) {
+                igs.add((ImplementationGuide) r);
+              }
               if (canonical.contains("/ImplementationGuide/")) {
                 Resource r2 = r.copy(Base.COPY_NOTHING);
                 ((ImplementationGuide) r2).setUrl(canonical.substring(0, canonical.indexOf("/ImplementationGuide/")));
@@ -260,6 +266,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
    * @throws FHIRException
    * @throws IOException
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored package name patterns, safe")
   public Map<String, ByteProvider> loadIgSource(String src,
                                           boolean recursive,
                                           boolean explore) throws FHIRException, IOException {
@@ -277,7 +284,6 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
         return fetchFromUrl(src + (v == null ? "" : "|" + v), explore);
     }
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //anchored package name patterns, safe
     boolean isPackageRef = src.matches(FilesystemPackageCacheManager.PACKAGE_REGEX) || src.matches(FilesystemPackageCacheManager.PACKAGE_VERSION_REGEX);
     File f = ManagedFileAccess.file(Utilities.path(src));
@@ -464,6 +470,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored package name patterns, safe")
   private Map<String, ByteProvider> loadIgSourceForVersion(String src,
                                                      boolean recursive,
                                                      boolean explore,
@@ -483,7 +490,6 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
       }
     }
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //anchored package name patterns, safe
     boolean isPackageRef = src.matches(FilesystemPackageCacheManager.PACKAGE_REGEX) || src.matches(FilesystemPackageCacheManager.PACKAGE_VERSION_REGEX);
     File f = ManagedFileAccess.file(Utilities.path(src));

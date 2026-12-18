@@ -1,5 +1,7 @@
 package org.hl7.fhir.validation.instance.type;
 
+import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.instance.utils.ValidationContext;
 import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -43,52 +45,52 @@ public class SnomedResourceValidator extends BaseValidator {
     super(parent);
   }
 
-  public boolean validate(List<ValidationMessage> errors, Element element, NodeStack stack) {
-    rules = new SnomedRules(context, settings);
+  public boolean validate(ValidationContext valContext, List<ValidationMessage> errors, Element element, NodeStack stack) {
+    rules = new SnomedRules(context, valContext.getFrame().getSettings());
     boolean ok = true;
     switch (element.fhirType()) {
     case "Condition":
-      ok = checkKind(errors, element, "code", stack, Kind.CONDITION) && ok;
-      ok = checkKinds(errors, element, "bodySite", stack, Kind.BODY_SITE) && ok;
-      checkLaterality(errors, element, stack, true);
+      ok = checkKind(valContext.getFrame(), errors, element, "code", stack, Kind.CONDITION) && ok;
+      ok = checkKinds(valContext.getFrame(), errors, element, "bodySite", stack, Kind.BODY_SITE) && ok;
+      checkLaterality(valContext.getFrame(), errors, element, stack, true);
       break;
     case "Procedure":
-      ok = checkKind(errors, element, "code", stack, Kind.PROCEDURE) && ok;
-      ok = checkKinds(errors, element, "bodySite", stack, Kind.BODY_SITE) && ok;
-      checkPlanned(errors, element, stack);
-      checkLaterality(errors, element, stack, true);
+      ok = checkKind(valContext.getFrame(), errors, element, "code", stack, Kind.PROCEDURE) && ok;
+      ok = checkKinds(valContext.getFrame(), errors, element, "bodySite", stack, Kind.BODY_SITE) && ok;
+      checkPlanned(valContext.getFrame(), errors, element, stack);
+      checkLaterality(valContext.getFrame(), errors, element, stack, true);
       break;
     case "Observation":
-      ok = checkKind(errors, element, "code", stack, Kind.OBSERVATION, () -> valueKind(element)) && ok;
+      ok = checkKind(valContext.getFrame(), errors, element, "code", stack, Kind.OBSERVATION, () -> valueKind(element)) && ok;
       List<Element> components = element.getChildren("component");
       for (int i = 0; i < components.size(); i++) {
         Element component = components.get(i);
-        ok = checkKind(errors, component, "code", stack.push(component, i, null, null), Kind.OBSERVATION, () -> valueKind(component)) && ok;
+        ok = checkKind(valContext.getFrame(), errors, component, "code", stack.push(component, i, null, null), Kind.OBSERVATION, () -> valueKind(component)) && ok;
       }
-      ok = checkKind(errors, element, "bodySite", stack, Kind.BODY_SITE) && ok;
-      checkLaterality(errors, element, stack, false);
+      ok = checkKind(valContext.getFrame(), errors, element, "bodySite", stack, Kind.BODY_SITE) && ok;
+      checkLaterality(valContext.getFrame(), errors, element, stack, false);
       break;
     case "Specimen":
-      ok = checkKind(errors, element, "type", stack, Kind.SPECIMEN) && ok;
+      ok = checkKind(valContext.getFrame(), errors, element, "type", stack, Kind.SPECIMEN) && ok;
       Element collection = element.getNamedChild("collection", false);
       if (collection != null) {
-        ok = checkKind(errors, collection, "bodySite", stack.push(collection, -1, null, null), Kind.BODY_SITE) && ok;
+        ok = checkKind(valContext.getFrame(), errors, collection, "bodySite", stack.push(collection, -1, null, null), Kind.BODY_SITE) && ok;
       }
       break;
     case "AllergyIntolerance":
-      ok = checkKind(errors, element, "code", stack, Kind.ALLERGY) && ok;
+      ok = checkKind(valContext.getFrame(), errors, element, "code", stack, Kind.ALLERGY) && ok;
       break;
     case "Medication":
     case "MedicationKnowledge":
-      ok = checkKind(errors, element, "code", stack, Kind.MEDICATION) && ok;
+      ok = checkKind(valContext.getFrame(), errors, element, "code", stack, Kind.MEDICATION) && ok;
       break;
     case "MedicationStatement":
-      ok = checkKind(errors, element, "medication", stack, Kind.MEDICATION_STATEMENT) && ok;
+      ok = checkKind(valContext.getFrame(), errors, element, "medication", stack, Kind.MEDICATION_STATEMENT) && ok;
       break;
     case "MedicationRequest":
     case "MedicationAdministration":
     case "MedicationDispense":
-      ok = checkKind(errors, element, "medication", stack, Kind.MEDICATION) && ok;
+      ok = checkKind(valContext.getFrame(), errors, element, "medication", stack, Kind.MEDICATION) && ok;
       break;
     default:
       break;
@@ -152,25 +154,25 @@ public class SnomedResourceValidator extends BaseValidator {
     return c.code.contains(":") || c.code.contains("|") ? null : rules.lookup(c.code, c.version, c.display);
   }
 
-  private boolean checkKinds(List<ValidationMessage> errors, Element owner, String name, NodeStack stack, Kind kind) {
+  private boolean checkKinds(ValidationFrame frame, List<ValidationMessage> errors, Element owner, String name, NodeStack stack, Kind kind) {
     boolean ok = true;
     List<Element> list = owner.getChildren(name);
     for (int i = 0; i < list.size(); i++) {
       for (SctCoding c : sctCodings(list.get(i), stack.push(list.get(i), i, null, null))) {
-        ok = checkKind(errors, c, kind) && ok;
+        ok = checkKind(frame, errors, c, kind) && ok;
       }
     }
     return ok;
   }
 
-  private boolean checkKind(List<ValidationMessage> errors, Element owner, String name, NodeStack stack, Kind kind) {
-    return checkKind(errors, owner, name, stack, kind, null);
+  private boolean checkKind(ValidationFrame frame, List<ValidationMessage> errors, Element owner, String name, NodeStack stack, Kind kind) {
+    return checkKind(frame, errors, owner, name, stack, kind, null);
   }
 
-  private boolean checkKind(List<ValidationMessage> errors, Element owner, String name, NodeStack stack, Kind kind, Supplier<ValueKind> value) {
+  private boolean checkKind(ValidationFrame frame, List<ValidationMessage> errors, Element owner, String name, NodeStack stack, Kind kind, Supplier<ValueKind> value) {
     boolean ok = true;
     for (SctCoding c : sctCodings(owner, name, stack)) {
-      ok = checkKind(errors, c, kind, value) && ok;
+      ok = checkKind(frame, errors, c, kind, value) && ok;
     }
     return ok;
   }
@@ -195,37 +197,37 @@ public class SnomedResourceValidator extends BaseValidator {
     }
   }
 
-  private boolean checkKind(List<ValidationMessage> errors, SctCoding c, Kind kind) {
-    return checkKind(errors, c, kind, null);
+  private boolean checkKind(ValidationFrame frame, List<ValidationMessage> errors, SctCoding c, Kind kind) {
+    return checkKind(frame, errors, c, kind, null);
   }
 
   /** whether the kind of concept fits where it's used */
-  private boolean checkKind(List<ValidationMessage> errors, SctCoding c, Kind kind, Supplier<ValueKind> value) {
+  private boolean checkKind(ValidationFrame frame, List<ValidationMessage> errors, SctCoding c, Kind kind, Supplier<ValueKind> value) {
     SnomedRules.Judgement j = rules.judge(kind, lookup(c), value);
     if (j == null) {
       return true;
     }
     switch (j.getLevel()) {
     case HINT:
-      hint(errors, RULE_DATE, IssueType.BUSINESSRULE, c.element.line(), c.element.col(), c.path, false, j.getMessageId(), j.getArgs());
+      hint(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, c.element.line(), c.element.col(), c.path, false, j.getMessageId(), j.getArgs());
       return true;
     case WARNING:
-      warning(errors, RULE_DATE, IssueType.BUSINESSRULE, c.element.line(), c.element.col(), c.path, false, j.getMessageId(), j.getArgs());
+      warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, c.element.line(), c.element.col(), c.path, false, j.getMessageId(), j.getArgs());
       return true;
     default:
-      return rule(errors, RULE_DATE, IssueType.BUSINESSRULE, c.element.line(), c.element.col(), c.path, false, j.getMessageId(), j.getArgs());
+      return rule(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, c.element.line(), c.element.col(), c.path, false, j.getMessageId(), j.getArgs());
     }
   }
 
   /** a planned procedure recorded as done */
-  private void checkPlanned(List<ValidationMessage> errors, Element element, NodeStack stack) {
+  private void checkPlanned(ValidationFrame frame, List<ValidationMessage> errors, Element element, NodeStack stack) {
     if (!"completed".equals(element.getNamedChildValue("status", false))) {
       return;
     }
     for (SctCoding c : sctCodings(element, "code", stack)) {
       Concept concept = lookup(c);
       if (concept != null) {
-        warning(errors, RULE_DATE, IssueType.BUSINESSRULE, c.element.line(), c.element.col(), c.path, !concept.isPlanned(), I18nConstants.SCT_PROCEDURE_PLANNED_DONE, concept.getDesc());
+        warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, c.element.line(), c.element.col(), c.path, !concept.isPlanned(), I18nConstants.SCT_PROCEDURE_PLANNED_DONE, concept.getDesc());
       }
     }
   }
@@ -246,7 +248,7 @@ public class SnomedResourceValidator extends BaseValidator {
    * refinement) and the laterality extension must agree, and must be for structures that have a
    * side; when a structure has a side and none is given anywhere, that's a hint
    */
-  private void checkLaterality(List<ValidationMessage> errors, Element element, NodeStack stack, boolean useCodeSite) {
+  private void checkLaterality(ValidationFrame frame, List<ValidationMessage> errors, Element element, NodeStack stack, boolean useCodeSite) {
     List<StatedSide> stated = new ArrayList<>();
     String unstated = null; // a structure that has a side, but doesn't say which
 
@@ -279,7 +281,7 @@ public class SnomedResourceValidator extends BaseValidator {
         String[] ref = SnomedRules.lateralityRefinement(c.code);
         Side given = ref == null ? null : SnomedRules.sideOfQualifier(ref[1]);
         if (given != null && given.isStated()) {
-          if (warning(errors, RULE_DATE, IssueType.BUSINESSRULE, bs.line(), bs.col(), c.path, concept.getSide() != Side.NONE,
+          if (warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, bs.line(), bs.col(), c.path, concept.getSide() != Side.NONE,
               I18nConstants.SCT_LATERALITY_NOT_LATERALIZABLE, SnomedRules.sideName(given), concept.getDesc())) {
             stated.add(new StatedSide(c.code, given));
           }
@@ -298,7 +300,7 @@ public class SnomedResourceValidator extends BaseValidator {
           for (SctCoding c : sctCodings(ext.getNamedChild("value", false), bsStack.push(ext, -1, null, null))) {
             Side given = SnomedRules.sideOfQualifier(c.code);
             if (given != null && given.isStated()) {
-              if (warning(errors, RULE_DATE, IssueType.BUSINESSRULE, ext.line(), ext.col(), c.path, bodySiteConcept == null || bodySiteConcept.getSide() != Side.NONE,
+              if (warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, ext.line(), ext.col(), c.path, bodySiteConcept == null || bodySiteConcept.getSide() != Side.NONE,
                   I18nConstants.SCT_LATERALITY_NOT_LATERALIZABLE, SnomedRules.sideName(given), bodySiteConcept == null ? "" : bodySiteConcept.getDesc())) {
                 stated.add(new StatedSide(c.code + " (" + EXT_LATERALITY + ")", given));
               }
@@ -312,13 +314,13 @@ public class SnomedResourceValidator extends BaseValidator {
       StatedSide a = stated.get(0);
       StatedSide b = stated.get(i);
       if (a.side != b.side) {
-        warning(errors, RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false,
+        warning(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false,
           I18nConstants.SCT_LATERALITY_CONFLICT, a.desc, SnomedRules.sideName(a.side), b.desc, SnomedRules.sideName(b.side));
         return;
       }
     }
     if (stated.isEmpty() && unstated != null) {
-      hint(errors, RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.SCT_LATERALITY_MISSING, unstated);
+      hint(frame, errors, RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.SCT_LATERALITY_MISSING, unstated);
     }
   }
 }

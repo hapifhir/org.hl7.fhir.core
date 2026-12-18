@@ -20,7 +20,7 @@ public class ValidationOptions {
   private boolean useValueSetDisplays;
   private boolean englishOk = true;
   private boolean activeOnly = false;
-  private boolean exampleOK = false;
+  private boolean checkCodeSystemExampleContent = false;
   final private FhirPublication fhirVersion;
   private boolean isDefaultLang = false;
   private boolean noAbstract = false;
@@ -300,18 +300,18 @@ public class ValidationOptions {
     return this;
   }
 
-  public boolean isExampleOK() {
-    return exampleOK;
+  public boolean isCheckCodeSystemExampleContent() {
+    return checkCodeSystemExampleContent;
   }
 
-  public ValidationOptions setExampleOK(boolean exampleOK) {
-    this.exampleOK = exampleOK;
+  public ValidationOptions setCheckCodeSystemExampleContent(boolean checkCodeSystemExampleContent) {
+    this.checkCodeSystemExampleContent = checkCodeSystemExampleContent;
     return this;
   }
   
-  public ValidationOptions withExampleOK() {
+  public ValidationOptions withCheckCodeSystemExampleContent() {
     ValidationOptions n = this.copy();
-    n.exampleOK = true;
+    n.checkCodeSystemExampleContent = true;
     return n;
   }
 
@@ -330,7 +330,7 @@ public class ValidationOptions {
     n.membershipOnly = membershipOnly;
     n.useValueSetDisplays = useValueSetDisplays;   
     n.displayWarningMode = displayWarningMode;
-    n.exampleOK = exampleOK;
+    n.checkCodeSystemExampleContent = checkCodeSystemExampleContent;
     n.englishOk = englishOk;
     n.externalSource = externalSource;
     return n;
@@ -339,7 +339,7 @@ public class ValidationOptions {
 
   public String toJson() {
     return "\"langs\":\""+( langs == null ? "" : langs.toString())+"\", \"useServer\":\""+Boolean.toString(useServer)+"\", \"useClient\":\""+Boolean.toString(useClient)+"\", "+
-      "\"guessSystem\":\""+Boolean.toString(guessSystem)+"\", \"noAbstract\":\""+Boolean.toString(noAbstract)+"\", \"activeOnly\":\""+Boolean.toString(activeOnly)+(exampleOK ? "\", \"exampleOK\":\""+Boolean.toString(exampleOK) : "")+
+      "\"guessSystem\":\""+Boolean.toString(guessSystem)+"\", \"noAbstract\":\""+Boolean.toString(noAbstract)+"\", \"activeOnly\":\""+Boolean.toString(activeOnly)+(checkCodeSystemExampleContent ? "\", \"exampleOK\":\""+Boolean.toString(checkCodeSystemExampleContent) : "")+
        "\", \"membershipOnly\":\""+Boolean.toString(membershipOnly)+"\", \"displayWarningMode\":\""+Boolean.toString(displayWarningMode)+
        "\", \"versionFlexible\":\""+Boolean.toString(versionFlexible)+"\""+
        // everything below here also changes the answer, so it has to be part of the terminology cache key

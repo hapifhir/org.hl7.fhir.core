@@ -21,10 +21,10 @@ public class Client {
   public static final String DEFAULT_CHARSET = "UTF-8";
 
   @Getter @Setter
-  private ToolingClientLogger logger;
+  private volatile ToolingClientLogger logger;
 
   @Getter @Setter
-  private int retryCount;
+  private volatile int retryCount;
 
   @Getter @Setter
   private String base;
