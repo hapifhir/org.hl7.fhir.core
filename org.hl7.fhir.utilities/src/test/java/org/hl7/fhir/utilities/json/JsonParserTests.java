@@ -649,4 +649,26 @@ public class JsonParserTests {
     Assertions.assertNotNull(JsonParser.parseObject(b.toString()));
   }
 
+  /** an empty array that is an item of an array used to end the outer array (or fail, inside an object) */
+  @ParameterizedTest
+  @ValueSource(strings = {
+    "[[]]", "[[],[]]", "[[],[1]]", "[[],2]", "[[1],[]]", "[1,[],2]", "[[[]],[]]", "[[],{}]", "[{},[]]", "[[],[[],[]],[]]",
+    "{\"a\":[[]]}", "{\"a\":[[],1]}", "{\"a\":[[],[1]],\"b\":2}", "{\"a\":[1,[],[[]],2],\"b\":[]}",
+    "[[],{\"a\":[[],[]]},[]]"
+  })
+  void testNestedEmptyArrays(String json) throws IOException, JsonException {
+    JsonElement e = JsonParser.parse(json);
+    Assertions.assertEquals(json, JsonParser.compose(e, false));
+    Assertions.assertEquals(json, JsonParser.compose(JsonParser.parse(json, true), false));
+  }
+
+  @Test
+  void testNestedEmptyArrayLocations() throws IOException, JsonException {
+    JsonArray arr = (JsonArray) JsonParser.parse("[\n  [],\n  [ 1 ]\n]");
+    Assertions.assertEquals(2, arr.size());
+    Assertions.assertEquals(2, arr.get(0).getStart().getLine());
+    Assertions.assertNotNull(arr.get(0).getEnd());
+    Assertions.assertEquals(3, arr.get(1).getStart().getLine());
+    Assertions.assertEquals(3, arr.get(1).getEnd().getLine());
+  }
 }

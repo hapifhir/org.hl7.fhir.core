@@ -34,7 +34,8 @@ public class JsonBoolean extends JsonPrimitive {
   }
   
   @Override
-  protected JsonElement copy(JsonElement other) {
+  protected JsonElement copy(JsonElement other, boolean copyUserData) {
+    super.copy(other, copyUserData);
     value = ((JsonBoolean) other).value;
     return this;
   }

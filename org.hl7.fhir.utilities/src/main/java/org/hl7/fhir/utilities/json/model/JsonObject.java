@@ -424,15 +424,28 @@ public class JsonObject extends JsonElement {
   }
   
   public JsonObject deepCopy() {
-    return (JsonObject) make().copy(this);
+    return deepCopy(false);
+  }
+
+  public JsonObject deepCopy(boolean copyUserData) {
+    return (JsonObject) make().copy(this, copyUserData);
   }
 
   @Override
-  protected JsonElement copy(JsonElement other) {
+  protected JsonElement copy(JsonElement other, boolean copyUserData) {
+    super.copy(other, copyUserData);
     JsonObject o = (JsonObject) other;
+    // as the parser adds them: duplicate names are kept (the last one wins in the map), along with the json5 flags
     for (JsonProperty p : o.getProperties()) {
-      add(p.getName(), p.getValue().deepCopy());
+      JsonProperty np = new JsonProperty(p.getName(), p.getValue().deepCopy(copyUserData));
+      np.setNoComma(p.isNoComma());
+      np.setUnquotedName(p.isUnquotedName());
+      np.setUnquotedValue(p.isUnquotedValue());
+      np.setTag(p.getTag());
+      properties.add(np);
+      propMap.put(np.getName(), np);
     }
+    extraComma = o.extraComma;
     return this;
   }
   

@@ -17,8 +17,8 @@ public class JsonNull extends JsonPrimitive {
   }
     
   @Override
-  protected JsonElement copy(JsonElement other) {
-    return this;
+  protected JsonElement copy(JsonElement other, boolean copyUserData) {
+    return super.copy(other, copyUserData);
   }
   
   @Override
