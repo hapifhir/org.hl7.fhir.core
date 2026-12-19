@@ -24,6 +24,7 @@ import org.hl7.fhir.r5.terminologies.ValueSetUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 
@@ -349,11 +350,41 @@ public class PackageHackerR5 {
     if (ed.hasDefinition() && ed.getDefinition() != null) {
       ed.setDefinition(ed.getDefinition().replace("http://hl7.org/fhir/5.0.0-snapshot3/", "http://hl7.org/fhir/R5/"));
     }
+    fixBuildBindingDefinition(ed);
     if (ed.hasBinding() && ed.getBinding().hasExtension(ExtensionDefinitions.EXT_BINDING_DEFINITION)) {
       Extension ext = ed.getBinding().getExtensionByUrl(ExtensionDefinitions.EXT_BINDING_DEFINITION);
       ext.setValue(new MarkdownType(ext.getValue().primitiveValue()));
     }
     fixResourceIdType(ed);
+  }
+
+  private static final String BUILD_BINDING_DEFINITION = "http://hl7.org/fhir/build/StructureDefinition/binding-definition";
+  private static final String BUILD_DEFINITION = "http://hl7.org/fhir/build/StructureDefinition/definition";
+
+  /**
+   * The R4B build (hl7.fhir.r4b.core#4.3.0) gives binding definitions in two extensions that aren't defined anywhere:
+   * build/.../binding-definition and build/.../definition. The defined extension is the tools one
+   * (ExtensionDefinitions.EXT_BINDING_DEFINITION), so they're renamed to that. Snapshots in other packages that were
+   * built on those definitions inherited them, so this is done for every package, not only the core one. If the
+   * binding already has the tools extension, the build one is dropped
+   */
+  private static void fixBuildBindingDefinition(ElementDefinition ed) {
+    if (!ed.hasBinding()) {
+      return;
+    }
+    boolean hasTools = ed.getBinding().hasExtension(ExtensionDefinitions.EXT_BINDING_DEFINITION);
+    Iterator<Extension> it = ed.getBinding().getExtension().iterator();
+    while (it.hasNext()) {
+      Extension ext = it.next();
+      if (Utilities.existsInList(ext.getUrl(), BUILD_BINDING_DEFINITION, BUILD_DEFINITION)) {
+        if (hasTools) {
+          it.remove();
+        } else {
+          ext.setUrl(ExtensionDefinitions.EXT_BINDING_DEFINITION);
+          hasTools = true;
+        }
+      }
+    }
   }
 
   /**

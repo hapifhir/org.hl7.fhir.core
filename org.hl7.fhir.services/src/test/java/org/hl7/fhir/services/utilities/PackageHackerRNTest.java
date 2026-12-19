@@ -4,7 +4,9 @@ import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.model.core.Extension;
+import org.hl7.fhir.model.core.MarkdownType;
 import org.hl7.fhir.model.core.PackageInformation;
+import org.hl7.fhir.model.core.StringType;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.UriType;
 import org.hl7.fhir.model.core.UrlType;
@@ -22,6 +24,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
@@ -259,5 +262,52 @@ class PackageHackerRNTest {
     vs.setUrl("http://example.org/ValueSet/other");
     PackageHackerRN.fixLoadedResource(vs);
     assertEquals(2, vs.getCompose().getIncludeList().get(0).getConceptList().size());
+  }
+
+  private static final String OTHER_BINDING_EXT = "http://example.org/StructureDefinition/other";
+
+  private static Stream<Arguments> buildBindingDefinitionCases() {
+    return Stream.of(
+      Arguments.of("http://hl7.org/fhir/build/StructureDefinition/binding-definition", false),
+      Arguments.of("http://hl7.org/fhir/build/StructureDefinition/definition", false),
+      Arguments.of("http://hl7.org/fhir/build/StructureDefinition/binding-definition", true),
+      Arguments.of("http://hl7.org/fhir/build/StructureDefinition/definition", true));
+  }
+
+  /**
+   * R4B core (and snapshots built on it) give the binding definition in an undefined build/... extension: it becomes the
+   * tools binding-definition, as markdown. If the tools one is already there, it wins and the build one is dropped
+   */
+  @ParameterizedTest
+  @MethodSource("buildBindingDefinitionCases")
+  void fixesBuildBindingDefinition(String buildUrl, boolean hasTools) {
+    StructureDefinition sd = new StructureDefinition();
+    sd.setUrl("http://hl7.org/fhir/StructureDefinition/Identifier");
+    sd.setType("Identifier");
+    for (List<ElementDefinition> list : List.of(sd.getDifferential().getElementList(), sd.getSnapshot().getElementList())) {
+      ElementDefinition ed = new ElementDefinition();
+      ed.setId("Identifier.use");
+      ed.setPath("Identifier.use");
+      ed.getBinding().addExtension(OTHER_BINDING_EXT, new StringType("other"));
+      ed.getBinding().addExtension(buildUrl, new StringType("Identifies the purpose for this identifier, if known ."));
+      if (hasTools) {
+        ed.getBinding().addExtension(ExtensionDefinitions.EXT_BINDING_DEFINITION, new MarkdownType("the tools definition"));
+      }
+      list.add(ed);
+    }
+
+    PackageHackerRN.fixLoadedResource(sd);
+    PackageHackerRN.fixLoadedResource(sd); // idempotent
+
+    for (List<ElementDefinition> list : List.of(sd.getDifferential().getElementList(), sd.getSnapshot().getElementList())) {
+      ElementDefinition ed = list.get(0);
+      assertFalse(ed.getBinding().hasExtension(buildUrl));
+      assertEquals(1, ed.getBinding().getExtensionsByUrl(ExtensionDefinitions.EXT_BINDING_DEFINITION).size());
+      Extension ext = ed.getBinding().getExtensionByUrl(ExtensionDefinitions.EXT_BINDING_DEFINITION);
+      assertInstanceOf(MarkdownType.class, ext.getValue());
+      assertEquals(hasTools ? "the tools definition" : "Identifies the purpose for this identifier, if known .", ext.getValue().primitiveValue());
+      assertEquals("other", ed.getBinding().getExtensionString(OTHER_BINDING_EXT));
+      assertEquals(2, ed.getBinding().getExtensionList().size());
+    }
   }
 }

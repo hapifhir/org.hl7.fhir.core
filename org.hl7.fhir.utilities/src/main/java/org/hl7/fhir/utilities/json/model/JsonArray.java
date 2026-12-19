@@ -74,12 +74,13 @@ public class JsonArray extends JsonElement implements Iterable<JsonElement> {
     return items.size();
   }
 
+  // noCommas and unQuoted are only kept by the parser: items added later with add() aren't in them
   public boolean isNoComma(int i) {
-    return noCommas == null ? false : noCommas.get(i);
+    return noCommas != null && i < noCommas.size() && noCommas.get(i);
   }
 
   public boolean isUnquoted(int i) {
-    return unQuoted == null ? false : unQuoted.get(i);
+    return unQuoted != null && i < unQuoted.size() && unQuoted.get(i);
   }
   
   // for the parser only

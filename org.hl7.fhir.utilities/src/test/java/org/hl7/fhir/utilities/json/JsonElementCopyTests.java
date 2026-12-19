@@ -36,7 +36,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * JsonElement.deepCopy(): the copy has the value, the source locations, the comments and the parser's json5 flags of
- * every element, keeps duplicate property names, and shares nothing mutable with the source. User data is copied
+ * every element, and keeps duplicate property names. Elements, locations and lists aren't shared with the source; the
+ * JsonComments are (nothing changes them once they're parsed). User data is copied
  * only by deepCopy(true). Also the (thread safe) user data of JsonElement
  */
 class JsonElementCopyTests {
@@ -295,6 +296,21 @@ class JsonElementCopyTests {
   }
 
   @Test
+  void arrayWithParserFlagsCanStillBeAddedToAfterCopy() throws Exception {
+    // the parser's flag lists only cover the items it read: items added later have no flags (they used to throw
+    // IndexOutOfBoundsException)
+    JsonArray source = (JsonArray) JsonParser.parse("[ 1, 2 ]");
+    JsonArray copy = source.deepCopy();
+    copy.add("x");
+    assertEquals(3, copy.size());
+    assertFalse(copy.isNoComma(2));
+    assertFalse(copy.isUnquoted(2));
+    source.add("y");
+    assertFalse(source.isNoComma(2));
+    assertFalse(source.isUnquoted(2));
+  }
+
+  @Test
   void parsedJson5FlagsAreCopied() throws Exception {
     JsonObject source = JsonParser.parseObject("{ \"a\": [ 1, 2, ], \"b\": 1, }", true);
     JsonObject copy = source.deepCopy();
@@ -549,10 +565,60 @@ class JsonElementCopyTests {
   }
 
   @Test
+  void getUserInt() {
+    JsonString e = new JsonString("v");
+    assertEquals(0, e.getUserInt("n"));
+    e.setUserData("n", 7);
+    assertEquals(7, e.getUserInt("n"));
+    e.clearUserData("n");
+    assertEquals(0, e.getUserInt("n"));
+  }
+
+  @Test
+  void getUserIntWhileAnotherThreadClearsIt() throws Exception {
+    // getUserInt used to check hasUserData and then read: an entry cleared in between was unboxed as null (NPE)
+    JsonString e = new JsonString("v");
+    AtomicBoolean stop = new AtomicBoolean(false);
+    ExecutorService ex = Executors.newFixedThreadPool(5);
+    try {
+      Future<?> toggler = ex.submit(() -> {
+        while (!stop.get()) {
+          e.setUserData("n", 7);
+          e.clearUserData("n");
+        }
+        return null;
+      });
+      List<Future<?>> readers = new ArrayList<>();
+      for (int r = 0; r < 4; r++) {
+        readers.add(ex.submit(() -> {
+          for (int i = 0; i < 1_000_000; i++) {
+            int v = e.getUserInt("n");
+            if (v != 0 && v != 7) {
+              throw new AssertionError("getUserInt returned " + v);
+            }
+          }
+          return null;
+        }));
+      }
+      for (Future<?> f : readers) {
+        f.get(60, TimeUnit.SECONDS); // rethrows an NPE from a reader
+      }
+      stop.set(true);
+      toggler.get(60, TimeUnit.SECONDS);
+    } finally {
+      stop.set(true);
+      ex.shutdownNow();
+    }
+  }
+
+  @Test
   void concurrentWritesReadsAndCopiesOfTheSameElement() throws Exception {
     JsonObject source = JsonParser.parseObject(DOCUMENT);
     AtomicBoolean stop = new AtomicBoolean(false);
     int writers = 4;
+    // every writer finishes one pass over the whole document before they're stopped, so the check at the end holds
+    // however late a writer is scheduled
+    CountDownLatch firstPass = new CountDownLatch(writers);
     ExecutorService ex = Executors.newFixedThreadPool(writers + 4);
     try {
       List<Future<?>> fs = new ArrayList<>();
@@ -560,15 +626,18 @@ class JsonElementCopyTests {
         final int fw = w;
         fs.add(ex.submit(() -> {
           int i = 0;
-          while (!stop.get()) {
+          do {
             String key = "w" + fw + "-" + (i % 50);
             forEach(source, e -> {
               e.setUserData(key, key);
               e.setUserDataINN(key + "inn", key);
               e.clearUserData(key + "inn");
             });
+            if (i == 0) {
+              firstPass.countDown();
+            }
             i++;
-          }
+          } while (!stop.get());
           return null;
         }));
       }
@@ -593,6 +662,7 @@ class JsonElementCopyTests {
       for (int i = writers; i < fs.size(); i++) {
         fs.get(i).get(60, TimeUnit.SECONDS); // rethrows anything from the readers
       }
+      assertTrue(firstPass.await(60, TimeUnit.SECONDS), "a writer didn't finish a pass");
       stop.set(true);
       for (int i = 0; i < writers; i++) {
         fs.get(i).get(60, TimeUnit.SECONDS);

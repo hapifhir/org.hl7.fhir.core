@@ -93,7 +93,9 @@ public abstract class JsonElement {
   protected JsonElement copy(JsonElement other, boolean copyUserData) {
     start = other.start == null ? null : other.start.copy();
     end = other.end == null ? null : other.end.copy();
-    comments = other.comments == null ? null : new ArrayList<>(other.comments); // JsonComment is immutable
+    // the list is copied, the JsonComments in it are shared: nothing changes them once the parser has made them
+    // (their source locations, though, are mutable JsonLocationData objects)
+    comments = other.comments == null ? null : new ArrayList<>(other.comments);
     if (copyUserData) {
       Map<String, Object> ud = other.userData;
       userData = ud == null ? null : new ConcurrentHashMap<>(ud);
@@ -207,9 +209,9 @@ public abstract class JsonElement {
   }
 
   public int getUserInt(String name) {
-    if (!hasUserData(name))
-      return 0;
-    return (Integer) getUserData(name);
+    // one read: another thread can clear the entry between a hasUserData and a getUserData
+    Object ud = getUserData(name);
+    return ud == null ? 0 : (Integer) ud;
   }
 
   /** merge the other element's user data into this one - shared names are overwritten, others are kept */

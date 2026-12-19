@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+
 /**
  * Extensions the validator knows about that no package defines, and extensions that have been replaced by others
  */
@@ -25,11 +27,12 @@ public class SpecialExtensions {
   private static final Map<String, String> REPLACED_EXTENSIONS = new HashMap<>();
 
   static {
-    REPLACED_EXTENSIONS.put("http://hl7.org/fhir/StructureDefinition/instance-name", "http://hl7.org/fhir/StructureDefinition/resource-instance-name");
-    REPLACED_EXTENSIONS.put("http://hl7.org/fhir/StructureDefinition/instance-description", "http://hl7.org/fhir/StructureDefinition/resource-instance-description");
-    // wrongly defined and used in the R4B/R5 builds
-    REPLACED_EXTENSIONS.put("http://hl7.org/fhir/build/StructureDefinition/definition", "http://hl7.org/fhir/tools/StructureDefinition/binding-definition");
-    REPLACED_EXTENSIONS.put("http://hl7.org/fhir/build/StructureDefinition/binding-definition", "http://hl7.org/fhir/tools/StructureDefinition/binding-definition");
+    REPLACED_EXTENSIONS.put("http://hl7.org/fhir/StructureDefinition/instance-name", ExtensionDefinitions.EXT_RESOURCE_NAME);
+    REPLACED_EXTENSIONS.put("http://hl7.org/fhir/StructureDefinition/instance-description", ExtensionDefinitions.EXT_RESOURCE_DESC);
+    // wrongly defined and used in the R4B/R5 builds. Definitions loaded from packages are fixed by the package hacker
+    // (PackageHackerRN.fixBuildBindingDefinition), so this is only seen in content that uses them directly
+    REPLACED_EXTENSIONS.put("http://hl7.org/fhir/build/StructureDefinition/definition", ExtensionDefinitions.EXT_BINDING_DEFINITION);
+    REPLACED_EXTENSIONS.put("http://hl7.org/fhir/build/StructureDefinition/binding-definition", ExtensionDefinitions.EXT_BINDING_DEFINITION);
   }
 
   public static boolean isKnownExtension(String url) {

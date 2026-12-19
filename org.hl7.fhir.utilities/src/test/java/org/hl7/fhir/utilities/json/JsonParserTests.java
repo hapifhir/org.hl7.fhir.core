@@ -5,9 +5,12 @@ import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
+import java.util.stream.Stream;
 
 public class JsonParserTests {
 
@@ -666,9 +669,36 @@ public class JsonParserTests {
   void testNestedEmptyArrayLocations() throws IOException, JsonException {
     JsonArray arr = (JsonArray) JsonParser.parse("[\n  [],\n  [ 1 ]\n]");
     Assertions.assertEquals(2, arr.size());
-    Assertions.assertEquals(2, arr.get(0).getStart().getLine());
-    Assertions.assertNotNull(arr.get(0).getEnd());
-    Assertions.assertEquals(3, arr.get(1).getStart().getLine());
-    Assertions.assertEquals(3, arr.get(1).getEnd().getLine());
+    assertLocation(1, 1, arr.getStart());
+    assertLocation(4, 2, arr.getEnd());
+    assertLocation(2, 3, arr.get(0).getStart());
+    assertLocation(2, 5, arr.get(0).getEnd());
+    assertLocation(3, 3, arr.get(1).getStart());
+    assertLocation(3, 8, arr.get(1).getEnd());
+  }
+
+  private static Stream<Arguments> rootArrayEnds() {
+    return Stream.of(
+      Arguments.of("[]", 1, 3),
+      Arguments.of("[ 1, 2 ]", 1, 9),
+      Arguments.of("[\n  1,\n  \"x\"\n]\n", 4, 2),
+      Arguments.of("[\n  {}\n]", 3, 2),
+      Arguments.of("[\n  [],\n  [ 1 ]\n]", 4, 2));
+  }
+
+  /**
+   * a root array ends just after its ']', as an array inside an object does - not at the end of its last item
+   */
+  @ParameterizedTest
+  @MethodSource("rootArrayEnds")
+  void testRootArrayEnd(String json, int line, int col) throws IOException, JsonException {
+    assertLocation(line, col, JsonParser.parse(json).getEnd());
+    // the same array as a property value ends at the same place, relative to its ']'
+    JsonArray inObject = JsonParser.parseObject("{\"a\":" + json + "}").getJsonArray("a");
+    assertLocation(line, line == 1 ? col + 5 : col, inObject.getEnd());
+  }
+
+  private static void assertLocation(int line, int col, JsonLocationData loc) {
+    Assertions.assertEquals(line + ":" + col, loc.getLine() + ":" + loc.getCol());
   }
 }

@@ -357,7 +357,10 @@ public class JsonParser {
         parseProperty();
         readArray("$", arr, true);
       }
-      arr.setEnd(endProperty != null ? endProperty.copy() : lexer.getLocation().copy());
+      // readArray sets the end (after the ']'); endProperty is the end of the last item read, not of the array
+      if (arr.getEnd() == null) {
+        arr.setEnd(endProperty != null ? endProperty.copy() : lexer.getLocation().copy());
+      }
       return arr; 
     case String:
       JsonString str = new JsonString(lexer.getValue());
