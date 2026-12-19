@@ -885,6 +885,41 @@ msgstr "Mga Code"
 msgid "unspecified code system"
 msgstr "hindi tinukoy na code system"
 
+# CONC_MAP_EQUIV_EQUAL
+#: CONC_MAP_EQUIV_EQUAL
+msgid "is equal to"
+msgstr ""
+
+# CONC_MAP_EQUIV_INEXACT
+#: CONC_MAP_EQUIV_INEXACT
+msgid "maps loosely to"
+msgstr ""
+
+# CONC_MAP_EQUIV_NARROWER
+#: CONC_MAP_EQUIV_NARROWER
+msgid "maps to narrower concept"
+msgstr ""
+
+# CONC_MAP_EQUIV_SPECIALIZES
+#: CONC_MAP_EQUIV_SPECIALIZES
+msgid "has specialization"
+msgstr ""
+
+# CONC_MAP_EQUIV_SUBSUMES
+#: CONC_MAP_EQUIV_SUBSUMES
+msgid "is subsumed by"
+msgstr ""
+
+# CONC_MAP_EQUIV_UNMATCHED
+#: CONC_MAP_EQUIV_UNMATCHED
+msgid "has no match"
+msgstr ""
+
+# CONC_MAP_EQUIV_WIDER
+#: CONC_MAP_EQUIV_WIDER
+msgid "maps to wider concept"
+msgstr ""
+
 # CONC_MAP_FRM
 #: CONC_MAP_FRM
 msgid "from"
@@ -900,6 +935,22 @@ msgstr "Mapping mula sa"
 msgid "Group {0}"
 msgstr "Grupo {0}"
 
+# CONC_MAP_LINKS
+#: CONC_MAP_LINKS
+msgctxt "CONC_MAP_LINKS"
+msgid "Links:"
+msgstr ""
+
+# CONC_MAP_NOT_MAPPED
+#: CONC_MAP_NOT_MAPPED
+msgid "(not mapped)"
+msgstr ""
+
+# CONC_MAP_NOT_NATIVE
+#: CONC_MAP_NOT_NATIVE
+msgid "ConceptMapRenderer only renders native resources directly"
+msgstr ""
+
 # CONC_MAP_NOT_SPEC
 #: CONC_MAP_NOT_SPEC
 msgid "(not specified)"
@@ -914,6 +965,31 @@ msgstr ""
 #: CONC_MAP_REL
 msgid "Relationship"
 msgstr "Ugnayan"
+
+# CONC_MAP_REL_BROADER
+#: CONC_MAP_REL_BROADER
+msgid "is broader than"
+msgstr ""
+
+# CONC_MAP_REL_EQUIVALENT
+#: CONC_MAP_REL_EQUIVALENT
+msgid "is equivalent to"
+msgstr ""
+
+# CONC_MAP_REL_NARROWER
+#: CONC_MAP_REL_NARROWER
+msgid "is narrower than"
+msgstr ""
+
+# CONC_MAP_REL_NOT_RELATED_TO
+#: CONC_MAP_REL_NOT_RELATED_TO
+msgid "is not related to"
+msgstr ""
+
+# CONC_MAP_REL_RELATED_TO
+#: CONC_MAP_REL_RELATED_TO
+msgid "is related to"
+msgstr ""
 
 # CONC_MAP_SOURCE
 #: CONC_MAP_SOURCE
