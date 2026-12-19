@@ -421,6 +421,13 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       }
     }
     settings.setForPublication(content.has("for-publication") && "true".equals(content.get("for-publication").getAsString()));
+    if (content.has("suppress-draft-warnings-for-package")) {
+      // the IG publisher's suppress-draft-warnings-for-package parameter: package ids (optionally #version) whose draft
+      // resources aren't reported as draft
+      for (JsonElement e : content.getAsJsonArray("suppress-draft-warnings-for-package")) {
+        settings.getSuppressedDraftPackages().add(e.getAsString());
+      }
+    }
     if (content.has("default-version")) {
       settings.setVersionFlexible(content.get("default-version").getAsBoolean());
     } else {
@@ -570,6 +577,8 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       settings.setAssumeValidRestReferences(content.has("assumeValidRestReferences") ? content.get("assumeValidRestReferences").getAsBoolean() : false);
       logOutput(String.format("Start Validating (%d to set up)", (System.nanoTime() - setup) / 1000000));
       ValidationFrame frame = new ValidationFrame(settings, session, errors);
+      // the content is an example (e.g. an example in an IG): what IResourceValidator.setExample says
+      frame.setExample(content.has("example") && "true".equals(content.get("example").getAsString()));
       Element res = val.validate(frame, new ByteArrayInputStream(testCaseContent), fmt);
       logOutput(frame.reportTimes());
       List<String> baseMessages = isMultiMode() ? signatures(errors) : null; // before checkOutcomes gets to them

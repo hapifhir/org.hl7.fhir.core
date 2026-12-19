@@ -13,6 +13,7 @@ import org.hl7.fhir.services.validation.ResourceValidationTracker;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.utilities.regex.RegexChecker;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.validation.BaseValidator.TrackedLocationRelatedMessage;
 import org.hl7.fhir.validation.ai.CodeAndTextValidationRequest;
 import org.hl7.fhir.validation.instance.utils.MessagePositionIndexes;
@@ -154,7 +155,24 @@ public class ValidationFrame {
    */
   public ValidationFrame setExample(boolean example) {
     this.example = example;
+    txOptions = null;
     return this;
+  }
+
+  /** see getTxOptions: made when first needed */
+  private ValidationOptions txOptions;
+
+  /**
+   * The options for the terminology operations this call does: a copy of the settings, with what this call knows
+   * about the content that the settings don't (isExample). Use this, not the settings, as the options for terminology
+   * operations
+   */
+  public ValidationOptions getTxOptions() {
+    if (txOptions == null) {
+      txOptions = settings.copy();
+      txOptions.setExample(example);
+    }
+    return txOptions;
   }
 
   /**
@@ -387,7 +405,7 @@ public class ValidationFrame {
     fps.setAllowDoubleQuotes(settings.isAllowDoubleQuotesInFHIRPath());
     fps.setDoImplicitStringConversion(settings.isDoImplicitFHIRPathStringConversion());
     fps.setFhirPathTypesCaseInsensitive(settings.isFhirPathTypesCaseInsensitive());
-    fps.setTerminologyServiceOptions(settings);
+    fps.setTerminologyServiceOptions(getTxOptions());
     return fps;
   }
 

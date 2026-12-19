@@ -226,6 +226,22 @@ public class ValueSetProcessBase {
    * Only experimental content can depend on experimental content - though that doesn't matter when what depends on
    * it is deprecated, withdrawn or retired
    */
+  /**
+   * Whether the resource comes from a package whose draft resources aren't to be reported as draft
+   * (ValidationOptions.suppressedDraftPackages). Only validation has the options that say so
+   */
+  protected boolean isDraftSuppressed(CanonicalResource resource) {
+    return false;
+  }
+
+  /**
+   * Whether the content being validated is an example, which can use experimental content without that being
+   * reported (ValidationOptions.example). Only validation has the options that say so
+   */
+  protected boolean isExample() {
+    return false;
+  }
+
   private boolean experimentalCanDependOn(CanonicalResource source, DependencyStatus sourceStatus) {
     return source.getExperimental() || sourceStatus.isEnded();
   }
@@ -265,15 +281,15 @@ public class ValueSetProcessBase {
     } else if (self) {
       // nothing is said about a draft or experimental value set that is the one in use
     } else if (dependent != null) {
-      if (resource.getExperimental() && !experimentalCanDependOn(dependent, dependentStatus)) {
+      if (resource.getExperimental() && !isExample() && !experimentalCanDependOn(dependent, dependentStatus)) {
         addToIssues(issues, makeStatusIssue(path, "experimental", I18nConstants.MSG_EXPERIMENTAL, resource));
-      } else if (!statusOk) {
+      } else if (!statusOk && !isDraftSuppressed(resource)) {
         addToIssues(issues, makeStatusIssue(path, "draft", I18nConstants.MSG_DRAFT_SRC_STATUS, resource, dependent));
       }
     } else {
-      if (resource.getExperimental()) {
+      if (resource.getExperimental() && !isExample()) {
         addToIssues(issues, makeStatusIssue(path, "experimental", I18nConstants.MSG_EXPERIMENTAL, resource));
-      } else if (status == DependencyStatus.DRAFT) {
+      } else if (status == DependencyStatus.DRAFT && !isDraftSuppressed(resource)) {
         addToIssues(issues, makeStatusIssue(path, "draft", I18nConstants.MSG_DRAFT, resource));
       }
     }

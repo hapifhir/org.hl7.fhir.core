@@ -41,7 +41,7 @@ public class ObservationProfileValidator extends BaseValidator {
   }
 
   public void checkLoinc(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition sd, NodeStack stack) {
-    rules = new LoincObservationRules(context, valContext.getFrame().getSettings());
+    rules = new LoincObservationRules(context, valContext.getFrame().getTxOptions());
     fixedCodes = new ProfileFixedCodes(sd);
     List<ElementDefinition> list = sd.getSnapshot().getElementList();
     Map<String, ElementDefinition> byId = new HashMap<>();

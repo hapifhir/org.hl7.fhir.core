@@ -1958,7 +1958,7 @@ public class BaseValidator {
         }
         break;
       case DRAFT:
-        if (frame.getSettings().isWarnOnDraftOrExperimental() && !frame.getSession().getStatusWarnings().contains(vurl+":Draft")) {
+        if (frame.getSettings().isWarnOnDraftOrExperimental() && !isDraftSuppressed(frame, ex) && !frame.getSession().getStatusWarnings().contains(vurl+":Draft")) {
           frame.getSession().getStatusWarnings().add(vurl+":Draft");
           hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_DRAFT, type, vurl);
         }
@@ -1967,7 +1967,8 @@ public class BaseValidator {
         break;
       }
     }
-    if (frame.getSettings().isWarnOnDraftOrExperimental() && source != null && ex.getExperimental() && !source.getExperimental()
+    // an example can use experimental content
+    if (frame.getSettings().isWarnOnDraftOrExperimental() && !frame.isExample() && source != null && ex.getExperimental() && !source.getExperimental()
         && !sourceStatus.isEnded()) {
       if (!frame.getSession().getStatusWarnings().contains(vurl+":Experimental")) {
         frame.getSession().getStatusWarnings().add(vurl+":Experimental");
@@ -1977,6 +1978,15 @@ public class BaseValidator {
     return ok;
   }
 
+
+  /**
+   * Whether ex comes from a package whose draft resources the settings say not to report as draft
+   * (ValidationOptions.suppressedDraftPackages)
+   */
+  private boolean isDraftSuppressed(ValidationFrame frame, CanonicalResource ex) {
+    PackageInformation pi = ex.getSourcePackage();
+    return pi != null && frame.getSettings().isDraftSuppressed(pi.getId(), pi.getVersion());
+  }
 
   protected boolean bpCheck(ValidationFrame frame, List<ValidationMessage> errors, IssueType invalid, int line, int col, String literalPath, boolean test, String message, Object... theMessageArguments) {
     if (frame.getSettings().getBpWarnings() != null) {

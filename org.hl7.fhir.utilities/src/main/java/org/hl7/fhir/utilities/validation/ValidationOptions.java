@@ -1,5 +1,8 @@
 package org.hl7.fhir.utilities.validation;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.utilities.FhirPublication;
@@ -25,6 +28,19 @@ public class ValidationOptions {
   private boolean noAbstract = false;
 
   @Getter @Setter private Object externalSource;
+
+  /**
+   * Packages whose draft resources aren't reported as draft when other content depends on them: each is a package id,
+   * optionally with #version (the version must then match exactly). This only affects what is said about the
+   * resources that come from these packages - it is applied locally, and isn't sent to terminology servers
+   */
+  @Getter private List<String> suppressedDraftPackages = new ArrayList<>();
+
+  /**
+   * The content being validated is an example: it doesn't matter that it uses experimental content, so that isn't
+   * reported. Applied locally, and isn't sent to terminology servers
+   */
+  @Getter @Setter private boolean example;
   
   public ValidationOptions() { this(FhirPublication.R5); }
 
@@ -332,6 +348,8 @@ public class ValidationOptions {
     n.checkCodeSystemExampleContent = checkCodeSystemExampleContent;
     n.englishOk = englishOk;
     n.externalSource = externalSource;
+    n.suppressedDraftPackages.addAll(suppressedDraftPackages);
+    n.example = example;
     return n;
   }
   
@@ -348,7 +366,29 @@ public class ValidationOptions {
        (useValueSetDisplays ? ", \"useValueSetDisplays\":\"true\"" : "")+
        (vsAsUrl ? ", \"vsAsUrl\":\"true\"" : "")+
        (isDefaultLang ? ", \"isDefaultLang\":\"true\"" : "")+
-       (externalSource == null ? "" : ", \"externalSource\":\""+Utilities.escapeJson(externalSource.toString())+"\"");
+       (externalSource == null ? "" : ", \"externalSource\":\""+Utilities.escapeJson(externalSource.toString())+"\"")+
+       (suppressedDraftPackages.isEmpty() ? "" : ", \"suppressedDraftPackages\":\""+Utilities.escapeJson(String.join(",", suppressedDraftPackages))+"\"")+
+       (example ? ", \"example\":\"true\"" : "");
+  }
+
+  /**
+   * Whether a draft resource from this package is not to be reported as draft (see suppressedDraftPackages). A resource
+   * that doesn't come from a package (packageId is null) is always reported
+   */
+  public boolean isDraftSuppressed(String packageId, String packageVersion) {
+    if (packageId == null) {
+      return false;
+    }
+    for (String p : suppressedDraftPackages) {
+      if (p.contains("#")) {
+        if (p.substring(0, p.indexOf("#")).equals(packageId) && p.substring(p.indexOf("#") + 1).equals(packageVersion)) {
+          return true;
+        }
+      } else if (p.equals(packageId)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public String langSummary() {

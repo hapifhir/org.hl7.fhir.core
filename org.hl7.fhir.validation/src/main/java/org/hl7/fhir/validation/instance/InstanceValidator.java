@@ -483,7 +483,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         }
       }
       boolean ok = true;
-      for (StructureDefinition sd : igProfileSelector().profilesFor(ig, target, ctxt.getFrame().getSettings())) {
+      for (StructureDefinition sd : igProfileSelector().profilesFor(ig, target, ctxt.getFrame().getTxOptions())) {
         ok = conformsToStructureDefinition(ctxt, frame, target, sd, url) && ok;
       }
       return ok;
@@ -994,7 +994,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       List<CodeAndTextValidationRequest> list = new ArrayList<>();
       for (CodeAndTextValidationRequest tt : new ArrayList<>(texts.subList(from, texts.size()))) {
         // a copy: these are just for this check, not the validator's own settings (#2850)
-        ValidationResult vr = context.validateCode(frame.getSettings().copy().setDisplayWarningMode(false).setLanguages(tt.getLang()), tt.getSystem(), null, tt.getCode(), tt.getText());
+        ValidationResult vr = context.validateCode(frame.getTxOptions().copy().setDisplayWarningMode(false).setLanguages(tt.getLang()), tt.getSystem(), null, tt.getCode(), tt.getText());
         if (!vr.isOk()) {
           list.add(tt);
         }
@@ -2257,7 +2257,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     } else {
       try {
         long t = System.nanoTime();
-        ValidationResult vr = checkCodeOnServer(frame, stack, valueset, value, frame.getSettings());
+        ValidationResult vr = checkCodeOnServer(frame, stack, valueset, value, frame.getTxOptions());
         ok = calculateSeverityForTxIssuesAndUpdateErrors(frame, errors, vr, element, path, false, maxVSUrl, null) && ok;
         frame.getTimeTracker().tx(t, "vc "+value);
         if (!vr.isOk()) {
@@ -2556,8 +2556,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (extensionUrl.equals(profile.getUrl())) {
           ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", hasExtensionSlice(profile, url), I18nConstants.EXTENSION_EXT_SUBEXTENSION_INVALID, url, profile.getVersionedUrl()) && ok;
         }
-      } else if (SpecialExtensions.isKnownExtension(url)) {
-        ex = SpecialExtensions.getDefinition(context.getModelContext(), url);
+      } else if (SpecialExtensions.getReplacement(u) != null) {
+        warning(valContext.getFrame(), errors, "2026-12-20", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.EXTENSION_EXT_REPLACED, u, SpecialExtensions.getReplacement(u));
+      } else if (SpecialExtensions.isKnownExtension(u)) {
+        // known, but there's no definition to check it against
       } else if (org.hl7.fhir.r5.utils.BuildExtensions.allConsts().contains(url)) {
         // nothing
       } else if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, allowUnknownExtension(valContext.getFrame(), url), I18nConstants.EXTENSION_EXT_UNKNOWN_NOTHERE, url)) {
@@ -4571,7 +4573,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           if (system != null) {
             vr = checkCodeOnServer(valContext.getFrame(), stack, vs, new Coding().setSystem(system).setCode(value), profile);
           } else {
-            ValidationOptions options = valContext.getFrame().getSettings().withGuessSystem();
+            ValidationOptions options = valContext.getFrame().getTxOptions().withGuessSystem();
             if (!validationPolicy.contains(IValidationPolicyAdvisor.CodedContentValidationAction.InvalidCode) && !validationPolicy.contains(IValidationPolicyAdvisor.CodedContentValidationAction.InvalidDisplay)) {
               options = options.withCheckValueSetOnly();              
             }
@@ -7212,9 +7214,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       } else if (element.getType().equals("CapabilityStatement")) {
         return validateCapabilityStatement(valContext.getFrame(), errors, element, stack) && ok;
       } else if (element.getType().equals("CodeSystem")) {
-        return new CodeSystemValidator(this).validateCodeSystem(valContext, errors, element, stack, valContext.getFrame().getSettings().withLanguage(stack.getWorkingLang())) && ok;
+        return new CodeSystemValidator(this).validateCodeSystem(valContext, errors, element, stack, valContext.getFrame().getTxOptions().withLanguage(stack.getWorkingLang())) && ok;
       } else if (element.getType().equals("ConceptMap")) {
-        return new ConceptMapValidator(this).validateConceptMap(valContext, errors, element, stack, valContext.getFrame().getSettings().withLanguage(stack.getWorkingLang())) && ok;
+        return new ConceptMapValidator(this).validateConceptMap(valContext, errors, element, stack, valContext.getFrame().getTxOptions().withLanguage(stack.getWorkingLang())) && ok;
       } else if (element.getType().equals("OperationDefinition")) {
         return new OperationDefinitionValidator(this, fpe).validateOperationDefinition(valContext, errors, element, stack) && ok;
       } else if (element.getType().equals("SearchParameter")) {
@@ -9288,18 +9290,18 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   // no delay on this one? 
   ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, String code, String system, String version, String display, boolean checkDisplay, StructureDefinition profile) {
     String lang = getValidationOptionsLanguage(frame, stack);
-    return checkForInactive(filterOutSpecials(stack.getLiteralPath(), null, context.validateCode(frame.getSettings().withLanguage(lang).withExternalSource(profile), system, version, code, checkDisplay ? display : null)), new Coding(system, version, code, display));
+    return checkForInactive(filterOutSpecials(stack.getLiteralPath(), null, context.validateCode(frame.getTxOptions().withLanguage(lang).withExternalSource(profile), system, version, code, checkDisplay ? display : null)), new Coding(system, version, code, display));
   }
 
   ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet valueset, Coding c, StructureDefinition profile) {
     String lang = getValidationOptionsLanguage(frame, stack);
-    return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(frame.getSettings().withLanguage(lang).withExternalSource(profile).withUseClient(!ValueSetUtilities.isServerSide(c)), c, valueset)), c);
+    return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(frame.getTxOptions().withLanguage(lang).withExternalSource(profile).withUseClient(!ValueSetUtilities.isServerSide(c)), c, valueset)), c);
   }
 
   ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet valueset, CodeableConcept cc, StructureDefinition profile) throws CheckCodeOnServerException {
     try {
       String lang = getValidationOptionsLanguage(frame, stack);
-      return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(frame.getSettings().withLanguage(lang).withExternalSource(profile).withUseClient(!ValueSetUtilities.hasServerSide(cc)), cc, valueset)), cc);
+      return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(frame.getTxOptions().withLanguage(lang).withExternalSource(profile).withUseClient(!ValueSetUtilities.hasServerSide(cc)), cc, valueset)), cc);
     } catch (Exception e) {
       throw new CheckCodeOnServerException(e);
     }

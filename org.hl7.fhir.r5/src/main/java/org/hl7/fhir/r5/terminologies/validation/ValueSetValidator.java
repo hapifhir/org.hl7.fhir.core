@@ -3197,4 +3197,16 @@ public class ValueSetValidator extends ValueSetProcessBase {
     }
     return false;
   }
+
+  @Override
+  protected boolean isDraftSuppressed(CanonicalResource resource) {
+    PackageInformation pi = resource.getSourcePackage();
+    return pi != null && options != null && options.isDraftSuppressed(pi.getId(), pi.getVersion());
+  }
+
+  @Override
+  protected boolean isExample() {
+    return options != null && options.isExample();
+  }
+
 }
