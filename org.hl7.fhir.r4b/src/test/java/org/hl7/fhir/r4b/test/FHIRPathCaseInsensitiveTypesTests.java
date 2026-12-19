@@ -1,16 +1,16 @@
 package org.hl7.fhir.r4b.test;
 
-import java.util.List;
-
-import org.hl7.fhir.r4b.model.Base;
-import org.hl7.fhir.r4b.model.Patient;
 import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
+import org.hl7.fhir.r4b.model.Base;
+import org.hl7.fhir.r4b.model.Patient;
 import org.hl7.fhir.r4b.test.utils.TestingUtilities;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.util.List;
 
 /**
  * fhirPathTypesCaseInsensitive: FHIR type names in is() match whatever their case, using the lower case names that

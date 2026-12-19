@@ -1,7 +1,5 @@
 package org.hl7.fhir.test;
 
-import java.util.List;
-
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.Patient;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
@@ -12,6 +10,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.util.List;
 
 /**
  * fhirPathTypesCaseInsensitive: FHIR type names in is() match whatever their case, using the lower case names that

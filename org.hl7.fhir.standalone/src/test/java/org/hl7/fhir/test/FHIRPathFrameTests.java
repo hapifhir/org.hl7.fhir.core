@@ -1,17 +1,15 @@
 package org.hl7.fhir.test;
 
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.PathEngineException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.Identifier;
 import org.hl7.fhir.model.core.StringType;
 import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.services.fhirpath.ExpressionNode.CollectionStatus;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
 import org.hl7.fhir.services.fhirpath.FHIRPathFunctionDefinition;
-import org.hl7.fhir.services.fhirpath.ExpressionNode.CollectionStatus;
 import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
 import org.hl7.fhir.services.fhirpath.IHostApplicationServices;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
@@ -22,6 +20,8 @@ import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 /**
  * The frame's trace log is kept until the application clears it, and the engine passes the frame to the host
