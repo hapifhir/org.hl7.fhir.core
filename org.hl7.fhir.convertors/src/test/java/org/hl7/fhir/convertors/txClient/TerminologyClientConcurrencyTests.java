@@ -93,7 +93,8 @@ class TerminologyClientConcurrencyTests {
   static void startServer() throws IOException {
     // the server is on this machine
     ManagedWebAccess.loadFromFHIRSettings(FhirSettingsPOJO.builder().ssrfProtectionEnabled(false).build());
-    server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    // bound to 127.0.0.1 itself, not getLoopbackAddress(), which is ::1 when IPv6 addresses are preferred
+    server = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0);
     serverThreads = Executors.newFixedThreadPool(THREADS);
     server.setExecutor(serverThreads);
     server.createContext("/", TerminologyClientConcurrencyTests::answer);

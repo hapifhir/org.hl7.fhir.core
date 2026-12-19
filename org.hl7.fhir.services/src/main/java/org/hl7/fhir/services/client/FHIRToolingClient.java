@@ -61,7 +61,11 @@ import java.util.*;
  * Default Accept and Content-Type headers are application/fhir+xml and application/fhir+json.
  * <p>
  * The format can be changed with setPreferredResourceFormat(), before the client is frozen.
- * If the server's metadata can only be fetched in another format, a client that isn't frozen switches to that format.
+ * If the server's metadata can only be fetched in another format, a client that isn't frozen switches to that format,
+ * and a frozen one fails (see getCapabilities).
+ * <p>
+ * Each request reads the format once, so that its body and its headers agree even if the format changes while it is
+ * being built (only possible before the client is frozen).
  * <p>
  * <b>Threads and freezing.</b> A client is set up first, and then used, and it can be used by several threads
  * at once. A client that is shared is frozen (freeze()): after that, every setter of its configuration - the
@@ -161,30 +165,58 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
   }
 
   /**
-   * Fetch the server's metadata in the preferred format, and if that fails, in each of the other formats in turn.
+   * Fetch the server's metadata in the preferred format, and if the server won't give it in that format, in each of
+   * the other formats in turn. Only a server that answers, but not in the format asked for (a 406 or 415, or an
+   * answer that can't be read), is asked again in another format. If the server can't be reached, or answers with
+   * any other error, asking again in another format won't help, and the fetch fails at once (with that error as the
+   * cause).
+   * <p>
    * If only another format works, a client that isn't frozen uses that format from then on. A frozen client is
-   * shared, and its format doesn't change: other threads are building requests with it
+   * shared - other threads are building requests in its format - so its format can't change, and the fetch fails:
+   * the format has to be set before the client is shared (a terminology client context fetches the metadata before
+   * it freezes its client, so this happens there)
    */
   private <T extends Resource> T getCapabilities(URI resourceUri, String message, String exceptionMessage) throws FHIRException {
     final ResourceFormat preferred = preferredResourceFormat;
-    final List<ResourceFormat> resourceFormats = getResourceFormatsWithPreferredFirst(preferred);
-
-    for (ResourceFormat attemptedResourceFormat : resourceFormats) {
+    EFhirClientException last = null;
+    for (ResourceFormat attemptedResourceFormat : getResourceFormatsWithPreferredFirst(preferred)) {
+      T output;
       try {
-        T output =  (T) client.issueGetResourceRequest(resourceUri,
+        output = (T) client.issueGetResourceRequest(resourceUri,
           withVer(attemptedResourceFormat.getHeader(), "5.0"),
           generateHeaders(false),
           message,
           timeoutNormal).getReference();
-        if (attemptedResourceFormat != preferred && !isFrozen()) {
-          preferredResourceFormat = attemptedResourceFormat;
+      } catch (EFhirClientException e) {
+        if (!isFormatProblem(e)) {
+          throw new FHIRException(exceptionMessage + ": " + e.getMessage(), e);
         }
-        return output;
-      } catch (Exception e) {
-        logger.warn("Failed attempt to fetch " + resourceUri, e);
+        logger.warn("Failed attempt to fetch " + resourceUri + " as " + attemptedResourceFormat.getHeader(), e);
+        last = e;
+        continue;
+      } catch (IOException e) {
+        throw new FHIRException(exceptionMessage + ": " + e.getMessage(), e);
       }
+      if (attemptedResourceFormat != preferred) {
+        if (isFrozen()) {
+          throw new FHIRException(exceptionMessage + ": the server only answers in " + attemptedResourceFormat.getHeader()
+            + ", and this client is shared, so it can't change from " + preferred.getHeader()
+            + ". Set the format (setPreferredResourceFormat) before the client is shared");
+        }
+        preferredResourceFormat = attemptedResourceFormat;
+      }
+      return output;
     }
-    throw new FHIRException(exceptionMessage);
+    throw new FHIRException(exceptionMessage + (last == null ? "" : ": " + last.getMessage()), last);
+  }
+
+  /**
+   * Whether the server answered, but couldn't or wouldn't answer in the format asked for: 406 (Not Acceptable), 415
+   * (Unsupported Media Type), or a successful answer that couldn't be read
+   */
+  private static boolean isFormatProblem(EFhirClientException e) {
+    int code = e.getCode();
+    return code == 406 || code == 415 || (code >= 200 && code < 300);
   }
 
   public TerminologyCapabilities getTerminologyCapabilities() {
@@ -222,7 +254,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public Resource read(String resourceClass, String id) {// TODO Change this to AddressableResource
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<Resource> result = null;
     try {
       result = client.issueGetResourceRequest(resourceAddress.resolveGetUriFromResourceClassAndId(resourceClass, id),
@@ -241,7 +273,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
   
   public <T extends Resource> T read(Class<T> resourceClass, String id) {//TODO Change this to AddressableResource
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<T> result = null;
     try {
       result = client.issueGetResourceRequest(resourceAddress.resolveGetUriFromResourceClassAndId(resourceClass, id),
@@ -260,7 +292,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public <T extends Resource> T vread(Class<T> resourceClass, String id, String version) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<T> result = null;
     try {
       result = client.issueGetResourceRequest(resourceAddress.resolveGetUriFromResourceClassAndIdAndVersion(resourceClass, id, version),
@@ -279,7 +311,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public <T extends Resource> T getCanonical(Class<T> resourceClass, String canonicalURL) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<T> result = null;
     try {
       result = client.issueGetResourceRequest(resourceAddress.resolveGetUriFromResourceClassAndCanonical(resourceClass, canonicalURL),
@@ -303,7 +335,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public Resource update(Resource resource) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<Resource> result = null;
     try {
       result = client.issuePutRequest(resourceAddress.resolveGetUriFromResourceClassAndId(resource.getClass(), resource.getId()),
@@ -332,7 +364,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public <T extends Resource> T update(Class<T> resourceClass, T resource, String id) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<T> result = null;
     try {
       result = client.issuePutRequest(resourceAddress.resolveGetUriFromResourceClassAndId(resourceClass, id),
@@ -361,7 +393,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public <T extends Resource> Parameters operateType(Class<T> resourceClass, String name, Parameters params) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     boolean complex = false;
     for (Parameters.ParametersParameterComponent p : params.getParameterList())
       complex = complex || !(p.getValue() instanceof PrimitiveType);
@@ -406,7 +438,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
    */
   public Parameters operateSystem(String name, String query, Parameters params) throws IOException {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     URI url = resourceAddress.getBaseServiceUri().resolve("$" + name + (query == null || query.isEmpty() ? "" : "?" + query));
     byte[] body = ByteUtils.resourceToByteArray(params == null ? new Parameters() : params, false, isJson(fmt), true, context);
     ResourceRequest<Resource> result = client.issuePostRequest(url, body, withVer(fmt, "5.0"), generateHeaders(true),
@@ -447,7 +479,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public Bundle transaction(Bundle batch) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     Bundle transactionResult = null;
     try {
       transactionResult = client.postBatchRequest(resourceAddress.getBaseServiceUri(), ByteUtils.resourceToByteArray(batch, false, isJson(fmt), false, context), withVer(fmt, "5.0"),
@@ -462,7 +494,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
   @SuppressWarnings("unchecked")
   public <T extends Resource> OperationOutcome validate(Class<T> resourceClass, T resource, String id) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<T> result = null;
     try {
       result = client.issuePostRequest(resourceAddress.resolveValidateUri(resourceClass, id),
@@ -481,7 +513,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
   @SuppressWarnings("unchecked")
   public <T extends Resource> OperationOutcome validate(Resource resource, String id) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<T> result = null;
     try {
       result = client.issuePostRequest(resourceAddress.resolveValidateUri(resource.fhirType(), id),
@@ -532,7 +564,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public Bundle fetchFeed(String url) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     Bundle feed = null;
     try {
       feed = client.issueGetFeedRequest(new URI(url), fmt);
@@ -544,7 +576,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public ValueSet expandValueset(ValueSet source, Parameters expParams) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     Parameters p = expParams == null ? new Parameters() : expParams.copy(Base.COPY_NOTHING);
     if (source != null) {
       p.addParameter().setName("valueSet").setResource(source);
@@ -576,7 +608,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public Parameters lookupCode(Map<String, String> params) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     URI url = resourceAddress.resolveOperationUri(CodeSystem.class, "lookup", params);
     if (url.toString().length() > MAX_GET_URL_LENGTH) {
       // too long for a GET, so send the parameters in the body instead
@@ -600,7 +632,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public Parameters lookupCode(Parameters p) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<Resource> result = null;
     try {
       result = client.issuePostRequest(resourceAddress.resolveOperationUri(CodeSystem.class, "lookup"),
@@ -620,7 +652,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public Parameters translate(Parameters p) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<Resource> result = null;
     try {
       result = client.issuePostRequest(resourceAddress.resolveOperationUri(ConceptMap.class, "translate"),
@@ -640,7 +672,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public Parameters doCompare(Parameters p) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<Resource> result = null;
     try {
       result = client.issuePostRequest(resourceAddress.resolveOperationUri(ValueSet.class, "compare"),
@@ -668,7 +700,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
    */
   public ConceptMap closure(Parameters p) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<Resource> result = null;
     try {
       result = client.issuePostRequest(resourceAddress.resolveOperationUri(null, "closure", new HashMap<String, String>()),
@@ -688,7 +720,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public ConceptMap initializeClosure(String name) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     Parameters params = new Parameters();
     params.addParameter().setName("name").setValue(new StringType(name));
     ResourceRequest<Resource> result = null;
@@ -710,7 +742,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
   public ConceptMap updateClosure(String name, Coding coding) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     Parameters params = new Parameters();
     params.addParameter().setName("name").setValue(new StringType(name));
     params.addParameter().setName("concept").setValue(coding);
@@ -785,7 +817,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
   
   public <T extends Resource> T fetchResource(Class<T> resourceClass, String id) {
     recordUse();
-    String fmt = getPreferredResourceFormat(); // read once, so that the body and the headers of the request agree
+    String fmt = getPreferredResourceFormat();
     ResourceRequest<Resource> result = null;
     try {
       result = client.issueGetResourceRequest(resourceAddress.resolveGetResource(resourceClass, id),

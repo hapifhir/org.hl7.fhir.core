@@ -1,11 +1,11 @@
 package org.hl7.fhir.validation.instance;
 
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 
 /**
  * Extensions the validator knows about that no package defines, and extensions that have been replaced by others

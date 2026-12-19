@@ -34,6 +34,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -84,10 +85,12 @@ class FHIRToolingClientThreadTests {
     }
 
     final List<Sent> sent = Collections.synchronizedList(new ArrayList<>());
-    /** when set, the server's metadata can only be had as XML */
+    /** when set, the server won't give its metadata as JSON (415), only as XML */
     volatile boolean metadataOnlyAsXml;
-    /** when set, the server's metadata can't be had at all */
+    /** when set, the server won't give its metadata in any format (415) */
     volatile boolean noMetadata;
+    /** when set, the server can't be reached */
+    volatile boolean unreachable;
 
     @Override
     @SuppressWarnings("unchecked")
@@ -95,8 +98,11 @@ class FHIRToolingClientThreadTests {
       sent.add(new Sent(uri, format, headers, null));
       Resource answer;
       if (uri.toString().contains("metadata")) {
+        if (unreachable) {
+          throw new IOException("the server can't be reached");
+        }
         if (noMetadata || (metadataOnlyAsXml && format.contains("json"))) {
-          throw new IOException("the server didn't answer");
+          throw new EFhirClientException(415, "the server won't answer in " + format);
         }
         answer = uri.toString().contains("mode=terminology") ? new TerminologyCapabilities(CONTEXT) : new CapabilityStatement(CONTEXT);
       } else {
@@ -142,9 +148,9 @@ class FHIRToolingClientThreadTests {
 
   /**
    * Several threads use one frozen client while the server's cache id is replaced over and over, and while another
-   * thread fetches the server's metadata in a way that only works in XML (which used to switch the client to XML
-   * part way through other threads' requests). Every request is complete, and its body is in the format its
-   * headers say it is
+   * thread keeps fetching the metadata of a server that only gives it as XML. A frozen client refuses that rather
+   * than change its format under the other threads. Every request is complete, in the client's format, and its body
+   * is in the format its headers say it is
    */
   @Test
   void requestsFromSeveralThreadsAreWellFormed() throws Exception {
@@ -192,7 +198,8 @@ class FHIRToolingClientThreadTests {
       Future<?> metadata = pool.submit(() -> {
         start.await();
         while (!done.get()) {
-          assertNotNull(client.getCapabilitiesStatement());
+          FHIRException e = assertThrows(FHIRException.class, client::getCapabilitiesStatement);
+          assertTrue(e.getMessage().contains("only answers in"), e.getMessage());
         }
         return null;
       });
@@ -219,7 +226,7 @@ class FHIRToolingClientThreadTests {
       List<String> cid = s.values(FHIRBaseToolingClient.CACHE_ID_HEADER);
       assertTrue(cid.isEmpty() || (cid.size() == 1 && Set.of("cache-1", "cache-2").contains(cid.get(0))), "cache id: " + cid);
     }
-    assertTrue(network.metadataRequests().stream().anyMatch(s -> s.format.contains("xml")), "the metadata was fetched as XML");
+    assertTrue(network.metadataRequests().stream().anyMatch(s -> s.format.contains("xml")), "the metadata was asked for as XML");
 
     assertTrue(shared.equalsDeep(original), "the caller's parameters are not changed");
     assertTrue(vs.equalsDeep(vsOriginal), "the caller's value set is not changed");
@@ -240,14 +247,20 @@ class FHIRToolingClientThreadTests {
     assertEquals(ResourceFormat.RESOURCE_XML.getHeader(), client.getPreferredResourceFormat(), "a client that isn't frozen switches to the format that worked");
   }
 
+  /**
+   * A frozen client is shared, so it can't change its format: if the server only gives its metadata in another
+   * format, the fetch fails, saying so, and the client goes on using its own format. (A terminology client context
+   * fetches the metadata before it freezes the client, so it doesn't get here)
+   */
   @Test
-  void aFrozenClientKeepsItsFormatWhenTheMetadataIsOnlyAvailableInAnother() throws Exception {
+  void aFrozenClientFailsWhenTheMetadataIsOnlyAvailableInAnotherFormat() throws Exception {
     RecordingClient network = new RecordingClient();
     network.metadataOnlyAsXml = true;
     FHIRToolingClient client = makeClient(network);
     client.freeze();
 
-    assertNotNull(client.getCapabilitiesStatement());
+    FHIRException e = assertThrows(FHIRException.class, client::getCapabilitiesStatement);
+    assertTrue(e.getMessage().contains("only answers in " + ResourceFormat.RESOURCE_XML.getHeader()), e.getMessage());
     assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), client.getPreferredResourceFormat());
     client.operateType(CodeSystem.class, "validate-code", validateCodeParameters());
     Sent last = network.sent.get(network.sent.size() - 1);
@@ -267,6 +280,72 @@ class FHIRToolingClientThreadTests {
     assertTrue(requests.get(0).format.contains("json"));
     assertTrue(requests.get(1).format.contains("xml"));
     assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), client.getPreferredResourceFormat());
+  }
+
+  @Test
+  void theMetadataIsntAskedForInAnotherFormatWhenTheServerCantBeReached() throws Exception {
+    RecordingClient network = new RecordingClient();
+    network.unreachable = true;
+    FHIRToolingClient client = makeClient(network);
+
+    FHIRException e = assertThrows(FHIRException.class, client::getCapabilitiesStatement);
+    assertInstanceOf(IOException.class, e.getCause());
+    assertEquals(1, network.metadataRequests().size(), "the other format isn't tried");
+    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), client.getPreferredResourceFormat());
+  }
+
+  /**
+   * Before a client is frozen, its format can change while other threads are using it. Each request reads the
+   * format once, so its body and its headers still agree
+   */
+  @Test
+  void eachRequestIsInOneFormatWhileAnUnfrozenClientsFormatChanges() throws Exception {
+    RecordingClient network = new RecordingClient();
+    FHIRToolingClient client = makeClient(network);
+    Parameters shared = validateCodeParameters();
+
+    AtomicBoolean done = new AtomicBoolean();
+    ExecutorService pool = Executors.newFixedThreadPool(THREADS + 1);
+    try {
+      CyclicBarrier start = new CyclicBarrier(THREADS + 1);
+      List<Future<?>> work = new ArrayList<>();
+      for (int t = 0; t < THREADS; t++) {
+        work.add(pool.submit(() -> {
+          start.await();
+          for (int i = 0; i < REQUESTS; i++) {
+            assertNotNull(client.operateType(ValueSet.class, "validate-code", shared));
+          }
+          return null;
+        }));
+      }
+      Future<?> formats = pool.submit(() -> {
+        start.await();
+        int i = 0;
+        while (!done.get()) {
+          client.setPreferredResourceFormat(i % 2 == 0 ? ResourceFormat.RESOURCE_XML : ResourceFormat.RESOURCE_JSON);
+          i++;
+        }
+        return null;
+      });
+      for (Future<?> f : work) {
+        f.get(60, TimeUnit.SECONDS);
+      }
+      done.set(true);
+      formats.get(10, TimeUnit.SECONDS);
+    } finally {
+      pool.shutdownNow();
+    }
+
+    List<Sent> operations;
+    synchronized (network.sent) {
+      operations = network.sent.stream().filter(s -> s.body != null).toList();
+    }
+    assertEquals(THREADS * REQUESTS, operations.size());
+    assertTrue(operations.stream().anyMatch(s -> s.format.contains("xml")) && operations.stream().anyMatch(s -> s.format.contains("json")),
+      "precondition: the format changed while the requests were made");
+    for (Sent s : operations) {
+      assertEquals(s.format.contains("json"), looksLikeJson(s.body), "the body is in the format the request says: " + s.format);
+    }
   }
 
   @Test

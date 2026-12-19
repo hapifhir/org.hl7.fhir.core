@@ -187,10 +187,6 @@ public class ValueSetProcessBase {
   }
   
   /**
-   * Only experimental content can depend on experimental content - though that doesn't matter when what depends on
-   * it is deprecated, withdrawn or retired
-   */
-  /**
    * Whether the resource comes from a package whose draft resources aren't to be reported as draft
    * (ValidationOptions.suppressedDraftPackages). Only validation has the options that say so
    */
@@ -206,6 +202,10 @@ public class ValueSetProcessBase {
     return false;
   }
 
+  /**
+   * Only experimental content can depend on experimental content - though that doesn't matter when what depends on
+   * it is deprecated, withdrawn or retired
+   */
   private boolean experimentalCanDependOn(CanonicalResource source, DependencyStatus sourceStatus) {
     return source.getExperimental() || sourceStatus.isEnded();
   }

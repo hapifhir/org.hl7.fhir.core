@@ -2552,12 +2552,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         
     valContext.getFrame().getTimeTracker().sd(t);
     if (ex == null && !errored.ok()) {
+      String replacement = SpecialExtensions.getReplacement(u);
       if (extensionUrl != null && !isAbsolute(url)) {
         if (extensionUrl.equals(profile.getUrl())) {
           ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", hasExtensionSlice(profile, url), I18nConstants.EXTENSION_EXT_SUBEXTENSION_INVALID, url, profile.getVersionedUrl()) && ok;
         }
-      } else if (SpecialExtensions.getReplacement(u) != null) {
-        warning(valContext.getFrame(), errors, "2026-12-20", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.EXTENSION_EXT_REPLACED, u, SpecialExtensions.getReplacement(u));
+      } else if (replacement != null) {
+        warning(valContext.getFrame(), errors, "2026-12-20", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.EXTENSION_EXT_REPLACED, u, replacement);
       } else if (SpecialExtensions.isKnownExtension(u)) {
         // known, but there's no definition to check it against
       } else if (org.hl7.fhir.r5.utils.BuildExtensions.allConsts().contains(url)) {

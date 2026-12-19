@@ -67,6 +67,7 @@ import org.hl7.fhir.r5.terminologies.providers.URICodeSystem;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext.TerminologyServiceProtectionException;
 import org.hl7.fhir.r5.terminologies.utilities.*;
 import org.hl7.fhir.r5.utils.CodingUtilities;
+import org.hl7.fhir.r5.utils.DependencyStatus;
 import org.hl7.fhir.r5.utils.OperationOutcomeUtilities;
 import org.hl7.fhir.r5.utils.validation.ValidationContextCarrier;
 import org.hl7.fhir.r5.utils.validation.ValidationContextCarrier.ValidationContextResourceProxy;
@@ -3200,8 +3201,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
 
   @Override
   protected boolean isDraftSuppressed(CanonicalResource resource) {
-    PackageInformation pi = resource.getSourcePackage();
-    return pi != null && options != null && options.isDraftSuppressed(pi.getId(), pi.getVersion());
+    return DependencyStatus.isDraftSuppressed(resource, options);
   }
 
   @Override

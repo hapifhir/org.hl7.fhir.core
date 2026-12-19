@@ -8,6 +8,7 @@ import org.hl7.fhir.utilities.i18n.AcceptLanguageHeader;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeSet;
 
 public class ValidationOptions {
 
@@ -22,6 +23,12 @@ public class ValidationOptions {
   private boolean useValueSetDisplays;
   private boolean englishOk = true;
   private boolean activeOnly = false;
+  /**
+   * Whether a code can be checked against a code system whose content is 'example' (CodeSystem.content = example). By
+   * default it can't: an example code system only has some of its codes, so a code that isn't there may still be
+   * valid. Not to be confused with isExample(), which is about the content being validated. (In the cache key, this
+   * is "exampleOK")
+   */
   private boolean checkCodeSystemExampleContent = false;
   final private FhirPublication fhirVersion;
   private boolean isDefaultLang = false;
@@ -31,14 +38,24 @@ public class ValidationOptions {
 
   /**
    * Packages whose draft resources aren't reported as draft when other content depends on them: each is a package id,
-   * optionally with #version (the version must then match exactly). This only affects what is said about the
-   * resources that come from these packages - it is applied locally, and isn't sent to terminology servers
+   * optionally with #version (the version must then match exactly). A package id also covers the FHIR version
+   * specific copies of that package ({id}.r4, {id}.r5 etc: hl7.fhir.uv.extensions covers hl7.fhir.uv.extensions.r4).
+   * This only affects what is said about the resources that come from these packages - it is applied locally, and
+   * isn't sent to terminology servers. It is part of the cache key (toJson), though, because the results worked out
+   * locally depend on it; the order of the list, and duplicates in it, don't matter.
+   * <p>
+   * The list itself is returned, to be filled when the options are set up, before they're used (it isn't thread safe)
    */
   @Getter private List<String> suppressedDraftPackages = new ArrayList<>();
 
   /**
    * The content being validated is an example: it doesn't matter that it uses experimental content, so that isn't
-   * reported. Applied locally, and isn't sent to terminology servers
+   * reported. Applied locally, and isn't sent to terminology servers, but part of the cache key (toJson), as
+   * suppressedDraftPackages. Not to be confused with isCheckCodeSystemExampleContent(), which is about code systems
+   * whose content is 'example'.
+   * <p>
+   * The validator sets this for each resource, from ValidationFrame.setExample (see ValidationFrame.getTxOptions):
+   * setting it on the validator's settings has no effect
    */
   @Getter @Setter private boolean example;
   
@@ -367,7 +384,7 @@ public class ValidationOptions {
        (vsAsUrl ? ", \"vsAsUrl\":\"true\"" : "")+
        (isDefaultLang ? ", \"isDefaultLang\":\"true\"" : "")+
        (externalSource == null ? "" : ", \"externalSource\":\""+Utilities.escapeJson(externalSource.toString())+"\"")+
-       (suppressedDraftPackages.isEmpty() ? "" : ", \"suppressedDraftPackages\":\""+Utilities.escapeJson(String.join(",", suppressedDraftPackages))+"\"")+
+       (suppressedDraftPackages.isEmpty() ? "" : ", \"suppressedDraftPackages\":\""+Utilities.escapeJson(String.join(",", new TreeSet<>(suppressedDraftPackages)))+"\"")+ // sorted, without duplicates: the same packages give the same key
        (example ? ", \"example\":\"true\"" : "");
   }
 
@@ -381,11 +398,30 @@ public class ValidationOptions {
     }
     for (String p : suppressedDraftPackages) {
       if (p.contains("#")) {
-        if (p.substring(0, p.indexOf("#")).equals(packageId) && p.substring(p.indexOf("#") + 1).equals(packageVersion)) {
+        if (isPackageOrVersionSpecificCopy(p.substring(0, p.indexOf("#")), packageId) && p.substring(p.indexOf("#") + 1).equals(packageVersion)) {
           return true;
         }
-      } else if (p.equals(packageId)) {
+      } else if (isPackageOrVersionSpecificCopy(p, packageId)) {
         return true;
+      }
+    }
+    return false;
+  }
+
+  /** the suffixes of the FHIR version specific copies of a package (hl7.fhir.uv.extensions.r4 etc) */
+  private static final String[] FHIR_VERSION_SUFFIXES = {".r2", ".r2b", ".r3", ".r4", ".r4b", ".r5", ".r6"};
+
+  /** whether packageId is id, or one of its FHIR version specific copies (id.r4, id.r5 etc) */
+  private static boolean isPackageOrVersionSpecificCopy(String id, String packageId) {
+    if (packageId.equals(id)) {
+      return true;
+    }
+    if (packageId.startsWith(id)) {
+      String suffix = packageId.substring(id.length());
+      for (String s : FHIR_VERSION_SUFFIXES) {
+        if (s.equals(suffix)) {
+          return true;
+        }
       }
     }
     return false;
