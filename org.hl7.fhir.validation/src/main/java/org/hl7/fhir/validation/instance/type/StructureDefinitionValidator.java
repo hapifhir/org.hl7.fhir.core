@@ -711,7 +711,8 @@ public class StructureDefinitionValidator extends BaseValidator {
           if (!td.isEmpty()) {
             List<IssueMessage> warnings = new ArrayList<IssueMessage>();
             try {
-              TypeDetails eval = fpe.checkOnTypes(null, "Resource", tn, td, fpe.parse(pathExp), warnings, true); // appInfo must be null (or a ValidationContext): there are no external constants in discriminator paths
+              FHIRPathEngine.FHIRPathEvaluationFrame fpFrame = valContext.getFHIRPathFrame(fpe);
+              TypeDetails eval = fpe.checkOnTypes(null, fpFrame, "Resource", tn, td, fpe.parse(fpFrame, pathExp), warnings, true); // appInfo must be null (or a ValidationContext): there are no external constants in discriminator paths
               if (eval.isEmpty()) {
                 ok = rule(valContext.getFrame(), errors, "2024-11-06", IssueType.INVALID, dStack, false, I18nConstants.SD_PATH_NOT_VALID, pathExp, path) && ok;
               } 
@@ -1200,7 +1201,7 @@ public class StructureDefinitionValidator extends BaseValidator {
     }
     ExpressionNode node;
     try {
-      node = fpe.parse(expression);
+      node = fpe.parse(frame.newFHIRPathFrame(fpe), expression);
     } catch (Exception e) {
       return; // an expression that doesn't parse is reported where it's checked
     }
@@ -1243,18 +1244,19 @@ public class StructureDefinitionValidator extends BaseValidator {
                 }
         
                 List<IssueMessage> warnings = new ArrayList<>();
-                ExpressionNode node = fpe.parse(exp);
+                FHIRPathEngine.FHIRPathEvaluationFrame fpFrame = valContext.getFHIRPathFrame(fpe);
+                ExpressionNode node = fpe.parse(fpFrame, exp);
                 if (Utilities.existsInList(rootPath, context.getResourceNames())) {
-                  fpe.checkOnTypes(valContext, "Resource", rootPath, types, node, warnings);
+                  fpe.checkOnTypes(valContext, fpFrame, "Resource", rootPath, types, node, warnings);
                 } else {
                   StructureDefinition sd = context.fetchTypeDefinition(rootPath);
                   if (sd != null && sd.getKind() == StructureDefinitionKind.RESOURCE) {
-                    fpe.checkOnTypes(valContext, "Resource", rootPath, types, node, warnings);
+                    fpe.checkOnTypes(valContext, fpFrame, "Resource", rootPath, types, node, warnings);
                   } else if (sd != null && sd.getKind() == StructureDefinitionKind.LOGICAL) {
                     String tn = ExtensionUtilities.readStringExtension(sd, ExtensionDefinitions.EXT_LOGICAL_CONTAINER);
-                    fpe.checkOnTypes(valContext, "Resource", tn == null ? rootPath : tn, types, node, warnings);
+                    fpe.checkOnTypes(valContext, fpFrame, "Resource", tn == null ? rootPath : tn, types, node, warnings);
                   } else {
-                    fpe.checkOnTypes(valContext, "Resource", "DomainResource", types, node, warnings);
+                    fpe.checkOnTypes(valContext, fpFrame, "Resource", "DomainResource", types, node, warnings);
                   }
                 }
                 for (IssueMessage s : warnings) {
@@ -1388,8 +1390,9 @@ public class StructureDefinitionValidator extends BaseValidator {
       } else 
         try {
           List<IssueMessage> warnings = new ArrayList<>();
-          ExpressionNode node = fpe.parse(exp);
-          fpe.checkOnTypes(valContext, "Resource", "DomainResource", types, node, warnings);
+          FHIRPathEngine.FHIRPathEvaluationFrame fpFrame = valContext.getFHIRPathFrame(fpe);
+          ExpressionNode node = fpe.parse(fpFrame, exp);
+          fpe.checkOnTypes(valContext, fpFrame, "Resource", "DomainResource", types, node, warnings);
           checkFHIRPathRegexes(valContext.getFrame(), errors, stack, node);
           for (IssueMessage s : warnings) {
             warning(valContext.getFrame(), errors, "2023-07-27", IssueType.BUSINESSRULE, stack, s.getId(), false, s.getMessage());

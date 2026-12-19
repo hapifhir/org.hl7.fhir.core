@@ -88,8 +88,8 @@ public class SearchParameterValidator extends BaseValidator {
               bases.add(b.primitiveValue());
             }
           }
-          String expThis = canonicalise(cs.getNamedChildValue("expression", false), bases);
-          String expOther = canonicalise(sp.getExpression(), bases); 
+          String expThis = canonicalise(valContext.getFrame(), cs.getNamedChildValue("expression", false), bases);
+          String expOther = canonicalise(valContext.getFrame(), sp.getExpression(), bases); 
           warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), expThis.equals(expOther), I18nConstants.SEARCHPARAMETER_EXP_WRONG, master, sp.getExpression(), cs.getNamedChildValue("expression", false));
         }        
       }
@@ -110,8 +110,9 @@ public class SearchParameterValidator extends BaseValidator {
     boolean ok = true;
     try {
       List<IssueMessage> warnings = new ArrayList<>();
-      ExpressionNode node = fpe.parse(expression);
-      fpe.checkOnTypes(null, "Resource", bases.size() == 1 ? bases.get(0) : "Resource", bases, node, warnings);
+      FHIRPathEngine.FHIRPathEvaluationFrame fpFrame = frame.newFHIRPathFrame(fpe);
+      ExpressionNode node = fpe.parse(fpFrame, expression);
+      fpe.checkOnTypes(null, fpFrame, "Resource", bases.size() == 1 ? bases.get(0) : "Resource", bases, node, warnings);
       checkFHIRPathRegexes(frame, errors, stack, node);
       for (IssueMessage m : warnings) {
         warning(frame, errors, "2023-07-27", IssueType.BUSINESSRULE, stack, m.getId(), false, m.getMessage());
@@ -125,10 +126,8 @@ public class SearchParameterValidator extends BaseValidator {
     return ok;
   }
 
-  private String canonicalise(String path, List<String> bases) {  
-    
-    
-    ExpressionNode exp = fpe.parse(path);
+  private String canonicalise(ValidationFrame frame, String path, List<String> bases) {
+    ExpressionNode exp = fpe.parse(frame.newFHIRPathFrame(fpe), path);
     List<ExpressionNode> pass = new ArrayList<>();
     while (exp != null) {
       if ((exp.getKind() != Kind.Name && !(exp.getKind() == Kind.Group && exp.getGroup().getKind() == Kind.Name))) {

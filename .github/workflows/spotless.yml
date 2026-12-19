@@ -1,6 +1,7 @@
 # This workflow runs Spotless on every module, using the SPOTLESS profile in the root pom.xml, and fails if
-# any file doesn't meet the standards set there (currently only LF line endings in .java files).
-# To fix the files, run spotless:apply as described in the Spotless section of README.md.
+# any file doesn't meet the standards set there (LF line endings, unused imports and import order in .java files).
+# To fix the files, run spotless:apply with the profile, as described in the Spotless section of README.md:
+# Spotless's own message says 'mvn spotless:apply', which without -P SPOTLESS doesn't apply these standards.
 
 name: Spotless
 
@@ -44,3 +45,9 @@ jobs:
       - name: Run Spotless on the core generator
         if: success() || failure()
         run: mvn --batch-mode -f org.hl7.fhir.core.generator/pom.xml spotless:check -P SPOTLESS
+
+      # Spotless's message says to run 'mvn spotless:apply', but that only fixes the files with the profile
+      - name: How to fix the files
+        if: failure()
+        run: |
+          echo "::error title=Spotless::Fix the files with 'mvn spotless:apply -P SPOTLESS' (and 'mvn -f org.hl7.fhir.core.generator/pom.xml spotless:apply -P SPOTLESS' for the core generator). Without -P SPOTLESS, spotless:apply doesn't apply these standards. See the Spotless section of README.md"

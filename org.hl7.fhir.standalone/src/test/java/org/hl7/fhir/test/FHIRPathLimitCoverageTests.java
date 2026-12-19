@@ -303,6 +303,11 @@ class FHIRPathLimitCoverageTests {
     return fp.evaluate(run, resource, resource, resource, fp.parse(expression));
   }
 
+  /** as evaluate(run, resource, expression), with the frame the trace log goes to */
+  private static List<Base> evaluate(LimitedExecutionContext run, FHIRPathEngine.FHIRPathEvaluationFrame frame, Resource resource, String expression) {
+    return fp.evaluate(run, frame, resource, resource, resource, fp.parse(expression));
+  }
+
   @Test
   void everyFunctionHasADecision() {
     List<Function> missing = Arrays.stream(Function.values()).filter(f -> !FUNCTIONS.containsKey(f)).toList();
@@ -358,11 +363,11 @@ class FHIRPathLimitCoverageTests {
           + "have charged at least " + c.minimum() + ": do its loops call checkLimits with the work they do?");
     } else if (coverage instanceof LogLimited c) {
       LimitedExecutionContext run = run(new ExecutionLimits(0, 0, 0, STRING_LIMIT));
-      assertDoesNotThrow(() -> evaluate(run, small, c.expression()));
-      // forLog() is " (" + the log + ")"
-      String log = fp.forLog();
-      assertTrue(log.length() > 0 && log.length() <= STRING_LIMIT + 3, name + " made a log of " + log.length() + " characters");
-      assertTrue(log.endsWith("…)"), "the log should end with an ellipsis, where it was cut: " + log);
+      FHIRPathEngine.FHIRPathEvaluationFrame frame = new FHIRPathEngine.FHIRPathEvaluationFrame(fp.getSettings());
+      assertDoesNotThrow(() -> evaluate(run, frame, small, c.expression()));
+      String log = frame.getTraceLog();
+      assertTrue(log.length() > 0 && log.length() <= STRING_LIMIT, name + " made a log of " + log.length() + " characters");
+      assertTrue(log.endsWith("…"), "the log should end with an ellipsis, where it was cut: " + log);
     }
   }
 }

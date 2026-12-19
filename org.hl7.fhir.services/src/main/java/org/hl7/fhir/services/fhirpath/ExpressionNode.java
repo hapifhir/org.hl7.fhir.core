@@ -412,8 +412,10 @@ public class ExpressionNode {
 	private SourceLocation end;
 	private SourceLocation opStart;
 	private SourceLocation opEnd;
-	private TypeDetails types;
-	private TypeDetails opTypes;
+	// what the first type check of this node found (see setTypesIfAbsent). A parsed expression can be checked on more
+	// than one thread at once, so these are only written once, and read without a lock
+	private volatile TypeDetails types;
+	private volatile TypeDetails opTypes;
 
 
 	public ExpressionNode(int uniqueId) {
@@ -765,6 +767,26 @@ public class ExpressionNode {
 
 	public void setOpTypes(TypeDetails opTypes) {
 		this.opTypes = opTypes;
+	}
+
+	/**
+	 * Records what a type check found for this node, unless a check already has. The types are for use after the
+	 * check (they aren't used to check or evaluate), and the first check's are kept: a parsed expression can be checked
+	 * more than once, and on more than one thread at once
+	 */
+	public synchronized void setTypesIfAbsent(TypeDetails types) {
+		if (this.types == null) {
+			this.types = types;
+		}
+	}
+
+	/**
+	 * as setTypesIfAbsent, for the types of the operation this node starts
+	 */
+	public synchronized void setOpTypesIfAbsent(TypeDetails opTypes) {
+		if (this.opTypes == null) {
+			this.opTypes = opTypes;
+		}
 	}
 
   public List<String> getDistalNames() {

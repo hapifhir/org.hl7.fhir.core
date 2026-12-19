@@ -223,7 +223,9 @@ If a constant is combined with other input, for example by concatenation, the ca
 
 ### Spotless
 
-The `SPOTLESS` profile applies source code standards with the [Spotless Maven plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven). It currently only enforces LF line endings in `.java` files. Spotless isn't bound to a build phase, so it only runs when you call one of its goals.
+The `SPOTLESS` profile applies source code standards with the [Spotless Maven plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven). In `.java` files it enforces LF line endings, removes unused imports, and orders imports as hapi-fhir does: other imports, then `java` and `javax`, then static imports. Spotless isn't bound to a build phase, so it only runs when you call one of its goals.
+
+Always give the profile (`-P SPOTLESS`). Without it, `mvn spotless:apply` runs with the settings the hapi-fhir parent pom brings, not these, so it doesn't fix what the check reports. When the check fails, Spotless itself says "Run 'mvn spotless:apply' to fix these violations": it means the command below, with the profile.
 
 To apply the standards to the whole project, or to a single module:
 ```

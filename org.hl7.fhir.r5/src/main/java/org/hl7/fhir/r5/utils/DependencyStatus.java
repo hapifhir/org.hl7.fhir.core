@@ -1,8 +1,10 @@
 package org.hl7.fhir.r5.utils;
 
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
 import org.hl7.fhir.r5.model.CanonicalResource;
 import org.hl7.fhir.r5.model.Enumerations.PublicationStatus;
+import org.hl7.fhir.r5.model.Extension;
 import org.hl7.fhir.utilities.StandardsStatus;
 
 /**
@@ -25,11 +27,53 @@ public enum DependencyStatus {
       return DEPRECATED;
     } else if (cr.getStatus() == PublicationStatus.RETIRED) {
       return RETIRED;
-    } else if (cr.getStatus() == PublicationStatus.DRAFT || standardsStatus == StandardsStatus.DRAFT) {
+    } else if (cr.getStatus() == PublicationStatus.DRAFT || (standardsStatus == StandardsStatus.DRAFT && !isCrossVersionDraft(cr))) {
       return DRAFT;
     } else {
       return ACTIVE;
     }
+  }
+
+  /**
+   * The extensions packages for the other versions (hl7.fhir.uv.extensions.r4 etc) mark every extension that had to be
+   * changed for that version as draft, with the reason "Extensions that have been modified for R{X} are still draft
+   * while real-world experience is collected". That says nothing anyone can act on, so that draft is ignored (the
+   * extension's publication status still counts)
+   */
+  private static boolean isCrossVersionDraft(CanonicalResource cr) {
+    for (Extension ext : cr.getExtensionsByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS_REASON)) {
+      if (isCrossVersionDraftReason(ext)) {
+        return true;
+      }
+    }
+    // the reason can also be inside the standards status extension
+    for (Extension ss : cr.getExtensionsByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS)) {
+      Extension ext = ss.hasValue() ? ss.getValue().getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS_REASON) : null;
+      if (ext != null && isCrossVersionDraftReason(ext)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean isCrossVersionDraftReason(Extension ext) {
+    String reason = ext.hasValue() ? ext.getValue().primitiveValue() : null;
+    if (reason == null) {
+      return false;
+    }
+    String start = "Extensions that have been modified for R";
+    String end = " are still draft while real-world experience is collected";
+    reason = reason.trim();
+    if (!reason.startsWith(start) || !reason.endsWith(end) || reason.length() <= start.length() + end.length()) {
+      return false;
+    }
+    String version = reason.substring(start.length(), reason.length() - end.length());
+    for (char c : version.toCharArray()) {
+      if (!Character.isLetterOrDigit(c)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**

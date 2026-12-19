@@ -196,7 +196,7 @@ public class FHIRPathTests {
             throw e;
           }
         }
-      });
+      }, "the hacker test "+name+" didn't finish");
     } finally {
       hackerRun = false;
       fp.setMaxExecutionMillis(was);
@@ -312,6 +312,8 @@ public class FHIRPathTests {
 
     System.out.println(name);
 
+    // the check's type warnings, and the evaluation's trace log, are kept on the frame they use
+    FHIRPathEngine.FHIRPathEvaluationFrame frame = new FHIRPathEngine.FHIRPathEvaluationFrame(fp.getSettings());
     ExpressionNode node = null;
     try {
       node = fp.parse(expression);
@@ -340,16 +342,16 @@ public class FHIRPathTests {
         try {
           String rt = res == null ? null : res.fhirType();
           if (!Utilities.noString(contextType)) {
-            fp.checkOnTypes(res, rt, rt, Arrays.asList(contextType.split("\\|")), node, new ArrayList<>());
+            fp.checkOnTypes(res, frame, rt, rt, Arrays.asList(contextType.split("\\|")), node, new ArrayList<>());
           } else if (!Utilities.noString(context)) {
-            fp.check(res, rt, rt, context, node);
+            fp.check(res, frame, rt, rt, context, node);
           } else if (res == null) {
-            fp.check(null, null, null, node);
+            fp.check(null, frame, null, null, node);
           } else {
-            fp.check(res, rt, rt, rt, node);
+            fp.check(res, frame, rt, rt, rt, node);
           }
           if (!hackerRun) {
-            Assertions.assertEquals(typeWarnings.expected(test.getAttribute("name")), messages(fp.takeTypeWarnings()), "The type warnings checking '"+expression+"' (tests-fhir-r6-warnings.xml)");
+            Assertions.assertEquals(typeWarnings.expected(test.getAttribute("name")), messages(frame.getTypeWarnings()), "The type warnings checking '"+expression+"' (tests-fhir-r6-warnings.xml)");
           }
           Assertions.assertTrue(fail != TestResultType.SEMANTICS, String.format("Expected exception didn't occur checking %s", expression));
         } catch (Exception e) {
@@ -364,9 +366,9 @@ public class FHIRPathTests {
       try {
         if ("element".equals(model)) {
           List<ValidatedFragment> e = Manager.parse(fp.getWorker(), inputStream("r6", input), input.endsWith(".json") ? FhirFormat.JSON : FhirFormat.XML);
-          outcome = evaluateInContext(e.get(0).getElement(), context, node);
+          outcome = evaluateInContext(frame, e.get(0).getElement(), context, node);
         } else {
-          outcome = evaluateInContext(res, context, node);
+          outcome = evaluateInContext(frame, res, context, node);
         }
         Assertions.assertTrue(fail == TestResultType.OK, String.format("Expected exception didn't occur executing %s", expression));
       } catch (Exception e) {
@@ -376,9 +378,9 @@ public class FHIRPathTests {
       }
     }
 
-    if (fp.hasLog()) {
+    if (!frame.getTraceLog().isEmpty()) {
       System.out.println(name);
-      System.out.println(fp.takeLog());
+      System.out.println(frame.getTraceLog());
     }
 
     if (node != null) {
@@ -450,15 +452,15 @@ public class FHIRPathTests {
    * if the test specifies a context, evaluate that first as a preparatory filter, and then evaluate the
    * expression against the single item it selects (it's an error in the test if it selects zero, or more than one)
    */
-  private List<Base> evaluateInContext(Base root, String context, ExpressionNode node) {
+  private List<Base> evaluateInContext(FHIRPathEngine.FHIRPathEvaluationFrame frame, Base root, String context, ExpressionNode node) {
     if (Utilities.noString(context)) {
-      return fp.evaluate(root, node);
+      return fp.evaluate(null, frame, root, node);
     }
-    List<Base> focus = fp.evaluate(root, fp.parse(context));
+    List<Base> focus = fp.evaluate(null, frame, root, fp.parse(context));
     if (focus.size() != 1) {
       Assertions.fail(String.format("Context '%s' selected %d items, but must select exactly one", context, focus.size()));
     }
-    return fp.evaluate(null, root, root, focus.get(0), node);
+    return fp.evaluate(null, frame, root, root, focus.get(0), node);
   }
 
   @Test

@@ -6,6 +6,7 @@ import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.CollectionStatus;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.IssueMessage;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.services.sql.Column;
@@ -263,14 +264,15 @@ public class ViewDefinitionValidator extends BaseValidator {
     boolean ok = false;
     String expr = column.getNamedChildValue("path");
     if (expr != null) {
-      ExpressionNode n = getParsedExpression(hostContext.getFrame(), column, vec.fpe, expr, errors, stack, UserDataNames.db_path);
+      FHIRPathEvaluationFrame fpFrame = hostContext.getFrame().newFHIRPathFrameForOwnEngine(vec.fpe);
+      ExpressionNode n = getParsedExpression(hostContext.getFrame(), fpFrame, column, vec.fpe, expr, errors, stack, UserDataNames.db_path);
       if (n != null) {
         ok = true;
         CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder("; ");
         List<IssueMessage> warnings = new ArrayList<>();
         TypeDetails td = null;
         try {
-          td = vec.fpe.checkOnTypes(vd, "Resource", resourceName, t, n, warnings);
+          td = vec.fpe.checkOnTypes(vd, fpFrame, "Resource", resourceName, t, n, warnings);
         } catch (Exception e) {
           rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), vdesc);
           ok = false;
@@ -443,13 +445,14 @@ public class ViewDefinitionValidator extends BaseValidator {
       Element expression, String resourceName, TypeDetails t, VersionEvaluationContext vec, String vdesc, boolean first) {
     String expr = expression.primitiveValue();
     if (expr != null) {
-      ExpressionNode n = getParsedExpression(hostContext.getFrame(), parent, vec.fpe, expr, errors, stack, UserDataNames.db_forEach);
+      FHIRPathEvaluationFrame fpFrame = hostContext.getFrame().newFHIRPathFrameForOwnEngine(vec.fpe);
+      ExpressionNode n = getParsedExpression(hostContext.getFrame(), fpFrame, parent, vec.fpe, expr, errors, stack, UserDataNames.db_forEach);
       if (n != null) {
 
         List<IssueMessage> warnings = new ArrayList<>();
         TypeDetails td = null;
         try {
-          td = vec.fpe.checkOnTypes(vd, "Resource", resourceName, t, n, warnings);
+          td = vec.fpe.checkOnTypes(vd, fpFrame, "Resource", resourceName, t, n, warnings);
         } catch (Exception e) {        
           rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), vdesc);
           return null;
@@ -470,12 +473,13 @@ public class ViewDefinitionValidator extends BaseValidator {
       Element  expression, String resourceName,  TypeDetails t, VersionEvaluationContext vec, String vdesc, boolean first) {
     String expr = expression.primitiveValue();
     if (expr != null) {
-      ExpressionNode n = getParsedExpression(hostContext.getFrame(), parent, vec.fpe, expr, errors, stack, UserDataNames.db_forEachOrNull);
+      FHIRPathEvaluationFrame fpFrame = hostContext.getFrame().newFHIRPathFrameForOwnEngine(vec.fpe);
+      ExpressionNode n = getParsedExpression(hostContext.getFrame(), fpFrame, parent, vec.fpe, expr, errors, stack, UserDataNames.db_forEachOrNull);
       if (n != null) {
         List<IssueMessage> warnings = new ArrayList<>();
         TypeDetails td = null;
         try {
-          td = vec.fpe.checkOnTypes(vd, "Resource", resourceName, t, n, warnings);
+          td = vec.fpe.checkOnTypes(vd, fpFrame, "Resource", resourceName, t, n, warnings);
         } catch (Exception e) {
           rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), vdesc);
           return null;
@@ -501,7 +505,8 @@ public class ViewDefinitionValidator extends BaseValidator {
       String expr = repeat.primitiveValue();
       if (expr != null) {
         NodeStack repeatStack = stack.push(repeat, i, null, null);
-        ExpressionNode n = getParsedExpression(hostContext.getFrame(), repeat, vec.fpe, expr, errors, repeatStack, UserDataNames.db_repeat);
+        FHIRPathEvaluationFrame fpFrame = hostContext.getFrame().newFHIRPathFrameForOwnEngine(vec.fpe);
+        ExpressionNode n = getParsedExpression(hostContext.getFrame(), fpFrame, repeat, vec.fpe, expr, errors, repeatStack, UserDataNames.db_repeat);
         if (n != null) {
           nodes.add(n);
           // Repeat paths are applied recursively to the focus and all yielded
@@ -511,7 +516,7 @@ public class ViewDefinitionValidator extends BaseValidator {
           List<IssueMessage> warnings = new ArrayList<>();
           TypeDetails td = null;
           try {
-            td = vec.fpe.checkOnTypes(vd, "Resource", resourceName, t, n, warnings);
+            td = vec.fpe.checkOnTypes(vd, fpFrame, "Resource", resourceName, t, n, warnings);
           } catch (Exception e) {
             warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, repeatStack, false, I18nConstants.VIEWDEFINITION_PATH_WARNING, e.getMessage(), vdesc);
           }
@@ -548,14 +553,15 @@ public class ViewDefinitionValidator extends BaseValidator {
     boolean ok = true;
     String expr = where.getNamedChildValue("path");
     if (expr != null) {
-      ExpressionNode n = getParsedExpression(hostContext.getFrame(), where, vec.fpe, expr, errors, stack, UserDataNames.db_path);
+      FHIRPathEvaluationFrame fpFrame = hostContext.getFrame().newFHIRPathFrameForOwnEngine(vec.fpe);
+      ExpressionNode n = getParsedExpression(hostContext.getFrame(), fpFrame, where, vec.fpe, expr, errors, stack, UserDataNames.db_path);
       if (n != null) {
         List<String> types = new ArrayList<>();
         List<IssueMessage> warnings = new ArrayList<>();
         types.add(resourceName);
         TypeDetails td = null;
         try {
-          td = vec.fpe.checkOnTypes(vd, "Resource", resourceName, types, n, warnings);} 
+          td = vec.fpe.checkOnTypes(vd, fpFrame, "Resource", resourceName, types, n, warnings);} 
         catch (Exception e) {
           rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), vdesc);
           ok = false;
@@ -575,14 +581,14 @@ public class ViewDefinitionValidator extends BaseValidator {
     return ok;
   }
 
-  private ExpressionNode getParsedExpression(ValidationFrame frame, Element focus, FHIRPathEngine fpe, String expr, List<ValidationMessage> errors, NodeStack stack, String udName) {
+  private ExpressionNode getParsedExpression(ValidationFrame frame, FHIRPathEvaluationFrame fpFrame, Element focus, FHIRPathEngine fpe, String expr, List<ValidationMessage> errors, NodeStack stack, String udName) {
     if (focus.hasUserData(UserDataNames.db_path)) {
       return (ExpressionNode) focus.getUserData(udName);
     }
 
     ExpressionNode n = null;
     try {
-      n = fpe.parse(expr);
+      n = fpe.parse(fpFrame, expr);
       checkFHIRPathRegexes(frame, errors, stack, n);
     } catch (Exception e) {
       rule(frame, errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), "");

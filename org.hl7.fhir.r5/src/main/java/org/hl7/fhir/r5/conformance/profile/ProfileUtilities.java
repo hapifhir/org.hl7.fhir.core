@@ -479,7 +479,11 @@ public class ProfileUtilities {
   private boolean wantFixDifferentialFirstElementType;
   @Getter private List<TargetPageSet> targetPageSets = new ArrayList<>();
   private Set<String> localFileNames;
-  private Map<String, SourcedChildDefinitions> childMapCache = new HashMap<>();
+  // concurrent: the FHIRPath engine reads and fills this while checking types, and an engine (and the ProfileUtilities
+  // it was given) can be used on several threads at once. Not computeIfAbsent: getChildMap calls itself while
+  // working out an entry, which a ConcurrentHashMap doesn't allow. Two threads may both work out the same entry;
+  // that's harmless
+  private Map<String, SourcedChildDefinitions> childMapCache = new java.util.concurrent.ConcurrentHashMap<>();
   private AllowUnknownProfile allowUnknownProfile = AllowUnknownProfile.ALL_TYPES;
   private MappingMergeModeOption mappingMergeMode = MappingMergeModeOption.APPEND;
   private boolean forPublication;
@@ -547,8 +551,9 @@ public class ProfileUtilities {
   }
   public SourcedChildDefinitions getChildMap(StructureDefinition profile, ElementDefinition element, boolean chaseTypes, String type) throws DefinitionException {
     String cacheKey = "cm."+profile.getVersionedUrl()+"#"+(element.hasId() ? element.getId() : element.getPath())+"."+chaseTypes;
-    if (childMapCache.containsKey(cacheKey)) {
-      return childMapCache.get(cacheKey);
+    SourcedChildDefinitions cached = childMapCache.get(cacheKey);
+    if (cached != null) {
+      return cached;
     }
     StructureDefinition src = profile;
     List<ElementDefinition> res = new ArrayList<ElementDefinition>();
@@ -630,8 +635,8 @@ public class ProfileUtilities {
         res = scd.list;
       }
       SourcedChildDefinitions result  = new SourcedChildDefinitions(src, res);
-      childMapCache.put(cacheKey, result);
-      return result;
+      SourcedChildDefinitions existing = childMapCache.putIfAbsent(cacheKey, result);
+      return existing != null ? existing : result;
     }
   }
 

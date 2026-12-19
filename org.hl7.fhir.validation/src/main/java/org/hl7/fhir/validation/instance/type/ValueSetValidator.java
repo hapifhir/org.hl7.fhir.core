@@ -868,7 +868,7 @@ public class ValueSetValidator extends BaseValidator {
                 String expression = expr.getNamedChildValue("expression");
                 ExpressionNode node = null;
                 try {
-                  node = fpe.parse(expression);
+                  node = fpe.parse(frame.newFHIRPathFrame(fpe), expression);
                 } catch (Exception e) {
                   rule(frame, errors, "2024-03-09", IssueType.EXCEPTION, estack, false, I18nConstants.VALUESET_BAD_FILTER_EXPR_VALUE, expression, e.getMessage());
                   ok = false;
