@@ -2,6 +2,8 @@ package org.hl7.fhir.services.client;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.model.IModelContext;
+import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.Bundle;
 import org.hl7.fhir.model.core.CapabilityStatement;
 import org.hl7.fhir.model.core.Enumerations;
@@ -13,8 +15,6 @@ import org.hl7.fhir.model.core.Quantity;
 import org.hl7.fhir.model.core.Reference;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.TerminologyCapabilities;
-import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.hl7.fhir.utilities.http.HTTPRequest;
 import org.hl7.fhir.utilities.settings.FhirSettings;

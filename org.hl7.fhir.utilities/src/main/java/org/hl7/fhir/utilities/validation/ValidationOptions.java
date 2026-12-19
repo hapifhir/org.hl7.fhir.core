@@ -1,13 +1,13 @@
 package org.hl7.fhir.utilities.validation;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.AcceptLanguageHeader;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ValidationOptions {
 
