@@ -60,18 +60,6 @@ POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-import java.awt.Color;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.*;
-
-import javax.imageio.ImageIO;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.codec.binary.Base64;
@@ -81,10 +69,21 @@ import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
+import org.hl7.fhir.utilities.*;
+
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.*;
+import javax.imageio.ImageIO;
 
 public class HierarchicalTableGenerator {
   public static final String RED_BACKGROUND_COLOR = "#B60000";
@@ -271,8 +270,6 @@ public class HierarchicalTableGenerator {
       if (attributes == null) {
         return null;
       } else {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] classes = attributes.get("class").split("\\ ");
         for (String clazz : classes) {
           if (KNOWN_ROLES.contains(clazz)) {
@@ -1751,7 +1748,6 @@ public class HierarchicalTableGenerator {
    * A "class" in the piece's attributes is merged with its classList, not overwritten by it (or vice versa).
    */
   // StringUtils.split splits on whitespace without a regex; the check is textual and can't tell it from String.split
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
   private void applyPieceAttributes(XhtmlNode node, Piece p) {
     Set<String> classes = new LinkedHashSet<>();
     if (p.classList != null) {

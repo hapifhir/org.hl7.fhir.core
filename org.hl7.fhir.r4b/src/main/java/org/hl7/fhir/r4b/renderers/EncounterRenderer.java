@@ -1,13 +1,12 @@
 package org.hl7.fhir.r4b.renderers;
 
+import org.hl7.fhir.r4b.model.Resource;
+import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.ResourceWrapper;
+import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
+import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
-
-import org.hl7.fhir.r4b.model.DomainResource;
-import org.hl7.fhir.r4b.model.Resource;
-import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
-import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.ResourceWrapper;
-import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 /**
  * Rendering framework:

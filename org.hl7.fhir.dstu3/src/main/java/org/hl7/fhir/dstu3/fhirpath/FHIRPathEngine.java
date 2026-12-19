@@ -1,40 +1,5 @@
 package org.hl7.fhir.dstu3.fhirpath;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.TimeoutException;
-
-import lombok.Getter;
-import lombok.Setter;
-import org.fhir.ucum.Decimal;
-import org.fhir.ucum.UcumException;
-import org.hl7.fhir.dstu3.context.IWorkerContext;
-import org.hl7.fhir.dstu3.fhirpath.ExpressionNode.CollectionStatus;
-import org.hl7.fhir.dstu3.fhirpath.ExpressionNode.Function;
-import org.hl7.fhir.dstu3.fhirpath.ExpressionNode.Kind;
-import org.hl7.fhir.dstu3.fhirpath.ExpressionNode.Operation;
-import org.hl7.fhir.dstu3.fhirpath.ExpressionNode.SourceLocation;
-import org.hl7.fhir.dstu3.fhirpath.FHIRLexer.FHIRLexerException;
-import org.hl7.fhir.dstu3.fhirpath.FHIRPathUtilityClasses.ExecutionContext;
-import org.hl7.fhir.dstu3.fhirpath.FHIRPathUtilityClasses.ExecutionTypeContext;
-import org.hl7.fhir.dstu3.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
-import org.hl7.fhir.dstu3.fhirpath.TypeDetails.ProfiledType;
-import org.hl7.fhir.dstu3.model.*;
-import org.hl7.fhir.dstu3.model.ElementDefinition.TypeRefComponent;
-import org.hl7.fhir.dstu3.model.StructureDefinition.StructureDefinitionKind;
-import org.hl7.fhir.dstu3.model.StructureDefinition.TypeDerivationRule;
-import org.hl7.fhir.exceptions.DefinitionException;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.exceptions.PathEngineException;
-import org.hl7.fhir.utilities.Utilities;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -64,13 +29,45 @@ import org.hl7.fhir.utilities.Utilities;
   
  */
 
-
-
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import ca.uhn.fhir.rest.server.exceptions.InternalErrorException;
 import ca.uhn.fhir.util.ElementUtil;
+import lombok.Getter;
+import lombok.Setter;
+import org.fhir.ucum.Decimal;
+import org.fhir.ucum.UcumException;
+import org.hl7.fhir.dstu3.context.IWorkerContext;
+import org.hl7.fhir.dstu3.fhirpath.ExpressionNode.CollectionStatus;
+import org.hl7.fhir.dstu3.fhirpath.ExpressionNode.Function;
+import org.hl7.fhir.dstu3.fhirpath.ExpressionNode.Kind;
+import org.hl7.fhir.dstu3.fhirpath.ExpressionNode.Operation;
+import org.hl7.fhir.dstu3.fhirpath.ExpressionNode.SourceLocation;
+import org.hl7.fhir.dstu3.fhirpath.FHIRLexer.FHIRLexerException;
+import org.hl7.fhir.dstu3.fhirpath.FHIRPathUtilityClasses.ExecutionContext;
+import org.hl7.fhir.dstu3.fhirpath.FHIRPathUtilityClasses.ExecutionTypeContext;
+import org.hl7.fhir.dstu3.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
+import org.hl7.fhir.dstu3.fhirpath.TypeDetails.ProfiledType;
+import org.hl7.fhir.dstu3.model.ElementDefinition.TypeRefComponent;
+import org.hl7.fhir.dstu3.model.StructureDefinition.StructureDefinitionKind;
+import org.hl7.fhir.dstu3.model.StructureDefinition.TypeDerivationRule;
+import org.hl7.fhir.dstu3.model.*;
+import org.hl7.fhir.exceptions.DefinitionException;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.exceptions.PathEngineException;
+import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeoutException;
 
 /**
  *
@@ -2201,8 +2198,6 @@ public class FHIRPathEngine {
 
     if (focus.size() == 1 && !Utilities.noString(regex)) {
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.replaceAll is safe for user-supplied regular expressions
         String replaced = RegexTimeout.replaceAll(convertToString(focus.get(0)), regex, repl, regexTimeoutMillis);
         result.add(new StringType(replaced));
       } catch (TimeoutException e) {
@@ -2512,8 +2507,6 @@ public class FHIRPathEngine {
         result.add(new BooleanType(false));
       else {
         try {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: RegexTimeout.matches is safe for user-supplied regular expressions
           boolean matched = RegexTimeout.matches(st, sw, regexTimeoutMillis);
           result.add(new BooleanType(matched));
         } catch (TimeoutException e) {

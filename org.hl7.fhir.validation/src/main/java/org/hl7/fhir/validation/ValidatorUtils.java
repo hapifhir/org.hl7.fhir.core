@@ -1,44 +1,20 @@
 package org.hl7.fhir.validation;
 
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.convertors.loaders.loaderR5.BaseLoaderR5;
-import org.hl7.fhir.convertors.loaders.loaderR5.ILoaderKnowledgeProviderR5;
-import org.hl7.fhir.convertors.loaders.loaderR5.NullLoaderKnowledgeProviderR5;
-import org.hl7.fhir.convertors.loaders.loaderR5.R2016MayToR5Loader;
-import org.hl7.fhir.convertors.loaders.loaderR5.R2ToR5Loader;
-import org.hl7.fhir.convertors.loaders.loaderR5.R3ToR5Loader;
-import org.hl7.fhir.convertors.loaders.loaderR5.R4BToR5Loader;
-import org.hl7.fhir.convertors.loaders.loaderR5.R4ToR5Loader;
-import org.hl7.fhir.convertors.loaders.loaderR5.R5ToR5Loader;
-import org.hl7.fhir.convertors.loaders.loaderR5.R6ToR5Loader;
 import org.hl7.fhir.convertors.loaders.loaderRN.*;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.services.renderers.IMarkdownProcessor;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.model.core.OperationOutcome;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
+import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.renderers.RendererFactory;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
-import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.utilities.ByteProvider;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
@@ -52,6 +28,18 @@ import org.hl7.fhir.validation.service.utils.AsteriskFilter;
 import org.hl7.fhir.validation.service.utils.Common;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 
 //TODO find a home for these and clean it up
 @Slf4j

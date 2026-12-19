@@ -1,9 +1,10 @@
 package org.hl7.fhir.utilities.npm;
 
-import java.util.List;
-import java.util.ArrayList;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 

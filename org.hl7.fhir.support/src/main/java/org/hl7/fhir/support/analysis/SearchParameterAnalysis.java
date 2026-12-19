@@ -1,5 +1,15 @@
 package org.hl7.fhir.support.analysis;
 
+import org.hl7.fhir.convertors.analytics.PackageVisitor;
+import org.hl7.fhir.convertors.analytics.PackageVisitor.IPackageVisitorProcessor;
+import org.hl7.fhir.convertors.analytics.PackageVisitor.PackageContext;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.VersionUtilities;
+import org.xml.sax.SAXException;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -8,19 +18,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import javax.xml.parsers.ParserConfigurationException;
-
-import org.hl7.fhir.convertors.analytics.PackageVisitor.IPackageVisitorProcessor;
-import org.hl7.fhir.convertors.analytics.PackageVisitor.PackageContext;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.VersionUtilities;
-import org.hl7.fhir.utilities.npm.NpmPackage;
-import org.xml.sax.SAXException;
-import org.hl7.fhir.convertors.analytics.PackageVisitor;
 
 @SuppressWarnings("checkstyle:systemout")
 public class SearchParameterAnalysis implements IPackageVisitorProcessor {

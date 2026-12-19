@@ -31,15 +31,14 @@ package org.hl7.fhir.r5.model;
 
 // Generated on Thu, Mar 23, 2023 19:59+1100 for FHIR v5.0.0
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r5.extensions.ExtensionUtilities;
+import org.hl7.fhir.r5.model.Enumerations.*;
+import org.hl7.fhir.utilities.UserDataNames;
+
 import java.util.Date;
 import java.util.List;
 import java.util.Map.Entry;
-
-import org.hl7.fhir.r5.extensions.ExtensionUtilities;
-import org.hl7.fhir.r5.model.Enumerations.*;
-
-import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.exceptions.FHIRException;
 
 /**
  * Common Interface declaration for conformance and knowledge artifact resources.
@@ -660,4 +659,3 @@ public abstract class CanonicalResource extends DomainResource {
 // end addition
 
 }
-

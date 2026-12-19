@@ -1,9 +1,9 @@
 package org.hl7.fhir.r5.utils.sql;
 
+import org.hl7.fhir.r5.model.Base;
+
 import java.math.BigDecimal;
 import java.util.Date;
-
-import org.hl7.fhir.r5.model.Base;
 
 
 

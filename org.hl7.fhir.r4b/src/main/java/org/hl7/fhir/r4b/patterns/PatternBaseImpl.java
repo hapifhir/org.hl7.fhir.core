@@ -29,14 +29,14 @@ package org.hl7.fhir.r4b.patterns;
   
  */
 
-import java.util.List;
-
 import org.hl7.fhir.r4b.model.Annotation;
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.DomainResource;
 import org.hl7.fhir.r4b.model.Element;
 import org.hl7.fhir.r4b.model.Extension;
 import org.hl7.fhir.r4b.model.Resource;
+
+import java.util.List;
 
 @Deprecated(forRemoval = true)
 public class PatternBaseImpl implements PatternBase {

@@ -1,9 +1,5 @@
 package org.hl7.fhir.convertors.conv40_N;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.hl7.fhir.convertors.VersionConvertorConstants;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
 import org.hl7.fhir.model.core.CodeableConcept;
@@ -11,6 +7,10 @@ import org.hl7.fhir.model.core.CodeableReference;
 import org.hl7.fhir.model.core.Reference;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Where an R6 CodeableReference goes into an R4 choice element (CodeableConcept|Reference), and it has both,

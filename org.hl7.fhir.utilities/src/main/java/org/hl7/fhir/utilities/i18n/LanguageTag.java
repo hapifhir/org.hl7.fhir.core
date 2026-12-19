@@ -1,12 +1,12 @@
 package org.hl7.fhir.utilities.i18n;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.subtag.LanguageSubtagRegistry;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class LanguageTag {
 
@@ -25,8 +25,6 @@ public class LanguageTag {
     this.code = code;
 
     if (!Utilities.noString(code)) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = code.split("\\-");
       int c = 0;
       int t = parts.length;
@@ -139,8 +137,6 @@ public class LanguageTag {
    * and no variant or extension singleton appears twice. Only the syntax: whether the subtags are in the registry
    * isn't checked (the constructor does that)
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //single literal character split
   public static boolean isWellFormed(String code) {
     if (Utilities.noString(code) || code.startsWith("-") || code.endsWith("-") || code.contains("--")) {
       return false;

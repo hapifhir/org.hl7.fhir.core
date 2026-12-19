@@ -1,26 +1,22 @@
 package org.hl7.fhir.validation.codesystem;
 
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
-
-import javax.annotation.Nonnull;
-
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
-import org.hl7.fhir.validation.ValidatorSettings;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.CodeValidationRule;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyFilterType;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyOperation;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyValidationRules;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
 
 public class SnomedCTChecker extends CodeSystemChecker {
   private boolean noTag = false;
@@ -28,8 +24,8 @@ public class SnomedCTChecker extends CodeSystemChecker {
   private boolean hasTag = false;
   private List<String> tags = new ArrayList<>();
   
-  public SnomedCTChecker(IWorkerContext context, @Nonnull ValidatorSettings settings, XVerExtensionManager xverManager, List<ValidationMessage> errors, ValidatorSession session) {
-    super(context, settings, xverManager, errors, session);
+  public SnomedCTChecker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors) {
+    super(context, xverManager, errors);
   }
   
   public void checkConcept(String code, String display) {
@@ -51,9 +47,9 @@ public class SnomedCTChecker extends CodeSystemChecker {
       }      
     }
   }
-  public void finish(Element inc, NodeStack stack) {
-    super.finish(inc, stack);
-    hint(errors, "2023-07-21", IssueType.BUSINESSRULE, inc.line(), inc.col(), stack.getLiteralPath(), !(noTag && hasTag), I18nConstants.VALUESET_CONCEPT_DISPLAY_SCT_TAG_MIXED, tags.toString(), noTags.toString());           
+  public void finish(ValidationFrame frame, Element inc, NodeStack stack) {
+    super.finish(frame, inc, stack);
+    hint(frame, errors, "2023-07-21", IssueType.BUSINESSRULE, inc.line(), inc.col(), stack.getLiteralPath(), !(noTag && hasTag), I18nConstants.VALUESET_CONCEPT_DISPLAY_SCT_TAG_MIXED, tags.toString(), noTags.toString());           
   }
 
   @Override

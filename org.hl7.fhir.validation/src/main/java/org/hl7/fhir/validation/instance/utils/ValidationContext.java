@@ -3,6 +3,7 @@ package org.hl7.fhir.validation.instance.utils;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.hl7.fhir.validation.ValidationFrame;
 
 import java.util.*;
 
@@ -10,7 +11,9 @@ public class ValidationContext {
 
   public static final String INTERNAL_REFERENCES_NAME = "internal.references";
 
-  private Object appContext;
+  // the frame for the call to the validator that this context is part of. Contexts made from this one get the
+  // same frame. There's always a frame; it's where the application's context object is
+  private final ValidationFrame frame;
 
   // the version we are currently validating for right now
   // not implemented yet - this is the forerunner of a major upgrade to the validator
@@ -29,12 +32,15 @@ public class ValidationContext {
   private Set<String> internalRefs;
   private boolean matchetype;
 
-  public ValidationContext(Object appContext) {
-    this.appContext = appContext;
+  public ValidationContext(ValidationFrame frame) {
+    if (frame == null) {
+      throw new Error("A ValidationContext must have a ValidationFrame");
+    }
+    this.frame = frame;
   }
 
-  public ValidationContext(Object appContext, Element element) {
-    this.appContext = appContext;
+  public ValidationContext(ValidationFrame frame, Element element) {
+    this(frame);
     this.resource = element;
     this.rootResource = element;
     this.internalRefs = setupInternalRefs(element);
@@ -59,8 +65,8 @@ public class ValidationContext {
     }
   }
 
-  public ValidationContext(Object appContext, Element element, Element root) {
-    this.appContext = appContext;
+  public ValidationContext(ValidationFrame frame, Element element, Element root) {
+    this(frame);
     this.resource = element;
     this.rootResource = root;
     this.internalRefs = setupInternalRefs(element);
@@ -69,8 +75,8 @@ public class ValidationContext {
     dump("creating");
   }
 
-  public ValidationContext(Object appContext, Element element, Element root, Element groupingResource) {
-    this.appContext = appContext;
+  public ValidationContext(ValidationFrame frame, Element element, Element root, Element groupingResource) {
+    this(frame);
     this.resource = element;
     this.rootResource = root;
     this.groupingResource = groupingResource;
@@ -79,13 +85,15 @@ public class ValidationContext {
     dump("creating");
   }
 
+  /**
+   * the application's context object. It's held on the frame
+   */
   public Object getAppContext() {
-    return appContext;
+    return frame.getAppContext();
   }
 
-  public ValidationContext setAppContext(Object appContext) {
-    this.appContext = appContext;
-    return this;
+  public ValidationFrame getFrame() {
+    return frame;
   }
 
   public ValidationContext setResource(Element resource) {
@@ -144,7 +152,7 @@ public class ValidationContext {
   }
 
   public ValidationContext forContained(Element element) {
-    ValidationContext res = new ValidationContext(appContext);
+    ValidationContext res = new ValidationContext(frame);
     res.rootResource = resource;
     res.resource = element;
     res.profile = profile;
@@ -157,7 +165,7 @@ public class ValidationContext {
   }
 
   public ValidationContext forEntry(Element element, Element groupingResource) {
-    ValidationContext res = new ValidationContext(appContext);
+    ValidationContext res = new ValidationContext(frame);
     res.rootResource = element;
     res.resource = element;
     res.profile = profile;
@@ -170,7 +178,7 @@ public class ValidationContext {
   }
 
   public ValidationContext forProfile(StructureDefinition profile) {
-    ValidationContext res = new ValidationContext(appContext);
+    ValidationContext res = new ValidationContext(frame);
     res.resource = resource;
     res.rootResource = rootResource;
     res.profile = profile;
@@ -184,7 +192,7 @@ public class ValidationContext {
   }
 
   public ValidationContext forLocalReference(StructureDefinition profile, Element resource) {
-    ValidationContext res = new ValidationContext(appContext);
+    ValidationContext res = new ValidationContext(frame);
     res.resource = resource;
     res.rootResource = resource;
     res.profile = profile;
@@ -202,7 +210,7 @@ public class ValidationContext {
   }
 
   public ValidationContext forRemoteReference(StructureDefinition profile, Element resource) {
-    ValidationContext res = new ValidationContext(appContext);
+    ValidationContext res = new ValidationContext(frame);
     res.resource = resource;
     res.rootResource = resource;
     res.profile = profile;
@@ -216,7 +224,7 @@ public class ValidationContext {
   }
 
   public ValidationContext forSlicing() {
-    ValidationContext res = new ValidationContext(appContext);
+    ValidationContext res = new ValidationContext(frame);
     res.resource = resource;
     res.rootResource = rootResource;
     res.groupingResource = groupingResource;

@@ -29,13 +29,13 @@ package org.hl7.fhir.r4b.formats;
   
  */
 
+import org.hl7.fhir.utilities.Utilities;
+
 import java.io.IOException;
 import java.io.Writer;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-
-import org.hl7.fhir.utilities.Utilities;
 
 /**
  * A little implementation of a json write to replace Gson .... because Gson

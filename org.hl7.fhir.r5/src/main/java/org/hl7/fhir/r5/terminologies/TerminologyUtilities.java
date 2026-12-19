@@ -1,16 +1,15 @@
 package org.hl7.fhir.r5.terminologies;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 import org.hl7.fhir.r5.model.CanonicalResource;
 import org.hl7.fhir.r5.model.CapabilityStatement;
 import org.hl7.fhir.r5.model.Identifier;
 import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
-
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 
 public class TerminologyUtilities {

@@ -1,6 +1,5 @@
 package org.hl7.fhir.r4b.model;
 
-import org.hl7.fhir.r4b.model.BooleanType;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

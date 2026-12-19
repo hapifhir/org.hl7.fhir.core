@@ -15,7 +15,7 @@ public class ValidationInformation {
   }
 
   public enum ProfileSource {
-    BaseDefinition, ConfigProfile, MetaProfile, ProfileDependency, FromExpression,  GlobalProfile
+    BaseDefinition, ConfigProfile, MetaProfile, ProfileDependency, FromExpression
   }
 
   public static class ValidationMode {

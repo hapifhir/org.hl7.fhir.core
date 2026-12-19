@@ -29,17 +29,7 @@ package org.hl7.fhir.dstu2016may.utils;
   
  */
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.TimeoutException;
-
+import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import lombok.Getter;
 import lombok.Setter;
 import org.fhir.ucum.Decimal;
@@ -71,10 +61,19 @@ import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.PathEngineException;
 import org.hl7.fhir.utilities.Utilities;
-
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeoutException;
 
 /**
  * 
@@ -2441,8 +2440,6 @@ public class FHIRPathEngine {
 
     if (focus.size() == 1 && !Utilities.noString(sw)) {
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.matches is safe for user-supplied regular expressions
         boolean matched = RegexTimeout.matches(convertToString(focus.get(0)), sw, regexTimeoutMillis);
         result.add(new BooleanType(matched));
       } catch (TimeoutException e) {

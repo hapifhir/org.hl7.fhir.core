@@ -9,8 +9,8 @@ import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.validation.service.utils.Common;
 
-import javax.annotation.Nonnull;
 import java.net.URISyntaxException;
+import javax.annotation.Nonnull;
 
 public class CanonicalResourceClient {
   private final IWorkerContext context;
@@ -23,8 +23,6 @@ public class CanonicalResourceClient {
     if (url.contains("|")) {
       url = url.substring(0, url.indexOf("|"));
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     final String[] p = url.split("\\/");
 
     final String root = getRoot(p, url);

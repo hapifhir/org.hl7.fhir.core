@@ -4,25 +4,25 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.model.core.ElementDefinition;
+import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
+import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.model.core.VersionResolutionRules;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.formats.*;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
-import org.hl7.fhir.model.core.VersionResolutionRules;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.model.core.ElementDefinition;
-import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
-import org.hl7.fhir.model.core.StructureDefinition;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
-import org.hl7.fhir.utilities.json.model.*;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
+import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.utilities.json.model.*;
 
 import java.io.*;
 import java.math.BigDecimal;
@@ -72,6 +72,8 @@ public class JsonParser extends ParserBase {
   private boolean elideElements;
 
   @Getter @Setter private boolean canonicalizeXhtml;
+  // canonical output writes decimals as they are in the resource (the JAdES proposal's json-lexical, for discussion)
+  @Getter @Setter private boolean lexicalNumbers;
 //  private boolean suppressResourceType;
 
   private Element baseElement;
@@ -804,7 +806,9 @@ public class JsonParser extends ParserBase {
     markedXhtml = false;
     OutputStreamWriter osw = new OutputStreamWriter(stream, "UTF-8");
     if (style == OutputStyle.CANONICAL) {
-      json = new JsonCreatorCanonical(osw);
+      JsonCreatorCanonical jc = new JsonCreatorCanonical(osw);
+      jc.setLexical(lexicalNumbers);
+      json = jc;
     } else if (style == OutputStyle.PRETTY) {
       json = new JsonCreatorDirect(osw, true, allowComments);
     } else {
@@ -1035,7 +1039,12 @@ public class JsonParser extends ParserBase {
       json.value(Integer.valueOf(item.getValue()));
     } else if (Utilities.existsInList(type, "decimal")) {
       try {
-        json.value(new BigDecimal(item.getValue()));
+        BigDecimal bd = new BigDecimal(item.getValue());
+        if (lexicalNumbers) {
+          json.valueNum(item.getValue()); // (which refuses anything that isn't a JSON number)
+        } else {
+          json.value(bd);
+        }
       } catch (Exception e) {
         throw new NumberFormatException(context.formatMessage(I18nConstants.ERROR_WRITING_NUMBER__TO_JSON, item.getValue()));
       }
@@ -1066,7 +1075,7 @@ public class JsonParser extends ParserBase {
         }
       }
 
-      if ("named-elements".equals(element.getProperty().getDefinition().getExtensionString(ExtensionDefinitions.EXT_EXTENSION_STYLE_NEW, ExtensionDefinitions.EXT_EXTENSION_STYLE_DEPRECATED))) {
+      if ("named-elements".equals(element.getProperty().getExtensionStyle())) {
         composeNamedChildren(path + "." + element.getJsonName(), element);        
       } else {
         Set<String> done = new HashSet<String>();

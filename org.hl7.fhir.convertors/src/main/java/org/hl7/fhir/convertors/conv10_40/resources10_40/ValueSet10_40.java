@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv10_40.resources10_40;
 
-import java.util.List;
-
 import org.hl7.fhir.convertors.VersionConvertorConstants;
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_10_40;
 import org.hl7.fhir.convertors.context.ConversionContext10_40;
@@ -24,6 +22,8 @@ import org.hl7.fhir.r4.model.CodeSystem.CodeSystemContentMode;
 import org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r4.model.Enumeration;
 import org.hl7.fhir.r4.terminologies.CodeSystemUtilities;
+
+import java.util.List;
 
 public class ValueSet10_40 {
 

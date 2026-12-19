@@ -31,13 +31,9 @@ package org.hl7.fhir.utilities;
 
 
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
+import com.github.rjeschke.txtmark.Configuration;
+import com.github.rjeschke.txtmark.Processor;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.commonmark.Extension;
 import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.node.AbstractVisitor;
@@ -57,8 +53,12 @@ import org.commonmark.renderer.html.HtmlRenderer;
 import org.commonmark.renderer.html.UrlSanitizer;
 import org.commonmark.renderer.text.TextContentRenderer;
 
-import com.github.rjeschke.txtmark.Configuration;
-import com.github.rjeschke.txtmark.Processor;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class MarkDownProcessor {
 
@@ -107,6 +107,7 @@ public class MarkDownProcessor {
    * @return
    */
   // todo: dialect dependency?
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public boolean isProbablyMarkdown(String content, boolean mdIfParagrapghs) {
     if (content == null) {
       return false;
@@ -114,7 +115,6 @@ public class MarkDownProcessor {
     if (mdIfParagrapghs && content.contains("\n")) {
       return true;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = content.split("\\r?\\n");
     for (String s : lines) {
@@ -162,6 +162,7 @@ public class MarkDownProcessor {
   }
 
 
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Pattern <[a-z]+:\\S+> is safe for use")
   private boolean hasLink(String s) {
     int left = -1;
     int mid = -1;
@@ -185,7 +186,6 @@ public class MarkDownProcessor {
     // Detect autolinks, which should start with a scheme, followed by a colon, followed by some content. Whitespace
     // is not allowed and for practical purposes, the scheme is considered to consist of lowercase ASCII characters
     // only.
-    @SuppressWarnings("checkstyle:patternUsage")
     // Pattern <[a-z]+:\S+> is safe for use
     Pattern autolinkPattern = Pattern.compile("<[a-z]+:\\S+>");
     Matcher autolinkMatcher = autolinkPattern.matcher(s);
@@ -282,6 +282,34 @@ public class MarkDownProcessor {
     // in `a(line break)<script>...` it isn't in the code span after all, but html. If there's any html, keep every \
     String result = r.toString();
     return hasHtml(result) ? escaped : result;
+  }
+
+  /**
+   * The first html in the markdown, as CommonMark reads it (an html block or inline html: a tag, comment, declaration,
+   * CDATA section or processing instruction), or null if there's none. This is narrower than what preProcess() escapes:
+   * that also escapes text a browser would read as a tag but CommonMark doesn't (e.g. <patient|user|system>), which a
+   * markdown renderer shows as text anyway
+   */
+  public static String firstHtml(String markdown) {
+    if (markdown == null || markdown.indexOf('<') < 0) {
+      return null;
+    }
+    String[] found = new String[1];
+    Parser.builder().extensions(Collections.singleton(TablesExtension.create())).build().parse(markdown).accept(new AbstractVisitor() {
+      @Override
+      public void visit(HtmlBlock html) {
+        if (found[0] == null) {
+          found[0] = html.getLiteral();
+        }
+      }
+      @Override
+      public void visit(HtmlInline html) {
+        if (found[0] == null) {
+          found[0] = html.getLiteral();
+        }
+      }
+    });
+    return found[0];
   }
 
   private static boolean hasHtml(String markdown) {

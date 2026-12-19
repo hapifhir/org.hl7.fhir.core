@@ -31,9 +31,9 @@ package org.hl7.fhir.services.elementmodel;
 
 
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
-import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.services.terminology.SnomedExpressions;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.turtle.Turtle;

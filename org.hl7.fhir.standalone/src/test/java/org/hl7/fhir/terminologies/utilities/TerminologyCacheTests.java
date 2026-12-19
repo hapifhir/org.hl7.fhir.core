@@ -5,7 +5,6 @@ import com.google.gson.JsonParser;
 import org.apache.commons.io.IOUtils;
 import org.hl7.fhir.context.CacheTestUtils;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.utilities.formats.IParser;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.terminology.CacheToken;

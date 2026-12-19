@@ -3,19 +3,18 @@ package org.hl7.fhir.services.renderers;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.core.Enumerations.ConceptMapRelationship;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ConceptMap.*;
-import org.hl7.fhir.model.core.Enumerations.ConceptMapRelationship;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
-import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
@@ -1213,8 +1212,6 @@ public class ConceptMapRenderer extends TerminologyRenderer {
   private static MultipleMappingRow findExistingRowByTarget(List<MultipleMappingRow> rows, String system, String code, int i) {
     for (MultipleMappingRow row : rows) {
       for (MultipleMappingRowItem cells : row.rowSets) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean cellMatches = cells.cells.size() > i + 1 && cells.cells.get(i+1).matches(system, code);
         if (cellMatches) {
           return row;
@@ -1227,8 +1224,6 @@ public class ConceptMapRenderer extends TerminologyRenderer {
   private static MultipleMappingRow findExistingRowBySource(List<MultipleMappingRow> rows, String system, String code, int i) {
     for (MultipleMappingRow row : rows) {
       for (MultipleMappingRowItem cells : row.rowSets) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean cellMatchesSource = cells.cells.size() > i && cells.cells.get(i).matches(system, code);
         if (cellMatchesSource) {
           return row;

@@ -31,8 +31,8 @@ package org.hl7.fhir.validation.instance;
 
 
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.commons.lang3.StringUtils;
@@ -42,19 +42,17 @@ import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.Property;
 import org.hl7.fhir.model.ValidationInformation;
 import org.hl7.fhir.model.ValidationInformation.ValidationMode;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
-import org.hl7.fhir.model.core.ElementDefinition.*;
 import org.hl7.fhir.model.core.Enumeration;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.core.ElementDefinition.*;
 import org.hl7.fhir.model.core.Enumerations.BindingStrength;
 import org.hl7.fhir.model.core.Enumerations.CodeSystemContentMode;
-import org.hl7.fhir.model.core.ImplementationGuide.ImplementationGuideGlobalComponent;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.core.StructureDefinition.*;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.utilities.CodeSystemUtilities;
 import org.hl7.fhir.model.utilities.ResourceUtilities;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
@@ -65,10 +63,10 @@ import org.hl7.fhir.services.conformance.profile.ProfileUtilities.SourcedChildDe
 import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IOIDServices;
 import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.elementmodel.*;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
 import org.hl7.fhir.services.elementmodel.ParserBase.ValidationPolicy;
+import org.hl7.fhir.services.elementmodel.*;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.CollectionStatus;
 import org.hl7.fhir.services.fhirpath.FHIRLexer.FHIRLexerException;
@@ -85,7 +83,7 @@ import org.hl7.fhir.services.validation.*;
 import org.hl7.fhir.services.validation.constants.*;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.services.xver.XVerExtensionManager.XVerExtensionStatus;
-import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.utilities.HL7WorkGroups.HL7WorkGroup;
 import org.hl7.fhir.utilities.Utilities.DecimalStatus;
 import org.hl7.fhir.utilities.VersionUtilities.VersionURLInfo;
@@ -97,6 +95,8 @@ import org.hl7.fhir.utilities.json.model.JsonArray;
 import org.hl7.fhir.utilities.json.model.JsonElement;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.model.JsonProperty;
+import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
+import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
 import org.hl7.fhir.utilities.validation.IDigitalSignatureServices;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -106,38 +106,38 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
-import org.hl7.fhir.validation.BaseValidator;
-import org.hl7.fhir.validation.ValidatorSettings;
+import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.validation.ValidationFrame.ContentReferenceValidation;
 import org.hl7.fhir.validation.ai.CodeAndTextValidationRequest;
 import org.hl7.fhir.validation.ai.CodeAndTextValidationResult;
 import org.hl7.fhir.validation.ai.CodeAndTextValidator;
-import org.hl7.fhir.validation.codesystem.CodingsObserver;
-import org.hl7.fhir.validation.instance.type.*;
 import org.hl7.fhir.validation.instance.type.StructureMapValidator.VariableDefn;
 import org.hl7.fhir.validation.instance.type.StructureMapValidator.VariableSet;
+import org.hl7.fhir.validation.instance.type.*;
 import org.hl7.fhir.validation.instance.utils.*;
 import org.hl7.fhir.validation.service.model.HtmlInMarkdownCheck;
 import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
-import org.hl7.fhir.validation.service.utils.LaunchContextUtilities;
 import org.hl7.fhir.validation.service.utils.QuestionnaireMode;
-import org.hl7.fhir.validation.service.utils.UsageContextUtilities;
+import org.hl7.fhir.validation.*;
 import org.slf4j.Logger;
 import org.w3c.dom.Document;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.*;
 import java.util.Base64;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
+import java.util.*;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
@@ -153,26 +153,21 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
  * @author Grahame Grieve
  */
 @Slf4j
-public class InstanceValidator extends BaseValidator implements IResourceValidator {
+public class InstanceValidator extends BaseValidator  implements IResourceValidator {
 
   public static final String NON_WHITESPACE_REGEX = "\\S+";
 
   // the validator's own fixed expressions, compiled once: String.matches compiles the expression on every call,
   // and these are checked for every primitive of their type
-  @SuppressWarnings("checkstyle:patternUsage")
-  //simple character class, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "simple character class, safe")
   private static final Pattern NON_WHITESPACE = Pattern.compile(NON_WHITESPACE_REGEX);
-  @SuppressWarnings("checkstyle:patternUsage")
-  //anchored, non-overlapping alternation; FHIR dateTime format, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored, non-overlapping alternation; FHIR dateTime format, safe")
   private static final Pattern DATETIME_FORMAT = Pattern.compile("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?)?)?)?");
-  @SuppressWarnings("checkstyle:patternUsage")
-  //fixed-width, non-overlapping; FHIR time format, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "fixed-width, non-overlapping; FHIR time format, safe")
   private static final Pattern TIME_FORMAT = Pattern.compile("([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)");
-  @SuppressWarnings("checkstyle:patternUsage")
-  //anchored, non-overlapping alternation; FHIR date format, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored, non-overlapping alternation; FHIR date format, safe")
   private static final Pattern DATE_FORMAT = Pattern.compile("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1]))?)?");
-  @SuppressWarnings("checkstyle:patternUsage")
-  //anchored, non-overlapping alternation; FHIR instant format, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored, non-overlapping alternation; FHIR instant format, safe")
   private static final Pattern INSTANT_FORMAT = Pattern.compile("-?[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))");
   private final TranslationValidator translationValidator;
 
@@ -187,7 +182,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   private static final String EXECUTED_CONSTRAINT_LIST = "validator.executed.invariant.list";
   private static final String EXECUTION_ID = "validator.execution.id";
   private static final boolean STACK_TRACE = false;
-  private static final boolean SAVE_INTERMEDIARIES = false; // set this to true to get the intermediary formats while we are waiting for a UI around this z(SHC/SHL)
+  private static final boolean SAVE_INTERMEDIARIES = false; // set this to true to get the intermediary formats while we are waiting for a UI around this (ValidationFrame frame, SHC/SHL)
   
   private static final HashSet<String> NO_TX_SYSTEM_EXEMPT = new HashSet<>(Arrays.asList("http://loinc.org", "http://unitsofmeasure.org", "http://hl7.org/fhir/sid/icd-9-cm", "http://snomed.info/sct", "http://www.nlm.nih.gov/research/umls/rxnorm"));
   private static final HashSet<String> NO_HTTPS_LIST = new HashSet<>(Arrays.asList("https://loinc.org", "https://unitsofmeasure.org", "https://snomed.info/sct", "https://www.nlm.nih.gov/research/umls/rxnorm"));
@@ -407,14 +402,14 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         // through the fetch cache of the validation, like the reference validation - invariants such as 
         // 'http://.../ConceptMap/x'.resolve() may resolve the same URL many times. Like there, only
         // resources that were found are kept
-        Element cached = fetchCache.get(url);
+        Element cached = c.getFrame().getSession().getFetchCache().get(url);
         if (cached != null) {
           return cached;
         }
         try {
-          Element fetched = setParents(fetcher.fetch(InstanceValidator.this, c.getAppContext(), url));
+          Element fetched = setParents(fetcher.fetch(resourceValidator(), c.getAppContext(), url));
           if (fetched != null) {
-            fetchCache.put(url, fetched);
+            c.getFrame().getSession().getFetchCache().put(url, fetched);
           }
           return fetched;
         } catch (IOException e) {
@@ -458,7 +453,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
       }
       boolean ok = true;
-      for (StructureDefinition sd : igProfileSelector().profilesFor(ig, target, settings)) {
+      for (StructureDefinition sd : igProfileSelector().profilesFor(ig, target, ctxt.getFrame().getSettings())) {
         ok = conformsToStructureDefinition(ctxt, target, sd, url) && ok;
       }
       return ok;
@@ -472,7 +467,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         try {
           Element e = new ObjectConverter(context).convert((Resource) item);
           setParents(e);
-          self.validateResource(new ValidationContext(ctxt.getAppContext(), e), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, validationLanguage), null,
+          self.validateResource(new ValidationContext(ctxt.getFrame(), e), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null,
               mode, false, false);
         } catch (IOException e1) {
           throw new FHIRException(e1);
@@ -480,14 +475,14 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       } else if (item instanceof Element) {
         Element e = (Element) item;
         if (e.getSpecial() == SpecialElement.CONTAINED) {
-          self.validateResource(new ValidationContext(ctxt.getAppContext(), e, ctxt.getRootResource(), ctxt.getGroupingResource()), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, validationLanguage), null, mode, false, false);          
+          self.validateResource(new ValidationContext(ctxt.getFrame(), e, ctxt.getRootResource(), ctxt.getGroupingResource()), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
         } else if (e.getSpecial() != null) {
           // the entry is in the grouping resource (the Bundle) - which is the root when the Bundle is what's being
           // validated, but not when the check is made from inside one of its entries (#2749)
           Element grouping = ctxt.getGroupingResource() != null ? ctxt.getGroupingResource() : ctxt.getRootResource();
-          self.validateResource(new ValidationContext(ctxt.getAppContext(), e, e, grouping), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, validationLanguage), null, mode, false, false);          
+          self.validateResource(new ValidationContext(ctxt.getFrame(), e, e, grouping), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
         } else {
-          self.validateResource(new ValidationContext(ctxt.getAppContext(), e), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, validationLanguage), null, mode, false, false);
+          self.validateResource(new ValidationContext(ctxt.getFrame(), e), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
         }
       } else
         throw new NotImplementedException(context.formatMessage(I18nConstants.NOT_DONE_YET_VALIDATORHOSTSERVICESCONFORMSTOPROFILE_WHEN_ITEM_IS_NOT_AN_ELEMENT));
@@ -544,7 +539,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       // now it gets hard
       return null; // for now
     }
-
   }
   private FHIRPathEngine fpe;
 
@@ -553,87 +547,59 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
   // configuration items
-  private boolean anyExtensionsAllowed;
-  private boolean errorForUnknownProfiles;
-  private boolean noInvariantChecks;
-  private boolean wantInvariantInMessage;
-  private boolean hintAboutNonMustSupport;
-  private boolean showMessagesFromReferences;
-  @Getter
-  @Setter
-  private String validationLanguage;
-  private boolean noCheckAggregation;
-  private boolean wantCheckSnapshotUnchanged;
-  private boolean noUnicodeBiDiControlChars;
-  private HtmlInMarkdownCheck htmlInMarkdownCheck;
-  private boolean allowComments;
-  private boolean allowDoubleQuotesInFHIRPath;
- 
-  private List<ImplementationGuide> igs = new ArrayList<>();
-  private List<String> extensionDomains = new ArrayList<String>();
 
-  private IdStatus resourceIdRule;
-  private boolean allowXsiLocation;
 
-  // used during the build process to keep the overall volume of messages down
-  private boolean suppressLoincSnomedMessages;
-
-  @Getter @Setter
-  private ValidatorMaxMessages maxMessages = null;
-
-  // time tracking
-  @Setter
-  @Getter private ValidationTimeout timeout = null; // Default validation time out equal to 0 seconds (disabled)
-  private boolean noBindingMsgSuppressed;
-  private Map<String, Element> fetchCache = new HashMap<>();
-  private HashMap<Element, ResourceValidationTracker> resourceTracker = new HashMap<>();
-  private final Set<ContentReferenceValidation> activeContentReferenceValidations = new HashSet<>();
-  long time = 0;
-  long start = 0;
-  long lastlog = 0;
   @Nullable
   @Getter
-  private IHostApplicationServices externalHostServices;
-  private boolean noExtensibleWarnings;
-  private String serverBase;
+  private IHostApplicationServices externalHostServices; // code
 
-  private EnableWhenEvaluator myEnableWhenEvaluator = new EnableWhenEvaluator();
-  private String executionId;
+  private EnableWhenEvaluator myEnableWhenEvaluator = new EnableWhenEvaluator(); // code
   private IValidationProfileUsageTracker tracker;
-  private ValidatorHostServices validatorServices;
-  private boolean securityChecks;
-  private ProfileUtilities profileUtilities;
+  private ValidatorHostServices validatorServices; // code
+  private ProfileUtilities profileUtilities; // code
   private ImplementationGuideProfileSelector igProfileSelector;
 
   /** works out which profiles an IG makes apply to a resource, for conformsTo() naming an IG; made when first needed */
   private ImplementationGuideProfileSelector igProfileSelector() {
     if (igProfileSelector == null) {
-      igProfileSelector = new ImplementationGuideProfileSelector(context, profileUtilities);
+      igProfileSelector = new ImplementationGuideProfileSelector(context);
     }
     return igProfileSelector;
   }
-  private boolean crumbTrails;
-  private List<BundleValidationRule> bundleValidationRules = new ArrayList<>();
-  private QuestionnaireMode questionnaireMode;
-  private Map<String, CanonicalResourceLookupResult> crLookups = new HashMap<>();
-  private boolean logProgress;
-  private CodingsObserver codingObserver;
-  public List<ValidatedFragment> validatedContent;
-  public boolean testMode;
-  private boolean example ;
-  private IDigitalSignatureServices signatureServices;
-  private boolean unknownCodeSystemsCauseErrors;
-  private boolean noExperimentalContent;
-  private List<CodeAndTextValidationRequest> textsToCheck = new ArrayList<>();
-  private String aiService;
-  private Set<Integer> textsToCheckKeys = new HashSet<>();
-  private String cacheFolder;
-  private MatchetypeStatus matchetypeStatus = MatchetypeStatus.Disallowed;
-  private OIDUtilities oids;
 
-  public InstanceValidator(@Nonnull IWorkerContext theContext, @Nullable IHostApplicationServices hostServices, @Nullable XVerExtensionManager xverManager, @Nullable ValidatorSession session, @Nonnull ValidatorSettings settings) {
-    super(theContext, settings, xverManager, session);
-    start = System.currentTimeMillis();
+  /** the worker contexts loaded for other published versions of FHIR, by major.minor. See getContextForVersion */
+  private final Map<String, IWorkerContext> otherVersions = new ConcurrentHashMap<>();
+
+  /**
+   * the worker context for a published version of FHIR (major.minor): this one, or one loaded from the
+   * core package for that version. Each version is loaded once for the life of this validator, and
+   * two threads that ask for the same version at the same time load it once between them
+   */
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
+  public IWorkerContext getContextForVersion(String v) throws IOException {
+    if (v.equals(VersionUtilities.getMajMin(context.getFHIRVersion()))) { // v is major.minor only
+      return context;
+    }
+    try {
+      return otherVersions.computeIfAbsent(v, ver -> {
+        try {
+          FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().build();
+          NpmPackage npm = pcm.loadPackage(VersionUtilities.packageForVersion(ver));
+          return new SimpleWorkerContext.SimpleWorkerContextBuilder(context.getModelContext()).withAllowLoadingDuplicates(true)
+            .fromPackage(npm, ValidatorUtils.loaderForVersion(context.getModelContext(), ver), false);
+        } catch (IOException e) {
+          throw new UncheckedIOException(e);
+        }
+      });
+    } catch (UncheckedIOException e) {
+      throw e.getCause();
+    }
+  }
+  private IDigitalSignatureServices signatureServices; // code
+  private OIDUtilities oids; // codes
+
+  public InstanceValidator(@Nonnull IWorkerContext theContext, @Nullable IHostApplicationServices hostServices, @Nullable XVerExtensionManager xverManager) {
+    super(theContext, xverManager);
     this.externalHostServices = hostServices;
     this.profileUtilities = profileUtilities == null ? new ProfileUtilities(theContext, null, null) : profileUtilities;
     this.profileUtilities.setXver(xverManager);
@@ -642,216 +608,65 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     fpe.setHostServices(validatorServices);
     if (theContext.getFHIRVersion().startsWith("3.0") || theContext.getFHIRVersion().startsWith("1.0"))
       fpe.setLegacyMode(true);
-    settings.setSource(Source.InstanceValidator);
     fpe.setDoNotEnforceAsSingletonRule(!VersionUtilities.isR5Plus(theContext.getFHIRVersion()));
-    fpe.setAllowDoubleQuotes(allowDoubleQuotesInFHIRPath);
-    codingObserver = new CodingsObserver(theContext, settings, xverManager, session);
     oids = new OIDUtilities();
     translationValidator = new TranslationValidator(this);
-  }
-
-  public void initializeFromParameters(InstanceValidatorParameters parameters) {
-    setHintAboutNonMustSupport(parameters.isHintAboutNonMustSupport());
-    getExtensionDomains().clear();
-    for (String extension : parameters.getExtensions()) {
-      if ("any".equals(extension)) {
-        setAnyExtensionsAllowed(true);
-      } else {
-        extensionDomains.add(extension);
-      }
-    }
-    setNoInvariantChecks(parameters.isNoInvariants());
-    setWantInvariantInMessage(parameters.isWantInvariantsInMessages());
-
-    setAssumeValidRestReferences(parameters.isAssumeValidRestReferences());
-    setSecurityChecks(parameters.isSecurityChecks());
-    setCrumbTrails(parameters.isCrumbTrails());
-    setEnforceAggregationOutsideBundles(parameters.getEnforceAggregationOutsideBundles());
-
-    setForPublication(parameters.isForPublication());
-    setAllowExamples(parameters.isAllowExampleUrls());
-
-    setShowMessagesFromReferences(parameters.isShowMessagesFromReferences());
-
-    getBundleValidationRules().addAll(parameters.getBundleValidationRules());
-    setQuestionnaireMode(parameters.getQuestionnaireMode());
-    getSettings().setLevel(parameters.getLevel());
-    setHtmlInMarkdownCheck(parameters.getHtmlInMarkdownCheck());
-    setBestPracticeWarningLevel(parameters.getBestPracticeLevel());
-    setAllowDoubleQuotesInFHIRPath(parameters.isAllowDoubleQuotesInFHIRPath());
-    setNoUnicodeBiDiControlChars(parameters.isNoUnicodeBiDiControlChars());
-    setDoImplicitFHIRPathStringConversion(parameters.isDoImplicitFHIRPathStringConversion());
-    setFhirPathTypesCaseInsensitive(parameters.isFhirPathTypesCaseInsensitive());
-    setJurisdiction(CodeSystemUtilities.readCoding(parameters.getJurisdiction()));
-    getSettings().getUsageContexts().clear(); // should be empty - the settings are fresh - but this method is public
-    for (String usage : parameters.getUsages()) {
-      getSettings().getUsageContexts().add(UsageContextUtilities.parseUsageContext(usage));
-    }
-    getSettings().getLaunchContexts().clear();
-    for (String launchContext : parameters.getLaunchContexts()) {
-      LaunchContextUtilities.addLaunchContext(getSettings().getLaunchContexts(), launchContext);
-    }
-
-    setUnknownCodeSystemsCauseErrors(parameters.isUnknownCodeSystemsCauseErrors());
-    setNoExperimentalContent(parameters.isNoExperimentalContent());
-    getSettings().setCodeSystemValidationSizeLimit(parameters.getCodeSystemValidationSizeLimit());
-    setMaxMessages(parameters.getMaxValidationMessages());
-    setTimeout(parameters.getTimeout());
-
-    setResourceIdRule(parameters.getResourceIdRule());
-  }
-
-  @Override
-  public boolean isNoExtensibleWarnings() {
-    return noExtensibleWarnings;
-  }
-
-  @Override
-  public IResourceValidator setNoExtensibleWarnings(boolean noExtensibleWarnings) {
-    this.noExtensibleWarnings = noExtensibleWarnings;
-    return this;
-  }
-
-  @Override
-  public boolean isShowMessagesFromReferences() {
-    return showMessagesFromReferences;
-  }
-
-  @Override
-  public void setShowMessagesFromReferences(boolean showMessagesFromReferences) {
-    this.showMessagesFromReferences = showMessagesFromReferences;
-  }
-
-  @Override
-  public boolean isNoInvariantChecks() {
-    return noInvariantChecks;
-  }
-
-  @Override
-  public IResourceValidator setNoInvariantChecks(boolean value) {
-    this.noInvariantChecks = value;
-    return this;
-  }
-
-  @Override
-  public boolean isWantInvariantInMessage() {
-    return wantInvariantInMessage;
-  }
-
-  @Override
-  public IResourceValidator setWantInvariantInMessage(boolean wantInvariantInMessage) {
-    this.wantInvariantInMessage = wantInvariantInMessage;
-    return this;
   }
 
   public IValidationProfileUsageTracker getTracker() {
     return this.tracker;
   }
 
-  public IResourceValidator setTracker(IValidationProfileUsageTracker value) {
+  public InstanceValidator setTracker(IValidationProfileUsageTracker value) {
     this.tracker = value;
     return this;
   }
 
 
-  public boolean isHintAboutNonMustSupport() {
-    return hintAboutNonMustSupport;
-  }
-
-  public void setHintAboutNonMustSupport(boolean hintAboutNonMustSupport) {
-    this.hintAboutNonMustSupport = hintAboutNonMustSupport;
-  }
-
-  public boolean isAssumeValidRestReferences() {
-    return settings.isAssumeValidRestReferences();
-  }
-
   /**
-   * Infer the resource type of an unresolved RESTful reference (Patient/123) from its URL. This does not turn off
-   * checking that references resolve - that's the reference policy (setPolicyAdvisor). See
-   * InstanceValidatorParameters.assumeValidRestReferences
+   * The FHIRPath engine is shared by every call, but three of its flags are settings, which belong to the call.
+   * Each call sets them as it starts. That is only right while one call runs at a time - see the open issues
+   * in BaseValidator
    */
-  public void setAssumeValidRestReferences(boolean value) {
-    settings.setAssumeValidRestReferences(value);
+  private void applyFHIRPathSettings(ValidationFrame frame) {
+    fpe.setAllowDoubleQuotes(frame.getSettings().isAllowDoubleQuotesInFHIRPath());
+    fpe.setDoImplicitStringConversion(frame.getSettings().isDoImplicitFHIRPathStringConversion());
+    fpe.setFhirPathTypesCaseInsensitive(frame.getSettings().isFhirPathTypesCaseInsensitive());
   }
 
-  public Boolean getEnforceAggregationOutsideBundles() {
-    return settings.getEnforceAggregationOutsideBundles();
-  }
-
-  public void setEnforceAggregationOutsideBundles(Boolean value) {
-    settings.setEnforceAggregationOutsideBundles(value);
-  }
-
-  public boolean isAllowComments() {
-    return allowComments;
-  }
-
-  public void setAllowComments(boolean allowComments) {
-    this.allowComments = allowComments;
-  }
-
-  public boolean isCrumbTrails() {
-    return crumbTrails;
-  }
-
-  public void setCrumbTrails(boolean crumbTrails) {
-    this.crumbTrails = crumbTrails;
-  }
-
-  public boolean isDoImplicitFHIRPathStringConversion() {
-    return fpe.isDoImplicitStringConversion();
-  }
-
-  public void setDoImplicitFHIRPathStringConversion(boolean doImplicitFHIRPathStringConversion) {
-    fpe.setDoImplicitStringConversion(doImplicitFHIRPathStringConversion);
-  }
-
-  /**
-   * Whether FHIR type names in FHIRPath is, as and ofType match whatever their case (String is FHIR.string): see
-   * FHIRPathEngine.setFhirPathTypesCaseInsensitive. Strongly discouraged - other FHIRPath engines won't do this
-   */
-  public boolean isFhirPathTypesCaseInsensitive() {
-    return fpe.isFhirPathTypesCaseInsensitive();
-  }
-
-  public void setFhirPathTypesCaseInsensitive(boolean fhirPathTypesCaseInsensitive) {
-    fpe.setFhirPathTypesCaseInsensitive(fhirPathTypesCaseInsensitive);
-  }
-
-  private boolean allowUnknownExtension(String url) {
-    if ((settings.isAllowExamples() && (url.contains("example.org") || url.contains("acme.com"))) || url.contains("nema.org") || url.startsWith("http://hl7.org/fhir/tools/StructureDefinition/") || url.equals("http://hl7.org/fhir/StructureDefinition/structuredefinition-expression"))
+  private boolean allowUnknownExtension(ValidationFrame frame, String url) {
+    if ((frame.getSettings().isAllowExamplesInReferences() && (url.contains("example.org") || url.contains("acme.com"))) || url.contains("nema.org") || url.startsWith("http://hl7.org/fhir/tools/StructureDefinition/") || url.equals("http://hl7.org/fhir/StructureDefinition/structuredefinition-expression"))
       // Added structuredefinition-expression explicitly because it wasn't defined in the version of the spec it needs to be used with
       return true;
-    for (String s : extensionDomains)
+    for (String s : frame.getSettings().getExtensionDomains())
       if (url.startsWith(s))
         return true;
-    return anyExtensionsAllowed;
+    return frame.getSettings().isAnyExtensionsAllowed();
   }
 
-  private boolean isKnownExtension(String url) {
+  private boolean isKnownExtension(ValidationFrame frame, String url) {
     // Added structuredefinition-expression and following extensions explicitly because they weren't defined in the version of the spec they need to be used with
-    if ((settings.isAllowExamples() && (url.contains("example.org") || url.contains("acme.com"))) || url.contains("nema.org") || 
+    if ((frame.getSettings().isAllowExamplesInReferences() && (url.contains("example.org") || url.contains("acme.com"))) || url.contains("nema.org") || 
         url.startsWith("http://hl7.org/fhir/tools/StructureDefinition/") || url.equals("http://hl7.org/fhir/StructureDefinition/structuredefinition-expression") ||
         url.equals("http://hl7.org/fhir/StructureDefinition/codesystem-properties-mode"))
       return true;
-    for (String s : extensionDomains)
+    for (String s : frame.getSettings().getExtensionDomains())
       if (url.startsWith(s))
         return true;
     return false;
   }
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, InputStream stream, FhirFormat format) throws FHIRException {
-    return validate(appContext, errors, stream, format, new ArrayList<>());
+
+
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, InputStream stream, FhirFormat format) throws FHIRException {
+    return validate(frame, stream, format, new ArrayList<>());
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, InputStream stream, FhirFormat format, String profile) throws FHIRException {
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, InputStream stream, FhirFormat format, String profile) throws FHIRException {
     ArrayList<StructureDefinition> profiles = new ArrayList<>();
     if (profile != null) {
       profiles.add(getSpecifiedProfile(profile));
     }
-    return validate(appContext, errors, stream, format, profiles);
+    return validate(frame, stream, format, profiles);
   }
 
   private StructureDefinition getSpecifiedProfile(String profile) {
@@ -862,8 +677,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return sd;
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, InputStream stream, FhirFormat format, List<StructureDefinition> profiles) throws FHIRException {
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, InputStream stream, FhirFormat format, List<StructureDefinition> profiles) throws FHIRException {
     ParserBase parser = Manager.makeParser(context, format);
     List<StructureDefinition> logicals = new ArrayList<>();
     for (StructureDefinition sd : profiles) {
@@ -872,30 +686,32 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       }
     }
     if (logicals.size() > 0) {
-      if (rulePlural(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, "Configuration", logicals.size() == 1, logicals.size(), I18nConstants.MULTIPLE_LOGICAL_MODELS, ResourceUtilities.listUrls(logicals))) {
+      if (rulePlural(frame, frame.getErrors(), NO_RULE_DATE, IssueType.BUSINESSRULE, "Configuration", logicals.size() == 1, logicals.size(), I18nConstants.MULTIPLE_LOGICAL_MODELS, ResourceUtilities.listUrls(logicals))) {
         parser.setLogical(logicals.get(0));              
       } 
     }
     if (parser instanceof XmlParser) {
-      ((XmlParser) parser).setAllowXsiLocation(allowXsiLocation);
+      ((XmlParser) parser).setAllowXsiLocation(frame.getSettings().isAllowXsiLocation());
     }
     parser.setupValidation(ValidationPolicy.EVERYTHING);
     if (parser instanceof XmlParser) {
-      ((XmlParser) parser).setAllowXsiLocation(allowXsiLocation);
+      ((XmlParser) parser).setAllowXsiLocation(frame.getSettings().isAllowXsiLocation());
     }
     if (parser instanceof JsonParser) {
-      ((JsonParser) parser).setAllowComments(allowComments);
+      ((JsonParser) parser).setAllowComments(frame.getSettings().isAllowComments());
     }
     parser.setSignatureServices(signatureServices);
     
     long t = System.nanoTime();
-    validatedContent = null;
+    frame.setValidatedContent(null);
+    List<ValidatedFragment> validatedContent = null;
     try {
       validatedContent = parser.parse(stream);
     } catch (IOException e1) {
       throw new FHIRException(e1);
     }
-    timeTracker.load(t);
+    frame.setValidatedContent(validatedContent);
+    frame.getTimeTracker().load(t);
     if (validatedContent != null && !validatedContent.isEmpty()) {
       if (SAVE_INTERMEDIARIES) {
         int index = 0;
@@ -908,16 +724,23 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       if (url != null) {
         StructureDefinition sd =profileUtilities.findProfileStr(url, null); // #TODO fix version references;
         if (sd == null) {
-          rule(errors, NO_RULE_DATE, IssueType.NOTFOUND, "Payload", false, "Implied profile "+url+" not known to validator");          
+          rule(frame, frame.getErrors(), NO_RULE_DATE, IssueType.NOTFOUND, "Payload", false, "Implied profile "+url+" not known to validator");          
         } else {
           profiles.add(sd);
         }
       }
+      List<ValidationMessage> errors = frame.getErrors();
       for (ValidatedFragment ne : validatedContent) {
+        // the fragment's list holds its parse errors at this point. The caller gets those first, and then
+        // the messages from validating the fragment go to the caller and are copied to the fragment
+        errors.addAll(ne.getErrors());
         if (ne.getElement() != null) {
-          validate(appContext, ne.getErrors(), validatedContent.size() > 1 ? ne.path() : null, ne.getElement(), profiles);
-        } 
-        errors.addAll(ne.getErrors());         
+          int mark = errors.size();
+          validate(frame, validatedContent.size() > 1 ? ne.path() : null, ne.getElement(), profiles);
+          if (errors.size() > mark) {
+            ne.getErrors().addAll(new ArrayList<>(errors.subList(mark, errors.size())));
+          }
+        }
       }
     }
     return (validatedContent == null || validatedContent.isEmpty()) ? null : validatedContent.get(0).getElement(); // todo: this is broken, but fixing it really complicates things elsewhere, so we do this for now
@@ -936,148 +759,134 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, Resource resource) throws FHIRException {
-    return validate(appContext, errors, resource, new ArrayList<>());
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, Resource resource) throws FHIRException {
+    return validate(frame, resource, new ArrayList<>());
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, Resource resource, String profile) throws FHIRException {
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, Resource resource, String profile) throws FHIRException {
     ArrayList<StructureDefinition> profiles = new ArrayList<>();
     if (profile != null) {
       profiles.add(getSpecifiedProfile(profile));
     }
-    return validate(appContext, errors, resource, profiles);
+    return validate(frame, resource, profiles);
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, Resource resource, List<StructureDefinition> profiles) throws FHIRException {
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, Resource resource, List<StructureDefinition> profiles) throws FHIRException {
     long t = System.nanoTime();
     Element e = new ResourceParser(context).parse(resource);
-    timeTracker.load(t);
-    validate(appContext, errors, null, e, profiles);
+    frame.getTimeTracker().load(t);
+    validate(frame, null, e, profiles);
     return e;
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, org.w3c.dom.Element element) throws FHIRException {
-    return validate(appContext, errors, element, new ArrayList<>());
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, org.w3c.dom.Element element) throws FHIRException {
+    return validate(frame, element, new ArrayList<>());
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, org.w3c.dom.Element element, String profile) throws FHIRException {
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, org.w3c.dom.Element element, String profile) throws FHIRException {
     ArrayList<StructureDefinition> profiles = new ArrayList<>();
     if (profile != null) {
       profiles.add(getSpecifiedProfile(profile));
     }
-    return validate(appContext, errors, element, profiles);
+    return validate(frame, element, profiles);
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, org.w3c.dom.Element element, List<StructureDefinition> profiles) throws FHIRException {
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, org.w3c.dom.Element element, List<StructureDefinition> profiles) throws FHIRException {
     XmlParser parser = new XmlParser(context);
     parser.setupValidation(ValidationPolicy.EVERYTHING);
     long t = System.nanoTime();
     Element e;
     try {
-      e = parser.parse(errors, element);
+      e = parser.parse(frame.getErrors(), element);
     } catch (IOException e1) {
       throw new FHIRException(e1);
     }
-    timeTracker.load(t);
+    frame.getTimeTracker().load(t);
     if (e != null) {
-      validate(appContext, errors, null, e, profiles);
+      validate(frame, null, e, profiles);
     }
     return e;
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, Document document) throws FHIRException {
-    return validate(appContext, errors, document, new ArrayList<>());
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, Document document) throws FHIRException {
+    return validate(frame, document, new ArrayList<>());
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, Document document, String profile) throws FHIRException {
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, Document document, String profile) throws FHIRException {
     ArrayList<StructureDefinition> profiles = new ArrayList<>();
     if (profile != null) {
       profiles.add(getSpecifiedProfile(profile));
     }
-    return validate(appContext, errors, document, profiles);
+    return validate(frame, document, profiles);
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, Document document, List<StructureDefinition> profiles) throws FHIRException {
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, Document document, List<StructureDefinition> profiles) throws FHIRException {
     XmlParser parser = new XmlParser(context);
     parser.setupValidation(ValidationPolicy.EVERYTHING);
     long t = System.nanoTime();
     Element e;
     try {
-      e = parser.parse(errors, document);
+      e = parser.parse(frame.getErrors(), document);
     } catch (IOException e1) {
       throw new FHIRException(e1);
     }
-    timeTracker.load(t);
+    frame.getTimeTracker().load(t);
     if (e != null)
-      validate(appContext, errors, null, e, profiles);
+      validate(frame, null, e, profiles);
     return e;
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, JsonObject object) throws FHIRException {
-    return validate(appContext, errors, object, new ArrayList<>());
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, JsonObject object) throws FHIRException {
+    return validate(frame, object, new ArrayList<>());
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, JsonObject object, String profile) throws FHIRException {
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, JsonObject object, String profile) throws FHIRException {
     ArrayList<StructureDefinition> profiles = new ArrayList<>();
     if (profile != null) {
       profiles.add(getSpecifiedProfile(profile));
     }
-    return validate(appContext, errors, object, profiles);
+    return validate(frame, object, profiles);
   }
 
-  @Override
-  public org.hl7.fhir.services.elementmodel.Element validate(Object appContext, List<ValidationMessage> errors, JsonObject object, List<StructureDefinition> profiles) throws FHIRException {
+  public org.hl7.fhir.services.elementmodel.Element validate(ValidationFrame frame, JsonObject object, List<StructureDefinition> profiles) throws FHIRException {
     JsonParser parser = new JsonParser(context, new ProfileUtilities(context, null, null, fpe));
     parser.setupValidation(ValidationPolicy.EVERYTHING);
     long t = System.nanoTime();
-    Element e = parser.parse(errors, object);
-    timeTracker.load(t);
+    Element e = parser.parse(frame.getErrors(), object);
+    frame.getTimeTracker().load(t);
     if (e != null)
-      validate(appContext, errors, null, e, profiles);
+      validate(frame, null, e, profiles);
     return e;
   }
 
-  @Override
-  public void validate(Object appContext, List<ValidationMessage> errors, String initialPath, Element element) throws FHIRException {
-    validate(appContext, errors, initialPath, element, new ArrayList<>());
+  public void validate(ValidationFrame frame, String initialPath, Element element) throws FHIRException {
+    validate(frame, initialPath, element, new ArrayList<>());
   }
 
-  @Override
-  public void validate(Object appContext, List<ValidationMessage> errors, String initialPath, Element element, String profile) throws FHIRException {
+  public void validate(ValidationFrame frame, String initialPath, Element element, String profile) throws FHIRException {
     ArrayList<StructureDefinition> profiles = new ArrayList<>();
     if (profile != null) {
       profiles.add(getSpecifiedProfile(profile));
     }
-    validate(appContext, errors, initialPath, element, profiles);
+    validate(frame, initialPath, element, profiles);
   }
 
-  @Override
-  public void validate(Object appContext, List<ValidationMessage> errors, String path, Element element, List<StructureDefinition> profiles) throws FHIRException {
+  public void validate(ValidationFrame frame, String path, Element element, List<StructureDefinition> profiles) throws FHIRException {
     // this is the main entry point; all the other public entry points end up coming here...
     // so the first thing to do is to clear the internal state
-    clearInternalState(element, profiles);
+    clearInternalState(frame, element, profiles);
+    List<ValidationMessage> errors = frame.getErrors();
 
     try {
       // If this is already a bounded list, or we're not limiting message size, don't bother wrapping it.
-      List<ValidationMessage> sizeLimitedErrors = maxMessages == null || errors instanceof BoundedSizeList
+      List<ValidationMessage> sizeLimitedErrors = frame.getSettings().getMaxMessages() == null || errors instanceof BoundedSizeList
         ? errors
-        : new BoundedSizeList<>(errors, maxMessages.getMaxMessages());
+        : new BoundedSizeList<>(errors, frame.getSettings().getMaxMessages().getMaxMessages());
 
       long overallStartTime = System.nanoTime();
-      NodeStack stack = new NodeStack(context, null, element, validationLanguage);
+      NodeStack stack = new NodeStack(context, null, element, frame.getSettings().getValidationLanguage());
       if (profiles == null || profiles.isEmpty()) {
-        validateResource(new ValidationContext(appContext, element), sizeLimitedErrors, element, element, null, resourceIdRule, stack.resetIds(), null, new ValidationMode(ValidationInformation.ValidationReason.Validation, ValidationInformation.ProfileSource.BaseDefinition), false, false);
+        validateResource(new ValidationContext(frame, element), sizeLimitedErrors, element, element, null, frame.getSettings().getResourceIdRule(), stack.resetIds(), null, new ValidationMode(ValidationInformation.ValidationReason.Validation, ValidationInformation.ProfileSource.BaseDefinition), false, false);
       } else {
         int i = 0;
         while (i < profiles.size()) {
@@ -1086,7 +895,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
             for (Extension ext : sd.getExtensionsByUrl(ExtensionDefinitions.EXT_SD_IMPOSE_PROFILE)) {
               StructureDefinition dep = context.fetchResource( StructureDefinition.class, ext.getValue().primitiveValue(), ExtensionUtilities.getVersionResolutionRules(ext.getValue()), null, sd);
               if (dep == null) {
-                warning(sizeLimitedErrors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_DEPENDS_NOT_RESOLVED, ext.getValue().primitiveValue(), sd.getVersionedUrl());
+                warning(frame, sizeLimitedErrors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_DEPENDS_NOT_RESOLVED, ext.getValue().primitiveValue(), sd.getVersionedUrl());
               } else if (!profiles.contains(dep)) {
                 profiles.add(dep);
               }
@@ -1096,18 +905,17 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
         for (StructureDefinition defn : profiles) {
           stack.getIds().clear();
-          validateResource(new ValidationContext(appContext, element), sizeLimitedErrors, element, element, defn, resourceIdRule, stack.resetIds(), null, new ValidationMode(ValidationInformation.ValidationReason.Validation, ValidationInformation.ProfileSource.ConfigProfile), false, false);
+          validateResource(new ValidationContext(frame, element), sizeLimitedErrors, element, element, defn, frame.getSettings().getResourceIdRule(), stack.resetIds(), null, new ValidationMode(ValidationInformation.ValidationReason.Validation, ValidationInformation.ProfileSource.ConfigProfile), false, false);
         }
       }
-      if (hintAboutNonMustSupport && !profiles.isEmpty()) {
-        checkElementUsage(sizeLimitedErrors, element, stack);
+      if (frame.getSettings().isHintAboutNonMustSupport() && !profiles.isEmpty()) {
+        checkElementUsage(frame, sizeLimitedErrors, element, stack);
       }
-      codingObserver.finish(sizeLimitedErrors, stack);
-      sizeLimitedErrors.removeAll(messagesToRemove);
-      timeTracker.overall(overallStartTime);
-      validateCodeAndTextWithAI(sizeLimitedErrors, stack);
+      sizeLimitedErrors.removeAll(frame.getMessagesToRemove());
+      frame.getTimeTracker().overall(overallStartTime);
+      validateCodeAndTextWithAI(frame, sizeLimitedErrors, stack);
 
-      if (settings.isDebug()) {
+      if (frame.getSettings().isDebug()) {
         try {
           debugElement(element, log);
         } catch (IOException e) {
@@ -1117,78 +925,74 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
     catch (BoundedSizeList.BoundsExceededException boundsExceededException) {
       // Validation size limit exceeded.
-      final String formattedMessage = context.formatMessage(I18nConstants.VALIDATION_MAX_MESSAGES_EXCEEDED, boundsExceededException.getMaxSize(), maxMessages.getSource());
+      final String formattedMessage = context.formatMessage(I18nConstants.VALIDATION_MAX_MESSAGES_EXCEEDED, boundsExceededException.getMaxSize(), frame.getSettings().getMaxMessages().getSource());
       ValidationMessage validationMessage = new ValidationMessage(Source.InstanceValidator, IssueType.PROCESSING, element.line(), element.col(), element.getName(),
         formattedMessage, IssueSeverity.WARNING);
       errors.set(errors.size() - 1, validationMessage);
     }
     catch (TimeoutException te) {
       // Validation time out exceeded
-      final String formattedMessage = context.formatMessage(I18nConstants.VALIDATION_TIMEOUT_EXCEEDED, te.getTimeout(), timeout.getSource());
+      final String formattedMessage = context.formatMessage(I18nConstants.VALIDATION_TIMEOUT_EXCEEDED, te.getTimeout(), frame.getSettings().getTimeout().getSource());
       ValidationMessage validationMessage = new ValidationMessage(Source.InstanceValidator, IssueType.PROCESSING, element.line(), element.col(), element.getName(),
           formattedMessage, IssueSeverity.WARNING);
 
       errors.add(validationMessage);
     }
-    finally {
-      session.getObjects().remove(ValidatorSession.MESSAGE_POSITION_INDEXES);
-    }
   }
 
-  private void validateCodeAndTextWithAI(List<ValidationMessage> errors, NodeStack stack) {
-    if (aiService == null) {
+  private void validateCodeAndTextWithAI(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack) {
+    if (frame.getSettings().getAiService() == null) {
       return;
     }
-    if (textsToCheck.isEmpty()) {
+    // only the texts found since the last check: a call that validates several fragments checks after each one
+    List<CodeAndTextValidationRequest> texts = frame.getTextsToCheck();
+    int from = frame.getTextsChecked();
+    frame.setTextsChecked(texts.size());
+    if (from >= texts.size()) {
       return;
     }
       long aiStartTime = System.nanoTime();
       List<CodeAndTextValidationRequest> list = new ArrayList<>();
-      for (CodeAndTextValidationRequest tt : textsToCheck) {
+      for (CodeAndTextValidationRequest tt : new ArrayList<>(texts.subList(from, texts.size()))) {
         // a copy: these are just for this check, not the validator's own settings (#2850)
-        ValidationResult vr = context.validateCode(settings.copy().setDisplayWarningMode(false).setLanguages(tt.getLang()), tt.getSystem(), null, tt.getCode(), tt.getText());
+        ValidationResult vr = context.validateCode(frame.getSettings().copy().setDisplayWarningMode(false).setLanguages(tt.getLang()), tt.getSystem(), null, tt.getCode(), tt.getText());
         if (!vr.isOk()) {
           list.add(tt);
         }
       }
       if (!list.isEmpty()) {
-        CodeAndTextValidator ctv = new CodeAndTextValidator(cacheFolder, aiService);
+        CodeAndTextValidator ctv = new CodeAndTextValidator(frame.getSettings().getCacheFolder(), frame.getSettings().getAiService());
         List<CodeAndTextValidationResult> results = null;
         try {
           results = ctv.validateCodings(list);
         } catch (Exception e) {
           if (e.getCause() != null && e.getCause() instanceof HTTPResultException) {
-            warning(errors, "2025-01-14", IssueType.EXCEPTION, stack, false,
+            warning(frame, errors, "2025-01-14", IssueType.EXCEPTION, stack, false,
                 I18nConstants.VALIDATION_AI_FAILED_LOG, e.getMessage(), ((HTTPResultException)e.getCause()).logPath);
           } else {
-            warning(errors, "2025-01-14", IssueType.EXCEPTION, stack, false,
+            warning(frame, errors, "2025-01-14", IssueType.EXCEPTION, stack, false,
                 I18nConstants.VALIDATION_AI_FAILED, e.getMessage());
           }
         }
         if (results != null) {
           for (CodeAndTextValidationResult vr : results) {
             if (!vr.isValid()) {
-              warning(errors, "2025-01-14", IssueType.BUSINESSRULE, vr.getRequest().getLocation().line(), vr.getRequest().getLocation().col(), vr.getRequest().getLocation().getLiteralPath(), false,
+              warning(frame, errors, "2025-01-14", IssueType.BUSINESSRULE, vr.getRequest().getLocation().line(), vr.getRequest().getLocation().col(), vr.getRequest().getLocation().getLiteralPath(), false,
                   I18nConstants.VALIDATION_AI_TEXT_CODE, vr.getRequest().getCode(), vr.getRequest().getText(), vr.getConfidence(), vr.getExplanation());
             }
           }
         }
       }
-      timeTracker.ai(aiStartTime);
+      frame.getTimeTracker().ai(aiStartTime);
   }
 
-  protected void clearInternalState(Element element, List<StructureDefinition> profiles) {
-    fetchCache.clear();
-    fetchCache.put(element.fhirType() + "/" + element.getIdBase(), element);
-    resourceTracker.clear();
-    activeContentReferenceValidations.clear();
-    trackedMessages.clear();
-    messagesToRemove.clear();
-    session.getObjects().remove(ValidatorSession.MESSAGE_POSITION_INDEXES);
-    executionId = UUID.randomUUID().toString();
+  protected void clearInternalState(ValidationFrame frame, Element element, List<StructureDefinition> profiles) {
+    frame.getSession().getFetchCache().put(element.fhirType() + "/" + element.getIdBase(), element);
     setParents(element);
+    // temporary work around - will be removed in the next round, but we're doing things in order
+    applyFHIRPathSettings(frame);
     // Start validation time out tracker; set timeout to global setting (default 0 if null)
-    timeTracker.initializeValidationTimeout(timeout == null ? 0 : timeout.getTimeoutMillis());
+    frame.getTimeTracker().initializeValidationTimeout(frame.getSettings().getTimeout() == null ? 0 : frame.getSettings().getTimeout().getTimeoutMillis());
   }
 
   protected void debugElement(Element element, Logger log) throws IOException {
@@ -1198,9 +1002,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     element.printToOutput(printStream);
     log.debug(outputStream.toString());
   }
-  private void checkElementUsage(List<ValidationMessage> errors, Element element, NodeStack stack) throws TimeoutException {
+  private void checkElementUsage(ValidationFrame frame, List<ValidationMessage> errors, Element element, NodeStack stack) throws TimeoutException {
 
-    timeTracker.checkValidationTimeoutExceeded();
+    frame.getTimeTracker().checkValidationTimeoutExceeded();
 
     if (element.getPath()==null
       || (element.getName().equals("id")  && !element.getPath().substring(0, element.getPath().length()-3).contains("."))
@@ -1209,7 +1013,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     String hasFixed = element.getUserString(UserDataNames.keyview_hasFixed);
     if (element.getPath().contains(".") && (hasFixed== null || !hasFixed.equals("Y"))) {
       String elementUsage = element.getUserString(UserDataNames.keyview_elementSupported);
-      hint(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), elementUsage != null && (elementUsage.equals("Y") || elementUsage.equals("NA")), I18nConstants.MUSTSUPPORT_VAL_MUSTSUPPORT, element.getName(), element.getProperty().getStructure().getVersionedUrl());
+      hint(frame, errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), elementUsage != null && (elementUsage.equals("Y") || elementUsage.equals("NA")), I18nConstants.MUSTSUPPORT_VAL_MUSTSUPPORT, element.getName(), element.getProperty().getStructure().getVersionedUrl());
       if (elementUsage==null || !elementUsage.equals("Y"))
         return;
     }
@@ -1224,7 +1028,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           elementCount = 1;
           prevName = ce.getName();
         }
-        checkElementUsage(errors, ce, stack.push(ce, elementCount, null, null));
+        checkElementUsage(frame, errors, ce, stack.push(ce, elementCount, null, null));
       }
     }
   }
@@ -1234,14 +1038,14 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return res;
   }
 
-  private boolean checkAddress(List<ValidationMessage> errors, String path, Element focus, Address fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkAddress(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Address fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".use", focus.getNamedChild("use", false), fixed.getUseElement(), fixedSource, "use", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".text", focus.getNamedChild("text", false), fixed.getTextElement(), fixedSource, "text", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".city", focus.getNamedChild("city", false), fixed.getCityElement(), fixedSource, "city", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".state", focus.getNamedChild("state", false), fixed.getStateElement(), fixedSource, "state", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".country", focus.getNamedChild("country", false), fixed.getCountryElement(), fixedSource, "country", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".zip", focus.getNamedChild("zip", false), fixed.getPostalCodeElement(), fixedSource, "postalCode", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".use", focus.getNamedChild("use", false), fixed.getUseElement(), fixedSource, "use", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".text", focus.getNamedChild("text", false), fixed.getTextElement(), fixedSource, "text", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".city", focus.getNamedChild("city", false), fixed.getCityElement(), fixedSource, "city", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".state", focus.getNamedChild("state", false), fixed.getStateElement(), fixedSource, "state", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".country", focus.getNamedChild("country", false), fixed.getCountryElement(), fixedSource, "country", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".zip", focus.getNamedChild("zip", false), fixed.getPostalCodeElement(), fixedSource, "postalCode", focus, pattern, context) && ok;
 
     List<Element> lines = new ArrayList<Element>();
     focus.getNamedChildren("line", lines);
@@ -1249,7 +1053,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     
     if (pattern) {
       lineSizeCheck = lines.size() >= fixed.getLineList().size();
-      if (rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, lineSizeCheck, I18nConstants.FIXED_TYPE_CHECKS_DT_ADDRESS_LINE, Integer.toString(fixed.getLineList().size()),
+      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, lineSizeCheck, I18nConstants.FIXED_TYPE_CHECKS_DT_ADDRESS_LINE, Integer.toString(fixed.getLineList().size()),
         Integer.toString(lines.size()))) {
         for (int i = 0; i < fixed.getLineList().size(); i++) {
           StringType fixedLine = fixed.getLineList().get(i);
@@ -1258,7 +1062,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           List<ValidationMessage> errorsFixed = null;
           for (int j = 0; j < lines.size() && !found; ++j) {
             errorsFixed = new ArrayList<>();
-            checkFixedValue(errorsFixed, path + ".line", lines.get(j), fixedLine, fixedSource, "line", focus, pattern, context);
+            checkFixedValue(frame, errorsFixed, path + ".line", lines.get(j), fixedLine, fixedSource, "line", focus, pattern, context);
             if (!hasErrors(errorsFixed)) {
               found = true;
             } else {
@@ -1266,7 +1070,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
             }
           }
           if (!found) {
-            ok = rule(errorsFixed, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, false, I18nConstants.PATTERN_CHECK_STRING, fixedLine.getValue(), fixedSource, allErrorsFixed) && ok;
+            ok = rule(frame, errorsFixed, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, false, I18nConstants.PATTERN_CHECK_STRING, fixedLine.getValue(), fixedSource, allErrorsFixed) && ok;
           }
         }
       } else {
@@ -1274,10 +1078,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       }
     } else if (!pattern) {
       lineSizeCheck = lines.size() == fixed.getLineList().size();
-      if (rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, lineSizeCheck, I18nConstants.FIXED_TYPE_CHECKS_DT_ADDRESS_LINE,
+      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, lineSizeCheck, I18nConstants.FIXED_TYPE_CHECKS_DT_ADDRESS_LINE,
         Integer.toString(fixed.getLineList().size()), Integer.toString(lines.size()))) {
         for (int i = 0; i < lines.size(); i++) {
-          ok = checkFixedValue(errors, path + ".line", lines.get(i), fixed.getLineList().get(i), fixedSource, "line", focus, pattern, context) && ok;
+          ok = checkFixedValue(frame, errors, path + ".line", lines.get(i), fixed.getLineList().get(i), fixedSource, "line", focus, pattern, context) && ok;
         }
       } else {
         ok = false;
@@ -1286,53 +1090,53 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return ok;
   }
 
-  private boolean checkAttachment(List<ValidationMessage> errors, String path, Element focus, Attachment fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkAttachment(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Attachment fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".contentType", focus.getNamedChild("contentType", false), fixed.getContentTypeElement(), fixedSource, "contentType", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".language", focus.getNamedChild("language", false), fixed.getLanguageElement(), fixedSource, "language", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".data", focus.getNamedChild("data", false), fixed.getDataElement(), fixedSource, "data", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".url", focus.getNamedChild("url", false), fixed.getUrlElement(), fixedSource, "url", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".size", focus.getNamedChild("size", false), fixed.getSizeElement(), fixedSource, "size", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".hash", focus.getNamedChild("hash", false), fixed.getHashElement(), fixedSource, "hash", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".title", focus.getNamedChild("title", false), fixed.getTitleElement(), fixedSource, "title", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".contentType", focus.getNamedChild("contentType", false), fixed.getContentTypeElement(), fixedSource, "contentType", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".language", focus.getNamedChild("language", false), fixed.getLanguageElement(), fixedSource, "language", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".data", focus.getNamedChild("data", false), fixed.getDataElement(), fixedSource, "data", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".url", focus.getNamedChild("url", false), fixed.getUrlElement(), fixedSource, "url", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".size", focus.getNamedChild("size", false), fixed.getSizeElement(), fixedSource, "size", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".hash", focus.getNamedChild("hash", false), fixed.getHashElement(), fixedSource, "hash", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".title", focus.getNamedChild("title", false), fixed.getTitleElement(), fixedSource, "title", focus, pattern, context) && ok;
 
     return ok;
   }
 
   // public API
-  private boolean checkCode(List<ValidationMessage> errors, Element element, String path, String code, String system, String version, String display, boolean checkDisplay, NodeStack stack) throws TerminologyServiceException {
+  private boolean checkCode(ValidationFrame frame, List<ValidationMessage> errors, Element element, String path, String code, String system, String version, String display, boolean checkDisplay, NodeStack stack) throws TerminologyServiceException {
     boolean ok = true;
     long t = System.nanoTime();
     SystemSupportInformation txSupportInfo = context.getTxSupportInfo(system, version);
     boolean ss = txSupportInfo.isSupported();
-    timeTracker.tx(t, "ss " + system);
+    frame.getTimeTracker().tx(t, "ss " + system);
     if (ss) {
       t = System.nanoTime();
-      ValidationResult s = checkCodeOnServer(stack, code, system, version, display, checkDisplay, null);
-      timeTracker.tx(t, "vc " + system + "#" + code + " '" + display + "'");
+      ValidationResult s = checkCodeOnServer(frame, stack, code, system, version, display, checkDisplay, null);
+      frame.getTimeTracker().tx(t, "vc " + system + "#" + code + " '" + display + "'");
       if (s == null)
         return true;
-      ok = calculateSeverityForTxIssuesAndUpdateErrors(errors, s, element, path, false, null, null) && ok;
+      ok = calculateSeverityForTxIssuesAndUpdateErrors(frame, errors, s, element, path, false, null, null) && ok;
 
       if (s.isOk()) {
         if (s.getMessage() != null && !s.messageIsInIssues()) {
-          txWarning(errors, NO_RULE_DATE, s.getTxLink(), s.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, s == null, I18nConstants.TERMINOLOGY_PASSTHROUGH_TX_MESSAGE, s.getMessage(), system, code);
+          txWarning(frame, errors, NO_RULE_DATE, s.getTxLink(), s.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, s == null, I18nConstants.TERMINOLOGY_PASSTHROUGH_TX_MESSAGE, s.getMessage(), system, code);
         }
         return ok;
       }
       if (!s.messageIsInIssues()) {
         if (s.getErrorClass() != null && s.getErrorClass().isInfrastructure())
-          txWarning(errors, NO_RULE_DATE, s.getTxLink(), s.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, s == null, s.getMessage());
+          txWarning(frame, errors, NO_RULE_DATE, s.getTxLink(), s.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, s == null, s.getMessage());
         else if (s.getSeverity() == IssueSeverity.INFORMATION)
-          txHint(errors, NO_RULE_DATE, s.getTxLink(), s.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, s == null, s.getMessage());
+          txHint(frame, errors, NO_RULE_DATE, s.getTxLink(), s.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, s == null, s.getMessage());
         else if (s.getSeverity() == IssueSeverity.WARNING)
-          txWarning(errors, NO_RULE_DATE, s.getTxLink(), s.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, s == null, s.getMessage());
+          txWarning(frame, errors, NO_RULE_DATE, s.getTxLink(), s.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, s == null, s.getMessage());
         else
-          return txRule(errors, NO_RULE_DATE, s.getTxLink(), s.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, s == null, I18nConstants.TERMINOLOGY_PASSTHROUGH_TX_MESSAGE, s.getMessage(), system, code) && ok;
+          return txRule(frame, errors, NO_RULE_DATE, s.getTxLink(), s.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, s == null, I18nConstants.TERMINOLOGY_PASSTHROUGH_TX_MESSAGE, s.getMessage(), system, code) && ok;
       }
       return ok;
     } else if (system.startsWith("http://build.fhir.org") || system.startsWith("https://build.fhir.org")) {
-      rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_WRONG_BUILD, system, suggestSystemForBuild(system));
+      rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_WRONG_BUILD, system, suggestSystemForBuild(system));
       return false;
     } else if (system.startsWith("http://hl7.org/fhir") || system.startsWith("https://hl7.org/fhir") || system.startsWith("http://www.hl7.org/fhir") || system.startsWith("https://www.hl7.org/fhir")) {
       if (SIDUtilities.isknownCodeSystem(system)) {
@@ -1340,49 +1144,49 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       } else if (system.startsWith("http://hl7.org/fhir/test")) {
         return ok; // we don't validate these
       } else if (system.endsWith(".html")) {
-        rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_WRONG_HTML, system, suggestSystemForPage(system));
+        rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_WRONG_HTML, system, suggestSystemForPage(system));
         return false;
       } else {
-        CodeSystem cs = getCodeSystem(system);
-        if (rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs != null, I18nConstants.TERMINOLOGY_TX_SYSTEM_UNKNOWN, system)) {
+        CodeSystem cs = getCodeSystem(frame, system);
+        if (rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs != null, I18nConstants.TERMINOLOGY_TX_SYSTEM_UNKNOWN, system)) {
           ConceptDefinitionComponent def = getCodeDefinition(cs, code);
-          if (warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path+".system", def != null, I18nConstants.UNKNOWN_CODESYSTEM, system, code))
-            return warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, display == null || display.equals(def.getDisplay()), I18nConstants.TERMINOLOGY_TX_DISPLAY_WRONG, def.getDisplay()) && ok;
+          if (warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path+".system", def != null, I18nConstants.UNKNOWN_CODESYSTEM, system, code))
+            return warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, display == null || display.equals(def.getDisplay()), I18nConstants.TERMINOLOGY_TX_DISPLAY_WRONG, def.getDisplay()) && ok;
         }
         return false;
       }
     } else if (context.isNoTerminologyServer() && NO_TX_SYSTEM_EXEMPT.contains(system)) {
-      txWarning(errors, NO_RULE_DATE, null, null, IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.ERROR_VALIDATING_CODE_RUNNING_WITHOUT_TERMINOLOGY_SERVICES, code, system);
+      txWarning(frame, errors, NO_RULE_DATE, null, null, IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.ERROR_VALIDATING_CODE_RUNNING_WITHOUT_TERMINOLOGY_SERVICES, code, system);
       return ok; // no checks in this case
     } else if (startsWithButIsNot(system, "http://snomed.info/sct", "http://loinc.org", "http://unitsofmeasure.org", "http://www.nlm.nih.gov/research/umls/rxnorm")) {
-      rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_INVALID, system);
+      rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_INVALID, system);
       return false;
     } else if (ValueSetUtilities.isServerSide(system)) {
-      warning(errors, "2025-11-28", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_UNSUPPORTED, system, version, txSupportInfo.reason());
+      warning(frame, errors, "2025-11-28", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_UNSUPPORTED, system, version, txSupportInfo.reason());
       return ok;
     } else {
       try {
         if (context.fetchResourceWithException(ValueSet.class, system, VersionResolutionRules.defaultRule(), null, element.getProperty().getStructure()) != null) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_VALUESET, system) && ok;
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_VALUESET, system) && ok;
           // Lloyd: This error used to prohibit checking for downstream issues, but there are some cases where that checking needs to occur.  Please talk to me before changing the code back.
         }
         boolean done = false;
         if (system.startsWith("https:") && system.length() > 7) {
           String ns = "http:" + system.substring(6);
-          CodeSystem cs = getCodeSystem(ns);
+          CodeSystem cs = getCodeSystem(frame, ns);
           if (cs != null || NO_HTTPS_LIST.contains(system)) {
-            rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_HTTPS, system);
+            rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_HTTPS, system);
             done = true;
           }
         }
-        if (!isAllowExamples() || !Utilities.startsWithInList(system, "http://example.org", "https://example.org")) {
+        if (!frame.getSettings().isAllowExamplesInReferences() || !Utilities.startsWithInList(system, "http://example.org", "https://example.org")) {
           CodeSystem cs = context.fetchCodeSystem(system, VersionResolutionRules.defaultRule());
           if (cs == null) {
-            hint(errors, NO_RULE_DATE, IssueType.UNKNOWN, element.line(), element.col(), path+".system", done, I18nConstants.UNKNOWN_CODESYSTEM, system);
+            hint(frame, errors, NO_RULE_DATE, IssueType.UNKNOWN, element.line(), element.col(), path+".system", done, I18nConstants.UNKNOWN_CODESYSTEM, system);
           } else {
-            if (hint(errors, NO_RULE_DATE, IssueType.UNKNOWN, element.line(), element.col(), path,
+            if (hint(frame, errors, NO_RULE_DATE, IssueType.UNKNOWN, element.line(), element.col(), path,
                 cs.getContent() != CodeSystemContentMode.NOTPRESENT, I18nConstants.TERMINOLOGY_TX_SYSTEM_NOT_USABLE, system, cs.getSourcePackage() == null ? "non-package source" : cs.getSourcePackage().getVID())) {
-              ok = rule(errors, NO_RULE_DATE, IssueType.UNKNOWN, element.line(), element.col(), path, false, "Unexpected internal condition - unsupported code system could be supported? (url = {0})", cs.getVersionedUrl()) && ok;
+              ok = rule(frame, errors, NO_RULE_DATE, IssueType.UNKNOWN, element.line(), element.col(), path, false, "Unexpected internal condition - unsupported code system could be supported? (url = {0})", cs.getVersionedUrl()) && ok;
             }
           }
         }
@@ -1465,13 +1269,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return false;
   }
 
-  private boolean checkCodeableConcept(List<ValidationMessage> errors, String path, Element focus, CodeableConcept fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkCodeableConcept(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, CodeableConcept fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".text", focus.getNamedChild("text", false), fixed.getTextElement(), fixedSource, "text", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".text", focus.getNamedChild("text", false), fixed.getTextElement(), fixedSource, "text", focus, pattern, context) && ok;
     List<Element> codings = new ArrayList<Element>();
     focus.getNamedChildren("coding", codings);
     if (pattern) {
-      if (rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, codings.size() >= fixed.getCodingList().size(), I18nConstants.TERMINOLOGY_TX_CODING_COUNT, Integer.toString(fixed.getCodingList().size()), Integer.toString(codings.size()))) {
+      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, codings.size() >= fixed.getCodingList().size(), I18nConstants.TERMINOLOGY_TX_CODING_COUNT, Integer.toString(fixed.getCodingList().size()), Integer.toString(codings.size()))) {
         for (int i = 0; i < fixed.getCodingList().size(); i++) {
           Coding fixedCoding = fixed.getCodingList().get(i);
           boolean found = false;
@@ -1479,7 +1283,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           List<ValidationMessage> errorsFixed;
           for (int j = 0; j < codings.size() && !found; ++j) {
             errorsFixed = new ArrayList<>();
-            checkFixedValue(errorsFixed, path + ".coding", codings.get(j), fixedCoding, fixedSource, "coding", focus, pattern, context);
+            checkFixedValue(frame, errorsFixed, path + ".coding", codings.get(j), fixedCoding, fixedSource, "coding", focus, pattern, context);
             if (!hasErrors(errorsFixed)) {
               found = true;
             } else {
@@ -1506,12 +1310,12 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 //            TYPE_CHECKS_FIXED_CC_US = The pattern [system {0}, code {1}, display "{2}" and userSelected {5}] defined in the profile {3} not found. Issues: {4} 
 
             if (fixedCoding.hasUserSelected()) {
-              ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, false, I18nConstants.TYPE_CHECKS_PATTERN_CC_US,
+              ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, false, I18nConstants.TYPE_CHECKS_PATTERN_CC_US,
                   fixedCoding.getSystemElement().asStringValue(), fixedCoding.getCodeElement().asStringValue(), fixedCoding.getDisplayElement().asStringValue(),
                   fixedSource, allErrorsFixed, fixedCoding.getUserSelected()) && ok;
               
             } else {
-              ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, false, I18nConstants.TYPE_CHECKS_PATTERN_CC,
+              ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, false, I18nConstants.TYPE_CHECKS_PATTERN_CC,
                   fixedCoding.getSystemElement().asStringValue(), fixedCoding.getCodeElement().asStringValue(), fixedCoding.getDisplayElement().asStringValue(),
                   fixedSource, allErrorsFixed) && ok;
             }
@@ -1521,9 +1325,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         ok = false;
       }      
     } else {
-      if (rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, codings.size() == fixed.getCodingList().size(), I18nConstants.TERMINOLOGY_TX_CODING_COUNT, Integer.toString(fixed.getCodingList().size()), Integer.toString(codings.size()))) {
+      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, codings.size() == fixed.getCodingList().size(), I18nConstants.TERMINOLOGY_TX_CODING_COUNT, Integer.toString(fixed.getCodingList().size()), Integer.toString(codings.size()))) {
         for (int i = 0; i < codings.size(); i++)
-          ok = checkFixedValue(errors, path + ".coding", codings.get(i), fixed.getCodingList().get(i), fixedSource, "coding", focus, false, context) && ok;
+          ok = checkFixedValue(frame, errors, path + ".coding", codings.get(i), fixed.getCodingList().get(i), fixedSource, "coding", focus, false, context) && ok;
       } else {
         ok = false;
       }
@@ -1531,91 +1335,91 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return ok;
   }
 
-  private boolean checkCodeableConcept(List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition theElementCntext, NodeStack stack, BooleanHolder bh) {
+  private boolean checkCodeableConcept(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition theElementCntext, NodeStack stack, BooleanHolder bh) {
     boolean checkDisp = true;
     BooleanHolder checked = new BooleanHolder(false);
-    if (!noTerminologyChecks && theElementCntext != null && theElementCntext.hasBinding()) {
+    if (!valContext.getFrame().getSettings().isNoTerminologyChecks() && theElementCntext != null && theElementCntext.hasBinding()) {
       ElementDefinitionBindingComponent binding = theElementCntext.getBinding();
-      if (warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, binding != null, I18nConstants.TERMINOLOGY_TX_BINDING_MISSING, path)) {
+      if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, binding != null, I18nConstants.TERMINOLOGY_TX_BINDING_MISSING, path)) {
         try {
           CodeableConcept cc = ObjectConverter.readAsCodeableConcept(element);
           if (cc.hasText() && cc.hasCoding()) {
             for (Coding c : cc.getCodingList()) {
-              recordCodeTextCombo(stack, theElementCntext.getBase().getPath(), c, cc.getText());
+              recordCodeTextCombo(valContext.getFrame(), stack, theElementCntext.getBase().getPath(), c, cc.getText());
             }
           }
           if (binding.hasValueSet()) {
             String vsRef = binding.getValueSet();
-            ValueSet valueset = resolveBindingReference(profile, vsRef, binding.getValueSetElement(), profile.getUrl(), profile);
+            ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, binding.getValueSetElement(), profile.getUrl(), profile);
             BindingStrength strength = binding.getStrength();
             Extension maxVS = binding.getExtensionByUrl(ExtensionDefinitions.EXT_MAX_VALUESET);
             
-            checkDisp = validateBindingCodeableConcept(errors, path, element, profile, theElementCntext, stack, bh, checkDisp, checked, cc, binding.getValueSetElement(), valueset, strength, maxVS, true, null);
+            checkDisp = validateBindingCodeableConcept(valContext, errors, path, element, profile, theElementCntext, stack, bh, checkDisp, checked, cc, binding.getValueSetElement(), valueset, strength, maxVS, true, null);
 //          } else if (binding.hasValueSet()) {
 //            hint(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_CANTCHECK);
-          } else if (!noBindingMsgSuppressed) {
-            hint(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSOURCE, path, profile);
+          } else if (!valContext.getFrame().getSettings().isNoBindingMsgSuppressed()) {
+            hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSOURCE, path, profile);
           }
           for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
             CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-            if (isTestableBinding(ab) && isInScope(errors, path, element, ab, profile, getResource(stack), b)) {
+            if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, getResource(stack), b)) {
               String vsRef = ab.getValueSet();
-              ValueSet valueset = resolveBindingReference(profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
+              ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
               BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
               
-              checkDisp = validateBindingCodeableConcept(errors, path, element, profile, null, stack, bh, checkDisp, checked, cc, ab.getValueSetElement(), valueset, strength, null, false, b.toString()) && checkDisp;
+              checkDisp = validateBindingCodeableConcept(valContext, errors, path, element, profile, null, stack, bh, checkDisp, checked, cc, ab.getValueSetElement(), valueset, strength, null, false, b.toString()) && checkDisp;
             }
           }
           if (checked.ok()) {
-            translationValidator.checkCodeableConcept(errors, stack, cc);
+            translationValidator.checkCodeableConcept(valContext.getFrame(), errors, stack, cc);
           }
         } catch (CheckCodeOnServerException e) {
           if (STACK_TRACE) e.getCause().printStackTrace();
-          warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODEABLECONCEPT, e.getCause().getMessage());
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODEABLECONCEPT, e.getCause().getMessage());
         }
       } 
     }
-    if (!noTerminologyChecks && theElementCntext != null && !checked.ok()) { // no binding check, so we just check the CodeableConcept generally
+    if (!valContext.getFrame().getSettings().isNoTerminologyChecks() && theElementCntext != null && !checked.ok()) { // no binding check, so we just check the CodeableConcept generally
       try {
         CodeableConcept cc = ObjectConverter.readAsCodeableConcept(element);
         if (cc.hasText() && cc.hasCoding()) {
           for (Coding c : cc.getCodingList()) {
-            recordCodeTextCombo(stack, theElementCntext.getBase().getPath(), c, cc.getText());
+            recordCodeTextCombo(valContext.getFrame(), stack, theElementCntext.getBase().getPath(), c, cc.getText());
           }
         }
         if (cc.hasCoding()) {
           long t = System.nanoTime();
-          ValidationResult vr = checkCodeOnServer(stack, null, cc, null);
-          bh.see(calculateSeverityForTxIssuesAndUpdateErrors(errors, vr, element, path, false, null, null));
-          timeTracker.tx(t, "vc " + cc.toString());
+          ValidationResult vr = checkCodeOnServer(valContext.getFrame(), stack, null, cc, null);
+          bh.see(calculateSeverityForTxIssuesAndUpdateErrors(valContext.getFrame(), errors, vr, element, path, false, null, null));
+          valContext.getFrame().getTimeTracker().tx(t, "vc " + cc.toString());
         }
         // after the server check: TranslationValidator doesn't repeat what the server has already said
-        translationValidator.checkCodeableConcept(errors, stack, cc);
+        translationValidator.checkCodeableConcept(valContext.getFrame(), errors, stack, cc);
       } catch (CheckCodeOnServerException e) {
         if (STACK_TRACE) e.getCause().printStackTrace();
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODEABLECONCEPT, e.getCause().getMessage());
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODEABLECONCEPT, e.getCause().getMessage());
       }
     }
     return checkDisp;
   }
 
-  private void recordCodeTextCombo(NodeStack node, String path, Coding c, String text) {
+  private void recordCodeTextCombo(ValidationFrame frame, NodeStack node, String path, Coding c, String text) {
     if (!c.hasDisplay() || !c.getDisplay().equals(text)) {
       int key = (c.getSystem()+"||"+c.getCode()+"||"+text).hashCode();
-      if (!textsToCheckKeys.contains(key)) {
-        textsToCheckKeys.add(key);
-        textsToCheck.add(new CodeAndTextValidationRequest(node, path, node.getWorkingLang() == null ? context.getLocale().toLanguageTag() : node.getWorkingLang(), c.getSystem(), c.getCode(), c.getDisplay(), text));
+      if (!frame.getTextsToCheckKeys().contains(key)) {
+        frame.getTextsToCheckKeys().add(key);
+        frame.getTextsToCheck().add(new CodeAndTextValidationRequest(node, path, node.getWorkingLang() == null ? context.getLocale().toLanguageTag() : node.getWorkingLang(), c.getSystem(), c.getCode(), c.getDisplay(), text));
       }
     }
   }
 
-  private boolean isInScope(List<ValidationMessage> errors, String path, Element element, ElementDefinitionBindingAdditionalComponent ab, StructureDefinition profile, Element resource, CommaSeparatedStringBuilder b) {
+  private boolean isInScope(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, ElementDefinitionBindingAdditionalComponent ab, StructureDefinition profile, Element resource, CommaSeparatedStringBuilder b) {
     if (ab.getUsageList().isEmpty()) {
       return true;
     }
     boolean ok = true;
     for (UsageContext usage : ab.getUsageList()) {
-      if (!isInScope(usage, profile, resource, b)) {
+      if (!isInScope(frame, usage, profile, resource, b)) {
         ok = false;
       }
     }
@@ -1623,13 +1427,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       // a binding that only applies in some contexts has been decided to apply in this one, and that
       // decision comes from outside the resource - either a use context the caller declared, or one
       // matched against the content. Say so, so that the messages it goes on to produce are traceable
-      hint(errors, "2026-09-06", IssueType.INFORMATIONAL, element.line(), element.col(), path, false, I18nConstants.BINDING_ADDITIONAL_IN_SCOPE, describeReference(ab.getValueSet()), b.toString());
+      hint(frame, errors, "2026-09-06", IssueType.INFORMATIONAL, element.line(), element.col(), path, false, I18nConstants.BINDING_ADDITIONAL_IN_SCOPE, describeReference(ab.getValueSet()), b.toString());
     }
     return ok;
   }
 
-  private boolean isInScope(UsageContext usage, StructureDefinition profile, Element resource, CommaSeparatedStringBuilder b) {
-    if (isKnownUsage(usage)) {
+  private boolean isInScope(ValidationFrame frame, UsageContext usage, StructureDefinition profile, Element resource, CommaSeparatedStringBuilder b) {
+    if (isKnownUsage(frame, usage)) {
       // the caller declared this use context - see ValidatorSettings.usageContexts and the -usage parameter
       b.append(context.formatMessage(I18nConstants.BINDING_ADDITIONAL_USAGE, displayCoding(usage.getCode()), display(usage.getValue())));
       return true;
@@ -1769,11 +1573,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
   private boolean pathMatches(String actualPath, String pathSpec) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] ap = actualPath.split("\\.");
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] ps = pathSpec.split("\\.");
     if (ap.length != ps.length) {
       return false;
@@ -1811,12 +1611,12 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return ab.hasValueSet() && convertPurposeToStrength(ab.getPurpose()) != null;
   }
 
-  private boolean validateBindingCodeableConcept(List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition definition, NodeStack stack, BooleanHolder bh, boolean checkDisp, BooleanHolder checked,
+  private boolean validateBindingCodeableConcept(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition definition, NodeStack stack, BooleanHolder bh, boolean checkDisp, BooleanHolder checked,
       CodeableConcept cc, UriType vsRef, ValueSet valueset, BindingStrength strength, Extension maxVS, boolean base, String usageNote) throws CheckCodeOnServerException {
     if (valueset == null) {
       CodeSystem cs = context.fetchCodeSystem(vsRef.primitiveValue(), ExtensionUtilities.getVersionResolutionRules(vsRef));
-      if (rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(vsRef.primitiveValue()))) {
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, valueset != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(vsRef.primitiveValue()));
+      if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(vsRef.primitiveValue()))) {
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, valueset != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(vsRef.primitiveValue()));
       } else {
         bh.fail();
       }
@@ -1824,12 +1624,12 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       BindingContext bc = base ? BindingContext.BASE : BindingContext.ADDITIONAL;
       if (!cc.hasCoding()) {
         if (strength == BindingStrength.REQUIRED)
-          bh.see(rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CODE_VALUESET, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote)));
+          bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CODE_VALUESET, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote)));
         else if (strength == BindingStrength.EXTENSIBLE) {
           if (maxVS != null)
-            bh.see(rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CODE_VALUESETMAX, describeReference(ExtensionUtilities.readStringFromExtension(maxVS)), valueset.getVersionedUrl()));
-          else if (!noExtensibleWarnings) {
-            warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CODE_VALUESET_EXT, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote));
+            bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CODE_VALUESETMAX, describeReference(ExtensionUtilities.readStringFromExtension(maxVS)), valueset.getVersionedUrl()));
+          else if (!valContext.getFrame().getSettings().isNoExtensibleWarnings()) {
+            warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CODE_VALUESET_EXT, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote));
           }
         }
       } else {
@@ -1839,7 +1639,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         boolean bindingsOk = true;
         if (strength != BindingStrength.EXAMPLE) {
           if (strength == BindingStrength.REQUIRED) {
-            removeTrackedMessagesForLocation(errors, element, path);
+            removeTrackedMessagesForLocation(valContext.getFrame(), errors, element, path);
           }
           boolean atLeastOneSystemIsSupported = false;
           for (Coding nextCoding : cc.getCodingList()) {
@@ -1854,57 +1654,57 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
             // ignore this since we can't validate but it doesn't matter..
           } else {
             checked.set(true);
-            ValidationResult vr = checkCodeOnServer(stack, valueset, cc, profile);
-            bh.see(calculateSeverityForTxIssuesAndUpdateErrors(errors, vr, element, path, false, vsRef.primitiveValue(), strength));
+            ValidationResult vr = checkCodeOnServer(valContext.getFrame(), stack, valueset, cc, profile);
+            bh.see(calculateSeverityForTxIssuesAndUpdateErrors(valContext.getFrame(), errors, vr, element, path, false, vsRef.primitiveValue(), strength));
             if (!vr.isOk()) {
               bindingsOk = false;
               if (vr.getErrorClass() != null && vr.getErrorClass() == TerminologyServiceErrorClass.NOSERVICE) { 
                 if (strength == BindingStrength.REQUIRED || (strength == BindingStrength.EXTENSIBLE && maxVS != null)) {
-                  txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOSVC_BOUND_REQ, describeReference(vsRef.primitiveValue()));
+                  txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOSVC_BOUND_REQ, describeReference(vsRef.primitiveValue()));
                 } else if (strength == BindingStrength.EXTENSIBLE) {
-                  txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOSVC_BOUND_EXT, describeReference(vsRef.primitiveValue()));
+                  txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOSVC_BOUND_EXT, describeReference(vsRef.primitiveValue()));
                 }
               } else if (vr.getErrorClass() != null && vr.getErrorClass().isInfrastructure()) {
                 if (strength == BindingStrength.REQUIRED)
-                  txWarning(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_1_CC, describeReference(vsRef.primitiveValue()), vr.getErrorClass().toString());
+                  txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_1_CC, describeReference(vsRef.primitiveValue()), vr.getErrorClass().toString());
                 else if (strength == BindingStrength.EXTENSIBLE) {
                   if (maxVS != null)
-                    bh.see(checkMaxValueSet(errors, path, element, profile, ExtensionUtilities.readStringFromExtension(maxVS), cc, stack));
-                  else if (!noExtensibleWarnings)
-                    txWarningForLaterRemoval(element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_2_CC, describeReference(vsRef.primitiveValue()), vr.getErrorClass().toString());
+                    bh.see(checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(maxVS), cc, stack));
+                  else if (!valContext.getFrame().getSettings().isNoExtensibleWarnings())
+                    txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_2_CC, describeReference(vsRef.primitiveValue()), vr.getErrorClass().toString());
                 } else if (strength == BindingStrength.PREFERRED) {
-                  if (!isBaseBinding(profile, definition) || settings.isForPublication()) {
-                    txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_3_CC, describeReference(vsRef.primitiveValue()), vr.getErrorClass().toString());
+                  if (!isBaseBinding(profile, definition) || valContext.getFrame().getSettings().isForPublication()) {
+                    txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_3_CC, describeReference(vsRef.primitiveValue()), vr.getErrorClass().toString());
                   }
                 }
               } else if (vr.getErrorClass() != null && vr.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
                 // we've already handled the warnings / errors about this, and set the status correctly. We don't need to do anything more?
               } else if (vr.getErrorClass() != TerminologyServiceErrorClass.SERVER_ERROR) { // (should have?) already handled server error
                 if (strength == BindingStrength.REQUIRED) {
-                  bh.see(txRule(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_1_CC, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), ccSummary(cc)));
+                  bh.see(txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_1_CC, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), ccSummary(cc)));
                 } else if (strength == BindingStrength.EXTENSIBLE) {
                   if (maxVS != null)
-                    bh.see(checkMaxValueSet(errors, path, element, profile, ExtensionUtilities.readStringFromExtension(maxVS), cc, stack));
-                  if (!noExtensibleWarnings)
-                    txWarningForLaterRemoval(element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_2_CC, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), ccSummary(cc));
+                    bh.see(checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(maxVS), cc, stack));
+                  if (!valContext.getFrame().getSettings().isNoExtensibleWarnings())
+                    txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_2_CC, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), ccSummary(cc));
                 } else if (strength == BindingStrength.PREFERRED) {
-                  if (!isBaseBinding(profile, definition) || settings.isForPublication()) {
-                    txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_3_CC, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), ccSummary(cc));
+                  if (!isBaseBinding(profile, definition) || valContext.getFrame().getSettings().isForPublication()) {
+                    txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_3_CC, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), ccSummary(cc));
                   }
                 }
               }
             } else if (vr.getMessage() != null) {
               if (vr.getTrimmedMessage() != null) {
                 if (vr.getSeverity() == IssueSeverity.INFORMATION) {
-                  txHint(errors, "2023-07-03", vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
+                  txHint(valContext.getFrame(), errors, "2023-07-03", vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
                 } else {
                   checkDisp = false;
-                  txWarning(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getTrimmedMessage());
+                  txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getTrimmedMessage());
                 }
               }
             } else {
               if (strength == BindingStrength.EXTENSIBLE) {
-                removeTrackedMessagesForLocation(errors, element, path);
+                removeTrackedMessagesForLocation(valContext.getFrame(), errors, element, path);
               }
               checkDisp = false;
             }
@@ -1913,10 +1713,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           // to validate, we'll validate that the codes actually exist
           if (bindingsOk && false) {
             for (Coding nextCoding : cc.getCodingList()) {
-              bh.see(checkBindings(errors, path, element, stack, valueset, nextCoding, profile));
+              bh.see(checkBindings(valContext.getFrame(), errors, path, element, stack, valueset, nextCoding, profile));
             }
           }
-          timeTracker.tx(t, "vc "+cc.toString());
+          valContext.getFrame().getTimeTracker().tx(t, "vc "+cc.toString());
         }
       }
     }
@@ -1970,17 +1770,17 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
    * @param bindingStrength the binding strength of the code/codeable concept
    * @return true if no errors were added to the errors list, false otherwise
    */
-  private boolean calculateSeverityForTxIssuesAndUpdateErrors(List<ValidationMessage> errors, ValidationResult validationResult, Element element, String path, boolean ignoreCantInfer, String vsurl, BindingStrength bindingStrength) {
+  private boolean calculateSeverityForTxIssuesAndUpdateErrors(ValidationFrame frame, List<ValidationMessage> errors, ValidationResult validationResult, Element element, String path, boolean ignoreCantInfer, String vsurl, BindingStrength bindingStrength) {
     if (validationResult == null) {
       return true;
     }
     boolean noErrorsFound = true;
     for (OperationOutcomeIssueComponent issue : validationResult.getIssues()) {
-      if (!isIgnoredTxIssueType(issue, ignoreCantInfer)) {
-        OperationOutcomeIssueComponent issueWithCalculatedSeverity = getTxIssueWithCalculatedSeverity(issue, bindingStrength);
+      if (!isIgnoredTxIssueType(frame, issue, ignoreCantInfer)) {
+        OperationOutcomeIssueComponent issueWithCalculatedSeverity = getTxIssueWithCalculatedSeverity(frame, issue, bindingStrength);
         var validationMessage = buildValidationMessage(validationResult.getTxLink(), validationResult.getDiagnostics(), element.line(), element.col(), path, issueWithCalculatedSeverity);
         if (!isSuppressedValidationMessage(validationMessage.getLocation(), validationMessage.getMessageId()) && !hasMessage(errors, validationMessage)) {
-          noteContext(validationMessage);
+          noteContext(frame, validationMessage);
           errors.add(validationMessage);
           if (validationMessage.isError()) {
             noErrorsFound = false;
@@ -2006,7 +1806,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
    * @param ignoreCantInfer if true, ignore
    * @return true if the issue should be ignored when evaluating if terminology issues contain errors, false otherwise
    */
-  private boolean isIgnoredTxIssueType(OperationOutcomeIssueComponent issueComponent, boolean ignoreCantInfer) {
+  private boolean isIgnoredTxIssueType(ValidationFrame frame, OperationOutcomeIssueComponent issueComponent, boolean ignoreCantInfer) {
     if (issueComponent.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "not-in-vs")) {
       return true;
     }
@@ -2016,7 +1816,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     if (issueComponent.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "cannot-infer") && ignoreCantInfer) {
         return true;
     }
-    if (!isForPublication() && "MSG_EXPERIMENTAL".equals(ExtensionUtilities.readStringExtension(issueComponent, ExtensionDefinitions.EXT_ISSUE_MSG_ID))) {
+    if (!frame.getSettings().isForPublication() && "MSG_EXPERIMENTAL".equals(ExtensionUtilities.readStringExtension(issueComponent, ExtensionDefinitions.EXT_ISSUE_MSG_ID))) {
       return true;
     }
     return false;
@@ -2037,7 +1837,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
    * @param bindingStrength the binding strength of the code/codeable concept
    * @return the new issue component with appropriate severity
    */
-  private OperationOutcomeIssueComponent getTxIssueWithCalculatedSeverity(OperationOutcomeIssueComponent issueComponent, BindingStrength bindingStrength) {
+  private OperationOutcomeIssueComponent getTxIssueWithCalculatedSeverity(ValidationFrame frame, OperationOutcomeIssueComponent issueComponent, BindingStrength bindingStrength) {
     OperationOutcomeIssueComponent newIssueComponent = issueComponent.copy(Base.COPY_NOTHING);
     if (newIssueComponent.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "not-found")) {
       String text = issueComponent.getDetails().getText();
@@ -2050,7 +1850,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       } else if (bindingStrength == BindingStrength.REQUIRED && isHL7) {
         notFoundLevel = org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.ERROR;
         notFoundNote = "error because this is a required binding to an HL7 code system";
-      } else if (bindingStrength == BindingStrength.REQUIRED && unknownCodeSystemsCauseErrors) {
+      } else if (bindingStrength == BindingStrength.REQUIRED && frame.getSettings().isUnknownCodeSystemsCauseErrors()) {
         notFoundLevel = org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.ERROR;
         notFoundNote = "error because this is a required binding";
       } else if (bindingStrength == BindingStrength.REQUIRED) {
@@ -2064,7 +1864,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         notFoundNote = null; // "binding="+bs.toCode();
       }
       // -unknown-codesystems-cause-errors makes it an error whatever severity the terminology service gave it (#2629)
-      boolean raise = bindingStrength == BindingStrength.REQUIRED && unknownCodeSystemsCauseErrors && notFoundLevel == org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.ERROR;
+      boolean raise = bindingStrength == BindingStrength.REQUIRED && frame.getSettings().isUnknownCodeSystemsCauseErrors() && notFoundLevel == org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.ERROR;
       if (notFoundLevel != null && (newIssueComponent.getSeverity().isHigherThan(notFoundLevel) || (raise && newIssueComponent.getSeverity() != notFoundLevel))) { // && (vsurl != null && i.getDetails().getText().contains(vsurl))) {
         newIssueComponent.setSeverity(notFoundLevel);
         if (notFoundNote != null) {
@@ -2072,25 +1872,25 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
       }
     }
-    if (newIssueComponent.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display") && settings.isDisplayWarningMode() && newIssueComponent.getSeverity() == org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.ERROR) {
+    if (newIssueComponent.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "invalid-display") && frame.getSettings().isDisplayWarningMode() && newIssueComponent.getSeverity() == org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.ERROR) {
       newIssueComponent.setSeverity(org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.WARNING);
     }
     return newIssueComponent;
   }
 
-  public boolean checkBindings(List<ValidationMessage> errors, String path, Element element, NodeStack stack, ValueSet valueset, Coding nextCoding, StructureDefinition profile) {
+  private boolean checkBindings(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, NodeStack stack, ValueSet valueset, Coding nextCoding, StructureDefinition profile) {
     boolean ok = true;
     if (isNotBlank(nextCoding.getCode()) && isNotBlank(nextCoding.getSystem()) && context.getTxSupportInfo(nextCoding.getSystem(), nextCoding.getVersion()).isSupported()) {
-      ValidationResult vr = checkCodeOnServer(stack, valueset, nextCoding, profile);
-      ok = calculateSeverityForTxIssuesAndUpdateErrors(errors, vr, element, path, false, null, null) && ok;
+      ValidationResult vr = checkCodeOnServer(frame, stack, valueset, nextCoding, profile);
+      ok = calculateSeverityForTxIssuesAndUpdateErrors(frame, errors, vr, element, path, false, null, null) && ok;
 
       if (vr.getSeverity() != null && !vr.messageIsInIssues()) {
         if (vr.getSeverity() == IssueSeverity.INFORMATION) {
-          txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
+          txHint(frame, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
         } else if (vr.getSeverity() == IssueSeverity.WARNING) {
-          txWarning(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
+          txWarning(frame, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
         } else {
-          ok = txRule(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage()) && ok;
+          ok = txRule(frame, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage()) && ok;
         }
       }
     }
@@ -2098,89 +1898,89 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
 
-  private boolean checkCDACodeableConcept(List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition theElementCntext, NodeStack stack, StructureDefinition logical) {
+  private boolean checkCDACodeableConcept(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition theElementCntext, NodeStack stack, StructureDefinition logical) {
     BooleanHolder ok = new BooleanHolder(true);
-    if (!noTerminologyChecks && theElementCntext != null && theElementCntext.hasBinding()) {
+    if (!valContext.getFrame().getSettings().isNoTerminologyChecks() && theElementCntext != null && theElementCntext.hasBinding()) {
       try {
         CodeableConcept cc = new CodeableConcept();
-        ok.see(convertCDACodeToCodeableConcept(errors, path, element, logical, cc));
+        ok.see(convertCDACodeToCodeableConcept(valContext.getFrame(), errors, path, element, logical, cc));
         if (cc.hasText() && cc.hasCoding()) {
           for (Coding c : cc.getCodingList()) {
-            recordCodeTextCombo(stack, theElementCntext.getBase().getPath(), c, cc.getText());
+            recordCodeTextCombo(valContext.getFrame(), stack, theElementCntext.getBase().getPath(), c, cc.getText());
           }
         }
         ElementDefinitionBindingComponent binding = theElementCntext.getBinding();
-        if (warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, binding != null, I18nConstants.TERMINOLOGY_TX_BINDING_MISSING, path)) {
+        if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, binding != null, I18nConstants.TERMINOLOGY_TX_BINDING_MISSING, path)) {
           if (binding.hasValueSet()) {
             String vsRef = binding.getValueSet();
-            ValueSet valueset = resolveBindingReference(profile, vsRef, binding.getValueSetElement(), profile.getUrl(), profile);
+            ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, binding.getValueSetElement(), profile.getUrl(), profile);
             BindingStrength strength = binding.getStrength();
             Extension vsMax = binding.getExtensionByUrl(ExtensionDefinitions.EXT_MAX_VALUESET);
             
-            validateBindingCodeableConcept(errors, path, element, profile, theElementCntext, stack, ok, false, new BooleanHolder(), cc, binding.getValueSetElement(), valueset, strength, vsMax, true, null);
+            validateBindingCodeableConcept(valContext, errors, path, element, profile, theElementCntext, stack, ok, false, new BooleanHolder(), cc, binding.getValueSetElement(), valueset, strength, vsMax, true, null);
 
             // special case: if the logical model has both CodeableConcept and Coding mappings, we'll also check the first coding.
             if (getMapping("http://hl7.org/fhir/terminology-pattern", logical, logical.getSnapshot().getElementFirstRep()).contains("Coding")) {
-              ok.see(checkTerminologyCoding(errors, path, element, profile, theElementCntext, true, true, stack, logical));
+              ok.see(checkTerminologyCoding(valContext, errors, path, element, profile, theElementCntext, true, true, stack, logical));
             }
 //          } else if (binding.hasValueSet()) {
 //            hint(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_CANTCHECK);
-          } else if (!noBindingMsgSuppressed) {
-            hint(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSOURCE, path, profile);
+          } else if (!valContext.getFrame().getSettings().isNoBindingMsgSuppressed()) {
+            hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSOURCE, path, profile);
           }
           for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
             CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-            if (isTestableBinding(ab) && isInScope(errors, path, element, ab, profile, getResource(stack), b)) {
+            if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, getResource(stack), b)) {
               String vsRef = ab.getValueSet();
-              ValueSet valueset = resolveBindingReference(profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
+              ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
               BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
-              validateBindingCodeableConcept(errors, path, element, profile, null, stack, ok, false, new BooleanHolder(), cc, ab.getValueSetElement(), valueset, strength, null, false, b.toString());
+              validateBindingCodeableConcept(valContext, errors, path, element, profile, null, stack, ok, false, new BooleanHolder(), cc, ab.getValueSetElement(), valueset, strength, null, false, b.toString());
             }
           }
         }
       } catch (CheckCodeOnServerException e) {
         if (STACK_TRACE) e.getCause().printStackTrace();
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODEABLECONCEPT, e.getCause().getMessage());
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODEABLECONCEPT, e.getCause().getMessage());
       }
     }
     return ok.ok();
   }
 
-  private boolean checkTerminologyCoding(List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition theElementCntext, boolean inCodeableConcept, boolean checkDisplay, NodeStack stack, StructureDefinition logical) {
+  private boolean checkTerminologyCoding(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition theElementCntext, boolean inCodeableConcept, boolean checkDisplay, NodeStack stack, StructureDefinition logical) {
     boolean ok = false;
     Coding c = convertToCoding(element, logical);
     String code = c.getCode();
     String system = c.getSystem();
     String display = c.getDisplay();
     String version = c.getVersion();
-    ok = rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, system == null || isCodeSystemReferenceValid(system), I18nConstants.TERMINOLOGY_TX_SYSTEM_RELATIVE) && ok;
+    ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, system == null || isCodeSystemReferenceValid(system), I18nConstants.TERMINOLOGY_TX_SYSTEM_RELATIVE) && ok;
 
-    if (system != null && code != null && !noTerminologyChecks) {
-      ok = rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, !isValueSet(system), I18nConstants.TERMINOLOGY_TX_SYSTEM_VALUESET2, system) && ok;
+    if (system != null && code != null && !valContext.getFrame().getSettings().isNoTerminologyChecks()) {
+      ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, !isValueSet(system), I18nConstants.TERMINOLOGY_TX_SYSTEM_VALUESET2, system) && ok;
       try {
-        if (checkCode(errors, element, path, code, system, version, display, checkDisplay, stack)) {
+        if (checkCode(valContext.getFrame(), errors, element, path, code, system, version, display, checkDisplay, stack)) {
           if (theElementCntext != null && theElementCntext.hasBinding()) {
             ElementDefinitionBindingComponent binding = theElementCntext.getBinding();
-            if (warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, binding != null, I18nConstants.TERMINOLOGY_TX_BINDING_MISSING2, path)) {
+            if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, binding != null, I18nConstants.TERMINOLOGY_TX_BINDING_MISSING2, path)) {
               if (binding.hasValueSet()) {
                 String vsRef = binding.getValueSet();
-                ValueSet valueset = resolveBindingReference(profile, vsRef, binding.getValueSetElement(), profile.getUrl(), profile);
+                ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, binding.getValueSetElement(), profile.getUrl(), profile);
                 BindingStrength strength = binding.getStrength();
                 Extension vsMax = binding.getExtensionByUrl(ExtensionDefinitions.EXT_MAX_VALUESET);
                 
-                ok = validateBindingTerminologyCoding(errors, path, element, profile, theElementCntext, stack, ok, c, code, system, display, binding.getValueSetElement(), valueset, strength, vsMax, true, null);
+                ok = validateBindingTerminologyCoding(valContext, errors, path, element, profile, theElementCntext, stack, ok, c, code, system, display, binding.getValueSetElement(), valueset, strength, vsMax, true, null);
               } else if (binding.hasValueSet()) {
-                hint(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_CANTCHECK);
-              } else if (!inCodeableConcept && !noBindingMsgSuppressed) {
-                hint(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSOURCE, path, profile);
+                hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_CANTCHECK);
+              } else if (!inCodeableConcept && !valContext.getFrame().getSettings().isNoBindingMsgSuppressed()) {
+                hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSOURCE, path, profile);
               }
               for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
                 CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-                if (isTestableBinding(ab) && isInScope(errors, path, element, ab, profile, getResource(stack), b)) {
+                if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, getResource(stack), b)) {
                   String vsRef = ab.getValueSet();
-                  ValueSet valueset = resolveBindingReference(profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
+                  ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
                   BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
-                  ok = validateBindingTerminologyCoding(errors, path, element, profile, null, stack, ok, c, code, system, display, ab.getValueSetElement(), valueset, strength, null, true, b.toString()) && ok;
+                  ok = validateBindingTerminologyCoding(valContext, errors, path, element, profile, null, stack, ok, c, code, system, display, ab.getValueSetElement(), valueset, strength, null, true, b.toString()) && ok;
                 }
               }
             }
@@ -2190,20 +1990,20 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
       } catch (Exception e) {
         if (STACK_TRACE) e.printStackTrace();
-        rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODING2, e.getMessage(), e.toString());
+        rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODING2, e.getMessage(), e.toString());
         ok = false;
       }
     }
     return ok;
   }
 
-  private boolean validateBindingTerminologyCoding(List<ValidationMessage> errors, String path, Element element,
+  private boolean validateBindingTerminologyCoding(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element,
       StructureDefinition profile, ElementDefinition definition, NodeStack stack, boolean ok, Coding c, String code, String system, String display,
       UriType vsRef, ValueSet valueset, BindingStrength strength, Extension vsMax, boolean base, String usageNote) {
     if (valueset == null) {
       CodeSystem cs = context.fetchCodeSystem(vsRef.primitiveValue(), ExtensionUtilities.getVersionResolutionRules(vsRef));
-      if (rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(vsRef.primitiveValue()))) {
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, valueset != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(vsRef.primitiveValue()));
+      if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(vsRef.primitiveValue()))) {
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, valueset != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(vsRef.primitiveValue()));
       } else {
         ok = false;
       }
@@ -2213,57 +2013,57 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         long t = System.nanoTime();
         ValidationResult vr = null;
         if (strength != BindingStrength.EXAMPLE) {
-          vr = checkCodeOnServer(stack, valueset, c, profile);
+          vr = checkCodeOnServer(valContext.getFrame(), stack, valueset, c, profile);
         }
         if (strength == BindingStrength.REQUIRED) {
-          removeTrackedMessagesForLocation(errors, element, path);
+          removeTrackedMessagesForLocation(valContext.getFrame(), errors, element, path);
         }
-        ok = calculateSeverityForTxIssuesAndUpdateErrors(errors, vr, element, path, false, vsRef.primitiveValue(), strength) && ok;
-        timeTracker.tx(t, "vc "+system+"#"+code+" '"+display+"'");
+        ok = calculateSeverityForTxIssuesAndUpdateErrors(valContext.getFrame(), errors, vr, element, path, false, vsRef.primitiveValue(), strength) && ok;
+        valContext.getFrame().getTimeTracker().tx(t, "vc "+system+"#"+code+" '"+display+"'");
         if (vr != null && !vr.isOk()) {
           if (vr.isNoService())
-            txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSERVER, system+"#"+code);
+            txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSERVER, system+"#"+code);
           else if (vr.getErrorClass() != null && vr.getErrorClass().isInfrastructure()) {
             if (strength == BindingStrength.REQUIRED)
-              txWarning(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_4a, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), vr.getMessage(), system+"#"+code);
+              txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_4a, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), vr.getMessage(), system+"#"+code);
             else if (strength == BindingStrength.EXTENSIBLE) {
               if (vsMax != null)
-                checkMaxValueSet(errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack);
-              else if (!noExtensibleWarnings)
-                txWarningForLaterRemoval(element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_5, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote));
+                checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack);
+              else if (!valContext.getFrame().getSettings().isNoExtensibleWarnings())
+                txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_5, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote));
             } else if (strength == BindingStrength.PREFERRED) {
-              if (!isBaseBinding(profile, definition) || settings.isForPublication()) {
-                txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_6, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote));
+              if (!isBaseBinding(profile, definition) || valContext.getFrame().getSettings().isForPublication()) {
+                txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_6, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote));
               }
             }
           } else if (strength == BindingStrength.REQUIRED)
-            ok= txRule(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_4, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), (vr.getMessage() != null ? " (error message = " + vr.getMessage() + ")" : ""), system+"#"+code) && ok;
+            ok= txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_4, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), (vr.getMessage() != null ? " (error message = " + vr.getMessage() + ")" : ""), system+"#"+code) && ok;
           else if (strength == BindingStrength.EXTENSIBLE) {
             if (vsMax != null)
-              ok = checkMaxValueSet(errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
+              ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
             else
-              txWarning(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_5, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), (vr.getMessage() != null ? " (error message = " + vr.getMessage() + ")" : ""), system+"#"+code);
+              txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_5, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), (vr.getMessage() != null ? " (error message = " + vr.getMessage() + ")" : ""), system+"#"+code);
           } else if (strength == BindingStrength.PREFERRED) {
-            if (!isBaseBinding(profile, definition) || settings.isForPublication()) {
-              txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_6, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), (vr.getMessage() != null ? " (error message = " + vr.getMessage() + ")" : ""), system+"#"+code);
+            if (!isBaseBinding(profile, definition) || valContext.getFrame().getSettings().isForPublication()) {
+              txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_6, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), (vr.getMessage() != null ? " (error message = " + vr.getMessage() + ")" : ""), system+"#"+code);
             }
           }
         } else if (vr != null && vr.getMessage() != null){
           if (vr.getSeverity() == IssueSeverity.INFORMATION) {
-            txHint(errors, "2023-07-04", vr.getTxLink(), vr.getDiagnostics(), IssueType.INFORMATIONAL, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_HINT, code, vr.getMessage());
+            txHint(valContext.getFrame(), errors, "2023-07-04", vr.getTxLink(), vr.getDiagnostics(), IssueType.INFORMATIONAL, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_HINT, code, vr.getMessage());
           } else {
-            txWarning(errors, "2023-07-04", vr.getTxLink(), vr.getDiagnostics(), IssueType.INFORMATIONAL, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_WARNING, code, vr.getMessage());
+            txWarning(valContext.getFrame(), errors, "2023-07-04", vr.getTxLink(), vr.getDiagnostics(), IssueType.INFORMATIONAL, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_WARNING, code, vr.getMessage());
           }
         }
       } catch (Exception e) {
         if (STACK_TRACE) e.printStackTrace();
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODING1, e.getMessage());
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODING1, e.getMessage());
       }
     }
     return ok;
   }
 
-  private boolean convertCDACodeToCodeableConcept(List<ValidationMessage> errors, String path, Element element, StructureDefinition logical, CodeableConcept cc) {
+  private boolean convertCDACodeToCodeableConcept(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, StructureDefinition logical, CodeableConcept cc) {
     boolean ok = true;
     cc.setText(element.getNamedChildValue("originalText", false));
     if (element.hasChild("nullFlavor", false)) {
@@ -2276,25 +2076,25 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       if (oid != null) {
         c.setSystem("urn:oid:"+oid);
         IOIDServices oidservices = context.oidServices();
-        if (hint(errors, "2025-09-28", IssueType.CODEINVALID, element.line(), element.col(), path, context.oidServices() != null, I18nConstants.TERMINOLOGY_TX_NO_OID_SERVICES, oid)) {
+        if (hint(frame, errors, "2025-09-28", IssueType.CODEINVALID, element.line(), element.col(), path, context.oidServices() != null, I18nConstants.TERMINOLOGY_TX_NO_OID_SERVICES, oid)) {
           IOIDServices.OIDSummary urls = context.oidServices().urlsForOid(oid, "CodeSystem");
           if (urls.urlCount() == 1) {
             c.setSystem(urls.getUrl());
           } else if (urls.urlCount() == 0) {
-            warning(errors, "2023-10-11", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_UNKNOWN_OID, oid);
+            warning(frame, errors, "2023-10-11", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_UNKNOWN_OID, oid);
           } else {
             String prefUrl = urls.chooseBestUrl();
             if (prefUrl == null) {
-              rule(errors, "2023-10-11", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_OID_MULTIPLE_MATCHES, oid, urls.describe());
+              rule(frame, errors, "2023-10-11", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_OID_MULTIPLE_MATCHES, oid, urls.describe());
               ok = false;
             } else {
               c.setSystem(prefUrl);
-              warning(errors, "2023-10-11", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_OID_MULTIPLE_MATCHES_CHOSEN, oid, prefUrl, urls.describe());
+              warning(frame, errors, "2023-10-11", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_OID_MULTIPLE_MATCHES_CHOSEN, oid, prefUrl, urls.describe());
             }
           }
         }
       } else {
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_NO_CODE); 
+        warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_NO_CODE); 
       }
       
       c.setCode(element.getNamedChildValue("code", false));
@@ -2337,31 +2137,31 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return res;
   }
 
-  private boolean checkMaxValueSet(List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, String maxVSUrl, CodeableConcept cc, NodeStack stack) {
+  private boolean checkMaxValueSet(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, String maxVSUrl, CodeableConcept cc, NodeStack stack) {
     boolean ok = true;
-    ValueSet valueset = resolveBindingReference(profile, maxVSUrl, null, profile.getUrl(), profile);
+    ValueSet valueset = resolveBindingReference(frame, profile, maxVSUrl, null, profile.getUrl(), profile);
     if (valueset == null) {
       CodeSystem cs = context.fetchCodeSystem(maxVSUrl, VersionResolutionRules.defaultRule());
-      if (rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(maxVSUrl))) {
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, valueset != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(maxVSUrl));
+      if (rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(maxVSUrl))) {
+        warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, valueset != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(maxVSUrl));
       } else {
         ok = false;
       }
     } else {
       try {
         long t = System.nanoTime();
-        ValidationResult vr = checkCodeOnServer(stack, valueset, cc, profile);
-        ok = calculateSeverityForTxIssuesAndUpdateErrors(errors, vr, element, path, false, maxVSUrl, null) && ok;
-        timeTracker.tx(t, "vc "+cc.toString());
+        ValidationResult vr = checkCodeOnServer(frame, stack, valueset, cc, profile);
+        ok = calculateSeverityForTxIssuesAndUpdateErrors(frame, errors, vr, element, path, false, maxVSUrl, null) && ok;
+        frame.getTimeTracker().tx(t, "vc "+cc.toString());
         if (!vr.isOk()) {
           if (vr.getErrorClass() != null && vr.getErrorClass().isInfrastructure())
-            txWarning(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_7, describeReference(maxVSUrl, valueset, BindingContext.MAXVS, null), vr.getMessage());
+            txWarning(frame, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_7, describeReference(maxVSUrl, valueset, BindingContext.MAXVS, null), vr.getMessage());
           else
-            ok = txRule(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_8, describeReference(maxVSUrl, valueset, BindingContext.MAXVS, null), ccSummary(cc)) && ok;
+            ok = txRule(frame, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_8, describeReference(maxVSUrl, valueset, BindingContext.MAXVS, null), ccSummary(cc)) && ok;
         }
       } catch (CheckCodeOnServerException e) {
         if (STACK_TRACE) e.getCause().printStackTrace();
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODEABLECONCEPT_MAX, e.getCause().getMessage());
+        warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODEABLECONCEPT_MAX, e.getCause().getMessage());
       }
     }
     return ok;
@@ -2376,63 +2176,63 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 //    }
 //  }
 
-  private boolean checkMaxValueSet(List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, String maxVSUrl, Coding c, NodeStack stack) {
+  private boolean checkMaxValueSet(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, String maxVSUrl, Coding c, NodeStack stack) {
     boolean ok = true;
-    ValueSet valueset = resolveBindingReference(profile, maxVSUrl, null, profile.getUrl(), profile);
+    ValueSet valueset = resolveBindingReference(frame, profile, maxVSUrl, null, profile.getUrl(), profile);
     if (valueset == null) {
       CodeSystem cs = context.fetchCodeSystem(maxVSUrl, VersionResolutionRules.defaultRule());
-      if (rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(maxVSUrl))) {
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, valueset != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(maxVSUrl));
+      if (rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(maxVSUrl))) {
+        warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, valueset != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(maxVSUrl));
       } else {
         ok = false;
       }
     } else {
       try {
         long t = System.nanoTime();
-        ValidationResult vr = checkCodeOnServer(stack, valueset, c, profile);
-        ok = calculateSeverityForTxIssuesAndUpdateErrors(errors, vr, element, path, false, maxVSUrl, null) && ok;
+        ValidationResult vr = checkCodeOnServer(frame, stack, valueset, c, profile);
+        ok = calculateSeverityForTxIssuesAndUpdateErrors(frame, errors, vr, element, path, false, maxVSUrl, null) && ok;
 
-        timeTracker.tx(t, "vc "+c.getSystem()+"#"+c.getCode()+" '"+c.getDisplay()+"'");
+        frame.getTimeTracker().tx(t, "vc "+c.getSystem()+"#"+c.getCode()+" '"+c.getDisplay()+"'");
         if (!vr.isOk()) {
           if (vr.getErrorClass() != null && vr.getErrorClass().isInfrastructure())
-            txWarning(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_9, describeReference(maxVSUrl, valueset, BindingContext.MAXVS, null), vr.getMessage(), c.getSystem()+"#"+c.getCode());
+            txWarning(frame, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_9, describeReference(maxVSUrl, valueset, BindingContext.MAXVS, null), vr.getMessage(), c.getSystem()+"#"+c.getCode());
           else
-            ok = txRule(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_10, describeReference(maxVSUrl, valueset, BindingContext.MAXVS, null), c.getSystem(), c.getCode()) && ok;
+            ok = txRule(frame, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_10, describeReference(maxVSUrl, valueset, BindingContext.MAXVS, null), c.getSystem(), c.getCode()) && ok;
         }
       } catch (Exception e) {
         if (STACK_TRACE) e.printStackTrace();
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODEABLECONCEPT_MAX, e.getMessage());
+        warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODEABLECONCEPT_MAX, e.getMessage());
       }
     }
     return ok;
   }
 
-  private boolean checkMaxValueSet(List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, String maxVSUrl, String value, NodeStack stack) {
+  private boolean checkMaxValueSet(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, String maxVSUrl, String value, NodeStack stack) {
     boolean ok = true;
-    ValueSet valueset = resolveBindingReference(profile, maxVSUrl, null, profile.getUrl(), profile);
+    ValueSet valueset = resolveBindingReference(frame, profile, maxVSUrl, null, profile.getUrl(), profile);
     if (valueset == null) {
       CodeSystem cs = context.fetchCodeSystem(maxVSUrl, VersionResolutionRules.defaultRule());
-      if (rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(maxVSUrl))) {
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, valueset != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(maxVSUrl));
+      if (rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(maxVSUrl))) {
+        warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, valueset != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(maxVSUrl));
       } else {
         ok = false;
       }
     } else {
       try {
         long t = System.nanoTime();
-        ValidationResult vr = checkCodeOnServer(stack, valueset, value, settings);
-        ok = calculateSeverityForTxIssuesAndUpdateErrors(errors, vr, element, path, false, maxVSUrl, null) && ok;
-        timeTracker.tx(t, "vc "+value);
+        ValidationResult vr = checkCodeOnServer(frame, stack, valueset, value, frame.getSettings());
+        ok = calculateSeverityForTxIssuesAndUpdateErrors(frame, errors, vr, element, path, false, maxVSUrl, null) && ok;
+        frame.getTimeTracker().tx(t, "vc "+value);
         if (!vr.isOk()) {
           if (vr.getErrorClass() != null && vr.getErrorClass().isInfrastructure())
-            txWarning(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_9, describeReference(maxVSUrl, valueset, BindingContext.BASE, null), vr.getMessage(), value);
+            txWarning(frame, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_9, describeReference(maxVSUrl, valueset, BindingContext.BASE, null), vr.getMessage(), value);
           else {
-            ok = txRule(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_11, describeReference(maxVSUrl, valueset, BindingContext.BASE, null), null, value, vr.getMessage()) && ok;
+            ok = txRule(frame, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_11, describeReference(maxVSUrl, valueset, BindingContext.BASE, null), null, value, vr.getMessage()) && ok;
           }
         }
       } catch (Exception e) {
         if (STACK_TRACE) e.printStackTrace();
-          warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODEABLECONCEPT_MAX, e.getMessage());
+          warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODEABLECONCEPT_MAX, e.getMessage());
       }
     }
     return ok;
@@ -2445,83 +2245,83 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return b.toString();
   }
 
-  private boolean checkCoding(List<ValidationMessage> errors, String path, Element focus, Coding fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkCoding(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Coding fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".system", focus.getNamedChild("system", false), fixed.getSystemElement(), fixedSource, "system", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".version", focus.getNamedChild("version", false), fixed.getVersionElement(), fixedSource, "version", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".code", focus.getNamedChild("code", false), fixed.getCodeElement(), fixedSource, "code", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".display", focus.getNamedChild("display", false), fixed.getDisplayElement(), fixedSource, "display", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".userSelected", focus.getNamedChild("userSelected", false), fixed.getUserSelectedElement(), fixedSource, "userSelected", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".system", focus.getNamedChild("system", false), fixed.getSystemElement(), fixedSource, "system", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".version", focus.getNamedChild("version", false), fixed.getVersionElement(), fixedSource, "version", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".code", focus.getNamedChild("code", false), fixed.getCodeElement(), fixedSource, "code", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".display", focus.getNamedChild("display", false), fixed.getDisplayElement(), fixedSource, "display", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".userSelected", focus.getNamedChild("userSelected", false), fixed.getUserSelectedElement(), fixedSource, "userSelected", focus, pattern, context) && ok;
     return ok;
   }
 
-  private boolean checkCoding(List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition theElementCntext, boolean inCodeableConcept, boolean checkDisplay, NodeStack stack) {
+  private boolean checkCoding(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition theElementCntext, boolean inCodeableConcept, boolean checkDisplay, NodeStack stack) {
     if (!inCodeableConcept || theElementCntext.hasBinding()) {
       String code = element.getNamedChildValue("code", false);
       String system = element.getNamedChildValue("system", false);
       if (code != null && system == null) {
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_NO_CODE); 
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_NO_CODE); 
       }
       String version = element.getNamedChildValue("version", false);
       String display = element.getNamedChildValue("display", false);
-      return checkCodedElement(errors, path, element, profile, theElementCntext, inCodeableConcept, checkDisplay, stack, code, system, version, display);
+      return checkCodedElement(valContext, errors, path, element, profile, theElementCntext, inCodeableConcept, checkDisplay, stack, code, system, version, display);
     } else {
       return true;
     }
   }
 
-  private boolean checkCodedElement(List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition theElementCntext, boolean inCodeableConcept, boolean checkDisplay, NodeStack stack,
+  private boolean checkCodedElement(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition theElementCntext, boolean inCodeableConcept, boolean checkDisplay, NodeStack stack,
       String theCode, String theSystem, String theVersion, String theDisplay) {
     boolean ok = true;
     BooleanHolder checked = new BooleanHolder(false);
 
-    if (theSystem != null && theCode != null && !noTerminologyChecks) {
+    if (theSystem != null && theCode != null && !valContext.getFrame().getSettings().isNoTerminologyChecks()) {
       try {
         if (theElementCntext != null && theElementCntext.hasBinding()) {
           ElementDefinitionBindingComponent binding = theElementCntext.getBinding();
-          if (warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, binding != null, I18nConstants.TERMINOLOGY_TX_BINDING_MISSING2, path)) {
+          if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, binding != null, I18nConstants.TERMINOLOGY_TX_BINDING_MISSING2, path)) {
             try {
               Coding c = ObjectConverter.readAsCoding(element);
               if (binding.hasValueSet()) {
                 String vsRef = binding.getValueSet();
-                ValueSet valueset = resolveBindingReference(profile, vsRef, binding.getValueSetElement(), profile.getUrl(), profile);
+                ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, binding.getValueSetElement(), profile.getUrl(), profile);
                 BindingStrength strength = binding.getStrength();
                 Extension vsMax = binding.getExtensionByUrl(ExtensionDefinitions.EXT_MAX_VALUESET);
                 
-                ok = validateBindingCodedElement(errors, path, element, profile, theElementCntext, stack, theCode, theSystem, ok, checked, c, binding.getValueSetElement(), valueset, strength, vsMax, true, null);
+                ok = validateBindingCodedElement(valContext, errors, path, element, profile, theElementCntext, stack, theCode, theSystem, ok, checked, c, binding.getValueSetElement(), valueset, strength, vsMax, true, null);
 //              } else if (binding.hasValueSet()) {
 //                hint(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_CANTCHECK);
                 
-              } else if (!inCodeableConcept && !noBindingMsgSuppressed) {
-                hint(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSOURCE, path, profile);
+              } else if (!inCodeableConcept && !valContext.getFrame().getSettings().isNoBindingMsgSuppressed()) {
+                hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSOURCE, path, profile);
               }
 
               for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
                 CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-                if (isTestableBinding(ab) && isInScope(errors, path, element, ab, profile, getResource(stack), b)) {
+                if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, getResource(stack), b)) {
                   String vsRef = ab.getValueSet();
-                  ValueSet valueset = resolveBindingReference(profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
+                  ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
                   BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
                   
-                  ok = validateBindingCodedElement(errors, path, element, profile, null, stack, theCode, theSystem, ok, checked, c, ab.getValueSetElement(), valueset, strength, null, false, b.toString()) && ok;
+                  ok = validateBindingCodedElement(valContext, errors, path, element, profile, null, stack, theCode, theSystem, ok, checked, c, ab.getValueSetElement(), valueset, strength, null, false, b.toString()) && ok;
                 }
               }
             } catch (Exception e) {
               if (STACK_TRACE) e.printStackTrace();
-              warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODING1, e.getMessage());
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODING1, e.getMessage());
             }
           }
         } 
       } catch (Exception e) {
         if (STACK_TRACE) e.printStackTrace();
-        rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODING2, e.getMessage(), e.toString());
+        rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_ERROR_CODING2, e.getMessage(), e.toString());
         ok = false;
       }
       if (!checked.ok()) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, theSystem == null || isCodeSystemReferenceValid(theSystem), I18nConstants.TERMINOLOGY_TX_SYSTEM_RELATIVE) && ok;
-        ok = rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, !isValueSet(theSystem), I18nConstants.TERMINOLOGY_TX_SYSTEM_VALUESET2, theSystem) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, theSystem == null || isCodeSystemReferenceValid(theSystem), I18nConstants.TERMINOLOGY_TX_SYSTEM_RELATIVE) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, !isValueSet(theSystem), I18nConstants.TERMINOLOGY_TX_SYSTEM_VALUESET2, theSystem) && ok;
         if (ok) {
-          ok = checkCode(errors, element, path, theCode, theSystem, theVersion, theDisplay, checkDisplay, stack);
+          ok = checkCode(valContext.getFrame(), errors, element, path, theCode, theSystem, theVersion, theDisplay, checkDisplay, stack);
         }
       }
     }
@@ -2538,13 +2338,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return getResource(stack.getParent());
   }
 
-  private boolean validateBindingCodedElement(List<ValidationMessage> errors, String path, Element element,
+  private boolean validateBindingCodedElement(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element,
       StructureDefinition profile, ElementDefinition definition, NodeStack stack, String theCode, String theSystem, boolean ok, BooleanHolder checked,
       Coding c, UriType vsRef, ValueSet valueset, BindingStrength strength, Extension vsMax, boolean base, String usageNote) {
     if (valueset == null) {
       CodeSystem cs = context.fetchCodeSystem(vsRef.primitiveValue(), ExtensionUtilities.getVersionResolutionRules(vsRef));
-      if (rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(vsRef.primitiveValue()))) {
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, valueset != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(vsRef.primitiveValue()));
+      if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(vsRef.primitiveValue()))) {
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, valueset != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(vsRef.primitiveValue()));
       } else {
         ok = false;
       }
@@ -2554,18 +2354,18 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       ValidationResult vr = null;
       if (strength != BindingStrength.EXAMPLE) {
         checked.set(true);
-        vr = checkCodeOnServer(stack, valueset, c, profile);
+        vr = checkCodeOnServer(valContext.getFrame(), stack, valueset, c, profile);
       }
-      ok = calculateSeverityForTxIssuesAndUpdateErrors(errors, vr, element, path, strength == BindingStrength.EXTENSIBLE, vsRef.primitiveValue(), strength) && ok;
+      ok = calculateSeverityForTxIssuesAndUpdateErrors(valContext.getFrame(), errors, vr, element, path, strength == BindingStrength.EXTENSIBLE, vsRef.primitiveValue(), strength) && ok;
 
-      timeTracker.tx(t, "vc "+c.getSystem()+"#"+c.getCode()+" '"+c.getDisplay()+"'");
+      valContext.getFrame().getTimeTracker().tx(t, "vc "+c.getSystem()+"#"+c.getCode()+" '"+c.getDisplay()+"'");
       if (strength == BindingStrength.REQUIRED) {
-        removeTrackedMessagesForLocation(errors, element, path);
+        removeTrackedMessagesForLocation(valContext.getFrame(), errors, element, path);
       }
 
       if (vr != null && !vr.isOk()) {
         if (vr.isNoService())
-          txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSERVER, theSystem+"#"+theCode);
+          txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSERVER, theSystem+"#"+theCode);
         else if (vr.getErrorClass() != null && !vr.getErrorClass().isInfrastructure()) {
           if (strength == BindingStrength.REQUIRED) {
             if (vr.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED || vr.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED_VERSION) {
@@ -2575,49 +2375,49 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
               }
               if (!warned) {
                 String theVersion = determineVersion(theSystem, c.getVersion());
-                if (unknownCodeSystemsCauseErrors) { // #2629
+                if (valContext.getFrame().getSettings().isUnknownCodeSystemsCauseErrors()) { // #2629
                   if (theVersion != null) {
-                    ok = txRule(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path + ".system", false, I18nConstants.UNKNOWN_CODESYSTEM_VERSION_UNK, theSystem, theVersion) && ok;
+                    ok = txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path + ".system", false, I18nConstants.UNKNOWN_CODESYSTEM_VERSION_UNK, theSystem, theVersion) && ok;
                   } else {
-                    ok = txRule(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path + ".system", false, I18nConstants.UNKNOWN_CODESYSTEM, theSystem) && ok;
+                    ok = txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path + ".system", false, I18nConstants.UNKNOWN_CODESYSTEM, theSystem) && ok;
                   }
                 } else if (theVersion != null) {
-                  txWarning(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path + ".system", false, I18nConstants.UNKNOWN_CODESYSTEM_VERSION_UNK, theSystem, theVersion);
+                  txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path + ".system", false, I18nConstants.UNKNOWN_CODESYSTEM_VERSION_UNK, theSystem, theVersion);
                 } else {
-                  txWarning(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path + ".system", false, I18nConstants.UNKNOWN_CODESYSTEM, theSystem);
+                  txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path + ".system", false, I18nConstants.UNKNOWN_CODESYSTEM, theSystem);
                 }
               }
             } else {
-              ok = txRule(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_4a, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), vr.getMessage(), theSystem + "#" + theCode) && ok;
+              ok = txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_4a, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), vr.getMessage(), theSystem + "#" + theCode) && ok;
             }
           } else if (strength == BindingStrength.EXTENSIBLE) {
             if (vsMax != null)
-              checkMaxValueSet(errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack);
-            else if (!noExtensibleWarnings)
-              txWarningForLaterRemoval(element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_5, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), theSystem+"#"+theCode);
+              checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack);
+            else if (!valContext.getFrame().getSettings().isNoExtensibleWarnings())
+              txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_5, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), theSystem+"#"+theCode);
           } else if (strength == BindingStrength.PREFERRED) {
-            if (!isBaseBinding(profile, definition) || settings.isForPublication()) {
-              txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_6, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), theSystem+"#"+theCode);
+            if (!isBaseBinding(profile, definition) || valContext.getFrame().getSettings().isForPublication()) {
+              txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_6, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), theSystem+"#"+theCode);
             }
           }
         } else if (strength == BindingStrength.REQUIRED)
-          ok = txRule(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_12, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), getErrorMessage(vr.getMessage()), theSystem+"#"+theCode) && ok;
+          ok = txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_12, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), getErrorMessage(vr.getMessage()), theSystem+"#"+theCode) && ok;
         else if (strength == BindingStrength.EXTENSIBLE) {
           if (vsMax != null)
-            ok = checkMaxValueSet(errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
-          else if (!noExtensibleWarnings) {
-            txWarningForLaterRemoval(element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_13, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), getErrorMessage(vr.getMessage()), c.getSystem()+"#"+c.getCode());
+            ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
+          else if (!valContext.getFrame().getSettings().isNoExtensibleWarnings()) {
+            txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_13, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), getErrorMessage(vr.getMessage()), c.getSystem()+"#"+c.getCode());
           }
         } else if (strength == BindingStrength.PREFERRED) {
-          if (!isBaseBinding(profile, definition) || settings.isForPublication()) {
-            txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_14, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), getErrorMessage(vr.getMessage()), theSystem+"#"+theCode);
+          if (!isBaseBinding(profile, definition) || valContext.getFrame().getSettings().isForPublication()) {
+            txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_14, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), getErrorMessage(vr.getMessage()), theSystem+"#"+theCode);
           }
         }
       } else if (vr != null && vr.getMessage() != null) {
         if (vr.getSeverity() == IssueSeverity.INFORMATION) {
-          txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
+          txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
         } else {
-          txWarning(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
+          txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
         }
       }
     }
@@ -2648,13 +2448,30 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
   }
 
-  private boolean checkContactPoint(List<ValidationMessage> errors, String path, Element focus, ContactPoint fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkContactPoint(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, ContactPoint fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".system", focus.getNamedChild("system", false), fixed.getSystemElement(), fixedSource, "system", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".value", focus.getNamedChild("value", false), fixed.getValueElement(), fixedSource, "value", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".use", focus.getNamedChild("use", false), fixed.getUseElement(), fixedSource, "use", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".period", focus.getNamedChild("period", false), fixed.getPeriod(), fixedSource, "period", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".system", focus.getNamedChild("system", false), fixed.getSystemElement(), fixedSource, "system", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".value", focus.getNamedChild("value", false), fixed.getValueElement(), fixedSource, "value", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".use", focus.getNamedChild("use", false), fixed.getUseElement(), fixedSource, "use", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".period", focus.getNamedChild("period", false), fixed.getPeriod(), fixedSource, "period", focus, pattern, context) && ok;
     return ok;
+  }
+
+  /**
+   * Whether the stack is inside the snapshot of a StructureDefinition that has a differential. Things that are reported
+   * where they are introduced (a regex) are reported in the differential, and not again in the snapshot, which also has
+   * what the profile inherits. A StructureDefinition with only a snapshot is all there is, so it's reported there
+   */
+  private boolean inDerivedSnapshot(Element resource, NodeStack stack) {
+    if (resource == null || !"StructureDefinition".equals(resource.fhirType()) || !resource.hasChild("differential", false)) {
+      return false;
+    }
+    for (NodeStack s = stack; s != null && s.getElement() != resource; s = s.getParent()) {
+      if (s.getElement() != null && "snapshot".equals(s.getElement().getName()) && s.getParent() != null && s.getParent().getElement() == resource) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private boolean checkExtension(ValidationContext valContext, List<ValidationMessage> errors, String path, Element resource, Element container, Element element, ElementDefinition def, StructureDefinition profile, NodeStack stack, NodeStack containerStack, String extensionUrl, ResourcePercentageLogger pct, ValidationMode mode) throws FHIRException {
@@ -2665,87 +2482,94 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     boolean isModifier = element.getName().equals("modifierExtension");
     assert def.getIsModifier() == isModifier;
     BooleanHolder errored = new BooleanHolder(false);
-    ok = rule(errors, "2025-01-28", IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']",
+    ok = rule(valContext.getFrame(), errors, "2025-01-28", IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']",
         valContext.isMatchetype() || !Utilities.existsInList(url, "http://hl7.org/fhir/tools/StructureDefinition/matchetype-optional", 
             "http://hl7.org/fhir/tools/StructureDefinition/matchetype-count", "http://hl7.org/fhir/tools/StructureDefinition/matchetype-value"),
         I18nConstants.RESOURCE_NOT_MATCHETYPE_EXTENSION, url) && ok;
     
     long t = System.nanoTime();
-    StructureDefinition ex = Utilities.isAbsoluteUrl(u) ? getExtensionDefinition(profile, u) : null;
+    StructureDefinition ex = Utilities.isAbsoluteUrl(u) ? getExtensionDefinition(valContext.getFrame(), profile, u) : null;
     if (ex == null) {
-      ex = getXverExt(errors, path, element, url, errored);
+      ex = getXverExt(valContext.getFrame(), errors, path, element, url, errored);
     } else {
       vurl = ex.getVersionedUrl();
     }
     if (url.contains("|")) {
       if (ex == null) {
-        ex = Utilities.isAbsoluteUrl(url) ? getExtensionDefinition(profile, url) : null;
+        ex = Utilities.isAbsoluteUrl(url) ? getExtensionDefinition(valContext.getFrame(), profile, url) : null;
         if (ex == null) {
-          warning(errors, "2022-12-17", IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXT_VER_URL_NO_MATCH);
+          warning(valContext.getFrame(), errors, "2022-12-17", IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXT_VER_URL_NO_MATCH);
         } else {
-          ok = rule(errors, "2022-12-17", IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXT_VER_URL_IGNORE) && ok;
+          ok = rule(valContext.getFrame(), errors, "2022-12-17", IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXT_VER_URL_IGNORE) && ok;
         }      
       } else {
         if (url.equals(ex.getUrl())) { 
-          warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXT_VER_URL_MISLEADING);
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXT_VER_URL_MISLEADING);
         } else if (url.equals(ex.getVersionedUrl())) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXT_VER_URL_NOT_ALLOWED) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXT_VER_URL_NOT_ALLOWED) && ok;
         } else { // 
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXT_VER_URL_REVERSION, ex.getVersion()) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXT_VER_URL_REVERSION, ex.getVersion()) && ok;
         }
       }
     }
         
-    timeTracker.sd(t);
+    valContext.getFrame().getTimeTracker().sd(t);
     if (ex == null && !errored.ok()) {
       if (extensionUrl != null && !isAbsolute(url)) {
         if (extensionUrl.equals(profile.getUrl())) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", hasExtensionSlice(profile, url), I18nConstants.EXTENSION_EXT_SUBEXTENSION_INVALID, url, profile.getVersionedUrl()) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", hasExtensionSlice(profile, url), I18nConstants.EXTENSION_EXT_SUBEXTENSION_INVALID, url, profile.getVersionedUrl()) && ok;
         }
       } else if (SpecialExtensions.isKnownExtension(url)) {
         ex = SpecialExtensions.getDefinition(context.getModelContext(), url);
       } else if (org.hl7.fhir.r5.utils.BuildExtensions.allConsts().contains(url)) {
         // nothing
-      } else if (rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, allowUnknownExtension(url), I18nConstants.EXTENSION_EXT_UNKNOWN_NOTHERE, url)) {
-        hint(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, isKnownExtension(url), I18nConstants.EXTENSION_EXT_UNKNOWN, url);
+      } else if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, allowUnknownExtension(valContext.getFrame(), url), I18nConstants.EXTENSION_EXT_UNKNOWN_NOTHERE, url)) {
+        hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, isKnownExtension(valContext.getFrame(), url), I18nConstants.EXTENSION_EXT_UNKNOWN, url);
       } else {
         ok = false;
+      }
+    }
+    if (ExtensionDefinitions.EXT_REGEX.equals(u) && element.hasChild("value", false) && !inDerivedSnapshot(resource, stack)) {
+      // a regex in content: check it is portable, and not malicious, wherever the extension is (FHIRPath's rules for regexes are taken to apply to it too)
+      String regex = element.getNamedChild("value", false).primitiveValue();
+      if (regex != null) {
+        checkRegex(valContext.getFrame(), errors, stack, regex);
       }
     }
     if (ex != null) {
       trackUsage(ex, valContext, element);
       // check internal definitions are coherent
       if (isModifier) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", def.getIsModifier() == isModifier, I18nConstants.EXTENSION_EXT_MODIFIER_MISMATCHY) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", def.getIsModifier() == isModifier, I18nConstants.EXTENSION_EXT_MODIFIER_MISMATCHY) && ok;
       } else {
-        ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", def.getIsModifier() == isModifier, I18nConstants.EXTENSION_EXT_MODIFIER_MISMATCHN) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", def.getIsModifier() == isModifier, I18nConstants.EXTENSION_EXT_MODIFIER_MISMATCHN) && ok;
       }
 
       // 1. can this extension be used here?
-      ok = checkExtensionContext(valContext.getAppContext(), errors, resource, container, ex, containerStack, valContext, isModifier) && ok;
-      ok = checkDefinitionStatus(errors, element, path, ex, profile, context.formatMessage(I18nConstants.MSG_DEPENDS_ON_EXTENSION)) && ok;
+      ok = checkExtensionContext(errors, resource, container, ex, containerStack, valContext, isModifier) && ok;
+      ok = checkDefinitionStatus(valContext.getFrame(), errors, element, path, ex, profile, context.formatMessage(I18nConstants.MSG_DEPENDS_ON_EXTENSION)) && ok;
 
       if (isModifier)
-        ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", ex.getSnapshot().getElementList().get(0).getIsModifier(), I18nConstants.EXTENSION_EXT_MODIFIER_Y, url) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", ex.getSnapshot().getElementList().get(0).getIsModifier(), I18nConstants.EXTENSION_EXT_MODIFIER_Y, url) && ok;
       else
-        ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", !ex.getSnapshot().getElementList().get(0).getIsModifier(), I18nConstants.EXTENSION_EXT_MODIFIER_N, url) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", !ex.getSnapshot().getElementList().get(0).getIsModifier(), I18nConstants.EXTENSION_EXT_MODIFIER_N, url) && ok;
 
       // check the type of the extension:
       ElementDefinition ved = getExtensionValueDefinition(ex);
       Set<String> allowedTypes = listExtensionTypes(ex, ved);
       String actualType = getExtensionType(element);
       if (actualType != null)
-        ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, allowedTypes.contains(actualType), I18nConstants.EXTENSION_EXT_TYPE, url, allowedTypes.toString(), actualType) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, allowedTypes.contains(actualType), I18nConstants.EXTENSION_EXT_TYPE, url, allowedTypes.toString(), actualType) && ok;
       else if (element.hasChildren("extension")) {
         // just because a value is allowed doesn't mean that it's required.
         if (ved.getMin() > 0) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, allowedTypes.isEmpty(), I18nConstants.EXTENSION_EXT_SIMPLE_WRONG, url) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, allowedTypes.isEmpty(), I18nConstants.EXTENSION_EXT_SIMPLE_WRONG, url) && ok;
         } else {
           // nothing?
 //          ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, allowedTypes.isEmpty(), I18nConstants.EXTENSION_EXT_SIMPLE_WRONG, url) && ok;
         }
       } else
-        ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, allowedTypes.isEmpty(), I18nConstants.EXTENSION_EXT_SIMPLE_ABSENT, url) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, allowedTypes.isEmpty(), I18nConstants.EXTENSION_EXT_SIMPLE_ABSENT, url) && ok;
 
       // 3. is the content of the extension valid?
       ok = validateElement(valContext, errors, ex, ex.getSnapshot().getElementList().get(0), null, null, resource, element, "Extension", stack, false, true, url, pct, mode) && ok;
@@ -2762,7 +2586,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
    * @param u the URL of the extension definition to be retrieved
    * @return the global extension definition if found, or null if the definition does not exist
    */
-  private StructureDefinition getExtensionDefinition(StructureDefinition profile, String u) {
+  private StructureDefinition getExtensionDefinition(ValidationFrame frame, StructureDefinition profile, String u) {
     StructureDefinition sd1 = profileUtilities.findProfileStr(u, profile);
     StructureDefinition sd2 = profileUtilities.findProfileStr(u, null);
     if (sd1 != null) {
@@ -2771,7 +2595,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         log.info("The extension "+u+" from profile "+profile.getVUrl()+" cannot be resolved globally");
         return sd1;
       } else if (!StringUtils.equals(sd1.getVersion(), sd2.getVersion())) {
-        if (settings.isDebug()) {
+        if (frame.getSettings().isDebug()) {
           log.info("The extension definition (" + sd1.getVersion() + ") for " + u + " from profile " + profile.getVUrl() + " is different to the latest (" + sd2.getVersion() + "). Using the latest");
         }
       }
@@ -2827,7 +2651,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return res;
   }
 
-  private boolean checkExtensionContext(Object appContext, List<ValidationMessage> errors, Element resource, Element container, StructureDefinition definition, NodeStack stack, ValidationContext valContext, boolean modifier) {
+  private boolean checkExtensionContext(List<ValidationMessage> errors, Element resource, Element container, StructureDefinition definition, NodeStack stack, ValidationContext valContext, boolean modifier) {
     String applicableVersion = resource.getProperty().getStructure().getFhirVersionElement().primitiveValue();
     String extensionUrl = definition.getUrl();
     String extensionUrlVersioned = definition.getUrl()+(definition.hasVersion() ? " v"+definition.getVersion() : "");
@@ -2835,7 +2659,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
     ElementDefinition ed = stack.getDefinition();
     if (ed != null && "Resource.id".equals(ed.getBase().getPath())) {
-      rule(errors, "2026-05-20", IssueType.BUSINESSRULE, stack, false, I18nConstants.FHIR_RESOURCE_ID_CANT_BE_EXTENDED, extensionUrl);
+      rule(valContext.getFrame(), errors, "2026-05-20", IssueType.BUSINESSRULE, stack, false, I18nConstants.FHIR_RESOURCE_ID_CANT_BE_EXTENDED, extensionUrl);
       return false;
     }
     boolean ok = false;
@@ -2856,13 +2680,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       Extension ext = definition.getExtensionByUrl(ExtensionDefinitions.EXT_FHIRVERSION_SPECIFIC_USE);
       if (ext.hasExtension(ExtensionDefinitions.EXT_FHIRVERSION_SPECIFIC_USE_START)) {
         String v = ExtensionUtilities.readStringExtension(ext, ExtensionDefinitions.EXT_FHIRVERSION_SPECIFIC_USE_START);
-        ok = rule(errors, "2025-01-07", IssueType.BUSINESSRULE, container.line(), container.col(), stack.getLiteralPath(), 
+        ok = rule(valContext.getFrame(), errors, "2025-01-07", IssueType.BUSINESSRULE, container.line(), container.col(), stack.getLiteralPath(), 
             VersionUtilities.compareVersions(VersionUtilities.getMajMin(applicableVersion), v) >= 0,
             I18nConstants.EXTENSION_FHIR_VERSION_EARLIEST, extensionUrl, VersionUtilities.getNameForVersion(v), v, VersionUtilities.getNameForVersion(applicableVersion), applicableVersion) && ok;
       }
       if (ext.hasExtension(ExtensionDefinitions.EXT_FHIRVERSION_SPECIFIC_USE_END)) {
         String v = ExtensionUtilities.readStringExtension(ext, ExtensionDefinitions.EXT_FHIRVERSION_SPECIFIC_USE_END);
-        ok = rule(errors, "2025-01-07", IssueType.BUSINESSRULE, container.line(), container.col(), stack.getLiteralPath(), 
+        ok = rule(valContext.getFrame(), errors, "2025-01-07", IssueType.BUSINESSRULE, container.line(), container.col(), stack.getLiteralPath(), 
             VersionUtilities.compareVersions(VersionUtilities.getMajMin(applicableVersion), v) <= 0,
             I18nConstants.EXTENSION_FHIR_VERSION_LATEST, extensionUrl, VersionUtilities.getNameForVersion(v), v, VersionUtilities.getNameForVersion(applicableVersion), applicableVersion) && ok;
       }
@@ -2911,7 +2735,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           }
 
           if (!ok) {
-            if (checkConformsToProfile(appContext, errors, resource, container, stack, extensionUrl, ctxt.getExpression(), pu, definition)) {
+            if (checkConformsToProfile(valContext, errors, resource, container, stack, extensionUrl, ctxt.getExpression(), pu, definition)) {
               for (String p : plist) {
                 if (ok) {
                   break;
@@ -2960,7 +2784,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         } else if (ctxt.getType() == ExtensionContextType.FHIRPATH) {
           contexts.append("p:" + ctxt.getExpression());
           // The context is all elements that match the FHIRPath query found in the expression.
-          ExpressionNode expr = parseExpression(ctxt, ctxt.getExpression(), false);
+          ExpressionNode expr = parseExpression(valContext.getFrame(), ctxt, ctxt.getExpression(), false);
           List<Base> res = fpe.evaluate(valContext, resource, valContext.getRootResource(), resource, expr);
           if (res.contains(container)) {
             ok = true;
@@ -2972,26 +2796,26 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
     if (!ok) {
       if (definition.hasUserData(XVerExtensionManager.XVER_EXT_MARKER)) {
-        warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, container.line(), container.col(), stack.getLiteralPath(), false,
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, container.line(), container.col(), stack.getLiteralPath(), false,
             modifier ? I18nConstants.EXTENSION_EXTM_CONTEXT_WRONG_XVER : I18nConstants.EXTENSION_EXTP_CONTEXT_WRONG_XVER, extensionUrlVersioned, contexts.toString(), plist.toString(), definition.getUserString(XVerExtensionManager.XVER_VER_MARKER));
       } else if (vv) {
-        rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, container.line(), container.col(), stack.getLiteralPath(), false,
+        rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, container.line(), container.col(), stack.getLiteralPath(), false,
             modifier ? I18nConstants.EXTENSION_EXTM_CONTEXT_WRONG_VER : I18nConstants.EXTENSION_EXTP_CONTEXT_WRONG_VER, extensionUrlVersioned, contexts.toString(), plist.toString(), definition.getUserString(XVerExtensionManager.XVER_VER_MARKER), applicableVersion);
       } else {
-        rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, container.line(), container.col(), stack.getLiteralPath(), false,
+        rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, container.line(), container.col(), stack.getLiteralPath(), false,
             modifier ? I18nConstants.EXTENSION_EXTM_CONTEXT_WRONG : I18nConstants.EXTENSION_EXTP_CONTEXT_WRONG, extensionUrlVersioned, contexts.toString(), plist.toString(), definition.getUserString(XVerExtensionManager.XVER_VER_MARKER));
       }
       return false;
     } else {
       if (definition.hasContextInvariant()) {
         for (StringType s : definition.getContextInvariantList()) {
-          ExpressionNode expr = parseExpression(s, s.getValue(), false);
+          ExpressionNode expr = parseExpression(valContext.getFrame(), s, s.getValue(), false);
           if (!fpe.evaluateToBoolean(valContext, resource, valContext.getRootResource(), container, expr)) {
             if (definition.hasUserData(XVerExtensionManager.XVER_EXT_MARKER)) {
-              warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, container.line(), container.col(), stack.getLiteralPath(), false, I18nConstants.PROFILE_EXT_NOT_HERE, extensionUrlVersioned, s.getValue());
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, container.line(), container.col(), stack.getLiteralPath(), false, I18nConstants.PROFILE_EXT_NOT_HERE, extensionUrlVersioned, s.getValue());
               return true;
             } else {
-              rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, container.line(), container.col(), stack.getLiteralPath(), false, I18nConstants.PROFILE_EXT_NOT_HERE, extensionUrlVersioned, s.getValue());
+              rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, container.line(), container.col(), stack.getLiteralPath(), false, I18nConstants.PROFILE_EXT_NOT_HERE, extensionUrlVersioned, s.getValue());
               return false;
             }
           }
@@ -3003,7 +2827,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
   // parse a FHIRPath expression if it has not already been parsed.
   // note that some FHIRPath expressions for slicing are defined adhoc and are different on different iterations, so they get scoped by expression
-  private ExpressionNode parseExpression(Base ctxt, String expr, boolean scoped) {
+  private ExpressionNode parseExpression(ValidationFrame frame, Base ctxt, String expr, boolean scoped) {
     String key = UserDataNames.validator_expression_cache+(scoped ? "|"+expr : "");
     ExpressionNode expression = (ExpressionNode) ctxt.getUserData(key);
     if (expression == null) {
@@ -3012,7 +2836,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     } else {
       // this check ran in production for a few weeks in Nov 2026 and never fired, so it only runs in debug mode now
       // (kept rather than retired, in case something unimagined turns up)
-      if (settings.isDebug()) {
+      if (frame.getSettings().isDebug()) {
         ExpressionNode exprNew = fpe.parse(expr);
         if (!exprNew.toString().equals(expression.toString())) {
           throw new Error("The cached FHIRPath expression ["+expression.toString()+"] does not match the current one ["+exprNew.toString()+"], so there is a bug in the caching somewhere");
@@ -3043,15 +2867,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
   private boolean hasElementName(List<String> pathList, String elementName) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] elementNameParts = elementName.split("\\.");
     for (String path : pathList) {
       if (path.equals(elementName)) {
         return true;
       }
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] pathParts = path.split("\\.");
       int pathPartsIndex = 0;
       int elementNamePartsIndex = 0;
@@ -3097,7 +2917,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return false;
   }
 
-  private boolean checkConformsToProfile(Object appContext, List<ValidationMessage> errors, Element resource, Element container, NodeStack stack, String extUrl, String expression, String pu, StructureDefinition sdT) {
+  private boolean checkConformsToProfile(ValidationContext valContext, List<ValidationMessage> errors, Element resource, Element container, NodeStack stack, String extUrl, String expression, String pu, StructureDefinition sdT) {
     if (pu == null) {
       return true;
     }
@@ -3105,12 +2925,12 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       return true;
     }
     StructureDefinition sd =profileUtilities.findProfileStr(pu, sdT);
-    if (!rule(errors, "2023-07-03", IssueType.UNKNOWN, container.line(), container.col(), stack.getLiteralPath(), sd != null,I18nConstants.EXTENSION_CONTEXT_UNABLE_TO_FIND_PROFILE, extUrl, expression)) {
+    if (!rule(valContext.getFrame(), errors, "2023-07-03", IssueType.UNKNOWN, container.line(), container.col(), stack.getLiteralPath(), sd != null,I18nConstants.EXTENSION_CONTEXT_UNABLE_TO_FIND_PROFILE, extUrl, expression)) {
       return false;
     } else if (sd.getType().equals(resource.fhirType())) {
       List<ValidationMessage> valerrors = new ArrayList<ValidationMessage>();
       ValidationMode mode = new ValidationMode(ValidationInformation.ValidationReason.Expression, ValidationInformation.ProfileSource.FromExpression);
-      validateResource(new ValidationContext(appContext, resource), valerrors, resource, resource, sd, IdStatus.OPTIONAL, new NodeStack(context, null, resource, validationLanguage), null, mode, false, false);
+      validateResource(new ValidationContext(valContext.getFrame(), resource), valerrors, resource, resource, sd, IdStatus.OPTIONAL, new NodeStack(context, null, resource, valContext.getFrame().getSettings().getValidationLanguage()), null, mode, false, false);
       boolean ok = true;
       List<ValidationMessage> record = new ArrayList<>();
       for (ValidationMessage v : valerrors) {
@@ -3121,7 +2941,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       }
       return ok;
     } else {
-      warning(errors, "2023-07-03", IssueType.UNKNOWN, container.line(), container.col(), stack.getLiteralPath(), false,
+      warning(valContext.getFrame(), errors, "2023-07-03", IssueType.UNKNOWN, container.line(), container.col(), stack.getLiteralPath(), false,
           I18nConstants.EXTENSION_CONTEXT_UNABLE_TO_CHECK_PROFILE, extUrl, expression, pu);
       return true;
     }
@@ -3172,86 +2992,87 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return b.toString();
   }
 
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
   @SuppressWarnings("rawtypes")
-  public boolean checkFixedValue(List<ValidationMessage> errors, String path, Element focus, org.hl7.fhir.model.core.Element fixed, String fixedSource, String propName, Element parent, boolean pattern, String context) {
+  public boolean checkFixedValue(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, org.hl7.fhir.model.core.Element fixed, String fixedSource, String propName, Element parent, boolean pattern, String context) {
     boolean ok = true;
     if ((fixed == null || fixed.isEmpty()) && focus == null) {
       ; // this is all good
     } else if ((fixed == null || fixed.isEmpty()) && focus != null) {
-      ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, pattern, I18nConstants.PROFILE_VAL_NOTALLOWED, focus.getName(), (pattern ? "pattern" : "fixed value"));
+      ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, pattern, I18nConstants.PROFILE_VAL_NOTALLOWED, focus.getName(), (pattern ? "pattern" : "fixed value"));
     } else if (fixed != null && !fixed.isEmpty() && focus == null) {
-      ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, parent == null ? -1 : parent.line(), parent == null ? -1 : parent.col(), path, false, I18nConstants.PROFILE_VAL_MISSINGELEMENT, propName, fixedSource);
+      ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, parent == null ? -1 : parent.line(), parent == null ? -1 : parent.col(), path, false, I18nConstants.PROFILE_VAL_MISSINGELEMENT, propName, fixedSource);
     } else {
       String value = focus.primitiveValue();
       if (fixed instanceof org.hl7.fhir.model.core.BooleanType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.BooleanType) fixed).asStringValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.BooleanType) fixed).asStringValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.BooleanType) fixed).asStringValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.BooleanType) fixed).asStringValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.IntegerType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.IntegerType) fixed).asStringValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.IntegerType) fixed).asStringValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.IntegerType) fixed).asStringValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.IntegerType) fixed).asStringValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.DecimalType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.DecimalType) fixed).asStringValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.DecimalType) fixed).asStringValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.DecimalType) fixed).asStringValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.DecimalType) fixed).asStringValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.Base64BinaryType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.Base64BinaryType) fixed).asStringValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.Base64BinaryType) fixed).asStringValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.Base64BinaryType) fixed).asStringValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.Base64BinaryType) fixed).asStringValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.InstantType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.InstantType) fixed).primitiveValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.InstantType) fixed).primitiveValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.InstantType) fixed).primitiveValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.InstantType) fixed).primitiveValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.CodeType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.CodeType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.CodeType) fixed).getValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.CodeType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.CodeType) fixed).getValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.Enumeration)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.Enumeration) fixed).asStringValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.Enumeration) fixed).asStringValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.Enumeration) fixed).asStringValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.Enumeration) fixed).asStringValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.StringType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.StringType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.StringType) fixed).getValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.StringType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.StringType) fixed).getValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.UriType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.UriType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.UriType) fixed).getValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.UriType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.UriType) fixed).getValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.DateType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.DateType) fixed).primitiveValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.DateType) fixed).primitiveValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.DateType) fixed).primitiveValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.DateType) fixed).primitiveValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.TimeType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.TimeType) fixed).primitiveValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.TimeType) fixed).primitiveValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.TimeType) fixed).primitiveValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.TimeType) fixed).primitiveValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.DateTimeType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.DateTimeType) fixed).primitiveValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.DateTimeType) fixed).primitiveValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.DateTimeType) fixed).primitiveValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.DateTimeType) fixed).primitiveValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.OidType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.OidType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.OidType) fixed).getValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.OidType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.OidType) fixed).getValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.UuidType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.UuidType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.UuidType) fixed).getValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.UuidType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.UuidType) fixed).getValue(), context);
       else if (fixed instanceof org.hl7.fhir.model.core.IdType)
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.IdType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.IdType) fixed).getValue(), context);
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.IdType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.IdType) fixed).getValue(), context);
       else if (fixed instanceof Quantity)
-        ok = checkQuantity(errors, path, focus, (Quantity) fixed, fixedSource, pattern, context) && ok;
+        ok = checkQuantity(frame, errors, path, focus, (Quantity) fixed, fixedSource, pattern, context) && ok;
       else if (fixed instanceof Address)
-        ok = checkAddress(errors, path, focus, (Address) fixed, fixedSource, pattern, context);
+        ok = checkAddress(frame, errors, path, focus, (Address) fixed, fixedSource, pattern, context);
       else if (fixed instanceof ContactPoint)
-        ok = checkContactPoint(errors, path, focus, (ContactPoint) fixed, fixedSource, pattern, context);
+        ok = checkContactPoint(frame, errors, path, focus, (ContactPoint) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Attachment)
-        ok = checkAttachment(errors, path, focus, (Attachment) fixed, fixedSource, pattern, context);
+        ok = checkAttachment(frame, errors, path, focus, (Attachment) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Identifier)
-        ok = checkIdentifier(errors, path, focus, (Identifier) fixed, fixedSource, pattern, context);
+        ok = checkIdentifier(frame, errors, path, focus, (Identifier) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Coding)
-        ok = checkCoding(errors, path, focus, (Coding) fixed, fixedSource, pattern, context);
+        ok = checkCoding(frame, errors, path, focus, (Coding) fixed, fixedSource, pattern, context);
       else if (fixed instanceof HumanName)
-        ok = checkHumanName(errors, path, focus, (HumanName) fixed, fixedSource, pattern, context);
+        ok = checkHumanName(frame, errors, path, focus, (HumanName) fixed, fixedSource, pattern, context);
       else if (fixed instanceof CodeableConcept)
-        ok = checkCodeableConcept(errors, path, focus, (CodeableConcept) fixed, fixedSource, pattern, context);
+        ok = checkCodeableConcept(frame, errors, path, focus, (CodeableConcept) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Timing)
-        ok = checkTiming(errors, path, focus, (Timing) fixed, fixedSource, pattern, context);
+        ok = checkTiming(frame, errors, path, focus, (Timing) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Period)
-        ok = checkPeriod(errors, path, focus, (Period) fixed, fixedSource, pattern, context);
+        ok = checkPeriod(frame, errors, path, focus, (Period) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Range)
-        ok = checkRange(errors, path, focus, (Range) fixed, fixedSource, pattern, context);
+        ok = checkRange(frame, errors, path, focus, (Range) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Ratio)
-        ok = checkRatio(errors, path, focus, (Ratio) fixed, fixedSource, pattern, context);
+        ok = checkRatio(frame, errors, path, focus, (Ratio) fixed, fixedSource, pattern, context);
       else if (fixed instanceof SampledData)
-        ok = checkSampledData(errors, path, focus, (SampledData) fixed, fixedSource, pattern, context);
+        ok = checkSampledData(frame, errors, path, focus, (SampledData) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Reference)
-        ok = checkReference(errors, path, focus, (Reference) fixed, fixedSource, pattern, context);
+        ok = checkReference(frame, errors, path, focus, (Reference) fixed, fixedSource, pattern, context);
       else
-        ok = rule(errors, NO_RULE_DATE, IssueType.EXCEPTION, focus.line(), focus.col(), path, false, I18nConstants.INTERNAL_INT_BAD_TYPE, fixed.fhirType());
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.EXCEPTION, focus.line(), focus.col(), path, false, I18nConstants.INTERNAL_INT_BAD_TYPE, fixed.fhirType());
       List<Element> extensions = new ArrayList<Element>();
       focus.getNamedChildren("extension", extensions);
       if (fixed.getExtension().size() == 0) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, extensions.size() == 0 || pattern == true, I18nConstants.EXTENSION_EXT_FIXED_BANNED) && ok;
-      } else if (rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, extensions.size() == fixed.getExtension().size(), I18nConstants.EXTENSION_EXT_COUNT_MISMATCH, Integer.toString(fixed.getExtension().size()), Integer.toString(extensions.size()))) {
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, extensions.size() == 0 || pattern == true, I18nConstants.EXTENSION_EXT_FIXED_BANNED) && ok;
+      } else if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, extensions.size() == fixed.getExtension().size(), I18nConstants.EXTENSION_EXT_COUNT_MISMATCH, Integer.toString(fixed.getExtension().size()), Integer.toString(extensions.size()))) {
         for (Extension e : fixed.getExtension()) {
           Element ex = getExtensionByUrl(extensions, e.getUrl());
-          if (rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, ex != null, I18nConstants.EXTENSION_EXT_COUNT_NOTFOUND, e.getUrl())) {
-            ok = checkFixedValue(errors, path, ex.getNamedChild("extension", false).getNamedChild("value", false), e.getValue(), fixedSource, "extension.value", ex.getNamedChild("extension", false), false, context) && ok;
+          if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, ex != null, I18nConstants.EXTENSION_EXT_COUNT_NOTFOUND, e.getUrl())) {
+            ok = checkFixedValue(frame, errors, path, ex.getNamedChild("extension", false).getNamedChild("value", false), e.getValue(), fixedSource, "extension.value", ex.getNamedChild("extension", false), false, context) && ok;
           } else {
             ok = false;
           }
@@ -3263,45 +3084,45 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return ok;
   }
 
-  private boolean checkHumanName(List<ValidationMessage> errors, String path, Element focus, HumanName fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkHumanName(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, HumanName fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".use", focus.getNamedChild("use", false), fixed.getUseElement(), fixedSource, "use", focus, pattern, context);
-    ok = checkFixedValue(errors, path + ".text", focus.getNamedChild("text", false), fixed.getTextElement(), fixedSource, "text", focus, pattern, context);
-    ok = checkFixedValue(errors, path + ".period", focus.getNamedChild("period", false), fixed.getPeriod(), fixedSource, "period", focus, pattern, context);
+    ok = checkFixedValue(frame, errors, path + ".use", focus.getNamedChild("use", false), fixed.getUseElement(), fixedSource, "use", focus, pattern, context);
+    ok = checkFixedValue(frame, errors, path + ".text", focus.getNamedChild("text", false), fixed.getTextElement(), fixedSource, "text", focus, pattern, context);
+    ok = checkFixedValue(frame, errors, path + ".period", focus.getNamedChild("period", false), fixed.getPeriod(), fixedSource, "period", focus, pattern, context);
 
     List<Element> parts = new ArrayList<Element>();
     if (!pattern || fixed.hasFamily()) {
       focus.getNamedChildren("family", parts);
-      if (rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, parts.size() > 0 == fixed.hasFamily(), I18nConstants.FIXED_TYPE_CHECKS_DT_NAME_FAMILY, (fixed.hasFamily() ? "1" : "0"), Integer.toString(parts.size()))) {
+      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, parts.size() > 0 == fixed.hasFamily(), I18nConstants.FIXED_TYPE_CHECKS_DT_NAME_FAMILY, (fixed.hasFamily() ? "1" : "0"), Integer.toString(parts.size()))) {
         for (int i = 0; i < parts.size(); i++)
-          ok = checkFixedValue(errors, path + ".family", parts.get(i), fixed.getFamilyElement(), fixedSource, "family", focus, pattern, context) && ok;
+          ok = checkFixedValue(frame, errors, path + ".family", parts.get(i), fixed.getFamilyElement(), fixedSource, "family", focus, pattern, context) && ok;
       } else {
         ok = false;
       }
     }
     if (!pattern || fixed.hasGiven()) {
       focus.getNamedChildren("given", parts);
-      if (rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, parts.size() == fixed.getGivenList().size(), I18nConstants.FIXED_TYPE_CHECKS_DT_NAME_GIVEN, Integer.toString(fixed.getGivenList().size()), Integer.toString(parts.size()))) {
+      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, parts.size() == fixed.getGivenList().size(), I18nConstants.FIXED_TYPE_CHECKS_DT_NAME_GIVEN, Integer.toString(fixed.getGivenList().size()), Integer.toString(parts.size()))) {
         for (int i = 0; i < parts.size(); i++)
-          ok = checkFixedValue(errors, path + ".given", parts.get(i), fixed.getGivenList().get(i), fixedSource, "given", focus, pattern, context) && ok;
+          ok = checkFixedValue(frame, errors, path + ".given", parts.get(i), fixed.getGivenList().get(i), fixedSource, "given", focus, pattern, context) && ok;
       } else {
         ok = false;
       }
     }
     if (!pattern || fixed.hasPrefix()) {
       focus.getNamedChildren("prefix", parts);
-      if (rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, parts.size() == fixed.getPrefixList().size(), I18nConstants.FIXED_TYPE_CHECKS_DT_NAME_PREFIX, Integer.toString(fixed.getPrefixList().size()), Integer.toString(parts.size()))) {
+      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, parts.size() == fixed.getPrefixList().size(), I18nConstants.FIXED_TYPE_CHECKS_DT_NAME_PREFIX, Integer.toString(fixed.getPrefixList().size()), Integer.toString(parts.size()))) {
         for (int i = 0; i < parts.size(); i++)
-          ok = checkFixedValue(errors, path + ".prefix", parts.get(i), fixed.getPrefixList().get(i), fixedSource, "prefix", focus, pattern, context) && ok;
+          ok = checkFixedValue(frame, errors, path + ".prefix", parts.get(i), fixed.getPrefixList().get(i), fixedSource, "prefix", focus, pattern, context) && ok;
       } else {
         ok = false;
       }
     }
     if (!pattern || fixed.hasSuffix()) {
       focus.getNamedChildren("suffix", parts);
-      if (rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, parts.size() == fixed.getSuffixList().size(), I18nConstants.FIXED_TYPE_CHECKS_DT_NAME_SUFFIX, Integer.toString(fixed.getSuffixList().size()), Integer.toString(parts.size()))) {
+      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, parts.size() == fixed.getSuffixList().size(), I18nConstants.FIXED_TYPE_CHECKS_DT_NAME_SUFFIX, Integer.toString(fixed.getSuffixList().size()), Integer.toString(parts.size()))) {
         for (int i = 0; i < parts.size(); i++)
-          ok = checkFixedValue(errors, path + ".suffix", parts.get(i), fixed.getSuffixList().get(i), fixedSource, "suffix", focus, pattern, context) && ok;
+          ok = checkFixedValue(frame, errors, path + ".suffix", parts.get(i), fixed.getSuffixList().get(i), fixedSource, "suffix", focus, pattern, context) && ok;
       } else {
         ok = false;
       }
@@ -3309,44 +3130,44 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return ok;
   }
 
-  private boolean checkIdentifier(List<ValidationMessage> errors, String path, Element element, ElementDefinition context) {
+  private boolean checkIdentifier(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, ElementDefinition context) {
     boolean ok = true;
     String system = element.getNamedChildValue("system", false);
-    ok = rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, system == null || isIdentifierSystemReferenceValid(system), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_SYSTEM) && ok;
+    ok = rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, system == null || isIdentifierSystemReferenceValid(system), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_SYSTEM) && ok;
     if ("urn:ietf:rfc:3986".equals(system)) {
       String value = element.getNamedChildValue("value", false);
-      ok = rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, value == null || isAbsolute(value), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_VALUE, value) && ok; 
+      ok = rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, value == null || isAbsolute(value), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_VALUE, value) && ok; 
     }
     if ("https://tools.ietf.org/html/rfc4122".equals(system)) {
       String value = element.getNamedChildValue("value", false);
       if (value != null) {
         if (value.startsWith("urn:uuid:")) {
-          warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_WRONG_3, value);
+          warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_WRONG_3, value);
         } else if (UUIDUtilities.isValidUUID(value)) {
-          warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false,  I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_WRONG_2, value);
+          warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false,  I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_WRONG_2, value);
         } else {
-          ok = rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_WRONG_1, value) && ok;
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_WRONG_1, value) && ok;
         }
       }
     }
     return ok;
   }
 
-  private boolean checkIdentifier(List<ValidationMessage> errors, String path, Element focus, Identifier fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkIdentifier(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Identifier fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".use", focus.getNamedChild("use", false), fixed.getUseElement(), fixedSource, "use", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".type", focus.getNamedChild(TYPE, false), fixed.getType(), fixedSource, TYPE, focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".system", focus.getNamedChild("system", false), fixed.getSystemElement(), fixedSource, "system", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".value", focus.getNamedChild("value", false), fixed.getValueElement(), fixedSource, "value", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".period", focus.getNamedChild("period", false), fixed.getPeriod(), fixedSource, "period", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".assigner", focus.getNamedChild("assigner", false), fixed.getAssigner(), fixedSource, "assigner", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".use", focus.getNamedChild("use", false), fixed.getUseElement(), fixedSource, "use", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".type", focus.getNamedChild(TYPE, false), fixed.getType(), fixedSource, TYPE, focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".system", focus.getNamedChild("system", false), fixed.getSystemElement(), fixedSource, "system", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".value", focus.getNamedChild("value", false), fixed.getValueElement(), fixedSource, "value", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".period", focus.getNamedChild("period", false), fixed.getPeriod(), fixedSource, "period", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".assigner", focus.getNamedChild("assigner", false), fixed.getAssigner(), fixedSource, "assigner", focus, pattern, context) && ok;
     return ok;
   }
 
-  private boolean checkPeriod(List<ValidationMessage> errors, String path, Element focus, Period fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkPeriod(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Period fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".start", focus.getNamedChild("start", false), fixed.getStartElement(), fixedSource, "start", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".end", focus.getNamedChild("end", false), fixed.getEndElement(), fixedSource, "end", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".start", focus.getNamedChild("start", false), fixed.getStartElement(), fixedSource, "start", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".end", focus.getNamedChild("end", false), fixed.getEndElement(), fixedSource, "end", focus, pattern, context) && ok;
     return ok;
   }
 
@@ -3356,20 +3177,20 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
     // sanity check. The only children allowed are id and extension, but value might slip through in some circumstances. 
     for (Element child : e.getChildList()) {
-      ok = rule(errors, "2024-02-28", IssueType.INVALID, child.line(), child.col(), path, !"value".equals(child.getName()), I18nConstants.ILLEGAL_PROPERTY, "value") && ok;
+      ok = rule(valContext.getFrame(), errors, "2024-02-28", IssueType.INVALID, child.line(), child.col(), path, !"value".equals(child.getName()), I18nConstants.ILLEGAL_PROPERTY, "value") && ok;
     }
 
     final String elementValue = e.primitiveValue();
     if (isBlank(elementValue)) {
       if (elementValue == null)
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, e.hasChildren(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_VALUEEXT) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, e.hasChildren(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_VALUEEXT) && ok;
       else if (elementValue.length() == 0)
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, e.hasChildren(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_NOTEMPTY) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, e.hasChildren(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_NOTEMPTY) && ok;
       else if (Utilities.isAllWhitespace(elementValue)) {
         if (e.getFormat() == FhirFormat.XML || e.getFormat() == FhirFormat.TURTLE) {
-          warning(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, e.line(), e.col(), path, e.hasChildren(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_WS_XML);
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, e.line(), e.col(), path, e.hasChildren(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_WS_XML);
         } else {
-          hint(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, e.line(), e.col(), path, e.hasChildren(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_WS_OTHER);
+          hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, e.line(), e.col(), path, e.hasChildren(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_WS_OTHER);
         }
       }
       if (context.hasBinding() && context.getBinding().getStrength() == BindingStrength.REQUIRED) {
@@ -3377,12 +3198,12 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         // todo: should this be a setting?
         Element ex = getCrossVersionExtensionWithCode(e);
         if (ex != null) {
-          warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, e.line(), e.col(), path, false , I18nConstants.Terminology_TX_Code_ValueSet_XVER_SOURCE, ex.getNamedChildValue("value"), ex.getNamedChildValue("url"));
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, e.line(), e.col(), path, false , I18nConstants.Terminology_TX_Code_ValueSet_XVER_SOURCE, ex.getNamedChildValue("value"), ex.getNamedChildValue("url"));
         } else {
-          ok = rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, e.line(), e.col(), path, false, I18nConstants.Terminology_TX_Code_ValueSet_MISSING) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, e.line(), e.col(), path, false, I18nConstants.Terminology_TX_Code_ValueSet_MISSING) && ok;
         }
       }
-      ok = rule(errors, "2023-06-18", IssueType.INVALID, e.line(), e.col(), path, !context.getMustHaveValue(), I18nConstants.PRIMITIVE_MUSTHAVEVALUE_MESSAGE, context.getId(), profile.getVersionedUrl()) && ok;
+      ok = rule(valContext.getFrame(), errors, "2023-06-18", IssueType.INVALID, e.line(), e.col(), path, !context.getMustHaveValue(), I18nConstants.PRIMITIVE_MUSTHAVEVALUE_MESSAGE, context.getId(), profile.getVersionedUrl()) && ok;
       if (context.hasValueAlternatives()) {
         boolean found = false;
         CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
@@ -3390,15 +3211,15 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           found = found || e.hasExtension(ct.getValue());
           b.append(ct.getValue());
         }
-        ok = rulePlural(errors, "2023-06-18", IssueType.INVALID, e.line(), e.col(), path, found, context.getValueAlternativesList().size(), I18nConstants.PRIMITIVE_VALUE_ALTERNATIVES_MESSAGE, context.getId(), profile.getVersionedUrl(), b.toString()) && ok;
+        ok = rulePlural(valContext.getFrame(), errors, "2023-06-18", IssueType.INVALID, e.line(), e.col(), path, found, context.getValueAlternativesList().size(), I18nConstants.PRIMITIVE_VALUE_ALTERNATIVES_MESSAGE, context.getId(), profile.getVersionedUrl(), b.toString()) && ok;
       }
       return ok;
     } else {
       boolean hasBiDiControls = UnicodeUtilities.hasBiDiChars(elementValue);
       if (hasBiDiControls) {
-        if (rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, e.line(), e.col(), path, !noUnicodeBiDiControlChars, I18nConstants.UNICODE_BIDI_CONTROLS_CHARS_DISALLOWED, UnicodeUtilities.replaceBiDiChars(elementValue))) {
+        if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, e.line(), e.col(), path, !valContext.getFrame().getSettings().isNoUnicodeBiDiControlChars(), I18nConstants.UNICODE_BIDI_CONTROLS_CHARS_DISALLOWED, UnicodeUtilities.replaceBiDiChars(elementValue))) {
           String msg = UnicodeUtilities.checkUnicodeWellFormed(elementValue);
-          warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, msg == null, I18nConstants.UNICODE_BIDI_CONTROLS_CHARS_MATCH, msg);
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, msg == null, I18nConstants.UNICODE_BIDI_CONTROLS_CHARS_MATCH, msg);
         } else {
           ok = false;
         }
@@ -3415,37 +3236,37 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           badChars.add(Integer.toHexString(ch));
         }
       }
-      warningPlural(errors, "2023-07-26", IssueType.INVALID, e.line(), e.col(), path, badChars.isEmpty(), badChars.size(), I18nConstants.UNICODE_XML_BAD_CHARS, badChars.toString());      
+      warningPlural(valContext.getFrame(), errors, "2023-07-26", IssueType.INVALID, e.line(), e.col(), path, badChars.isEmpty(), badChars.size(), I18nConstants.UNICODE_XML_BAD_CHARS, badChars.toString());      
     }
     
     if (valContext.isMatchetype() && elementValue.startsWith("$")) {
       switch (elementValue) {
       case "$semver$": 
-        warning(errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "code"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
+        warning(valContext.getFrame(), errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "code"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
         break;
       case "$url$": 
-        warning(errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "url", "uri", "uuid", "oid", "canonical"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
+        warning(valContext.getFrame(), errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "url", "uri", "uuid", "oid", "canonical"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
         break;
       case "$token$": 
-        warning(errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "code"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
+        warning(valContext.getFrame(), errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "code"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
         break;
       case "$string$": 
-        warning(errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "string"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
+        warning(valContext.getFrame(), errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "string"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
         break;
       case "$date$": 
-        warning(errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "date", "dateTime"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
+        warning(valContext.getFrame(), errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "date", "dateTime"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
         break;
       case "$version$":
-        warning(errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "code"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
+        warning(valContext.getFrame(), errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "code"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
         break;
       case "$id$": 
-        warning(errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "id"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
+        warning(valContext.getFrame(), errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "id"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
         break;
       case "$instant$": 
-        warning(errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "dateTime", "instant"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
+        warning(valContext.getFrame(), errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "dateTime", "instant"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
         break;
       case "$uuid$":
-        warning(errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "url", "uri", "uuid", "canonical"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
+        warning(valContext.getFrame(), errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, Utilities.existsInList(type, "url", "uri", "uuid", "canonical"), I18nConstants.RESOURCE_MATCHETYPE_SUSPECT_TYPE, type, elementValue);
         break;
       case "$$":
         break;
@@ -3457,14 +3278,14 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         } else if (elementValue.startsWith("$fragments:")) {
 
         } else {
-          rule(errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.RESOURCE_MATCHETYPE_UNKNOWN_PATTERN, elementValue);
+          rule(valContext.getFrame(), errors, "2025-01-28", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.RESOURCE_MATCHETYPE_UNKNOWN_PATTERN, elementValue);
         }
       }
     } else {
       if (context.hasExtension(ExtensionDefinitions.EXT_MIN_LENGTH) && e.hasPrimitiveValue()) {
         int length = elementValue.length();
         int spec = ExtensionUtilities.readIntegerExtension(context, ExtensionDefinitions.EXT_MIN_LENGTH, 0);
-        ok = rule(errors, "2024-11-02", IssueType.INVALID, e.line(), e.col(), path, length >= spec, I18nConstants.PRIMITIVE_TOO_SHORT, length, spec) && ok;
+        ok = rule(valContext.getFrame(), errors, "2024-11-02", IssueType.INVALID, e.line(), e.col(), path, length >= spec, I18nConstants.PRIMITIVE_TOO_SHORT, length, spec) && ok;
       }
       String regex = context.getExtensionString(ExtensionDefinitions.EXT_REGEX);
       // there's a messy history here - this extension snhould only be on the element definition itself, but for historical reasons 
@@ -3479,48 +3300,46 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       }
       if (regex != null) {
         try {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: RegexTimeout.matches is the approved timeout wrapper
           boolean matches = RegexTimeout.matches(elementValue, regex);
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, matches, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_REGEX, elementValue, regex) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, matches, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_REGEX, elementValue, regex) && ok;
         } catch (java.util.concurrent.TimeoutException te) {
-          ok = rule(errors, "2026-04-30", IssueType.EXCEPTION, e.line(), e.col(), path, false, I18nConstants.REGEX_MATCH_TIMED_OUT, regex) && ok;
+          ok = rule(valContext.getFrame(), errors, "2026-04-30", IssueType.EXCEPTION, e.line(), e.col(), path, false, I18nConstants.REGEX_MATCH_TIMED_OUT, regex) && ok;
         }
       }
 
       if (!"xhtml".equals(type)) {
-        if (securityChecks) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !HTMLUtilities.containsHtmlTags(elementValue), I18nConstants.SECURITY_STRING_CONTENT_ERROR) && ok;
+        if (valContext.getFrame().getSettings().isSecurityChecks()) {
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !HTMLUtilities.containsHtmlTags(elementValue), I18nConstants.SECURITY_STRING_CONTENT_ERROR) && ok;
         } else if (!"markdown".equals(type)){
           if (parentNode == null || parentNode.getElement() == null || !"Extension".equals(parentNode.getElement().fhirType()) ||
               !ExtensionDefinitions.EXT_XHTML_RENDERING.equals(parentNode.getElement().getNamedChildValue("url"))) {
-            hint(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !HTMLUtilities.containsHtmlTags(elementValue), I18nConstants.SECURITY_STRING_CONTENT_WARNING);
+            hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !HTMLUtilities.containsHtmlTags(elementValue), I18nConstants.SECURITY_STRING_CONTENT_WARNING);
           }
         }
       }
 
 
       if (type.equals("boolean")) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, "true".equals(elementValue) || "false".equals(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BOOLEAN_VALUE) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, "true".equals(elementValue) || "false".equals(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BOOLEAN_VALUE) && ok;
       }
       if (type.equals("uri") || type.equals("oid") || type.equals("uuid") || type.equals("url") || type.equals("canonical")) {
         String url = elementValue;
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !url.startsWith("oid:"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URI_OID) && ok;
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !url.startsWith("uuid:"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URI_UUID) && ok;
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, url.equals(Utilities.trimWS(url).replace(" ", ""))
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !url.startsWith("oid:"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URI_OID) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !url.startsWith("uuid:"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URI_UUID) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, url.equals(Utilities.trimWS(url).replace(" ", ""))
             // work around an old invalid example in a core package
             || "http://www.acme.com/identifiers/patient or urn:ietf:rfc:3986 if the Identifier.value itself is a full uri".equals(url), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URI_WS, url) && ok;
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || url.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || url.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
 
         if (type.equals("oid")) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, url.startsWith("urn:oid:"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_OID_START) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, url.startsWith("urn:oid:"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_OID_START) && ok;
         }
         if (type.equals("uuid")) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, url.startsWith("urn:uuid:"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_UUID_STRAT) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, url.startsWith("urn:uuid:"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_UUID_STRAT) && ok;
         }
         if (type.equals("canonical")) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, url.startsWith("#") || Utilities.isAbsoluteUrl(url), I18nConstants.TYPE_SPECIFIC_CHECKS_CANONICAL_ABSOLUTE, url) && ok;        
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, url.startsWith("#") || Utilities.isAbsoluteUrl(url), I18nConstants.TYPE_SPECIFIC_CHECKS_CANONICAL_ABSOLUTE, url) && ok;        
         }
 
         if (url.startsWith("urn:uuid:")) {
@@ -3533,14 +3352,14 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
             s = s.substring(0, s.lastIndexOf("|")); 
           }
           s = s.substring(9);
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, UUIDUtilities.isValidUUID(s), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_UUID_VALID, s) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, UUIDUtilities.isValidUUID(s), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_UUID_VALID, s) && ok;
         }
         if (url.startsWith("urn:oid:")) {
           String oidPortion = url.substring(8);
           if ("canonical".equals(type) && oidPortion.contains("|")) {
             oidPortion = oidPortion.substring(0, oidPortion.indexOf("|"));
           }
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path,
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path,
               // OIDs roots shorter than 4 chars are almost never valid for namespaces except for 1.3.x
             OIDUtilities.isValidOID(oidPortion) && ((oidPortion.lastIndexOf('.') >= 4 || oidPortion.startsWith("1.3"))),
               I18nConstants.TYPE_SPECIFIC_CHECKS_DT_OID_VALID, oidPortion) && ok;
@@ -3549,7 +3368,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         if (isCanonicalURLElement(e, node)) {
           // we get to here if this is a defining canonical URL (e.g. CodeSystem.url)
           // the URL must be an IRI if present
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, Utilities.isAbsoluteUrl(url), 
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, Utilities.isAbsoluteUrl(url), 
               node.isContained() ? I18nConstants.TYPE_SPECIFIC_CHECKS_CANONICAL_CONTAINED : I18nConstants.TYPE_SPECIFIC_CHECKS_CANONICAL_ABSOLUTE, url) && ok;                  
         } else if (!e.getProperty().getDefinition().getPath().equals("Bundle.entry.fullUrl")) { // we don't check fullUrl here; it's not a reference, it's a definition. It'll get checked as part of checking the bundle
           ok = validateReference(valContext, errors, path, type, context, e, parentNode == null ? null : parentNode.getElement(), url, e, profile) && ok;
@@ -3558,16 +3377,16 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       if (type.equals(ID) && !"Resource.id".equals(context.getBase().getPath())) {
         // work around an old issue with ElementDefinition.id
         if (!context.getPath().equals("ElementDefinition.id")) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, FormatUtilities.isValidId(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ID_VALID, elementValue) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, FormatUtilities.isValidId(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ID_VALID, elementValue) && ok;
         }
       }
       if (type.equalsIgnoreCase("string") && e.hasPrimitiveValue()) {
-        if (rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, elementValue.length() > 0, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_NOTEMPTY)) {
-          if (warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !Utilities.isAllWhitespace(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_STRING_WS_ALL, prepWSPresentation(elementValue))) {
-            warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, Utilities.trimProhibitedWS(elementValue).equals(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_STRING_WS, prepWSPresentation(elementValue));
+        if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, elementValue.length() > 0, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_NOTEMPTY)) {
+          if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !Utilities.isAllWhitespace(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_STRING_WS_ALL, prepWSPresentation(elementValue))) {
+            warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, Utilities.trimProhibitedWS(elementValue).equals(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_STRING_WS, prepWSPresentation(elementValue));
           }
-          if (rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, elementValue.length() <= 1048576, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_STRING_LENGTH)) {
-            ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
+          if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, elementValue.length() <= 1048576, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_STRING_LENGTH)) {
+            ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
           } else {
             ok = false;
           }
@@ -3576,69 +3395,63 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
       }
       if (type.equals("dateTime")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //anchored, non-overlapping alternation; FHIR dateTime format, safe
-        boolean dok = ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path,
+        boolean dok = ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path,
             DATETIME_FORMAT.matcher(elementValue).matches(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_VALID, elementValue) && ok;
         if (isCoreDefinition(profile) || (context.hasExtension(ExtensionDefinitions.EXT_DATE_RULES) && ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES).contains("tz-for-time"))) {
-          dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !hasTime(elementValue) || hasTimeZone(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_TZ) && dok;
+          dok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !hasTime(elementValue) || hasTimeZone(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_TZ) && dok;
         }
         if (dok) {
-          dok = checkMinMaxValueDateTime(errors, path, context, e, node) && dok;
+          dok = checkMinMaxValueDateTime(valContext.getFrame(), errors, path, context, e, node) && dok;
         }
-        dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && dok;
+        dok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && dok;
         if (dok) {
           try {
             new DateTimeType(elementValue);
             if (isCoreDefinition(profile) || !context.hasExtension(ExtensionDefinitions.EXT_DATE_RULES) || ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES).contains("year-valid")) {
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, yearIsValid(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REASONABLE, elementValue);
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, yearIsValid(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REASONABLE, elementValue);
             }
           } catch (Exception ex) {
-            rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_VALID, ex.getMessage());
+            rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_VALID, ex.getMessage());
             dok = false;
           }
         }
         ok = ok && dok;
       }
       if (type.equals("time")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //fixed-width, non-overlapping; FHIR time format, safe
         boolean timeValid = TIME_FORMAT.matcher(elementValue).matches();
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, timeValid, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_TIME_VALID, elementValue) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, timeValid, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_TIME_VALID, elementValue) && ok;
         if (ok) {
           try {
             TimeType v = ObjectConverter.readAsTime(e);
-            ok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueTimeType() || !context.getMaxValueTimeType().hasValue() || !context.getMaxValueTimeType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, (context.hasMaxValueTimeType() ? context.getMaxValueTimeType().primitiveValue() : "")) && ok;
-            ok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMinValueTimeType() || !context.getMinValueTimeType().hasValue() || !context.getMinValueTimeType().after(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_LT, (context.hasMinValueTimeType() ? context.getMinValueTimeType().primitiveValue() : "")) && ok;
+            ok = rule(valContext.getFrame(), errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueTimeType() || !context.getMaxValueTimeType().hasValue() || !context.getMaxValueTimeType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, (context.hasMaxValueTimeType() ? context.getMaxValueTimeType().primitiveValue() : "")) && ok;
+            ok = rule(valContext.getFrame(), errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMinValueTimeType() || !context.getMinValueTimeType().hasValue() || !context.getMinValueTimeType().after(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_LT, (context.hasMinValueTimeType() ? context.getMinValueTimeType().primitiveValue() : "")) && ok;
           } catch (Exception ex) {
             ok = false;
-            rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_TIME_VALID_CAUSE, elementValue, ex.getMessage());
+            rule(valContext.getFrame(), errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_TIME_VALID_CAUSE, elementValue, ex.getMessage());
           }
         }
         try {
           new TimeType(elementValue);
         } catch (Exception ex) {
-          rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_TIME_VALID, elementValue, ex.getMessage());
+          rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_TIME_VALID, elementValue, ex.getMessage());
           ok = false;
         }
       }
       if (type.equals("date")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //anchored, non-overlapping alternation; FHIR date format, safe
-        boolean dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, DATE_FORMAT.matcher(elementValue).matches(),
+        boolean dok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, DATE_FORMAT.matcher(elementValue).matches(),
           I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATE_VALID, elementValue);
         if (dok) {
-          dok = checkMinMaxValueDate(errors, path, context, e, node) && dok;
+          dok = checkMinMaxValueDate(valContext.getFrame(), errors, path, context, e, node) && dok;
         }
-        dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && dok;
+        dok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && dok;
         if (dok) {
           try {
             DateType dt = new DateType(elementValue);
             if (isCoreDefinition(profile) || (context.hasExtension(ExtensionDefinitions.EXT_DATE_RULES) && ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES).contains("year-valid"))) {
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, yearIsValid(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REASONABLE, elementValue);
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, yearIsValid(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REASONABLE, elementValue);
             }
           } catch (Exception ex) {
-            rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATE_VALID, ex.getMessage());
+            rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATE_VALID, ex.getMessage());
             dok = false;
           }
         }
@@ -3647,70 +3460,70 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       if (type.equals("base64Binary")) {
         if (isNotBlank(elementValue)) {
           boolean bok = true;
-          if (!session.getSessionId().equals(e.getUserString(UserDataNames.VALIDATION_FLAG_BASE64))) {
+          if (!valContext.getFrame().getExecutionId().equals(e.getUserString(UserDataNames.VALIDATION_FLAG_BASE64))) {
             bok = Base64Util.isValidBase64(elementValue);
             if (!bok) {
               String value = elementValue.length() < 100 ? elementValue : "(snip)";
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_VALID, value) && ok;
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_VALID, value) && ok;
             } else {
               boolean wsok = !Base64Util.base64HasWhitespace(elementValue);
               // R5+ says base64Binary content "does not include any whitespace or line feeds, but reading applications
               // should ignore whitespace characters". That is not SHALL NOT, so it's a warning in all versions, but
               // the language is stronger from R5 on
               if (VersionUtilities.isR5Plus(this.context.getFHIRVersion())) {
-                warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, wsok, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_NO_WS_ERROR);
+                warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, wsok, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_NO_WS_ERROR);
               } else {
-                warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, wsok, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_NO_WS_WARNING);
+                warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, wsok, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_NO_WS_WARNING);
               }
             }
-            e.setUserData(UserDataNames.VALIDATION_FLAG_BASE64, session.getSessionId());
+            e.setUserData(UserDataNames.VALIDATION_FLAG_BASE64, valContext.getFrame().getExecutionId());
           }
           if (bok && context.hasExtension(ExtensionDefinitions.EXT_MAX_SIZE)) {
             int size = Base64Util.countBase64DecodedBytes(elementValue);
             long def = Long.parseLong(ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_MAX_SIZE));
-            ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, e.line(), e.col(), path, size <= def, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_TOO_LONG, size, def) && ok;
+            ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, e.line(), e.col(), path, size <= def, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_TOO_LONG, size, def) && ok;
           }
         }
       }
       if (type.equals("integer") || type.equals("unsignedInt") || type.equals("positiveInt")) {
-        if (rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, Utilities.isInteger(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_VALID, elementValue)) {
+        if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, Utilities.isInteger(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_VALID, elementValue)) {
           Integer v = Integer.valueOf(e.getValue());
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueIntegerType() || !context.getMaxValueIntegerType().hasValue() || (context.getMaxValueIntegerType().getValue() >= v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_GT, (context.hasMaxValueIntegerType() ? context.getMaxValueIntegerType().primitiveValue() : "")) && ok;
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMinValueIntegerType() || !context.getMinValueIntegerType().hasValue() || (context.getMinValueIntegerType().getValue() <= v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_LT, (context.hasMinValueIntegerType() ? context.getMinValueIntegerType().primitiveValue() : "")) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueIntegerType() || !context.getMaxValueIntegerType().hasValue() || (context.getMaxValueIntegerType().getValue() >= v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_GT, (context.hasMaxValueIntegerType() ? context.getMaxValueIntegerType().primitiveValue() : "")) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMinValueIntegerType() || !context.getMinValueIntegerType().hasValue() || (context.getMinValueIntegerType().getValue() <= v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_LT, (context.hasMinValueIntegerType() ? context.getMinValueIntegerType().primitiveValue() : "")) && ok;
           if (type.equals("unsignedInt"))
-            ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, v >= 0, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_LT0) && ok;
+            ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, v >= 0, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_LT0) && ok;
           if (type.equals("positiveInt"))
-            ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, v > 0, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_LT1) && ok;
+            ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, v > 0, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_LT1) && ok;
         } else {
           ok = false;
         }
       }
       if (type.equals("integer64")) {
-        if (rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, Utilities.isLong(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER64_VALID, elementValue)) {
+        if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, Utilities.isLong(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER64_VALID, elementValue)) {
           Long v = Long.valueOf(e.getValue());
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueInteger64Type() || !context.getMaxValueInteger64Type().hasValue() || (context.getMaxValueInteger64Type().getValue() >= v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_GT, (context.hasMaxValueInteger64Type() ? context.getMaxValueInteger64Type().primitiveValue() : "")) && ok;
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMinValueInteger64Type() || !context.getMinValueInteger64Type().hasValue() || (context.getMinValueInteger64Type().getValue() <= v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_LT, (context.hasMinValueInteger64Type() ? context.getMinValueInteger64Type().primitiveValue() : "")) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueInteger64Type() || !context.getMaxValueInteger64Type().hasValue() || (context.getMaxValueInteger64Type().getValue() >= v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_GT, (context.hasMaxValueInteger64Type() ? context.getMaxValueInteger64Type().primitiveValue() : "")) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMinValueInteger64Type() || !context.getMinValueInteger64Type().hasValue() || (context.getMinValueInteger64Type().getValue() <= v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INTEGER_LT, (context.hasMinValueInteger64Type() ? context.getMinValueInteger64Type().primitiveValue() : "")) && ok;
         } else {
           ok = false;
         }
       }
       if (type.equals("decimal")) {
         DecimalStatus ds = Utilities.checkDecimal(elementValue, true, false);
-        if (rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, ds == DecimalStatus.OK || ds == DecimalStatus.RANGE, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_VALID, elementValue)) {
-          warning(errors, NO_RULE_DATE, IssueType.VALUE, e.line(), e.col(), path, ds != DecimalStatus.RANGE, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_RANGE, elementValue);
+        if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, ds == DecimalStatus.OK || ds == DecimalStatus.RANGE, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_VALID, elementValue)) {
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.VALUE, e.line(), e.col(), path, ds != DecimalStatus.RANGE, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_RANGE, elementValue);
           try {
             Decimal v = new Decimal(e.getValue());
             if (context.hasMaxValueDecimalType() && context.getMaxValueDecimalType().hasValue()) {
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMaxValue(v, context.getMaxValueDecimalType().getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_GT, context.getMaxValueDecimalType()) && ok;
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMaxValue(v, context.getMaxValueDecimalType().getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_GT, context.getMaxValueDecimalType()) && ok;
             } else if (context.hasMaxValueIntegerType() && context.getMaxValueIntegerType().hasValue()) {
               // users can also provide a max integer type. It's not clear whether that's actually valid, but we'll check for it anyway
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMaxValue(v, new BigDecimal(context.getMaxValueIntegerType().getValue())), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_GT, context.getMaxValueIntegerType()) && ok;
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMaxValue(v, new BigDecimal(context.getMaxValueIntegerType().getValue())), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_GT, context.getMaxValueIntegerType()) && ok;
             }
 
             if (context.hasMinValueDecimalType() && context.getMinValueDecimalType().hasValue()) {
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMinValue(v, context.getMinValueDecimalType().getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_LT, context.getMinValueDecimalType()) && ok;
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMinValue(v, context.getMinValueDecimalType().getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_LT, context.getMinValueDecimalType()) && ok;
             } else if (context.hasMinValueIntegerType() && context.getMinValueIntegerType().hasValue()) {
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMinValue(v, new BigDecimal(context.getMinValueIntegerType().getValue())), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_LT, context.getMinValueIntegerType()) && ok;
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMinValue(v, new BigDecimal(context.getMinValueIntegerType().getValue())), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_LT, context.getMinValueIntegerType()) && ok;
             }
           } catch (Exception ex) {
             // should never happen?
@@ -3722,26 +3535,24 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         if (context.hasExtension(ExtensionDefinitions.EXT_MAX_DECIMALS)) {
           int dp = elementValue.contains(".") ? elementValue.substring(elementValue.indexOf(".") + 1).length() : 0;
           int def = Integer.parseInt(ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_MAX_DECIMALS));
-          ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, e.line(), e.col(), path, dp <= def, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_CHARS, dp, def) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, e.line(), e.col(), path, dp <= def, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_CHARS, dp, def) && ok;
         }
       }
       if (type.equals("instant")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //anchored, non-overlapping alternation; FHIR instant format, safe
-        boolean dok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path,
+        boolean dok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path,
             INSTANT_FORMAT.matcher(elementValue).matches(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REGEX, elementValue);
         if (dok) {
-          dok = checkMinMaxValueDateTime(errors, path, context, e, node) && dok;
+          dok = checkMinMaxValueDateTime(valContext.getFrame(), errors, path, context, e, node) && dok;
         }
 
         if (dok) {
           try {
             InstantType dt = new InstantType(elementValue);
             if (isCoreDefinition(profile) || (context.hasExtension(ExtensionDefinitions.EXT_DATE_RULES) && ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES).contains("year-valid"))) {
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, yearIsValid(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REASONABLE, elementValue);
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, yearIsValid(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REASONABLE, elementValue);
             }
           } catch (Exception ex) {
-            rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INSTANT_VALID, ex.getMessage());
+            rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_INSTANT_VALID, ex.getMessage());
             dok = false;
           }
         }
@@ -3751,35 +3562,28 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       if (type.equals("code")) {
         // Technically, a code is restricted to string which has at least one character and no leading or trailing whitespace, and where there is no whitespace
         // other than single spaces in the contents
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, passesCodeWhitespaceRules(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CODE_WS, elementValue) && ok;
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, passesCodeWhitespaceRules(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CODE_WS, elementValue) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
       }
 
       if (context.hasBinding()) {
         // special cases
         if ("StructureDefinition.type".equals(context.getPath()) && "http://hl7.org/fhir/StructureDefinition/StructureDefinition".equals(profile.getUrl())) {
-          ok = checkTypeValue(errors, path, e, parentNode.getElement());
+          ok = checkTypeValue(valContext.getFrame(), errors, path, e, parentNode.getElement());
         } else {
           ok = checkPrimitiveBinding(valContext, errors, path, type, context, e, profile, node) && ok;
         }
       }
 
-      if (type.equals("markdown") && htmlInMarkdownCheck != HtmlInMarkdownCheck.NONE) {
+      if (type.equals("markdown") && valContext.getFrame().getSettings().getHtmlInMarkdownCheck() != HtmlInMarkdownCheck.NONE) {
         if (!(path.endsWith(".comment") && parentNode.getElement().hasChild("path") && parentNode.getElement().getNamedChildValue("path").endsWith(".text.div"))) {
-          String processed = MarkDownProcessor.preProcess(elementValue);
-          if (!elementValue.equals(processed)) {
-            int i = 0;
-            while (i < elementValue.length() && elementValue.charAt(i) == processed.charAt(i)) {
-              i++;
-            }
-            if (i < elementValue.length()-1 ) {
-              if (!warningOrError(htmlInMarkdownCheck == HtmlInMarkdownCheck.ERROR, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML, elementValue.subSequence(i, i+2))) {
-                ok = (htmlInMarkdownCheck != HtmlInMarkdownCheck.ERROR) && ok;
-              }
-            } else {
-              if (!warningOrError(htmlInMarkdownCheck == HtmlInMarkdownCheck.ERROR, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML, elementValue)) {
-                ok = (htmlInMarkdownCheck != HtmlInMarkdownCheck.ERROR) && ok;
-              }
+          // only html as the markdown's own rules read it: preProcess() also escapes text that a browser would read as a
+          // tag but CommonMark doesn't (e.g. SMART scopes, <patient|user|system>/Observation.rs), and that's shown as text
+          String html = MarkDownProcessor.firstHtml(elementValue);
+          if (html != null) {
+            html = html.trim();
+            if (!warningOrError(valContext.getFrame(), valContext.getFrame().getSettings().getHtmlInMarkdownCheck() == HtmlInMarkdownCheck.ERROR, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_MARKDOWN_HTML, html.length() > 2 ? html.substring(0, 2) : html)) {
+              ok = (valContext.getFrame().getSettings().getHtmlInMarkdownCheck() != HtmlInMarkdownCheck.ERROR) && ok;
             }
           }
         }
@@ -3792,10 +3596,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       }
 
       if (context.hasFixed()) {
-        ok = checkFixedValue(errors, path, e, context.getFixed(), profile.getVersionedUrl(), context.getSliceName(), null, false, profile.getVersionedUrl()+"#"+context.getId()) && ok;
+        ok = checkFixedValue(valContext.getFrame(), errors, path, e, context.getFixed(), profile.getVersionedUrl(), context.getSliceName(), null, false, profile.getVersionedUrl()+"#"+context.getId()) && ok;
       }
       if (context.hasPattern()) {
-        ok = checkFixedValue(errors, path, e, context.getPattern(), profile.getVersionedUrl(), context.getSliceName(), null, true, profile.getVersionedUrl()+"#"+context.getId()) && ok;
+        ok = checkFixedValue(valContext.getFrame(), errors, path, e, context.getPattern(), profile.getVersionedUrl(), context.getSliceName(), null, true, profile.getVersionedUrl()+"#"+context.getId()) && ok;
       }
 
       if (ok && !ID_EXEMPT_LIST.contains(e.fhirType())) { // ids get checked elsewhere
@@ -3807,21 +3611,19 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
               ptFmt = convertForDateFormatToExternal(ExtensionUtilities.readStringExtension(e.getProperty().getDefinition(), ExtensionDefinitions.EXT_DATE_FORMAT), elementValue);
             }
             try {
-              @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-              //False positive: RegexTimeout.matches is the approved timeout wrapper
               boolean matches = RegexTimeout.matches(elementValue, regext) || (ptFmt != null && RegexTimeout.matches(ptFmt,regext));
               if (!matches) {
                 if (ptFmt == null) {
-                  ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, matches, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_REGEX_TYPE, elementValue, e.fhirType(), regext) && ok;
+                  ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, matches, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_REGEX_TYPE, elementValue, e.fhirType(), regext) && ok;
                 } else {
-                  ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, matches, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_REGEX_TYPE_ALT, elementValue, ptFmt, e.fhirType(), regext) && ok;
+                  ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, matches, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_REGEX_TYPE_ALT, elementValue, ptFmt, e.fhirType(), regext) && ok;
                 }
               }
             } catch (TimeoutException te) {
-              ok = rule(errors, "2026-04-30", IssueType.EXCEPTION, e.line(), e.col(), path, false, I18nConstants.REGEX_MATCH_TIMED_OUT, regex) && ok;
+              ok = rule(valContext.getFrame(), errors, "2026-04-30", IssueType.EXCEPTION, e.line(), e.col(), path, false, I18nConstants.REGEX_MATCH_TIMED_OUT, regex) && ok;
             }
           } catch (Throwable ex) {
-            ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_REGEX_EXCEPTION, regext, e.fhirType(), ex.getMessage()) && ok;          
+            ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_REGEX_EXCEPTION, regext, e.fhirType(), ex.getMessage()) && ok;          
           }
         }
       }
@@ -3839,118 +3641,118 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return null;
   }
 
-  private boolean checkMinMaxValueDate(List<ValidationMessage> errors, String path, ElementDefinition context, Element e, NodeStack node) {
+  private boolean checkMinMaxValueDate(ValidationFrame frame, List<ValidationMessage> errors, String path, ElementDefinition context, Element e, NodeStack node) {
     boolean dok = true;
     try {
       DateTimeType v = ObjectConverter.readAsDateTime(e);
       if (context.hasMaxValue()) {
         if (context.hasMaxValueDateType()) {
-          dok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueDateType().hasValue() ||
+          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueDateType().hasValue() ||
             !context.getMaxValueDateType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateType().primitiveValue()) && dok;
         } else if (context.hasMaxValueQuantity()) {
           Quantity qty = context.getMaxValueQuantity();
           String qtyString = (qty.hasComparator() ? qty.getComparator().toCode() : "") + qty.getValueElement().primitiveValue()+("http://unitsofmeasure.org".equals(qty.getSystem()) ? "" : " "+qty.getSystem() + "#")+qty.getCode();
-          if (rule(errors, "2026-04-09", IssueType.INVALID, node, !qty.hasComparator(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_COMP, qtyString) &&
-              rule(errors, "2026-04-09", IssueType.INVALID, node, qty.isExactTime(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_VALUE, qtyString)) {
+          if (rule(frame, errors, "2026-04-09", IssueType.INVALID, node, !qty.hasComparator(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_COMP, qtyString) &&
+              rule(frame, errors, "2026-04-09", IssueType.INVALID, node, qty.isExactTime(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_VALUE, qtyString)) {
             DateTimeType limit = new DateTimeType(new Date());
             limit.add(qty);
-            dok = rule(errors, "2026-04-09", IssueType.INVALID, e.line(), e.col(), path, !limit.before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_GT_MAX, v.getValueAsString(TemporalPrecisionEnum.DAY), qtyString,
+            dok = rule(frame, errors, "2026-04-09", IssueType.INVALID, e.line(), e.col(), path, !limit.before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_GT_MAX, v.getValueAsString(TemporalPrecisionEnum.DAY), qtyString,
               policyAdvisor.relativeDatePlaceHolder() != null ? policyAdvisor.relativeDatePlaceHolder() : limit.getValueAsString(TemporalPrecisionEnum.DAY)) && dok;
           } else {
             dok = false;
           }
         } else {
-          warning(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueDateType() ||
+          warning(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueDateType() ||
             !context.getMaxValueDateType().hasValue() || !context.getMaxValueDateType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateType().primitiveValue());
         }
       }
       if (context.hasMinValue()) {
         if (context.hasMinValueDateType()) {
-          dok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.getMinValueDateType().hasValue() ||
+          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.getMinValueDateType().hasValue() ||
             !context.getMinValueDateType().after(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_LT, context.getMinValueDateType().primitiveValue()) && dok;
         } else if (context.hasMinValueQuantity()) {
           Quantity qty = context.getMinValueQuantity();
           String qtyString = (qty.hasComparator() ? qty.getComparator().toCode() : "") + qty.getValueElement().primitiveValue()+("http://unitsofmeasure.org".equals(qty.getSystem()) ? "" : " "+qty.getSystem() + "#")+qty.getCode();
-          if (rule(errors, "2026-04-09", IssueType.INVALID, node, !qty.hasComparator(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_COMP, qtyString) &&
-            rule(errors, "2026-04-09", IssueType.INVALID, node, qty.isExactTime(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_VALUE, qtyString)) {
+          if (rule(frame, errors, "2026-04-09", IssueType.INVALID, node, !qty.hasComparator(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_COMP, qtyString) &&
+            rule(frame, errors, "2026-04-09", IssueType.INVALID, node, qty.isExactTime(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_VALUE, qtyString)) {
             DateTimeType limit = new DateTimeType(new Date());
             limit.subtract(qty);
-            dok = rule(errors, "2026-04-09", IssueType.INVALID, e.line(), e.col(), path, !limit.after(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_GT_MIN, v.toString(), qtyString,
+            dok = rule(frame, errors, "2026-04-09", IssueType.INVALID, e.line(), e.col(), path, !limit.after(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_GT_MIN, v.toString(), qtyString,
               policyAdvisor.relativeDatePlaceHolder() != null ? policyAdvisor.relativeDatePlaceHolder() : limit.getValueAsString(TemporalPrecisionEnum.DAY)) && dok;
           } else {
             dok = false;
           }
         } else {
-          warning(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueDateType() || !context.getMaxValueDateType().hasValue() || !context.getMaxValueDateType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateType().primitiveValue());
+          warning(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueDateType() || !context.getMaxValueDateType().hasValue() || !context.getMaxValueDateType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateType().primitiveValue());
         }
       }
     } catch (Exception ex) {
       dok = false;
-      rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATE_VALID, e.primitiveValue());
+      rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATE_VALID, e.primitiveValue());
     }
     return dok;
   }
 
-  private boolean checkMinMaxValueDateTime(List<ValidationMessage> errors, String path, ElementDefinition context, Element e, NodeStack node) {
+  private boolean checkMinMaxValueDateTime(ValidationFrame frame, List<ValidationMessage> errors, String path, ElementDefinition context, Element e, NodeStack node) {
     boolean dok = true;
     try {
       DateTimeType v = ObjectConverter.readAsDateTime(e);
       if (context.hasMaxValue()) {
         if (context.hasMaxValueDateTimeType()) {
-          dok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueDateTimeType().hasValue() ||
+          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueDateTimeType().hasValue() ||
             !context.getMaxValueDateType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateTimeType().primitiveValue()) && dok;
         } else if (context.hasMaxValueDateType()) {
-          dok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueDateType().hasValue() ||
+          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueDateType().hasValue() ||
             !context.getMaxValueDateType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateType().primitiveValue()) && dok;
         } else if (context.hasMaxValueInstantType()) {
-          dok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueInstantType().hasValue() ||
+          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueInstantType().hasValue() ||
             !context.getMaxValueInstantType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueInstantType().primitiveValue()) && dok;
         } else if (context.hasMaxValueQuantity()) {
           Quantity qty = context.getMaxValueQuantity();
           String qtyString = (qty.hasComparator() ? qty.getComparator().toCode() : "") + qty.getValueElement().primitiveValue()+("http://unitsofmeasure.org".equals(qty.getSystem()) ? "" : " "+qty.getSystem() + "#")+qty.getCode();
-          if (rule(errors, "2026-04-09", IssueType.INVALID, node, !qty.hasComparator(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_COMP, qtyString) &&
-            rule(errors, "2026-04-09", IssueType.INVALID, node, qty.isExactTime(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_VALUE, qtyString)) {
+          if (rule(frame, errors, "2026-04-09", IssueType.INVALID, node, !qty.hasComparator(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_COMP, qtyString) &&
+            rule(frame, errors, "2026-04-09", IssueType.INVALID, node, qty.isExactTime(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_VALUE, qtyString)) {
             DateTimeType limit = new DateTimeType(new Date());
             limit.add(qty);
-            dok = rule(errors, "2026-04-09", IssueType.INVALID, e.line(), e.col(), path, !limit.before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_GT_MAX, v.getValueAsString(TemporalPrecisionEnum.DAY), qtyString,
+            dok = rule(frame, errors, "2026-04-09", IssueType.INVALID, e.line(), e.col(), path, !limit.before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_GT_MAX, v.getValueAsString(TemporalPrecisionEnum.DAY), qtyString,
               policyAdvisor.relativeDatePlaceHolder() != null ? policyAdvisor.relativeDatePlaceHolder() : limit.getValueAsString(TemporalPrecisionEnum.MILLI)) && dok;
           } else {
             dok = false;
           }
         } else {
-          warning(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueDateType() ||
+          warning(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueDateType() ||
             !context.getMaxValueDateType().hasValue() || !context.getMaxValueDateType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateType().primitiveValue());
         }
       }
       if (context.hasMinValue()) {
         if (context.hasMinValueDateTimeType()) {
-          dok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.getMinValueDateTimeType().hasValue() ||
+          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.getMinValueDateTimeType().hasValue() ||
             !context.getMinValueDateTimeType().after(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_LT, context.getMinValueDateTimeType().primitiveValue()) && dok;
         } else if (context.hasMinValueDateType()) {
-          dok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.getMinValueDateType().hasValue() ||
+          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.getMinValueDateType().hasValue() ||
             !context.getMinValueDateType().after(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_LT, context.getMinValueDateType().primitiveValue()) && dok;
         } else if (context.hasMinValueInstantType()) {
-          dok = rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.getMinValueInstantType().hasValue() ||
+          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.getMinValueInstantType().hasValue() ||
             !context.getMinValueInstantType().after(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_LT, context.getMinValueInstantType().primitiveValue()) && dok;
         } else if (context.hasMinValueQuantity()) {
           Quantity qty = context.getMinValueQuantity();
           String qtyString = (qty.hasComparator() ? qty.getComparator().toCode() : "") + qty.getValueElement().primitiveValue()+("http://unitsofmeasure.org".equals(qty.getSystem()) ? "" : " "+qty.getSystem() + "#")+qty.getCode();
-          if (rule(errors, "2026-04-09", IssueType.INVALID, node, !qty.hasComparator(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_COMP, qtyString) &&
-            rule(errors, "2026-04-09", IssueType.INVALID, node, qty.isExactTime(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_VALUE, qtyString)) {
+          if (rule(frame, errors, "2026-04-09", IssueType.INVALID, node, !qty.hasComparator(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_COMP, qtyString) &&
+            rule(frame, errors, "2026-04-09", IssueType.INVALID, node, qty.isExactTime(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_VALUE, qtyString)) {
             DateTimeType limit = new DateTimeType(new Date());
             limit.subtract(qty);
-            dok = rule(errors, "2026-04-09", IssueType.INVALID, e.line(), e.col(), path, !limit.after(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_GT_MIN, v.toString(), qtyString,
+            dok = rule(frame, errors, "2026-04-09", IssueType.INVALID, e.line(), e.col(), path, !limit.after(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_GT_MIN, v.toString(), qtyString,
               policyAdvisor.relativeDatePlaceHolder() != null ? policyAdvisor.relativeDatePlaceHolder() : limit.getValueAsString(TemporalPrecisionEnum.MILLI)) && dok;
           } else {
             dok = false;
           }
         } else {
-          warning(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueDateType() || !context.getMaxValueDateType().hasValue() || !context.getMaxValueDateType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateType().primitiveValue());
+          warning(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxValueDateType() || !context.getMaxValueDateType().hasValue() || !context.getMaxValueDateType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateType().primitiveValue());
         }
       }
     } catch (Exception ex) {
       dok = false;
-      rule(errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_VALID, e.primitiveValue());
+      rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_VALID, e.primitiveValue());
     }
     return dok;
   }
@@ -4018,17 +3820,17 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return additionalResourceNames;
   }
 
-  private boolean checkTypeValue(List<ValidationMessage> errors, String path, Element e, Element sd) {
+  private boolean checkTypeValue(ValidationFrame frame, List<ValidationMessage> errors, String path, Element e, Element sd) {
     String v = e.primitiveValue();
     if (v == null) {
-      return rule(errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.SD_TYPE_MISSING);
+      return rule(frame, errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.SD_TYPE_MISSING);
     }
     String url = sd.getChildValue("url");
     String d = sd.getChildValue("derivation"); 
     String k = sd.getChildValue("kind"); 
     if (Utilities.isAbsoluteUrl(v)) {
-      warning(errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, "constraint".equals(d) || ns(v).equals(ns(url)) || ns(v).equals(ns(url).replace("StructureDefinition/", "")), I18nConstants.SD_TYPE_NOT_MATCH_NS, v, url);
-      return rule(errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, "logical".equals(k), I18nConstants.SD_TYPE_NOT_LOGICAL, v, k);
+      warning(frame, errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, "constraint".equals(d) || ns(v).equals(ns(url)) || ns(v).equals(ns(url).replace("StructureDefinition/", "")), I18nConstants.SD_TYPE_NOT_MATCH_NS, v, url);
+      return rule(frame, errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, "logical".equals(k), I18nConstants.SD_TYPE_NOT_LOGICAL, v, k);
     } else {
       boolean tok = false;
       for (StructureDefinition t : context.fetchResourcesByType(StructureDefinition.class)) {
@@ -4042,7 +3844,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       }
       if (tok) {
         if (!(("http://hl7.org/fhir/StructureDefinition/"+v).equals(url))) {
-          return rule(errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, "constraint".equals(d), I18nConstants.SD_TYPE_NOT_DERIVED, v);
+          return rule(frame, errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, "constraint".equals(d), I18nConstants.SD_TYPE_NOT_DERIVED, v);
         } else {
           return true;
         }
@@ -4056,9 +3858,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           // could not read the approved-additional-resources registry, so we cannot verify that v is
           // not a valid additional resource. Warn once; the error below may be a false positive
           additionalResourcesWarned = true;
-          warning(errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.SD_TYPE_ADDITIONAL_UNCHECKABLE, ADDITIONAL_RESOURCES_REGISTRY);
+          warning(frame, errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.SD_TYPE_ADDITIONAL_UNCHECKABLE, ADDITIONAL_RESOURCES_REGISTRY);
         }
-        return rule(errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, additionalResourceNames.contains(v), I18nConstants.SD_TYPE_NOT_LOCAL, v);
+        return rule(frame, errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, additionalResourceNames.contains(v), I18nConstants.SD_TYPE_NOT_LOCAL, v);
       }
     }
   }
@@ -4074,7 +3876,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return Utilities.escapeJson(s);
   }
 
-  public boolean validateReference(ValidationContext valContext, List<ValidationMessage> errors, String path, String type, ElementDefinition context, Element e, Element parent, String url, Element urlCtxt, StructureDefinition sd) {
+  private boolean validateReference(ValidationContext valContext, List<ValidationMessage> errors, String path, String type, ElementDefinition context, Element e, Element parent, String url, Element urlCtxt, StructureDefinition sd) {
     boolean ok = true;
     boolean internal = false;
     String eurl = parent != null && parent.fhirType().equals("Extension") ? parent.getNamedChildValue("url") : null;
@@ -4089,85 +3891,85 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       boolean found;
       if (url.startsWith("#")) {
         List<String> refs = new ArrayList<>();
-        int count = countTargetMatches(valContext.getRootResource(), url.substring(1), true, "$", refs);
+        int count = countTargetMatches(valContext.getFrame(), valContext.getRootResource(), url.substring(1), true, "$", refs);
         found = count > 0;
       } else {
         found = resolveUrl(valContext, type, context, url, urlCtxt);
         if (found && SIDUtilities.isIncorrectSID(url)) {
-          warning(errors, "2025-08-29", IssueType.INFORMATIONAL, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_SID_INCORRECT, url);
+          warning(valContext.getFrame(), errors, "2025-08-29", IssueType.INFORMATIONAL, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_SID_INCORRECT, url);
         }
       }
       if (!found && url.startsWith("https:")) { // check to see whether
         String insecureURL = url.replace("https://", "http://");
         if (resolveUrl(valContext, type, context, insecureURL, urlCtxt)) {
-          hint(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_WRONG_HTTPS, url, insecureURL);
+          hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_WRONG_HTTPS, url, insecureURL);
         }
       }
       if (!found) {
         if (internal) {
           boolean extMatters = isExtensionThatMatters(parent);
           if (isNotHardErrorPathForInternal(context.getBase().getPath()) && Utilities.existsInList(type, "uri", "url") && !extMatters) {
-            if (isForPublication()) {
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_INTERNAL_WARN, url);
+            if (valContext.getFrame().getSettings().isForPublication()) {
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_INTERNAL_WARN, url);
             } else {
-              hint(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_INTERNAL_WARN, url);              
+              hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_INTERNAL_WARN, url);              
             }
           } else {
-            if (isForPublication() || Utilities.existsInList(type, "canonical", "Reference") || isHardErrorPathForInternal(context.getBase().getPath()) || extMatters) {
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_INTERNAL, url) && ok;
+            if (valContext.getFrame().getSettings().isForPublication() || Utilities.existsInList(type, "canonical", "Reference") || isHardErrorPathForInternal(context.getBase().getPath()) || extMatters) {
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_INTERNAL, url) && ok;
             } else {
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_INTERNAL_WARN, url);
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_INTERNAL_WARN, url);
             }
           }
         } else if (type.equals("canonical")) {
-          if (isExampleUrl(url) && isAllowExamples()) {
+          if (isExampleUrl(url) && valContext.getFrame().getSettings().isAllowExamplesInReferences()) {
             // nothing - these do need to resolve
           } else {
-            ReferenceValidationPolicy rp = policyAdvisor.policyForReference(this, valContext, path, url, refType);
+            ReferenceValidationPolicy rp = policyAdvisor.policyForReference(resourceValidator(), valContext, path, url, refType);
             if (rp == ReferenceValidationPolicy.CHECK_EXISTS || rp == ReferenceValidationPolicy.CHECK_EXISTS_AND_TYPE || internal) {
-              ok = warningOrError(isKnownSpace(url), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_RESOLVE, url) && ok;
+              ok = warningOrError(valContext.getFrame(), isKnownSpace(url), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_RESOLVE, url) && ok;
             } else if (isExampleUrl(url)) {
-              ok = rule(errors, "2025-04-03", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_EXAMPLE, url) && ok;
+              ok = rule(valContext.getFrame(), errors, "2025-04-03", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_EXAMPLE, url) && ok;
             } else {
-              hint(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_RESOLVE, url);
+              hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_RESOLVE, url);
             }
           }
         } else {
-          if (isExampleUrl(url) && isAllowExamples()) {
+          if (isExampleUrl(url) && valContext.getFrame().getSettings().isAllowExamplesInReferences()) {
             // nothing - these do need to resolve
           } else if (isExemptPathForUrlChecking(context, isAbsolute(url), eurl, e, true)) {
             // nothing
           } else if (isKnownSpace(url)) {
-            ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_RESOLVE, url) && ok;;
+            ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_RESOLVE, url) && ok;;
           } else if (isExampleUrl(url)) {
-            ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_EXAMPLE, url) && ok;;
+            ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_EXAMPLE, url) && ok;;
           } else if (isExemptPathForUrlChecking(context, isAbsolute(url), eurl, e, false)) {
             // nothing
           } else if (isHintableElementForUrlChecking(path)) {
-            hint(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_RESOLVE, url);
+            hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_RESOLVE, url);
           } else {
-            warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_RESOLVE, url);
+            warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URL_RESOLVE, url);
           }
         }
       } else {
         if (type.equals("canonical")) {
-          ReferenceValidationPolicy rp = policyAdvisor.policyForReference(this, valContext, path, url, refType);
+          ReferenceValidationPolicy rp = policyAdvisor.policyForReference(resourceValidator(), valContext, path, url, refType);
           url = checkManifest(url);
           if (rp == ReferenceValidationPolicy.CHECK_EXISTS_AND_TYPE || rp == ReferenceValidationPolicy.CHECK_TYPE_IF_EXISTS || rp == ReferenceValidationPolicy.CHECK_VALID) {
             try {
               Resource r = null;
               if (url.startsWith("#")) {
-                r = loadContainedResource(errors, path, valContext.getRootResource(), url.substring(1), Resource.class);
+                r = loadContainedResource(valContext.getFrame(), errors, path, valContext.getRootResource(), url.substring(1), Resource.class);
               }
               if (r == null) {
-               r = fetcher.fetchCanonicalResource(this, valContext.getAppContext(), url);
+               r = fetcher.fetchCanonicalResource(resourceValidator(), valContext.getAppContext(), url);
               }
               if (r == null) {
                 r = this.context.fetchResource(Resource.class, url, ElementModelUtilities.getVersionResolutionRules(urlCtxt));
               }
               if (r == null) {
-                warningOrError(internal, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, rp != ReferenceValidationPolicy.CHECK_VALID, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_RESOLVE_NC, url);                    
-              } else if (rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, isCorrectCanonicalType(r, context, sd), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_TYPE, url, r.fhirType(),
+                warningOrError(valContext.getFrame(), internal, errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, rp != ReferenceValidationPolicy.CHECK_VALID, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_RESOLVE_NC, url);                    
+              } else if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, isCorrectCanonicalType(r, context, sd), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_TYPE, url, r.fhirType(),
                   listExpectedCanonicalTypes(context, sd))) {
                 if (rp == ReferenceValidationPolicy.CHECK_VALID) {
                   // todo....
@@ -4178,8 +3980,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
                   if (!Utilities.existsInList(context.getBase().getPath(), "ImplementationGuide.dependsOn.uri", "ConceptMap.group.source", "ConceptMap.group.target") &&
                     ElementModelUtilities.getVersionResolutionRules(e) != VersionResolutionRules.LATEST) {
                     // ImplementationGuide.dependsOn.version is mandatory, and ConceptMap is checked in the ConceptMap validator
-                    Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(this, valContext.getAppContext(), url);
-                    warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS, 
+                    Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getAppContext(), url);
+                    warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS, 
                         url, ((CanonicalResource) r).getVersion(), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(IValidatorResourceFetcher.ResourceVersionInformation.toStrings(possibleVersions))));
                   }
                 }
@@ -4198,10 +4000,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
   private boolean resolveUrl(ValidationContext valContext, String type, ElementDefinition context, String url, Element ctxt) {
     try {
-      boolean found = isDefinitionURL(url) || (settings.isAllowExamples() && isExampleUrl(url)) /* || (url.startsWith("http://hl7.org/fhir/tools")) */ || isCommunicationsUrl(url) ||
+      boolean found = isDefinitionURL(url) || (valContext.getFrame().getSettings().isAllowExamplesInReferences() && isExampleUrl(url)) /* || (url.startsWith("http://hl7.org/fhir/tools")) */ || isCommunicationsUrl(url) ||
         SpecialExtensions.isKnownExtension(url) || isXverUrl(url) || SIDUtilities.isKnownSID(url) || isKnownNamespaceUri(url) || isRfcRef(url) || isKnownMappingUri(url) || oids.isKnownOID(url);
       if (!found) {
-        return fetcher.resolveURL(this, valContext, context.getBase().getPath(), url, ElementModelUtilities.getVersionResolutionRules(ctxt),
+        return fetcher.resolveURL(resourceValidator(), valContext, context.getBase().getPath(), url, ElementModelUtilities.getVersionResolutionRules(ctxt),
           type, type.equals("canonical"), context.getByType(type) != null ? context.getByType(type).getTargetProfileList() : null);
       } else {
         return true;
@@ -4415,8 +4217,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     if (path == null) {
       return false;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p = path.split("\\.");
     if (p.length != 2) {
       return false;
@@ -4447,26 +4247,26 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     // area.href is a link just as a.href is: a browser follows it (and runs a javascript: one) when it's clicked
     if (node.getNodeType() == NodeType.Element && Utilities.existsInList(node.getName(), "a", "area") && node.getAttribute("href") != null) {
       String href = node.getAttribute("href");
-      if (rule(errors, "2024-07-20", IssueType.INVALID, e.line(), e.col(), path, !Utilities.noString(href), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_EMPTY_HREF, xpath, Utilities.stripEoln(node.allText()))) {
+      if (rule(valContext.getFrame(), errors, "2024-07-20", IssueType.INVALID, e.line(), e.col(), path, !Utilities.noString(href), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_EMPTY_HREF, xpath, Utilities.stripEoln(node.allText()))) {
         if (href.startsWith("#") && !href.equals("#")) {
           String ref = href.substring(1);
           valContext.getInternalRefs().add(ref);
           List<String> refs = new ArrayList<>();
-          int count = countTargetMatches(resource, ref, true, "$", refs);
+          int count = countTargetMatches(valContext.getFrame(), resource, ref, true, "$", refs);
           if (count == 0) {
-            rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_RESOLVE, href, xpath, Utilities.stripEoln(node.allText()).trim());
+            rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_RESOLVE, href, xpath, Utilities.stripEoln(node.allText()).trim());
           } else if (count > 1) {
-            warning(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_MULTIPLE_MATCHES, href, xpath, node.allText(), CommaSeparatedStringBuilder.join(", ", refs));
+            warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_MULTIPLE_MATCHES, href, xpath, node.allText(), CommaSeparatedStringBuilder.join(", ", refs));
           }
         } else if (isActiveScheme(browserScheme(href))) {
           // checked before anything else looks at the href: a browser runs JavaScript:, " javascript:" or "java\tscript:" as script
-          rule(errors, "2024-07-20", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_ACTIVE_HREF, href, xpath, Utilities.stripEoln(node.allText()).trim(), browserScheme(href));
+          rule(valContext.getFrame(), errors, "2024-07-20", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_ACTIVE_HREF, href, xpath, Utilities.stripEoln(node.allText()).trim(), browserScheme(href));
           ok = false;
         } else if (href.contains(":") && Utilities.isAbsoluteUrl(href)) {
           String scheme = href.substring(0, href.indexOf(":"));
-          if (rule(errors, "2024-07-20", IssueType.INVALID, e.line(), e.col(), path, !isActiveScheme(scheme), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_ACTIVE_HREF, href, xpath, Utilities.stripEoln(node.allText()).trim(), scheme)) {
-            if (rule(errors, "2024-07-20", IssueType.INVALID, e.line(), e.col(), path, isLiteralScheme(scheme), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_LITERAL_HREF, href, xpath, Utilities.stripEoln(node.allText()).trim(), scheme)) {
-              hint(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, isKnownScheme(scheme), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_UNKNOWN_HREF, href, xpath, node.allText().trim(), scheme);
+          if (rule(valContext.getFrame(), errors, "2024-07-20", IssueType.INVALID, e.line(), e.col(), path, !isActiveScheme(scheme), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_ACTIVE_HREF, href, xpath, Utilities.stripEoln(node.allText()).trim(), scheme)) {
+            if (rule(valContext.getFrame(), errors, "2024-07-20", IssueType.INVALID, e.line(), e.col(), path, isLiteralScheme(scheme), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_LITERAL_HREF, href, xpath, Utilities.stripEoln(node.allText()).trim(), scheme)) {
+              hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, isKnownScheme(scheme), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_UNKNOWN_HREF, href, xpath, node.allText().trim(), scheme);
             } else {
               ok = false;
             }
@@ -4516,9 +4316,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return Utilities.existsInList(scheme, "http", "https", "tel", "mailto", "data");
   }
 
-  protected int countTargetMatches(Element element, String fragment, boolean checkBundle, String path, List<String> refs) {
+  protected int countTargetMatches(ValidationFrame frame, Element element, String fragment, boolean checkBundle, String path, List<String> refs) {
     int count = 0;
-    for (FragmentMatch match : findFragmentMatches(element, fragment)) {
+    for (FragmentMatch match : findFragmentMatches(frame, element, fragment)) {
       count++;
       refs.add(path+match.getPath());
     }
@@ -4526,7 +4326,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       Element e = element.getParentForValidator();
       while (e != null) {
         if (e.fhirType().equals("Bundle")) {
-          count = count + countTargetMatches(e, fragment, false, path+"/..", refs);
+          count = count + countTargetMatches(frame, e, fragment, false, path+"/..", refs);
         }
         e = e.getParentForValidator();
       }
@@ -4540,11 +4340,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       if (src.startsWith("#")) {
         String ref = src.substring(1);
         valContext.getInternalRefs().add(ref);
-        int count = countFragmentMatches(resource, ref); // todo (GDG Sept 2026): should this pass in NodeStack?
+        int count = countFragmentMatches(valContext.getFrame(), resource, ref); // todo (GDG Sept 2026): should this pass in NodeStack?
         if (count == 0) {
-          rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_RESOLVE_IMG, src, xpath);
+          rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_RESOLVE_IMG, src, xpath);
         } else if (count > 1) {
-          rule(errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_MULTIPLE_MATCHES, src, xpath);
+          rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_XHTML_MULTIPLE_MATCHES, src, xpath);
         }
       } else {
         // we can't validate at this point. Come back and revisit this some time in the future
@@ -4570,7 +4370,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
    */
   private boolean checkXhtml(ValidationContext valContext, List<ValidationMessage> errors, String path, Element e, XhtmlNode xhtml, NodeStack node, Element resource) {
     XhtmlValidationOutcome outcome = (XhtmlValidationOutcome) e.getUserData(UserDataNames.VALIDATION_XHTML_OUTCOME);
-    if (outcome == null || !outcome.isFor(executionId, path)) {
+    if (outcome == null || !outcome.isFor(valContext.getFrame().getExecutionId(), path)) {
       // the same narrative can be checked at more than one path (a resource validated in place and again as the 
       // target of a reference), and the path is in the messages, so a different path means checking it again
       List<ValidationMessage> messages = new ArrayList<ValidationMessage>();
@@ -4580,7 +4380,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       ok = checkImageSources(valContext, messages, e, path, "div", xhtml, resource) && ok;
       Set<String> refs = new HashSet<String>(valContext.getInternalRefs());
       refs.removeAll(refsBefore);
-      outcome = new XhtmlValidationOutcome(executionId, path, ok, messages, refs);
+      outcome = new XhtmlValidationOutcome(valContext.getFrame().getExecutionId(), path, ok, messages, refs);
       e.setUserData(UserDataNames.VALIDATION_XHTML_OUTCOME, outcome);
     } else {
       valContext.getInternalRefs().addAll(outcome.getInternalRefs());
@@ -4630,7 +4430,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     if (!element.hasPrimitiveValue() || !("code".equals(type) || "string".equals(type) || "uri".equals(type) || "url".equals(type) || "canonical".equals(type))) {
       return true;
     }
-    if (noTerminologyChecks)
+    if (valContext.getFrame().getSettings().isNoTerminologyChecks())
       return true;
 
     boolean ok = true;
@@ -4646,8 +4446,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           binding.getValueSet(), binding.getValueSetElement(), binding.getStrength(),
           binding.hasExtension(ExtensionDefinitions.EXT_MAX_VALUESET) ? ExtensionUtilities.readStringExtension(binding, ExtensionDefinitions.EXT_MAX_VALUESET) : null,
           BindingContext.BASE, null, true, null, bh);
-    } else if (!noBindingMsgSuppressed) {
-      hint(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, !type.equals("code"), I18nConstants.TERMINOLOGY_TX_BINDING_NOSOURCE, path, profile);
+    } else if (!valContext.getFrame().getSettings().isNoBindingMsgSuppressed()) {
+      hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, !type.equals("code"), I18nConstants.TERMINOLOGY_TX_BINDING_NOSOURCE, path, profile);
     }
 
     // the element's own binding says which code system the value comes from, so an additional
@@ -4661,13 +4461,31 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     // the caller declared (-usage), or on the content of the resource
     for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
       CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-      if (isTestableBinding(ab) && isInScope(errors, path, element, ab, profile, getResource(stack), b)) {
+      if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, getResource(stack), b)) {
         checkPrimitiveBindingValue(valContext, errors, path, elementContext, element, profile, stack, value,
             ab.getValueSet(), ab.getValueSetElement(), convertPurposeToStrength(ab.getPurpose()), null,
             BindingContext.ADDITIONAL, b.toString(), false, system, bh);
       }
     }
     return bh.ok();
+  }
+
+  /**
+   * R5 and earlier: CapabilityStatement.format is xml | json | ttl | a mime type, but it binds to mimetypes, which
+   * can't include xml, json or ttl. Those three are exempt from the mimetypes binding there, and only there: anywhere
+   * else bound to mimetypes (Attachment.contentType, say), 'json' isn't a mime type. Any other binding on
+   * CapabilityStatement.format (a profile's narrower one, or an additional binding) still applies to them
+   */
+  private boolean isFormatShortcut(ElementDefinition elementContext, String value, String vsRef) {
+    if (VersionUtilities.isR6Plus(context.getFHIRVersion()) || !Utilities.existsInList(value, "xml", "json", "ttl") || vsRef == null) {
+      return false;
+    }
+    String url = vsRef.contains("|") ? vsRef.substring(0, vsRef.indexOf("|")) : vsRef;
+    if (!"http://hl7.org/fhir/ValueSet/mimetypes".equals(url)) {
+      return false;
+    }
+    String elementPath = elementContext.getBase().hasPath() ? elementContext.getBase().getPath() : elementContext.getPath();
+    return "CapabilityStatement.format".equals(elementPath);
   }
 
   /**
@@ -4693,65 +4511,68 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     if (strength == null) {
       return null;
     }
+    if (isFormatShortcut(elementContext, value, vsRef)) {
+      return null;
+    }
     ValidationResult vr = null;
-    ValueSet vs = resolveBindingReference(profile, vsRef, vsRefElement, profile.getUrl(), profile);
+    ValueSet vs = resolveBindingReference(valContext.getFrame(), profile, vsRef, vsRefElement, profile.getUrl(), profile);
     if (vs == null) { 
       CodeSystem cs = context.fetchCodeSystem(vsRef, ExtensionUtilities.getVersionResolutionRules(vsRefElement));
-      if (rule(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(vsRef))) {
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, vs != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(vsRef));
+      if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs == null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND_CS, describeReference(vsRef))) {
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, vs != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(vsRef));
       } else {
         ok = false;
       }
     } else {
       EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> validationPolicy = primary ?
-          policyAdvisor.policyForCodedContent(this, valContext, stack.getLiteralPath(), elementContext, profile, BindingKind.PRIMARY, null, vs, new ArrayList<>()) :
+          policyAdvisor.policyForCodedContent(resourceValidator(), valContext, stack.getLiteralPath(), elementContext, profile, BindingKind.PRIMARY, null, vs, new ArrayList<>()) :
           EnumSet.allOf(IValidationPolicyAdvisor.CodedContentValidationAction.class);
 
       if (!validationPolicy.isEmpty()) {
         long t = System.nanoTime();
         if (strength != BindingStrength.EXAMPLE) {
           if (system != null) {
-            vr = checkCodeOnServer(stack, vs, new Coding().setSystem(system).setCode(value), profile);
+            vr = checkCodeOnServer(valContext.getFrame(), stack, vs, new Coding().setSystem(system).setCode(value), profile);
           } else {
-            ValidationOptions options = settings.withGuessSystem();
+            ValidationOptions options = valContext.getFrame().getSettings().withGuessSystem();
             if (!validationPolicy.contains(IValidationPolicyAdvisor.CodedContentValidationAction.InvalidCode) && !validationPolicy.contains(IValidationPolicyAdvisor.CodedContentValidationAction.InvalidDisplay)) {
               options = options.withCheckValueSetOnly();              
             }
-            vr = checkCodeOnServer(stack, vs, value, options);
+            vr = checkCodeOnServer(valContext.getFrame(), stack, vs, value, options);
           }
         }
-        ok = calculateSeverityForTxIssuesAndUpdateErrors(errors, vr, element, path, strength != BindingStrength.REQUIRED, vsRef, strength) && ok;
+        ok = calculateSeverityForTxIssuesAndUpdateErrors(valContext.getFrame(), errors, vr, element, path, strength != BindingStrength.REQUIRED, vsRef, strength) && ok;
 
-        timeTracker.tx(t, "vc "+value+"");
+        valContext.getFrame().getTimeTracker().tx(t, "vc "+value+"");
         if (strength == BindingStrength.REQUIRED) {
-          removeTrackedMessagesForLocation(errors, element, path);
+          removeTrackedMessagesForLocation(valContext.getFrame(), errors, element, path);
         }
         if (vr != null && !vr.isOk()) {
           if (vr.isNoService()) {
-            txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_15, value);
+            txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_15, value);
           } else if (vr.getErrorClass() != null && vr.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
-            if (strength == BindingStrength.REQUIRED && unknownCodeSystemsCauseErrors) { // #2629
-              ok = txRule(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage()) && ok;
+            if (strength == BindingStrength.REQUIRED && valContext.getFrame().getSettings().isUnknownCodeSystemsCauseErrors()) { // #2629
+              ok = txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage()) && ok;
             } else {
-              txWarning(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
+              txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
             }
           } else if (strength == BindingStrength.REQUIRED) {
-            ok = txRule(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_16, value, describeReference(vsRef, vs, bc, usageNote), getErrorMessage(vr.getMessage())) && ok;
+            ok = txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_16, value, describeReference(vsRef, vs, bc, usageNote), getErrorMessage(vr.getMessage())) && ok;
           } else if (strength == BindingStrength.EXTENSIBLE) {
             if (maxVSUrl != null)
-              ok = checkMaxValueSet(errors, path, element, profile, maxVSUrl, value, stack) && ok;
-            else if (!noExtensibleWarnings && !isOkExtension(value, vs))
-              txWarningForLaterRemoval(element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_17, value, describeReference(vsRef, vs, bc, usageNote), getErrorMessage(vr.getMessage()));
+              ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, maxVSUrl, value, stack) && ok;
+            else if (!valContext.getFrame().getSettings().isNoExtensibleWarnings() && !isOkExtension(value, vs))
+              txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_17, value, describeReference(vsRef, vs, bc, usageNote), getErrorMessage(vr.getMessage()));
           } else if (strength == BindingStrength.PREFERRED) {
-            if (!isBaseBinding(profile, elementContext) || settings.isForPublication()) {
-              txHint(errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_18, value, describeReference(vsRef, vs, bc, usageNote), getErrorMessage(vr.getMessage()));
+            if (!isBaseBinding(profile, elementContext) || valContext.getFrame().getSettings().isForPublication()) {
+              txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_18, value, describeReference(vsRef, vs, bc, usageNote), getErrorMessage(vr.getMessage()));
             }
           }
         } else if (vr != null && vr.getMessage() != null){
           if (vr.getSeverity() == IssueSeverity.INFORMATION) {
-            txHint(errors, "2023-07-04", vr.getTxLink(), vr.getDiagnostics(), IssueType.INFORMATIONAL, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_HINT, value, vr.getMessage());
+            txHint(valContext.getFrame(), errors, "2023-07-04", vr.getTxLink(), vr.getDiagnostics(), IssueType.INFORMATIONAL, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_HINT, value, vr.getMessage());
           } else {
-            txWarning(errors, "2023-07-04", vr.getTxLink(), vr.getDiagnostics(), IssueType.INFORMATIONAL, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_WARNING, value, vr.getMessage());
+            txWarning(valContext.getFrame(), errors, "2023-07-04", vr.getTxLink(), vr.getDiagnostics(), IssueType.INFORMATIONAL, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_WARNING, value, vr.getMessage());
           }
         }
       }
@@ -4767,17 +4588,17 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return false;
   }
 
-  private boolean checkQuantity(List<ValidationMessage> errors, String path, Element focus, Quantity fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkQuantity(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Quantity fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".value", focus.getNamedChild("value", false), fixed.getValueElement(), fixedSource, "value", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".comparator", focus.getNamedChild("comparator", false), fixed.getComparatorElement(), fixedSource, "comparator", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".unit", focus.getNamedChild("unit", false), fixed.getUnitElement(), fixedSource, "unit", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".system", focus.getNamedChild("system", false), fixed.getSystemElement(), fixedSource, "system", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".code", focus.getNamedChild("code", false), fixed.getCodeElement(), fixedSource, "code", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".value", focus.getNamedChild("value", false), fixed.getValueElement(), fixedSource, "value", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".comparator", focus.getNamedChild("comparator", false), fixed.getComparatorElement(), fixedSource, "comparator", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".unit", focus.getNamedChild("unit", false), fixed.getUnitElement(), fixedSource, "unit", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".system", focus.getNamedChild("system", false), fixed.getSystemElement(), fixedSource, "system", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".code", focus.getNamedChild("code", false), fixed.getCodeElement(), fixedSource, "code", focus, pattern, context) && ok;
     return ok;
   }
 
-  private boolean checkQuantity(List<ValidationMessage> errors, String path, Element element, StructureDefinition theProfile, ElementDefinition definition, NodeStack theStack) {
+  private boolean checkQuantity(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition theProfile, ElementDefinition definition, NodeStack theStack) {
     boolean ok = true;
     String value = element.hasChild("value", false) ? element.getNamedChild("value", false).getValue() : null;
     String unit = element.hasChild("unit", false) ? element.getNamedChild("unit", false).getValue() : null;
@@ -4790,11 +4611,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     if (!Utilities.noString(value) && definition.hasExtension(ExtensionDefinitions.EXT_MAX_DECIMALS)) {
       int dp = value.contains(".") ? value.substring(value.indexOf(".")+1).length() : 0;
       int def = Integer.parseInt(ExtensionUtilities.readStringExtension(definition, ExtensionDefinitions.EXT_MAX_DECIMALS));
-      ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, dp <= def, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_CHARS, dp, def) && ok;
+      ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, dp <= def, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_CHARS, dp, def) && ok;
     }
 
     if (system != null || code != null ) {
-      ok = checkCodedElement(errors, path, element, theProfile, definition, false, false, theStack, code, system, null, unit) && ok;
+      ok = checkCodedElement(valContext, errors, path, element, theProfile, definition, false, false, theStack, code, system, null, unit) && ok;
     }
 
     if (code != null && "http://unitsofmeasure.org".equals(system)) {
@@ -4804,39 +4625,39 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         String annotation = code.substring(b, e+1);
         String annotationValue = code.substring(b+1, e);
         if (unit == null) {
-          ok = bpCheck(errors, IssueType.BUSINESSRULE, element.line(), element.col(), path, !code.contains("{"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_UCUM_ANNOTATIONS_NO_UNIT, annotation) && ok;          
+          ok = bpCheck(valContext.getFrame(), errors, IssueType.BUSINESSRULE, element.line(), element.col(), path, !code.contains("{"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_UCUM_ANNOTATIONS_NO_UNIT, annotation) && ok;          
         } else if (!unit.toLowerCase().contains(annotationValue.toLowerCase())) {
-          ok = bpCheck(errors, IssueType.BUSINESSRULE, element.line(), element.col(), path, !code.contains("{"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_UCUM_ANNOTATIONS_NOT_IN_UNIT, annotation, unit) && ok;          
+          ok = bpCheck(valContext.getFrame(), errors, IssueType.BUSINESSRULE, element.line(), element.col(), path, !code.contains("{"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_UCUM_ANNOTATIONS_NOT_IN_UNIT, annotation, unit) && ok;          
         } else {        
-          ok = bpCheck(errors, IssueType.BUSINESSRULE, element.line(), element.col(), path, !code.contains("{"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_UCUM_ANNOTATIONS, annotation, unit) && ok;
+          ok = bpCheck(valContext.getFrame(), errors, IssueType.BUSINESSRULE, element.line(), element.col(), path, !code.contains("{"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_UCUM_ANNOTATIONS, annotation, unit) && ok;
         }
       }
     }
 
     if (definition.hasMinValue()) {
-      if (warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(value), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_VALUE_NO_VALUE)) {
-        if (rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, definition.getMinValue() instanceof Quantity, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_NO_QTY, definition.getMinValue().fhirType())) {
+      if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(value), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_VALUE_NO_VALUE)) {
+        if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, definition.getMinValue() instanceof Quantity, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_NO_QTY, definition.getMinValue().fhirType())) {
           Quantity min = definition.getMinValueQuantity();
-          if (warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(min.getSystem()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_MIN_NO_SYSTEM) &&
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(system), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_VALUE_NO_SYSTEM) && 
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, system.equals(min.getSystem()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_SYSTEM_MISMATCH, system, min.getSystem()) &&
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(min.getCode()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_MIN_NO_CODE) &&
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(code), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_VALUE_NO_CODE)) {
-            if (rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, definition.getMinValueQuantity().hasValue(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_MIN_NO_VALUE)) {
+          if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(min.getSystem()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_MIN_NO_SYSTEM) &&
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(system), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_VALUE_NO_SYSTEM) && 
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, system.equals(min.getSystem()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_SYSTEM_MISMATCH, system, min.getSystem()) &&
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(min.getCode()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_MIN_NO_CODE) &&
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(code), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_VALUE_NO_CODE)) {
+            if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, definition.getMinValueQuantity().hasValue(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_MIN_NO_VALUE)) {
               if (code.equals(min.getCode())) {
                 // straight value comparison
-                ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, checkDecimalMinValue(value, min.getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_VALUE_WRONG, value, min.getValue().toString()) && ok;
+                ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, checkDecimalMinValue(value, min.getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_VALUE_WRONG, value, min.getValue().toString()) && ok;
               } else if ("http://unitsofmeasure.org".equals(system)) {
-                if (warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, context.getUcumService() != null, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_NO_UCUM_SVC)) {
+                if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, context.getUcumService() != null, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_NO_UCUM_SVC)) {
                   Decimal v = convertUcumValue(value, code, min.getCode());
-                  if (rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, v != null, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_MIN_NO_CONVERT, value, code, min.getCode())) {
-                    ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, checkDecimalMinValue(v, min.getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_VALUE_WRONG_UCUM, value, code, min.getValue().toString(), min.getCode()) && ok;
+                  if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, v != null, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_MIN_NO_CONVERT, value, code, min.getCode())) {
+                    ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, checkDecimalMinValue(v, min.getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_VALUE_WRONG_UCUM, value, code, min.getValue().toString(), min.getCode()) && ok;
                   } else {
                     ok = false;
                   }
                 }
               } else {
-                warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_CODE_MISMATCH, code, min.getCode());
+                warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MIN_CODE_MISMATCH, code, min.getCode());
               }
             } else {
               ok = false;
@@ -4849,29 +4670,29 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
     
     if (definition.hasMaxValue()) {
-      if (warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(value), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_VALUE_NO_VALUE)) {
-        if (rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, definition.getMaxValue() instanceof Quantity, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_NO_QTY, definition.getMaxValue().fhirType())) {
+      if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(value), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_VALUE_NO_VALUE)) {
+        if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, definition.getMaxValue() instanceof Quantity, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_NO_QTY, definition.getMaxValue().fhirType())) {
           Quantity max = definition.getMaxValueQuantity();
-          if (warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(max.getSystem()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_MIN_NO_SYSTEM) &&
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(system), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_VALUE_NO_SYSTEM) && 
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, system.equals(max.getSystem()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_SYSTEM_MISMATCH, system, max.getSystem()) &&
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(max.getCode()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_MIN_NO_CODE) &&
-              warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(code), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_VALUE_NO_CODE)) {
-            if (rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, definition.getMaxValueQuantity().hasValue(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_MIN_NO_VALUE)) {
+          if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(max.getSystem()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_MIN_NO_SYSTEM) &&
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(system), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_VALUE_NO_SYSTEM) && 
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, system.equals(max.getSystem()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_SYSTEM_MISMATCH, system, max.getSystem()) &&
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(max.getCode()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_MIN_NO_CODE) &&
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, !Utilities.noString(code), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_VALUE_NO_CODE)) {
+            if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, definition.getMaxValueQuantity().hasValue(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_MIN_NO_VALUE)) {
               if (code.equals(max.getCode())) {
                 // straight value comparison
-                ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, checkDecimalMaxValue(value, max.getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_VALUE_WRONG, value, max.getValue().toString()) && ok;
+                ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, checkDecimalMaxValue(value, max.getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_VALUE_WRONG, value, max.getValue().toString()) && ok;
               } else if ("http://unitsofmeasure.org".equals(system)) {
-                if (warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, context.getUcumService() != null, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_NO_UCUM_SVC)) {
+                if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, context.getUcumService() != null, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_NO_UCUM_SVC)) {
                   Decimal v = convertUcumValue(value, code, max.getCode());
-                  if (rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, v != null, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_MIN_NO_CONVERT, value, code, max.getCode())) {
-                    ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, checkDecimalMaxValue(v, max.getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_VALUE_WRONG_UCUM, value, code, max.getValue().toString(), max.getCode()) && ok;
+                  if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, v != null, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_MIN_NO_CONVERT, value, code, max.getCode())) {
+                    ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, checkDecimalMaxValue(v, max.getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_VALUE_WRONG_UCUM, value, code, max.getValue().toString(), max.getCode()) && ok;
                   } else {
                     ok = false;
                   }
                 }
               } else {
-                warning(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_CODE_MISMATCH, code, max.getCode());
+                warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_QTY_MAX_CODE_MISMATCH, code, max.getCode());
               }
             } else {
               ok = false;
@@ -4930,7 +4751,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
   }
 
-  private boolean checkAttachment(List<ValidationMessage> errors, String path, Element element, StructureDefinition theProfile, ElementDefinition definition, boolean theInCodeableConcept, boolean theCheckDisplayInContext, NodeStack theStack) {
+  private boolean checkAttachment(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, StructureDefinition theProfile, ElementDefinition definition, boolean theInCodeableConcept, boolean theCheckDisplayInContext, NodeStack theStack) {
     boolean ok = true;
     long size = -1;
     long max = -1;
@@ -4939,16 +4760,16 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     
     if (element.hasChild("size", false)) {
       String sz = element.getChildValue("size");
-      if (rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, Utilities.isLong(sz), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_SIZE_INVALID, sz)) {
+      if (rule(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, Utilities.isLong(sz), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_SIZE_INVALID, sz)) {
         size = Long.parseLong(sz);
-        ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, size >= 0, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_SIZE_INVALID, sz) && ok;
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, size >= 0, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_SIZE_INVALID, sz) && ok;
       } else {
         ok = false;
       }
     }
     if (element.hasChild("hash")) {
       hash64 = element.getChildValue("hash");
-      hash = readBase64Data(errors, theStack, "hash", hash64);
+      hash = readBase64Data(frame, errors, theStack, "hash", hash64);
       if (hash == null) {
         ok = false;
       }
@@ -4960,43 +4781,43 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     // getting the content means decoding all of Attachment.data, or fetching Attachment.url; that is done once 
     // per session (see AttachmentContent) since this element is validated once per profile. The checks below 
     // still run on every pass, since max comes from the profile
-    AttachmentContent content = getAttachmentContent(element, size >= 0 || max >= 0 || hash != null);
+    AttachmentContent content = getAttachmentContent(frame, element, size >= 0 || max >= 0 || hash != null);
     if (content.hasFetchError()) {
-      warning(errors, "2025-06-25", IssueType.STRUCTURE, theStack, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_FETCH_ERROR,  content.getFetchError());
+      warning(frame, errors, "2025-06-25", IssueType.STRUCTURE, theStack, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_FETCH_ERROR,  content.getFetchError());
     }
 
     if (content.hasNotALink()) {
-      hint(errors, "2026-09-03", IssueType.INFORMATIONAL, theStack, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_URL_NOT_A_LINK, content.getNotALink());
+      hint(frame, errors, "2026-09-03", IssueType.INFORMATIONAL, theStack, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_URL_NOT_A_LINK, content.getNotALink());
     }
 
     if (content.hasDecodeError()) {
-      rule(errors, "2025-06-25", IssueType.STRUCTURE, theStack, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_B64_DECODE_FAIL, "data", content.getDecodeError());
+      rule(frame, errors, "2025-06-25", IssueType.STRUCTURE, theStack, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_B64_DECODE_FAIL, "data", content.getDecodeError());
       ok = false;
     }
 
-    warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, (element.hasChild("data", false) || element.hasChild("url", false)) || (element.hasChild("contentType", false) || element.hasChild("language", false)), 
+    warning(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, (element.hasChild("data", false) || element.hasChild("url", false)) || (element.hasChild("contentType", false) || element.hasChild("language", false)), 
         I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_NO_CONTENT);
     
     if (max > -1 && content.hasContent()) {
-      ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, content.getLength() <= max, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_TOO_LONG, content.getLength(), max) && ok;
+      ok = rule(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, content.getLength() <= max, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_TOO_LONG, content.getLength(), max) && ok;
     }
 
     if (size > -1 && content.hasContent()) {
-      ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, content.getLength() == size, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_SIZE_CORRECT, size, content.getLength()) && ok;
+      ok = rule(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, content.getLength() == size, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_SIZE_CORRECT, size, content.getLength()) && ok;
     }
 
     if (hash != null && content.getSha1() != null) {
-      ok = rule(errors, "2025-06-25", IssueType.STRUCTURE, theStack, Arrays.equals(content.getSha1(), hash), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_HASH_MISMATCH, hash64, Base64.getEncoder().encodeToString(content.getSha1())) && ok;
+      ok = rule(frame, errors, "2025-06-25", IssueType.STRUCTURE, theStack, Arrays.equals(content.getSha1(), hash), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_HASH_MISMATCH, hash64, Base64.getEncoder().encodeToString(content.getSha1())) && ok;
     }
 
     return ok;
   }
 
-  private byte[] readBase64Data(List<ValidationMessage> errors, NodeStack theStack, String name, String b64) {
+  private byte[] readBase64Data(ValidationFrame frame, List<ValidationMessage> errors, NodeStack theStack, String name, String b64) {
     try {
       return Utilities.decodeBase64(b64, false);
     } catch (Exception e) {
-      rule(errors, "2025-06-25", IssueType.STRUCTURE, theStack, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_B64_DECODE_FAIL, name, e.getMessage());
+      rule(frame, errors, "2025-06-25", IssueType.STRUCTURE, theStack, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_B64_DECODE_FAIL, name, e.getMessage());
     }
     return null;
   }
@@ -5066,10 +4887,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
    *   since decoding is how we find out that it is not valid, but Attachment.url is only fetched if the content 
    *   is needed - a profile validated later may have a maxSize, and then it is fetched at that point
    */
-  private AttachmentContent getAttachmentContent(Element element, boolean needed) {
+  private AttachmentContent getAttachmentContent(ValidationFrame frame, Element element, boolean needed) {
     AttachmentContent res = (AttachmentContent) element.getUserData(UserDataNames.VALIDATION_ATTACHMENT_CONTENT);
-    if (res == null || !session.getSessionId().equals(res.sessionId)) {
-      res = new AttachmentContent(session.getSessionId());
+    if (res == null || !frame.getSession().getSessionId().equals(res.sessionId)) {
+      res = new AttachmentContent(frame.getSession().getSessionId());
       element.setUserData(UserDataNames.VALIDATION_ATTACHMENT_CONTENT, res);
     }
     if (res.resolved) {
@@ -5102,7 +4923,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           if (fetcher == null) {
             res.fetchError = context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_NO_FETCHER, url);  
           } else {
-            byte[] cnt = fetcher.fetchRaw(this, url);
+            byte[] cnt = fetcher.fetchRaw(resourceValidator(), url);
             if (cnt != null) {
               summariseContent(res, cnt, wantHash);
             }
@@ -5177,17 +4998,17 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
   // implementation
 
-  private boolean checkRange(List<ValidationMessage> errors, String path, Element focus, Range fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkRange(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Range fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".low", focus.getNamedChild("low", false), fixed.getLow(), fixedSource, "low", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".high", focus.getNamedChild("high", false), fixed.getHigh(), fixedSource, "high", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".low", focus.getNamedChild("low", false), fixed.getLow(), fixedSource, "low", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".high", focus.getNamedChild("high", false), fixed.getHigh(), fixedSource, "high", focus, pattern, context) && ok;
     return ok;
   }
 
-  private boolean checkRatio(List<ValidationMessage> errors, String path, Element focus, Ratio fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkRatio(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Ratio fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".numerator", focus.getNamedChild("numerator", false), fixed.getNumerator(), fixedSource, "numerator", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".denominator", focus.getNamedChild("denominator", false), fixed.getDenominator(), fixedSource, "denominator", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".numerator", focus.getNamedChild("numerator", false), fixed.getNumerator(), fixedSource, "numerator", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".denominator", focus.getNamedChild("denominator", false), fixed.getDenominator(), fixedSource, "denominator", focus, pattern, context) && ok;
     return ok;
   }
 
@@ -5204,13 +5025,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
               switch (level) {
               case "hint" :
               case "information" :
-                hint(errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
+                hint(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                     false, I18nConstants.XHTML_CONTROL_NO_SOURCE, Utilities.limitString(x.allText(), 30), profile);
               case "warning" :
-                warning(errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
+                warning(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                     false, I18nConstants.XHTML_CONTROL_NO_SOURCE, Utilities.limitString(x.allText(), 30), profile);
               case "error" :
-                ok = rule(errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
+                ok = rule(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                     false, I18nConstants.XHTML_CONTROL_NO_SOURCE, Utilities.limitString(x.allText(), 30), profile) && ok;
               }
             }
@@ -5230,33 +5051,33 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           String code = ext.getValue().primitiveValue();
           switch (code) {
           case "_no" :
-            ok = rule(errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
+            ok = rule(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                 langs.isEmpty(), I18nConstants.XHTML_CONTROL_NO_LANGS, CommaSeparatedStringBuilder.join(", ", langs), profile) && ok;
             break;
           case "_yes" :
-            ok = rule(errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
+            ok = rule(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                 !langs.isEmpty(), I18nConstants.XHTML_CONTROL_LANGS_REQUIRED, CommaSeparatedStringBuilder.join(", ", langs), profile) && ok;
             break;
           case "_resource" :
             String rl = resource.getNamedChildValue("language");
             if (langs.isEmpty()) {
-              warning(errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
+              warning(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                   !langs.isEmpty(), rl == null ? I18nConstants.XHTML_CONTROL_LANGS_NONE_NO_DEFAULT : I18nConstants.XHTML_CONTROL_LANGS_NONE, rl, profile);
             } else if (rl == null) {
-              warning(errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
+              warning(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                   !langs.isEmpty(), I18nConstants.XHTML_CONTROL_LANGS_NO_DEFAULT, CommaSeparatedStringBuilder.join(", ", langs), profile);
 
             } else {
-              ok = rule(errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
+              ok = rule(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                 langs.contains(rl), I18nConstants.XHTML_CONTROL_LANGS_REQUIRED_DEF, rl, CommaSeparatedStringBuilder.join(", ", langs), profile) && ok;
             }
             break;
          default :
             if (langs.isEmpty()) {
-              warning(errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
+              warning(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                   !langs.isEmpty(), I18nConstants.XHTML_CONTROL_LANGS_NONE2, code, profile);
             } else {
-              ok = rule(errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
+              ok = rule(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                 langs.contains(code), I18nConstants.XHTML_CONTROL_LANGS_REQUIRED_LANG, code, CommaSeparatedStringBuilder.join(", ", langs), profile) && ok;
             }
           }
@@ -5265,31 +5086,31 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
     if (element.hasExtension(ExtensionDefinitions.EXT_TEXT_LINK)) {
       if (div == null) {
-        ok = rule(errors, "2025-05-17", IssueType.STRUCTURE, element.line(), element.col(), path,
+        ok = rule(valContext.getFrame(), errors, "2025-05-17", IssueType.STRUCTURE, element.line(), element.col(), path,
             !Utilities.noString(element.getNamedChildValue("display", false)), I18nConstants.TEXT_LINK_NO_DIV) && ok;      
       } else for (Element ex : element.getExtensions(ExtensionDefinitions.EXT_TEXT_LINK)) {
         NodeStack estack = stack.push(ex, ex.getIndex(), definition, definition);
         for (Element htmlid : ex.getExtensions("htmlid")) {
           String id = htmlid.getNamedChildValue("value");
           if (!divHasId(div, id)) {
-            ok = rule(errors, "2025-05-17", IssueType.STRUCTURE, element.line(), element.col(), path,
+            ok = rule(valContext.getFrame(), errors, "2025-05-17", IssueType.STRUCTURE, element.line(), element.col(), path,
                 !Utilities.noString(element.getNamedChildValue("display", false)), I18nConstants.TEXT_LINK_NO_ID, id) && ok;
           }
         }
         String data = ex.getExtensionString("data");
         String type = null;
         if (data == null) {
-          ok = rule(errors, "2025-05-17", IssueType.STRUCTURE, element.line(), element.col(), path,
+          ok = rule(valContext.getFrame(), errors, "2025-05-17", IssueType.STRUCTURE, element.line(), element.col(), path,
               !Utilities.noString(element.getNamedChildValue("display", false)), I18nConstants.TEXT_LINK_NO_DATA) && ok;            
         } else if (data.startsWith("#")) {
           String idref = data.substring(1);
-          List<Element> matches = getFragmentMatches(resource, idref, stack);
+          List<Element> matches = getFragmentMatches(valContext.getFrame(), resource, idref, stack);
 
           if (matches.size() == 0) {
-            ok = rule(errors, "2025-05-17", IssueType.NOTFOUND, stack, false, I18nConstants.TEXT_LINK_DATA_NOT_FOUND, data) && ok;                
+            ok = rule(valContext.getFrame(), errors, "2025-05-17", IssueType.NOTFOUND, stack, false, I18nConstants.TEXT_LINK_DATA_NOT_FOUND, data) && ok;                
           } else {
             if (matches.size() > 1) {
-              ok = rule(errors, "2025-05-17", IssueType.INVALID, stack, false, I18nConstants.TEXT_LINK_DATA_MULTIPLE_MATCHES, data) && ok;
+              ok = rule(valContext.getFrame(), errors, "2025-05-17", IssueType.INVALID, stack, false, I18nConstants.TEXT_LINK_DATA_MULTIPLE_MATCHES, data) && ok;
             }
             type = matches.get(0).fhirType();
           } 
@@ -5304,19 +5125,19 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           }
           List<Element> matches = getUrlMatches(resource, url, stack);
           if (matches.size() == 0) {
-            ok = rule(errors, "2025-05-17", IssueType.NOTFOUND, stack, false, I18nConstants.TEXT_LINK_DATA_NOT_FOUND, data) && ok;                
+            ok = rule(valContext.getFrame(), errors, "2025-05-17", IssueType.NOTFOUND, stack, false, I18nConstants.TEXT_LINK_DATA_NOT_FOUND, data) && ok;                
           } else {
             if (matches.size() > 1) {
-              ok = rule(errors, "2025-05-17", IssueType.INVALID, stack, false, I18nConstants.TEXT_LINK_DATA_MULTIPLE_MATCHES, data) && ok;
+              ok = rule(valContext.getFrame(), errors, "2025-05-17", IssueType.INVALID, stack, false, I18nConstants.TEXT_LINK_DATA_MULTIPLE_MATCHES, data) && ok;
             }
             type = matches.get(0).fhirType();
             if (fragment != null) {
-              matches = getFragmentMatches(matches.get(0), fragment, stack);
+              matches = getFragmentMatches(valContext.getFrame(), matches.get(0), fragment, stack);
               if (matches.size() == 0) {
-                ok = rule(errors, "2025-05-17", IssueType.NOTFOUND, stack, false, I18nConstants.TEXT_LINK_DATA_NOT_FOUND, data) && ok;                
+                ok = rule(valContext.getFrame(), errors, "2025-05-17", IssueType.NOTFOUND, stack, false, I18nConstants.TEXT_LINK_DATA_NOT_FOUND, data) && ok;                
               } else {
                 if (matches.size() > 1) {
-                  ok = rule(errors, "2025-05-17", IssueType.INVALID, stack, false, I18nConstants.TEXT_LINK_DATA_MULTIPLE_MATCHES, data) && ok;
+                  ok = rule(valContext.getFrame(), errors, "2025-05-17", IssueType.INVALID, stack, false, I18nConstants.TEXT_LINK_DATA_MULTIPLE_MATCHES, data) && ok;
                 }
                 type = matches.get(0).fhirType();
               } 
@@ -5326,12 +5147,12 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         if (ex.hasExtension("selector")) {
           String expression = ex.getExtensionString("selector");
           try {
-            ExpressionNode expr = parseExpression(ex, expression, false);
+            ExpressionNode expr = parseExpression(valContext.getFrame(), ex, expression, false);
             if (type != null) {
               fpe.check(null, resource.fhirType(), resource.fhirType(), type, expr);
             }
           } catch (Exception e) {
-            ok = rule(errors, "2025-05-17", IssueType.INVALID, stack, false, I18nConstants.TEXT_LINK_SELECTOR_INVALID, expression, e.getMessage()) && ok;            
+            ok = rule(valContext.getFrame(), errors, "2025-05-17", IssueType.INVALID, stack, false, I18nConstants.TEXT_LINK_SELECTOR_INVALID, expression, e.getMessage()) && ok;            
           }
         }
       }
@@ -5351,8 +5172,6 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     if (clss == null) {
       return false;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] s = clss.split("\\ ");
     return Utilities.existsInList(clss, s);
   }
@@ -5383,7 +5202,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     if (Utilities.noString(ref)) {
       if (!path.contains("element.pattern")) { // this business rule doesn't apply to patterns
         if (Utilities.noString(reference.getIdentifier().getSystem()) && Utilities.noString(reference.getIdentifier().getValue())) {
-          warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path,
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path,
             !Utilities.noString(element.getNamedChildValue("display", false)), I18nConstants.REFERENCE_REF_NODISPLAY);
         }
       }
@@ -5392,21 +5211,17 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       // special known URLs that can't be validated but are known to be valid
       return true;
     } else {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //simple character class, safe
       boolean refIsNonWhitespace = NON_WHITESPACE.matcher(ref).matches();
-      ok = rule(errors, "2025-05-07", IssueType.INVALID, element.line(), element.col(), path, refIsNonWhitespace, I18nConstants.REFERENCE_REF_INVALID_REF, ref) && ok;
+      ok = rule(valContext.getFrame(), errors, "2025-05-07", IssueType.INVALID, element.line(), element.col(), path, refIsNonWhitespace, I18nConstants.REFERENCE_REF_INVALID_REF, ref) && ok;
     }
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //simple character class, safe
     boolean refHasNoWhitespace = NON_WHITESPACE.matcher(ref).matches();
     if (refHasNoWhitespace) {
-      warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, !isSuspiciousReference(ref), I18nConstants.REFERENCE_REF_SUSPICIOUS, ref);
+      warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, !isSuspiciousReference(valContext.getFrame(), ref), I18nConstants.REFERENCE_REF_SUSPICIOUS, ref);
     }
 
     BooleanHolder bh = new BooleanHolder();
-    ResolvedReference we = localResolve(ref, stack, errors, path, valContext.getRootResource(), valContext.getGroupingResource(), element, bh);
+    ResolvedReference we = localResolve(valContext.getFrame(), ref, stack, errors, path, valContext.getRootResource(), valContext.getGroupingResource(), element, bh);
     ok = bh.ok() && ok;
     IValidationPolicyAdvisor.ReferenceDestinationType refType;
     if (ref.startsWith("#")) {
@@ -5424,14 +5239,14 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     if (refType == IValidationPolicyAdvisor.ReferenceDestinationType.CONTAINED || refType == IValidationPolicyAdvisor.ReferenceDestinationType.INTERNAL) {
       pol = ReferenceValidationPolicy.CHECK_VALID;
     } else {
-      pol = policyAdvisor.policyForReference(this, valContext.getAppContext(), path, ref, refType);
+      pol = policyAdvisor.policyForReference(resourceValidator(), valContext.getAppContext(), path, ref, refType);
     }
 
     if (conditional) {
       boolean test = isSearchUrl(context, ref);
           //("^\\?([\\w-]+(=[\\w-]*)?(&[\\w-]+(=[\\w-]*)?)*)?$"),
-      ok = rule(errors, "2023-02-20", IssueType.INVALID, element.line(), element.col(), path, test, I18nConstants.REFERENCE_REF_QUERY_INVALID, ref) && ok;
-      ok = rule(errors, "2026-09-03", IssueType.INVALID, element.line(), element.col(), path, inTransaction(valContext), I18nConstants.REFERENCE_REF_QUERY_NOT_TRANSACTION, ref) && ok;
+      ok = rule(valContext.getFrame(), errors, "2023-02-20", IssueType.INVALID, element.line(), element.col(), path, test, I18nConstants.REFERENCE_REF_QUERY_INVALID, ref) && ok;
+      ok = rule(valContext.getFrame(), errors, "2026-09-03", IssueType.INVALID, element.line(), element.col(), path, inTransaction(valContext), I18nConstants.REFERENCE_REF_QUERY_NOT_TRANSACTION, ref) && ok;
     } else if (pol.checkExists()) {
       if (we == null) {
         if (refType != IValidationPolicyAdvisor.ReferenceDestinationType.CONTAINED) {
@@ -5439,32 +5254,32 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
             throw new FHIRException(context.formatMessage(I18nConstants.RESOURCE_RESOLUTION_SERVICES_NOT_PROVIDED));
           } else {
             Element ext = null;
-            if (fetchCache.containsKey(ref)) {
-              ext = fetchCache.get(ref);
+            if (valContext.getFrame().getSession().getFetchCache().containsKey(ref)) {
+              ext = valContext.getFrame().getSession().getFetchCache().get(ref);
             } else {
               try {
-                ext = fetcher.fetch(this, valContext.getAppContext(), ref);
+                ext = fetcher.fetch(resourceValidator(), valContext.getAppContext(), ref);
               } catch (Exception e) {
                 if (STACK_TRACE) e.printStackTrace();
                 ext = null;
 
                 // it's probably an error, but here we're just giving the user information about why resolution failed
-                hint(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), path,
+                hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), path,
                   false, I18nConstants.REFERENCE_RESOLUTION_FAILED, ref, e.getClass().getName(), e.getMessage());
 
               }
               if (ext != null) {
                 setParents(ext);
-                fetchCache.put(ref, ext);
+                valContext.getFrame().getSession().getFetchCache().put(ref, ext);
               }
             }
-            we = ext == null ? null : makeExternalRef(ext, path);
+            we = ext == null ? null : makeExternalRef(valContext.getFrame(), ext, path);
           }
         }
       }
-      boolean rok = (settings.isAllowExamples() && (ref.contains("example.org") || ref.contains("acme.com")))
+      boolean rok = (valContext.getFrame().getSettings().isAllowExamplesInReferences() && (ref.contains("example.org") || ref.contains("acme.com")))
         || (we != null || pol == ReferenceValidationPolicy.CHECK_TYPE_IF_EXISTS);
-      ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, rok, I18nConstants.REFERENCE_REF_CANTRESOLVE, ref) && ok;
+      ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, rok, I18nConstants.REFERENCE_REF_CANTRESOLVE, ref) && ok;
     }
 
     String ft;
@@ -5476,7 +5291,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       // '/'s inside the search parameter values, which is nonsense (see #2474)
       ft = ref.substring(0, ref.indexOf("?"));
     } else {
-      ft = tryParse(ref);
+      ft = tryParse(valContext.getFrame(), ref);
     }
 
     if (reference.hasType()) { // R4 onwards...
@@ -5489,8 +5304,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       ) {
         boolean matchingResource = false;
         for (CanonicalType target : containerType.getTargetProfileList()) {
-          StructureDefinition sd = resolveProfile(profile, target);
-          if (rule(errors, NO_RULE_DATE, IssueType.NOTFOUND, element.line(), element.col(), path, sd != null,
+          StructureDefinition sd = resolveProfile(valContext.getFrame(), profile, target);
+          if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.NOTFOUND, element.line(), element.col(), path, sd != null,
               I18nConstants.REFERENCE_REF_CANTRESOLVEPROFILE, target.asStringValue())) {
             if (("http://hl7.org/fhir/StructureDefinition/" + sd.getType()).equals(tu)) {
               matchingResource = true;
@@ -5500,17 +5315,17 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
             ok = false;
           }
         }
-        ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, matchingResource,
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, matchingResource,
           I18nConstants.REFERENCE_REF_WRONGTARGET, reference.getType(), container.getType("Reference").getTargetProfileList()) && ok;
 
       }
       // the type has to match the actual
-      ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path,
+      ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path,
         ft == null || ft.equals(reference.getType()), I18nConstants.REFERENCE_REF_BADTARGETTYPE, reference.getType(), ft) && ok;
     }
 
     if (we != null && pol.checkType()) {
-      if (warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, ft != null,
+      if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, ft != null,
         I18nConstants.REFERENCE_REF_NOTYPE)) {
         // we validate as much as we can. First, can we infer a type from the profile?
         boolean rok = false;
@@ -5519,8 +5334,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           Set<String> types = new HashSet<>();
           List<StructureDefinition> profiles = new ArrayList<>();
           for (UriType u : type.getTargetProfileList()) {
-            StructureDefinition sd = resolveProfile(profile, u);
-            if (rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, sd != null,
+            StructureDefinition sd = resolveProfile(valContext.getFrame(), profile, u);
+            if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, sd != null,
               I18nConstants.REFERENCE_REF_CANTRESOLVEPROFILE, u.getValue())) {
               types.add(sd.getType());
               if (ft.equals(sd.getType())) {
@@ -5532,7 +5347,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
             }
           }
           if (!pol.checkValid()) {
-            ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, profiles.size() > 0,
+            ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, profiles.size() > 0,
               I18nConstants.REFERENCE_REF_CANTMATCHTYPE, ref, StringUtils.join("; ", sorted(type.getTargetProfileList()))) && ok;
           } else {
             Map<StructureDefinition, List<ValidationMessage>> badProfiles = new HashMap<>();
@@ -5551,7 +5366,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
               }
             }
             if (goodCount == 1) {
-              if (showMessagesFromReferences) {
+              if (valContext.getFrame().getSettings().isShowMessagesFromReferences()) {
                 for (ValidationMessage vm : goodProfiles.values().iterator().next()) {
                   if (!errors.contains(vm)) {
                     errors.add(vm);
@@ -5561,16 +5376,16 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
               }
 
             } else if (goodProfiles.size() == 0) {
-              if (!isShowMessagesFromReferences()) {
-                ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, areAllBaseProfiles(profiles),
+              if (!valContext.getFrame().getSettings().isShowMessagesFromReferences()) {
+                ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, areAllBaseProfiles(profiles),
                   I18nConstants.REFERENCE_REF_CANTMATCHCHOICE, ref, asList(type.getTargetProfileList())) && ok;
                 for (StructureDefinition sd : badProfiles.keySet()) {
-                  slicingHint(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false, false, 
+                  slicingHint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false, false, 
                     context.formatMessage(I18nConstants.DETAILS_FOR__MATCHING_AGAINST_PROFILE_, ref, sd.getVersionedUrl()), 
                     errorSummaryForSlicingAsHtml(badProfiles.get(sd)), badProfiles.get(sd));
                 }
               } else {
-                ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, profiles.size() == 1,
+                ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, profiles.size() == 1,
                   I18nConstants.REFERENCE_REF_CANTMATCHCHOICE, ref, asList(type.getTargetProfileList())) && ok;
                 for (List<ValidationMessage> messages : badProfiles.values()) {
                   for (ValidationMessage vm : messages) {
@@ -5582,16 +5397,16 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
                 }
               }
             } else {
-              if (!isShowMessagesFromReferences()) {
-                warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false,
+              if (!valContext.getFrame().getSettings().isShowMessagesFromReferences()) {
+                warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false,
                   I18nConstants.REFERENCE_REF_MULTIPLEMATCHES, ref, asListByUrl(goodProfiles.keySet()));
                 for (StructureDefinition sd : badProfiles.keySet()) {
-                  slicingHint(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false,
+                  slicingHint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false,
                     false,  context.formatMessage(I18nConstants.DETAILS_FOR__MATCHING_AGAINST_PROFILE_, ref, sd.getVersionedUrl()),
                       errorSummaryForSlicingAsHtml(badProfiles.get(sd)), badProfiles.get(sd));
                 }
               } else {
-                warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false,
+                warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false,
                   I18nConstants.REFERENCE_REF_MULTIPLEMATCHES, ref, asListByUrl(goodProfiles.keySet()));
                 for (List<ValidationMessage> messages : goodProfiles.values()) {
                   for (ValidationMessage vm : messages) {
@@ -5604,10 +5419,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
               }
             }
           }
-          ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, rok,
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, rok,
             I18nConstants.REFERENCE_REF_BADTARGETTYPE, ft, types.toString()) && ok;
         }
-        if (type.hasAggregation() && !noCheckAggregation) {
+        if (type.hasAggregation() && !valContext.getFrame().isNoCheckAggregation()) {
           boolean modeOk = false;
           CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
           for (Enumeration<AggregationMode> mode : type.getAggregationList()) {
@@ -5617,7 +5432,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
             } else if (mode.getValue().equals(AggregationMode.BUNDLED)) {
               // are we enforcing bundle references?
               boolean inBundle = stack.isInBundle();
-              boolean enforceBundleAggregation = inBundle || ( settings.getEnforceAggregationOutsideBundles() != null ? settings.getEnforceAggregationOutsideBundles() : !VersionUtilities.isR5Plus(context.getFHIRVersion()));
+              boolean enforceBundleAggregation = inBundle || ( valContext.getFrame().getSettings().getEnforceAggregationOutsideBundles() != null ? valContext.getFrame().getSettings().getEnforceAggregationOutsideBundles() : !VersionUtilities.isR5Plus(context.getFHIRVersion()));
               if (!enforceBundleAggregation || refType == IValidationPolicyAdvisor.ReferenceDestinationType.INTERNAL) {
                 modeOk = true;
               }
@@ -5625,7 +5440,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
               modeOk = true;
             }
           }
-          ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, modeOk,
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, modeOk,
             I18nConstants.REFERENCE_REF_AGGREGATION, refType.toCode(), b.toString()) && ok;
         }
       }
@@ -5633,9 +5448,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     if (we == null) {
       TypeRefComponent type = getReferenceTypeRef(container.getTypeList());
       boolean okToRef = !type.hasAggregation() || type.hasAggregation(AggregationMode.REFERENCED);
-      ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, okToRef, I18nConstants.REFERENCE_REF_NOTFOUND_BUNDLE, ref) && ok;
+      ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, okToRef, I18nConstants.REFERENCE_REF_NOTFOUND_BUNDLE, ref) && ok;
     }
-    if (we == null && ft != null && settings.isAssumeValidRestReferences()) {
+    if (we == null && ft != null && valContext.getFrame().getSettings().isAssumeValidRestReferences()) {
       // if we == null, we inferred ft from the reference. if we are told to treat this as gospel
       TypeRefComponent type = getReferenceTypeRef(container.getTypeList());
       Set<String> types = new HashSet<>();
@@ -5655,7 +5470,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           }
         }
       }
-      ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, types.isEmpty() || rok,
+      ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, types.isEmpty() || rok,
         I18nConstants.REFERENCE_REF_BADTARGETTYPE2, ft, ref, types) && ok;
 
     }
@@ -5676,12 +5491,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
      return res;
   }
 
-  private boolean isSuspiciousReference(String url) {
-    if (!settings.isAssumeValidRestReferences() || url == null || Utilities.isAbsoluteUrl(url) || url.startsWith("#")) {
+  private boolean isSuspiciousReference(ValidationFrame frame, String url) {
+    if (!frame.getSettings().isAssumeValidRestReferences() || url == null || Utilities.isAbsoluteUrl(url) || url.startsWith("#")) {
       return false;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = url.split("\\/");
     if (parts.length == 2 && context.getResourceNames().contains(parts[0]) && Utilities.isValidId(parts[1])) {
       return false;
@@ -5777,7 +5590,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return false;
   }
 
-  private String checkResourceType(String type) {
+  private String checkResourceType(ValidationFrame frame, String type) {
     if (Utilities.noString(type)) {
       // no caller should ask for this, but if one does, don't ask the context for
       // "http://hl7.org/fhir/StructureDefinition/" - not every context survives it (see #2474)
@@ -5790,45 +5603,45 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       else
         return null;
     } finally {
-      timeTracker.sd(t);
+      frame.getTimeTracker().sd(t);
     }
   }
 
-  private boolean checkSampledData(List<ValidationMessage> errors, String path, Element focus, SampledData fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkSampledData(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, SampledData fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".origin", focus.getNamedChild("origin", false), fixed.getOrigin(), fixedSource, "origin", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".origin", focus.getNamedChild("origin", false), fixed.getOrigin(), fixedSource, "origin", focus, pattern, context) && ok;
     if (VersionUtilities.isR5Plus(this.context.getFHIRVersion())) {
-      ok = checkFixedValue(errors, path + ".interval", focus.getNamedChild("period", false), fixed.getIntervalElement(), fixedSource, "interval", focus, pattern, context) && ok;
-      ok = checkFixedValue(errors, path + ".intervalUnit", focus.getNamedChild("period", false), fixed.getIntervalUnitElement(), fixedSource, "intervalUnit", focus, pattern, context) && ok;
+      ok = checkFixedValue(frame, errors, path + ".interval", focus.getNamedChild("period", false), fixed.getIntervalElement(), fixedSource, "interval", focus, pattern, context) && ok;
+      ok = checkFixedValue(frame, errors, path + ".intervalUnit", focus.getNamedChild("period", false), fixed.getIntervalUnitElement(), fixedSource, "intervalUnit", focus, pattern, context) && ok;
     } else {
-      ok = checkFixedValue(errors, path + ".period", focus.getNamedChild("period", false), fixed.getIntervalElement(), fixedSource, "period", focus, pattern, context) && ok;
+      ok = checkFixedValue(frame, errors, path + ".period", focus.getNamedChild("period", false), fixed.getIntervalElement(), fixedSource, "period", focus, pattern, context) && ok;
     }
-    ok = checkFixedValue(errors, path + ".factor", focus.getNamedChild("factor", false), fixed.getFactorElement(), fixedSource, "factor", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".lowerLimit", focus.getNamedChild("lowerLimit", false), fixed.getLowerLimitElement(), fixedSource, "lowerLimit", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".upperLimit", focus.getNamedChild("upperLimit", false), fixed.getUpperLimitElement(), fixedSource, "upperLimit", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".dimensions", focus.getNamedChild("dimensions", false), fixed.getDimensionsElement(), fixedSource, "dimensions", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".data", focus.getNamedChild("data", false), fixed.getDataElement(), fixedSource, "data", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".factor", focus.getNamedChild("factor", false), fixed.getFactorElement(), fixedSource, "factor", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".lowerLimit", focus.getNamedChild("lowerLimit", false), fixed.getLowerLimitElement(), fixedSource, "lowerLimit", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".upperLimit", focus.getNamedChild("upperLimit", false), fixed.getUpperLimitElement(), fixedSource, "upperLimit", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".dimensions", focus.getNamedChild("dimensions", false), fixed.getDimensionsElement(), fixedSource, "dimensions", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".data", focus.getNamedChild("data", false), fixed.getDataElement(), fixedSource, "data", focus, pattern, context) && ok;
     return ok;
   }
 
-  private boolean checkReference(List<ValidationMessage> errors, String path, Element focus, Reference fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkReference(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Reference fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".reference", focus.getNamedChild("reference", false), fixed.getReferenceElement_(), fixedSource, "reference", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".type", focus.getNamedChild("type", false), fixed.getTypeElement(), fixedSource, "type", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".identifier", focus.getNamedChild("identifier", false), fixed.getIdentifier(), fixedSource, "identifier", focus, pattern, context) && ok;
-    ok = checkFixedValue(errors, path + ".display", focus.getNamedChild("display", false), fixed.getDisplayElement(), fixedSource, "display", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".reference", focus.getNamedChild("reference", false), fixed.getReferenceElement_(), fixedSource, "reference", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".type", focus.getNamedChild("type", false), fixed.getTypeElement(), fixedSource, "type", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".identifier", focus.getNamedChild("identifier", false), fixed.getIdentifier(), fixedSource, "identifier", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".display", focus.getNamedChild("display", false), fixed.getDisplayElement(), fixedSource, "display", focus, pattern, context) && ok;
     return ok;
   }
 
-  private boolean checkTiming(List<ValidationMessage> errors, String path, Element focus, Timing fixed, String fixedSource, boolean pattern, String context) {
+  private boolean checkTiming(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Timing fixed, String fixedSource, boolean pattern, String context) {
     boolean ok = true;
-    ok = checkFixedValue(errors, path + ".repeat", focus.getNamedChild("repeat", false), fixed.getRepeat(), fixedSource, "value", focus, pattern, context) && ok;
+    ok = checkFixedValue(frame, errors, path + ".repeat", focus.getNamedChild("repeat", false), fixed.getRepeat(), fixedSource, "value", focus, pattern, context) && ok;
 
     List<Element> events = new ArrayList<Element>();
     focus.getNamedChildren("event", events);
-    if (rule(errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, events.size() == fixed.getEventList().size(), I18nConstants.BUNDLE_MSG_EVENT_COUNT, Integer.toString(fixed.getEventList().size()), Integer.toString(events.size()))) {
+    if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, events.size() == fixed.getEventList().size(), I18nConstants.BUNDLE_MSG_EVENT_COUNT, Integer.toString(fixed.getEventList().size()), Integer.toString(events.size()))) {
       for (int i = 0; i < events.size(); i++)
-        ok = checkFixedValue(errors, path + ".event", events.get(i), fixed.getEventList().get(i), fixedSource, "event", focus, pattern, context) && ok;
+        ok = checkFixedValue(frame, errors, path + ".event", events.get(i), fixed.getEventList().get(i), fixedSource, "event", focus, pattern, context) && ok;
     } else {
       ok = false;
     }
@@ -5932,7 +5745,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return context;
   }
 
-  private List<ElementDefinition> getCriteriaForDiscriminator(String path, ElementDefinition element, String discriminator, StructureDefinition profile, boolean removeResolve, StructureDefinition srcProfile) throws FHIRException {
+  private List<ElementDefinition> getCriteriaForDiscriminator(ValidationFrame frame, String path, ElementDefinition element, String discriminator, StructureDefinition profile, boolean removeResolve, StructureDefinition srcProfile) throws FHIRException {
     List<ElementDefinition> elements = new ArrayList<ElementDefinition>();
     if ("value".equals(discriminator) && element.hasFixed()) {
       elements.add(element);
@@ -5956,14 +5769,14 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     String fp = FHIRPathExpressionFixer.fixExpr(discriminator, null, context.getFHIRVersion());
     ExpressionNode expr = null;
     try {
-      expr = parseExpression(element, fp, true);
+      expr = parseExpression(frame, element, fp, true);
     } catch (Exception e) {
       if (STACK_TRACE) e.printStackTrace();
       throw new FHIRException(context.formatMessage(I18nConstants.DISCRIMINATOR_BAD_PATH, e.getMessage(), fp), e);
     }
     long t2 = System.nanoTime();
     ted = fpe.evaluateDefinition(expr, profile, new TypedElementDefinition(element), srcProfile, dontFollowReference);
-    timeTracker.sd(t2);
+    frame.getTimeTracker().sd(t2);
     if (ted != null)
       elements.add(ted.getElement());
 
@@ -5985,10 +5798,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           if (element == null)
             throw new DefinitionException(context.formatMessage(I18nConstants.UNABLE_TO_RESOLVE_ELEMENT__IN_PROFILE_, id, p));
         }
-        expr = parseExpression(type, fp, true);
+        expr = parseExpression(frame, type, fp, true);
         t2 = System.nanoTime();
         ted = fpe.evaluateDefinition(expr, profile, new TypedElementDefinition(element), srcProfile, dontFollowReference);
-        timeTracker.sd(t2);
+        frame.getTimeTracker().sd(t2);
         if (ted != null)
           elements.add(ted.getElement());
       }
@@ -6005,22 +5818,15 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return null;
   }
 
-  public List<String> getExtensionDomains() {
-    return extensionDomains;
-  }
 
-  public List<ImplementationGuide> getImplementationGuides() {
-    return igs;
-  }
-
-  private StructureDefinition getProfileForType(String type, List<TypeRefComponent> list, StructureDefinition src) {
+  private StructureDefinition getProfileForType(ValidationFrame frame, String type, List<TypeRefComponent> list, StructureDefinition src) {
     for (TypeRefComponent tr : list) {
       String url = tr.getWorkingCode();
       if (!Utilities.isAbsoluteUrl(url))
         url = "http://hl7.org/fhir/StructureDefinition/" + url;
       long t = System.nanoTime();
       StructureDefinition sd =profileUtilities.findProfileStr(url, src);
-      timeTracker.sd(t);
+      frame.getTimeTracker().sd(t);
       if (sd != null && (sd.getTypeTail().equals(type) || sd.getUrl().equals(type)) && sd.hasSnapshot()) {
         return sd;
       }
@@ -6038,11 +5844,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return null;
   }
 
-  private Element getValueForDiscriminator(Object appContext, List<ValidationMessage> errors, Element element, String discriminator, ElementDefinition criteria, NodeStack stack, BooleanHolder bh) throws FHIRException, IOException {
+  private Element getValueForDiscriminator(ValidationFrame frame, Object appContext, List<ValidationMessage> errors, Element element, String discriminator, ElementDefinition criteria, NodeStack stack, BooleanHolder bh) throws FHIRException, IOException {
     String p = stack.getLiteralPath() + "." + element.getName();
     Element focus = element;
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] dlist = discriminator.split("\\.");
     for (String d : dlist) {
       if (focus.fhirType().equals("Reference") && d.equals("reference")) {
@@ -6050,7 +5854,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         if (Utilities.noString(url))
           throw new FHIRException(context.formatMessage(I18nConstants.NO_REFERENCE_RESOLVING_DISCRIMINATOR__FROM_, discriminator, element.getProperty().getName()));
         // Note that we use the passed in stack here. This might be a problem if the discriminator is deep enough?
-        Element target = resolve(appContext, url, stack, errors, p, bh);
+        Element target = resolve(frame, appContext, url, stack, errors, p, bh);
         if (target == null)
           throw new FHIRException(context.formatMessage(I18nConstants.UNABLE_TO_FIND_RESOURCE__AT__RESOLVING_DISCRIMINATOR__FROM_, url, d, discriminator, element.getProperty().getName()));
         focus = target;
@@ -6069,12 +5873,12 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return focus;
   }
 
-  private CodeSystem getCodeSystem(String system) {
+  private CodeSystem getCodeSystem(ValidationFrame frame, String system) {
     long t = System.nanoTime();
     try {
       return context.fetchCodeSystem(system, VersionResolutionRules.defaultRule());
     } finally {
-      timeTracker.tx(t, "cs "+system);
+      frame.getTimeTracker().tx(t, "cs "+system);
     }
   }
 
@@ -6116,35 +5920,17 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return uri.startsWith("http:") || uri.startsWith("https:") || uri.startsWith("urn:");
   }
 
-  public boolean isAnyExtensionsAllowed() {
-    return anyExtensionsAllowed;
-  }
-
-  public boolean isErrorForUnknownProfiles() {
-    return errorForUnknownProfiles;
-  }
-
-  public void setErrorForUnknownProfiles(boolean errorForUnknownProfiles) {
-    this.errorForUnknownProfiles = errorForUnknownProfiles;
-  }
-
   private boolean isParametersEntry(String path) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = path.split("\\.");
     return parts.length > 2 && parts[parts.length - 1].equals(RESOURCE) && (pathEntryHasName(parts[parts.length - 2], "parameter") || pathEntryHasName(parts[parts.length - 2], "part"));
   }
 
   private boolean isBundleEntry(String path) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = path.split("\\.");
     return parts.length > 2 && parts[parts.length - 1].equals(RESOURCE) && pathEntryHasName(parts[parts.length - 2], ENTRY);
   }
 
   private boolean isBundleOutcome(String path) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = path.split("\\.");
     return parts.length > 2 && parts[parts.length - 1].equals("outcome") && pathEntryHasName(parts[parts.length - 2], "response");
   }
@@ -6164,16 +5950,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return false;
   }
 
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
   public boolean isPrimitiveType(String code) {
     return context.isPrimitiveType(code);
   }
 
   private String getErrorMessage(String message) {
      return message != null ? " (error message = " + message + ")" : "";
-  }
-
-  public boolean isSuppressLoincSnomedMessages() {
-    return suppressLoincSnomedMessages;
   }
 
   private boolean nameMatches(String name, String tail, ElementDefinition ed) {
@@ -6224,24 +6007,41 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return true;
   }
 
-  public ResolvedReference localResolve(String ref, NodeStack stack, List<ValidationMessage> errors, String path, Element rootResource, Element groupingResource, Element source, BooleanHolder bh) {
-    if ("#/".equals(ref)) {
-      // the Bundle the resource is an entry in - only for a signing Provenance's target (see the signatures page):
-      // Provenance.target, in a Provenance that is itself the resource of an entry of the Bundle. Anywhere else (a
-      // contained resource, another element), '#/' doesn't resolve
-      Element provenance = source == null ? null : source.getParentForValidator();
-      Element entry = provenance == null ? null : provenance.getParentForValidator();
-      Element bundle = entry == null ? null : entry.getParentForValidator();
-      if ("target".equals(source == null ? null : source.getName()) && provenance != null && "Provenance".equals(provenance.fhirType())
-          && provenance.getSpecial() == SpecialElement.BUNDLE_ENTRY && bundle != null && bundle.getProperty().isResource() && "Bundle".equals(bundle.fhirType())) {
+  /**
+   * The Provenance that the element is the target of, when that Provenance is the resource of an entry of a Bundle
+   * (where a signing Provenance is - see the signatures page); null for any other element
+   */
+  private Element signingProvenanceInBundle(Element source) {
+    Element provenance = source == null ? null : source.getParentForValidator();
+    Element entry = provenance == null ? null : provenance.getParentForValidator();
+    Element bundle = entry == null ? null : entry.getParentForValidator();
+    if ("target".equals(source == null ? null : source.getName()) && provenance != null && "Provenance".equals(provenance.fhirType())
+        && provenance.getSpecial() == SpecialElement.BUNDLE_ENTRY && bundle != null && bundle.getProperty().isResource() && "Bundle".equals(bundle.fhirType())) {
+      return provenance;
+    }
+    return null;
+  }
+
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
+  public ResolvedReference localResolve(ValidationFrame frame, String ref, NodeStack stack, List<ValidationMessage> errors, String path, Element rootResource, Element groupingResource, Element source, BooleanHolder bh) {
+    if ("#/".equals(ref) || "#".equals(ref)) {
+      // in the target of a signing Provenance (see the signatures page) - Provenance.target, in a Provenance that is
+      // itself the resource of an entry of a Bundle - '#/' is the Bundle, and '#' the Provenance itself (it signs
+      // itself as well as the Bundle). Anywhere else (a contained resource, another element), '#/' doesn't resolve,
+      // and '#' is the container resource, as below
+      Element provenance = signingProvenanceInBundle(source);
+      if (provenance != null) {
+        Element target = "#".equals(ref) ? provenance : provenance.getParentForValidator().getParentForValidator();
         ResolvedReference rr = new ResolvedReference();
-        rr.setResource(bundle);
-        rr.setFocus(bundle);
+        rr.setResource(target);
+        rr.setFocus(target);
         rr.setExternal(false);
-        rr.setStack(new NodeStack(context, bundle, bundle.fhirType(), validationLanguage));
+        rr.setStack(new NodeStack(context, target, target.fhirType(), frame.getSettings().getValidationLanguage()));
         return rr;
       }
-      return null;
+      if ("#/".equals(ref)) {
+        return null;
+      }
     }
     if (ref.startsWith("#")) {
       // work back through the parent list, tracking the stack as we go 
@@ -6282,7 +6082,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         nstack = nstack.getParent();
         if (focus != null && nstack == null) {
           // we have run off the bottom of the stack, need to fake something
-          nstack = new NodeStack(context, focus, focus.fhirType(), validationLanguage);
+          nstack = new NodeStack(context, focus, focus.fhirType(), frame.getSettings().getValidationLanguage());
         }
       }
       return null;
@@ -6299,13 +6099,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           String type = focus.getParentForValidator().getParentForValidator().getChildValue(TYPE);
           fullUrl = focus.getParentForValidator().getChildValue(FULL_URL); // we don't try to resolve contained references across this boundary
           if (fullUrl == null) {
-            bh.see(rule(errors, NO_RULE_DATE, IssueType.REQUIRED, focus.getParentForValidator().line(), focus.getParentForValidator().col(), focus.getParentForValidator().getPath(),
+            bh.see(rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, focus.getParentForValidator().line(), focus.getParentForValidator().col(), focus.getParentForValidator().getPath(),
               Utilities.existsInList(type, "batch-response", "transaction-response") || fullUrl != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOFULLURL));
           }
         }
         if (BUNDLE.equals(focus.getType())) {
           String type = focus.getChildValue(TYPE);
-          IndexedElement res = getFromBundle(focus, ref, fullUrl, errors, path, type, Utilities.existsInList(type, "transaction", "batch"), bh);
+          IndexedElement res = getFromBundle(frame, focus, ref, fullUrl, errors, path, type, Utilities.existsInList(type, "transaction", "batch"), bh);
           if (res == null) {
             return null;
           } else {
@@ -6313,7 +6113,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
             rr.setResource(res.getMatch());
             rr.setFocus(res.getMatch());
             rr.setExternal(false);
-            rr.setStack(new NodeStack(context, null, res.getMatch(), validationLanguage));
+            rr.setStack(new NodeStack(context, null, res.getMatch(), frame.getSettings().getValidationLanguage()));
             rr.setVia(stack);
             rr.getStack().pathComment(rr.getResource().fhirType()+"/"+rr.getResource().getIdBase());
             return rr;
@@ -6338,7 +6138,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         String type = groupingResource.getChildValue(TYPE);
         Element entry = getEntryForSource(groupingResource, source);
         fullUrl = entry.getChildValue(FULL_URL);
-        IndexedElement res = getFromBundle(groupingResource, ref, fullUrl, errors, path, type, Utilities.existsInList(type, "transaction", "batch"), bh);
+        IndexedElement res = getFromBundle(frame, groupingResource, ref, fullUrl, errors, path, type, Utilities.existsInList(type, "transaction", "batch"), bh);
         if (res == null) {
           return null;
         } else {
@@ -6346,7 +6146,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           rr.setResource(res.getMatch());
           rr.setFocus(res.getMatch());
           rr.setExternal(false);
-          rr.setStack(new NodeStack(context, null, rootResource, validationLanguage).push(res.getEntry(), res.getIndex(), res.getEntry().getProperty().getDefinition(),
+          rr.setStack(new NodeStack(context, null, rootResource, frame.getSettings().getValidationLanguage()).push(res.getEntry(), res.getIndex(), res.getEntry().getProperty().getDefinition(),
               res.getEntry().getProperty().getDefinition()).push(res.getMatch(), -1,
                   res.getMatch().getProperty().getDefinition(), res.getMatch().getProperty().getDefinition()));
           rr.getStack().pathComment(rr.getResource().fhirType()+"/"+rr.getResource().getIdBase());
@@ -6410,28 +6210,28 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return BundleIndex.forBundle(bundle).getEntryForElement(element);
   }
 
-  private ResolvedReference makeExternalRef(Element external, String path) {
+  private ResolvedReference makeExternalRef(ValidationFrame frame, Element external, String path) {
     ResolvedReference res = new ResolvedReference();
     res.setResource(external);
     res.setFocus(external);
     res.setExternal(true);
-    res.setStack(new NodeStack(context, external, path, validationLanguage));
+    res.setStack(new NodeStack(context, external, path, frame.getSettings().getValidationLanguage()));
     return res;
   }
 
 
-  private Element resolve(Object appContext, String ref, NodeStack stack, List<ValidationMessage> errors, String path, BooleanHolder bh) throws IOException, FHIRException {
-    Element local = localResolve(ref, stack, errors, path, null, null, null, bh).getFocus();
+  private Element resolve(ValidationFrame frame, Object appContext, String ref, NodeStack stack, List<ValidationMessage> errors, String path, BooleanHolder bh) throws IOException, FHIRException {
+    Element local = localResolve(frame, ref, stack, errors, path, null, null, null, bh).getFocus();
     if (local != null)
       return local;
     if (fetcher == null)
       return null;
-    if (fetchCache.containsKey(ref)) {
-      return fetchCache.get(ref);
+    if (frame.getSession().getFetchCache().containsKey(ref)) {
+      return frame.getSession().getFetchCache().get(ref);
     } else {
-      Element res = fetcher.fetch(this, appContext, ref);
+      Element res = fetcher.fetch(resourceValidator(), appContext, ref);
       setParents(res);
-      fetchCache.put(ref, res);
+      frame.getSession().getFetchCache().put(ref, res);
       return res;
     }
   }
@@ -6443,7 +6243,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return null;
   }
 
-  private StructureDefinition resolveProfile(StructureDefinition profile, UriType pr) {
+  private StructureDefinition resolveProfile(ValidationFrame frame, StructureDefinition profile, UriType pr) {
     if (pr.primitiveValue().startsWith("#")) {
       for (Resource r : profile.getContained()) {
         if (r.getId().equals(pr.primitiveValue().substring(1)) && r instanceof StructureDefinition)
@@ -6453,19 +6253,19 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     } else {
       long t = System.nanoTime();
       StructureDefinition fr = profileUtilities.findProfile(pr, profile);
-      timeTracker.sd(t);
+      frame.getTimeTracker().sd(t);
       return fr;
     }
   }
 
-  private ElementDefinition resolveType(String type, List<TypeRefComponent> list, StructureDefinition sdT) {
+  private ElementDefinition resolveType(ValidationFrame frame, String type, List<TypeRefComponent> list, StructureDefinition sdT) {
     for (TypeRefComponent tr : list) {
       String url = tr.getWorkingCode();
       if (!Utilities.isAbsoluteUrl(url))
         url = "http://hl7.org/fhir/StructureDefinition/" + url;
       long t = System.nanoTime();
       StructureDefinition sd = profileUtilities.findProfileStr(url, sdT);
-      timeTracker.sd(t);
+      frame.getTimeTracker().sd(t);
       if (sd != null && (sd.getType().equals(type) || sd.getUrl().equals(type)) && sd.hasSnapshot())
         return sd.getSnapshot().getElementList().get(0);
       if (sd != null) {
@@ -6488,31 +6288,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return false;
   }
 
-  public void setAnyExtensionsAllowed(boolean anyExtensionsAllowed) {
-    this.anyExtensionsAllowed = anyExtensionsAllowed;
-  }
 
-
-  public void setSuppressLoincSnomedMessages(boolean suppressLoincSnomedMessages) {
-    this.suppressLoincSnomedMessages = suppressLoincSnomedMessages;
-  }
-
-  public IdStatus getResourceIdRule() {
-    return resourceIdRule;
-  }
-
-  public void setResourceIdRule(IdStatus resourceIdRule) {
-    this.resourceIdRule = resourceIdRule;
-  }
-
-
-  public boolean isAllowXsiLocation() {
-    return allowXsiLocation;
-  }
-
-  public void setAllowXsiLocation(boolean allowXsiLocation) {
-    this.allowXsiLocation = allowXsiLocation;
-  }
 
   /**
    * @param element - the candidate that might be in the slice
@@ -6543,7 +6319,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         String discriminator = s.getPath();
         discriminators.add(discriminator);
 
-        List<ElementDefinition> criteriaElements = getCriteriaForDiscriminator(path, ed, discriminator, profile, s.getType() == DiscriminatorType.PROFILE, srcProfile);
+        List<ElementDefinition> criteriaElements = getCriteriaForDiscriminator(valContext.getFrame(), path, ed, discriminator, profile, s.getType() == DiscriminatorType.PROFILE, srcProfile);
         boolean found = false;
         for (ElementDefinition criteriaElement : criteriaElements) {
           found = true;
@@ -6645,12 +6421,12 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       }
 
       try {
-        n = parseExpression(slicer, FHIRPathExpressionFixer.fixExpr(expression.toString(), null, context.getFHIRVersion()), true);
+        n = parseExpression(valContext.getFrame(), slicer, FHIRPathExpressionFixer.fixExpr(expression.toString(), null, context.getFHIRVersion()), true);
       } catch (FHIRLexerException e) {
         if (STACK_TRACE) e.printStackTrace();
         throw new FHIRException(context.formatMessage(I18nConstants.PROBLEM_PROCESSING_EXPRESSION__IN_PROFILE__PATH__, expression, profile.getVersionedUrl(), path, e.getMessage()));
       }
-      timeTracker.fpe(t);
+      valContext.getFrame().getTimeTracker().fpe(t);
       log.trace("slice "+ed.getSliceName()+" rules = "+n.toString());
       ed.setUserData(UserDataNames.validator_slice_expression_cache, n);
     } else {
@@ -6660,10 +6436,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     boolean pass = evaluateSlicingExpression(shc, element, path, profile, n);
     log.trace("    element "+element.getPath()+(pass ? "matches" : "does not match"));
     if (!pass) {
-      slicingHint(sliceInfo, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false, isProfile(slicer), (context.formatMessage(I18nConstants.DOES_NOT_MATCH_SLICE_, ed.getSliceName(), n.toString().substring(8).trim())), "discriminator = " + Utilities.escapeXml(n.toString()), null);
+      slicingHint(valContext.getFrame(), sliceInfo, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false, isProfile(slicer), (context.formatMessage(I18nConstants.DOES_NOT_MATCH_SLICE_, ed.getSliceName(), n.toString().substring(8).trim())), "discriminator = " + Utilities.escapeXml(n.toString()), null);
       for (String url : shc.getSliceRecords().keySet()) {
         StructureDefinition sdt =profileUtilities.findProfileStr(url, profile);
-        slicingHint(sliceInfo, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false, isProfile(slicer), 
+        slicingHint(valContext.getFrame(), sliceInfo, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false, isProfile(slicer), 
           context.formatMessage(I18nConstants.DETAILS_FOR__MATCHING_AGAINST_PROFILE_, stack.getLiteralPath(), sdt == null ?  url : sdt.getVersionedUrl()),
           context.formatMessage(I18nConstants.PROFILE__DOES_NOT_MATCH_FOR__BECAUSE_OF_THE_FOLLOWING_PROFILE_ISSUES__,
               url,
@@ -6717,13 +6493,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return false;
   }
 
-  public boolean evaluateSlicingExpression(ValidationContext valContext, Element element, String path, StructureDefinition profile, ExpressionNode n) throws FHIRException {
+  private boolean evaluateSlicingExpression(ValidationContext valContext, Element element, String path, StructureDefinition profile, ExpressionNode n) throws FHIRException {
     String msg;
     boolean pass;
     try {
       long t = System.nanoTime();
       pass = fpe.evaluateToBoolean(valContext.forProfile(profile), valContext.getResource(), valContext.getRootResource(), element, n);
-      timeTracker.fpe(t);
+      valContext.getFrame().getTimeTracker().fpe(t);
       msg = fpe.forLog();
     } catch (Exception ex) {
       if (STACK_TRACE) ex.printStackTrace();
@@ -7036,8 +6812,18 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
   // checkSpecials = we're only going to run these tests if we are actually validating this content (as opposed to we looked it up)
   private boolean start(ValidationContext valContext, List<ValidationMessage> errors, Element resource, Element element, StructureDefinition defn, NodeStack stack, ResourcePercentageLogger pct, ValidationMode mode, boolean fromContained) throws FHIRException, TimeoutException {
+    // messages raised here but outside a profile (e.g. about meta.profile itself) belong to the profile this starts with
+    valContext.getFrame().pushValidationContext(defn.getVersionedUrl());
+    try {
+      return startInProfile(valContext, errors, resource, element, defn, stack, pct, mode, fromContained);
+    } finally {
+      valContext.getFrame().popValidationContext();
+    }
+  }
 
-    timeTracker.checkValidationTimeoutExceeded();
+  private boolean startInProfile(ValidationContext valContext, List<ValidationMessage> errors, Element resource, Element element, StructureDefinition defn, NodeStack stack, ResourcePercentageLogger pct, ValidationMode mode, boolean fromContained) throws FHIRException, TimeoutException {
+
+    valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
 
     boolean ok = !hasErrors(errors);
 
@@ -7046,63 +6832,63 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     StructureDefinition resourceDefn = getResourceSpecialization(defn);
     if (ExtensionUtilities.readBoolExtension(resourceDefn, ExtensionDefinitions.EXT_ADDITIONAL_RESOURCE) && resourceDefn.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
       if (Utilities.noString(element.getResourceDefinition())) {
-        rule(errors, "2025-09-30", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_ADDITIONAL_RESOURCE_ABSENT, resourceDefn.getVersionedUrl());
+        rule(valContext.getFrame(), errors, "2025-09-30", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_ADDITIONAL_RESOURCE_ABSENT, resourceDefn.getVersionedUrl());
         ok = false;
       } else if (!element.getResourceDefinition().equals(resourceDefn.getVersionedUrl())) {
-        rule(errors, "2025-09-30", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), element.getResourceDefinition() == null, I18nConstants.VALIDATION_ADDITIONAL_RESOURCE_WRONG, element.getResourceDefinition(), resourceDefn.getVersionedUrl());
+        rule(valContext.getFrame(), errors, "2025-09-30", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), element.getResourceDefinition() == null, I18nConstants.VALIDATION_ADDITIONAL_RESOURCE_WRONG, element.getResourceDefinition(), resourceDefn.getVersionedUrl());
         ok = false;
       }
     } else {
       if (!Utilities.noString(element.getResourceDefinition()) && !element.getResourceDefinition().equals(resourceDefn.getVersionedUrl())) {
-        rule(errors, "2025-09-30", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), element.getResourceDefinition() == null, I18nConstants.VALIDATION_ADDITIONAL_RESOURCE_NO_WRONG, element.getResourceDefinition(), resourceDefn.getVersionedUrl());
+        rule(valContext.getFrame(), errors, "2025-09-30", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), element.getResourceDefinition() == null, I18nConstants.VALIDATION_ADDITIONAL_RESOURCE_NO_WRONG, element.getResourceDefinition(), resourceDefn.getVersionedUrl());
         ok = false;
       } else {
-        warning(errors, "2025-09-30", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), Utilities.noString(element.getResourceDefinition()), I18nConstants.VALIDATION_ADDITIONAL_RESOURCE_NO, element.getResourceDefinition());
+        warning(valContext.getFrame(), errors, "2025-09-30", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), Utilities.noString(element.getResourceDefinition()), I18nConstants.VALIDATION_ADDITIONAL_RESOURCE_NO, element.getResourceDefinition());
       }
     }
     checkLang(resource, stack);
-    if (crumbTrails) {
-      element.addMessage(signpost(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST, defn.getVersionedUrl()));
+    if (valContext.getFrame().getSettings().isCrumbTrails()) {
+      element.addMessage(signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST, defn.getVersionedUrl()));
     }
     boolean pctOwned = false;
     if (pct == null) { 
       // this method is reentrant, but also the right place to tell the user what is going on if it's the root. 
       // if we're not at the root, we don't report progress
       pctOwned = true;
-      pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), defn.getVersionedUrl(), logProgress);
+      pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), defn.getVersionedUrl(), valContext.getFrame().getSettings().isLogProgress());
     }
     if (BUNDLE.equals(element.fhirType())) {
       // index the bundle entries as soon as we see the bundle - everything that navigates the bundle uses the index
       BundleIndex.startBuilding(element);
-      log.debug("Resolve Bundle Entries "+time());
-      resolveBundleReferences(element, new ArrayList<Element>());
+      log.debug("Resolve Bundle Entries "+valContext.getFrame().time());
+      resolveBundleReferences(valContext.getFrame(), element, new ArrayList<Element>());
     }
     ok = startInner(valContext, errors, resource, element, defn, stack, valContext.isCheckSpecials(), pct, mode, fromContained) && ok;
     if (pctOwned) {
       pct.done();
     }
 
-    timeTracker.checkValidationTimeoutExceeded();
+    valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
  
     if (defn.hasExtension(ExtensionDefinitions.EXT_SD_IMPOSE_PROFILE)) {
       for (Extension ext : defn.getExtensionsByUrl(ExtensionDefinitions.EXT_SD_IMPOSE_PROFILE)) {
         StructureDefinition sdi = profileUtilities.findProfile(ext.getValueUriType(), defn);
         if (sdi == null) {
-          warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_DEPENDS_NOT_RESOLVED, ext.getValue().primitiveValue(), defn.getVersionedUrl());                
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_DEPENDS_NOT_RESOLVED, ext.getValue().primitiveValue(), defn.getVersionedUrl());                
         } else {
-          if (crumbTrails) {
-            element.addMessage(signpost(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_DEP, sdi.getUrl(), defn.getVersionedUrl()));
+          if (valContext.getFrame().getSettings().isCrumbTrails()) {
+            element.addMessage(signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_DEP, sdi.getUrl(), defn.getVersionedUrl()));
           }
           stack.resetIds();
           if (pctOwned) {
-            pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), sdi.getUrl(), logProgress);
+            pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress());
           }
           ok = startInner(valContext, errors, resource, element, sdi, stack, false, pct, mode.withSource(ValidationInformation.ProfileSource.ProfileDependency), fromContained) && ok;
           if (pctOwned) {
             pct.done();
           }
 
-          timeTracker.checkValidationTimeoutExceeded();
+          valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
         }
       }
     }
@@ -7116,7 +6902,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       for (Element profile : profiles) {
         if (profile.primitiveValue() == null) {
           // a meta.profile item with no value (e.g. only extensions) names no profile to validate against
-          warning(errors, "2026-10-28", IssueType.STRUCTURE, profile.line(), profile.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_NO_VALUE, i);
+          warning(valContext.getFrame(), errors, "2026-10-28", IssueType.STRUCTURE, profile.line(), profile.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_NO_VALUE, i);
           i++;
           continue;
         }
@@ -7126,31 +6912,31 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           VersionURLInfo vu = VersionUtilities.parseVersionUrl(profile.primitiveValue());
           if (vu != null) {
             if (!VersionUtilities.versionMatches(vu.getVersion()+".*", context.getFHIRVersion())) {
-              hint(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_OTHER_VERSION, vu.getVersion());
+              hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_OTHER_VERSION, vu.getVersion());
             } else if (vu.getUrl().equals(defn.getUrl())) {
-              hint(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_THIS_VERSION_OK);              
+              hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_THIS_VERSION_OK);              
             } else {
               StructureDefinition sdt = profileUtilities.findProfileStr(vu.getUrl(), defn);
-              ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_THIS_VERSION_OTHER, sdt == null ? "null" : sdt.getType()) && ok;                            
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_THIS_VERSION_OTHER, sdt == null ? "null" : sdt.getType()) && ok;                            
             }
           } else {
             if (sd == null) {
               // we'll try fetching it directly from it's source, but this is likely to fail later even if the resolution succeeds
               if (fetcher == null) {
-                warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN, profile.primitiveValue());
-              } else if (!fetcher.fetchesCanonicalResource(this, profile.primitiveValue())) {
-                warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_NOT_POLICY, profile.primitiveValue());                
+                warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN, profile.primitiveValue());
+              } else if (!fetcher.fetchesCanonicalResource(resourceValidator(), profile.primitiveValue())) {
+                warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_NOT_POLICY, profile.primitiveValue());                
               } else {
                 sd = lookupProfileReference(valContext, errors, element, stack, i, profile, sd);
               }
             }
             if (sd != null) {
-              if (crumbTrails) {
-                element.addMessage(signpost(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_META, sd.getVersionedUrl()));
+              if (valContext.getFrame().getSettings().isCrumbTrails()) {
+                element.addMessage(signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_META, sd.getVersionedUrl()));
               }
               stack.resetIds();
               if (pctOwned) {
-                pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), sd.getUrl(), logProgress);
+                pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), sd.getUrl(), valContext.getFrame().getSettings().isLogProgress());
               }
               ok = startInner(valContext, errors, resource, element, sd, stack, false, pct, mode.withSource(ValidationInformation.ProfileSource.MetaProfile), fromContained) && ok;
               if (pctOwned) {
@@ -7160,21 +6946,21 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
                 for (Extension ext : sd.getExtensionsByUrl(ExtensionDefinitions.EXT_SD_IMPOSE_PROFILE)) {
                   StructureDefinition sdi =profileUtilities.findProfile(ext.getValueUriType(), sd);
                   if (sdi == null) {
-                    warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_DEPENDS_NOT_RESOLVED, ext.getValue().primitiveValue(), sd.getVersionedUrl());                
+                    warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_DEPENDS_NOT_RESOLVED, ext.getValue().primitiveValue(), sd.getVersionedUrl());                
                   } else {
-                    if (crumbTrails) {
-                      element.addMessage(signpost(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_DEP, sdi.getUrl(), sd.getVersionedUrl()));
+                    if (valContext.getFrame().getSettings().isCrumbTrails()) {
+                      element.addMessage(signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_DEP, sdi.getUrl(), sd.getVersionedUrl()));
                     }
                     stack.resetIds();
                     if (pctOwned) {
-                      pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), sdi.getUrl(), logProgress);
+                      pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress());
                     }
                     ok = startInner(valContext, errors, resource, element, sdi, stack, false, pct, mode.withSource(ValidationInformation.ProfileSource.ProfileDependency), fromContained) && ok;
                     if (pctOwned) {
                       pct.done();
                     }
 
-                    timeTracker.checkValidationTimeoutExceeded();
+                    valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
                   }
                 }
               }
@@ -7184,57 +6970,34 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         i++;
       }
     }
-    String rt = element.fhirType();
-    for (ImplementationGuide ig : igs) {
-      for (ImplementationGuideGlobalComponent gl : ig.getGlobalList()) {
-        if (rt.equals(gl.getType())) {
-          StructureDefinition sd = profileUtilities.findProfile(gl.getProfileElement(), ig);
-          if (warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), sd != null, I18nConstants.VALIDATION_VAL_GLOBAL_PROFILE_UNKNOWN, gl.getProfile(), ig.getVersionedUrl())) {
-            if (crumbTrails) {
-              element.addMessage(signpost(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_GLOBAL, sd.getVersionedUrl(), ig.getVersionedUrl()));
-            }
-            stack.resetIds();
-            if (pctOwned) {
-              pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), sd.getVersionedUrl(), logProgress);
-            }
-            ok = startInner(valContext, errors, resource, element, sd, stack, false, pct, mode.withSource(ValidationInformation.ProfileSource.GlobalProfile), fromContained) && ok;
-            if (pctOwned) {
-              pct.done();
-            }
-
-            timeTracker.checkValidationTimeoutExceeded();
-          }
-        }
-      }
-    }
     return ok;
   }
 
   private StructureDefinition lookupProfileReference(ValidationContext valContext, List<ValidationMessage> errors, Element element, NodeStack stack,
       int i, Element profile, StructureDefinition sd) {
     String url = profile.primitiveValue();
-    CanonicalResourceLookupResult cr = crLookups.get(url);
+    CanonicalResourceLookupResult cr = valContext.getFrame().getSession().getCanonicalLookups().get(url);
     if (cr != null) {
       if (cr.getError() != null) {
-        warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_ERROR, url, cr.getError());                
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_ERROR, url, cr.getError());                
       } else {
         sd = (StructureDefinition) cr.getResource();
       }
     } else {
       try {
-        sd = (StructureDefinition) fetcher.fetchCanonicalResource(this, valContext.getAppContext(), url);
-        crLookups.put(url, new CanonicalResourceLookupResult(sd));
+        sd = (StructureDefinition) fetcher.fetchCanonicalResource(resourceValidator(), valContext.getAppContext(), url);
+        valContext.getFrame().getSession().getCanonicalLookups().put(url, new CanonicalResourceLookupResult(sd));
       } catch (Exception e) {
         if (STACK_TRACE) { e.printStackTrace(); }
-        crLookups.put(url, new CanonicalResourceLookupResult(e.getMessage()));
+        valContext.getFrame().getSession().getCanonicalLookups().put(url, new CanonicalResourceLookupResult(e.getMessage()));
         if (e.getMessage() != null && e.getMessage().startsWith("java.net.UnknownHostException:")) {
           try {
-            warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_ERROR_NETWORK, profile.primitiveValue(), new URI(url).getHost());
+            warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_ERROR_NETWORK, profile.primitiveValue(), new URI(url).getHost());
           } catch (URISyntaxException e1) {
-            warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_ERROR_NETWORK, profile.primitiveValue(), "??");
+            warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_ERROR_NETWORK, profile.primitiveValue(), "??");
           }
         } else {
-          warning(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_ERROR, profile.primitiveValue(), e.getMessage());
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_ERROR, profile.primitiveValue(), e.getMessage());
         }
       }
       if (sd != null) {
@@ -7244,8 +7007,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return sd;
   }
 
-  private void resolveBundleReferences(Element element, List<Element> bundles) throws TimeoutException {
-    timeTracker.checkValidationTimeoutExceeded();
+  private void resolveBundleReferences(ValidationFrame frame, Element element, List<Element> bundles) throws TimeoutException {
+    frame.getTimeTracker().checkValidationTimeoutExceeded();
     if (!element.hasUserData(UserDataNames.validator_bundle_resolved)) {
       element.setUserData(UserDataNames.validator_bundle_resolved, true);
       List<Element> list = new ArrayList<Element>();
@@ -7256,29 +7019,29 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         String fu = entry.getChildValue(FULL_URL);
         Element r = entry.getNamedChild(RESOURCE, false);
         if (r != null) {
-          resolveBundleReferencesInResource(list, r, fu);
+          resolveBundleReferencesInResource(frame, list, r, fu);
         }
       }
     }
   }
 
-  private void resolveBundleReferencesInResource(List<Element> bundles, Element r, String fu) throws TimeoutException {
-    timeTracker.checkValidationTimeoutExceeded();
+  private void resolveBundleReferencesInResource(ValidationFrame frame, List<Element> bundles, Element r, String fu) throws TimeoutException {
+    frame.getTimeTracker().checkValidationTimeoutExceeded();
     if (BUNDLE.equals(r.fhirType())) {
-      resolveBundleReferences(r, bundles);
+      resolveBundleReferences(frame, r, bundles);
     } else {
       for (Element child : r.getChildList()) {
-        resolveBundleReferencesForElement(bundles, r, fu, child);
+        resolveBundleReferencesForElement(frame, bundles, r, fu, child);
       }
     }
   }
 
-  private void resolveBundleReferencesForElement(List<Element> bundles, Element resource, String fu, Element element) {
+  private void resolveBundleReferencesForElement(ValidationFrame frame, List<Element> bundles, Element resource, String fu, Element element) {
     if ("Reference".equals(element.fhirType())) {
       String ref = element.getChildValue("reference");
       if (!Utilities.noString(ref)) {
         for (Element bundle : bundles) {
-          Element tgt = resolveInBundle(bundle, ref, fu, resource.fhirType(), resource.getIdBase(), null, null, null, element, false, false);
+          Element tgt = resolveInBundle(frame, bundle, ref, fu, resource.fhirType(), resource.getIdBase(), null, null, null, element, false, false);
           if (tgt != null) {
             element.setUserDataINN(UserDataNames.validator_bundle_resolution, tgt.getNamedChild(RESOURCE, false)); // an entry with no resource: leave it to the other resolution paths
             return;
@@ -7287,67 +7050,82 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       }
     } else {
       for (Element child : element.getChildList()) {
-        resolveBundleReferencesForElement(bundles, resource, fu, child);
+        resolveBundleReferencesForElement(frame, bundles, resource, fu, child);
       }
     }
   }
 
-  private void addMessagesReplaceExistingIfMoreSevere(List<ValidationMessage> errors, List<ValidationMessage> newErrors) {
-    MessagePositionIndexes positionIndexes = (MessagePositionIndexes) session.getObjects().computeIfAbsent(ValidatorSession.MESSAGE_POSITION_INDEXES, key -> new MessagePositionIndexes());
-    positionIndexes.addMessagesReplaceExistingIfMoreSevere(errors, newErrors);
+  private void addMessagesReplaceExistingIfMoreSevere(ValidationFrame frame, List<ValidationMessage> errors, List<ValidationMessage> newErrors) {
+    frame.getMessagePositionIndexes().addMessagesReplaceExistingIfMoreSevere(errors, newErrors);
   }
 
 
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
   public boolean startInner(ValidationContext valContext, List<ValidationMessage> errors, Element resource, Element element, StructureDefinition defn, NodeStack stack, boolean checkSpecials, ResourcePercentageLogger pct, ValidationMode mode, boolean fromContained) throws TimeoutException {
     // the first piece of business is to see if we've validated this resource against this profile before.
     // if we have (*or if we still are*), then we'll just return our existing errors
 
-    timeTracker.checkValidationTimeoutExceeded();
+    valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
 
-    validationContext = defn.getVersionedUrl();
-
-    boolean ok = true;
-    ResourceValidationTracker resTracker = getResourceTracker(element);
-    List<ValidationMessage> cachedErrors = resTracker.getOutcomes(defn);
-    if (cachedErrors != null) {
-      for (ValidationMessage vm : cachedErrors) {
-        if (!errors.contains(vm)) {
-          errors.add(vm);
-          ok = vm.getLevel() != IssueSeverity.ERROR && vm.getLevel() != IssueSeverity.FATAL && ok; 
+    // the profile being validated is noted on every message raised while it is. Profiles nest
+    // (dependencies, contained resources, bundle entries), so this is a stack
+    valContext.getFrame().pushValidationContext(defn.getVersionedUrl());
+    try {
+      boolean ok = true;
+      ResourceValidationTracker resTracker = getResourceTracker(valContext.getFrame(), element);
+      List<ValidationMessage> cachedErrors = resTracker.getOutcomes(defn);
+      if (cachedErrors != null) {
+        for (ValidationMessage vm : cachedErrors) {
+          if (!errors.contains(vm)) {
+            errors.add(vm);
+            ok = vm.getLevel() != IssueSeverity.ERROR && vm.getLevel() != IssueSeverity.FATAL && ok; 
+          }
         }
+        return ok;
+      }
+      if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), defn.hasSnapshot(), I18nConstants.VALIDATION_VAL_PROFILE_NOSNAPSHOT, defn.getVersionedUrl())) {
+        List<ValidationMessage> localErrors = new ArrayList<ValidationMessage>();
+        resTracker.startValidating(defn);
+        trackUsage(defn, valContext, element);
+        boolean finished = false;
+        try {
+          ok = validateElement(valContext, localErrors, defn, defn.getSnapshot().getElementList().get(0), null, null, resource, element, element.getName(), stack, false, true, null, pct, mode) && ok;
+          finished = true;
+        }
+        catch (TimeoutException te) {
+          // Intercept exception to allow processing of any localErrors
+          addMessagesReplaceExistingIfMoreSevere(valContext.getFrame(), errors, localErrors);
+          throw new TimeoutException(te, valContext.getFrame().getSettings().getTimeout().getTimeoutMillis());
+        }
+        finally {
+          if (!finished) {
+            // don't leave the record of a validation in process behind: the rest of the call would take it as a validation that found nothing
+            resTracker.abandonValidating(defn);
+          }
+        }
+        resTracker.storeOutcomes(defn, localErrors);
+        addMessagesReplaceExistingIfMoreSevere(valContext.getFrame(), errors, localErrors);
+      } else {
+        ok = false;
+      }
+      if (checkSpecials) {      
+        ok = checkSpecials(valContext, errors, element, stack, checkSpecials, pct, mode, fromContained, ok) && ok;
+        ok = validateResourceRules(valContext.getFrame(), errors, element, stack) && ok;
       }
       return ok;
+    } finally {
+      valContext.getFrame().popValidationContext();
     }
-    if (rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), defn.hasSnapshot(), I18nConstants.VALIDATION_VAL_PROFILE_NOSNAPSHOT, defn.getVersionedUrl())) {
-      List<ValidationMessage> localErrors = new ArrayList<ValidationMessage>();
-      resTracker.startValidating(defn);
-      trackUsage(defn, valContext, element);
-      try {
-        ok = validateElement(valContext, localErrors, defn, defn.getSnapshot().getElementList().get(0), null, null, resource, element, element.getName(), stack, false, true, null, pct, mode) && ok;
-      }
-      catch (TimeoutException te) {
-        // Intercept exception to allow processing of any localErrors
-        addMessagesReplaceExistingIfMoreSevere(errors, localErrors);
-        throw new TimeoutException(te, this.timeout.getTimeoutMillis());
-      }
-      resTracker.storeOutcomes(defn, localErrors);
-      addMessagesReplaceExistingIfMoreSevere(errors, localErrors);
-    } else {
-      ok = false;
-    }
-    if (checkSpecials) {      
-      ok = checkSpecials(valContext, errors, element, stack, checkSpecials, pct, mode, fromContained, ok) && ok;
-      ok = validateResourceRules(errors, element, stack) && ok;
-    }
-    return ok;
   }
 
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
   public boolean checkSpecials(ValidationContext valContext, List<ValidationMessage> errors, Element element, NodeStack stack, boolean checkSpecials, ResourcePercentageLogger pct, ValidationMode mode, boolean contained, boolean isOk) {
     boolean ok = true;
 
     // first, does the policy advisor have profiles it wants us to check? 
-    List<StructureDefinition> profiles = policyAdvisor.getImpliedProfilesForResource(this, valContext.getAppContext(), stack.getLiteralPath(), 
-        element.getProperty().getDefinition(), element.getProperty().getStructure(), element, isOk, this, errors);
+    List<StructureDefinition> profiles = policyAdvisor.getImpliedProfilesForResource(resourceValidator(), valContext.getAppContext(), stack.getLiteralPath(), 
+        element.getProperty().getDefinition(), element.getProperty().getStructure(), element, isOk,
+        (errs, ruleDate, type, line, col, path, msg, args) -> signpost(valContext.getFrame(), errs, ruleDate, type, line, col, path, msg, args), errors);
     for (StructureDefinition sd : profiles) {
       ok = startInner(valContext, errors, element, element, sd, stack, false, pct, mode, false) && ok;
     }
@@ -7359,54 +7137,54 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         String standardsStatus = base != null && base.isPrimitive() ? base.primitiveValue() : null;
         String status = element.getNamedChildValue("status", false);
         if (!Utilities.noString(status) && !Utilities.noString(standardsStatus)) {
-          if (warning(errors, "2023-08-14", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), statusCodesConsistent(status, standardsStatus), I18nConstants.VALIDATION_VAL_STATUS_INCONSISTENT, status, standardsStatus)) {
-            hint(errors, "2023-08-14", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), statusCodesDeeplyConsistent(status, standardsStatus), I18nConstants.VALIDATION_VAL_STATUS_INCONSISTENT_HINT, status, standardsStatus);          
+          if (warning(valContext.getFrame(), errors, "2023-08-14", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), statusCodesConsistent(status, standardsStatus), I18nConstants.VALIDATION_VAL_STATUS_INCONSISTENT, status, standardsStatus)) {
+            hint(valContext.getFrame(), errors, "2023-08-14", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), statusCodesDeeplyConsistent(status, standardsStatus), I18nConstants.VALIDATION_VAL_STATUS_INCONSISTENT_HINT, status, standardsStatus);          
           }
         }
         if (element.getNamedChildValue("description") != null && !"deprecated".equals(standardsStatus)) {
-          hint(errors, "2023-08-14", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), !element.getNamedChildValue("description").toLowerCase().contains("deprecated"), "Resource is not deprecated, but the description mentions deprecated - check whether it should be deprecated");
+          hint(valContext.getFrame(), errors, "2023-08-14", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), !element.getNamedChildValue("description").toLowerCase().contains("deprecated"), "Resource is not deprecated, but the description mentions deprecated - check whether it should be deprecated");
         }
-        if (noExperimentalContent) {
+        if (valContext.getFrame().getSettings().isNoExperimentalContent()) {
           String exp = element.getNamedChildValue("experimental");
-          ok = rule(errors, "2024-09-17", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), !"true".equals(exp), I18nConstants.VALIDATION_NO_EXPERIMENTAL_CONTENT) && ok;
+          ok = rule(valContext.getFrame(), errors, "2024-09-17", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), !"true".equals(exp), I18nConstants.VALIDATION_NO_EXPERIMENTAL_CONTENT) && ok;
         }
         
-        if (isHL7Org(element) && !isExample()) {
+        if (isHL7Org(element) && !isExample(valContext)) {
           ok = checkPublisherConsistency(valContext, errors, element, stack, contained) && ok;  
         }
         String version = element.getNamedChildValue("version");
         if (!Utilities.noString(version)) {
-          warning(errors, "2024-10-18", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), !version.contains("#"), I18nConstants.VALIDATION_VAL_VERSION_NOHASH, version);
+          warning(valContext.getFrame(), errors, "2024-10-18", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), !version.contains("#"), I18nConstants.VALIDATION_VAL_VERSION_NOHASH, version);
         }        
       }
       // SNOMED CT codes against what SNOMED CT says about them - at the base, whatever the profiles
-      ok = new SnomedResourceValidator(this).validate(errors, element, stack) && ok;
+      ok = new SnomedResourceValidator(this).validate(valContext, errors, element, stack) && ok;
       // negation codes (No known allergy...) that are refuted, or have reactions
-      new NegationValidator(this).validate(errors, element, stack);
+      new NegationValidator(this).validate(valContext, errors, element, stack);
       if (element.getType().equals(BUNDLE)) {
-        return new BundleValidator(this, serverBase).validateBundle(errors, element, stack, checkSpecials, valContext, pct, mode) && ok;
+        return new BundleValidator(this, valContext.getFrame().getSettings().getServerBase()).validateBundle(valContext, errors, element, stack, checkSpecials, pct, mode) && ok;
       } else if (element.getType().equals("Observation")) {
         return new ObservationValidator(this).validateObservation(valContext, errors, element, stack, pct, mode) && ok;
       } else if (element.getType().equals("Questionnaire")) {
-        return new QuestionnaireValidator(this, myEnableWhenEvaluator, fpe, questionnaireMode).validateQuestionannaire(errors, element, element, stack) && ok;
+        return new QuestionnaireValidator(this, myEnableWhenEvaluator, fpe, valContext.getFrame().getSettings().getQuestionnaireMode()).validateQuestionannaire(valContext, errors, element, element, stack) && ok;
       } else if (element.getType().equals("QuestionnaireResponse")) {
-        return new QuestionnaireValidator(this, myEnableWhenEvaluator, fpe, questionnaireMode).validateQuestionannaireResponse(valContext, errors, element, stack) && ok;
+        return new QuestionnaireValidator(this, myEnableWhenEvaluator, fpe, valContext.getFrame().getSettings().getQuestionnaireMode()).validateQuestionannaireResponse(valContext, errors, element, stack) && ok;
       } else if (element.getType().equals("Measure")) {
         return new MeasureValidator(this).validateMeasure(valContext, errors, element, stack) && ok;      
       } else if (element.getType().equals("MeasureReport")) {
         return new MeasureValidator(this).validateMeasureReport(valContext, errors, element, stack) && ok;
       } else if (element.getType().equals("CapabilityStatement")) {
-        return validateCapabilityStatement(errors, element, stack) && ok;
+        return validateCapabilityStatement(valContext.getFrame(), errors, element, stack) && ok;
       } else if (element.getType().equals("CodeSystem")) {
-        return new CodeSystemValidator(this).validateCodeSystem(valContext, errors, element, stack, settings.withLanguage(stack.getWorkingLang())) && ok;
+        return new CodeSystemValidator(this).validateCodeSystem(valContext, errors, element, stack, valContext.getFrame().getSettings().withLanguage(stack.getWorkingLang())) && ok;
       } else if (element.getType().equals("ConceptMap")) {
-        return new ConceptMapValidator(this).validateConceptMap(valContext, errors, element, stack, settings.withLanguage(stack.getWorkingLang())) && ok;
+        return new ConceptMapValidator(this).validateConceptMap(valContext, errors, element, stack, valContext.getFrame().getSettings().withLanguage(stack.getWorkingLang())) && ok;
       } else if (element.getType().equals("OperationDefinition")) {
         return new OperationDefinitionValidator(this, fpe).validateOperationDefinition(valContext, errors, element, stack) && ok;
       } else if (element.getType().equals("SearchParameter")) {
-        return new SearchParameterValidator(this, fpe).validateSearchParameter(errors, element, stack) && ok;
+        return new SearchParameterValidator(this, fpe).validateSearchParameter(valContext, errors, element, stack) && ok;
       } else if (element.getType().equals("StructureDefinition")) {
-        return new StructureDefinitionValidator(this, fpe, wantCheckSnapshotUnchanged).validateStructureDefinition(errors, element, stack) && ok;
+        return new StructureDefinitionValidator(this, fpe, valContext.getFrame().getSettings().isWantCheckSnapshotUnchanged()).validateStructureDefinition(valContext, errors, element, stack) && ok;
       } else if (element.getType().equals("StructureMap")) {
         return new StructureMapValidator(this, fpe, profileUtilities).validateStructureMap(valContext, errors, element, stack) && ok;
       } else if (element.getType().equals("ValueSet")) {
@@ -7432,7 +7210,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         return ok;
       }
     } finally {
-      timeTracker.spec(t);
+      valContext.getFrame().getTimeTracker().spec(t);
     }
   }
 
@@ -7468,7 +7246,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     boolean ok = true;
     String pub = element.getNamedChildValue("publisher", false);
     
-    ok = rule(errors, "2024-08-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), element.getExtensions(ExtensionDefinitions.EXT_WORKGROUP).size() <= 1, I18nConstants.VALIDATION_HL7_PUBLISHER_MULTIPLE_WGS) && ok;
+    ok = rule(valContext.getFrame(), errors, "2024-08-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), element.getExtensions(ExtensionDefinitions.EXT_WORKGROUP).size() <= 1, I18nConstants.VALIDATION_HL7_PUBLISHER_MULTIPLE_WGS) && ok;
     Base wgT = element.getExtensionValue(ExtensionDefinitions.EXT_WORKGROUP);
     String wg = wgT == null ? null : wgT.primitiveValue();
     String url = element.getNamedChildValue("url");
@@ -7487,9 +7265,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
             ok = rpub.equals(pub);
             if (!ok && wgd.getName2() != null) {
               ok = ("HL7 International / "+wgd.getName2()).equals(pub);
-              warningOrError(pub.contains("/"), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), ok, I18nConstants.VALIDATION_HL7_PUBLISHER_MISMATCH2, wg, rpub, "HL7 International / "+wgd.getName2(), pub);
+              warningOrError(valContext.getFrame(), pub.contains("/"), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), ok, I18nConstants.VALIDATION_HL7_PUBLISHER_MISMATCH2, wg, rpub, "HL7 International / "+wgd.getName2(), pub);
             } else {
-              warningOrError(pub.contains("/"), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), ok, I18nConstants.VALIDATION_HL7_PUBLISHER_MISMATCH, wg, rpub, pub);
+              warningOrError(valContext.getFrame(), pub.contains("/"), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), ok, I18nConstants.VALIDATION_HL7_PUBLISHER_MISMATCH, wg, rpub, pub);
             }
           }          
         }
@@ -7506,22 +7284,22 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       }
     }
 
-    if (rule(errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), wg != null || url.contains("http://hl7.org/fhir/sid") || !settings.isForPublication(), I18nConstants.VALIDATION_HL7_WG_NEEDED, ExtensionDefinitions.EXT_WORKGROUP)) {
+    if (rule(valContext.getFrame(), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), wg != null || url.contains("http://hl7.org/fhir/sid") || !valContext.getFrame().getSettings().isForPublication(), I18nConstants.VALIDATION_HL7_WG_NEEDED, ExtensionDefinitions.EXT_WORKGROUP)) {
       if (wg != null) {
         HL7WorkGroup wgd = HL7WorkGroups.find(wg);      
-        if (rule(errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), wgd != null, I18nConstants.VALIDATION_HL7_WG_UNKNOWN, wg)) {
+        if (rule(valContext.getFrame(), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), wgd != null, I18nConstants.VALIDATION_HL7_WG_UNKNOWN, wg)) {
           String rpub = "HL7 International / "+wgd.getName();
-          if (warning(errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), pub != null, I18nConstants.VALIDATION_HL7_PUBLISHER_MISSING, wg, rpub)) {
+          if (warning(valContext.getFrame(), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), pub != null, I18nConstants.VALIDATION_HL7_PUBLISHER_MISSING, wg, rpub)) {
             ok = rpub.equals(pub) && ok;
             if (!ok && wgd.getName2() != null) {
               ok = ("HL7 International / "+wgd.getName2()).equals(pub) && ok;
-              warningOrError(pub.contains("/"), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), ok, I18nConstants.VALIDATION_HL7_PUBLISHER_MISMATCH2, wg, rpub, "HL7 International / "+wgd.getName2(), pub);
+              warningOrError(valContext.getFrame(), pub.contains("/"), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), ok, I18nConstants.VALIDATION_HL7_PUBLISHER_MISMATCH2, wg, rpub, "HL7 International / "+wgd.getName2(), pub);
             } else {
-              warningOrError(pub.contains("/"), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), ok, I18nConstants.VALIDATION_HL7_PUBLISHER_MISMATCH, wg, rpub, pub);
+              warningOrError(valContext.getFrame(), pub.contains("/"), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), ok, I18nConstants.VALIDATION_HL7_PUBLISHER_MISMATCH, wg, rpub, pub);
             }
           }
           if (!Utilities.startsWithInList( wgd.getLink(), urls)) {
-            warning(errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_HL7_WG_URL, wg, wgd.getLink());
+            warning(valContext.getFrame(), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_HL7_WG_URL, wg, wgd.getLink());
           }
           return ok;
         }      
@@ -7558,11 +7336,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return true;
   }
 
-  private ResourceValidationTracker getResourceTracker(Element element) {
-    ResourceValidationTracker res = resourceTracker.get(element);
+  private ResourceValidationTracker getResourceTracker(ValidationFrame frame, Element element) {
+    ResourceValidationTracker res = frame.getResourceTrackers().get(element);
     if (res == null) {
       res = new ResourceValidationTracker();
-      resourceTracker.put(element, res);
+      frame.getResourceTrackers().put(element, res);
     }
     return res;
   }
@@ -7573,7 +7351,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       stack.setWorkingLang(lang);
   }
 
-  private boolean validateResourceRules(List<ValidationMessage> errors, Element element, NodeStack stack) {
+  private boolean validateResourceRules(ValidationFrame frame, List<ValidationMessage> errors, Element element, NodeStack stack) {
     boolean ok= true;
     String lang = element.getNamedChildValue("language", false);
     Element text = element.getNamedChild("text", false);
@@ -7590,17 +7368,17 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
             xl = ld.getAttribute("xml:lang");
           }
           if (l == null && xl == null) {
-            warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_MISSING1);
+            warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_MISSING1);
           } else {
             if (l == null) {
-              warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_MISSING2);
+              warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_MISSING2);
             } else if (!l.equals(lang)) {
-              warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_DIFFERENT1, lang, l);
+              warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_DIFFERENT1, lang, l);
             }
             if (xl == null) {
-              warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_MISSING3);
+              warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_MISSING3);
             } else if (!xl.equals(lang) && !xl.equals(l)) {
-              warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_DIFFERENT2, lang, xl);
+              warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_DIFFERENT2, lang, xl);
             }
           }
         }
@@ -7615,7 +7393,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       int i = 0;
       for (Element e : list) {
         String s = e.getNamedChildValue("system", false) + "#" + e.getNamedChildValue("code", false);
-        ok = rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, e.line(), e.col(), stack.getLiteralPath() + ".meta.profile[" + Integer.toString(i) + "]", !tags.contains(s), I18nConstants.META_RES_SECURITY_DUPLICATE, s) && ok;
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, e.line(), e.col(), stack.getLiteralPath() + ".meta.profile[" + Integer.toString(i) + "]", !tags.contains(s), I18nConstants.META_RES_SECURITY_DUPLICATE, s) && ok;
         tags.add(s);
         i++;
       }
@@ -7640,7 +7418,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
     return xhtml.getChildNodes().size() > 0;
   }
-  private boolean validateCapabilityStatement(List<ValidationMessage> errors, Element cs, NodeStack stack) {
+  private boolean validateCapabilityStatement(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack) {
     boolean ok = true;
     int iRest = 0;
     for (Element rest : cs.getChildrenByName("rest")) {
@@ -7653,7 +7431,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           if (!Utilities.noString(ref)) {
             SearchParameter sp = context.fetchResource(SearchParameter.class, ref, ElementModelUtilities.getVersionResolutionRules(searchParam.getNamedChild("definition")));
             if (sp != null) {
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, searchParam.line(), searchParam.col(), stack.getLiteralPath() + ".rest[" + iRest + "].resource[" + iResource + "].searchParam[" + iSP + "]",
+              ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, searchParam.line(), searchParam.col(), stack.getLiteralPath() + ".rest[" + iRest + "].resource[" + iResource + "].searchParam[" + iSP + "]",
                 sp.getType().toCode().equals(type), I18nConstants.CAPABALITYSTATEMENT_CS_SP_WRONGTYPE, sp.getVersionedUrl(), sp.getType().toCode(), type) && ok;
             }
           }
@@ -7672,7 +7450,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     boolean ok = true;
 
     if (element.isNull()) {
-      if (rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), ExtensionUtilities.readBooleanExtension(child, ExtensionDefinitions.EXT_JSON_NULLABLE),
+      if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), ExtensionUtilities.readBooleanExtension(child, ExtensionDefinitions.EXT_JSON_NULLABLE),
           I18nConstants.ELEMENT_CANNOT_BE_NULL)) {
         // nothing else to validate?
       } else {
@@ -7682,8 +7460,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     } else {
       SpecialElement special = element.getSpecial();
 
-      ContainedReferenceValidationPolicy containedValidationPolicy = policyAdvisor.policyForContained(this,
-              valContext, parentProfile, child, context.fhirType(), context.getId(), special, path, parentProfile.getUrl());
+      ContainedReferenceValidationPolicy containedValidationPolicy = policyAdvisor.policyForContained(resourceValidator(), valContext, parentProfile, child, context.fhirType(), context.getId(), special, path, parentProfile.getUrl());
 
       if (containedValidationPolicy.ignore()) {
         return ok;
@@ -7705,7 +7482,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       stack.pathComment(resourceName+"/"+element.getIdBase());
 
       if (typeForResource == null) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(),
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(),
             false, I18nConstants.BUNDLE_BUNDLE_ENTRY_TYPE, resourceName, bt.toString()) && ok;
       } else if (isValidResourceType(resourceName, typeForResource, parentProfile)) {
         if (containedValidationPolicy.checkValid()) {
@@ -7720,14 +7497,14 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           }
 
           if (special == SpecialElement.CONTAINED) {
-            if (!session.getSessionId().equals(element.getUserData(UserDataNames.validator_contained_Id))) {
-              element.setUserData(UserDataNames.validator_contained_Id, session.getSessionId());
+            if (!valContext.getFrame().getExecutionId().equals(element.getUserData(UserDataNames.validator_contained_Id))) {
+              element.setUserData(UserDataNames.validator_contained_Id, valContext.getFrame().getExecutionId());
               String id = element.getNamedChildValue("id");
               if (id == null) {
                 // this is an error handled elsewhere
               } else {
                 if (stack.getIds().containsKey("!"+id)) {
-                  ok = rule(errors, "2025-01-28", IssueType.DUPLICATE, element.line(), element.col(), stack.getLiteralPath(),
+                  ok = rule(valContext.getFrame(), errors, "2025-01-28", IssueType.DUPLICATE, element.line(), element.col(), stack.getLiteralPath(),
                       false, I18nConstants.RESOURCE_DUPLICATE_CONTAINED_ID, id) && ok;
                 }
                 stack.getIds().put("!"+id, element);
@@ -7756,8 +7533,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           if (typeForResource.getProfileList().size() == 1) {
             long t = System.nanoTime();
             StructureDefinition profile = this.profileUtilities.findProfile(typeForResource.getProfileList().get(0), parentProfile);
-            timeTracker.sd(t);
-            if (rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(),
+            valContext.getFrame().getTimeTracker().sd(t);
+            if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(),
                 profile != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOPROFILE_EXPL, special == null ? "??" : special.toHuman(), resourceName, typeForResource.getProfileList().get(0).asStringValue())) {
               trackUsage(profile, valContext, element);
               ok = validateResource(hc, errors, resource, element, profile, idstatus, stack, pct, mode, false, special == SpecialElement.CONTAINED) && ok;
@@ -7767,9 +7544,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           } else if (typeForResource.getProfileList().isEmpty()) {
             long t = System.nanoTime();
             StructureDefinition profile = this.profileUtilities.findProfileStr("http://hl7.org/fhir/StructureDefinition/" + resourceName, parentProfile);
-            timeTracker.sd(t);
+            valContext.getFrame().getTimeTracker().sd(t);
             trackUsage(profile, valContext, element);
-            if (rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(),
+            if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(),
                 profile != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOPROFILE_TYPE, special == null ? "??" : special.toHuman(), resourceName)) {
               ok = validateResource(hc, errors, resource, element, profile, idstatus, stack, pct, mode, false, special == SpecialElement.CONTAINED) && ok;
             } else {
@@ -7786,8 +7563,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
               b.append(u.asStringValue());
               long t = System.nanoTime();
               StructureDefinition profile = this.profileUtilities.findProfile(u, parentProfile);
-              timeTracker.sd(t);
-              if (rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(),
+              valContext.getFrame().getTimeTracker().sd(t);
+              if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(),
                   profile != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOPROFILE_TYPE, special == null ? "??" : special.toHuman(), u.asStringValue())) {
                 trackUsage(profile, valContext, element);
                 List<ValidationMessage> perrors = new ArrayList<>();
@@ -7812,13 +7589,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
                 ok = false;
               }
             }
-            if (rule(errors, "2023-09-07", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(),
+            if (rule(valContext.getFrame(), errors, "2023-09-07", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(),
                 matched > 0, I18nConstants.BUNDLE_BUNDLE_ENTRY_MULTIPLE_PROFILES_NO_MATCH, "", special.toHuman(), typeForResource.getCode(), b.toString())) {
-              hint(errors, "2023-09-07", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), matched == 1, I18nConstants.BUNDLE_BUNDLE_ENTRY_MULTIPLE_PROFILES_MULTIPLE_MATCHES, "", special.toHuman(), typeForResource.getCode(), bm.toString());
+              hint(valContext.getFrame(), errors, "2023-09-07", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), matched == 1, I18nConstants.BUNDLE_BUNDLE_ENTRY_MULTIPLE_PROFILES_MULTIPLE_MATCHES, "", special.toHuman(), typeForResource.getCode(), bm.toString());
             } else {
               ok = false;
               for (int i = 0; i < typeForResource.getProfileList().size(); i++) {
-                hint(errors, "2023-09-07", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(),
+                hint(valContext.getFrame(), errors, "2023-09-07", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(),
                     matched > 0, I18nConstants.BUNDLE_BUNDLE_ENTRY_MULTIPLE_PROFILES_NO_MATCH_REASON, "", special.toHuman(), typeForResource.getProfileList().get(i).asStringValue(), summariseErrors(errorsList.get(i)));                
               }
             }
@@ -7833,11 +7610,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           }
         }
         if (types.size() == 1) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(),
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(),
               false, I18nConstants.BUNDLE_BUNDLE_ENTRY_TYPE2, resourceName, types.get(0)) && ok;
           
         } else {
-          ok = rulePlural(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(),
+          ok = rulePlural(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(),
               false, types.size(), I18nConstants.BUNDLE_BUNDLE_ENTRY_TYPE3, resourceName, types) && ok;
         }
       }
@@ -7891,7 +7668,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   private boolean validateElement(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, ElementDefinition definition, StructureDefinition cprofile, ElementDefinition context,
                                   Element resource, Element element, String actualType, NodeStack stack, boolean inCodeableConcept, boolean checkDisplayInContext, String extensionUrl, ResourcePercentageLogger pct, ValidationMode mode) throws FHIRException, TimeoutException {
 
-    timeTracker.checkValidationTimeoutExceeded();
+    valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
 
     boolean ok = true;
     
@@ -7900,7 +7677,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     String id = element.getChildValue("id");
     if (!Utilities.noString(id)) {
       if (stack.getIds().containsKey(id) && stack.getIds().get(id) != element) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.DUPLICATE_ID, id) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.DUPLICATE_ID, id) && ok;
       }
       if (!stack.isResetPoint()) {
         stack.getIds().put(id, element);
@@ -7913,10 +7690,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     ValidationInformation vi = element.addDefinition(profile, definition, mode);
     
     if (definition.getFixed() != null) {
-      ok = checkFixedValue(errors, stack.getLiteralPath(), element, definition.getFixed(), profile.getVersionedUrl(), definition.getSliceName(), null, false, profile.getVersionedUrl()+"#"+definition.getId()) && ok;
+      ok = checkFixedValue(valContext.getFrame(), errors, stack.getLiteralPath(), element, definition.getFixed(), profile.getVersionedUrl(), definition.getSliceName(), null, false, profile.getVersionedUrl()+"#"+definition.getId()) && ok;
     } 
     if (definition.getPattern() != null) {
-      ok = checkFixedValue(errors, stack.getLiteralPath(), element, definition.getPattern(), profile.getVersionedUrl(), definition.getSliceName(), null, true, profile.getVersionedUrl()+"#"+definition.getId()) && ok;
+      ok = checkFixedValue(valContext.getFrame(), errors, stack.getLiteralPath(), element, definition.getPattern(), profile.getVersionedUrl(), definition.getSliceName(), null, true, profile.getVersionedUrl()+"#"+definition.getId()) && ok;
     }
     
     // get the list of direct defined children, including slices
@@ -7946,7 +7723,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       ei.getElement().addSliceDefinition(profile, ei.getDefinition(), ei.getSlice());
     }
 
-    ok = checkCardinalities(errors, profile, element, stack, childDefinitions, children, problematicPaths) && ok;
+    ok = checkCardinalities(valContext.getFrame(), errors, profile, element, stack, childDefinitions, children, problematicPaths) && ok;
     // 4. check order if any slices are ordered. (todo)
         
     // 5. inspect each child for validity
@@ -7972,11 +7749,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         String tid = t.hasChild("extension", false) ? "urn:hl7ii:"+t.getChildValue("root")+ ":"+t.getChildValue("extension") : "urn:oid:"+t.getChildValue("root");
         StructureDefinition sd = cu.fetchProfileByIdentifier(tid);
         if (sd == null) {
-          hint(errors, "2023-10-20", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false, t.hasChild("extension", false) ? I18nConstants.CDA_UNKNOWN_TEMPLATE_EXT : I18nConstants.CDA_UNKNOWN_TEMPLATE, t.getChildValue("root"), t.getChildValue("extension"));
+          hint(valContext.getFrame(), errors, "2023-10-20", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false, t.hasChild("extension", false) ? I18nConstants.CDA_UNKNOWN_TEMPLATE_EXT : I18nConstants.CDA_UNKNOWN_TEMPLATE, t.getChildValue("root"), t.getChildValue("extension"));
         } else {
           ElementDefinition ed = sd.getSnapshot().getElementFirstRep();
           if (!element.hasValidated(sd, ed)) {
-            element.addMessage(signpost(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST, sd.getVersionedUrl()));
+            element.addMessage(signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST, sd.getVersionedUrl()));
             ok = validateElement(valContext, errors, sd, ed, null, null, resource, element, actualType, stack, inCodeableConcept, checkDisplayInContext, extensionUrl, pct, mode) && ok;
           }
         }
@@ -8000,35 +7777,34 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     // canonical is not resolved against the current profile: it is invalid
     int separator = reference == null ? -1 : reference.indexOf('#');
     if (separator <= 0 || separator == reference.length() - 1) {
-      return rule(errors, "2026-10-15", IssueType.INVALID, stack, false, I18nConstants.CONTENT_REFERENCE_PROFILE_INVALID, reference, definition.getId(), profile.getVersionedUrl());
+      return rule(valContext.getFrame(), errors, "2026-10-15", IssueType.INVALID, stack, false, I18nConstants.CONTENT_REFERENCE_PROFILE_INVALID, reference, definition.getId(), profile.getVersionedUrl());
     }
     String url = reference.substring(0, separator);
     StructureDefinition targetProfile = url.equals(profile.getUrl()) || url.equals(profile.getVersionedUrl()) ? profile : profileUtilities.findProfileStr(url, profile);
     if (targetProfile == null) {
-      return rule(errors, "2026-10-15", IssueType.NOTFOUND, stack, false, I18nConstants.CONTENT_REFERENCE_PROFILE_UNKNOWN_PROFILE, reference, definition.getId(), profile.getVersionedUrl(), url);
+      return rule(valContext.getFrame(), errors, "2026-10-15", IssueType.NOTFOUND, stack, false, I18nConstants.CONTENT_REFERENCE_PROFILE_UNKNOWN_PROFILE, reference, definition.getId(), profile.getVersionedUrl(), url);
     }
     String id = reference.substring(separator + 1);
     ElementDefinition target = targetProfile.getSnapshot().getElementById(id);
     if (target == null) {
-      return rule(errors, "2026-10-15", IssueType.NOTFOUND, stack, false, I18nConstants.CONTENT_REFERENCE_PROFILE_UNKNOWN_ELEMENT, reference, definition.getId(), profile.getVersionedUrl(), id, targetProfile.getVersionedUrl());
+      return rule(valContext.getFrame(), errors, "2026-10-15", IssueType.NOTFOUND, stack, false, I18nConstants.CONTENT_REFERENCE_PROFILE_UNKNOWN_ELEMENT, reference, definition.getId(), profile.getVersionedUrl(), id, targetProfile.getVersionedUrl());
     }
     // Only an active reference chain is a cycle. A completed validation may have failed
     // in another profile candidate (with its own error list), or in an earlier execution.
     ContentReferenceValidation source = new ContentReferenceValidation(element, profile, definition);
-    boolean added = activeContentReferenceValidations.add(source);
+    boolean added = valContext.getFrame().getActiveContentReferenceValidations().add(source);
     try {
-      if (activeContentReferenceValidations.contains(new ContentReferenceValidation(element, targetProfile, target))) {
+      if (valContext.getFrame().getActiveContentReferenceValidations().contains(new ContentReferenceValidation(element, targetProfile, target))) {
         return true;
       }
       return validateElement(valContext, errors, targetProfile, target, profile, definition, resource, element, actualType, stack, inCodeableConcept, checkDisplayInContext, extensionUrl, pct, mode);
     } finally {
       if (added) {
-        activeContentReferenceValidations.remove(source);
+        valContext.getFrame().getActiveContentReferenceValidations().remove(source);
       }
     }
   }
 
-  private record ContentReferenceValidation(Element element, StructureDefinition profile, ElementDefinition definition) { }
 
   private SourcedChildDefinitions mergeChildLists(SourcedChildDefinitions source, SourcedChildDefinitions additional, String masterPath, String typePath) {
     SourcedChildDefinitions res = new SourcedChildDefinitions(additional.getSource(), new ArrayList<>());
@@ -8049,7 +7825,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
   // todo: the element definition in context might assign a constrained profile for the type?
-  public SourcedChildDefinitions getActualTypeChildren(ValidationContext valContext, Element element, String actualType, StructureDefinition src) {
+  private SourcedChildDefinitions getActualTypeChildren(ValidationContext valContext, Element element, String actualType, StructureDefinition src) {
     SourcedChildDefinitions childDefinitions;
     StructureDefinition dt = null;
     if (isAbsolute(actualType))
@@ -8064,7 +7840,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return childDefinitions;
   }
 
-  public boolean checkChild(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, ElementDefinition definition,
+  private boolean checkChild(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, ElementDefinition definition,
                             Element resource, Element element, String actualType, NodeStack stack, boolean inCodeableConcept, boolean checkDisplayInContext, ElementInfo ei, String extensionUrl, ResourcePercentageLogger pct, ValidationMode mode)
     throws FHIRException, DefinitionException {
     boolean ok = true;
@@ -8073,30 +7849,23 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       log.debug(Utilities.padLeft("", ' ', stack.depth())+ "Check "+ei.getPath()+" against both "+ei.getDefinition().getId()+" and "+ei.getSlice().getId());
     }
     if (ei.getDefinition() != null) {
-      log.debug(Utilities.padLeft("", ' ', stack.depth())+ "Check "+ei.getPath()+" against defn "+ei.getDefinition().getId()+" from "+profile.getVersionedUrl()+time());
+      log.debug(Utilities.padLeft("", ' ', stack.depth())+ "Check "+ei.getPath()+" against defn "+ei.getDefinition().getId()+" from "+profile.getVersionedUrl()+valContext.getFrame().time());
       ok = checkChildByDefinition(valContext, errors, profile, definition, resource, element, actualType, stack, inCodeableConcept, checkDisplayInContext, ei, extensionUrl, ei.getDefinition(), false, pct, mode) && ok;
     }
     if (ei.getSlice() != null) {
 
-      log.debug(Utilities.padLeft("", ' ', stack.depth())+ "Check "+ei.getPath()+" against slice "+ei.getSlice().getId()+time());
+      log.debug(Utilities.padLeft("", ' ', stack.depth())+ "Check "+ei.getPath()+" against slice "+ei.getSlice().getId()+valContext.getFrame().time());
 
       ok = checkChildByDefinition(valContext, errors, profile, definition, resource, element, actualType, stack, inCodeableConcept, checkDisplayInContext, ei, extensionUrl, ei.getSlice(), true, pct, mode) && ok;
     }
     return ok;
   }
 
-  private String time() {
-    long t = System.currentTimeMillis();
-    String s = " "+(t - start)+"ms";
-    start = t;
-    return s; 
-  }
-
-  public boolean checkChildByDefinition(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile,
+  private boolean checkChildByDefinition(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile,
                                         ElementDefinition definition, Element resource, Element element, String actualType, NodeStack stack, boolean inCodeableConcept,
                                         boolean checkDisplayInContext, ElementInfo ei, String extensionUrl, ElementDefinition checkDefn, boolean isSlice, ResourcePercentageLogger pct, ValidationMode mode) throws TimeoutException {
 
-    timeTracker.checkValidationTimeoutExceeded();
+    valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
 
     boolean ok = true;
     List<String> profiles = new ArrayList<String>();
@@ -8126,12 +7895,12 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       if (stype == null || !stype.equals(type)) {
         if (checkDefn.isChoice()) {
           if (extensionUrl != null && !isAbsolute(extensionUrl)) {
-            ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), ei.getPath(), false, I18nConstants.EXTENSION_PROF_TYPE, profile.getVersionedUrl(), type, stype) && ok;
+            ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), ei.getPath(), false, I18nConstants.EXTENSION_PROF_TYPE, profile.getVersionedUrl(), type, stype) && ok;
           } else if (!isAbstractType(type) && !"Extension".equals(profile.getType())) {
-            ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), ei.getPath(), stype.equals(typeName), I18nConstants.EXTENSION_PROF_TYPE, profile.getVersionedUrl(), type, stype) && ok;                  
+            ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), ei.getPath(), stype.equals(typeName), I18nConstants.EXTENSION_PROF_TYPE, profile.getVersionedUrl(), type, stype) && ok;                  
          }
         } else if (!isAbstractType(type)) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), ei.getPath(), stype.equals(typeName) || 
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), ei.getPath(), stype.equals(typeName) || 
             (Utilities.existsInList(type, "string", "id") && Utilities.existsInList(stype, "string", "id")), // work around a r4 problem with id/string
             I18nConstants.EXTENSION_PROF_TYPE, profile.getVersionedUrl(), type, stype) && ok;
         } else if (!isResource(type)) {
@@ -8193,7 +7962,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           type = "Reference";
           typeName = type;
         } else
-          ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_NOTYPE, ei.getName(), describeTypes(checkDefn.getTypeList())) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_NOTYPE, ei.getName(), describeTypes(checkDefn.getTypeList())) && ok;
       }
     } else if (checkDefn.getContentReference() != null) {
       typeDefn = resolveNameReference(profile.getSnapshot(), checkDefn.getContentReference());
@@ -8220,11 +7989,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         typeName = type;
       }
     }
-    NodeStack localStack = stack.push(ei.getElement(), "*".equals(ei.getDefinition().getBase().getMax()) && ei.getCount() == -1 ? 0 : ei.getCount(), checkDefn, type == null ? typeDefn : resolveType(type, checkDefn.getTypeList(), profile));
+    NodeStack localStack = stack.push(ei.getElement(), "*".equals(ei.getDefinition().getBase().getMax()) && ei.getCount() == -1 ? 0 : ei.getCount(), checkDefn, type == null ? typeDefn : resolveType(valContext.getFrame(), type, checkDefn.getTypeList(), profile));
 
-    log.debug("  check " + localStack.getLiteralPath()+" against "+ei.getDefinition().getId()+" in profile "+profile.getVersionedUrl()+time());
+    log.debug("  check " + localStack.getLiteralPath()+" against "+ei.getDefinition().getId()+" in profile "+profile.getVersionedUrl()+valContext.getFrame().time());
 
-    EnumSet<IValidationPolicyAdvisor.ElementValidationAction> actionSet = policyAdvisor.policyForElement(this, valContext.getAppContext(), profile, ei.getDefinition(), localStack.getLiteralPath());
+    EnumSet<IValidationPolicyAdvisor.ElementValidationAction> actionSet = policyAdvisor.policyForElement(resourceValidator(), valContext.getAppContext(), profile, ei.getDefinition(), localStack.getLiteralPath());
     
     String localStackLiteralPath = localStack.getLiteralPath();
     String eiPath = ei.getPath();
@@ -8253,23 +8022,23 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         ok = checkPrimitive(valContext, errors, ei.getPath(), type, checkDefn, ei.getElement(), profile, localStack, stack, valContext.getRootResource()) && ok;
       } else {
         if (checkDefn.hasFixed()) {
-          ok = checkFixedValue(errors, ei.getPath(), ei.getElement(), checkDefn.getFixed(), profile.getVersionedUrl(), checkDefn.getSliceName(), null, false, profile.getVersionedUrl()+"#"+definition.getId()) && ok;
+          ok = checkFixedValue(valContext.getFrame(), errors, ei.getPath(), ei.getElement(), checkDefn.getFixed(), profile.getVersionedUrl(), checkDefn.getSliceName(), null, false, profile.getVersionedUrl()+"#"+definition.getId()) && ok;
         }
         if (checkDefn.hasPattern()) {
-          ok = checkFixedValue(errors, ei.getPath(), ei.getElement(), checkDefn.getPattern(), profile.getVersionedUrl(), checkDefn.getSliceName(), null, true, profile.getVersionedUrl()+"#"+definition.getId()) && ok;
+          ok = checkFixedValue(valContext.getFrame(), errors, ei.getPath(), ei.getElement(), checkDefn.getPattern(), profile.getVersionedUrl(), checkDefn.getSliceName(), null, true, profile.getVersionedUrl()+"#"+definition.getId()) && ok;
         }
       }
       if (type.equals("Identifier")) {
-        ok = checkIdentifier(errors, ei.getPath(), ei.getElement(), checkDefn) && ok;
+        ok = checkIdentifier(valContext.getFrame(), errors, ei.getPath(), ei.getElement(), checkDefn) && ok;
       } else if (type.equals("Coding")) {
-        ok = (checkCoding(checkBindings ? errors : new ArrayList<>(), ei.getPath(), ei.getElement(), profile, checkDefn, inCodeableConcept, checkDisplayInContext, localStack) || !checkBindings) && ok;
+        ok = (checkCoding(valContext, checkBindings ? errors : new ArrayList<>(), ei.getPath(), ei.getElement(), profile, checkDefn, inCodeableConcept, checkDisplayInContext, localStack) || !checkBindings) && ok;
       } else if (type.equals("Quantity")) {
-        ok = checkQuantity(errors, ei.getPath(), ei.getElement(), profile, checkDefn, localStack) && ok;
+        ok = checkQuantity(valContext, errors, ei.getPath(), ei.getElement(), profile, checkDefn, localStack) && ok;
       } else if (type.equals("Attachment")) {
-        ok = checkAttachment(errors, ei.getPath(), ei.getElement(), profile, checkDefn, inCodeableConcept, checkDisplayInContext, localStack) && ok;
+        ok = checkAttachment(valContext.getFrame(), errors, ei.getPath(), ei.getElement(), profile, checkDefn, inCodeableConcept, checkDisplayInContext, localStack) && ok;
       } else if (type.equals("CodeableConcept")) {
         BooleanHolder bh = new BooleanHolder();
-        checkDisplay = checkCodeableConcept(checkBindings ? errors : new ArrayList<>(), ei.getPath(), ei.getElement(), profile, checkDefn, localStack, bh);
+        checkDisplay = checkCodeableConcept(valContext, checkBindings ? errors : new ArrayList<>(), ei.getPath(), ei.getElement(), profile, checkDefn, localStack, bh);
         ok = (bh.ok() || !checkBindings) && ok;
         thisIsCodeableConcept = true;
       } else if (type.equals("Narrative")) {
@@ -8279,11 +8048,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         // We only check extensions if we're not in a complex extension or if the element we're dealing with is not defined as part of that complex extension
       } else if (type.equals("Extension")) {
         Element eurl = ei.getElement().getNamedChild("url", false);
-        if (rule(errors, NO_RULE_DATE, IssueType.INVALID, ei.getPath(), eurl != null, I18nConstants.EXTENSION_EXT_URL_NOTFOUND)) {
+        if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.getPath(), eurl != null, I18nConstants.EXTENSION_EXT_URL_NOTFOUND)) {
           String url = eurl.primitiveValue();
           thisExtension = url;
-          if (rule(errors, NO_RULE_DATE, IssueType.INVALID, ei.getPath(), !Utilities.noString(url), I18nConstants.EXTENSION_EXT_URL_NOTFOUND)) {
-            if (rule(errors, NO_RULE_DATE, IssueType.INVALID, ei.getPath(), (extensionUrl != null) || Utilities.isAbsoluteUrl(url), I18nConstants.EXTENSION_EXT_URL_ABSOLUTE)) {
+          if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.getPath(), !Utilities.noString(url), I18nConstants.EXTENSION_EXT_URL_NOTFOUND)) {
+            if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.getPath(), (extensionUrl != null) || Utilities.isAbsoluteUrl(url), I18nConstants.EXTENSION_EXT_URL_ABSOLUTE)) {
               ok = checkExtension(valContext, errors, ei.getPath(), resource, element, ei.getElement(), checkDefn, profile, localStack, stack, extensionUrl, pct, mode) && ok;
             } else {
               ok = false;
@@ -8307,9 +8076,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
               if (cdaTypeIs(defn, "CS")) {
                 ok = checkCDACodeSimple(valContext, errors, ei.getPath(), ei.getElement(), profile, checkDefn, localStack, defn) && ok;              
               } else if (cdaTypeIs(defn, "CV") || cdaTypeIs(defn, "PQ")) {
-                ok = checkCDACoding(errors, ei.getPath(), cdaTypeIs(defn, "PQ"), ei.getElement(), profile, checkDefn, localStack, defn, inCodeableConcept, checkDisplayInContext) && ok;
+                ok = checkCDACoding(valContext, errors, ei.getPath(), cdaTypeIs(defn, "PQ"), ei.getElement(), profile, checkDefn, localStack, defn, inCodeableConcept, checkDisplayInContext) && ok;
               } else if (cdaTypeIs(defn, "CD") || cdaTypeIs(defn, "CE")) {
-                ok = checkCDACodeableConcept(errors, ei.getPath(), ei.getElement(), profile, checkDefn, localStack, defn) && ok;
+                ok = checkCDACodeableConcept(valContext, errors, ei.getPath(), ei.getElement(), profile, checkDefn, localStack, defn) && ok;
                 thisIsCodeableConcept = true;
               }
             }
@@ -8317,7 +8086,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
       }
     } else {
-      if (rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), localStack.getLiteralPath(), checkDefn != null, I18nConstants.VALIDATION_VAL_CONTENT_UNKNOWN, ei.getName())) {
+      if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), localStack.getLiteralPath(), checkDefn != null, I18nConstants.VALIDATION_VAL_CONTENT_UNKNOWN, ei.getName())) {
         ok = validateElement(valContext, errors, profile, checkDefn, null, null, resource, ei.getElement(), type, localStack, false, true, null, pct, mode) && ok;
       } else {
         ok = false;
@@ -8327,7 +8096,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     String tail = null;
     if (profiles.isEmpty()) {
       if (type != null) {
-        p = getProfileForType(type, checkDefn.getTypeList(), profile);
+        p = getProfileForType(valContext.getFrame(), type, checkDefn.getTypeList(), profile);
 
         // If dealing with a primitive type, then we need to check the current child against
         // the invariants (constraints) on the current element, because otherwise it only gets
@@ -8336,7 +8105,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         //  checkInvariants(valContext, errors, ei.path, profile, ei.definition, null, null, resource, ei.element);
         //}
 
-        ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), p != null, I18nConstants.VALIDATION_VAL_NOTYPE, type) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), p != null, I18nConstants.VALIDATION_VAL_NOTYPE, type) && ok;
       }
     } else if (profiles.size() == 1) {
       String url = profiles.get(0);
@@ -8345,7 +8114,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         url = url.substring(0, url.indexOf("#"));
       }
       p = this.profileUtilities.findProfileStr(url, profile);
-      ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), p != null, I18nConstants.VALIDATION_VAL_UNKNOWN_PROFILE, profiles.get(0)) && ok;
+      ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), p != null, I18nConstants.VALIDATION_VAL_UNKNOWN_PROFILE, profiles.get(0)) && ok;
     } else {
       elementValidated = true;
       HashMap<String, List<ValidationMessage>> goodProfiles = new HashMap<String, List<ValidationMessage>>();
@@ -8358,8 +8127,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           url = url.substring(0, url.indexOf("#"));
         }
         p = this.profileUtilities.findProfileStr(typeProfile, profile);
-        if (rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), p != null, I18nConstants.VALIDATION_VAL_UNKNOWN_PROFILE, typeProfile)
-          && rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), p.getSnapshot().hasElement(), I18nConstants.VALIDATION_VAL_PROFILE_NOSNAPSHOT, typeProfile)) {
+        if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), p != null, I18nConstants.VALIDATION_VAL_UNKNOWN_PROFILE, typeProfile)
+          && rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), p.getSnapshot().hasElement(), I18nConstants.VALIDATION_VAL_PROFILE_NOSNAPSHOT, typeProfile)) {
           List<ValidationMessage> profileErrors = new ArrayList<ValidationMessage>();
           validateElement(valContext, profileErrors, p, getElementByTail(p, tail), profile, checkDefn, resource, ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct, mode); // we don't track ok here
           if (hasErrors(profileErrors))
@@ -8374,7 +8143,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         errors.addAll(goodProfiles.values().iterator().next());
       } else if (goodProfiles.size() == 0) {
         Collections.sort(profiles);
-        ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_NOMATCH, CommaSeparatedStringBuilder.join(", ", profiles)) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_NOMATCH, CommaSeparatedStringBuilder.join(", ", profiles)) && ok;
         for (String m : badProfiles.keySet()) {
           p = this.profileUtilities.findProfileStr(m, profile);
           for (ValidationMessage message : badProfiles.get(m)) {
@@ -8383,7 +8152,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           }
         }
       } else {
-        warningPlural(errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), false, goodProfiles.size(), I18nConstants.VALIDATION_VAL_PROFILE_MULTIPLEMATCHES, ResourceUtilities.listStrings(goodProfiles.keySet(), true));
+        warningPlural(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), false, goodProfiles.size(), I18nConstants.VALIDATION_VAL_PROFILE_MULTIPLEMATCHES, ResourceUtilities.listStrings(goodProfiles.keySet(), true));
         for (String m : goodProfiles.keySet()) {
           p = this.profileUtilities.findProfileStr(m, profile);
           for (ValidationMessage message : goodProfiles.get(m)) {
@@ -8395,7 +8164,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
     if (p != null) {
       if (!p.getSnapshot().hasElement()) {
-        rule(errors, null, IssueType.INVALID, stack, false, I18nConstants.SNAPSHOT_IS_EMPTY, p.getVersionedUrl());
+        rule(valContext.getFrame(), errors, null, IssueType.INVALID, stack, false, I18nConstants.SNAPSHOT_IS_EMPTY, p.getVersionedUrl());
       } else {
         trackUsage(p, valContext, element);
 
@@ -8428,37 +8197,37 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return ("http://hl7.org/cda/stds/core/StructureDefinition/"+type).equals(defn.getUrl());
   }
 
-  private boolean checkCDACoding(List<ValidationMessage> errors, String path, boolean isPQ, Element element, StructureDefinition profile, ElementDefinition checkDefn, NodeStack stack, StructureDefinition defn, boolean inCodeableConcept, boolean checkDisplay) {
+  private boolean checkCDACoding(ValidationContext valContext, List<ValidationMessage> errors, String path, boolean isPQ, Element element, StructureDefinition profile, ElementDefinition checkDefn, NodeStack stack, StructureDefinition defn, boolean inCodeableConcept, boolean checkDisplay) {
     boolean ok = true;
     String system = null;
     String code = element.getNamedChildValue(isPQ ? "unit" : "code", false);
     String oid = isPQ ? "2.16.840.1.113883.6.8" : element.getNamedChildValue("codeSystem", false);
     if (oid != null) {
-      if (hint(errors, "2025-09-28", IssueType.CODEINVALID, element.line(), element.col(), path, context.oidServices() != null, I18nConstants.TERMINOLOGY_TX_NO_OID_SERVICES, oid)) {
+      if (hint(valContext.getFrame(), errors, "2025-09-28", IssueType.CODEINVALID, element.line(), element.col(), path, context.oidServices() != null, I18nConstants.TERMINOLOGY_TX_NO_OID_SERVICES, oid)) {
         IOIDServices.OIDSummary urls = context.oidServices().urlsForOid(oid, "CodeSystem");
         system = "urn:oid:" + oid;
         if (urls.urlCount() == 1) {
           system = urls.getUrl();
         } else if (urls.urlCount() == 0) {
-          warning(errors, "2023-10-11", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_UNKNOWN_OID, oid);
+          warning(valContext.getFrame(), errors, "2023-10-11", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_UNKNOWN_OID, oid);
         } else {
           String prefUrl = urls.chooseBestUrl();
           if (prefUrl == null) {
-            rule(errors, "2023-10-11", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_OID_MULTIPLE_MATCHES, oid, urls.describe());
+            rule(valContext.getFrame(), errors, "2023-10-11", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_OID_MULTIPLE_MATCHES, oid, urls.describe());
             ok = false;
           } else {
             system = prefUrl;
-            warning(errors, "2023-10-11", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_OID_MULTIPLE_MATCHES_CHOSEN, oid, prefUrl, urls.describe());
+            warning(valContext.getFrame(), errors, "2023-10-11", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_OID_MULTIPLE_MATCHES_CHOSEN, oid, prefUrl, urls.describe());
           }
         }
       }
     } else {
-      warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, code == null, I18nConstants.TERMINOLOGY_TX_SYSTEM_NO_CODE);      
+      warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, code == null, I18nConstants.TERMINOLOGY_TX_SYSTEM_NO_CODE);      
     }
     
     String version = element.getNamedChildValue("codeSystemVersion", false);
     String display = element.getNamedChildValue("displayName", false);
-    return checkCodedElement(errors, path, element, profile, checkDefn, inCodeableConcept, checkDisplay, stack, code, system, version, display) && ok;
+    return checkCodedElement(valContext, errors, path, element, profile, checkDefn, inCodeableConcept, checkDisplay, stack, code, system, version, display) && ok;
   }
 
   private boolean checkCDACodeSimple(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition checkDefn, NodeStack stack, StructureDefinition defn) {
@@ -8535,7 +8304,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return res;
   }
 
-  public void checkMustSupport(StructureDefinition profile, ElementInfo ei) {
+  private void checkMustSupport(StructureDefinition profile, ElementInfo ei) {
     String usesMustSupport = profile.getUserString(UserDataNames.keyview_usesMustSupport);
     if (usesMustSupport == null) {
       usesMustSupport = "N";
@@ -8559,10 +8328,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       ei.getElement().setUserData(UserDataNames.keyview_hasFixed, "Y");
   }
 
-  public boolean checkCardinalities(List<ValidationMessage> errors, StructureDefinition profile, Element element, NodeStack stack,
+  private boolean checkCardinalities(ValidationFrame frame, List<ValidationMessage> errors, StructureDefinition profile, Element element, NodeStack stack,
       SourcedChildDefinitions childDefinitions, List<ElementInfo> children, List<String> problematicPaths) throws DefinitionException, TimeoutException {
 
-    timeTracker.checkValidationTimeoutExceeded();
+    frame.getTimeTracker().checkValidationTimeoutExceeded();
 
     boolean ok = true;
     // 3. report any definitions that have a cardinality problem
@@ -8587,31 +8356,31 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
         if (ed.getMin() > 0) {
           if (problematicPaths.contains(ed.getPath()))
-            hintPlural(errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, element.line(), element.col(), stack.getLiteralPath(), count >= ed.getMin(), count, I18nConstants.VALIDATION_VAL_PROFILE_NOCHECKMIN, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), Integer.toString(ed.getMin()));
+            hintPlural(frame, errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, element.line(), element.col(), stack.getLiteralPath(), count >= ed.getMin(), count, I18nConstants.VALIDATION_VAL_PROFILE_NOCHECKMIN, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), Integer.toString(ed.getMin()));
           else {
             if (count < ed.getMin()) {
               if (isObservationMagicValue(profile, ed)) {                
-                ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_MINIMUM_MAGIC, ed.getSliceName(), getFixedLOINCCode(ed, profile), profile.getVersionedUrl()) && ok;
+                ok = rule(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_MINIMUM_MAGIC, ed.getSliceName(), getFixedLOINCCode(ed, profile), profile.getVersionedUrl()) && ok;
               } else if (!ed.hasSliceName()) {
-                ok = rulePlural(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), false, count, I18nConstants.VALIDATION_VAL_PROFILE_MINIMUM, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), ed.getMin()) && ok;
+                ok = rulePlural(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), false, count, I18nConstants.VALIDATION_VAL_PROFILE_MINIMUM, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), ed.getMin()) && ok;
               } else if (ed.isProfiledExtension()) {
                 String url = ed.getTypeFirstRep().getProfileList().get(0).getValue();
                 StructureDefinition sd = profileUtilities.findProfile(ed.getTypeFirstRep().getProfileList().get(0), profile);
                 if (sd != null) {
                   url = sd.getSnapshot().getElementByPath("Extension.url").getFixed().primitiveValue();
                 }
-                ok = rulePlural(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), false, ed.getMin(), I18nConstants.VALIDATION_VAL_PROFILE_MINIMUM_SLICE_EXT, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), count, url) && ok;
+                ok = rulePlural(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), false, ed.getMin(), I18nConstants.VALIDATION_VAL_PROFILE_MINIMUM_SLICE_EXT, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), count, url) && ok;
               } else {
-                ok = rulePlural(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), false, ed.getMin(), I18nConstants.VALIDATION_VAL_PROFILE_MINIMUM_SLICE, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), count) && ok;
+                ok = rulePlural(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), false, ed.getMin(), I18nConstants.VALIDATION_VAL_PROFILE_MINIMUM_SLICE, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), count) && ok;
               }
             }
           }
         }
         if (ed.hasMax() && !ed.getMax().equals("*")) {
           if (problematicPaths.contains(ed.getPath())) {
-            hintPlural(errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, element.line(), element.col(), stack.getLiteralPath(), count <= Integer.parseInt(ed.getMax()), count, I18nConstants.VALIDATION_VAL_PROFILE_NOCHECKMAX, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), ed.getMax());
+            hintPlural(frame, errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, element.line(), element.col(), stack.getLiteralPath(), count <= Integer.parseInt(ed.getMax()), count, I18nConstants.VALIDATION_VAL_PROFILE_NOCHECKMAX, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), ed.getMax());
           } else if (count > Integer.parseInt(ed.getMax())) {
-            ok = rulePlural(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), false, count, I18nConstants.VALIDATION_VAL_PROFILE_MAXIMUM, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), ed.getMax(), Integer.toString(count)) && ok;
+            ok = rulePlural(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), false, count, I18nConstants.VALIDATION_VAL_PROFILE_MAXIMUM, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), ed.getMax(), Integer.toString(count)) && ok;
           }
         }
       }
@@ -8645,7 +8414,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return false;
   }
 
-  public List<String> assignChildren(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, Element element, Element resource,
+  private List<String> assignChildren(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, Element element, Element resource,
     NodeStack stack, SourcedChildDefinitions childDefinitions, List<ElementInfo> children, BooleanHolder bh) throws DefinitionException {
     // 2. assign children to a definition
     // for each definition, for each child, check whether it belongs in the slice
@@ -8663,22 +8432,24 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         }
       }
       if (ed == null) {
-        bh.see(rule(errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, stack, false, I18nConstants.VALIDATION_VAL_NAMED_EXTENSIONS_NOT_FOUND, childDefinitions.getSource().getVersionedUrl()));        
+        bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, stack, false, I18nConstants.VALIDATION_VAL_NAMED_EXTENSIONS_NOT_FOUND, childDefinitions.getSource().getVersionedUrl()));        
       } else {
         for (ElementInfo ei : children) {
           Set<String> contexts = new HashSet<>();
           if (!namedExtensionTypeIsOk(ei.getElement().getProperty(), ed)) {
-            bh.see(rule(errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, stack, false, I18nConstants.VALIDATION_VAL_NAMED_EXTENSIONS_BAD_TYPE, 
+            bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, stack, false, I18nConstants.VALIDATION_VAL_NAMED_EXTENSIONS_BAD_TYPE, 
                 childDefinitions.getSource().getVersionedUrl(), ed.getPath(), ed.typeSummary(), ei.getElement().getProperty().getStructure().getType()));                    
           } else if (!namedExtensionContextIsOk(errors, stack, ei.getElement().getProperty(), profile, stack.getLogicalPaths(), contexts)) {
-            bh.see(rule(errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, stack, false, I18nConstants.VALIDATION_VAL_NAMED_EXTENSIONS_BAD_CONTEXT, 
+            bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, stack, false, I18nConstants.VALIDATION_VAL_NAMED_EXTENSIONS_BAD_CONTEXT, 
                 ei.getElement().getProperty().getStructure().getVersionedUrl(), ed.getPath(), CommaSeparatedStringBuilder.join(",", Utilities.sorted(contexts)),
                 CommaSeparatedStringBuilder.join(",", Utilities.sorted(stack.getLogicalPaths()))));                    
           } else {
             if (ei.getElement().getProperty().getStructure().getContextList().isEmpty()) {
-              warning(errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, stack, false, I18nConstants.VALIDATION_VAL_NAMED_EXTENSIONS_NO_CONTEXT, ei.getElement().getProperty().getStructure().getVersionedUrl());
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, stack, false, I18nConstants.VALIDATION_VAL_NAMED_EXTENSIONS_NO_CONTEXT, ei.getElement().getProperty().getStructure().getVersionedUrl());
             }
             ei.setDefinition(ei.getElement().getProperty().getStructure(), ei.getElement().getProperty().getDefinition());
+            // the named extension is validated against its own definition: that's a use of it (the IG publisher counts examples so)
+            trackUsage(ei.getElement().getProperty().getStructure(), valContext, ei.getElement());
           }
         }
       }        
@@ -8739,20 +8510,20 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           if (ei.isAdditionalSlice() && ei.getDefinition() != null) {
             if (ei.getDefinition().getSlicing().getRules().equals(ElementDefinition.SlicingRules.OPEN) ||
                 ei.getDefinition().getSlicing().getRules().equals(ElementDefinition.SlicingRules.OPENATEND) && true /* TODO: replace "true" with condition to check that this element is at "end" */) {
-              if (!ignoreSlicingHint(ei.getDefinition(), profile) && !isGenericExtensionInExtensionDefinition(ei, profile)) { 
-                slicingHint(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, ei.line(), ei.col(), ei.getPath(), false, isProfile(slicer) || isCritical(ei.getSliceInfo()), 
+              if (!ignoreSlicingHint(ei.getDefinition(), profile) && !isGenericExtensionInExtensionDefinition(valContext.getFrame(), ei, profile)) { 
+                slicingHint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, ei.line(), ei.col(), ei.getPath(), false, isProfile(slicer) || isCritical(ei.getSliceInfo()), 
                     context.formatMessage(I18nConstants.THIS_ELEMENT_DOES_NOT_MATCH_ANY_KNOWN_SLICE_,
                         profile == null ? "" : "defined in the profile " + profile.getVersionedUrl()),
                     context.formatMessage(I18nConstants.THIS_ELEMENT_DOES_NOT_MATCH_ANY_KNOWN_SLICE_, profile == null ? "" : context.formatMessage(I18nConstants.DEFINED_IN_THE_PROFILE) + " "+profile.getVersionedUrl()) + errorSummaryForSlicingAsHtml(ei.getSliceInfo()),
                     ei.getSliceInfo(), I18nConstants.THIS_ELEMENT_DOES_NOT_MATCH_ANY_KNOWN_SLICE_);
               }
             } else if (ei.getDefinition().getSlicing().getRules().equals(ElementDefinition.SlicingRules.CLOSED)) {
-              bh.see(rule(errors, NO_RULE_DATE, IssueType.INVALID, ei.line(), ei.col(), ei.getPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_NOTSLICE, (profile == null ? "" : "defined in the profile " + profile.getVersionedUrl()), errorSummaryForSlicing(ei.getSliceInfo())));
+              bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.line(), ei.col(), ei.getPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_NOTSLICE, (profile == null ? "" : "defined in the profile " + profile.getVersionedUrl()), errorSummaryForSlicing(ei.getSliceInfo())));
             }
           } else {
             // Don't raise this if we're in an abstract profile, like Resource
             if (!childDefinitions.getSource().getAbstract()) {
-              bh.see(rule(errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, ei.line(), ei.col(), ei.getPath(), (ei.getDefinition() != null), I18nConstants.VALIDATION_VAL_PROFILE_NOTALLOWED, profile.getVersionedUrl()));
+              bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, ei.line(), ei.col(), ei.getPath(), (ei.getDefinition() != null), I18nConstants.VALIDATION_VAL_PROFILE_NOTALLOWED, profile.getVersionedUrl()));
             }
           }
         }
@@ -8769,10 +8540,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
         if (!ExtensionUtilities.readBoolExtension(profile, "http://hl7.org/fhir/StructureDefinition/structuredefinition-xml-no-order", "http://hl7.org/fhir/tools/StructureDefinition/xml-no-order")) {
           boolean bok = (ei.getDefinition() == null) || (ei.getIndex() >= last) || isXmlAttr || ei.getElement().isIgnorePropertyOrder();
-          bh.see(rule(errors, NO_RULE_DATE, IssueType.INVALID, ei.line(), ei.col(), ei.getPath(), bok, I18nConstants.VALIDATION_VAL_PROFILE_OUTOFORDER, profile.getVersionedUrl(), ei.getName(), lastei == null ? "(null)" : lastei.getName()));
+          bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.line(), ei.col(), ei.getPath(), bok, I18nConstants.VALIDATION_VAL_PROFILE_OUTOFORDER, profile.getVersionedUrl(), ei.getName(), lastei == null ? "(null)" : lastei.getName()));
         }
         if (ei.getSlice() != null && ei.getIndex() == last && ei.getSlice().getSlicing().getOrdered()) {
-          bh.see(rule(errors, NO_RULE_DATE, IssueType.INVALID, ei.line(), ei.col(), ei.getPath(), (ei.getDefinition() == null) || (ei.getSliceindex() >= lastSlice) || isXmlAttr, I18nConstants.VALIDATION_VAL_PROFILE_SLICEORDER, profile.getVersionedUrl(), ei.getName()));
+          bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.line(), ei.col(), ei.getPath(), (ei.getDefinition() == null) || (ei.getSliceindex() >= lastSlice) || isXmlAttr, I18nConstants.VALIDATION_VAL_PROFILE_SLICEORDER, profile.getVersionedUrl(), ei.getName()));
         }
         if (ei.getDefinition() == null || !isXmlAttr) {
           last = ei.getIndex();
@@ -8862,7 +8633,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
    * definition itself (not a profile on it), it isn't useful to tell the user it doesn't match a slice:
    * whether the extension is allowed there is checked separately, when the extension itself is validated.
    */
-  private boolean isGenericExtensionInExtensionDefinition(ElementInfo ei, StructureDefinition profile) {
+  private boolean isGenericExtensionInExtensionDefinition(ValidationFrame frame, ElementInfo ei, StructureDefinition profile) {
     if (profile == null || !"Extension".equals(profile.getType()) || profile.getDerivation() != TypeDerivationRule.CONSTRAINT
         || !"http://hl7.org/fhir/StructureDefinition/Extension".equals(profile.getBaseDefinitionNoVersion())) {
       return false;
@@ -8876,7 +8647,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       return false;
     }
     String u = url.contains("|") ? url.substring(0, url.indexOf("|")) : url;
-    StructureDefinition ex = getExtensionDefinition(profile, u);
+    StructureDefinition ex = getExtensionDefinition(frame, profile, u);
     if (ex == null) {
       return false;
     }
@@ -8894,7 +8665,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return false;
   }
 
-  public List<ElementInfo> listChildren(Element element, NodeStack stack) {
+  private List<ElementInfo> listChildren(Element element, NodeStack stack) {
     // 1. List the children, and remember their exact path (convenience)
     List<ElementInfo> children = new ArrayList<ElementInfo>();
     ChildIterator iter = new ChildIterator(this, stack.getLiteralPath(), element);
@@ -8904,11 +8675,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return children;
   }
 
-  public boolean checkInvariants(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, ElementDefinition definition, Element resource, Element element, NodeStack stack, boolean onlyNonInherited) throws FHIRException {
+  private boolean checkInvariants(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, ElementDefinition definition, Element resource, Element element, NodeStack stack, boolean onlyNonInherited) throws FHIRException {
     return checkInvariants(valContext, errors, stack.getLiteralPath(), profile, definition, null, null, resource, element, onlyNonInherited);
   }
 
-  public boolean matchSlice(ValidationContext valContext, List<ValidationMessage> errors, List<ValidationMessage> sliceInfo, StructureDefinition profile, NodeStack stack,
+  private boolean matchSlice(ValidationContext valContext, List<ValidationMessage> errors, List<ValidationMessage> sliceInfo, StructureDefinition profile, NodeStack stack,
     ElementDefinition slicer, List<ElementDefinition> slicerSlices, boolean unsupportedSlicing, List<String> problematicPaths, int sliceOffset, int i, StructureDefinition sd, ElementDefinition elementDefinition,
     boolean childUnsupportedSlicing, ElementInfo elementInfo, BooleanHolder bh) {
     boolean match = false;
@@ -8933,7 +8704,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
             elementInfo.setAdditionalSlice(true);
           }
         } catch (FHIRException e) {
-          rule(errors, NO_RULE_DATE, IssueType.PROCESSING, elementInfo.line(), elementInfo.col(), elementInfo.getPath(), false,  I18nConstants.SLICING_CANNOT_BE_EVALUATED, e.getMessage());
+          rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.PROCESSING, elementInfo.line(), elementInfo.col(), elementInfo.getPath(), false,  I18nConstants.SLICING_CANNOT_BE_EVALUATED, e.getMessage());
           bh.fail();
           unsupportedSlicing = true;
           childUnsupportedSlicing = true;
@@ -8955,7 +8726,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
           }
         }
       }
-      if (rule(errors, NO_RULE_DATE, IssueType.INVALID, elementInfo.line(), elementInfo.col(), elementInfo.getPath(), isOk, I18nConstants.VALIDATION_VAL_PROFILE_MATCHMULTIPLE, profile.getVersionedUrl(), (elementInfo.getDefinition() == null || !elementInfo.getDefinition().hasSliceName() ? "" : elementInfo.getDefinition().getSliceName()), (elementDefinition.hasSliceName() ? elementDefinition.getSliceName() : ""))) {
+      if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, elementInfo.line(), elementInfo.col(), elementInfo.getPath(), isOk, I18nConstants.VALIDATION_VAL_PROFILE_MATCHMULTIPLE, profile.getVersionedUrl(), (elementInfo.getDefinition() == null || !elementInfo.getDefinition().hasSliceName() ? "" : elementInfo.getDefinition().getSliceName()), (elementDefinition.hasSliceName() ? elementDefinition.getSliceName() : ""))) {
         if (update) {
           elementInfo.setDefinition(sd, elementDefinition);
           if (elementInfo.getSlice() == null) {
@@ -9067,9 +8838,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 
   private boolean checkInvariants(ValidationContext valContext, List<ValidationMessage> errors, String path, StructureDefinition profile, ElementDefinition ed, String typename, String typeProfile, Element resource, Element element, boolean onlyNonInherited) throws FHIRException, TimeoutException {
 
-    timeTracker.checkValidationTimeoutExceeded();
+    valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
 
-    if (noInvariantChecks) {
+    if (valContext.getFrame().getSettings().isNoInvariantChecks()) {
       return true;
     }
     
@@ -9077,11 +8848,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     for (ElementDefinitionConstraintComponent inv : ed.getConstraintList()) {
       if (inv.hasExpression() && (!onlyNonInherited || !inv.hasSource() || (!isInheritedProfile(profile, inv.getSource()) && !isInheritedProfile(ed.getTypeList(), inv.getSource(), profile)) )) {
         @SuppressWarnings("unchecked")
-        Map<ExecutedConstraintCacheKey, List<ValidationMessage>> invMap = executionId.equals(element.getUserString(EXECUTION_ID)) ? (Map<ExecutedConstraintCacheKey, List<ValidationMessage>>) element.getUserData(EXECUTED_CONSTRAINT_LIST) : null;
+        Map<ExecutedConstraintCacheKey, List<ValidationMessage>> invMap = valContext.getFrame().getExecutionId().equals(element.getUserString(EXECUTION_ID)) ? (Map<ExecutedConstraintCacheKey, List<ValidationMessage>>) element.getUserData(EXECUTED_CONSTRAINT_LIST) : null;
         if (invMap == null) {
           invMap = new HashMap<>();
           element.setUserData(EXECUTED_CONSTRAINT_LIST, invMap);
-          element.setUserData(EXECUTION_ID, executionId);
+          element.setUserData(EXECUTION_ID, valContext.getFrame().getExecutionId());
         }
         List<ValidationMessage> invErrors = null;
         // We key based on inv.expression rather than inv.key because expressions can change in derived profiles and aren't guaranteed to be consistent across profiles.
@@ -9133,7 +8904,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return false;
   }
 
-  public boolean checkInvariant(ValidationContext valContext, List<ValidationMessage> errors, String path, StructureDefinition profile, Element resource, Element element, ElementDefinitionConstraintComponent inv) throws FHIRException {
+  private boolean checkInvariant(ValidationContext valContext, List<ValidationMessage> errors, String path, StructureDefinition profile, Element resource, Element element, ElementDefinitionConstraintComponent inv) throws FHIRException {
     if (IsExemptInvariant(path, element, inv)) {
       return true;
     }
@@ -9150,10 +8921,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         String expr = FHIRPathExpressionFixer.fixExpr(inv.getExpression(), inv.getKey(), context.getFHIRVersion());
         n = fpe.parse(expr);
       } catch (FHIRException e) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, false, I18nConstants.PROBLEM_PROCESSING_EXPRESSION__IN_PROFILE__PATH__, inv.getExpression(), profile.getVersionedUrl(), path, e.getMessage()) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, false, I18nConstants.PROBLEM_PROCESSING_EXPRESSION__IN_PROFILE__PATH__, inv.getExpression(), profile.getVersionedUrl(), path, e.getMessage()) && ok;
         return false;
       }
-      timeTracker.fpe(t);
+      valContext.getFrame().getTimeTracker().fpe(t);
       inv.setUserData(UserDataNames.validator_expression_cache, n);
     }
     
@@ -9164,24 +8935,24 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     try {
       long t = System.nanoTime();
       invOK = fpe.evaluateToBoolean(valContext, resource, valContext.getRootResource(), element, n);
-      timeTracker.fpe(t);
+      valContext.getFrame().getTimeTracker().fpe(t);
       msg = fpe.forLog();
     } catch (Exception ex) {
       invOK = false;
       msg = /*ex.getClass().getName()+": "+*/ ex.getMessage();
-      if (settings.isDebug()) {
+      if (valContext.getFrame().getSettings().isDebug()) {
           ex.printStackTrace();
       }
     }
     if (!invOK) {
-      if (wantInvariantInMessage) {
+      if (valContext.getFrame().getSettings().isWantInvariantInMessage()) {
         msg = msg + " (inv = " + n.toString() + ")";
       }
       if (!Utilities.noString(msg)) {
         msg = msg + " (log: " + msg + ")";
       }
       String msgId = null;
-      String mSrc = settings.isForPublication() ? inv.getHuman() + " ("+inv.getExpression()+")" : inv.getHuman();
+      String mSrc = valContext.getFrame().getSettings().isForPublication() ? inv.getHuman() + " ("+inv.getExpression()+")" : inv.getHuman();
       String id = determineId(path, element);
       if (inv.hasSource()) {
         if (id != null) {
@@ -9203,16 +8974,16 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       if (inv.hasExtension(ExtensionDefinitions.EXT_BEST_PRACTICE) &&
         ExtensionUtilities.readBooleanExtension(inv, ExtensionDefinitions.EXT_BEST_PRACTICE)) {
         msg = msg +" (Best Practice Recommendation)";
-        if (settings.getBpWarnings() == BestPracticeWarningLevel.Hint)
-          hintInv(errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, invOK, msg, invId, msgId);
-        else if (/*bpWarnings == null || */ settings.getBpWarnings() == BestPracticeWarningLevel.Warning)
-          warningInv(errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, invOK, msg, invId, msgId);
-        else if (settings.getBpWarnings() == BestPracticeWarningLevel.Error)
-          ok = ruleInv(errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, invOK, msg, invId, msgId) && ok;
+        if (valContext.getFrame().getSettings().getBpWarnings() == BestPracticeWarningLevel.Hint)
+          hintInv(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, invOK, msg, invId, msgId);
+        else if (/*bpWarnings == null || */ valContext.getFrame().getSettings().getBpWarnings() == BestPracticeWarningLevel.Warning)
+          warningInv(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, invOK, msg, invId, msgId);
+        else if (valContext.getFrame().getSettings().getBpWarnings() == BestPracticeWarningLevel.Error)
+          ok = ruleInv(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, invOK, msg, invId, msgId) && ok;
       } else if (inv.getSeverity() == ConstraintSeverity.ERROR) {
-        ok = ruleInv(errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, invOK, msg, invId, msgId) && ok;
+        ok = ruleInv(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, invOK, msg, invId, msgId) && ok;
       } else if (inv.getSeverity() == ConstraintSeverity.WARNING) {
-        warningInv(errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, invOK, msg, invId, msgId);
+        warningInv(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVARIANT, element.line(), element.col(), path, invOK, msg, invId, msgId);
       }
     }
     return ok;
@@ -9232,7 +9003,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   private boolean validateResource(ValidationContext valContext, List<ValidationMessage> errors, Element resource,
                                    Element element, StructureDefinition defn, IdStatus idstatus, NodeStack stack, ResourcePercentageLogger pct, ValidationMode mode, boolean forReference, boolean fromContained) throws FHIRException, TimeoutException {
 
-    timeTracker.checkValidationTimeoutExceeded();
+    valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
 
     boolean ok = true;    
     // check here if we call validation policy here, and then change it to the new interface
@@ -9246,9 +9017,9 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       defn = element.getProperty().getStructure();
       if (defn == null)
         defn =profileUtilities.findProfileStr("http://hl7.org/fhir/StructureDefinition/" + resourceName, defn);
-      timeTracker.sd(t);
+      valContext.getFrame().getTimeTracker().sd(t);
       //check exists
-      rok = rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.addToLiteralPath(resourceName),
+      rok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.addToLiteralPath(resourceName),
         defn != null, I18nConstants.VALIDATION_VAL_PROFILE_NODEFINITION, resourceName);
       ok = rok && ok;
     }
@@ -9268,18 +9039,18 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       // todo: not clear what we should do with regard to logical models - should they have ids? Should we check anything?
       if (element.getProperty().getStructure().getKind() != StructureDefinitionKind.LOGICAL) {
         if (idstatus == IdStatus.REQUIRED && (element.getNamedChild(ID, false) == null)) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.RESOURCE_RES_ID_MISSING) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.RESOURCE_RES_ID_MISSING) && ok;
         } else if (idstatus == IdStatus.PROHIBITED && (element.getNamedChild(ID, false) != null)) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.RESOURCE_RES_ID_PROHIBITED) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.RESOURCE_RES_ID_PROHIBITED) && ok;
         }
         if (element.getNamedChild(ID, false) != null) {
           Element eid = element.getNamedChild(ID, false);
           if (eid.getProperty() != null && eid.getProperty().getDefinition() != null && eid.getProperty().getDefinition().getBase().getPath().equals("Resource.id")) {
             NodeStack ns = stack.push(eid, -1, eid.getProperty().getDefinition(), null);
             if (eid.primitiveValue() != null && eid.primitiveValue().length() > 64) {
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, eid.line(), eid.col(), ns.getLiteralPath(), false, I18nConstants.RESOURCE_RES_ID_MALFORMED_LENGTH, eid.primitiveValue().length()) && ok;
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, eid.line(), eid.col(), ns.getLiteralPath(), false, I18nConstants.RESOURCE_RES_ID_MALFORMED_LENGTH, eid.primitiveValue().length()) && ok;
             } else {
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, eid.line(), eid.col(), ns.getLiteralPath(), FormatUtilities.isValidId(eid.primitiveValue()), I18nConstants.RESOURCE_RES_ID_MALFORMED_CHARS, eid.primitiveValue()) && ok;
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, eid.line(), eid.col(), ns.getLiteralPath(), FormatUtilities.isValidId(eid.primitiveValue()), I18nConstants.RESOURCE_RES_ID_MALFORMED_CHARS, eid.primitiveValue()) && ok;
             }
           }
         }
@@ -9288,14 +9059,14 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
       if (element.hasExtension("http://hl7.org/fhir/tools/StructureDefinition/matchetype")) {
         Element ext = element.getExtension("http://hl7.org/fhir/tools/StructureDefinition/matchetype");
         isMatcheType = Utilities.existsInList(ext.getNamedChildValue("value"), "partial", "complete", "true");
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), matchetypeStatus != MatchetypeStatus.Disallowed, I18nConstants.RESOURCE_MATCHETYPE_DISALLOWED) && ok;        
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), valContext.getFrame().getSettings().getMatchetypeStatus() != MatchetypeStatus.Disallowed, I18nConstants.RESOURCE_MATCHETYPE_DISALLOWED) && ok;        
       } else {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), matchetypeStatus != MatchetypeStatus.Required, I18nConstants.RESOURCE_MATCHETYPE_REQUIRED) && ok;        
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), valContext.getFrame().getSettings().getMatchetypeStatus() != MatchetypeStatus.Required, I18nConstants.RESOURCE_MATCHETYPE_REQUIRED) && ok;        
       }
       valContext.setMatchetype(isMatcheType);
       
       // validate
-      if (rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), checkResourceName(defn, resourceName, element.getFormat()), I18nConstants.VALIDATION_VAL_PROFILE_WRONGTYPE,
+      if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), checkResourceName(defn, resourceName, element.getFormat()), I18nConstants.VALIDATION_VAL_PROFILE_WRONGTYPE,
           defn.getType(), resourceName, defn.getVersionedUrl())) {
         ok = start(valContext, errors, element, element, defn, stack, pct, mode, fromContained) && ok; // root is both definition and type
       } else {
@@ -9306,7 +9077,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         ok = checkContainedReferences(valContext, errors, element, stack) && ok;
       }
     }
-    if (testMode && ok == hasErrors(errors)) {
+    if (valContext.getFrame().getSettings().isTestMode() && ok == hasErrors(errors)) {
       throw new Error("ok is wrong. ok = "+ok+", errors = "+errorIds(stack.getLiteralPath(), ok, errors));
     }
     return ok;
@@ -9325,7 +9096,7 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
         // We collected all the internal references in sets on the resource and the contained resources
         int i = 0;
         for (Element contained : containedList) {
-          ok = checkContainedReferences(errors, stack, ok, baseRefs, containedList, i, contained);
+          ok = checkContainedReferences(valContext.getFrame(), errors, stack, ok, baseRefs, containedList, i, contained);
           i++;
         }
       }
@@ -9333,12 +9104,12 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return ok;
   }
 
-  private boolean checkContainedReferences(List<ValidationMessage> errors, NodeStack stack, boolean ok,
+  private boolean checkContainedReferences(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, boolean ok,
       Set<String> baseRefs, List<Element> containedList, int i, Element contained) {
     NodeStack n = stack.push(contained, i, null, null);
     boolean found = isReferencedFromBase(contained, baseRefs, containedList, new ArrayList<>());
 
-    ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, n, found, I18nConstants.CONTAINED_ORPHAN_DOM3, contained.getIdBase()) && ok;
+    ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, n, found, I18nConstants.CONTAINED_ORPHAN_DOM3, contained.getIdBase()) && ok;
     return ok;
   }
 
@@ -9391,11 +9162,11 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return b.toString();
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from StructureDefinition type; FHIR type names are safe identifiers")
   private boolean typeMatchesDefn(String name, StructureDefinition defn) {
     if (defn.getKind() == StructureDefinitionKind.LOGICAL) {
       return name.equals(defn.getType()) || name.equals(defn.getName()) || name.equals(defn.getId());
     } else {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //Regex sourced from StructureDefinition type; FHIR type names are safe identifiers
       boolean nameMatchesType = name.matches(defn.getType());
       return nameMatchesType;
@@ -9416,10 +9187,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
   }
 
-  private boolean valueMatchesCriteria(Element value, ElementDefinition criteria, StructureDefinition profile) throws FHIRException {
+  private boolean valueMatchesCriteria(ValidationFrame frame, Element value, ElementDefinition criteria, StructureDefinition profile) throws FHIRException {
     if (criteria.hasFixed()) {
       List<ValidationMessage> msgs = new ArrayList<ValidationMessage>();
-      checkFixedValue(msgs, "{virtual}", value, criteria.getFixed(), profile.getVersionedUrl(), "value", null, false, profile.getVersionedUrl()+"#"+criteria.getId());
+      checkFixedValue(frame, msgs, "{virtual}", value, criteria.getFixed(), profile.getVersionedUrl(), "value", null, false, profile.getVersionedUrl()+"#"+criteria.getId());
       return msgs.size() == 0;
     } else if (criteria.hasBinding() && criteria.getBinding().getStrength() == BindingStrength.REQUIRED && criteria.getBinding().hasValueSet()) {
       throw new FHIRException(context.formatMessage(I18nConstants.UNABLE_TO_RESOLVE_SLICE_MATCHING__SLICE_MATCHING_BY_VALUE_SET_NOT_DONE));
@@ -9444,84 +9215,22 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return Calendar.getInstance().get(Calendar.YEAR);
   }
 
-
-  public long timeNoTX() {
-    return (timeTracker.getOverall() - timeTracker.getTxTime()) / 1000000;
-  }
-  public String reportTimes() {
-    String s = String.format("Times (ms): overall = %d, tx = %d, sd = %d, load = %d, fpe = %d, spec = %d, ai = %d",
-      timeTracker.getOverall() / 1000000, timeTracker.getTxTime() / 1000000, timeTracker.getSdTime() / 1000000,
-      timeTracker.getLoadTime() / 1000000, timeTracker.getFpeTime() / 1000000, timeTracker.getSpecTime() / 1000000, timeTracker.getAiTime() / 1000000);
-    timeTracker.reset();
-    return s;
-  }
-  public String reportTimesShort() {
-    String s = String.format("%d:%d:%d",
-      timeTracker.getOverall() / 1000000, timeTracker.getTxTime() / 1000000,
-      (timeTracker.getOverall() - timeTracker.getTxTime()) / 1000000);
-    timeTracker.reset();
-    return s;
-  }
-
-  public boolean isNoBindingMsgSuppressed() {
-    return noBindingMsgSuppressed;
-  }
-
-  public IResourceValidator setNoBindingMsgSuppressed(boolean noBindingMsgSuppressed) {
-    this.noBindingMsgSuppressed = noBindingMsgSuppressed;
-    return this;
-  }
-
-
-  public boolean isNoTerminologyChecks() {
-    return noTerminologyChecks;
-  }
-
-  public IResourceValidator setNoTerminologyChecks(boolean noTerminologyChecks) {
-    this.noTerminologyChecks = noTerminologyChecks;
-    return this;
-  }
-
-  public void checkAllInvariants() {
-    for (StructureDefinition sd : new ContextUtilities(context).allStructures()) {
-      if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
-        for (ElementDefinition ed : sd.getSnapshot().getElementList()) {
-          for (ElementDefinitionConstraintComponent inv : ed.getConstraintList()) {
-            if (inv.hasExpression()) {
-              try {
-                ExpressionNode n = (ExpressionNode) inv.getUserData(UserDataNames.validator_expression_cache);
-                if (n == null) {
-                  n = fpe.parse(FHIRPathExpressionFixer.fixExpr(inv.getExpression(), inv.getKey(), context.getFHIRVersion()));
-                  inv.setUserData(UserDataNames.validator_expression_cache, n);
-                }
-                fpe.check(null, "Resource", sd.getKind() == StructureDefinitionKind.RESOURCE ? sd.getType() : "DomainResource", ed.getPath(), n);
-              } catch (Exception e) {
-                log.error("Error processing structure [" + sd.getId() + "] path " + ed.getPath() + ":" + inv.getKey() + " ('" + inv.getExpression() + "'): " + e.getMessage(), e);
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
   private String tail(String path) {
     return path.substring(path.lastIndexOf(".") + 1);
   }
-  private String tryParse(String ref) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
+
+  private String tryParse(ValidationFrame frame, String ref) {
     String[] parts = ref.split("\\/");
     switch (parts.length) {
       case 1:
         return null;
       case 2:
-        return checkResourceType(parts[0]);
+        return checkResourceType(frame, parts[0]);
       default:
         if (parts[parts.length - 2].equals("_history") && parts.length >= 4)
-          return checkResourceType(parts[parts.length - 4]);
+          return checkResourceType(frame, parts[parts.length - 4]);
         else
-          return checkResourceType(parts[parts.length - 2]);
+          return checkResourceType(frame, parts[parts.length - 2]);
     }
   }
 
@@ -9535,8 +9244,8 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
   }
 
 
-  public ValidationResult checkCodeOnServer(NodeStack stack, ValueSet vs, String value, ValidationOptions options) {
-    String lang = getValidationOptionsLanguage(stack);
+  ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet vs, String value, ValidationOptions options) {
+    String lang = getValidationOptionsLanguage(frame, stack);
     return checkForInactive(filterOutSpecials(stack.getLiteralPath(), vs, context.validateCode(options.withLanguage(lang), value, vs)), new CodeType(value));
   }
 
@@ -9546,12 +9255,13 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     }
   }
 
-  public String getValidationOptionsLanguage(NodeStack stack) {
+  // public only because the type validators, which are in other packages, call it. Not part of the validator's API
+  public String getValidationOptionsLanguage(ValidationFrame frame, NodeStack stack) {
     if (stack.getWorkingLang() != null) {
       return stack.getWorkingLang();
     }
-    if (validationLanguage != null) {
-      return validationLanguage;
+    if (frame.getSettings().getValidationLanguage() != null) {
+      return frame.getSettings().getValidationLanguage();
     }
     if (context.getExpansionParameters() != null) {
       DataType lang = context.getExpansionParameters().getParameterValue("displayLanguage");
@@ -9565,23 +9275,20 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return Locale.US.toLanguageTag();
   }
   // no delay on this one? 
-  public ValidationResult checkCodeOnServer(NodeStack stack, String code, String system, String version, String display, boolean checkDisplay, StructureDefinition profile) {
-    String lang = getValidationOptionsLanguage(stack);
-    codingObserver.seeCode(stack, system, version, code, display);
-    return checkForInactive(filterOutSpecials(stack.getLiteralPath(), null, context.validateCode(settings.withLanguage(lang).withExternalSource(profile), system, version, code, checkDisplay ? display : null)), new Coding(system, version, code, display));
+  ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, String code, String system, String version, String display, boolean checkDisplay, StructureDefinition profile) {
+    String lang = getValidationOptionsLanguage(frame, stack);
+    return checkForInactive(filterOutSpecials(stack.getLiteralPath(), null, context.validateCode(frame.getSettings().withLanguage(lang).withExternalSource(profile), system, version, code, checkDisplay ? display : null)), new Coding(system, version, code, display));
   }
 
-  public ValidationResult checkCodeOnServer(NodeStack stack, ValueSet valueset, Coding c, StructureDefinition profile) {
-    codingObserver.seeCode(stack, c);
-    String lang = getValidationOptionsLanguage(stack);
-    return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(settings.withLanguage(lang).withExternalSource(profile).withUseClient(!ValueSetUtilities.isServerSide(c)), c, valueset)), c);
+  ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet valueset, Coding c, StructureDefinition profile) {
+    String lang = getValidationOptionsLanguage(frame, stack);
+    return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(frame.getSettings().withLanguage(lang).withExternalSource(profile).withUseClient(!ValueSetUtilities.isServerSide(c)), c, valueset)), c);
   }
 
-  public ValidationResult checkCodeOnServer(NodeStack stack, ValueSet valueset, CodeableConcept cc, StructureDefinition profile) throws CheckCodeOnServerException {
-    codingObserver.seeCode(stack, cc);
+  ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet valueset, CodeableConcept cc, StructureDefinition profile) throws CheckCodeOnServerException {
     try {
-      String lang = getValidationOptionsLanguage(stack);
-      return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(settings.withLanguage(lang).withExternalSource(profile).withUseClient(!ValueSetUtilities.hasServerSide(cc)), cc, valueset)), cc);
+      String lang = getValidationOptionsLanguage(frame, stack);
+      return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(frame.getSettings().withLanguage(lang).withExternalSource(profile).withUseClient(!ValueSetUtilities.hasServerSide(cc)), cc, valueset)), cc);
     } catch (Exception e) {
       throw new CheckCodeOnServerException(e);
     }
@@ -9652,37 +9359,10 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
 //    return res;
   }
 
-  public boolean isSecurityChecks() {
-    return securityChecks;
-  }
 
-  public void setSecurityChecks(boolean securityChecks) {
-    this.securityChecks = securityChecks;
-  }
-
-  @Override
-  public List<BundleValidationRule> getBundleValidationRules() {
-    return bundleValidationRules ;
-  }
-
-  public boolean isNoCheckAggregation() {
-    return noCheckAggregation;
-  }
-
-  public void setNoCheckAggregation(boolean noCheckAggregation) {
-    this.noCheckAggregation = noCheckAggregation;
-  }
 
  
-  public boolean isAllowDoubleQuotesInFHIRPath() {
-    return allowDoubleQuotesInFHIRPath;
-  }
-
-  public void setAllowDoubleQuotesInFHIRPath(boolean allowDoubleQuotesInFHIRPath) {
-    this.allowDoubleQuotesInFHIRPath = allowDoubleQuotesInFHIRPath;
-  }
-
-  public static Element setParents(Element element) {
+  private static Element setParents(Element element) {
     if (element != null && !element.hasParentForValidator()) {
       element.setParentForValidator(null);
       setParentsInner(element);
@@ -9690,79 +9370,22 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return element;
   }
   
-  public static Base setParentsBase(Base element) {
+  private static Base setParentsBase(Base element) {
     if (element instanceof Element) {
       setParents((Element) element);
     }
     return element;
   }
   
-  public static void setParentsInner(Element element) {
+  private static void setParentsInner(Element element) {
     for (Element child : element.getChildList()) {
       child.setParentForValidator(element);
       setParentsInner(child);
     }
   }
 
-  public void setQuestionnaireMode(QuestionnaireMode questionnaireMode) {
-    this.questionnaireMode = questionnaireMode;
-  }
-
-  public QuestionnaireMode getQuestionnaireMode() {
-    return questionnaireMode;
-  }
-
-  public boolean isWantCheckSnapshotUnchanged() {
-    return wantCheckSnapshotUnchanged;
-  }
-
-  public void setWantCheckSnapshotUnchanged(boolean wantCheckSnapshotUnchanged) {
-    this.wantCheckSnapshotUnchanged = wantCheckSnapshotUnchanged;
-  }
-
-
-  public boolean isNoUnicodeBiDiControlChars() {
-    return noUnicodeBiDiControlChars;
-  }
-
-  public void setNoUnicodeBiDiControlChars(boolean noUnicodeBiDiControlChars) {
-    this.noUnicodeBiDiControlChars = noUnicodeBiDiControlChars;
-  }
-
-
-
-  public HtmlInMarkdownCheck getHtmlInMarkdownCheck() {
-    return htmlInMarkdownCheck;
-  }
-
-  public void setHtmlInMarkdownCheck(HtmlInMarkdownCheck htmlInMarkdownCheck) {
-    this.htmlInMarkdownCheck = htmlInMarkdownCheck;
-  }
-
-  public boolean isLogProgress() {
-    return logProgress;
-  }
-
-  public void setLogProgress(boolean logProgress) {
-    this.logProgress = logProgress;
-  }
-
-  public boolean isTestMode() {
-    return testMode;
-  }
-
-  public void setTestMode(boolean testMode) {
-    this.testMode = testMode;
-  }
-  
-
-  public boolean isExample() {
-    return example;
-  }
-  
-  public IResourceValidator setExample(boolean example) {
-    this.example = example;
-    return this;
+  private boolean isExample(ValidationContext valContext) {
+    return valContext.getFrame().isExample();
   }
 
   public IDigitalSignatureServices getSignatureServices() {
@@ -9777,117 +9400,818 @@ public class InstanceValidator extends BaseValidator implements IResourceValidat
     return this.fetcher;
   }
 
-  public IResourceValidator setFetcher(IValidatorResourceFetcher value) {
+  public InstanceValidator setFetcher(IValidatorResourceFetcher value) {
     this.fetcher = value;
     return this;
   }
 
-  public boolean isUnknownCodeSystemsCauseErrors() {
-    return unknownCodeSystemsCauseErrors;
+//------- Deprecated interface to the InstanceValidator --------------------------
+  /*
+  This is fully functional if you are using the Instance Validator from a single thread.
+  The explicit thread-safe API above is preferred (though thread-safety is a work in progress)
+  and maybe deleted in the future
+   */
+  private ValidationFrame singleThreadFrame = null;
+  private boolean singleThreadExecuting = false;
+  private ValidatorSession singleThreadSession = null;
+  private ValidatorSettings singleThreadSettings = null;
+  private boolean singleThreadNoCheckAggregation;
+  private boolean singleThreadExample;
+  private ValidationTimeTracker singleThreadTimeTracker = new ValidationTimeTracker();
+
+  @Deprecated(forRemoval = true)
+  public List<ValidatedFragment> validatedContent;
+
+  private void checkSettings() {
+    if (singleThreadSettings == null) {
+      throw new FHIRException("Cannot mix modes on the InstanceValidator - attempt to use the settings but the validator was not created the old way ");
+    }
   }
 
-  public void setUnknownCodeSystemsCauseErrors(boolean unknownCodeSystemsCauseErrors) {
-    this.unknownCodeSystemsCauseErrors = unknownCodeSystemsCauseErrors;
+  private void checkSession() {
+    if (singleThreadSession == null) {
+      throw new FHIRException("Cannot mix modes on the InstanceValidator - attempt to use the session but the validator was not created the old way ");
+    }
   }
 
-  public boolean isNoExperimentalContent() {
-    return noExperimentalContent;
+  private ValidationFrame makeFrame(Object context, List<ValidationMessage> errors) {
+    if (singleThreadExecuting) {
+      throw new FHIRException("Attempt to reenter running Validator - this is not allowed");
+    }
+    checkSettings();
+    checkSession();
+    // as before the refactor: the resources seen and fetched are forgotten at the start of each call. The profile
+    // lookups and the status warnings last as long as the validator, as they always did
+    singleThreadSession.getFetchCache().clear();
+    singleThreadFrame = new ValidationFrame(singleThreadSettings, singleThreadSession, context, errors);
+    singleThreadFrame.setNoCheckAggregation(singleThreadNoCheckAggregation);
+    singleThreadFrame.setExample(singleThreadExample);
+    singleThreadTimeTracker = singleThreadFrame.getTimeTracker();
+    singleThreadExecuting = true;
+    return singleThreadFrame;
   }
 
-  public void setNoExperimentalContent(boolean noExperimentalContent) {
-    this.noExperimentalContent = noExperimentalContent;
+  private void closeFrame() {
+    singleThreadExecuting = false;
+    validatedContent = singleThreadFrame.getValidatedContent();
+    // we don't clear the frame - it remains to old information for us
   }
 
+  @Deprecated(forRemoval = true)
+  public long timeNoTX() {
+    return (singleThreadTimeTracker.getOverall() - singleThreadTimeTracker.getTxTime()) / 1000000;
+  }
+
+  @Deprecated(forRemoval = true)
+  public String reportTimes() {
+    String s = String.format("Times (ms): overall = %d, tx = %d, sd = %d, load = %d, fpe = %d, spec = %d, ai = %d",
+      singleThreadTimeTracker.getOverall() / 1000000, singleThreadTimeTracker.getTxTime() / 1000000, singleThreadTimeTracker.getSdTime() / 1000000,
+      singleThreadTimeTracker.getLoadTime() / 1000000, singleThreadTimeTracker.getFpeTime() / 1000000, singleThreadTimeTracker.getSpecTime() / 1000000, singleThreadTimeTracker.getAiTime() / 1000000);
+    singleThreadTimeTracker.reset();
+    return s;
+  }
+
+  @Deprecated(forRemoval = true)
+  public String reportTimesShort() {
+    String s = String.format("%d:%d:%d",
+      singleThreadTimeTracker.getOverall() / 1000000, singleThreadTimeTracker.getTxTime() / 1000000,
+      (singleThreadTimeTracker.getOverall() - singleThreadTimeTracker.getTxTime()) / 1000000);
+    singleThreadTimeTracker.reset();
+    return s;
+  }
+
+  @Deprecated(forRemoval = true)
   public void resetTimes() {
-    timeTracker.reset();   
+    singleThreadTimeTracker.reset();
   }
 
+  @Deprecated(forRemoval = true)
   public List<CodeAndTextValidationRequest> getTextsToCheck() {
-    return textsToCheck;
+    return singleThreadFrame == null ? new ArrayList<>() : singleThreadFrame.getTextsToCheck();
   }
 
-  public String getAIService() {
-    return aiService;
+  /**
+   * The definitions (url:STATUS - DEPRECATED, WITHDRAWN, RETIRED, Experimental) whose status this validator has
+   * already reported, so that each is reported only once. It's shared with the validators this one creates.
+   * <p>
+   * This is the live set, not a copy: a caller that reuses the outcome of an earlier validation instead of validating
+   * again (e.g. the IG publisher's -rapido mode) adds what that validation reported, so it isn't reported a second time
+   */
+  @Deprecated(forRemoval = true)
+  public Set<String> getStatusWarnings() {
+    return singleThreadSession == null ? new HashSet<>() : singleThreadSession.getStatusWarnings();
   }
 
-  public void setAIService(String aiService) {
-    this.aiService = aiService;
+  @Deprecated(forRemoval = true)
+  public void validate(Object context, List<ValidationMessage> errors, String initialPath, org.hl7.fhir.services.elementmodel.Element element) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      validate(frame, initialPath, element);
+    } finally {
+      closeFrame();
+    }
   }
 
-  public String getCacheFolder() {
-    return cacheFolder;
+  @Deprecated(forRemoval = true)
+  public void validate(Object context, List<ValidationMessage> errors, String initialPath, org.hl7.fhir.services.elementmodel.Element element, String profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      validate(frame, initialPath, element, profile);
+    } finally {
+      closeFrame();
+    }
   }
 
-  public void setCacheFolder(String cacheFolder) {
-    this.cacheFolder = cacheFolder;
+  @Deprecated(forRemoval = true)
+  public void validate(Object context, List<ValidationMessage> errors, String initialPath, org.hl7.fhir.services.elementmodel.Element element, List<StructureDefinition> profiles) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      validate(frame, initialPath, element, profiles);
+    } finally {
+      closeFrame();
+    }
   }
 
-  public MatchetypeStatus getMatchetypeStatus() {
-    return matchetypeStatus;
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, InputStream stream, FhirFormat format) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, stream, format);
+    } finally {
+      closeFrame();
+    }
   }
 
-  public void setMatchetypeStatus(MatchetypeStatus matchetypeStatus) {
-    this.matchetypeStatus = matchetypeStatus;
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, InputStream stream, FhirFormat format, String profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, stream, format, profile);
+    } finally {
+      closeFrame();
+    }
   }
 
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, InputStream stream, FhirFormat format, List<StructureDefinition> profiles) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, stream, format, profiles);
+    } finally {
+      closeFrame();
+    }
+  }
 
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.hl7.fhir.model.core.Resource resource) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, resource);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.hl7.fhir.model.core.Resource resource, String profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, resource, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.hl7.fhir.model.core.Resource resource, List<StructureDefinition> profiles) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, resource, profiles);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Element element) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, element);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Element element, String profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, element, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Element element, List<StructureDefinition> profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, element, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Document document) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, document);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Document document, String profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, document, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, org.w3c.dom.Document document, List<StructureDefinition> profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, document, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, JsonObject object) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, object);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, JsonObject object, String profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, object, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public org.hl7.fhir.services.elementmodel.Element validate(Object context, List<ValidationMessage> errors, JsonObject object, List<StructureDefinition> profile) throws FHIRException {
+    ValidationFrame frame = makeFrame(context, errors);
+    try {
+      return validate(frame, object, profile);
+    } finally {
+      closeFrame();
+    }
+  }
+
+  @Deprecated(forRemoval = true)
+  public InstanceValidator(@Nonnull IWorkerContext theContext, @Nullable IHostApplicationServices hostServices, @Nullable XVerExtensionManager xverManager, @Nullable ValidatorSession session, @Nonnull ValidatorSettings settings) {
+    this(theContext, hostServices, xverManager);
+    // as before the refactor: a validator created with no session makes its own
+    singleThreadSession = session != null ? session : new ValidatorSession();
+    singleThreadSettings = settings;
+  }
+
+  @Deprecated(forRemoval = true)
+  public void initializeFromParameters(InstanceValidatorParameters parameters) {
+    checkSettings();
+    singleThreadSettings.initializeFromParameters(parameters);
+  }
+
+  @Deprecated(forRemoval = true)
   @Override
-  public BestPracticeWarningLevel getBestPracticeWarningLevel() {
-    return settings.getBpWarnings();
+  public boolean isNoExtensibleWarnings() {
+    checkSettings();
+    return singleThreadSettings.isNoExtensibleWarnings();
   }
 
+  @Deprecated(forRemoval = true)
   @Override
-  public IResourceValidator setBestPracticeWarningLevel(BestPracticeWarningLevel value) {
-    settings.setBpWarnings(value);
+  public IResourceValidator setNoExtensibleWarnings(boolean noExtensibleWarnings) {
+    checkSettings();
+    singleThreadSettings.setNoExtensibleWarnings(noExtensibleWarnings);
     return this;
   }
 
+  @Deprecated(forRemoval = true)
+  @Override
+  public boolean isShowMessagesFromReferences() {
+    checkSettings();
+    return singleThreadSettings.isShowMessagesFromReferences();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public void setShowMessagesFromReferences(boolean showMessagesFromReferences) {
+    checkSettings();
+    singleThreadSettings.setShowMessagesFromReferences(showMessagesFromReferences);
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public boolean isNoInvariantChecks() {
+    checkSettings();
+    return singleThreadSettings.isNoInvariantChecks();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public IResourceValidator setNoInvariantChecks(boolean value) {
+    checkSettings();
+    singleThreadSettings.setNoInvariantChecks(value);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public boolean isWantInvariantInMessage() {
+    checkSettings();
+    return singleThreadSettings.isWantInvariantInMessage();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public IResourceValidator setWantInvariantInMessage(boolean wantInvariantInMessage) {
+    checkSettings();
+    singleThreadSettings.setWantInvariantInMessage(wantInvariantInMessage);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isHintAboutNonMustSupport() {
+    checkSettings();
+    return singleThreadSettings.isHintAboutNonMustSupport();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setHintAboutNonMustSupport(boolean hintAboutNonMustSupport) {
+    checkSettings();
+    singleThreadSettings.setHintAboutNonMustSupport(hintAboutNonMustSupport);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isAssumeValidRestReferences() {
+    checkSettings();
+    return singleThreadSettings.isAssumeValidRestReferences();
+  }
+
+  /**
+   * Infer the resource type of an unresolved RESTful reference (Patient/123) from its URL. This does not turn off
+   * checking that references resolve - that's the reference policy (setPolicyAdvisor). See
+   * InstanceValidatorParameters.assumeValidRestReferences
+   */
+  @Deprecated(forRemoval = true)
+  public void setAssumeValidRestReferences(boolean value) {
+    checkSettings();
+    singleThreadSettings.setAssumeValidRestReferences(value);
+  }
+
+  @Deprecated(forRemoval = true)
+  public Boolean getEnforceAggregationOutsideBundles() {
+    checkSettings();
+    return singleThreadSettings.getEnforceAggregationOutsideBundles();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setEnforceAggregationOutsideBundles(Boolean value) {
+    checkSettings();
+    singleThreadSettings.setEnforceAggregationOutsideBundles(value);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isAllowComments() {
+    checkSettings();
+    return singleThreadSettings.isAllowComments();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setAllowComments(boolean allowComments) {
+    checkSettings();
+    singleThreadSettings.setAllowComments(allowComments);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isCrumbTrails() {
+    checkSettings();
+    return singleThreadSettings.isCrumbTrails();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setCrumbTrails(boolean crumbTrails) {
+    checkSettings();
+    singleThreadSettings.setCrumbTrails(crumbTrails);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isDoImplicitFHIRPathStringConversion() {
+    checkSettings();
+    return singleThreadSettings.isDoImplicitFHIRPathStringConversion();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setDoImplicitFHIRPathStringConversion(boolean doImplicitFHIRPathStringConversion) {
+    checkSettings();
+    singleThreadSettings.setDoImplicitFHIRPathStringConversion(doImplicitFHIRPathStringConversion);
+  }
+
+  /**
+   * Whether FHIR type names in FHIRPath is, as and ofType match whatever their case (String is FHIR.string): see
+   * FHIRPathEngine.setFhirPathTypesCaseInsensitive. Strongly discouraged - other FHIRPath engines won't do this
+   */
+  @Deprecated(forRemoval = true)
+  public boolean isFhirPathTypesCaseInsensitive() {
+    checkSettings();
+    return singleThreadSettings.isFhirPathTypesCaseInsensitive();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setFhirPathTypesCaseInsensitive(boolean fhirPathTypesCaseInsensitive) {
+    checkSettings();
+    singleThreadSettings.setFhirPathTypesCaseInsensitive(fhirPathTypesCaseInsensitive);
+  }
+
+  @Deprecated(forRemoval = true)
+  public List<String> getExtensionDomains() {
+    checkSettings();
+    return singleThreadSettings.getExtensionDomains();
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isAnyExtensionsAllowed() {
+    checkSettings();
+    return singleThreadSettings.isAnyExtensionsAllowed();
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isErrorForUnknownProfiles() {
+    checkSettings();
+    return singleThreadSettings.isErrorForUnknownProfiles();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setErrorForUnknownProfiles(boolean errorForUnknownProfiles) {
+    checkSettings();
+    singleThreadSettings.setErrorForUnknownProfiles(errorForUnknownProfiles);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isSuppressLoincSnomedMessages() {
+    checkSettings();
+    return singleThreadSettings.isSuppressLoincSnomedMessages();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setAnyExtensionsAllowed(boolean anyExtensionsAllowed) {
+    checkSettings();
+    singleThreadSettings.setAnyExtensionsAllowed(anyExtensionsAllowed);
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setSuppressLoincSnomedMessages(boolean suppressLoincSnomedMessages) {
+    checkSettings();
+    singleThreadSettings.setSuppressLoincSnomedMessages(suppressLoincSnomedMessages);
+  }
+
+  @Deprecated(forRemoval = true)
+  public IdStatus getResourceIdRule() {
+    checkSettings();
+    return singleThreadSettings.getResourceIdRule();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setResourceIdRule(IdStatus resourceIdRule) {
+    checkSettings();
+    singleThreadSettings.setResourceIdRule(resourceIdRule);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isNoBindingMsgSuppressed() {
+    checkSettings();
+    return singleThreadSettings.isNoBindingMsgSuppressed();
+  }
+
+  @Deprecated(forRemoval = true)
+  public IResourceValidator setNoBindingMsgSuppressed(boolean noBindingMsgSuppressed) {
+    checkSettings();
+    singleThreadSettings.setNoBindingMsgSuppressed(noBindingMsgSuppressed);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isNoTerminologyChecks() {
+    checkSettings();
+    return singleThreadSettings.isNoTerminologyChecks();
+  }
+
+  @Deprecated(forRemoval = true)
+  public IResourceValidator setNoTerminologyChecks(boolean noTerminologyChecks) {
+    checkSettings();
+    singleThreadSettings.setNoTerminologyChecks(noTerminologyChecks);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isSecurityChecks() {
+    checkSettings();
+    return singleThreadSettings.isSecurityChecks();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setSecurityChecks(boolean securityChecks) {
+    checkSettings();
+    singleThreadSettings.setSecurityChecks(securityChecks);
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public List<BundleValidationRule> getBundleValidationRules() {
+    checkSettings();
+    return singleThreadSettings.getBundleValidationRules();
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isNoCheckAggregation() {
+    checkSettings();
+    return singleThreadNoCheckAggregation;
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setNoCheckAggregation(boolean noCheckAggregation) {
+    this.singleThreadNoCheckAggregation = noCheckAggregation;
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isAllowDoubleQuotesInFHIRPath() {
+    checkSettings();
+    return singleThreadSettings.isAllowDoubleQuotesInFHIRPath();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setAllowDoubleQuotesInFHIRPath(boolean allowDoubleQuotesInFHIRPath) {
+    checkSettings();
+    singleThreadSettings.setAllowDoubleQuotesInFHIRPath(allowDoubleQuotesInFHIRPath);
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setQuestionnaireMode(QuestionnaireMode questionnaireMode) {
+    checkSettings();
+    singleThreadSettings.setQuestionnaireMode(questionnaireMode);
+  }
+
+  @Deprecated(forRemoval = true)
+  public QuestionnaireMode getQuestionnaireMode() {
+    checkSettings();
+    return singleThreadSettings.getQuestionnaireMode();
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isWantCheckSnapshotUnchanged() {
+    checkSettings();
+    return singleThreadSettings.isWantCheckSnapshotUnchanged();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setWantCheckSnapshotUnchanged(boolean wantCheckSnapshotUnchanged) {
+    checkSettings();
+    singleThreadSettings.setWantCheckSnapshotUnchanged(wantCheckSnapshotUnchanged);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isNoUnicodeBiDiControlChars() {
+    checkSettings();
+    return singleThreadSettings.isNoUnicodeBiDiControlChars();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setNoUnicodeBiDiControlChars(boolean noUnicodeBiDiControlChars) {
+    checkSettings();
+    singleThreadSettings.setNoUnicodeBiDiControlChars(noUnicodeBiDiControlChars);
+  }
+
+  @Deprecated(forRemoval = true)
+  public HtmlInMarkdownCheck getHtmlInMarkdownCheck() {
+    checkSettings();
+    return singleThreadSettings.getHtmlInMarkdownCheck();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setHtmlInMarkdownCheck(HtmlInMarkdownCheck htmlInMarkdownCheck) {
+    checkSettings();
+    singleThreadSettings.setHtmlInMarkdownCheck(htmlInMarkdownCheck);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isLogProgress() {
+    checkSettings();
+    return singleThreadSettings.isLogProgress();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setLogProgress(boolean logProgress) {
+    checkSettings();
+    singleThreadSettings.setLogProgress(logProgress);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isTestMode() {
+    checkSettings();
+    return singleThreadSettings.isTestMode();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setTestMode(boolean testMode) {
+    checkSettings();
+    singleThreadSettings.setTestMode(testMode);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isExample() {
+    checkSettings();
+    return singleThreadExample;
+  }
+
+  @Deprecated(forRemoval = true)
+  public IResourceValidator setExample(boolean example) {
+    checkSettings();
+    singleThreadExample = example;
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isUnknownCodeSystemsCauseErrors() {
+    checkSettings();
+    return singleThreadSettings.isUnknownCodeSystemsCauseErrors();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setUnknownCodeSystemsCauseErrors(boolean unknownCodeSystemsCauseErrors) {
+    checkSettings();
+    singleThreadSettings.setUnknownCodeSystemsCauseErrors(unknownCodeSystemsCauseErrors);
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isNoExperimentalContent() {
+    checkSettings();
+    return singleThreadSettings.isNoExperimentalContent();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setNoExperimentalContent(boolean noExperimentalContent) {
+    checkSettings();
+    singleThreadSettings.setNoExperimentalContent(noExperimentalContent);
+  }
+
+  @Deprecated(forRemoval = true)
   @Override
   public boolean isForPublication() {
-    return settings.isForPublication();
+    checkSettings();
+    return singleThreadSettings.isForPublication();
   }
 
+  @Deprecated(forRemoval = true)
   @Override
   public IResourceValidator setForPublication(boolean forPublication) {
-    settings.setForPublication(forPublication);
+    checkSettings();
+    singleThreadSettings.setForPublication(forPublication);
     return this;
   }
 
+  @Deprecated(forRemoval = true)
   @Override
   public List<UsageContext> getUsageContexts() {
-    return settings.getUsageContexts();
+    checkSettings();
+    return singleThreadSettings.getUsageContexts();
   }
 
+  @Deprecated(forRemoval = true)
   @Override
   public boolean isWarnOnDraftOrExperimental() {
-    return settings.isWarnOnDraftOrExperimental();
+    checkSettings();
+    return singleThreadSettings.isWarnOnDraftOrExperimental();
   }
 
+  @Deprecated(forRemoval = true)
   @Override
   public IResourceValidator setWarnOnDraftOrExperimental(boolean warnOnDraftOrExperimental) {
-    settings.setWarnOnDraftOrExperimental(warnOnDraftOrExperimental);
+    checkSettings();
+    singleThreadSettings.setWarnOnDraftOrExperimental(warnOnDraftOrExperimental);
     return this;
   }
 
+  @Deprecated(forRemoval = true)
   @Override
   public boolean isAllowExamples() {
-    return settings.isAllowExamples();
+    checkSettings();
+    return singleThreadSettings.isAllowExamplesInReferences();
   }
 
+  @Deprecated(forRemoval = true)
   @Override
   public void setAllowExamples(boolean value) {
-    settings.setAllowExamples(value);
+    checkSettings();
+    singleThreadSettings.setAllowExamplesInReferences(value);
   }
 
+  @Deprecated(forRemoval = true)
   @Override
   public Coding getJurisdiction() {
-    return settings.getJurisdiction(); 
+    checkSettings();
+    return singleThreadSettings.getJurisdiction();
   }
 
+  @Deprecated(forRemoval = true)
   @Override
   public IResourceValidator setJurisdiction(Coding jurisdiction) {
-    settings.setJurisdiction(jurisdiction);
+    checkSettings();
+    singleThreadSettings.setJurisdiction(jurisdiction);
     return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  public String getAIService() {
+    checkSettings();
+    return singleThreadSettings.getAiService();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setAIService(String aiService) {
+    checkSettings();
+    singleThreadSettings.setAiService(aiService);
+  }
+
+  @Deprecated(forRemoval = true)
+  public String getCacheFolder() {
+    checkSettings();
+    return singleThreadSettings.getCacheFolder();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setCacheFolder(String cacheFolder) {
+    checkSettings();
+    singleThreadSettings.setCacheFolder(cacheFolder);
+  }
+
+  @Deprecated(forRemoval = true)
+  public MatchetypeStatus getMatchetypeStatus() {
+    checkSettings();
+    return singleThreadSettings.getMatchetypeStatus();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setMatchetypeStatus(MatchetypeStatus matchetypeStatus) {
+    checkSettings();
+    singleThreadSettings.setMatchetypeStatus(matchetypeStatus);
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public BestPracticeWarningLevel getBestPracticeWarningLevel() {
+    checkSettings();
+    return singleThreadSettings.getBpWarnings();
+  }
+
+  @Deprecated(forRemoval = true)
+  @Override
+  public IResourceValidator setBestPracticeWarningLevel(BestPracticeWarningLevel value) {
+    checkSettings();
+    singleThreadSettings.setBpWarnings(value);
+    return this;
+  }
+
+  @Deprecated(forRemoval = true)
+  public boolean isAllowXsiLocation() {
+    checkSettings();
+    return singleThreadSettings.isAllowXsiLocation();
+  }
+
+  @Deprecated(forRemoval = true)
+  public void setAllowXsiLocation(boolean allowXsiLocation) {
+    checkSettings();
+    singleThreadSettings.setAllowXsiLocation(allowXsiLocation);
+  }
+
+  @Deprecated(forRemoval = true)
+  public ValidatorSettings getSettings() {
+    checkSettings();
+    return singleThreadSettings;
   }
 
 }

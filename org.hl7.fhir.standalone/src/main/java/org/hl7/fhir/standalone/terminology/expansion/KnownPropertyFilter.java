@@ -3,7 +3,6 @@ package org.hl7.fhir.standalone.terminology.expansion;
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetFilterComponent;
-import org.hl7.fhir.standalone.terminology.expansion.ConceptFilter;
 
 import java.util.List;
 

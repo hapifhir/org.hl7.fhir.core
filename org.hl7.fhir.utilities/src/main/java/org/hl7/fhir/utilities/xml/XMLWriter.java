@@ -31,13 +31,12 @@ package org.hl7.fhir.utilities.xml;
 
 
 
+import org.hl7.fhir.utilities.ElementDecoration;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
-
-import org.hl7.fhir.utilities.ElementDecoration;
-
 import javax.xml.XMLConstants;
 
 /**

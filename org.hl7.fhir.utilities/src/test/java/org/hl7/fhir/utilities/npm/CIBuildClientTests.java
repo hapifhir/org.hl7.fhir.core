@@ -72,6 +72,35 @@ public class CIBuildClientTests {
     assertThat(server.getRequestCount()).isEqualTo(0);
   }
 
+  /** a package the build server has no build of: the error names the server, not its whole list of builds */
+  @Test
+  void aPackageWithNoBuildIsReported() {
+    MockWebServer server = new MockWebServer();
+    CIBuildClient ciBuildClient = getCiBuildClient(server);
+    enqueueJson(server, dummyQas);
+    org.hl7.fhir.exceptions.FHIRException e = org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class,
+      () -> ciBuildClient.loadFromCIBuild("my.other.package", null));
+    assertThat(e.getMessage()).isEqualTo("The package 'my.other.package' has no entry on the current build server (" + ciBuildClient.getRootUrl() + ")");
+  }
+
+  /** the list of builds can't be read (the server is down): the error says so, rather than that the package has no build */
+  @Test
+  void anUnreadableBuildListIsReported() {
+    MockWebServer server = new MockWebServer();
+    CIBuildClient ciBuildClient = getCiBuildClient(server);
+    // every request (the HTTP layer's retries, and the client's try again a second later)
+    server.setDispatcher(new okhttp3.mockwebserver.Dispatcher() {
+      @Override
+      public MockResponse dispatch(okhttp3.mockwebserver.RecordedRequest request) {
+        return new MockResponse().setResponseCode(503);
+      }
+    });
+    org.hl7.fhir.exceptions.FHIRException e = org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class,
+      () -> ciBuildClient.loadFromCIBuild(DUMMY_PACKAGE, null));
+    assertThat(e.getMessage()).startsWith("Unable to load the package '" + DUMMY_PACKAGE + "' from the current build server: the list of builds at "
+      + ciBuildClient.getRootUrl() + "/ig/qas.json could not be read (");
+  }
+
   @Test
   public void testOnlyOneQasQueryUnderRefreshThreshold() throws IOException, InterruptedException {
     MockWebServer server = new MockWebServer();

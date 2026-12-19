@@ -1,11 +1,11 @@
 package org.hl7.fhir.dstu3.support.utils.client.network;
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.http.HTTPHeader;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.http.HTTPHeader;
 
 /**
  * Generic Implementation of Client Headers.

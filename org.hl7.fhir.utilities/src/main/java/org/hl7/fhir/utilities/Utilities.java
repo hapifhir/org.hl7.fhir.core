@@ -1,6 +1,12 @@
 package org.hl7.fhir.utilities;
 
-import static org.apache.commons.lang3.StringUtils.isBlank;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.apache.http.client.utils.URLEncodedUtils;
+import org.apache.http.message.BasicNameValuePair;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.regex.RegexConstants;
+import org.hl7.fhir.utilities.settings.FhirSettings;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -25,17 +31,9 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import javax.annotation.Nullable;
 
-import org.apache.http.client.utils.URLEncodedUtils;
-import org.apache.http.message.BasicNameValuePair;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.regex.RegexConstants;
-import org.hl7.fhir.utilities.settings.FhirSettings;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 
 public class Utilities {
 
@@ -140,8 +138,7 @@ public class Utilities {
     }
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //bounded character class, safe
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
   public static boolean isValidId(String id) {
     return id.matches(RegexConstants.ID_REGEX);
   }
@@ -1020,9 +1017,9 @@ public class Utilities {
   }
 
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, safe")
   public static boolean isURL(String s) {
     //TODO Check if this can be replaced with RegexConstants.URL_REGEX
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //anchored, safe
     boolean ok = s.matches("^http(s{0,1})://[a-zA-Z0-9_/\\-\\.]+\\.([A-Za-z/]{2,5})[a-zA-Z0-9_/\\&\\?\\=\\-\\.\\~\\%]*");
     return ok;
@@ -1607,8 +1604,6 @@ public class Utilities {
    * @return
    */
   public static String fhirPathToXPath(String path) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p = path.split("\\.");
     CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(".");
     int i = 0;
@@ -1940,8 +1935,6 @@ public class Utilities {
       value = value.substring(0, value.indexOf("e"));
     }
     if (value.contains(".")) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] decimalParts = value.split("\\.");
       return decimalParts[1].length();
     } else {
@@ -1998,8 +1991,7 @@ public class Utilities {
     return res;
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //anchored, bounded, safe
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, bounded, safe")
   public static boolean isValidCRName(String name) {
     return name != null && name.matches("[A-Z]([A-Za-z0-9_]){1,254}");
   }
@@ -2192,9 +2184,9 @@ public class Utilities {
     return ret;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regexes sourced from known callers; reviewed in MappingAssistant")
   public static List<String> splitStrings(String src, String regex) {
     List<String> ret = new ArrayList<>();
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regexes sourced from known callers; reviewed in MappingAssistant
     String[] parts = src.split(regex);
     for (String m : parts) {
@@ -2256,8 +2248,8 @@ public class Utilities {
     return Utilities.startsWithInList(s.replace("http://", "https://"), FhirSettings.getTxFhirProduction(), FhirSettings.getTxFhirDevelopment(), FhirSettings.getTxFhirLocal());
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public static String[] splitLines(String txt) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = txt.split("\\r?\\n|\\r");
     return lines;

@@ -6,7 +6,6 @@ import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionConstraintComp
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.StructureDefinition;
-
 import org.hl7.fhir.utilities.VersionUtilities;
 
 /**

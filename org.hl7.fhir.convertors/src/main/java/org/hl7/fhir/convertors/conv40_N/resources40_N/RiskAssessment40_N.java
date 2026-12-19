@@ -1,6 +1,5 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.VersionConvertorConstants;
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Annotation40_N;
@@ -8,12 +7,12 @@ import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcep
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Decimal40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4.model.RiskAssessment;
-import org.hl7.fhir.model.core.CodeableReference;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Enumerations;
+import org.hl7.fhir.r4.model.RiskAssessment;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

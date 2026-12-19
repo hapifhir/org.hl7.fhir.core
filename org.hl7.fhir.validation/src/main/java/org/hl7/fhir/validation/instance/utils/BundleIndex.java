@@ -3,9 +3,9 @@ package org.hl7.fhir.validation.instance.utils;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.UserDataNames;
 
-import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.*;
 
 /**
  * An index of the entries in a bundle, so that references between entries can be

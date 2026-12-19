@@ -1,10 +1,5 @@
 package org.hl7.fhir.r5.comparison;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -30,8 +25,6 @@ import org.hl7.fhir.r5.model.Extension;
 import org.hl7.fhir.r5.model.PrimitiveType;
 import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.model.StructureDefinition;
-
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -44,6 +37,11 @@ import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Cell;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Row;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.TableModel;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 
 public class CapabilityStatementComparer extends CanonicalResourceComparer {
@@ -224,8 +222,6 @@ public class CapabilityStatementComparer extends CanonicalResourceComparer {
     for (Coding lc : l.getCoding()) {
       boolean m = false;
       for (Coding rc : r.getCoding()) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean codingMatches = lc.matches(rc);
         if (codingMatches) {
           matches.add(rc);
@@ -245,8 +241,6 @@ public class CapabilityStatementComparer extends CanonicalResourceComparer {
 
   private CodeableConcept findInList(List<CodeableConcept> list, CodeableConcept item) {
     for (CodeableConcept t : list) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean conceptMatches = t.matches(item);
       if (conceptMatches) {
         return t;
@@ -351,8 +345,6 @@ public class CapabilityStatementComparer extends CanonicalResourceComparer {
     for (CodeableConcept cd : src) {
       boolean add = true;
       for (CodeableConcept t : tgt) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean conceptMatches = t.matches(cd);
         if (conceptMatches) {
           add = false;
@@ -388,8 +380,6 @@ public class CapabilityStatementComparer extends CanonicalResourceComparer {
     for (CodeableConcept cd : src) {
       boolean remove = false;
       for (CodeableConcept t : tgt) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean conceptMatches = t.matches(cd);
         if (conceptMatches) {
           remove = true;

@@ -183,6 +183,7 @@ IG that defines it first, with `/loadIG`.
 | `wantInvariantsInMessages` | boolean | Include invariant FHIRPath in messages. |
 | `noInvariants` | boolean | Skip invariant checking. |
 | `unknownCodeSystemsCauseErrors` | boolean | Unknown code systems become errors, not warnings. |
+| `displayWarnings` | `true`, `false` | A display that isn't a valid display for its code is a warning (`true`) or an error (`false`). Default: what the server was started with (`-display-issues-are-warnings`). Any other value is a `400`. |
 | `forPublication` | boolean | Also check the `Shareable*` profiles. |
 | `noUnicodeBidiControlChars` | boolean | BiDi control characters become errors. |
 | `verbose` | boolean | Shorthand for crumb trails plus `showMessageIds`. |

@@ -3,8 +3,8 @@ package org.hl7.fhir.validation.service;
 import lombok.Builder;
 import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 
-import javax.annotation.Nonnull;
 import java.util.List;
+import javax.annotation.Nonnull;
 
 /**
  *

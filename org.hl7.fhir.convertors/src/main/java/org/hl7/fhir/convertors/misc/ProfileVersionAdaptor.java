@@ -1,14 +1,10 @@
 package org.hl7.fhir.convertors.misc;
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.*;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.*;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.*;
@@ -20,6 +16,10 @@ import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.StandardsStatus;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.*;
 
 public class ProfileVersionAdaptor {
   public enum ConversionMessageStatus {

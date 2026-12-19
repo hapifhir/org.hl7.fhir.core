@@ -1,11 +1,11 @@
 package org.hl7.fhir.model.utilities;
 
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.model.core.ConceptMap.SourceElementComponent;
 import org.hl7.fhir.model.core.ConceptMap.TargetElementComponent;
 import org.hl7.fhir.model.core.Enumerations.ConceptMapRelationship;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.utilities.Utilities;
 
 import java.util.*;
@@ -717,8 +717,6 @@ public class ConceptMapUtilities {
   public static List<MappingTriple> getBySource(ConceptMap map, Coding c) {
     List<MappingTriple> list = new ArrayList<>();
     for (ConceptMapGroupComponent g : map.getGroupList()) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean sourceMatches = CanonicalType.matches(g.getSource(), c.getSystem(), c.getVersion());
       if (sourceMatches) {
         for (SourceElementComponent e : g.getElementList()) {
@@ -740,8 +738,6 @@ public class ConceptMapUtilities {
   public static List<MappingTriple> getByTarget(ConceptMap map, Coding c) {
     List<MappingTriple> list = new ArrayList<>();
     for (ConceptMapGroupComponent g : map.getGroupList()) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean targetMatches = CanonicalType.matches(g.getTarget(), c.getSystem(), c.getVersion());
       if (targetMatches) {
         for (SourceElementComponent e : g.getElementList()) {

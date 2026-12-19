@@ -1,7 +1,5 @@
 package org.hl7.fhir.test;
 
-import java.util.Set;
-
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
@@ -10,6 +8,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.Set;
 
 /**
  * The FHIRPath type checks (FHIRPathEngine.check) on their own, for what the fhir-test-cases suite

@@ -1,9 +1,5 @@
 package org.hl7.fhir.r5.terminologies;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Predicate;
-
 import org.hl7.fhir.r5.model.BooleanType;
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
@@ -16,6 +12,10 @@ import org.hl7.fhir.r5.terminologies.expansion.KnownProperties;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * The status of a concept - isInactive, isDeprecated, getStatus - and the value set filters on the

@@ -1,8 +1,8 @@
 package org.hl7.fhir.r4b.utils;
 
-import java.util.Comparator;
-
 import org.hl7.fhir.r4b.model.CanonicalResource;
+
+import java.util.Comparator;
 
 @Deprecated(forRemoval = true)
 public class ResourceSorters {

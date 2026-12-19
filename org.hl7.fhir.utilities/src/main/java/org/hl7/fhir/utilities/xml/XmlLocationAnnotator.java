@@ -38,12 +38,12 @@ import org.w3c.dom.events.Event;
 import org.w3c.dom.events.EventListener;
 import org.w3c.dom.events.EventTarget;
 import org.w3c.dom.events.MutationEvent;
-import org.xml.sax.*;
 import org.xml.sax.helpers.LocatorImpl;
 import org.xml.sax.helpers.XMLFilterImpl;
+import org.xml.sax.*;
 
-import javax.xml.XMLConstants;
 import java.util.Stack;
+import javax.xml.XMLConstants;
 
 // http://javacoalface.blogspot.com.au/2011/04/line-and-column-numbers-in-xml-dom.html
 

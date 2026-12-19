@@ -1,16 +1,15 @@
 package org.hl7.fhir.convertors.conv40_N.datatypes40_N.metadata40_N;
 
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
-
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.Utilities40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Canonical40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Code40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Integer40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4.model.ParameterDefinition;
 import org.hl7.fhir.model.core.Enumerations;
+import org.hl7.fhir.r4.model.ParameterDefinition;
 
 public class ParameterDefinition40_N {
   public static org.hl7.fhir.model.core.ParameterDefinition convertParameterDefinition(org.hl7.fhir.r4.model.ParameterDefinition src) throws FHIRException {

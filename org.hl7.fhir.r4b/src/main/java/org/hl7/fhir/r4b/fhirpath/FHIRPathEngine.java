@@ -1,22 +1,8 @@
 package org.hl7.fhir.r4b.fhirpath;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.TimeoutException;
-
+import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
+import ca.uhn.fhir.util.ElementUtil;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
 import lombok.Setter;
 import org.fhir.ucum.Decimal;
@@ -39,24 +25,38 @@ import org.hl7.fhir.r4b.fhirpath.FHIRPathUtilityClasses.FHIRConstant;
 import org.hl7.fhir.r4b.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
 import org.hl7.fhir.r4b.fhirpath.FHIRPathUtilityClasses.TypedElementDefinition;
 import org.hl7.fhir.r4b.fhirpath.TypeDetails.ProfiledType;
-import org.hl7.fhir.r4b.model.*;
 import org.hl7.fhir.r4b.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r4b.model.Property.PropertyMatcher;
 import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r4b.model.StructureDefinition.TypeDerivationRule;
-import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.r4b.model.*;
 import org.hl7.fhir.utilities.MergedList.MergeNode;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathDates;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.regex.RegexConstants;
-import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
+import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+import org.hl7.fhir.utilities.*;
 
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-import ca.uhn.fhir.util.ElementUtil;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeoutException;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -2160,8 +2160,6 @@ public class FHIRPathEngine {
     } else if (!value.contains("T")) {
       date = value;
     } else {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] p = value.split("T");
       date = p[0];
       if (p.length > 1) {
@@ -2514,8 +2512,6 @@ public class FHIRPathEngine {
         return false;
       }
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] t = tn.split("\\.");
     if (t.length != 2) {
       return false;
@@ -4422,11 +4418,11 @@ public class FHIRPathEngine {
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     }
     case SubsetOf: {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, focus);
+      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, comparableTypes(focus));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     }
     case SupersetOf: {
-      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, focus);
+      checkParamTypes(exp, exp.getFunction().toCode(), paramTypes, comparableTypes(focus));
       return new TypeDetails(CollectionStatus.SINGLETON, TypeDetails.FP_Boolean);
     }
     case IsDistinct:
@@ -4871,6 +4867,24 @@ public class FHIRPathEngine {
     default:
       return false;
     }
+  }
+
+  /**
+   * The types the parameter of subsetOf() or supersetOf() can have: the types of the focus, and the System types they
+   * are (a code is a System.String). The items are compared with FHIRPath equality, which compares them as those, so
+   * Patient.gender.supersetOf('male') is as good as 'male'.subsetOf(Patient.gender)
+   */
+  private TypeDetails comparableTypes(TypeDetails focus) {
+    TypeDetails res = new TypeDetails(focus.getCollectionStatus(), focus.getTypes()); // only used to check the types
+    for (String t : focus.getTypes()) {
+      for (String st : new String[] {TypeDetails.FP_String, TypeDetails.FP_Boolean, TypeDetails.FP_Integer, TypeDetails.FP_Decimal,
+          TypeDetails.FP_DateTime, TypeDetails.FP_Time, TypeDetails.FP_Quantity}) {
+        if (new TypeDetails(CollectionStatus.SINGLETON, st).hasType(worker, t)) {
+          res.addType(new ProfiledType(st));
+        }
+      }
+    }
+    return res;
   }
 
   private void checkParamTypes(ExpressionNode expr, String funcName, List<TypeDetails> paramTypes,
@@ -6111,8 +6125,6 @@ public class FHIRPathEngine {
     } else if (focus.size() == 1 && !Utilities.noString(regex)) {
       if (focus.get(0).hasType(FHIR_TYPES_STRING) || doImplicitStringConversion) {
         try {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: RegexTimeout.matches is safe for user-supplied regular expressions
           String replaced = RegexTimeout.replaceAllWithLimit(convertToString(focus.get(0)), regex, repl, context.getExecutionLimits().getMaxStringLength());
           if (replaced == null) {
             throw makeException(exp, I18nConstants.FHIRPATH_STRING_TOO_LONG, Integer.toString(context.getExecutionLimits().getMaxStringLength()));
@@ -6583,7 +6595,8 @@ public class FHIRPathEngine {
       checkLimits(context, exp, null, focus.size());
       boolean found = false;
       for (Base t : focus) {
-        if (Base.compareDeep(item, t, false)) {
+        // FHIRPath equality, as in, contains, intersect etc use: a string and a code with the same value are equal
+        if (Boolean.TRUE.equals(doEquals(item, t))) {
           found = true;
           break;
         }
@@ -6606,7 +6619,8 @@ public class FHIRPathEngine {
       checkLimits(context, exp, null, target.size());
       boolean found = false;
       for (Base t : target) {
-        if (Base.compareDeep(item, t, false)) {
+        // FHIRPath equality, as in, contains, intersect etc use: a string and a code with the same value are equal
+        if (Boolean.TRUE.equals(doEquals(item, t))) {
           found = true;
           break;
         }
@@ -6962,8 +6976,6 @@ public class FHIRPathEngine {
     return result;
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //False positive: Matcher.matches() on p; regex is user-supplied at runtime
   private List<Base> funcMatchesFull(ExecutionContext context, List<Base> focus, ExpressionNode exp)
       throws FHIRException {
     List<Base> result = new ArrayList<Base>();
@@ -7219,6 +7231,7 @@ public class FHIRPathEngine {
     return result;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
   private List<Base> funcIsDateTime(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() != 1) {
@@ -7226,7 +7239,6 @@ public class FHIRPathEngine {
     } else if (focus.get(0) instanceof DateTimeType || focus.get(0) instanceof DateType) {
       result.add(new BooleanType(true).noExtensions());
     } else if (focus.get(0) instanceof StringType) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //non-overlapping alternation with bounded optional groups, safe
       boolean isMatch = convertToString(focus.get(0)).matches(
           RegexConstants.DATE_TIME_REGEX );
@@ -7294,6 +7306,7 @@ public class FHIRPathEngine {
     return result;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "non-overlapping alternation with bounded optional groups, safe")
   private List<Base> funcIsTime(ExecutionContext context, List<Base> focus, ExpressionNode exp) {
     List<Base> result = new ArrayList<Base>();
     if (focus.size() != 1) {
@@ -7301,7 +7314,6 @@ public class FHIRPathEngine {
     } else if (focus.get(0) instanceof TimeType) {
       result.add(new BooleanType(true).noExtensions());
     } else if (focus.get(0) instanceof StringType) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //non-overlapping alternation with bounded optional groups, safe
       boolean isMatch = convertToString(focus.get(0)).matches(
           "(T)?([01][0-9]|2[0-3])(:[0-5][0-9](:([0-5][0-9]|60))?)?(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?");

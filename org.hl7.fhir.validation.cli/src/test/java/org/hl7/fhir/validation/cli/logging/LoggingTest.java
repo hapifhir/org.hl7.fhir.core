@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hl7.fhir.validation.cli.logging.LoggingTestUtil.captureLogOutput;
 import static org.hl7.fhir.validation.cli.logging.LogbackUtilities.*;
+import static org.hl7.fhir.validation.cli.logging.LoggingTestUtil.captureLogOutput;
 
 @Slf4j
 public class LoggingTest {

@@ -1,11 +1,11 @@
 package org.hl7.fhir.validation.instance.utils;
 
+import org.hl7.fhir.utilities.validation.ValidationMessage;
+
 import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.utilities.validation.ValidationMessage;
 
 /**
  * Merges validation messages into a message list without searching the whole list for each new message.

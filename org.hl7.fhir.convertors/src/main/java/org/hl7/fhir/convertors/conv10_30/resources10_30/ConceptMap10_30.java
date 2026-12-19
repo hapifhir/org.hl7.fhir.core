@@ -1,8 +1,5 @@
 package org.hl7.fhir.convertors.conv10_30.resources10_30;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.convertors.SourceElementComponentWrapper;
 import org.hl7.fhir.convertors.context.ConversionContext10_30;
 import org.hl7.fhir.convertors.conv10_30.VersionConvertor_10_30;
@@ -19,6 +16,9 @@ import org.hl7.fhir.dstu3.model.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.dstu3.model.Enumeration;
 import org.hl7.fhir.dstu3.model.Enumerations;
 import org.hl7.fhir.exceptions.FHIRException;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ConceptMap10_30 {
 

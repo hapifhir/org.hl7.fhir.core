@@ -5,17 +5,18 @@ import com.sun.net.httpserver.HttpContext;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
-import org.hl7.fhir.model.IModelContext;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.validation.ValidationEngine;
 import org.hl7.fhir.validation.instance.ResourcePercentageLogger;
 
 import java.io.*;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
-import java.util.*;
 import java.util.regex.Pattern;
+import java.util.*;
 
 /**
  * HTTP service wrapper for the FHIR validator using ValidationEngine and IGLoader directly
@@ -52,8 +53,7 @@ public class FhirValidatorHttpService {
 
   /** The response header that carries the nonce. */
   public static final String NONCE_HEADER = "X-Validator-Nonce";
-  @SuppressWarnings("checkstyle:patternUsage")
-  //a fixed literal reviewed here: a single bounded character class, no nesting; the nonce is what is matched, not the pattern
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "a fixed literal reviewed here: a single bounded character class, no nesting; the nonce is what is matched, not the pattern")
   private static final Pattern NONCE_PATTERN = Pattern.compile("[A-Za-z0-9._-]{1,128}");
 
   /**
@@ -87,8 +87,6 @@ public class FhirValidatorHttpService {
     if (nonce == null) {
       return null;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //False positive: Matcher.matches() on NONCE_PATTERN, which is reviewed above
     boolean nonceIsValid = NONCE_PATTERN.matcher(nonce).matches();
     if (!nonceIsValid) {
       return "The nonce may contain only letters, digits, '.', '-' and '_', and be up to 128 characters long";

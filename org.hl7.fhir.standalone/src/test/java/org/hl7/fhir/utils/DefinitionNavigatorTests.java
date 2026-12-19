@@ -1,8 +1,8 @@
 package org.hl7.fhir.utils;
 
+import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.services.utilities.DefinitionNavigator;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;

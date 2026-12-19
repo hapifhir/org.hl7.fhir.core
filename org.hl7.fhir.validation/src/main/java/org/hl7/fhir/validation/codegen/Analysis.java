@@ -1,12 +1,12 @@
 package org.hl7.fhir.validation.codegen;
 
+import org.hl7.fhir.model.core.SearchParameter;
+import org.hl7.fhir.model.core.StructureDefinition;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.model.core.SearchParameter;
-import org.hl7.fhir.model.core.StructureDefinition;
 
 public class Analysis {
 

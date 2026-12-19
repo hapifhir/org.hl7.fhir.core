@@ -7,11 +7,11 @@ import org.fhir.ucum.UcumException;
 import org.fhir.ucum.UcumService;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.Enumerations.QuantityComparator;
 import org.hl7.fhir.model.core.Questionnaire.QuestionnaireAnswerConstraint;
 import org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemAnswerOptionComponent;
 import org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemComponent;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
@@ -24,7 +24,6 @@ import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.terminology.ValidationContextCarrier;
 import org.hl7.fhir.services.terminology.ValidationContextCarrier.ValidationContextResourceProxy;
 import org.hl7.fhir.services.terminology.ValidationResult;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.HTTPResult;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
@@ -35,7 +34,9 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
+import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.instance.utils.EnableWhenEvaluator;
 import org.hl7.fhir.validation.instance.utils.EnableWhenEvaluator.EnableWhenOutcome;
 import org.hl7.fhir.validation.instance.utils.EnableWhenEvaluator.ExpressionOutcome;
@@ -48,8 +49,8 @@ import org.hl7.fhir.validation.service.utils.QuestionnaireMode;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.*;
 import java.util.concurrent.TimeoutException;
+import java.util.*;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
@@ -144,15 +145,15 @@ public class QuestionnaireValidator extends BaseValidator {
     this.questionnaireMode = questionnaireMode;
   }
 
-  public boolean validateQuestionannaire(List<ValidationMessage> errors, Element element, Element element2, NodeStack stack) {
+  public boolean validateQuestionannaire(ValidationContext valContext, List<ValidationMessage> errors, Element element, Element element2, NodeStack stack) {
     ArrayList<Element> parents = new ArrayList<>();
     parents.add(element);
     List<QuestionnaireDerivation> derivations = new ArrayList<>();
-    boolean ok = checkDerivations(errors, element, element, stack, derivations);
-    return validateQuestionannaireItem(errors, element, element, stack, parents, derivations) && ok;    
+    boolean ok = checkDerivations(valContext.getFrame(), errors, element, element, stack, derivations);
+    return validateQuestionannaireItem(valContext.getFrame(), errors, element, element, stack, parents, derivations) && ok;    
   }
 
-  private boolean checkDerivations(List<ValidationMessage> errors, Element element, Element questionnaire, NodeStack stack, List<QuestionnaireDerivation> derivations) {
+  private boolean checkDerivations(ValidationFrame frame, List<ValidationMessage> errors, Element element, Element questionnaire, NodeStack stack, List<QuestionnaireDerivation> derivations) {
     boolean ok = true;
     List<Element> list = new ArrayList<>();
     element.getNamedChildren("derivedFrom", list);
@@ -161,12 +162,12 @@ public class QuestionnaireValidator extends BaseValidator {
       NodeStack ns = stack.push(e, i, e.getProperty().getDefinition(), e.getProperty().getDefinition());
       String url = e.primitiveValue();
       Questionnaire q = context.fetchResource(Questionnaire.class, url, ElementModelUtilities.getVersionResolutionRules(e));
-      if (warning(errors, "2023-06-15", IssueType.BUSINESSRULE, ns, q != null, I18nConstants.QUESTIONNAIRE_Q_UNKNOWN_DERIVATION, url)) {
+      if (warning(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ns, q != null, I18nConstants.QUESTIONNAIRE_Q_UNKNOWN_DERIVATION, url)) {
         Element ext = e.getExtension("http://hl7.org/fhir/StructureDefinition/questionnaire-derivationType");
-        if (warning(errors, "2023-06-15", IssueType.BUSINESSRULE, ns, ext != null, I18nConstants.QUESTIONNAIRE_Q_NO_DERIVATION_TYPE, url)) {
+        if (warning(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ns, ext != null, I18nConstants.QUESTIONNAIRE_Q_NO_DERIVATION_TYPE, url)) {
           NodeStack next = ns.push(ext, -1, ext.getProperty().getDefinition(), ext.getProperty().getDefinition());
           Element v = ext.getNamedChild("value", false);
-          if (warning(errors, "2023-06-15", IssueType.BUSINESSRULE, next, v != null, I18nConstants.QUESTIONNAIRE_Q_NO_DERIVATION_TYPE_VALUE)) {
+          if (warning(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, next, v != null, I18nConstants.QUESTIONNAIRE_Q_NO_DERIVATION_TYPE_VALUE)) {
             NodeStack nv = next.push(v, -1, v.getProperty().getDefinition(), v.getProperty().getDefinition());
             String s = v.getNamedChildValue("system", false);
             String c = v.getNamedChildValue("code", false);
@@ -175,9 +176,9 @@ public class QuestionnaireValidator extends BaseValidator {
             } else if ("http://hl7.org/fhir/questionnaire-derivationType".equals(s) && "compliesWith".equals(c)) { 
               derivations.add(new QuestionnaireDerivation(q, QuestionnaireDerivationMode.COMPLIES));
             } else if ("http://hl7.org/fhir/questionnaire-derivationType".equals(s) && "inspiredBy".equals(c)) { 
-              hint(errors, "2023-06-15", IssueType.BUSINESSRULE, nv, false, I18nConstants.QUESTIONNAIRE_Q_DERIVATION_TYPE_IGNORED, s+"#"+c);
+              hint(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, nv, false, I18nConstants.QUESTIONNAIRE_Q_DERIVATION_TYPE_IGNORED, s+"#"+c);
             } else {
-              warning(errors, "2023-06-15", IssueType.BUSINESSRULE, nv, false, I18nConstants.QUESTIONNAIRE_Q_DERIVATION_TYPE_UNKNOWN, s+"#"+c);
+              warning(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, nv, false, I18nConstants.QUESTIONNAIRE_Q_DERIVATION_TYPE_UNKNOWN, s+"#"+c);
             }
           }
         }
@@ -186,36 +187,36 @@ public class QuestionnaireValidator extends BaseValidator {
     return ok;
   }
   
-  private boolean validateQuestionannaireItem(List<ValidationMessage> errors, Element element, Element questionnaire, NodeStack stack, List<Element> parents, List<QuestionnaireDerivation> derivations) {
+  private boolean validateQuestionannaireItem(ValidationFrame frame, List<ValidationMessage> errors, Element element, Element questionnaire, NodeStack stack, List<Element> parents, List<QuestionnaireDerivation> derivations) {
     boolean ok = true;
     List<Element> list = getItems(element);
     for (int i = 0; i < list.size(); i++) {
       Element e = list.get(i);
       NodeStack ns = stack.push(e, i, e.getProperty().getDefinition(), e.getProperty().getDefinition());
-      ok = validateQuestionnaireElement(errors, ns, questionnaire, e, parents, derivations) && ok;
+      ok = validateQuestionnaireElement(frame, errors, ns, questionnaire, e, parents, derivations) && ok;
       List<Element> np = new ArrayList<Element>();
       np.add(e);
       np.addAll(parents);
-      ok = validateQuestionannaireItem(errors, e, questionnaire, ns, np, derivations) && ok;
+      ok = validateQuestionannaireItem(frame, errors, e, questionnaire, ns, np, derivations) && ok;
     }
     return ok;
   }
 
-  private boolean validateQuestionnaireElement(List<ValidationMessage> errors, NodeStack ns, Element questionnaire, Element item, List<Element> parents, List<QuestionnaireDerivation> derivations) {
+  private boolean validateQuestionnaireElement(ValidationFrame frame, List<ValidationMessage> errors, NodeStack ns, Element questionnaire, Element item, List<Element> parents, List<QuestionnaireDerivation> derivations) {
     boolean ok = true;
     // R4+
     if ((VersionUtilities.isR4Plus(context.getFHIRVersion())) && (item.hasChildren("enableWhen"))) {
       List<Element> ewl = item.getChildren("enableWhen");
       for (Element ew : ewl) {
         String ql = ew.getNamedChildValue("question", false);
-        if (rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns, ql != null, I18nConstants.QUESTIONNAIRE_Q_ENABLEWHEN_NOLINK)) {
+        if (rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns, ql != null, I18nConstants.QUESTIONNAIRE_Q_ENABLEWHEN_NOLINK)) {
           Element tgt = getQuestionById(item, ql);
-          if (rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns, tgt == null, I18nConstants.QUESTIONNAIRE_Q_ENABLEWHEN_ISINNER)) {
+          if (rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns, tgt == null, I18nConstants.QUESTIONNAIRE_Q_ENABLEWHEN_ISINNER)) {
             tgt = getQuestionById(questionnaire, ql);
-            if (rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns, tgt != null, I18nConstants.QUESTIONNAIRE_Q_ENABLEWHEN_NOTARGET, ql, item.getChildValue("linkId"))) {
-              if (rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns, tgt != item, I18nConstants.QUESTIONNAIRE_Q_ENABLEWHEN_SELF)) {
+            if (rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns, tgt != null, I18nConstants.QUESTIONNAIRE_Q_ENABLEWHEN_NOTARGET, ql, item.getChildValue("linkId"))) {
+              if (rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns, tgt != item, I18nConstants.QUESTIONNAIRE_Q_ENABLEWHEN_SELF)) {
                 if (!isBefore(item, tgt, parents)) {
-                  warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns, false, I18nConstants.QUESTIONNAIRE_Q_ENABLEWHEN_AFTER, ql);
+                  warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, ns, false, I18nConstants.QUESTIONNAIRE_Q_ENABLEWHEN_AFTER, ql);
                 }
               } else {
                 ok = false;
@@ -240,7 +241,7 @@ public class QuestionnaireValidator extends BaseValidator {
           for (Extension ve : vs.getExtensionsByUrl(ExtensionDefinitions.EXT_VALUESET_PARAMETER)) {
             if (ve.hasExtension("name")) {
               Element be = findBindingParameter(list, ve.getExtensionString("name"));
-              if (rule(errors, "2025-03-22", IssueType.BUSINESSRULE, ns, be != null, I18nConstants.VALUESET_PARAMETER_MISSING_BINDING_PARAMETER, vs.getVersionedUrl(), ve.getExtensionString("name"))) {
+              if (rule(frame, errors, "2025-03-22", IssueType.BUSINESSRULE, ns, be != null, I18nConstants.VALUESET_PARAMETER_MISSING_BINDING_PARAMETER, vs.getVersionedUrl(), ve.getExtensionString("name"))) {
                 be.setUserData(UserDataNames.matchingParameter, ve);
               } else {
                 ok = false;
@@ -250,7 +251,7 @@ public class QuestionnaireValidator extends BaseValidator {
           for (Element ext : list) {
             if (!ext.hasUserData(UserDataNames.matchingParameter)) {
               String name = ext.getExtensionString("name");
-              warning(errors, "2025-03-22", IssueType.BUSINESSRULE, ns, Utilities.existsInList(name, 
+              warning(frame, errors, "2025-03-22", IssueType.BUSINESSRULE, ns, Utilities.existsInList(name, 
                   "abstract", "activeOnly", "check-system-version", "check-valueset-version", "context", "contextDirection", "count", "date", "default-valueset-version", "designation", "displayLanguage", "exclude-system", "excludeNested",
                   "excludeNotForUI", "excludePostCoordinated", "filter", "filterProperty", "force-system-version", "force-valueset-version", "includeDefinition", "includeDesignations", "inferSystem", "lenient-display-validation", 
                   "manifest", "offset", "property", "system-version", "useSupplement", "valueset-membership-only"), 
@@ -261,7 +262,7 @@ public class QuestionnaireValidator extends BaseValidator {
       }
     }
     for (QuestionnaireDerivation qd : derivations) {
-      ok = validateQuestionnaireElementDerivation(errors, ns, questionnaire, item, qd) && ok;            
+      ok = validateQuestionnaireElementDerivation(frame, errors, ns, questionnaire, item, qd) && ok;            
     }
     return ok;
   }
@@ -276,12 +277,12 @@ public class QuestionnaireValidator extends BaseValidator {
     return null;
   }
 
-  private boolean validateQuestionnaireElementDerivation(List<ValidationMessage> errors, NodeStack ns, Element questionnaire, Element item, QuestionnaireDerivation derivation) {
+  private boolean validateQuestionnaireElementDerivation(ValidationFrame frame, List<ValidationMessage> errors, NodeStack ns, Element questionnaire, Element item, QuestionnaireDerivation derivation) {
     boolean ok = true;
     String linkId = item.getNamedChildValue("linkId", false);
     QuestionnaireItemComponent qi = derivation.questionnaire.getQuestion(linkId);
     if (qi == null) {
-      ok = rule(errors, "2023-06-15", IssueType.NOTFOUND, ns.getLiteralPath(), derivation.mode == QuestionnaireDerivationMode.EXTENDS, I18nConstants.QUESTIONNAIRE_Q_ITEM_NOT_DERIVED, derivation.questionnaire.getUrl(), linkId) && ok;
+      ok = rule(frame, errors, "2023-06-15", IssueType.NOTFOUND, ns.getLiteralPath(), derivation.mode == QuestionnaireDerivationMode.EXTENDS, I18nConstants.QUESTIONNAIRE_Q_ITEM_NOT_DERIVED, derivation.questionnaire.getUrl(), linkId) && ok;
     } else {
       // things to check:
 
@@ -294,7 +295,7 @@ public class QuestionnaireValidator extends BaseValidator {
           if (qi.getTypeElement().hasExtension(ExtensionDefinitions.EXT_QUESTIONNAIRE_ITEM_TYPE_ORIGINAL)) {
             myType = qi.getTypeElement().getExtensionString(ExtensionDefinitions.EXT_QUESTIONNAIRE_ITEM_TYPE_ORIGINAL);
           }
-          ok = rule(errors, "2023-06-15", IssueType.BUSINESSRULE, ne, myType.equals(e.primitiveValue()), I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_TYPE, derivation.questionnaire.getUrl(), linkId, qi.getType().toCode(), e.primitiveValue()) && ok;
+          ok = rule(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ne, myType.equals(e.primitiveValue()), I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_TYPE, derivation.questionnaire.getUrl(), linkId, qi.getType().toCode(), e.primitiveValue()) && ok;
         }
       }
 
@@ -303,7 +304,7 @@ public class QuestionnaireValidator extends BaseValidator {
         Element e = item.getNamedChild("repeats", false);
         if (e != null) {
           NodeStack ne = ns.push(e, -1, e.getProperty().getDefinition(), e.getProperty().getDefinition());
-          ok = rule(errors, "2023-06-15", IssueType.BUSINESSRULE, ne, !"true".equals(e.primitiveValue()), I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_REPEATS, derivation.questionnaire.getUrl(), linkId) && ok;
+          ok = rule(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ne, !"true".equals(e.primitiveValue()), I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_REPEATS, derivation.questionnaire.getUrl(), linkId) && ok;
         }        
       }
       
@@ -312,7 +313,7 @@ public class QuestionnaireValidator extends BaseValidator {
         Element e = item.getNamedChild("required", false);
         if (e != null) {
           NodeStack ne = ns.push(e, -1, e.getProperty().getDefinition(), e.getProperty().getDefinition());
-          ok = rule(errors, "2023-06-15", IssueType.BUSINESSRULE, ne, "true".equals(e.primitiveValue()), I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_REQUIRED, derivation.questionnaire.getUrl(), linkId) && ok;
+          ok = rule(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ne, "true".equals(e.primitiveValue()), I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_REQUIRED, derivation.questionnaire.getUrl(), linkId) && ok;
         }        
       }
 
@@ -321,9 +322,9 @@ public class QuestionnaireValidator extends BaseValidator {
         Element e = item.getNamedChild("definition", false);
         if (e != null) {
           NodeStack ne = ns.push(e, -1, e.getProperty().getDefinition(), e.getProperty().getDefinition());
-          hint(errors, "2023-06-15", IssueType.BUSINESSRULE, ne, "true".equals(e.primitiveValue()), I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_DEFINITION, derivation.questionnaire.getUrl(), linkId, qi.hasDefinition() ? qi.getDefinitionList().get(0) : null);
+          hint(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ne, "true".equals(e.primitiveValue()), I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_DEFINITION, derivation.questionnaire.getUrl(), linkId, qi.hasDefinition() ? qi.getDefinitionList().get(0) : null);
         } else {
-          hint(errors, "2023-06-15", IssueType.BUSINESSRULE, ns, false, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_DEFINITION, derivation.questionnaire.getUrl(), linkId, qi.hasDefinition() ? qi.getDefinitionList().get(0) : null);
+          hint(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ns, false, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_DEFINITION, derivation.questionnaire.getUrl(), linkId, qi.hasDefinition() ? qi.getDefinitionList().get(0) : null);
         }
       }
 
@@ -333,19 +334,19 @@ public class QuestionnaireValidator extends BaseValidator {
         if (e != null) {
           NodeStack ne = ns.push(e, -1, e.getProperty().getDefinition(), e.getProperty().getDefinition());
           int ml = Utilities.parseInt(e.primitiveValue(), 0);
-          ok = rule(errors, "2023-06-15", IssueType.BUSINESSRULE, ne, ml <= qi.getMaxLength(), I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_MAXLENGTH, derivation.questionnaire.getUrl(), linkId, qi.getMaxLength()) && ok;
+          ok = rule(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ne, ml <= qi.getMaxLength(), I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_MAXLENGTH, derivation.questionnaire.getUrl(), linkId, qi.getMaxLength()) && ok;
         } else {
-          ok = rule(errors, "2023-06-15", IssueType.BUSINESSRULE, ns, false, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_MAXLENGTH, derivation.questionnaire.getUrl(), linkId, qi.getMaxLength()) && ok;
+          ok = rule(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ns, false, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_MAXLENGTH, derivation.questionnaire.getUrl(), linkId, qi.getMaxLength()) && ok;
         }
       }
 
       if (qi.hasAnswerOption()) {
         Element e = item.getNamedChild("answerValueSet", false);
-        if (rule(errors, "2023-06-15", IssueType.BUSINESSRULE, ns, e == null, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_ANSWER_TYPE, derivation.questionnaire.getUrl(), linkId, "Option", "ValueSet")) {
+        if (rule(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ns, e == null, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_ANSWER_TYPE, derivation.questionnaire.getUrl(), linkId, "Option", "ValueSet")) {
           // for each answer option here, there must be a matching answer option in the source
           List<Element> list = new ArrayList<>();
           item.getNamedChildren("answerOption", list);
-          if (rule(errors, "2023-06-15", IssueType.BUSINESSRULE, ns, !list.isEmpty(), I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_ANSWER_OPTIONS, derivation.questionnaire.getUrl(), linkId, qi.getAnswerOptionList().size())) {
+          if (rule(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ns, !list.isEmpty(), I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_ANSWER_OPTIONS, derivation.questionnaire.getUrl(), linkId, qi.getAnswerOptionList().size())) {
             for (int i = 0; i < list.size(); i++) {
               Element ao = list.get(i);
               NodeStack nao = ns.push(ao, i, ao.getProperty().getDefinition(), ao.getProperty().getDefinition());
@@ -372,7 +373,7 @@ public class QuestionnaireValidator extends BaseValidator {
                   aok = findAOReference(qi.getAnswerOptionList(), makeReference(v));
                   break;
                 }
-                ok= rule(errors, "2023-06-15", IssueType.BUSINESSRULE, nao, aok, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_ANSWER_OPTIONS_NEW, derivation.questionnaire.getUrl(), linkId) && ok;
+                ok= rule(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, nao, aok, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_ANSWER_OPTIONS_NEW, derivation.questionnaire.getUrl(), linkId) && ok;
               }
             }
           } else {
@@ -384,8 +385,8 @@ public class QuestionnaireValidator extends BaseValidator {
       }
       if (qi.hasAnswerValueSet()) {
         Element e = item.getNamedChild("answerOption", false);
-        if (rule(errors, "2023-06-15", IssueType.BUSINESSRULE, ns, e == null, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_ANSWER_TYPE, derivation.questionnaire.getUrl(), linkId, "ValueSet", "Option")) {
-          warning(errors, "2023-06-15", IssueType.BUSINESSRULE, ns, e == null, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NI_ANSWER_VS, derivation.questionnaire.getUrl(), linkId);
+        if (rule(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ns, e == null, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NC_ANSWER_TYPE, derivation.questionnaire.getUrl(), linkId, "ValueSet", "Option")) {
+          warning(frame, errors, "2023-06-15", IssueType.BUSINESSRULE, ns, e == null, I18nConstants.QUESTIONNAIRE_Q_ITEM_DERIVED_NI_ANSWER_VS, derivation.questionnaire.getUrl(), linkId);
         } else {
           ok = false;;        
         }
@@ -425,8 +426,6 @@ public class QuestionnaireValidator extends BaseValidator {
     for (QuestionnaireItemAnswerOptionComponent ao : answerOptions) {
       if (ao.hasValue() && ao.getValue() instanceof Coding) {
         Coding c = ao.getValueCoding();
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean codingMatches = c.matches(value);
         if (codingMatches) {
           return true;
@@ -525,30 +524,30 @@ public class QuestionnaireValidator extends BaseValidator {
     }
     boolean qok;
     if (questionnaireMode == QuestionnaireMode.REQUIRED) {
-      qok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), questionnaire != null, I18nConstants.QUESTIONNAIRE_QR_Q_NONE);
+      qok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), questionnaire != null, I18nConstants.QUESTIONNAIRE_QR_Q_NONE);
       ok = qok;
     } else {
-      qok = hint(errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), questionnaire != null, I18nConstants.QUESTIONNAIRE_QR_Q_NONE);
+      qok = hint(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), questionnaire != null, I18nConstants.QUESTIONNAIRE_QR_Q_NONE);
     }
     if (qok) {
       QuestionnaireWithContext qsrc = null;
       if (questionnaire.startsWith("#")) {
-        qsrc = QuestionnaireWithContext.fromContainedResource(stack.getLiteralPath(), element, (Questionnaire) loadContainedResource(errors, stack.getLiteralPath(), element, questionnaire.substring(1), Questionnaire.class));        
+        qsrc = QuestionnaireWithContext.fromContainedResource(stack.getLiteralPath(), element, (Questionnaire) loadContainedResource(hostContext.getFrame(), errors, stack.getLiteralPath(), element, questionnaire.substring(1), Questionnaire.class));        
       } else {
         qsrc = QuestionnaireWithContext.fromQuestionnaire(context.fetchResource(Questionnaire.class, questionnaire, ElementModelUtilities.getVersionResolutionRules(qCtxt)));
       }
       if (questionnaireMode == QuestionnaireMode.REQUIRED) {
-        qok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, q.line(), q.col(), stack.getLiteralPath(), qsrc != null, I18nConstants.QUESTIONNAIRE_QR_Q_NOTFOUND, questionnaire);
+        qok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, q.line(), q.col(), stack.getLiteralPath(), qsrc != null, I18nConstants.QUESTIONNAIRE_QR_Q_NOTFOUND, questionnaire);
         ok = qok && ok;
       } else if (questionnaire.startsWith("http://example.org") || questionnaire.startsWith("https://example.org")) {
-        qok = hint(errors, NO_RULE_DATE, IssueType.REQUIRED, q.line(), q.col(), stack.getLiteralPath(), qsrc != null, I18nConstants.QUESTIONNAIRE_QR_Q_NOTFOUND, questionnaire);
+        qok = hint(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, q.line(), q.col(), stack.getLiteralPath(), qsrc != null, I18nConstants.QUESTIONNAIRE_QR_Q_NOTFOUND, questionnaire);
       } else {
-        qok = warning(errors, NO_RULE_DATE, IssueType.REQUIRED, q.line(), q.col(), stack.getLiteralPath(), qsrc != null, I18nConstants.QUESTIONNAIRE_QR_Q_NOTFOUND, questionnaire);
+        qok = warning(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, q.line(), q.col(), stack.getLiteralPath(), qsrc != null, I18nConstants.QUESTIONNAIRE_QR_Q_NOTFOUND, questionnaire);
       }
       if (qok) {
         boolean notCompleted = !Utilities.existsInList(element.getNamedChildValue("status", false), "completed", "amended");
-        ok = checkAuthoringDate(errors,  stack, element, qsrc.q) && ok;
-        QStack rootStack = new QStack(qsrc, element, loadLaunchContexts(errors, element, stack, qsrc.q()));
+        ok = checkAuthoringDate(hostContext.getFrame(), errors,  stack, element, qsrc.q) && ok;
+        QStack rootStack = new QStack(qsrc, element, loadLaunchContexts(hostContext.getFrame(), errors, element, stack, qsrc.q()));
         ok = validateQuestionannaireResponseItems(hostContext, qsrc, qsrc.q().getItemList(), errors, element, stack, notCompleted, element, rootStack) && ok;
         ok = checkTargetConstraints(errors, hostContext, qsrc.q().getExtensionsByUrl(ExtensionDefinitions.EXT_TARGET_CONSTRAINT), null, rootStack, element, stack, notCompleted) && ok;
       }
@@ -556,17 +555,17 @@ public class QuestionnaireValidator extends BaseValidator {
     return ok;
   }
 
-  private boolean checkAuthoringDate(List<ValidationMessage> errors, NodeStack stack, Element element, Questionnaire q) {
+  private boolean checkAuthoringDate(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, Element element, Questionnaire q) {
     boolean ok = true;
     if ((q.hasEffectivePeriod()) && element.hasChild("authored")) {
       NodeStack vns = stack.push(element.getNamedChild("authored"), -1, null, null);
       DateTimeType vdt = new DateTimeType(element.getNamedChildValue("authored"));
       
       if (q.getEffectivePeriod().hasEnd()) {
-        warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, vns, !vdt.after(q.getEffectivePeriod().getEndElement()), I18nConstants.QUESTIONNAIRE_QR_AUTHOR_END, vdt.toHumanDisplay(), q.getEffectivePeriod().getEndElement().toHumanDisplay());
+        warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, vns, !vdt.after(q.getEffectivePeriod().getEndElement()), I18nConstants.QUESTIONNAIRE_QR_AUTHOR_END, vdt.toHumanDisplay(), q.getEffectivePeriod().getEndElement().toHumanDisplay());
       }
       if (q.getEffectivePeriod().hasStart()) {
-        warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, vns, !vdt.before(q.getEffectivePeriod().getStartElement()), I18nConstants.QUESTIONNAIRE_QR_AUTHOR_START, vdt.toHumanDisplay(), q.getEffectivePeriod().getStartElement().toHumanDisplay());
+        warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, vns, !vdt.before(q.getEffectivePeriod().getStartElement()), I18nConstants.QUESTIONNAIRE_QR_AUTHOR_START, vdt.toHumanDisplay(), q.getEffectivePeriod().getStartElement().toHumanDisplay());
       }
       
     } 
@@ -587,14 +586,14 @@ public class QuestionnaireValidator extends BaseValidator {
         }
       }
     }
-    ok.see(rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), textOk, I18nConstants.QUESTIONNAIRE_QR_ITEM_TEXT, qItem.getLinkId()));
+    ok.see(rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), textOk, I18nConstants.QUESTIONNAIRE_QR_ITEM_TEXT, qItem.getLinkId()));
 
     List<Element> answers = new ArrayList<Element>();
     element.getNamedChildren("answer", answers);
     if (notCompleted)
-      warning(errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), isAnswerRequirementFulfilled(qItem, answers), I18nConstants.QUESTIONNAIRE_QR_ITEM_MISSING, qItem.getLinkId());
+      warning(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), isAnswerRequirementFulfilled(qItem, answers), I18nConstants.QUESTIONNAIRE_QR_ITEM_MISSING, qItem.getLinkId());
     else if (myEnableWhenEvaluator.isQuestionEnabled(hostContext, qItem, qstack, fpe)) {
-      ok.see(rule(errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), isAnswerRequirementFulfilled(qItem, answers), I18nConstants.QUESTIONNAIRE_QR_ITEM_MISSING, qItem.getLinkId()));
+      ok.see(rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), isAnswerRequirementFulfilled(qItem, answers), I18nConstants.QUESTIONNAIRE_QR_ITEM_MISSING, qItem.getLinkId()));
     } else if (!answers.isEmpty()) { // items without answers should be allowed, but not items with answers to questions that are disabled
       // it appears that this is always a duplicate error - it will always already have been reported, so no need to report it again?
       // GDG 2019-07-13
@@ -602,7 +601,7 @@ public class QuestionnaireValidator extends BaseValidator {
     }
 
     if (answers.size() > 1) {
-      ok.see(rule(errors, NO_RULE_DATE, IssueType.INVALID, answers.get(1).line(), answers.get(1).col(), stack.getLiteralPath(), qItem.getRepeats(), I18nConstants.QUESTIONNAIRE_QR_ITEM_ONLYONEA));
+      ok.see(rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, answers.get(1).line(), answers.get(1).col(), stack.getLiteralPath(), qItem.getRepeats(), I18nConstants.QUESTIONNAIRE_QR_ITEM_ONLYONEA));
     }
 
     // maxOccurs and minOccurs are inclusive bounds: a maximum of 2 permits 2 answers, and a
@@ -610,11 +609,11 @@ public class QuestionnaireValidator extends BaseValidator {
     // so the comparisons must not be strict (see #2314)
     if (qItem.hasExtension(ExtensionDefinitions.EXT_MAXOCCURS)) {
       int mo = ExtensionUtilities.readIntegerExtension(qItem, ExtensionDefinitions.EXT_MAXOCCURS, -1);
-      ok.see(rule(errors, NO_RULE_DATE, IssueType.INVALID, stack, mo < 0 || answers.size() <= mo, I18nConstants.QUESTIONNAIRE_QR_ITEM_MAX_OCCURS, mo, answers.size()));      
+      ok.see(rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, stack, mo < 0 || answers.size() <= mo, I18nConstants.QUESTIONNAIRE_QR_ITEM_MAX_OCCURS, mo, answers.size()));      
     }
     if (qItem.hasExtension(ExtensionDefinitions.EXT_MINOCCURS)) {
       int mo = ExtensionUtilities.readIntegerExtension(qItem, ExtensionDefinitions.EXT_MINOCCURS, -1);
-      ok.see(rule(errors, NO_RULE_DATE, IssueType.INVALID, stack, mo < 0 || answers.size() >= mo, I18nConstants.QUESTIONNAIRE_QR_ITEM_MIN_OCCURS, mo, answers.size()));      
+      ok.see(rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, stack, mo < 0 || answers.size() >= mo, I18nConstants.QUESTIONNAIRE_QR_ITEM_MIN_OCCURS, mo, answers.size()));      
     }
     
     int i = 0;
@@ -623,65 +622,65 @@ public class QuestionnaireValidator extends BaseValidator {
       if (qItem.getType() != null) {
         switch (qItem.getType()) {
           case GROUP:
-            ok.see(rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, answer.line(), answer.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_GROUP, VersionUtilities.isR5Plus(context.getFHIRVersion()) ? "group" : "question"));
+            ok.see(rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, answer.line(), answer.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_GROUP, VersionUtilities.isR5Plus(context.getFHIRVersion()) ? "group" : "question"));
             break;
           case DISPLAY:  // nothing
-            ok.see(rule(errors, "2024-05-07", IssueType.STRUCTURE, answer.line(), answer.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DISPLAY_NO_VALUE, VersionUtilities.isR5Plus(context.getFHIRVersion()) ? "group" : "question"));
+            ok.see(rule(hostContext.getFrame(), errors, "2024-05-07", IssueType.STRUCTURE, answer.line(), answer.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DISPLAY_NO_VALUE, VersionUtilities.isR5Plus(context.getFHIRVersion()) ? "group" : "question"));
             break;
           case BOOLEAN:
-            validateQuestionnaireResponseItemType(errors, answer, ns, ok, "boolean");
+            validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "boolean");
             break;
           case DECIMAL:
-            validateQuestionnaireResponseItemType(errors, answer, ns, ok, "decimal");
-            ok.see(validateQuestionnaireResponseItemDecimal(errors, answer, ns, qItem));
+            validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "decimal");
+            ok.see(validateQuestionnaireResponseItemDecimal(hostContext.getFrame(), errors, answer, ns, qItem));
             break;
           case INTEGER:
-            validateQuestionnaireResponseItemType(errors, answer, ns, ok, "integer");
-            ok.see(validateQuestionnaireResponseItemInteger(errors, answer, ns, qItem));
+            validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "integer");
+            ok.see(validateQuestionnaireResponseItemInteger(hostContext.getFrame(), errors, answer, ns, qItem));
             break;
           case DATE:
-            validateQuestionnaireResponseItemType(errors, answer, ns, ok, "date");
-            ok.see(validateQuestionnaireResponseItemDate(errors, answer, ns, qItem));
+            validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "date");
+            ok.see(validateQuestionnaireResponseItemDate(hostContext.getFrame(), errors, answer, ns, qItem));
             break;
           case DATETIME:
-            validateQuestionnaireResponseItemType(errors, answer, ns, ok, "dateTime");
-            ok.see(validateQuestionnaireResponseItemDateTime(errors, answer, ns, qItem));
+            validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "dateTime");
+            ok.see(validateQuestionnaireResponseItemDateTime(hostContext.getFrame(), errors, answer, ns, qItem));
             break;
           case TIME:
-            validateQuestionnaireResponseItemType(errors, answer, ns, ok, "time");
-            ok.see(validateQuestionnaireResponseItemTime(errors, answer, ns, qItem));
+            validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "time");
+            ok.see(validateQuestionnaireResponseItemTime(hostContext.getFrame(), errors, answer, ns, qItem));
             break;
           case STRING:
-            validateQuestionnaireResponseItemType(errors, answer, ns, ok, "string");
-            ok.see(validateQuestionnaireResponseItemString(errors, answer, ns, qItem));
+            validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "string");
+            ok.see(validateQuestionnaireResponseItemString(hostContext.getFrame(), errors, answer, ns, qItem));
             break;
           case TEXT:
-            validateQuestionnaireResponseItemType(errors, answer, ns, ok, "text");
+            validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "text");
             break;
           case URL:
-            validateQuestionnaireResponseItemType(errors, answer, ns, ok, "uri");
+            validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "uri");
             break;
           case ATTACHMENT:
-            validateQuestionnaireResponseItemType(errors, answer, ns, ok, "Attachment");
-            ok.see(validateQuestionnaireResponseItemAttachment(errors, answer, ns, qItem));
+            validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "Attachment");
+            ok.see(validateQuestionnaireResponseItemAttachment(hostContext.getFrame(), errors, answer, ns, qItem));
             break;
           case REFERENCE:
-            validateQuestionnaireResponseItemType(errors, answer, ns, ok, "Reference");
-            ok.see(validateQuestionnaireResponseItemReference(errors, answer, ns, qItem));
+            validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "Reference");
+            ok.see(validateQuestionnaireResponseItemReference(hostContext.getFrame(), errors, answer, ns, qItem));
             break;
           case QUANTITY:
-            validateQuestionnaireResponseItemType(errors, answer, ns, ok, "Quantity");
-            ok.see(validateQuestionnaireResponseItemQuantity(errors, answer, ns, qItem));
+            validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "Quantity");
+            ok.see(validateQuestionnaireResponseItemQuantity(hostContext.getFrame(), errors, answer, ns, qItem));
             break;
           case CODING:
-            String itemType = validateQuestionnaireResponseItemType(errors, answer, ns, ok, "Coding", "date", "time", "integer", "string");
+            String itemType = validateQuestionnaireResponseItemType(hostContext.getFrame(), errors, answer, ns, ok, "Coding", "date", "time", "integer", "string");
             if (itemType != null) {
-              if (itemType.equals("Coding")) ok.see(validateAnswerCode(errors, answer, ns, qsrc, qItem, constraintOf(qItem), answers.size()));
-              else if (itemType.equals("date")) checkOption(errors, answer, ns, qsrc, qItem, "date", answers.size());
-              else if (itemType.equals("time")) checkOption(errors, answer, ns, qsrc, qItem, "time", answers.size());
+              if (itemType.equals("Coding")) ok.see(validateAnswerCode(hostContext.getFrame(), errors, answer, ns, qsrc, qItem, constraintOf(qItem), answers.size()));
+              else if (itemType.equals("date")) checkOption(hostContext.getFrame(), errors, answer, ns, qsrc, qItem, "date", answers.size());
+              else if (itemType.equals("time")) checkOption(hostContext.getFrame(), errors, answer, ns, qsrc, qItem, "time", answers.size());
               else if (itemType.equals("integer"))
-                ok.see(checkOption(errors, answer, ns, qsrc, qItem, "integer", answers.size()));
-              else if (itemType.equals("string")) ok.see(checkOption(errors, answer, ns, qsrc, qItem, "string", answers.size()));
+                ok.see(checkOption(hostContext.getFrame(), errors, answer, ns, qsrc, qItem, "integer", answers.size()));
+              else if (itemType.equals("string")) ok.see(checkOption(hostContext.getFrame(), errors, answer, ns, qsrc, qItem, "string", answers.size()));
             }
             break;
 //          case OPENCHOICE:
@@ -711,19 +710,19 @@ public class QuestionnaireValidator extends BaseValidator {
       i++;
     }
     if (qItem.getType() == null) {
-      ok.see(fail(errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOTYPE, qItem.getLinkId()));
+      ok.see(fail(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOTYPE, qItem.getLinkId()));
     } else if (qItem.getType() == Questionnaire.QuestionnaireItemTypeUsable.DISPLAY) {
       List<Element> items = new ArrayList<Element>();
       element.getNamedChildren("item", items);
-      ok.see(rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), items.isEmpty(), I18nConstants.QUESTIONNAIRE_QR_ITEM_DISPLAY, qItem.getLinkId()));
+      ok.see(rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), items.isEmpty(), I18nConstants.QUESTIONNAIRE_QR_ITEM_DISPLAY, qItem.getLinkId()));
     } else if (qItem.getType() != Questionnaire.QuestionnaireItemTypeUsable.GROUP) {
       List<Element> items = new ArrayList<Element>();
       element.getNamedChildren("item", items);
-      ok.see(rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), items.isEmpty(), I18nConstants.QUESTIONNAIRE_QR_ITEM_GROUP_ANSWER, qItem.getLinkId()));
+      ok.see(rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), items.isEmpty(), I18nConstants.QUESTIONNAIRE_QR_ITEM_GROUP_ANSWER, qItem.getLinkId()));
     } else {
       List<Element> items = new ArrayList<Element>();
       element.getNamedChildren("item", items);
-      ok.see(rule(errors, "2025-05-07", IssueType.INVARIANT, stack, !qItem.getRequired() || items.size() > 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_GROUP_REQUIRED));
+      ok.see(rule(hostContext.getFrame(), errors, "2025-05-07", IssueType.INVARIANT, stack, !qItem.getRequired() || items.size() > 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_GROUP_REQUIRED));
       ok.see(validateQuestionannaireResponseItems(hostContext, qsrc, qItem.getItemList(), errors, element, stack, notCompleted, questionnaireResponseRoot, qstack));
     }
     // an item's constraints are checked once for each occurrence of the item in the response, and not at all when
@@ -752,18 +751,18 @@ public class QuestionnaireValidator extends BaseValidator {
       Expression expr = (Expression) exprExt.getValue();
       String label = key != null ? key : "?";
       if (expr.hasLanguage() && !"text/fhirpath".equals(expr.getLanguage())) {
-        hint(errors, "2026-11-17", IssueType.INFORMATIONAL, focus.line(), focus.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_TARGET_CONSTRAINT_LANGUAGE, label, expr.getLanguage());
+        hint(hostContext.getFrame(), errors, "2026-11-17", IssueType.INFORMATIONAL, focus.line(), focus.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_TARGET_CONSTRAINT_LANGUAGE, label, expr.getLanguage());
         continue;
       }
       ExpressionOutcome outcome = myEnableWhenEvaluator.evaluateExpression(hostContext, qItem, qstack, fpe, focus, expr.getExpression());
       if (outcome.getUncheckable() != null) {
-        warning(errors, "2026-11-17", IssueType.INCOMPLETE, focus.line(), focus.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_TARGET_CONSTRAINT_UNCHECKABLE, label, outcome.getUncheckable());
+        warning(hostContext.getFrame(), errors, "2026-11-17", IssueType.INCOMPLETE, focus.line(), focus.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_TARGET_CONSTRAINT_UNCHECKABLE, label, outcome.getUncheckable());
       } else if (!outcome.getResult()) {
         String msg = human != null ? human : expr.getExpression();
         if ("error".equals(severity) && !notCompleted) {
-          ok = rule(errors, "2026-11-17", IssueType.INVARIANT, focus.line(), focus.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_TARGET_CONSTRAINT_FAILED, label, msg) && ok;
+          ok = rule(hostContext.getFrame(), errors, "2026-11-17", IssueType.INVARIANT, focus.line(), focus.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_TARGET_CONSTRAINT_FAILED, label, msg) && ok;
         } else {
-          warning(errors, "2026-11-17", IssueType.INVARIANT, focus.line(), focus.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_TARGET_CONSTRAINT_FAILED, label, msg);
+          warning(hostContext.getFrame(), errors, "2026-11-17", IssueType.INVARIANT, focus.line(), focus.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_TARGET_CONSTRAINT_FAILED, label, msg);
         }
       }
     }
@@ -779,7 +778,7 @@ public class QuestionnaireValidator extends BaseValidator {
   private boolean validateQuestionnaireResponseItem(ValidationContext hostcontext, QuestionnaireWithContext qsrc, QuestionnaireItemComponent qItem, List<ValidationMessage> errors, List<ElementWithIndex> elements, NodeStack stack, boolean notCompleted, Element questionnaireResponseRoot, QStack qstack) {
     boolean ok = true;
     if (elements.size() > 1) {
-      ok = rulePlural(errors, NO_RULE_DATE, IssueType.INVALID, elements.get(1).getElement().line(), elements.get(1).getElement().col(), stack.getLiteralPath(), qItem.getRepeats(), elements.size(), I18nConstants.QUESTIONNAIRE_QR_ITEM_ONLYONEI, qItem.getLinkId()) && ok;
+      ok = rulePlural(hostcontext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, elements.get(1).getElement().line(), elements.get(1).getElement().col(), stack.getLiteralPath(), qItem.getRepeats(), elements.size(), I18nConstants.QUESTIONNAIRE_QR_ITEM_ONLYONEI, qItem.getLinkId()) && ok;
     }
     for (ElementWithIndex element : elements) {
       NodeStack ns = stack.push(element.getElement(), element.getIndex(), null, null);
@@ -810,22 +809,22 @@ public class QuestionnaireValidator extends BaseValidator {
    * <p>This runs once per QuestionnaireResponse rather than once per expression, so a reference that
    * can't be loaded is reported once, not once for every item that wanted it.
    */
-  private Map<String, List<Base>> loadLaunchContexts(List<ValidationMessage> errors, Element element, NodeStack stack, Questionnaire q) {
+  private Map<String, List<Base>> loadLaunchContexts(ValidationFrame frame, List<ValidationMessage> errors, Element element, NodeStack stack, Questionnaire q) {
     Map<String, List<Base>> res = new HashMap<>();
-    if (q == null || settings.getLaunchContexts().isEmpty()) {
+    if (q == null || frame.getSettings().getLaunchContexts().isEmpty()) {
       return res;
     }
     for (Extension ext : q.getExtensionsByUrl(EXT_SDC_LAUNCH_CONTEXT)) {
       String name = launchContextName(ext);
-      if (name == null || !settings.getLaunchContexts().containsKey(name)) {
+      if (name == null || !frame.getSettings().getLaunchContexts().containsKey(name)) {
         continue;
       }
-      String ref = settings.getLaunchContexts().get(name);
+      String ref = frame.getSettings().getLaunchContexts().get(name);
       Element cnt = null;
       try {
         cnt = loadLaunchContextResource(ref);
       } catch (Exception e) {
-        rule(errors, "2026-09-06", IssueType.NOTFOUND, element.line(), element.col(), stack.getLiteralPath(), false,
+        rule(frame, errors, "2026-09-06", IssueType.NOTFOUND, element.line(), element.col(), stack.getLiteralPath(), false,
             I18nConstants.QUESTIONNAIRE_QR_LAUNCH_CONTEXT_NOT_LOADED, name, ref, e.getMessage() == null ? e.getClass().getName() : e.getMessage());
         continue;
       }
@@ -833,7 +832,7 @@ public class QuestionnaireValidator extends BaseValidator {
       if (type != null && !type.equals(cnt.fhirType())) {
         // the questionnaire said what it needs. Using something else would make the expressions
         // silently wrong, rather than merely unevaluated, so the value is not made available
-        rule(errors, "2026-09-06", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false,
+        rule(frame, errors, "2026-09-06", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false,
             I18nConstants.QUESTIONNAIRE_QR_LAUNCH_CONTEXT_WRONG_TYPE, name, ref, cnt.fhirType(), type);
         continue;
       }
@@ -909,18 +908,18 @@ public class QuestionnaireValidator extends BaseValidator {
     int counter = 0;
     for (Element item : items) {
       String linkId = item.getNamedChildValue("linkId", false);
-      if (rule(errors, NO_RULE_DATE, IssueType.REQUIRED, item.line(), item.col(), stack.getLiteralPath(), !Utilities.noString(linkId), I18nConstants.QUESTIONNAIRE_QR_ITEM_NOLINKID)) {
+      if (rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, item.line(), item.col(), stack.getLiteralPath(), !Utilities.noString(linkId), I18nConstants.QUESTIONNAIRE_QR_ITEM_NOLINKID)) {
         int index = getLinkIdIndex(qItems, linkId);
         if (index == -1) {
           QuestionnaireItemComponent qItem = findQuestionnaireItem(qsrc, linkId);
           if (qItem != null) {
-            ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, item.line(), item.col(), stack.getLiteralPath(), index > -1, misplacedItemError(qItem)) && ok;
+            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, item.line(), item.col(), stack.getLiteralPath(), index > -1, misplacedItemError(qItem)) && ok;
             NodeStack ns = stack.push(item, counter, null, null);
             ok = validateQuestionnaireResponseItem(hostContext, qsrc, qItem, errors, item, ns, notCompleted, questionnaireResponseRoot, qstack.push(qItem, item)) && ok;
           } else
-            ok = rule(errors, NO_RULE_DATE, IssueType.NOTFOUND, item.line(), item.col(), stack.getLiteralPath(), index > -1, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOTFOUND, linkId) && ok;
+            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.NOTFOUND, item.line(), item.col(), stack.getLiteralPath(), index > -1, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOTFOUND, linkId) && ok;
         } else {
-          ok = rule(errors, NO_RULE_DATE, IssueType.STRUCTURE, item.line(), item.col(), stack.getLiteralPath(), index >= lastIndex, I18nConstants.QUESTIONNAIRE_QR_ITEM_ORDER) && ok;
+          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, item.line(), item.col(), stack.getLiteralPath(), index >= lastIndex, I18nConstants.QUESTIONNAIRE_QR_ITEM_ORDER) && ok;
           lastIndex = index;
 
           List<ElementWithIndex> mapItem = map.computeIfAbsent(linkId, key -> new ArrayList<>());
@@ -955,7 +954,7 @@ public class QuestionnaireValidator extends BaseValidator {
         loc = mapItem.get(0).getElement();
         lstack = stack.push(loc, loc.getIndex(), loc.getProperty().getDefinition(), loc.getProperty().getDefinition());
       }
-      warning(errors, "2026-09-05", IssueType.INCOMPLETE, loc.line(), loc.col(), lstack.getLiteralPath(), false,
+      warning(hostContext.getFrame(), errors, "2026-09-05", IssueType.INCOMPLETE, loc.line(), loc.col(), lstack.getLiteralPath(), false,
           I18nConstants.QUESTIONNAIRE_QR_ITEM_ENABLEWHEN_UNCHECKABLE, qItem.getLinkId(), ewo.getUncheckable());
     }
     if (mapItem != null) {
@@ -965,7 +964,7 @@ public class QuestionnaireValidator extends BaseValidator {
           // we'll treat it as not existing for the purposes of enableWhen validation
           if (e.element.hasChildren("answer") || e.element.hasChildren("item")) {
             NodeStack ns = stack.push(e.getElement(), e.getElement().getIndex(), e.getElement().getProperty().getDefinition(), e.getElement().getProperty().getDefinition());
-            ok = rule(errors, NO_RULE_DATE, IssueType.INVALID, e.getElement().line(), e.getElement().col(), ns.getLiteralPath(), enabled, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOTENABLED2, qItem.getLinkId()) && ok;
+            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.getElement().line(), e.getElement().col(), ns.getLiteralPath(), enabled, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOTENABLED2, qItem.getLinkId()) && ok;
           }
         }
       }
@@ -979,9 +978,9 @@ public class QuestionnaireValidator extends BaseValidator {
       if (enabled && qItem.getRequired()) {
         String message = context.formatMessage(I18nConstants.QUESTIONNAIRE_QR_ITEM_MISSING, qItem.getLinkId());
         if (notCompleted) {
-          warning(errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), false, message);
+          warning(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), false, message);
         } else {
-          ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), false, message) && ok;
+          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, element.line(), element.col(), stack.getLiteralPath(), false, message) && ok;
         }
       }
     }
@@ -996,14 +995,14 @@ public class QuestionnaireValidator extends BaseValidator {
 
   }
 
-  private boolean validateQuestionnaireResponseItemAttachment(List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
+  private boolean validateQuestionnaireResponseItemAttachment(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
     boolean ok = true;
     if (answer.hasChild("value")) {
       Element value = answer.getNamedChild("value");
       if (qItem.hasExtension(ExtensionDefinitions.EXT_MIMETYPE)) {
         String mimeType = value.getNamedChildValue("contentType");
         if (mimeType == null) {
-          ok = rule(errors, "2024-05-07", IssueType.REQUIRED, ns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOT_ATTACHMENT_MIMETYPE) && ok;        
+          ok = rule(frame, errors, "2024-05-07", IssueType.REQUIRED, ns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOT_ATTACHMENT_MIMETYPE) && ok;        
         } else {
           boolean mtok = false;
           List<String> allowed = new ArrayList<String>();
@@ -1015,7 +1014,7 @@ public class QuestionnaireValidator extends BaseValidator {
               }
             }
           }
-          ok = rule(errors, "2024-05-07", IssueType.REQUIRED, ns, mtok, I18nConstants.QUESTIONNAIRE_QR_ITEM_BAD_ATTACHMENT_MIMETYPE, mimeType, CommaSeparatedStringBuilder.join(", ", allowed)) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.REQUIRED, ns, mtok, I18nConstants.QUESTIONNAIRE_QR_ITEM_BAD_ATTACHMENT_MIMETYPE, mimeType, CommaSeparatedStringBuilder.join(", ", allowed)) && ok;
         }      
       }    
       if (qItem.hasExtension(ExtensionDefinitions.EXT_MAX_SIZE) && value.hasChild("data")) {
@@ -1023,7 +1022,7 @@ public class QuestionnaireValidator extends BaseValidator {
         if (max > 0) {
           String b64 = value.getNamedChildValue("data");
           byte[] cnt = java.util.Base64.getMimeDecoder().decode(b64);
-          ok = rule(errors, "2024-05-07", IssueType.REQUIRED, ns, cnt.length < max, I18nConstants.QUESTIONNAIRE_QR_ITEM_BAD_ATTACHMENT_LENGTH, max, cnt.length) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.REQUIRED, ns, cnt.length < max, I18nConstants.QUESTIONNAIRE_QR_ITEM_BAD_ATTACHMENT_LENGTH, max, cnt.length) && ok;
         }
       }
     }
@@ -1034,7 +1033,7 @@ public class QuestionnaireValidator extends BaseValidator {
     return mimeType.startsWith(pattern);
   }
 
-  private boolean validateQuestionnaireResponseItemDate(List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
+  private boolean validateQuestionnaireResponseItemDate(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
     boolean ok = true;
     Element v = answer.getNamedChild("value");
     if (v != null) {
@@ -1043,14 +1042,14 @@ public class QuestionnaireValidator extends BaseValidator {
         DateTimeType vdt = new DateTimeType(v.primitiveValue()); 
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MINVALUE)) {
           DateTimeType dt = new DateTimeType(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MINVALUE).getValue().primitiveValue());
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, !dt.after(vdt), I18nConstants.QUESTIONNAIRE_QR_ITEM_DATE_MIN, v.primitiveValue(), dt.primitiveValue()) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, !dt.after(vdt), I18nConstants.QUESTIONNAIRE_QR_ITEM_DATE_MIN, v.primitiveValue(), dt.primitiveValue()) && ok;
         }
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MAXVALUE)) {
           DateTimeType dt = new DateTimeType(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MAXVALUE).getValue().primitiveValue());
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, !dt.before(vdt), I18nConstants.QUESTIONNAIRE_QR_ITEM_DATE_MAX, v.primitiveValue(), dt.primitiveValue()) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, !dt.before(vdt), I18nConstants.QUESTIONNAIRE_QR_ITEM_DATE_MAX, v.primitiveValue(), dt.primitiveValue()) && ok;
         }
       } catch (Exception e) {
-        ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DATE_VALUE_EXCEPTION, e.getMessage()) && ok;
+        ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DATE_VALUE_EXCEPTION, e.getMessage()) && ok;
       }
       if (qItem.getAnswerOptionList().size() > 0) {
         List<DateType> list = new ArrayList<DateType>();
@@ -1062,7 +1061,7 @@ public class QuestionnaireValidator extends BaseValidator {
           }
         }
         if (list.isEmpty()) {
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSDATE) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSDATE) && ok;
         } else {
           boolean found = false;
           for (DateType item : list) {
@@ -1072,7 +1071,7 @@ public class QuestionnaireValidator extends BaseValidator {
             }
           }
           if (!found) {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NODATE, v.primitiveValue()) && ok;
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NODATE, v.primitiveValue()) && ok;
           }
         }
       } else {
@@ -1081,7 +1080,7 @@ public class QuestionnaireValidator extends BaseValidator {
     return ok;
   }
 
-  private boolean validateQuestionnaireResponseItemTime(List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
+  private boolean validateQuestionnaireResponseItemTime(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
     boolean ok = true;
     Element v = answer.getNamedChild("value");
     if (v != null) {
@@ -1090,14 +1089,14 @@ public class QuestionnaireValidator extends BaseValidator {
         TimeType vdt = new TimeType(v.primitiveValue()); 
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MINVALUE)) {
           TimeType dt = new TimeType(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MINVALUE).getValue().primitiveValue());
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, vdt.primitiveValue().compareTo(dt.primitiveValue()) >= 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_TIME_MIN, v.primitiveValue(), dt.primitiveValue()) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, vdt.primitiveValue().compareTo(dt.primitiveValue()) >= 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_TIME_MIN, v.primitiveValue(), dt.primitiveValue()) && ok;
         }
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MAXVALUE)) {
           TimeType dt = new TimeType(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MAXVALUE).getValue().primitiveValue());
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, vdt.primitiveValue().compareTo(dt.primitiveValue()) <= 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_TIME_MAX, v.primitiveValue(), dt.primitiveValue()) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, vdt.primitiveValue().compareTo(dt.primitiveValue()) <= 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_TIME_MAX, v.primitiveValue(), dt.primitiveValue()) && ok;
         }
       } catch (Exception e) {
-        ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_TIME_VALUE_EXCEPTION, e.getMessage()) && ok;
+        ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_TIME_VALUE_EXCEPTION, e.getMessage()) && ok;
       }
       if (qItem.getAnswerOptionList().size() > 0) {
         List<TimeType> list = new ArrayList<TimeType>();
@@ -1109,7 +1108,7 @@ public class QuestionnaireValidator extends BaseValidator {
           }
         }
         if (list.isEmpty()) {
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSTIME) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSTIME) && ok;
         } else {
           boolean found = false;
           for (TimeType item : list) {
@@ -1119,7 +1118,7 @@ public class QuestionnaireValidator extends BaseValidator {
             }
           }
           if (!found) {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOTIME, v.primitiveValue()) && ok;
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOTIME, v.primitiveValue()) && ok;
           }
         }
       } else {
@@ -1128,7 +1127,7 @@ public class QuestionnaireValidator extends BaseValidator {
     return ok;
   }
 
-  private boolean validateQuestionnaireResponseItemDateTime(List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
+  private boolean validateQuestionnaireResponseItemDateTime(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
     boolean ok = true;
     Element v = answer.getNamedChild("value");
     if (v != null) {
@@ -1137,14 +1136,14 @@ public class QuestionnaireValidator extends BaseValidator {
         DateTimeType vdt = new DateTimeType(v.primitiveValue()); 
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MINVALUE)) {
           DateTimeType dt = new DateTimeType(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MINVALUE).getValue().primitiveValue());
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, !dt.after(vdt), I18nConstants.QUESTIONNAIRE_QR_ITEM_DATE_MIN, v.primitiveValue(), dt.primitiveValue()) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, !dt.after(vdt), I18nConstants.QUESTIONNAIRE_QR_ITEM_DATE_MIN, v.primitiveValue(), dt.primitiveValue()) && ok;
         }
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MAXVALUE)) {
           DateTimeType dt = new DateTimeType(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MAXVALUE).getValue().primitiveValue());
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, !dt.before(vdt), I18nConstants.QUESTIONNAIRE_QR_ITEM_DATE_MAX, v.primitiveValue(), dt.primitiveValue()) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, !dt.before(vdt), I18nConstants.QUESTIONNAIRE_QR_ITEM_DATE_MAX, v.primitiveValue(), dt.primitiveValue()) && ok;
         }
       } catch (Exception e) {
-        ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DATE_VALUE_EXCEPTION, e.getMessage()) && ok;
+        ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DATE_VALUE_EXCEPTION, e.getMessage()) && ok;
       }
       if (qItem.getAnswerOptionList().size() > 0) {
         List<DateTimeType> list = new ArrayList<DateTimeType>();
@@ -1156,7 +1155,7 @@ public class QuestionnaireValidator extends BaseValidator {
           }
         }
         if (list.isEmpty()) {
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSDATE) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSDATE) && ok;
         } else {
           boolean found = false;
           for (DateTimeType item : list) {
@@ -1166,7 +1165,7 @@ public class QuestionnaireValidator extends BaseValidator {
             }
           }
           if (!found) {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NODATE, v.primitiveValue()) && ok;
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NODATE, v.primitiveValue()) && ok;
           }
         }
       } else {
@@ -1175,7 +1174,7 @@ public class QuestionnaireValidator extends BaseValidator {
     return ok;
   }
 
-  private boolean validateQuestionnaireResponseItemString(List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
+  private boolean validateQuestionnaireResponseItemString(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
     boolean ok = true;
     Element v = answer.getNamedChild("value");
     if (v != null) {
@@ -1183,39 +1182,37 @@ public class QuestionnaireValidator extends BaseValidator {
       if (v.primitiveValue() != null) {
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MIN_LENGTH) ) {
           int ml = ExtensionUtilities.readIntegerExtension(qItem, ExtensionDefinitions.EXT_MIN_LENGTH, -1);
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, ml < 0 || v.primitiveValue().length() >= ml, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_MIN_LENGTH, v.primitiveValue(), ml) && ok;        
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, ml < 0 || v.primitiveValue().length() >= ml, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_MIN_LENGTH, v.primitiveValue(), ml) && ok;        
         }
         if (qItem.hasMaxLength()) {
           int ml = qItem.getMaxLength();
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, ml < 0 || v.primitiveValue().length() <= ml, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_MAX_LENGTH, v.primitiveValue(), ml) && ok;                
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, ml < 0 || v.primitiveValue().length() <= ml, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_MAX_LENGTH, v.primitiveValue(), ml) && ok;                
         }
         if (qItem.hasExtension(ExtensionDefinitions.EXT_REGEX) ) {
           String regex = ExtensionUtilities.readStringExtension(qItem, ExtensionDefinitions.EXT_REGEX);
           String ef = ExtensionUtilities.readStringExtension(qItem, ExtensionDefinitions.EXT_ENTRY_FORMAT);
 
           try {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //False positive: RegexTimeout.matches is the approved timeout wrapper
             boolean vMatchesRegex = RegexTimeout.matches(v.primitiveValue(), regex);
             if (ef == null) {
-              ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, vMatchesRegex, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_REGEX, v.primitiveValue(), regex) && ok;
+              ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, vMatchesRegex, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_REGEX, v.primitiveValue(), regex) && ok;
             } else {
-              ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, vMatchesRegex, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_REGEX_EF, v.primitiveValue(), regex, ef) && ok;
+              ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, vMatchesRegex, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_REGEX_EF, v.primitiveValue(), regex, ef) && ok;
             }
           } catch (TimeoutException e) {
-            ok = rule(errors, "2026-04-30", IssueType.EXCEPTION, vns, false, I18nConstants.REGEX_MATCH_TIMED_OUT, regex) && ok;
+            ok = rule(frame, errors, "2026-04-30", IssueType.EXCEPTION, vns, false, I18nConstants.REGEX_MATCH_TIMED_OUT, regex) && ok;
           }
         }
-        warning(errors, "2024-05-07", IssueType.INVARIANT, vns, !(v.primitiveValue().contains("\r") || v.primitiveValue().contains("\n")), I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_ILLEGAL_CHARS, v.primitiveValue());
+        warning(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, !(v.primitiveValue().contains("\r") || v.primitiveValue().contains("\n")), I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_ILLEGAL_CHARS, v.primitiveValue());
         if (qItem.hasAnswerValueSet()) {
 
           ValueSet vs = context.findTxResource(ValueSet.class, qItem.getAnswerValueSet(), ExtensionUtilities.getVersionResolutionRules(qItem.getAnswerValueSetElement()));
           if (vs == null) {
-            warning(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_VS_BAD, qItem.getAnswerValueSet()); 
+            warning(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_VS_BAD, qItem.getAnswerValueSet()); 
           } else {
-            ValidationResult vr = context.validateCode(settings, v.primitiveValue(), vs);
+            ValidationResult vr = context.validateCode(frame.getSettings(), v.primitiveValue(), vs);
             if (!vr.isOk()) {
-              ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_VS_FAIL, v.primitiveValue(), qItem.getAnswerValueSet()) && ok;                
+              ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_VS_FAIL, v.primitiveValue(), qItem.getAnswerValueSet()) && ok;                
             }
           }
         }
@@ -1229,7 +1226,7 @@ public class QuestionnaireValidator extends BaseValidator {
             }
           }
           if (list.isEmpty()) {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSSTRING) && ok;
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSSTRING) && ok;
           } else {
             boolean found = false;
             for (StringType item : list) {
@@ -1239,7 +1236,7 @@ public class QuestionnaireValidator extends BaseValidator {
               }
             }
             if (!found) {
-              ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOSTRING, v.primitiveValue()) && ok;
+              ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOSTRING, v.primitiveValue()) && ok;
             }
           }
         } else {
@@ -1249,7 +1246,7 @@ public class QuestionnaireValidator extends BaseValidator {
     return ok;
   }
 
-  private boolean validateQuestionnaireResponseItemDecimal(List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
+  private boolean validateQuestionnaireResponseItemDecimal(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
     boolean ok = true;
     Element v = answer.getNamedChild("value");
     if (v != null && v.fhirType().equals("decimal")) {
@@ -1258,18 +1255,18 @@ public class QuestionnaireValidator extends BaseValidator {
         DecimalType vdt = new DecimalType(v.primitiveValue()); 
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MINVALUE)) {
           DecimalType dt = new DecimalType(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MINVALUE).getValue().primitiveValue());
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, dt.compareTo(vdt) <= 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_MIN, v.primitiveValue(), dt.primitiveValue()) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, dt.compareTo(vdt) <= 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_MIN, v.primitiveValue(), dt.primitiveValue()) && ok;
         }
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MAXVALUE)) {
           DecimalType dt = new DecimalType(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MAXVALUE).getValue().primitiveValue());
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, dt.compareTo(vdt) >= 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_MAX, v.primitiveValue(), dt.primitiveValue()) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, dt.compareTo(vdt) >= 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_MAX, v.primitiveValue(), dt.primitiveValue()) && ok;
         }
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MAX_DECIMALS)) {
           int dt = Integer.parseInt(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MAX_DECIMALS).getValue().primitiveValue());
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, precision(vdt.primitiveValue()) <= dt, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_MAX_DECIMALS, v.primitiveValue(), dt) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, precision(vdt.primitiveValue()) <= dt, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_MAX_DECIMALS, v.primitiveValue(), dt) && ok;
         }
       } catch (Exception e) {
-        ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_VALUE_EXCEPTION, e.getMessage()) && ok;
+        ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_VALUE_EXCEPTION, e.getMessage()) && ok;
       }
       if (qItem.getAnswerOptionList().size() > 0) {
         List<DecimalType> list = new ArrayList<DecimalType>();
@@ -1281,7 +1278,7 @@ public class QuestionnaireValidator extends BaseValidator {
           }
         }
         if (list.isEmpty()) {
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSDECIMAL) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSDECIMAL) && ok;
         } else {
           boolean found = false;
           for (DecimalType item : list) {
@@ -1291,7 +1288,7 @@ public class QuestionnaireValidator extends BaseValidator {
             }
           }
           if (!found) {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NODECIMAL, v.primitiveValue()) && ok;
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NODECIMAL, v.primitiveValue()) && ok;
           }
         }
       } else {
@@ -1300,7 +1297,7 @@ public class QuestionnaireValidator extends BaseValidator {
     return ok;
   }
 
-  private boolean checkUcumQuantity(List<ValidationMessage> errors, NodeStack vns, Quantity vdt, Quantity dt, boolean isMin) throws UcumException {
+  private boolean checkUcumQuantity(ValidationFrame frame, List<ValidationMessage> errors, NodeStack vns, Quantity vdt, Quantity dt, boolean isMin) throws UcumException {
     UcumService ucum = context.getUcumService();
     Pair vp = new Pair(new Decimal(vdt.getValue().toPlainString()), vdt.getCode());
     Pair dp = new Pair(new Decimal(dt.getValue().toPlainString()), dt.getCode());
@@ -1310,14 +1307,14 @@ public class QuestionnaireValidator extends BaseValidator {
     if (dp.getCode().equals(vp.getCode())) {
       final boolean thePass = isMin ? vp.getValue().comparesTo(dp.getValue()) >= 0 : vp.getValue().comparesTo(dp.getValue()) <= 0;
       final String quantityErrorKey = isMin ? I18nConstants.QUESTIONNAIRE_QR_ITEM_QUANTITY_MIN : I18nConstants.QUESTIONNAIRE_QR_ITEM_QUANTITY_MAX;
-      return rule(errors, "2024-05-07", IssueType.INVARIANT, vns, thePass, quantityErrorKey, genDisplay(vdt), genDisplay(dt));
+      return rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, thePass, quantityErrorKey, genDisplay(vdt), genDisplay(dt));
     } else {
       final String cannotCompareErrorKey = isMin ? I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MIN : I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MAX;
-      return  rule(errors, "2024-05-07", IssueType.INVARIANT, vns,  false, cannotCompareErrorKey, genDisplay(dt), genDisplay(vdt));
+      return  rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns,  false, cannotCompareErrorKey, genDisplay(dt), genDisplay(vdt));
     }
   }
 
-  private boolean validateQuestionnaireResponseItemQuantity(List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
+  private boolean validateQuestionnaireResponseItemQuantity(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
     boolean ok = true;
     Element v = answer.getNamedChild("value");
     if (v != null && v.fhirType().equals("Quantity")) {
@@ -1336,31 +1333,31 @@ public class QuestionnaireValidator extends BaseValidator {
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MIN_QUANTITY)) {
           Quantity dt = qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MIN_QUANTITY).getValueQuantity();
           if (!dt.hasSystem() || !dt.hasCode() || !vdt.hasSystem() || !vdt.hasCode()) {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns,  false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MIN_UNITS, genDisplay(dt), genDisplay(vdt)) && ok;            
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns,  false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MIN_UNITS, genDisplay(dt), genDisplay(vdt)) && ok;            
           } else if (dt.getSystem().equals(vdt.getSystem()) &&  dt.getCode().equals(vdt.getCode())) {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, vdt.getValue().compareTo(dt.getValue()) >= 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_QUANTITY_MIN, genDisplay(vdt), genDisplay(dt)) && ok;
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, vdt.getValue().compareTo(dt.getValue()) >= 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_QUANTITY_MIN, genDisplay(vdt), genDisplay(dt)) && ok;
           } else if ("http://unitsofmeasure.org".equals(dt.getSystem()) && "http://unitsofmeasure.org".equals(vdt.getSystem())) {
-            ok = checkUcumQuantity(errors, vns, vdt, dt, true);
+            ok = checkUcumQuantity(frame, errors, vns, vdt, dt, true);
           } else {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns,  false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MIN, genDisplay(dt), genDisplay(vdt)) && ok;                        
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns,  false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MIN, genDisplay(dt), genDisplay(vdt)) && ok;                        
           }
         }
         
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MAX_QUANTITY)) {
           Quantity dt = qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MAX_QUANTITY).getValueQuantity();
           if (!dt.hasSystem() || !dt.hasCode() || !vdt.hasSystem() || !vdt.hasCode()) {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns,  false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MAX_UNITS, genDisplay(dt), genDisplay(vdt)) && ok;            
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns,  false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MAX_UNITS, genDisplay(dt), genDisplay(vdt)) && ok;            
           } else if (dt.getSystem().equals(vdt.getSystem()) &&  dt.getCode().equals(vdt.getCode())) {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, dt.getValue().compareTo(vdt.getValue()) >= 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_QUANTITY_MAX, genDisplay(vdt), genDisplay(dt)) && ok;
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, dt.getValue().compareTo(vdt.getValue()) >= 0, I18nConstants.QUESTIONNAIRE_QR_ITEM_QUANTITY_MAX, genDisplay(vdt), genDisplay(dt)) && ok;
           } else if ("http://unitsofmeasure.org".equals(dt.getSystem()) && "http://unitsofmeasure.org".equals(vdt.getSystem())) {
-            ok = checkUcumQuantity(errors, vns, vdt, dt, false);
+            ok = checkUcumQuantity(frame, errors, vns, vdt, dt, false);
           } else {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns,  false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MAX, genDisplay(dt), genDisplay(vdt)) && ok;                        
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns,  false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MAX, genDisplay(dt), genDisplay(vdt)) && ok;                        
           }
         }
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MAX_DECIMALS)) {
           int dt = Integer.parseInt(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MAX_DECIMALS).getValue().primitiveValue());
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, precision(vdt.getValueElement().primitiveValue()) <= dt, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_MAX_DECIMALS, vdt.getValueElement().primitiveValue(), dt) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, precision(vdt.getValueElement().primitiveValue()) <= dt, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_MAX_DECIMALS, vdt.getValueElement().primitiveValue(), dt) && ok;
         }
         if (qItem.hasExtension(ExtensionDefinitions.EXT_Q_UNIT_OPTION)) {
           boolean matched = false;
@@ -1369,22 +1366,22 @@ public class QuestionnaireValidator extends BaseValidator {
             allowed.add(genDisplay(ex.getValueCoding()));
             matched = matched || matchesUnit(vdt, ex.getValueCoding()); 
           }
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, matched, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_INVALID_UNITS, genDisplay(vdt), CommaSeparatedStringBuilder.join(",", allowed)) && ok;  
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, matched, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_INVALID_UNITS, genDisplay(vdt), CommaSeparatedStringBuilder.join(",", allowed)) && ok;  
         }
         if (qItem.hasExtension(ExtensionDefinitions.EXT_Q_UNIT_VALUESET)) {
           String url = ExtensionUtilities.readStringExtension(qItem, ExtensionDefinitions.EXT_Q_UNIT_VALUESET);
           ValueSet vs = context.findTxResource(ValueSet.class, url, ExtensionUtilities.getVersionResolutionRules(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_Q_UNIT_VALUESET).getValueUriType()));
           if (vs == null) {
-            warning(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_INVALID_UNIT_VS, url); 
+            warning(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_INVALID_UNIT_VS, url); 
           } else {
-            ValidationResult vr = context.validateCode(settings, vdt.getSystem(), null, vdt.getCode(), null, vs);
+            ValidationResult vr = context.validateCode(frame.getSettings(), vdt.getSystem(), null, vdt.getCode(), null, vs);
             if (!vr.isOk()) {
-              ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_UNIT_FAIL_VS, genDisplay(vdt), url) && ok;                
+              ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_UNIT_FAIL_VS, genDisplay(vdt), url) && ok;                
             }
           }
         }
       } catch (Exception e) {
-        ok = rule(errors, "2024-05-07", IssueType.STRUCTURE, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_VALUE_EXCEPTION, e.getMessage()) && ok;
+        ok = rule(frame, errors, "2024-05-07", IssueType.STRUCTURE, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_VALUE_EXCEPTION, e.getMessage()) && ok;
       }
       if (qItem.getAnswerOptionList().size() > 0) {
         List<DecimalType> list = new ArrayList<DecimalType>();
@@ -1396,7 +1393,7 @@ public class QuestionnaireValidator extends BaseValidator {
           }
         }
         if (list.isEmpty()) {
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSDECIMAL) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSDECIMAL) && ok;
         } else {
           boolean found = false;
           for (DecimalType item : list) {
@@ -1406,7 +1403,7 @@ public class QuestionnaireValidator extends BaseValidator {
             }
           }
           if (!found) {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NODECIMAL, v.primitiveValue()) && ok;
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NODECIMAL, v.primitiveValue()) && ok;
           }
         }
       } else {
@@ -1443,7 +1440,7 @@ public class QuestionnaireValidator extends BaseValidator {
         (!c.hasDisplay() || c.getDisplay().equals(q.getUnit()));
   }
 
-  private boolean validateQuestionnaireResponseItemInteger(List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
+  private boolean validateQuestionnaireResponseItemInteger(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
     boolean ok = true;
     Element v = answer.getNamedChild("value");
     if (v != null && v.fhirType().equals("integer")) {
@@ -1452,14 +1449,14 @@ public class QuestionnaireValidator extends BaseValidator {
         int vdt = Integer.parseInt(v.primitiveValue()); 
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MINVALUE)) {
           int dt = Integer.parseInt(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MINVALUE).getValue().primitiveValue());
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, vdt >= dt, I18nConstants.QUESTIONNAIRE_QR_ITEM_INTEGER_MIN, vdt, dt) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, vdt >= dt, I18nConstants.QUESTIONNAIRE_QR_ITEM_INTEGER_MIN, vdt, dt) && ok;
         }
         if (qItem.hasExtension(ExtensionDefinitions.EXT_MAXVALUE)) {
           int dt = Integer.parseInt(qItem.getExtensionByUrl(ExtensionDefinitions.EXT_MAXVALUE).getValue().primitiveValue());
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, vdt <= dt, I18nConstants.QUESTIONNAIRE_QR_ITEM_INTEGER_MAX, vdt, dt) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, vdt <= dt, I18nConstants.QUESTIONNAIRE_QR_ITEM_INTEGER_MAX, vdt, dt) && ok;
         }
       } catch (Exception e) {
-        ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_INTEGER_VALUE_EXCEPTION, e.getMessage()) && ok;
+        ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_INTEGER_VALUE_EXCEPTION, e.getMessage()) && ok;
       }
       if (qItem.getAnswerOptionList().size() > 0) {
         List<IntegerType> list = new ArrayList<IntegerType>();
@@ -1471,7 +1468,7 @@ public class QuestionnaireValidator extends BaseValidator {
           }
         }
         if (list.isEmpty()) {
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSINTEGER) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSINTEGER) && ok;
         } else {
           boolean found = false;
           for (IntegerType item : list) {
@@ -1481,7 +1478,7 @@ public class QuestionnaireValidator extends BaseValidator {
             }
           }
           if (!found) {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOINTEGER, v.primitiveValue()) && ok;
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOINTEGER, v.primitiveValue()) && ok;
           }
         }
       } else {
@@ -1498,13 +1495,13 @@ public class QuestionnaireValidator extends BaseValidator {
     }
   }
 
-  private boolean validateQuestionnaireResponseItemReference(List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
+  private boolean validateQuestionnaireResponseItemReference(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {
     boolean ok = true;
     Element v = answer.getNamedChild("value");
     if (v != null && v.fhirType().equals("Reference")) {
       NodeStack vns = ns.push(v, -1, null, null);
       String ref = v.getNamedChildValue("reference");
-      if (ref != null && settings.isAssumeValidRestReferences()) {
+      if (ref != null && frame.getSettings().isAssumeValidRestReferences()) {
         String rt = extractResourceType(answer, ref);
         if (qItem.hasExtension(ExtensionDefinitions.EXT_ALLOWEDRESOURCE)) {
           if (rt != null) {
@@ -1514,12 +1511,12 @@ public class QuestionnaireValidator extends BaseValidator {
               allowed.add(ex.getValueCodeType().asStringValue());
               matched = matched || rt.equals(ex.getValueCodeType().asStringValue());
             }
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, matched, I18nConstants.QUESTIONNAIRE_QR_ITEM_REF_INVALID, rt, ref, CommaSeparatedStringBuilder.join(",", allowed)) && ok;
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, matched, I18nConstants.QUESTIONNAIRE_QR_ITEM_REF_INVALID, rt, ref, CommaSeparatedStringBuilder.join(",", allowed)) && ok;
           } else {
-            ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_REF_CANT, ref) && ok;
+            ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_REF_CANT, ref) && ok;
           }
         } else {
-          ok = rule(errors, "2024-05-07", IssueType.INVARIANT, vns, rt == null || context.getResourceNamesAsSet().contains(rt), I18nConstants.QUESTIONNAIRE_QR_ITEM_REF_INVALID_GENERAL, rt, ref) && ok;          
+          ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, rt == null || context.getResourceNamesAsSet().contains(rt), I18nConstants.QUESTIONNAIRE_QR_ITEM_REF_INVALID_GENERAL, rt, ref) && ok;          
         }
       }
     }
@@ -1535,7 +1532,7 @@ public class QuestionnaireValidator extends BaseValidator {
     
   }
 
-  private String validateQuestionnaireResponseItemType(List<ValidationMessage> errors, Element element, NodeStack stack, BooleanHolder ok, String... types) {
+  private String validateQuestionnaireResponseItemType(ValidationFrame frame, List<ValidationMessage> errors, Element element, NodeStack stack, BooleanHolder ok, String... types) {
     List<Element> values = new ArrayList<Element>();
     element.getNamedChildrenWithWildcard("value[x]", values);
     for (int i = 0; i < types.length; i++) {
@@ -1552,7 +1549,7 @@ public class QuestionnaireValidator extends BaseValidator {
           return (s);
       }
 
-      ok.see(rulePlural(errors, "2024-05-07", IssueType.INVARIANT, values.get(0).line(), values.get(0).col(), ns.getLiteralPath(), false, types.length, I18nConstants.QUESTIONNAIRE_QR_ITEM_WRONGTYPE, l.toString(), values.get(0).fhirType()));
+      ok.see(rulePlural(frame, errors, "2024-05-07", IssueType.INVARIANT, values.get(0).line(), values.get(0).col(), ns.getLiteralPath(), false, types.length, I18nConstants.QUESTIONNAIRE_QR_ITEM_WRONGTYPE, l.toString(), values.get(0).fhirType()));
     }
     return null;
   }
@@ -1572,7 +1569,7 @@ public class QuestionnaireValidator extends BaseValidator {
     return null;
   }
 
-  private boolean validateAnswerCode(List<ValidationMessage> errors, Element value, NodeStack stack, QuestionnaireWithContext qSrc, String ref, QuestionnaireAnswerConstraint constraint) {
+  private boolean validateAnswerCode(ValidationFrame frame, List<ValidationMessage> errors, Element value, NodeStack stack, QuestionnaireWithContext qSrc, String ref, QuestionnaireAnswerConstraint constraint) {
     boolean ok = true;
     boolean theOpenChoice = constraint == QuestionnaireAnswerConstraint.OPTIONSORSTRING;
     // optionsOrType says that any value of the item's own type is a valid answer, so for a coding
@@ -1585,11 +1582,11 @@ public class QuestionnaireValidator extends BaseValidator {
     boolean checkValueSet = constraint != QuestionnaireAnswerConstraint.OPTIONSORTYPE;
     ValueSet vs = null;
     if (ref.startsWith("#") && qSrc.container != null) {
-      vs = (ValueSet) loadContainedResource(errors, qSrc.containerPath, qSrc.container, ref.substring(1), ValueSet.class);
+      vs = (ValueSet) loadContainedResource(frame, errors, qSrc.containerPath, qSrc.container, ref.substring(1), ValueSet.class);
     } else {
-      vs = resolveBindingReference(qSrc.q(), ref, null, qSrc.q().getUrl(), qSrc.q());
+      vs = resolveBindingReference(frame, qSrc.q(), ref, null, qSrc.q().getUrl(), qSrc.q());
     }
-    if (warning(errors, "2024-05-07", IssueType.CODEINVALID, value.line(), value.col(), stack.getLiteralPath(), vs != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(ref))) {
+    if (warning(frame, errors, "2024-05-07", IssueType.CODEINVALID, value.line(), value.col(), stack.getLiteralPath(), vs != null, I18nConstants.TERMINOLOGY_TX_VALUESET_NOTFOUND, describeReference(ref))) {
       try {
         Coding c = ObjectConverter.readAsCoding(value);
         if (isBlank(c.getCode()) && isBlank(c.getSystem()) && isNotBlank(c.getDisplay())) {
@@ -1598,50 +1595,51 @@ public class QuestionnaireValidator extends BaseValidator {
           }
         }
 
-        if (!noTerminologyChecks && checkValueSet) {
+        if (!frame.getSettings().isNoTerminologyChecks() && checkValueSet) {
           long t = System.nanoTime();
-          ValidationContextCarrier vc = makeValidationContext(errors, qSrc);
+          ValidationContextCarrier vc = makeValidationContext(frame, errors, qSrc);
           ValidationResult res = context.validateCode(new ValidationOptions(FhirPublication.R5, stack.getWorkingLang()), c, vs, vc);
-          timeTracker.tx(t, "vc "+c.getSystem()+"#"+c.getCode()+" '"+c.getDisplay()+"'");
+          frame.getTimeTracker().tx(t, "vc "+c.getSystem()+"#"+c.getCode()+" '"+c.getDisplay()+"'");
           if (!res.isOk()) {
             if (res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
-              txWarning(errors, NO_RULE_DATE, res.getTxLink(), res.getDiagnostics(), IssueType.CODEINVALID, value.line(), value.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_BADOPTION_CS, c.getSystem(), c.getCode(), vs.present());
+              txWarning(frame, errors, NO_RULE_DATE, res.getTxLink(), res.getDiagnostics(), IssueType.CODEINVALID, value.line(), value.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_BADOPTION_CS, c.getSystem(), c.getCode(), vs.present());
             } else {
-              ok = txRule(errors, NO_RULE_DATE, res.getTxLink(), res.getDiagnostics(), IssueType.CODEINVALID, value.line(), value.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_BADOPTION, c.getSystem(), c.getCode(), vs.present(), res.getMessage()) && ok;
+              ok = txRule(frame, errors, NO_RULE_DATE, res.getTxLink(), res.getDiagnostics(), IssueType.CODEINVALID, value.line(), value.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_BADOPTION, c.getSystem(), c.getCode(), vs.present(), res.getMessage()) && ok;
             }
           } else if (res.getSeverity() != null) {
-            super.addValidationMessage(errors, NO_RULE_DATE, IssueType.CODEINVALID, value.line(), value.col(), stack.getLiteralPath(), res.getMessage(), res.getSeverity(), Source.TerminologyEngine, null);
+            super.addValidationMessage(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, value.line(), value.col(), stack.getLiteralPath(), res.getMessage(), res.getSeverity(), Source.TerminologyEngine, null);
           } else if (res.getMessage() != null) {
-            super.addValidationMessage(errors, NO_RULE_DATE, IssueType.INFORMATIONAL, value.line(), value.col(), stack.getLiteralPath(), res.getMessage(), res.getSeverity() == null ? IssueSeverity.INFORMATION : res.getSeverity(), Source.TerminologyEngine, null);          
+            super.addValidationMessage(frame, errors, NO_RULE_DATE, IssueType.INFORMATIONAL, value.line(), value.col(), stack.getLiteralPath(), res.getMessage(), res.getSeverity() == null ? IssueSeverity.INFORMATION : res.getSeverity(), Source.TerminologyEngine, null);          
           }
         }
       } catch (Exception e) {
-        warning(errors, NO_RULE_DATE, IssueType.CODEINVALID, value.line(), value.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_CODING, e.getMessage());
+        warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, value.line(), value.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_CODING, e.getMessage());
       }
     }
     return ok;
   }
 
-  private ValidationContextCarrier makeValidationContext(List<ValidationMessage> errors, QuestionnaireWithContext qSrc) {
+  private ValidationContextCarrier makeValidationContext(ValidationFrame frame, List<ValidationMessage> errors, QuestionnaireWithContext qSrc) {
     ValidationContextCarrier vc = new ValidationContextCarrier();
     if (qSrc.container == null) {
       vc.getResources().add(new ValidationContextResourceProxy(qSrc.q));
     } else {
-      vc.getResources().add(new ValidationContextResourceProxy(errors, qSrc.containerPath, qSrc.container, this));
+      vc.getResources().add(new ValidationContextResourceProxy(errors, qSrc.containerPath, qSrc.container,
+          (errs, path, resource, id, class1) -> loadContainedResource(frame, errs, path, resource, id, class1)));
     }
     return vc;
   }
 
-  private boolean validateAnswerCode(List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, QuestionnaireAnswerConstraint constraint, int answerCount) {
+  private boolean validateAnswerCode(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, QuestionnaireAnswerConstraint constraint, int answerCount) {
     Element v = answer.getNamedChild("valueCoding", false);
     NodeStack ns = stack.push(v, -1, null, null);
     if (qItem.getAnswerOptionList().size() > 0)
-      checkCodingOption(errors, answer, stack, qSrc, qItem, constraint == QuestionnaireAnswerConstraint.OPTIONSORSTRING, answerCount);
+      checkCodingOption(frame, errors, answer, stack, qSrc, qItem, constraint == QuestionnaireAnswerConstraint.OPTIONSORSTRING, answerCount);
       //      validateAnswerCode(errors, v, stack, qItem.getOption());
     else if (qItem.hasAnswerValueSet())
-      return validateAnswerCode(errors, v, stack, qSrc, qItem.getAnswerValueSet(), constraint);
+      return validateAnswerCode(frame, errors, v, stack, qSrc, qItem.getAnswerValueSet(), constraint);
     else
-      hint(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONS);
+      hint(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONS);
     return true;
   }
 
@@ -1653,23 +1651,23 @@ public class QuestionnaireValidator extends BaseValidator {
     return qItem.hasAnswerConstraint() ? qItem.getAnswerConstraint() : QuestionnaireAnswerConstraint.OPTIONSONLY;
   }
 
-  private boolean checkOption(List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, String type, int answerCount) {
-    return checkOption(errors, answer, stack, qSrc, qItem, type, constraintOf(qItem), answerCount);
+  private boolean checkOption(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, String type, int answerCount) {
+    return checkOption(frame, errors, answer, stack, qSrc, qItem, type, constraintOf(qItem), answerCount);
   }
 
-  private boolean checkOption(List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, String type, QuestionnaireAnswerConstraint constraint, int answerCount) {
+  private boolean checkOption(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, String type, QuestionnaireAnswerConstraint constraint, int answerCount) {
     // for the answerOption types other than string and Coding, 'openChoice' has always meant
     // optionsOrString, and nothing here changes that
     boolean openChoice = constraint == QuestionnaireAnswerConstraint.OPTIONSORSTRING;
-    if (type.equals("integer")) return checkIntegerOption(errors, answer, stack, qSrc, qItem, openChoice);
-    else if (type.equals("date")) return checkDateOption(errors, answer, stack, qSrc, qItem, openChoice);
-    else if (type.equals("time")) return checkTimeOption(errors, answer, stack, qSrc, qItem, openChoice);
-    else if (type.equals("string")) return checkStringOption(errors, answer, stack, qSrc, qItem, constraint);
-    else if (type.equals("Coding")) return checkCodingOption(errors, answer, stack, qSrc, qItem, openChoice, answerCount);
+    if (type.equals("integer")) return checkIntegerOption(frame, errors, answer, stack, qSrc, qItem, openChoice);
+    else if (type.equals("date")) return checkDateOption(frame, errors, answer, stack, qSrc, qItem, openChoice);
+    else if (type.equals("time")) return checkTimeOption(frame, errors, answer, stack, qSrc, qItem, openChoice);
+    else if (type.equals("string")) return checkStringOption(frame, errors, answer, stack, qSrc, qItem, constraint);
+    else if (type.equals("Coding")) return checkCodingOption(frame, errors, answer, stack, qSrc, qItem, openChoice, answerCount);
     return true;
   }
 
-  private boolean checkIntegerOption(List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, boolean openChoice) {
+  private boolean checkIntegerOption(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, boolean openChoice) {
     boolean ok = true;
     Element v = answer.getNamedChild("valueInteger", false);
     NodeStack ns = stack.push(v, -1, null, null);
@@ -1683,7 +1681,7 @@ public class QuestionnaireValidator extends BaseValidator {
         }
       }
       if (list.isEmpty() && !openChoice) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSINTEGER) && ok;
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSINTEGER) && ok;
       } else {
         boolean found = false;
         for (IntegerType item : list) {
@@ -1693,16 +1691,16 @@ public class QuestionnaireValidator extends BaseValidator {
           }
         }
         if (!found) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOINTEGER, v.primitiveValue()) && ok;
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOINTEGER, v.primitiveValue()) && ok;
         }
       }
     } else {
-      hint(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_INTNOOPTIONS);
+      hint(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_INTNOOPTIONS);
     }
     return ok;
   }
 
-  private boolean checkDateOption(List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, boolean openChoice) {
+  private boolean checkDateOption(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, boolean openChoice) {
     boolean ok = true;
     Element v = answer.getNamedChild("valueDate", false);
     NodeStack ns = stack.push(v, -1, null, null);
@@ -1716,7 +1714,7 @@ public class QuestionnaireValidator extends BaseValidator {
         }
       }
       if (list.isEmpty() && !openChoice) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSDATE) && ok;
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSDATE) && ok;
       } else {
         boolean found = false;
         for (DateType item : list) {
@@ -1726,16 +1724,16 @@ public class QuestionnaireValidator extends BaseValidator {
           }
         }
         if (!found) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NODATE, v.primitiveValue()) && ok;
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NODATE, v.primitiveValue()) && ok;
         }
       }
     } else {
-      hint(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DATENOOPTIONS);
+      hint(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DATENOOPTIONS);
     }
     return ok;
   }
 
-  private boolean checkTimeOption(List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, boolean openChoice) {
+  private boolean checkTimeOption(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, boolean openChoice) {
     boolean ok = true;
     Element v = answer.getNamedChild("valueTime", false);
     NodeStack ns = stack.push(v, -1, null, null);
@@ -1749,7 +1747,7 @@ public class QuestionnaireValidator extends BaseValidator {
         }
       }
       if (list.isEmpty() && !openChoice) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSTIME) && ok;
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSTIME) && ok;
       } else {
         boolean found = false;
         for (TimeType item : list) {
@@ -1759,16 +1757,16 @@ public class QuestionnaireValidator extends BaseValidator {
           }
         }
         if (!found) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOTIME, v.primitiveValue()) && ok;
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOTIME, v.primitiveValue()) && ok;
         }
       }
     } else {
-      hint(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_TIMENOOPTIONS);
+      hint(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_TIMENOOPTIONS);
     }
     return ok;
   }
 
-  private boolean checkStringOption(List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, QuestionnaireAnswerConstraint constraint) {
+  private boolean checkStringOption(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, QuestionnaireAnswerConstraint constraint) {
     boolean ok = true;
     // only optionsOrString admits a bare string as an answer in its own right. optionsOrType widens
     // the answer to any value of the item's own type, which for a coding item is any Coding, not a
@@ -1787,9 +1785,9 @@ public class QuestionnaireValidator extends BaseValidator {
       }
       if (!openChoice) {
         if (empty) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSSTRING) && ok;
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSSTRING) && ok;
         } else {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOSTRING, v.primitiveValue()) && ok;
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOSTRING, v.primitiveValue()) && ok;
         }
       } else {
         found = false;
@@ -1799,24 +1797,24 @@ public class QuestionnaireValidator extends BaseValidator {
             found = found || (c.hasDisplay() && c.getDisplay().equalsIgnoreCase(v.primitiveValue())) || (c.hasCode() && c.getCode().equalsIgnoreCase(v.primitiveValue()));
           }
         }
-        ok = warning(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), !found, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_IN_CODING, v.primitiveValue()) && ok;        
+        ok = warning(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), !found, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRING_IN_CODING, v.primitiveValue()) && ok;        
       }
     } else if (!qItem.hasAnswerValueSet()) {
       // no answerOption and no answerValueSet: there is genuinely no option list, whatever the
       // constraint says, so this stays what it always was - a note that nothing could be checked
-      hint(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRINGNOOPTIONS);
+      hint(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRINGNOOPTIONS);
     } else if (openChoice) {
       // free text is an answer in its own right here, so there is nothing to check it against, and
       // nothing wrong with it (#2549)
     } else {
       // there IS an option list - it's a value set - and the constraint says the answer has to come
       // from it. A string isn't a code, so this answer can't be one of the options (#2549)
-      ok = rule(errors, "2026-09-05", IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRINGNOTALLOWED, qItem.getLinkId(), constraint.toCode()) && ok;
+      ok = rule(frame, errors, "2026-09-05", IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_STRINGNOTALLOWED, qItem.getLinkId(), constraint.toCode()) && ok;
     }
     return ok;
   }
 
-  private boolean checkCodingOption(List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, boolean openChoice, int answerCount) {
+  private boolean checkCodingOption(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack stack, QuestionnaireWithContext qSrc, QuestionnaireItemComponent qItem, boolean openChoice, int answerCount) {
     boolean ok = true;
     
     Element v = answer.getNamedChild("valueCoding", false);
@@ -1839,24 +1837,24 @@ public class QuestionnaireValidator extends BaseValidator {
         }
       }
       if (list.isEmpty() && !openChoice) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSCODING) && ok;
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOOPTIONSCODING) && ok;
       } else {
         boolean found = false;
         for (Coding item : list) {
           if (ObjectUtil.equals(item.getSystem(), system) && ObjectUtil.equals(item.getCode(), code)) {
             if (exclusive.contains(item.getSystem()+"#+"+item.getCode())) {
-              ok = rule(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), answerCount == 1, I18nConstants.QUESTIONNAIRE_QR_ITEM_EXCLUSIVE, item.toString()) && ok;
+              ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), answerCount == 1, I18nConstants.QUESTIONNAIRE_QR_ITEM_EXCLUSIVE, item.toString()) && ok;
             }
             found = true;
             break;
           }
         }
         if (!found) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOCODING, system, code) && ok;
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), found, I18nConstants.QUESTIONNAIRE_QR_ITEM_NOCODING, system, code) && ok;
         }
       }
     } else {
-      hint(errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_CODINGNOOPTIONS);
+      hint(frame, errors, NO_RULE_DATE, IssueType.INVARIANT, v.line(), v.col(), stack.getLiteralPath(), false, I18nConstants.QUESTIONNAIRE_QR_ITEM_CODINGNOOPTIONS);
     }
     return ok;
   }

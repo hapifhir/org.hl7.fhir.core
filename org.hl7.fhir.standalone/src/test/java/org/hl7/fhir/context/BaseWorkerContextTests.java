@@ -1,19 +1,21 @@
 package org.hl7.fhir.context;
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.client.EFhirClientException;
-import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
+import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
+import org.hl7.fhir.services.client.EFhirClientException;
+import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.services.context.IContextResourceLoaderN;
 import org.hl7.fhir.services.terminology.*;
 import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.standalone.context.BaseWorkerContext;
+import org.hl7.fhir.standalone.terminology.client.*;
 import org.hl7.fhir.standalone.terminology.expansion.ValueSetExpander;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
 import org.hl7.fhir.standalone.terminology.validation.VSCheckerException;
 import org.hl7.fhir.standalone.terminology.validation.ValueSetValidator;
-import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.UUIDUtilities;
@@ -24,17 +26,14 @@ import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.npm.PackageLoadController;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
-import org.hl7.fhir.standalone.terminology.client.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullSource;
-import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
-import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
-import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentMatcher;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -43,9 +42,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -72,6 +71,11 @@ public class BaseWorkerContextTests {
     }
 
     @Override
+    public IResourceValidator newValidator() throws FHIRException {
+      return null;
+    }
+
+    @Override
     public IPackageCacheManager packageManager() {
       return null;
     }
@@ -81,10 +85,6 @@ public class BaseWorkerContextTests {
 
     }
 
-    @Override
-    public IResourceValidator newValidator() throws FHIRException {
-      return null;
-    }
     @Override
     public PackageLoadController getPackageLoadController() {
       return null;
@@ -306,10 +306,6 @@ public class BaseWorkerContextTests {
       }
 
       @Override
-      public IResourceValidator newValidator() throws FHIRException {
-        return null;
-      }
-      @Override
       public PackageLoadController getPackageLoadController() {
         return null;
       }
@@ -377,6 +373,11 @@ public class BaseWorkerContextTests {
       @Override
       public <T extends Resource> List<T> fetchResourceVersions(Class<T> class_, String url) {
         return new ArrayList<>();
+      }
+
+      @Override
+      public IResourceValidator newValidator() throws FHIRException {
+        return null;
       }
 
     };

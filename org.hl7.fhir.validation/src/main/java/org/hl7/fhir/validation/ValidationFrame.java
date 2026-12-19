@@ -1,0 +1,344 @@
+package org.hl7.fhir.validation;
+
+import lombok.Getter;
+import lombok.Setter;
+import org.hl7.fhir.model.core.ElementDefinition;
+import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.elementmodel.ValidatedFragment;
+import org.hl7.fhir.services.validation.ResourceValidationTracker;
+import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.utilities.regex.RegexChecker;
+import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.hl7.fhir.validation.BaseValidator.TrackedLocationRelatedMessage;
+import org.hl7.fhir.validation.ai.CodeAndTextValidationRequest;
+import org.hl7.fhir.validation.instance.utils.MessagePositionIndexes;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Everything that belongs to one call to the validator. Every public validate() method on the
+ * InstanceValidator takes a frame, and the validator itself keeps nothing about the call.
+ * <p>
+ * The application puts into the frame:
+ * <ul>
+ *   <li>the {@link ValidatorSettings settings} the call is validated with</li>
+ *   <li>the {@link ValidatorSession session} the call belongs to</li>
+ *   <li>the list the validator adds its messages to</li>
+ *   <li>optionally, an application context object that is passed back in callbacks</li>
+ *   <li>optionally, what the validator can't know about the content: {@link #setExample(boolean)},
+ *       {@link #setNoCheckAggregation(boolean)}</li>
+ * </ul>
+ * and reads from it when the call returns:
+ * <ul>
+ *   <li>the messages (the same list it passed in)</li>
+ *   <li>{@link #getValidatedContent() what was parsed}, if the validator was given a stream</li>
+ *   <li>where the time went: {@link #reportTimes()}, {@link #getTimeTracker()}</li>
+ * </ul>
+ * <pre>
+ *   ValidatorSettings settings = new ValidatorSettings();   // once, or per call: the application's choice
+ *   ValidatorSession session = new ValidatorSession();      // once for a set of calls that belong together
+ *   ...
+ *   List&lt;ValidationMessage&gt; messages = new ArrayList&lt;&gt;();
+ *   ValidationFrame frame = new ValidationFrame(settings, session, messages);
+ *   validator.validate(frame, stream, FhirFormat.JSON);
+ * </pre>
+ * <b>Lifetime.</b> A frame is for one call only: create a new one for every call to validate().
+ * Reusing a frame is not supported. The validator keeps the record of the call on the frame
+ * (the messages, what it parsed, and results it caches against the frame's executionId), so a
+ * second call with the same frame would mix its results with those of the first.
+ * <p>
+ * <b>Threads.</b> A frame is used by one thread: the one that makes the call.
+ * <p>
+ * The first part of this class is for applications that call the validator. The second part,
+ * under "Validator internals", is the validator's own working state for the call. It is public
+ * because the validator is spread across several packages; applications should leave it alone.
+ */
+public class ValidationFrame {
+
+  // ------------------------------------------------------------------------------------------
+  // For applications: what goes into a call
+  // ------------------------------------------------------------------------------------------
+
+  /**
+   * The settings this call is validated with. The validator reads every setting from here, so two
+   * calls on the same validator can have different settings. The settings are not copied: don't
+   * change them while the call is running. Never null
+   */
+  @Getter
+  private final ValidatorSettings settings;
+
+  /**
+   * What is shared between the calls that belong together: what has been reported once, and what
+   * has been fetched and validated. The application makes the session, passes it to each of those
+   * calls, and closes it when they are done. An application with nothing to share passes a new
+   * session to each call. Never null
+   */
+  @Getter
+  private final ValidatorSession session;
+
+  /**
+   * Whatever the application wants passed back to it when the validator calls the host services,
+   * fetcher or policy advisor during this call. The validator doesn't look at it. Can be null.
+   * <p>
+   * Note: not every callback gets this object. Some calls to the policy advisor and the fetcher are passed the
+   * validator's ValidationContext for the element being validated instead (policyForReference when a reference
+   * is checked as a url, resolveURL, policyForCodedContent and policyForContained): this object is that context's
+   * getAppContext(), and the frame is its getFrame(). Whether that stays so is undecided (see the open issues in
+   * BaseValidator); an implementation should check which it has been given
+   */
+  @Getter
+  private final Object appContext;
+
+  /**
+   * The list the validator adds the messages of this call to. This is the list the application
+   * passed to the constructor, so it reads the outcome from its own list.
+   * <p>
+   * Note: when the validator parses a stream, the messages of each fragment found in it are on
+   * {@link #getValidatedContent()}, as well as in this list
+   */
+  @Getter
+  private final List<ValidationMessage> errors;
+
+  /**
+   * @param settings the settings to validate with. Required
+   * @param session the session this call belongs to. Required
+   * @param errors the list the validator adds its messages to. Required: every use of the validator reports through it
+   */
+  public ValidationFrame(ValidatorSettings settings, ValidatorSession session, List<ValidationMessage> errors) {
+    this(settings, session, null, errors);
+  }
+
+  /**
+   * @param settings the settings to validate with. Required
+   * @param session the session this call belongs to. Required
+   * @param appContext passed back to the application in callbacks made during this call. Can be null
+   * @param errors the list the validator adds its messages to. Required: every use of the validator reports through it
+   */
+  public ValidationFrame(ValidatorSettings settings, ValidatorSession session, Object appContext, List<ValidationMessage> errors) {
+    if (settings == null) {
+      throw new Error("A ValidationFrame must have settings");
+    }
+    if (session == null) {
+      throw new Error("A ValidationFrame must have a session");
+    }
+    if (errors == null) {
+      throw new Error("A ValidationFrame must have a list for the validator to add its messages to");
+    }
+    this.settings = settings;
+    this.session = session;
+    this.appContext = appContext;
+    this.errors = errors;
+  }
+
+  /**
+   * True if the resource being validated is an example (e.g. an example in an IG).
+   * Some checks on HL7 published content don't apply to examples. Default is false
+   */
+  @Getter
+  private boolean example;
+
+  /**
+   * Set before the call. See {@link #isExample()}
+   *
+   * @return this, so that it can be chained to the constructor
+   */
+  public ValidationFrame setExample(boolean example) {
+    this.example = example;
+    return this;
+  }
+
+  /**
+   * True if the validator shouldn't check the aggregation mode of the references in the
+   * resource being validated against what the profile allows. Default is false
+   */
+  @Getter
+  private boolean noCheckAggregation;
+
+  /**
+   * Set before the call. See {@link #isNoCheckAggregation()}
+   *
+   * @return this, so that it can be chained to the constructor
+   */
+  public ValidationFrame setNoCheckAggregation(boolean noCheckAggregation) {
+    this.noCheckAggregation = noCheckAggregation;
+    return this;
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // For applications: what comes out of a call
+  // ------------------------------------------------------------------------------------------
+
+  /**
+   * What the validator parsed, when it was given a stream to validate: one entry per
+   * fragment found in the stream, each with its own messages. Null if nothing was parsed
+   * (e.g. the application passed a resource or an Element it had already parsed).
+   * <p>
+   * The validator sets this; applications only read it
+   */
+  @Getter @Setter
+  private List<ValidatedFragment> validatedContent;
+
+  /**
+   * How long this call spent on what (in nanoseconds). Covers this call only: an application
+   * that wants a total across calls adds them up itself.
+   * <p>
+   * The validator also uses it to enforce the timeout from the settings
+   */
+  @Getter
+  private final ValidationTimeTracker timeTracker = new ValidationTimeTracker();
+
+  /** where the time of this call went, as text for a log (ms) */
+  public String reportTimes() {
+    return String.format("Times (ms): overall = %d, tx = %d, sd = %d, load = %d, fpe = %d, spec = %d, ai = %d",
+      timeTracker.getOverall() / 1000000, timeTracker.getTxTime() / 1000000, timeTracker.getSdTime() / 1000000,
+      timeTracker.getLoadTime() / 1000000, timeTracker.getFpeTime() / 1000000, timeTracker.getSpecTime() / 1000000, timeTracker.getAiTime() / 1000000);
+  }
+
+  /** overall:terminology:the rest, for this call (ms) */
+  public String reportTimesShort() {
+    return String.format("%d:%d:%d",
+      timeTracker.getOverall() / 1000000, timeTracker.getTxTime() / 1000000,
+      (timeTracker.getOverall() - timeTracker.getTxTime()) / 1000000);
+  }
+
+  /** the time this call took, less the time spent on terminology (ms) */
+  public long timeNoTX() {
+    return (timeTracker.getOverall() - timeTracker.getTxTime()) / 1000000;
+  }
+
+  /**
+   * how long it is since the frame was created (ms). Unlike the time tracker, this is wall clock
+   * time, and includes whatever the application did between creating the frame and making the call
+   */
+  public long fullTimeMS() {
+    return System.currentTimeMillis()-start;
+  }
+
+  /**
+   * Identifies this frame, and so this call. The validator uses it to tell whether results it
+   * has cached on an element came from this call or an earlier one. Applications don't need it,
+   * but it's unique and stable for the call, so it can be used to correlate logs
+   */
+  @Getter
+  private final String executionId = UUID.randomUUID().toString();
+
+  // ------------------------------------------------------------------------------------------
+  // Validator internals: the working state of the call. Not for applications
+  // ------------------------------------------------------------------------------------------
+
+  // when the frame was created
+  private final long start = System.currentTimeMillis();
+  // when time() was last called
+  private long timeMarker = start;
+
+  /**
+   * for debug logging: how long it is since this was last called (or since the frame
+   * was created, for the first call), as " [n]ms"
+   */
+  public String time() {
+    long t = System.currentTimeMillis();
+    String s = " "+(t - timeMarker)+"ms";
+    timeMarker = t;
+    return s;
+  }
+
+  /**
+   * the profiles being validated, innermost last. See pushValidationContext
+   */
+  private final List<String> validationContexts = new ArrayList<>();
+
+  /**
+   * note that a profile is now being validated. Every message raised until the matching
+   * popValidationContext carries its url. Always pair this with popValidationContext in a finally
+   *
+   * @param url the versioned url of the profile. Can be null
+   */
+  public void pushValidationContext(String url) {
+    validationContexts.add(url);
+  }
+
+  public void popValidationContext() {
+    validationContexts.remove(validationContexts.size() - 1);
+  }
+
+  /**
+   * @return the versioned url of the innermost profile being validated, or null if none is
+   */
+  public String getValidationContext() {
+    return validationContexts.isEmpty() ? null : validationContexts.get(validationContexts.size() - 1);
+  }
+
+  /** where each message of this call is, so that a message can replace a less severe one at the same position */
+  @Getter
+  private final MessagePositionIndexes messagePositionIndexes = new MessagePositionIndexes();
+
+  /**
+   * warnings raised against a location that the validator may withdraw later in this call,
+   * when it finds a required binding for the same element
+   */
+  @Getter
+  private final List<TrackedLocationRelatedMessage> trackedMessages = new ArrayList<>();
+
+  /**
+   * the tracked messages that have been withdrawn. They are taken out of the errors at the end of the call
+   */
+  @Getter
+  private final List<ValidationMessage> messagesToRemove = new ArrayList<>();
+
+  /**
+   * the contentReference validations that are in progress, so that a reference chain that
+   * comes back to where it started is recognised as a cycle
+   */
+  @Getter
+  private final Set<ContentReferenceValidation> activeContentReferenceValidations = new HashSet<>();
+
+  public record ContentReferenceValidation(Element element, StructureDefinition profile, ElementDefinition definition) { }
+
+  /**
+   * the code and text pairs found in this call that the AI service is asked to check once
+   * the rest of the validation is done
+   */
+  @Getter
+  private final List<CodeAndTextValidationRequest> textsToCheck = new ArrayList<>();
+
+  /**
+   * keys of the pairs already in textsToCheck, so that each pair is only queued once
+   */
+  @Getter
+  private final Set<Integer> textsToCheckKeys = new HashSet<>();
+
+  /**
+   * how many of textsToCheck have been sent to the AI service already. A call that validates several fragments
+   * checks the texts after each one: only the ones the fragment added are sent
+   */
+  @Getter @Setter
+  private int textsChecked;
+
+  /**
+   * checks the regexes found in content in this call (see BaseValidator.checkRegex). It limits how much work the
+   * validator does on them: once that's used up, the rest of the regexes in the call aren't checked
+   */
+  @Getter
+  private final RegexChecker regexChecker = new RegexChecker();
+
+  /**
+   * what the validator found for each resource it has validated in this call, by profile, so that a resource is
+   * validated against a given profile once in the call (a resource that many others refer to, say). The resources
+   * are matched by identity.
+   * <p>
+   * This is for one call, and must not be kept in the session: what is recorded is the outcome of validating the
+   * content against the profile, without the checks that are specific to the type of resource (which are done when
+   * the resource is what the call is validating, not when it's the target of a reference). A record kept from an
+   * earlier call would stand in for a full validation of the resource in a later one
+   */
+  @Getter
+  private final Map<Element, ResourceValidationTracker> resourceTrackers = new HashMap<>();
+
+}

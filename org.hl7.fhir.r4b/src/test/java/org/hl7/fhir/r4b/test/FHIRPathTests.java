@@ -1,30 +1,24 @@
 package org.hl7.fhir.r4b.test;
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.*;
-import java.util.stream.Stream;
-import org.hl7.fhir.r4b.elementmodel.Manager;
-import org.hl7.fhir.r4b.elementmodel.Manager.FhirFormat;
-
-import javax.xml.parsers.ParserConfigurationException;
-
 import org.apache.commons.lang3.NotImplementedException;
 import org.fhir.ucum.UcumException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.PathEngineException;
+import org.hl7.fhir.r4b.elementmodel.Manager;
+import org.hl7.fhir.r4b.elementmodel.Manager.FhirFormat;
 import org.hl7.fhir.r4b.fhirpath.ExpressionNode;
+import org.hl7.fhir.r4b.fhirpath.ExpressionNode.CollectionStatus;
 import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.r4b.fhirpath.TypeDetails;
-import org.hl7.fhir.r4b.fhirpath.IHostApplicationServices;
 import org.hl7.fhir.r4b.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
+import org.hl7.fhir.r4b.fhirpath.IHostApplicationServices;
+import org.hl7.fhir.r4b.fhirpath.TypeDetails;
 import org.hl7.fhir.r4b.formats.JsonParser;
 import org.hl7.fhir.r4b.formats.XmlParser;
 import org.hl7.fhir.r4b.model.*;
 import org.hl7.fhir.r4b.test.utils.TestingUtilities;
-import org.hl7.fhir.utilities.tests.FHIRPathTypeWarnings;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
+import org.hl7.fhir.utilities.tests.FHIRPathTypeWarnings;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -38,8 +32,13 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.stream.Stream;
+import java.util.*;
+import javax.xml.parsers.ParserConfigurationException;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import org.hl7.fhir.r4b.fhirpath.ExpressionNode.CollectionStatus;
 
 public class FHIRPathTests {
 

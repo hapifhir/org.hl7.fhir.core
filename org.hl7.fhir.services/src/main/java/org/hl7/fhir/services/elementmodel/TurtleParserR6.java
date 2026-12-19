@@ -31,9 +31,9 @@ package org.hl7.fhir.services.elementmodel;
 
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.turtle.Turtle.Complex;
 import org.hl7.fhir.utilities.turtle.Turtle.Section;
@@ -133,8 +133,6 @@ public class TurtleParserR6 extends TurtleParserBase {
     }
     String versioned = value;
     if (versioned.contains("|")) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = versioned.split("\\|", 2);
       String url = parts[0];
       String version = parts[1];

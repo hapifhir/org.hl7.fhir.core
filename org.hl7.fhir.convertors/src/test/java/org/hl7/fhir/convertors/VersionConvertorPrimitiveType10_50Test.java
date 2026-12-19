@@ -1,8 +1,5 @@
 package org.hl7.fhir.convertors;
 
-import java.io.IOException;
-import java.util.stream.Stream;
-
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_10_40;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_10_50;
 import org.hl7.fhir.dstu2.model.Base64BinaryType;
@@ -28,6 +25,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import java.io.IOException;
+import java.util.stream.Stream;
 
 public class VersionConvertorPrimitiveType10_50Test {
 

@@ -8,7 +8,6 @@ import org.hl7.fhir.r5.model.CanonicalResource;
 import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.PackageInformation;
 
-
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.HashSet;

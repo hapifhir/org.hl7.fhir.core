@@ -1,11 +1,11 @@
 package org.hl7.fhir.dstu3.fhirpath;
 
+import org.hl7.fhir.dstu3.model.Base;
+import org.hl7.fhir.exceptions.FHIRException;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.dstu3.model.Base;
-import org.hl7.fhir.exceptions.FHIRException;
 
 public class FHIRPathUtilityClasses {
 

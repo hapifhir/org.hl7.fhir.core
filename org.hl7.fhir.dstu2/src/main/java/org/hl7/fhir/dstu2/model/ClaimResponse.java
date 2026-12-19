@@ -1,7 +1,5 @@
 package org.hl7.fhir.dstu2.model;
 
-import java.math.BigDecimal;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,20 +30,21 @@ import java.math.BigDecimal;
 */
 
 // Generated on Wed, Jul 13, 2016 05:32+1000 for FHIR v1.0.2
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-
-import org.hl7.fhir.dstu2.model.Enumerations.RemittanceOutcome;
-import org.hl7.fhir.dstu2.model.Enumerations.RemittanceOutcomeEnumFactory;
 import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import ca.uhn.fhir.model.api.annotation.SearchParamDefinition;
-import org.hl7.fhir.instance.model.api.IBaseBackboneElement;
+import org.hl7.fhir.dstu2.model.Enumerations.RemittanceOutcome;
+import org.hl7.fhir.dstu2.model.Enumerations.RemittanceOutcomeEnumFactory;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.instance.model.api.IBaseBackboneElement;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 /**
  * This resource provides the adjudication details from the processing of a

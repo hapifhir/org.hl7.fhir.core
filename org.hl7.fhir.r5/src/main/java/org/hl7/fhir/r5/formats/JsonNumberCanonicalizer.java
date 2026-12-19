@@ -1,5 +1,7 @@
 package org.hl7.fhir.r5.formats;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
 public class JsonNumberCanonicalizer {
 
   /**
@@ -182,8 +184,6 @@ public class JsonNumberCanonicalizer {
       String formatted = String.format("%.16e", value);
       
       // Parse and reformat to match ECMAScript exactly
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = formatted.toLowerCase().split("e");
       String mantissa = removeTrailingZeros(parts[0]);
       int exp = Integer.parseInt(parts[1]);
@@ -239,13 +239,13 @@ public class JsonNumberCanonicalizer {
   /**
    * Remove trailing zeros from decimal representation
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, safe")
   private static String removeTrailingZeros(String str) {
       if (!str.contains(".")) {
           return str;
       }
       
       // Remove trailing zeros after decimal point
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //anchored, safe
       String stripped = str.replaceAll("0+$", "");
       str = stripped;
@@ -283,8 +283,6 @@ public class JsonNumberCanonicalizer {
       
       // Convert to lowercase and split
       str = str.toLowerCase();
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = str.split("e");
       String mantissa = removeTrailingZeros(parts[0]);
       String exponent = parts[1];

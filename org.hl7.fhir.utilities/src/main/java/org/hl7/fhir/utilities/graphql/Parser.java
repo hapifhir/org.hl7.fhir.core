@@ -31,6 +31,12 @@ package org.hl7.fhir.utilities.graphql;
 
 
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.graphql.Argument.ArgumentListStatus;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -38,13 +44,6 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.util.Map.Entry;
-
-import org.hl7.fhir.utilities.FileUtilities;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.graphql.Argument.ArgumentListStatus;
-
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 
 public class Parser {  
   public static Package parse(String source) throws IOException, EGraphQLException, EGraphEngine {

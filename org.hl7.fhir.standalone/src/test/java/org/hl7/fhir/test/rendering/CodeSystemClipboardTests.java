@@ -1,7 +1,5 @@
 package org.hl7.fhir.test.rendering;
 
-import java.time.ZoneId;
-
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
@@ -18,6 +16,8 @@ import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.time.ZoneId;
 
 /**
  * The copy buttons on a code system's concepts: an inline handler with the text escaped as a JavaScript string, or, with

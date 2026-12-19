@@ -1,7 +1,7 @@
 package org.hl7.fhir.services.renderers;
 
-import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.model.core.Binary;
+import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.NodeType;

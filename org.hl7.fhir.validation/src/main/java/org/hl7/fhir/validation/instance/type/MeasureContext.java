@@ -1,7 +1,7 @@
 package org.hl7.fhir.validation.instance.type;
 
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.Measure.MeasureGroupComponent;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 

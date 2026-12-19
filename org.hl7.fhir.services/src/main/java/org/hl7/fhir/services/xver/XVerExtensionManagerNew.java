@@ -1,9 +1,9 @@
 package org.hl7.fhir.services.xver;
 
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.VersionResolutionRules;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.json.model.JsonObject;
@@ -38,6 +38,10 @@ public class XVerExtensionManagerNew extends XVerExtensionManager {
     }
 
     String sourceVersion = VersionUtilities.getNameForVersion(context.getFHIRVersion()).toLowerCase();
+    if ("r6".equals(sourceVersion)) {
+      // there are no hl7.fhir.uv.xver-*.r6 packages yet: use the r5 ones for now
+      sourceVersion = "r5";
+    }
     String pid = "hl7.fhir.uv.xver-"+targetVersion+"."+sourceVersion;
     if (!context.hasPackage(pid, XVER_VERSION_RELEASE)) {
       if (!context.getManager().canLoadPackages()) {
@@ -93,4 +97,3 @@ public class XVerExtensionManagerNew extends XVerExtensionManager {
     return context.fetchResource(StructureDefinition.class, url, VersionResolutionRules.defaultRule());
   }
 }
-

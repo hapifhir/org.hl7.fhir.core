@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv43_N.resources43_N;
 
-import java.util.Arrays;
-
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Code43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Id43_N;
@@ -11,6 +9,8 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Meta43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Narrative43_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.model.Basic;
+
+import java.util.Arrays;
 
 public class Resource43_N {
 

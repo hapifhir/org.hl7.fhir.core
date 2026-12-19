@@ -2,12 +2,9 @@ package org.hl7.fhir.utilities;
 
 import java.util.Collection;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-
-import java.util.ArrayList;
-import java.util.HashSet;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -196,8 +193,6 @@ public class CommaSeparatedStringBuilder {
     Set<String> res = new HashSet<>();
     if (!Utilities.noString(sourcesString)) {
 
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] sources = sourcesString.split("\\,");
       for (String source : sources) {
         res.add(source.trim());

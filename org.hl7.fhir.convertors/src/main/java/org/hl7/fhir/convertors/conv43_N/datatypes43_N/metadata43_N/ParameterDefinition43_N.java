@@ -7,7 +7,6 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Code43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Integer43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4b.model.ParameterDefinition;
 import org.hl7.fhir.model.core.Enumerations;
 
 public class ParameterDefinition43_N {

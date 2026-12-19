@@ -1,8 +1,8 @@
 package org.hl7.fhir.validation.service;
 
-import java.util.Set;
-
 import org.hl7.fhir.validation.ValidationEngine;
+
+import java.util.Set;
 
 public interface SessionCache {
 

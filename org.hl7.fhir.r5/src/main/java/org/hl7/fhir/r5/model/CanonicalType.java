@@ -31,12 +31,10 @@ package org.hl7.fhir.r5.model;
 
 
 
-import java.net.URI;
-
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 
-
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import java.net.URI;
 
 /**
  * Primitive type "canonical" in FHIR: an OID represented as urn:oid:0.1.2.3.4...

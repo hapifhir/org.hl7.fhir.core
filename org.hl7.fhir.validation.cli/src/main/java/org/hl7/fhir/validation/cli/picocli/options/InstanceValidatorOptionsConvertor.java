@@ -2,22 +2,22 @@ package org.hl7.fhir.validation.cli.picocli.options;
 
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
-import java.util.HashMap;
-import java.util.Map;
-
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
 import org.hl7.fhir.services.validation.BundleValidationRule;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
 import org.hl7.fhir.services.validation.constants.IdStatus;
 import org.hl7.fhir.validation.cli.picocli.OptionUtilities;
-import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
 import org.hl7.fhir.validation.instance.ValidationTimeout;
+import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
 import org.hl7.fhir.validation.service.model.HtmlInMarkdownCheck;
 import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 import org.hl7.fhir.validation.service.utils.LaunchContextUtilities;
 import org.hl7.fhir.validation.service.utils.QuestionnaireMode;
 import org.hl7.fhir.validation.service.utils.UsageContextUtilities;
 import org.hl7.fhir.validation.service.utils.ValidationLevel;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 public class InstanceValidatorOptionsConvertor {
@@ -93,8 +93,6 @@ public class InstanceValidatorOptionsConvertor {
 
     if (options.compactProfiles != null && !options.compactProfiles.isEmpty()) {
       for (String compactProfile : options.compactProfiles) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] profileParts = compactProfile.split("\\,");
         for (String profile : profileParts) {
           instanceValidatorParameters.addProfile(profile);

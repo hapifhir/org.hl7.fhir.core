@@ -1,20 +1,20 @@
 package org.hl7.fhir.utilities.tests.execution.junit4;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import lombok.Getter;
 import org.hl7.fhir.utilities.tests.execution.CliTestSummary;
 import org.hl7.fhir.utilities.tests.execution.ModuleTestExecutor;
 import org.junit.runner.Description;
 import org.junit.runner.JUnitCore;
 import org.junit.runner.notification.Failure;
 import org.junit.runner.notification.RunListener;
-
-import lombok.Getter;
 import org.slf4j.Logger;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public class JUnit4TestExecutor extends ModuleTestExecutor {
 
@@ -55,19 +55,17 @@ public class JUnit4TestExecutor extends ModuleTestExecutor {
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "caller-provided test class name filter; TODO this is limited to CLI execution on a local machine, but we should also limit runtime of any regex matching here.")
   public CliTestSummary executeTests(Logger log, String classNameFilter) {
 
     JUnitCore junit = new JUnitCore();
 
     junit.addListener(new JUnit4RunListener(log));
 
-    @SuppressWarnings("checkstyle:patternUsage")
     //caller-provided test class name filter
     //TODO this is limited to CLI execution on a local machine, but we should also limit runtime of any regex matching here.
     Pattern pattern = classNameFilter != null ? Pattern.compile(classNameFilter) : null;
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //False positive: not using String.matches
     List<Class<?>> classes = classNames.stream()
       .filter(className -> pattern == null ? true : pattern.matcher(className).matches())
       .map(className -> {

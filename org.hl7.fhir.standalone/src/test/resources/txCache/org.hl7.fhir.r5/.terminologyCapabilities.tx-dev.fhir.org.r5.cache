@@ -1,7 +1,7 @@
 {
   "resourceType" : "TerminologyCapabilities",
   "id" : "FhirServer",
-  "url" : "http://tx-dev.fhir.org/r5/TerminologyCapabilities/tx",
+  "url" : "https://tx-dev.fhir.org/r5/TerminologyCapabilities/tx",
   "name" : "FHIRTerminologyServer",
   "title" : "FHIR Terminology Server",
   "status" : "active",
@@ -3355,9 +3355,6 @@
     "uri" : "http://snomed.info/sct",
     "version" : [{
       "isDefault" : true
-    },
-    {
-      
     },
     {
       

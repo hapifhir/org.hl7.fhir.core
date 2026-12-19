@@ -1,5 +1,6 @@
 package org.hl7.fhir.model.utilities.formats;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.codec.binary.Base64;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Resource;
@@ -7,13 +8,13 @@ import org.hl7.fhir.model.core.formats.ParserBase;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.regex.RegexConstants;
 
-import javax.xml.XMLConstants;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.net.URI;
+import javax.xml.XMLConstants;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -103,11 +104,11 @@ public abstract class FormatUtilities {
     return new String(encodeBase64);
   }
   
+	@SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
 	public static boolean isValidId(String tail) {
 	  if (tail == null) {
 	    return false;
 	  }
-	  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
 	  //anchored, bounded character class, safe
 	  boolean valid = tail.matches(RegexConstants.ID_REGEX);
 	  return valid;

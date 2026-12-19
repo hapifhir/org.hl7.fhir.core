@@ -1,11 +1,20 @@
 package org.hl7.fhir.validation;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.core.CodeSystem;
+import org.hl7.fhir.model.core.OperationOutcome;
+import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.core.VersionResolutionRules;
+import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.model.utilities.formats.FhirFormat;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.elementmodel.Manager;
+import org.hl7.fhir.services.elementmodel.ObjectConverter;
+import org.hl7.fhir.services.validation.IResourceValidator;
+import org.hl7.fhir.validation.tests.utilities.TestUtilities;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -23,21 +32,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.core.CodeSystem;
-import org.hl7.fhir.model.core.OperationOutcome;
-import org.hl7.fhir.model.core.Resource;
-import org.hl7.fhir.model.core.VersionResolutionRules;
-import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.services.elementmodel.Manager;
-import org.hl7.fhir.services.elementmodel.ObjectConverter;
-import org.hl7.fhir.services.validation.IResourceValidator;
-import org.hl7.fhir.validation.tests.utilities.TestUtilities;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * ValidationEngine.fetch() keeps the resources it converted to the element model, and returns a copy on each call

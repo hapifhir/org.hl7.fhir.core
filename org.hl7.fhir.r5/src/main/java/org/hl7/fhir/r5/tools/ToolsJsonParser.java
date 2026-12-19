@@ -34,16 +34,14 @@ package org.hl7.fhir.r5.tools;
 
 
 
-import java.io.IOException;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-
 import org.hl7.fhir.r5.formats.JsonCreator;
-import org.hl7.fhir.r5.formats.JsonParserBase;
 import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.utilities.Utilities;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import java.io.IOException;
 
 public class ToolsJsonParser extends org.hl7.fhir.r5.formats.JsonParser {
  

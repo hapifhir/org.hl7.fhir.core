@@ -1,9 +1,5 @@
 package org.hl7.fhir.r4b.formats;
 
-import java.io.File;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import java.io.IOException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -33,15 +29,17 @@ import java.io.IOException;
   
 */
 
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
-
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4b.model.DataType;
 import org.hl7.fhir.r4b.model.Resource;
-import org.hl7.fhir.r4b.model.SearchParameter;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.xmlpull.v1.XmlPullParserException;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
 
 /**
  * General interface - either an XML or JSON parser: read or write instances

@@ -1,6 +1,10 @@
 package org.hl7.fhir.support.terminology;
 
-import java.io.File;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.CSVReader;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -13,11 +17,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.CSVReader;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 @SuppressWarnings("checkstyle:systemout")
 public class OMOPImporter {

@@ -1,7 +1,5 @@
 package org.hl7.fhir.standalone.terminology.expansion;
 
-import java.util.concurrent.TimeoutException;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
@@ -11,6 +9,8 @@ import org.hl7.fhir.model.core.ValueSet.ConceptSetFilterComponent;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
+
+import java.util.concurrent.TimeoutException;
 
 /**
  * Value set filters on the properties that can be used whether or not the code system declares
@@ -51,8 +51,6 @@ public class KnownProperties {
    * @return whether the filter (on one of these properties, with a supported operator) selects a
    * concept that has this value for the property (null: no value)
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //single literal character split
   public static boolean selects(ConceptSetFilterComponent filter, String value) {
     String fv = filter.getValue();
     switch (filter.getOp()) {
@@ -69,8 +67,6 @@ public class KnownProperties {
         return false;
       }
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from the ValueSet filter value - user-supplied at runtime
         boolean matched = RegexTimeout.matches(value, fv);
         return matched;
       } catch (TimeoutException e) {

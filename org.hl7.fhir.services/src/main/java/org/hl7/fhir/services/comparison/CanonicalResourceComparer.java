@@ -1,9 +1,9 @@
 package org.hl7.fhir.services.comparison;
 
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.*;
 import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
@@ -416,8 +416,6 @@ public abstract class CanonicalResourceComparer extends ResourceComparer {
 
   private CodeableConcept findCodeableConceptInList(List<CodeableConcept> list, CodeableConcept item) {
     for (CodeableConcept t : list) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean conceptMatches = t.matches(item);
       if (conceptMatches) {
         return t;

@@ -1,17 +1,17 @@
 package org.hl7.fhir.utils.formats;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.io.ByteArrayOutputStream;
-import java.nio.charset.StandardCharsets;
-
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.ElementDefinition.AggregationMode;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.services.utilities.CSVWriter;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** the cells that list things: one item a line, and a type's profiles as their urls */
 class CSVWriterTests {

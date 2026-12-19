@@ -1,9 +1,5 @@
 package org.hl7.fhir.r5.utils;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.model.CanonicalResource;
@@ -46,8 +42,11 @@ import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionParameterComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionPropertyComponent;
-
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 
 @Slf4j

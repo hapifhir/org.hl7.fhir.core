@@ -1,10 +1,10 @@
 package org.hl7.fhir.utilities.json.model;
 
+import org.hl7.fhir.utilities.json.JsonException;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-
-import org.hl7.fhir.utilities.json.JsonException;
 
 
 public class JsonArray extends JsonElement implements Iterable<JsonElement> {

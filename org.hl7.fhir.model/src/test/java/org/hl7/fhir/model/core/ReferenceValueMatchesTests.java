@@ -1,9 +1,9 @@
 package org.hl7.fhir.model.core;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Reference.valueMatches, used by the QuestionnaireValidator to find a derived Questionnaire's Reference answer

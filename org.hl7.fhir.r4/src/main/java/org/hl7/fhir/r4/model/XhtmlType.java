@@ -29,13 +29,12 @@ package org.hl7.fhir.r4.model;
   
  */
 
-import java.io.IOException;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.util.List;
 
 
 public class XhtmlType extends PrimitiveType<String> {

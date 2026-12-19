@@ -1,7 +1,7 @@
 package org.hl7.fhir.r4b.utils;
 
-import java.util.stream.Stream;
-
+import org.hl7.fhir.r4b.fhirpath.FHIRLexer;
+import org.hl7.fhir.r4b.fhirpath.FHIRLexer.FHIRLexerException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -10,10 +10,9 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.stream.Stream;
 
-import org.hl7.fhir.r4b.fhirpath.FHIRLexer;
-import org.hl7.fhir.r4b.fhirpath.FHIRLexer.FHIRLexerException;
+import static org.junit.jupiter.api.Assertions.*;
 
 class FHIRLexerTest {
   @Test

@@ -10,6 +10,7 @@ import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.FHIRLexer.FHIRLexerException;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
+import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -17,9 +18,11 @@ import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.instance.type.StructureMapValidator;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
+import org.hl7.fhir.validation.instance.utils.ValidationContext;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -91,7 +94,7 @@ class StructureMapConstantCheckTests {
     }
     List<ValidationMessage> errors = new ArrayList<>();
 
-    assertFalse(validator.validateStructureMap(null, errors, map, new NodeStack(context)));
+    assertFalse(validator.validateStructureMap(valContext(errors), errors, map, new NodeStack(context)));
     assertFalse(errors.isEmpty(), errors.toString());
     for (ValidationMessage error : errors) {
       assertEquals(messageId, error.getMessageId());
@@ -112,7 +115,7 @@ class StructureMapConstantCheckTests {
     StructureMapValidator validator = newValidator(context, engine);
     List<ValidationMessage> errors = new ArrayList<>();
 
-    assertTrue(validator.validateStructureMap(null, errors, constantMap(context, "'text'"), new NodeStack(context)));
+    assertTrue(validator.validateStructureMap(valContext(errors), errors, constantMap(context, "'text'"), new NodeStack(context)));
     assertEquals(2, errors.size(), errors.toString());
     for (ValidationMessage error : errors) {
       assertEquals(I18nConstants.SM_CONSTANT_TYPE_UNDETERMINED, error.getMessageId());
@@ -128,7 +131,7 @@ class StructureMapConstantCheckTests {
     StructureMapValidator validator = newValidator(context, engine);
     List<ValidationMessage> errors = new ArrayList<>();
 
-    assertTrue(validator.validateStructureMap(null, errors, constantMap(context, expression), new NodeStack(context)));
+    assertTrue(validator.validateStructureMap(valContext(errors), errors, constantMap(context, expression), new NodeStack(context)));
     assertTrue(errors.isEmpty(), errors.toString());
 
     ArgumentCaptor<StructureMapValidator.VariableSet> variables =
@@ -156,7 +159,7 @@ class StructureMapConstantCheckTests {
     Element map = constantMap(context, expression);
     List<ValidationMessage> errors = new ArrayList<>();
     assertFalse(assertDoesNotThrow(() -> validator.validateStructureMap(
-        null, errors, map, new NodeStack(context))));
+        valContext(errors), errors, map, new NodeStack(context))));
 
     assertEquals(2, errors.size(), errors.toString());
     for (ValidationMessage error : errors) {
@@ -176,7 +179,7 @@ class StructureMapConstantCheckTests {
     List<ValidationMessage> errors = new ArrayList<>();
 
     assertFalse(assertDoesNotThrow(() -> validator.validateStructureMap(
-        null, errors, constantMap(context, "'text'"), new NodeStack(context))));
+        valContext(errors), errors, constantMap(context, "'text'"), new NodeStack(context))));
 
     assertEquals(2, errors.size(), errors.toString());
     for (ValidationMessage error : errors) {
@@ -196,11 +199,15 @@ class StructureMapConstantCheckTests {
     StructureMapValidator validator = newValidator(context, engine);
 
     assertSame(failure, assertThrows(IllegalStateException.class, () -> validator.validateStructureMap(
-        null, new ArrayList<>(), constantMap(context, "'text'"), new NodeStack(context))));
+        valContext(new ArrayList<>()), new ArrayList<>(), constantMap(context, "'text'"), new NodeStack(context))));
+  }
+
+  private ValidationContext valContext(List<ValidationMessage> errors) {
+    return new ValidationContext(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors));
   }
 
   private StructureMapValidator newValidator(SimpleWorkerContext context, FHIRPathEngine engine) {
-    return new StructureMapValidator(new BaseValidator(context, new ValidatorSettings(), null, null), engine, null);
+    return new StructureMapValidator(new BaseValidator(context, null), engine, null);
   }
 
   private Element constantMap(SimpleWorkerContext context, String expression) {

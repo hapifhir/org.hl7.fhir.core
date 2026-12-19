@@ -1,10 +1,5 @@
 package org.hl7.fhir.r5.ips;
 
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import org.hl7.fhir.r5.model.Bundle;
 import org.hl7.fhir.r5.model.Composition;
 import org.hl7.fhir.r5.model.Composition.SectionComponent;
@@ -14,6 +9,11 @@ import org.hl7.fhir.r5.terminologies.client.ITerminologyClient5;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class IPSRenderer {
 

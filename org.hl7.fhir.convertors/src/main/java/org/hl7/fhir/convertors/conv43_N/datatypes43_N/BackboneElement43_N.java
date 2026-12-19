@@ -1,10 +1,10 @@
 package org.hl7.fhir.convertors.conv43_N.datatypes43_N;
 
-import java.util.Arrays;
-
 import org.hl7.fhir.convertors.context.ConversionContext43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Extension43_N;
 import org.hl7.fhir.exceptions.FHIRException;
+
+import java.util.Arrays;
 
 public class BackboneElement43_N {
   public static void copyBackboneElement(org.hl7.fhir.r4b.model.BackboneElement src, org.hl7.fhir.model.core.BackboneElement tgt, String ... extensionUrlsToIgnore) throws FHIRException {

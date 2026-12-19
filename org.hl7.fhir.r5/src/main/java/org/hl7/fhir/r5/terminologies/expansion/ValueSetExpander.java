@@ -1,41 +1,6 @@
 package org.hl7.fhir.r5.terminologies.expansion;
 
 /*
-  Copyright (c) 2011+, HL7, Inc.
-  All rights reserved.
-  
-  Redistribution and use in source and binary forms, with or without modification, 
-  are permitted provided that the following conditions are met:
-    
-   * Redistributions of source code must retain the above copyright notice, this 
-     list of conditions and the following disclaimer.
-   * Redistributions in binary form must reproduce the above copyright notice, 
-     this list of conditions and the following disclaimer in the documentation 
-     and/or other materials provided with the distribution.
-   * Neither the name of HL7 nor the names of its contributors may be used to 
-     endorse or promote products derived from this software without specific 
-     prior written permission.
-  
-  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
-  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED 
-  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. 
-  IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, 
-  INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT 
-  NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR 
-  PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, 
-  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) 
-  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE 
-  POSSIBILITY OF SUCH DAMAGE.
-  
- */
-
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
-
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.text.MessageFormat;
-
-/*
  * Copyright (c) 2011+, HL7, Inc
  * All rights reserved.
  * 
@@ -64,7 +29,34 @@ import java.text.MessageFormat;
  * 
  */
 
-import java.util.*;
+/*
+  Copyright (c) 2011+, HL7, Inc.
+  All rights reserved.
+  
+  Redistribution and use in source and binary forms, with or without modification, 
+  are permitted provided that the following conditions are met:
+    
+   * Redistributions of source code must retain the above copyright notice, this 
+     list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above copyright notice, 
+     this list of conditions and the following disclaimer in the documentation 
+     and/or other materials provided with the distribution.
+   * Neither the name of HL7 nor the names of its contributors may be used to 
+     endorse or promote products derived from this software without specific 
+     prior written permission.
+  
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
+  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED 
+  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. 
+  IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, 
+  INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT 
+  NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR 
+  PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, 
+  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) 
+  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE 
+  POSSIBILITY OF SUCH DAMAGE.
+  
+ */
 
 import lombok.Getter;
 import lombok.Setter;
@@ -77,7 +69,6 @@ import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.elementmodel.LanguageUtils;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionDesignationComponent;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptPropertyComponent;
@@ -96,6 +87,7 @@ import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionParameterComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionPropertyComponent;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.terminologies.CodeSystemUtilities;
 import org.hl7.fhir.r5.terminologies.ValueSetUtilities;
 import org.hl7.fhir.r5.terminologies.providers.CodeSystemProvider;
@@ -103,20 +95,25 @@ import org.hl7.fhir.r5.terminologies.providers.CodeSystemProviderExtension;
 import org.hl7.fhir.r5.terminologies.utilities.StoredExpansionChecker;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext.TerminologyServiceProtectionException;
-import org.hl7.fhir.r5.terminologies.validation.VSCheckerException;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.r5.terminologies.utilities.ValueSetProcessBase;
-
+import org.hl7.fhir.r5.terminologies.validation.VSCheckerException;
+import org.hl7.fhir.r5.utils.client.EFhirClientException;
 import org.hl7.fhir.utilities.ExpansionParameterRules;
 import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.r5.utils.client.EFhirClientException;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.i18n.AcceptLanguageHeader;
 import org.hl7.fhir.utilities.i18n.AcceptLanguageHeader.LanguagePreference;
-import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
+import org.hl7.fhir.utilities.*;
 
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.text.MessageFormat;
+import java.util.*;
 import javax.annotation.Nonnull;
+
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 
 public class ValueSetExpander extends ValueSetProcessBase {
@@ -166,6 +163,13 @@ public class ValueSetExpander extends ValueSetProcessBase {
   private boolean debug;
   private boolean reportingOnVersionsInContains;
   private Set<String> sources = new HashSet<>();
+  // the supplements the value set that imports this one (and the request) asks for: they apply to this value set's
+  // code systems, as a value set's supplements go down to the value sets it imports, but this one doesn't have to
+  // use them (see importValueSet)
+  private List<String> inheritedSupplements = new ArrayList<>();
+  // the supplements this value set asks for itself, and the request's: requiredSupplements, before seeSupplement
+  // takes the ones that have been used out of it
+  private List<String> askedSupplements = new ArrayList<>();
 
   private AcceptLanguageHeader langs;
   private List<Token> designations = new ArrayList<>();
@@ -269,8 +273,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
         n.setDisplay(pref.getValue());
       }
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //False positive: not using String.matches
     boolean langMatches = langs != null && langs.matches(dispLang);
     if (!n.hasDisplay() && display != null && langs != null && (langMatches || Utilities.existsInList(langs.getSource(), "en", "en-US"))) {
       n.setDisplay(display);      
@@ -388,6 +390,34 @@ public class ValueSetExpander extends ValueSetProcessBase {
     return n;
   }
 
+  /**
+   * Where the value set gives its own display for a code it lists, that is the display in the expansion,
+   * and the code system's display - the one a Coding made from the expansion uses - is returned with it
+   * as a designation (use SNOMED CT 900000000000549004, acceptable). (Not when the value set's display is
+   * in another language: then it isn't standing in for the code system's display.)
+   */
+  private void addCodeSystemDisplay(ValueSetExpansionContainsComponent n, String vsDisplay, String csDisplay, String vsLang, String csLang) {
+    if (n == null || Utilities.noString(vsDisplay) || Utilities.noString(csDisplay) || vsDisplay.equals(csDisplay) || !vsDisplay.equals(n.getDisplay())) {
+      return;
+    }
+    String vl = Utilities.noString(vsLang) ? csLang : vsLang;
+    if (!Utilities.noString(vl) && !Utilities.noString(csLang) && !vl.equals(csLang)) {
+      return;
+    }
+    for (ConceptReferenceDesignationComponent d : n.getDesignation()) {
+      if (ValueSetUtilities.isCodeSystemDisplay(d) && csDisplay.equals(d.getValue())) {
+        return; // already there (a code listed more than once)
+      }
+    }
+    ConceptReferenceDesignationComponent d = new ConceptReferenceDesignationComponent();
+    if (!Utilities.noString(csLang)) {
+      d.setLanguage(csLang);
+    }
+    d.setUse(ValueSetUtilities.codeSystemDisplayUse());
+    d.setValue(csDisplay);
+    n.getDesignation().add(0, d);
+  }
+
   private String findParamValue(List<ValueSetExpansionParameterComponent> list, String name) {
     for (ValueSetExpansionParameterComponent p : list) {
       if (name.equals(p.getName()) && p.hasValue()) {
@@ -415,15 +445,11 @@ public class ValueSetExpander extends ValueSetProcessBase {
       return true;
     }
     for (Token t : designations) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean tokenMatchesUse = d.hasUse() && t.matches(d.getUse());
       if (tokenMatchesUse || t.matchesLang(d.getLanguage())) {
         return true;
       }
       for (Coding c : d.getAdditionalUse()) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean tokenMatchesCoding = t.matches(c);
         if (tokenMatchesCoding) {
           return true;
@@ -956,7 +982,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     altCodeParams.seeValueSet(source);
     // A stored expansion is used when the compose can't be (see storedExpansionIsTheAnswer); then a modifier
     // extension in the compose doesn't matter
-    boolean useStored = storedExpansionIsTheAnswer(source, noTerminologyServer || context.isNoTerminologyServer());
+    boolean useStored = storedExpansionIsTheAnswer(source, noTerminologyServer || context.isNoTerminologyServer(), expParams);
     checkValueSetModifiers(source, useStored);
     focus = source.copy();
     focus.setIdBase(null);
@@ -973,6 +999,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     for (Extension s : focus.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
       if (s.hasValue() && s.getValue().primitiveValue() != null) {
         requiredSupplements.add(s.getValue().primitiveValue());
+        askedSupplements.add(s.getValue().primitiveValue());
       }
     }
     if (langs == null && focus.hasLanguage()) {
@@ -1159,8 +1186,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
       focus.getExpansion().addParameter().setName(name).setValue(new CodeType(this.langs.toParameterValue()));
     }
     if ("designation".equals(name)) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       // a token: system|code, or a bare code, which matches a designation's language, or its use
       // code from any system (designation=es is the same as urn:ietf:bcp:47|es)
       String[] v = value.primitiveValue().split("\\|");
@@ -1193,6 +1218,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     }
     if ("useSupplement".equals(name)) {
       requiredSupplements.add(value.primitiveValue());
+      askedSupplements.add(value.primitiveValue());
     }
   }
   
@@ -1217,6 +1243,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     for (Extension s : focus.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
       if (s.hasValue() && s.getValue().primitiveValue() != null) {
         requiredSupplements.add(s.getValue().primitiveValue());
+        askedSupplements.add(s.getValue().primitiveValue());
       }
     }
     if (langs == null && focus.hasLanguage()) {
@@ -1537,11 +1564,14 @@ public class ValueSetExpander extends ValueSetProcessBase {
     }
     checkCanonical(exp, vs, focus);
     expParams = expParams.copy();
-    expParams.getParameter().removeIf(pp -> Utilities.existsInList(pp.getName(), "offset", "count"));
+    // the supplements this value set and the request ask for (useSupplement) go down to the imported value set as
+    // supplements that apply there, not ones it has to use: it may not have the code system they supplement
+    expParams.getParameter().removeIf(pp -> Utilities.existsInList(pp.getName(), "offset", "count", "useSupplement"));
     if (noInactive) {
       expParams.addParameter("activeOnly", true);
     }
     ValueSetExpander expander = new ValueSetExpander(context, opContext.copy(), allErrors);
+    addAllDistinct(expander.inheritedSupplements, supplementsInScope());
     ValueSetExpansionOutcome vso = expander.expand(vs, expParams);
     if (vso.getError() != null) {
       addErrors(vso.getAllErrors());
@@ -1585,6 +1615,11 @@ public class ValueSetExpander extends ValueSetProcessBase {
     for (ValueSetExpansionParameterComponent p : evs.getParameter()) {
       if (!existsInParams(exp.getParameter(), p.getName(), p.getValue()))
         exp.getParameter().add(p);
+      // a supplement the imported value set used is used here too (this value set, or the request, may ask for one
+      // that only the value sets it imports use)
+      if ("used-supplement".equals(p.getName()) && p.hasValue() && p.getValue().primitiveValue() != null) {
+        seeSupplement(p.getValue().primitiveValue());
+      }
     }
     if (isValueSetUnionImports(valueSet)) {
       copyExpansion(wc, evs.getContains());
@@ -1684,11 +1719,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
   }
 
   private void addErrors(List<String> errs) {
-    for (String s : errs) {
-      if (!allErrors.contains(s)) {
-        allErrors.add(s);
-      }
-    }
+    addAllDistinct(allErrors, errs);
   }
 
   private int copyImportContains(List<ValueSetExpansionContainsComponent> list, ValueSetExpansionContainsComponent parent, Parameters expParams, List<ValueSet> filter, boolean noInactive, List<ValueSetExpansionPropertyComponent> vsProps, ValueSet vsSrc, ValueSetExpansionComponent exp) throws FHIRException, OperationIsTooCostly {
@@ -1781,7 +1812,8 @@ public class ValueSetExpander extends ValueSetProcessBase {
       }
       noteSupplementsWithCodeSystemUrl(inc.getSystem());
       String version = determineVersion(inc.getSystem(), inc.getVersion(), exp, expParams);
-      CodeSystem cs = context.fetchSupplementedCodeSystem(inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), version, requiredSupplements, valueSet);
+      List<String> csSupplements = supplementsForCodeSystem();
+      CodeSystem cs = context.fetchSupplementedCodeSystem(inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), version, csSupplements, valueSet);
       if (isSupplementWithCodeSystemUrl(cs)) {
         cs = null; // the supplement's version is not a version of the code system it has the url of
       }
@@ -1814,16 +1846,14 @@ public class ValueSetExpander extends ValueSetProcessBase {
         doServerIncludeCodes(inc, heirarchical, exp, imports, expParams, extensions, noInactive, valueSet.getExpansion().getProperty());
       } else {
         if (cs.hasUserData(UserDataNames.tx_known_supplements)) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] supplements = cs.getUserString(UserDataNames.tx_known_supplements).split("\\,");
           for (String s : supplements) {
             seeSupplement(s);
           }
         }
-        if (!requiredSupplements.isEmpty()) {
+        if (!csSupplements.isEmpty()) {
           List<CodeSystem> additionalSupplements = new ArrayList<>();
-          for (String s : requiredSupplements) {
+          for (String s : csSupplements) {
             CodeSystem scs = context.fetchResource(CodeSystem.class, s, IWorkerContext.VersionResolutionRules.defaultRule());
             // a versioned CodeSystem.supplements (url|version) has to match too, and a supplement that
             // fetchSupplementedCodeSystem already merged must not be merged again (which would also
@@ -1839,6 +1869,29 @@ public class ValueSetExpander extends ValueSetProcessBase {
         doInternalIncludeCodes(inc, exp, expParams, imports, cs, noInactive, valueSet, vspath);
       }
     }
+  }
+
+  /**
+   * The supplements that apply to this value set's code systems: the ones it and the request ask for that haven't
+   * been used yet (requiredSupplements), and those of the value set that imports it
+   */
+  private List<String> supplementsForCodeSystem() {
+    if (inheritedSupplements.isEmpty()) {
+      return requiredSupplements;
+    }
+    List<String> res = new ArrayList<>(requiredSupplements);
+    addAllDistinct(res, inheritedSupplements);
+    return res;
+  }
+
+  /**
+   * The supplements that go down to a value set this one imports: the ones this value set and the request ask for,
+   * used or not, and those of the value set that imports this one
+   */
+  private List<String> supplementsInScope() {
+    List<String> res = new ArrayList<>(askedSupplements);
+    addAllDistinct(res, inheritedSupplements);
+    return res;
   }
 
   private void seeSupplement(String s) {
@@ -2003,8 +2056,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
       if (!existsInParams(exp.getParameter(), "used-codesystem", u))
         exp.getParameter().add(new ValueSetExpansionParameterComponent().setName("used-codesystem").setValue(u));
       if (cs.hasUserData(UserDataNames.tx_known_supplements)) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] supplements = cs.getUserString(UserDataNames.tx_known_supplements).split("\\,");
         for (String s : supplements) {
           u = new UriType(s);
@@ -2071,9 +2122,10 @@ public class ValueSetExpander extends ValueSetProcessBase {
               continue;
             }
             String vstatus = determineStatus(cs, def);
-            addCode(dwc, inc.getSystem(), cs.getVersion(), ecode, !Utilities.noString(c.getDisplay()) ? c.getDisplay() : def.getDisplay(), c.hasDisplay() ? vsSrc.getLanguage() : cs.getLanguage(),
+            ValueSetExpansionContainsComponent n = addCode(dwc, inc.getSystem(), cs.getVersion(), ecode, !Utilities.noString(c.getDisplay()) ? c.getDisplay() : def.getDisplay(), c.hasDisplay() ? vsSrc.getLanguage() : cs.getLanguage(),
               null, mergeDesignations(cs, def, convertDesignations(c.getDesignation())), expParams, isAbstract, inactive, imports, noInactive, false,
               exp.getProperty(), makeCSProps(def.getDefinition(), def.getProperty()), cs, null, def.getExtension(), c.getExtension(), exp, vstatus);
+            addCodeSystemDisplay(n, c.getDisplay(), def.getDisplay(), vsSrc.getLanguage(), cs.getLanguage());
           }
         }
       }
@@ -2118,11 +2170,13 @@ public class ValueSetExpander extends ValueSetProcessBase {
       } else {
         addCodeAndDescendents(wc, cs, inc.getSystem(), cs.getVersion(), def, null, expParams, imports, null, new AllConceptsFilter(allErrors), noInactive, exp.getProperty(), filters, exp, Integer.MAX_VALUE);
       }
-    } else if ("concept".equals(fc.getProperty()) && fc.getOp() == FilterOperator.ISNOTA) {
+    } else if (("concept".equals(fc.getProperty()) || "code".equals(fc.getProperty())) && fc.getOp() == FilterOperator.ISNOTA) {
       // special: all codes in the target code system that are not under the value
       ConceptDefinitionComponent defEx = filterConcept(cs, fc.getValue());
-      if (defEx == null)
+      if (defEx == null) {
+        // as for is-a: an unknown code doesn't make is-not-a select everything
         throw createTerminologyServiceException("Code '" + fc.getValue() + "' not found in system '" + inc.getSystem() + "'");
+      }
       for (ConceptDefinitionComponent def : cs.getConcept()) {
         if (exclude) {
           excludeCodeAndDescendents(wc, cs, inc.getSystem(), inc.getVersion(), def, null, imports, defEx, new AllConceptsFilter(allErrors), filters, exp, Integer.MAX_VALUE);
@@ -2130,7 +2184,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
           addCodeAndDescendents(wc, cs, inc.getSystem(), cs.getVersion(), def, null, expParams, imports, defEx, new AllConceptsFilter(allErrors), noInactive, exp.getProperty(), filters, exp, Integer.MAX_VALUE);
         }
       }
-    } else if ("concept".equals(fc.getProperty()) && fc.getOp() == FilterOperator.DESCENDENTOF) {
+    } else if (("concept".equals(fc.getProperty()) || "code".equals(fc.getProperty())) && fc.getOp() == FilterOperator.DESCENDENTOF) {
       // special: all codes in the target code system under the value
       ConceptDefinitionComponent def = filterConcept(cs, fc.getValue());
       if (def == null)
@@ -2151,7 +2205,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
           }
         }
       }
-    } else if ("concept".equals(fc.getProperty()) && fc.getOp() == FilterOperator.CHILDOF) {
+    } else if (("concept".equals(fc.getProperty()) || "code".equals(fc.getProperty())) && fc.getOp() == FilterOperator.CHILDOF) {
       // special: all codes in the target code system under the value
       ConceptDefinitionComponent def = filterConcept(cs, fc.getValue());
       if (def == null)
@@ -2175,8 +2229,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
     } else if (("concept".equals(fc.getProperty()) || "code".equals(fc.getProperty())) && fc.getOp() == FilterOperator.IN) {
       // the listed codes (comma separated) - those the code system has
       dwc.setCanBeHierarchy(false);
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] listed = fc.getValue().split("\\,");
       for (String v : listed) {
         ConceptDefinitionComponent def = filterConcept(cs, v.trim());

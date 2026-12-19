@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
-import java.util.Arrays;
-
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Code40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Id40_N;
@@ -11,6 +9,8 @@ import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Meta40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Narrative40_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Basic;
+
+import java.util.Arrays;
 
 public class Resource40_N {
 

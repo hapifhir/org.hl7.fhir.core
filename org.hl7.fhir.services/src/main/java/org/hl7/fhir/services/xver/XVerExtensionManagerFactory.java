@@ -2,8 +2,8 @@ package org.hl7.fhir.services.xver;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.services.context.IWorkerContext;
 
 
 public class XVerExtensionManagerFactory {

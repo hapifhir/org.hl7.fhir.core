@@ -1,6 +1,5 @@
 package org.hl7.fhir.r5.elementmodel;
 
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
