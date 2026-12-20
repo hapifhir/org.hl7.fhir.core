@@ -112,6 +112,12 @@ public class DeviceAssociation50_N {
       String madeCode = org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(made.getStatusElement());
       if ((madeCode == null || madeCode.equals(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(src.getStatusElement()))) && (made.hasRelationship() ? made.getRelationship().equalsDeep(src.getRelationship()) : !src.hasRelationship()))
         keptStatus = status;
+      if (keptStatus != null && madeCode != null) {
+        // the id and extensions are the ones R6's code has now
+        org.hl7.fhir.r5.model.CodeableConcept now = convertDeviceAssociationStatusCodes(src.getStatusElement());
+        keptStatus.setId(now.getId());
+        keptStatus.setExtension(now.getExtension());
+      }
     }
     if (keptStatus != null)
       tgt.setStatus(keptStatus);

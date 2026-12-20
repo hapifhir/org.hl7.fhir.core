@@ -621,7 +621,7 @@ public class CrossVersionElements50_N {
     handled("ArtifactAssessment", "content");
     handled("BiologicallyDerivedProduct", "productCategory");
     handled("CapabilityStatement", "rest");
-    handled("DeviceAssociation", "bodyStructure");
+    handled("DeviceAssociation", "bodyStructure", "status");
     handled("DeviceDefinition", "contact", "deviceName", "productionIdentifierInUDI", "regulatoryIdentifier");
     handled("Evidence", "statistic");
     handled("MedicationDispense", "dosageInstruction");

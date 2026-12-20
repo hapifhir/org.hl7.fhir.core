@@ -185,6 +185,44 @@ class KeptValues50_NTest {
     }
   }
 
+  @Test
+  void testDeviceAssociationStatusDeletedInR6() throws IOException {
+    org.hl7.fhir.model.core.DeviceAssociation da = toR6(r5("{\"resourceType\":\"DeviceAssociation\",\"status\":{\"coding\":[{\"system\":\"http://example.org/s\",\"code\":\"implanted\"}],\"text\":\"T\"}}"));
+    da.setRelationship(null);
+    assertFalse(((org.hl7.fhir.r5.model.DeviceAssociation) toR5(da)).hasStatus());
+
+    da = toR6(r5("{\"resourceType\":\"DeviceAssociation\",\"status\":{\"coding\":[{\"system\":\"http://hl7.org/fhir/deviceassociation-status\",\"code\":\"entered-in-error\"}],\"text\":\"T\"}}"));
+    org.hl7.fhir.model.core.DeviceAssociation marked = da;
+    marked.getStatusElement().addExtension("http://example.org/e", new org.hl7.fhir.model.core.StringType("e"));
+    org.hl7.fhir.r5.model.DeviceAssociation back = toR5(marked);
+    assertEquals("T", back.getStatus().getText());
+    assertEquals(1, back.getStatus().getExtension().size());
+    da.setStatusElement(null);
+    assertFalse(((org.hl7.fhir.r5.model.DeviceAssociation) toR5(da)).hasStatus());
+  }
+
+  // a relationship with a coding R5 has for the status
+  @Test
+  void testDeviceAssociationRelationshipCodedAsStatus() throws IOException {
+    org.hl7.fhir.model.core.DeviceAssociation back = toR6(toR5(r6("{\"resourceType\":\"DeviceAssociation\",\"status\":\"active\","
+      + "\"relationship\":{\"coding\":[{\"system\":\"http://hl7.org/fhir/deviceassociation-status\",\"code\":\"unknown\"}]}}")));
+    assertEquals("active", back.getStatus().toCode());
+    assertEquals("unknown", back.getRelationship().getCodingList().get(0).getCode());
+  }
+
+  // an R6 CodeableReference with more than R5's choice can hold, and the choice changed
+  @Test
+  void testChoiceEditedInR5() throws IOException {
+    org.hl7.fhir.r5.model.Claim c = toR5(r6("{\"resourceType\":\"Claim\",\"diagnosis\":[{\"sequence\":1,\"diagnosis\":{\"concept\":{\"text\":\"c\"},\"reference\":{\"reference\":\"Condition/1\"}}}]}"));
+    org.hl7.fhir.model.core.Claim same = toR6(c);
+    assertEquals("c", same.getDiagnosisList().get(0).getDiagnosis().getConcept().getText());
+    assertEquals("Condition/1", same.getDiagnosisList().get(0).getDiagnosis().getReference().getReference());
+    c.getDiagnosisFirstRep().setDiagnosis(new org.hl7.fhir.r5.model.CodeableConcept().setText("EDITED"));
+    org.hl7.fhir.model.core.Claim back = toR6(c);
+    assertEquals("EDITED", back.getDiagnosisList().get(0).getDiagnosis().getConcept().getText());
+    assertFalse(back.getDiagnosisList().get(0).getDiagnosis().hasReference());
+  }
+
   private static String participant(String function, String actor) {
     return "{\"id\":\"" + actor + "\",\"extension\":[" + MARK + "],\"function\":{\"coding\":[" + java.util.Arrays.stream(function.split(","))
       .map(f -> "{\"system\":\"" + PARTICIPANT_TYPE + "\",\"code\":\"" + f + "\"}").collect(java.util.stream.Collectors.joining(","))
@@ -234,6 +272,12 @@ class KeptValues50_NTest {
       assertEquals("A=verifier:A", participants(type, recorder, null, participant("author,verifier", "A")), type);
       // added
       assertEquals("V=verifier:V new=author:X", participants(type, recorder, "X", participant("verifier", "V")), type);
+      // one with both functions, next to others with one of them: the other function keeps its actor
+      assertEquals("A=author:A B=author:B new=attester:X", participants(type, asserter, "X", participant("author", "A"), participant("author,attester", "B")).replace("informant", "attester"), type);
+      assertEquals("V=attester:V new=author:X A=attester:A", participants(type, recorder, "X", participant("attester", "V"), participant("author,attester", "A")), type);
+      assertEquals("B=author+attester:B A=author:A", participants(type, recorder, "B", participant("author", "A"), participant("author,attester", "B")), type);
+      assertEquals("B=author:B A=author+attester:A", participants(type, recorder, "B", participant("author,attester", "A"), participant("author", "B")), type);
+      assertEquals("V=attester:V B=author+attester:B A=author:A", participants(type, recorder, "B", participant("author", "A"), participant("attester", "V"), participant("author,attester", "B")), type);
       // both, to the same one
       assertEquals("A=author+attester:X", participants(type, (r, v) -> {
         setActor(r, "Recorder", v);
@@ -255,6 +299,12 @@ class KeptValues50_NTest {
     od.getResource().get(0).setValue(org.hl7.fhir.r5.model.Enumerations.VersionIndependentResourceTypesAll.PATIENT);
     org.hl7.fhir.model.core.OperationDefinition backOd = toR6(od);
     assertEquals("Patient", backOd.getResourceList().get(0).getValue());
+
+    od = toR5(r6("{\"resourceType\":\"OperationDefinition\",\"parameter\":[{\"name\":\"p\",\"type\":\"http://example.org/Custom\"}]}"));
+    assertEquals("http://example.org/Custom", ((org.hl7.fhir.model.core.OperationDefinition) toR6(od)).getParameterList().get(0).getType());
+    od.getParameterFirstRep().setType(org.hl7.fhir.r5.model.Enumerations.FHIRTypes.STRING);
+    backOd = toR6(od);
+    assertEquals("string", backOd.getParameterList().get(0).getType());
   }
 
   @Test
@@ -263,6 +313,19 @@ class KeptValues50_NTest {
     ad.getTypeElement().setValue(org.hl7.fhir.r5.model.Enumerations.ExampleScenarioActorType.PERSON);
     org.hl7.fhir.model.core.ActorDefinition back = toR6(ad);
     assertEquals("person", back.getType().toCode());
+    assertFalse(back.getTypeElement().hasExtension());
+
+    // an extension added to the code, through more than one conversion
+    ad = toR5(r6("{\"resourceType\":\"ActorDefinition\",\"type\":\"collective\"}"));
+    ad.getTypeElement().addExtension("http://example.org/e", new org.hl7.fhir.r5.model.StringType("e"));
+    back = toR6(toR5(toR6(ad)));
+    assertEquals("collective", back.getType().toCode());
+    assertEquals(1, back.getTypeElement().getExtensionList().size());
+    // and one of another type, next to a code
+    ad = r5("{\"resourceType\":\"ActorDefinition\",\"type\":\"person\",\"_type\":{\"extension\":[{\"url\":\"" + X6 + "ActorDefinition.type\",\"valueString\":\"KEEPME\"}]}}");
+    back = toR6(ad);
+    assertEquals("person", back.getType().toCode());
+    assertEquals(1, back.getTypeElement().getExtensionList().size());
   }
 
   @Test
@@ -288,6 +351,11 @@ class KeptValues50_NTest {
   @Test
   void testSopClassEditedInR6() throws IOException {
     org.hl7.fhir.model.core.ImagingSelection is = toR6(r5("{\"resourceType\":\"ImagingSelection\",\"instance\":[{\"uid\":\"1\",\"sopClass\":{\"system\":\"http://example.org/s\",\"code\":\"abc\"}}]}"));
+    is.getInstanceList().get(0).getSopClassElement().addExtension("http://example.org/e", new org.hl7.fhir.model.core.StringType("e"));
+    org.hl7.fhir.r5.model.ImagingSelection marked = toR5(is);
+    assertEquals("http://example.org/s", marked.getInstanceFirstRep().getSopClass().getSystem());
+    assertEquals(1, marked.getInstanceFirstRep().getSopClass().getCodeElement().getExtension().size());
+    is.getInstanceList().get(0).getSopClassElement().getExtensionList().removeIf(e -> "http://example.org/e".equals(e.getUrl()));
     is.getInstanceList().get(0).getSopClassElement().setValue("urn:oid:9.9.9");
     org.hl7.fhir.r5.model.ImagingSelection back = toR5(is);
     assertEquals("urn:oid:9.9.9", back.getInstanceFirstRep().getSopClass().getCode());
@@ -310,6 +378,19 @@ class KeptValues50_NTest {
     back = toR5(s);
     assertFalse(back.hasAccessionIdentifier());
     assertEquals(1, back.getIdentifier().size());
+
+    // one with its own type, next to another that has the type an accession identifier without one is given
+    s = toR6(r5("{\"resourceType\":\"Specimen\",\"identifier\":[{\"type\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v2-0203\",\"code\":\"ACSN\"}]},\"value\":\"I1\"}],"
+      + "\"accessionIdentifier\":{\"type\":{\"text\":\"own\"},\"value\":\"A1\"}}"));
+    s.getIdentifierList().get(1).setValue("A2");
+    back = toR5(s);
+    assertEquals("A2", back.getAccessionIdentifier().getValue());
+    assertEquals("own", back.getAccessionIdentifier().getType().getText());
+    assertEquals("I1", back.getIdentifierFirstRep().getValue());
+    s.getIdentifierList().remove(1);
+    back = toR5(s);
+    assertFalse(back.hasAccessionIdentifier());
+    assertEquals("I1", back.getIdentifierFirstRep().getValue());
   }
 
   // an id or extension added to a code, when the concept it was made from was kept

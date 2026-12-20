@@ -68,9 +68,9 @@ public class Participants50_N<P extends org.hl7.fhir.r5.model.BackboneElement> {
   public List<P> make(org.hl7.fhir.model.core.Reference recorder, org.hl7.fhir.model.core.Reference asserter) throws FHIRException {
     List<P> res = new ArrayList<>();
     if (recorder != null)
-      res.add(newAuthor(Reference50_N.convertReference(recorder)));
+      res.add(make(AUTHOR, Reference50_N.convertReference(recorder)));
     if (asserter != null)
-      res.add(newAsserter(Reference50_N.convertReference(asserter)));
+      res.add(make(asserterCodes, Reference50_N.convertReference(asserter)));
     return res;
   }
 
@@ -83,70 +83,71 @@ public class Participants50_N<P extends org.hl7.fhir.r5.model.BackboneElement> {
     Reference newAsserter = asserter == null ? null : Reference50_N.convertReference(asserter);
     P r = recorder(kept);
     P a = asserter(kept);
-    boolean sameRecorder = isActor(r, newRecorder);
-    boolean sameAsserter = isActor(a, newAsserter);
-    if (sameRecorder && sameAsserter)
+    if (isActor(r, newRecorder) && isActor(a, newAsserter))
       return kept;
 
     List<P> res = new ArrayList<>(kept);
-    if (r != null && r == a) {
-      // one participant is both
-      if (newRecorder != null && newAsserter != null && newRecorder.equalsDeep(newAsserter)) {
-        res.set(res.indexOf(r), withActor(r, newRecorder));
-        return res;
-      }
-      // not any more: it stays the one that wasn't changed, and there is a new one for the other
-      boolean staysAuthor = sameRecorder || (!sameAsserter && newRecorder != null);
-      int i = res.indexOf(r);
-      res.set(i, without(r, staysAuthor ? asserterCodes : AUTHOR));
-      if (staysAuthor) {
-        res.set(i, withActor(res.get(i), newRecorder));
-        if (newAsserter != null)
-          res.add(i + 1, newAsserter(newAsserter));
-      } else {
-        if (newAsserter != null)
-          res.set(i, withActor(res.get(i), newAsserter));
-        else
-          remove(res, i, asserterCodes);
-        if (newRecorder != null)
-          res.add(i, newAuthor(newRecorder));
-      }
+    if (r != null && r == a && newRecorder != null && newAsserter != null && newRecorder.equalsDeep(newAsserter)) {
+      // one participant is both, and still is
+      res.set(res.indexOf(r), withActor(r, newRecorder));
       return res;
     }
-    if (!sameRecorder)
-      updateOne(res, r, newRecorder, AUTHOR, asserterCodes);
-    if (!sameAsserter)
-      updateOne(res, a, newAsserter, asserterCodes, AUTHOR);
+    update(res, newRecorder, AUTHOR, asserterCodes);
+    update(res, newAsserter, asserterCodes, AUTHOR);
     return res;
   }
 
-  private void updateOne(List<P> res, P p, Reference value, String[] codes, String[] otherCodes) {
+  // make value (or none, if it is null) the actor of the first participant with codes. The first one with otherCodes, and
+  // its actor, stay as they are
+  private void update(List<P> res, Reference value, String[] codes, String[] otherCodes) {
+    P p = first(res, codes);
+    if (isActor(p, value))
+      return;
     if (p == null) {
-      res.add(codes == AUTHOR ? newAuthor(value) : newAsserter(value));
+      res.add(make(codes, value));
       return;
     }
     int i = res.indexOf(p);
     if (value == null) {
-      remove(res, i, codes);
+      // a participant with another function too stays, for that one
+      P rest = without(p, codes);
+      if (function.apply(rest).getCoding().stream().anyMatch(c -> SYSTEM.equals(c.getSystem())))
+        res.set(i, rest);
+      else
+        res.remove(i);
       return;
     }
-    for (P q : res)
-      if (q != p && has(q, codes) && !has(q, otherCodes) && value.equalsDeep(actor.apply(q))) {
-        // one of the others: that is the first one now
-        res.remove(q);
-        res.add(res.indexOf(p), q);
+    P q = res.stream().filter(x -> has(x, codes) && value.equalsDeep(actor.apply(x))).findFirst().orElse(null);
+    if (q != null) {
+      // one of the others: that is the first one now. Either it moves before p, or p moves after it
+      List<P> moved = new ArrayList<>(res);
+      moved.remove(q);
+      moved.add(i, q);
+      if (first(moved, otherCodes) != first(res, otherCodes)) {
+        moved = new ArrayList<>(res);
+        moved.remove(p);
+        moved.add(moved.indexOf(q) + 1, p);
+      }
+      if (first(moved, codes) == q && first(moved, otherCodes) == first(res, otherCodes)) {
+        res.clear();
+        res.addAll(moved);
         return;
       }
-    res.set(i, withActor(p, value));
+    }
+    if (has(p, otherCodes) || q != null) {
+      // p has the other function too, and keeps its actor for that: there is a new participant for this one
+      if (q != null)
+        replace(res, q, without(q, codes));
+      else
+        replace(res, p, without(p, codes));
+      res.add(codes == AUTHOR || q != null ? i : i + 1, make(codes, value));
+    } else {
+      res.set(i, withActor(p, value));
+    }
   }
 
-  // a participant with another function too stays, for that one
-  private void remove(List<P> res, int i, String[] codes) {
-    P p = without(res.get(i), codes);
-    if (function.apply(p).getCoding().stream().anyMatch(c -> SYSTEM.equals(c.getSystem())))
-      res.set(i, p);
-    else
-      res.remove(i);
+  private static <T> void replace(List<T> list, T from, T to) {
+    list.set(list.indexOf(from), to);
   }
 
   private P withActor(P p, Reference value) {
@@ -161,17 +162,9 @@ public class Participants50_N<P extends org.hl7.fhir.r5.model.BackboneElement> {
     return res;
   }
 
-  private P newAuthor(Reference value) {
-    return make("author", "Author", value);
-  }
-
-  private P newAsserter(Reference value) {
-    return make(asserterCodes[0], asserterDisplay, value);
-  }
-
-  private P make(String code, String display, Reference value) {
+  private P make(String[] codes, Reference value) {
     P p = create.get();
-    function.apply(p).addCoding(SYSTEM, code, display);
+    function.apply(p).addCoding(SYSTEM, codes[0], codes == AUTHOR ? "Author" : asserterDisplay);
     setActor.accept(p, value);
     return p;
   }

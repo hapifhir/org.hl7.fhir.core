@@ -92,19 +92,16 @@ public class Specimen50_N {
         if (identifiers.get(i).equalsDeep(accession))
           made = i;
       if (made < 0) {
-        // it was changed or deleted since: the accession identifier is the one R6 has now
+        // it was changed or deleted since: if R6 has another with the type it had, that is the accession identifier now
+        boolean typed = tgt.getAccessionIdentifier().hasType();
         tgt.setAccessionIdentifier(null);
         for (int i = identifiers.size() - 1; i >= 0 && made < 0; i--)
-          if (identifiers.get(i).getType().hasCoding(V2_0203, "ACSN"))
+          if (identifiers.get(i).getType().equalsDeep(accession.getType()))
             made = i;
         if (made >= 0) {
-          org.hl7.fhir.model.core.Identifier now = identifiers.get(made);
-          tgt.setAccessionIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(now));
-          // without the type, if that is only what it was given on the way to R6
-          org.hl7.fhir.r5.model.Identifier plain = tgt.getAccessionIdentifier().copy();
-          plain.setType(null);
-          if (convertAccessionIdentifier(plain).equalsDeep(now))
-            tgt.setAccessionIdentifier(plain);
+          tgt.setAccessionIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(identifiers.get(made)));
+          if (!typed) // it was only given a type on the way to R6
+            tgt.getAccessionIdentifier().setType(null);
         }
       }
     }

@@ -27,8 +27,8 @@ class EditedRoundTrip50_NTest {
 
   private static final int VARIANTS = 4;
 
-  // Elements an extension made by the convertor itself carries with its value only: an id or extension on them (or on
-  // something in them) is lost, and nothing else. An element that keeps them must be taken off the list
+  // Known losses: an id or extension on these elements, or on something in them, is lost, and nothing else. Most are carried
+  // in an extension the convertor itself makes, with the value only; in Requirements it is the reference in the element. An element that keeps them must be taken off the list
   private static final Set<String> LOSE_IDS_R5 = Set.of(
     "Device.displayName", "Device.url", "DeviceAssociation.operation", "Measure.basis",
     "SpecimenDefinition.typeTested", "TestScript.origin", "TestScript.destination",
@@ -144,6 +144,107 @@ class EditedRoundTrip50_NTest {
       }
     }
     assertEquals("", String.join("\n", failures));
+  }
+
+
+  // As for testEditedInR5, with one string anywhere in the resource changed, and the extensions beside it left as they are
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("r6Types")
+  void testNestedEditInR5(String type) {
+    Set<String> failures = new TreeSet<>();
+    Set<String> done = new TreeSet<>(); // each path once, in the first variant that has it
+    for (int v = 0; v < VARIANTS; v++) {
+      org.hl7.fhir.r5.model.Resource converted = VersionConvertorFactory_50_N.convertResource(RoundTrip50_NSynthesiser.makeR6(type, v));
+      List<String> paths = strings5(converted, type).stream().map(java.util.Map.Entry::getValue).collect(Collectors.toList());
+      for (int i = 0; i < paths.size(); i++) {
+        if (!done.add(paths.get(i)))
+          continue;
+        org.hl7.fhir.r5.model.Resource edited = converted.copy();
+        java.util.Map.Entry<org.hl7.fhir.r5.model.StringType, String> e = strings5(edited, type).get(i);
+        e.getKey().setValue(e.getKey().getValue() + " edited");
+        String expected = all(edited);
+        String actual;
+        try {
+          actual = all(VersionConvertorFactory_50_N.convertResource(VersionConvertorFactory_50_N.convertResource(edited)));
+        } catch (Exception x) {
+          actual = stack(x);
+        }
+        if (!expected.equals(actual))
+          failures.add(e.getValue());
+      }
+    }
+    assertEquals("", String.join("\n", failures));
+  }
+
+  // the strings of r with their paths, but not those in a cross-version extension
+  private static List<java.util.Map.Entry<org.hl7.fhir.r5.model.StringType, String>> strings5(org.hl7.fhir.r5.model.Base b, String path) {
+    List<java.util.Map.Entry<org.hl7.fhir.r5.model.StringType, String>> res = new ArrayList<>();
+    if (b.getClass() == org.hl7.fhir.r5.model.StringType.class && b.hasPrimitiveValue())
+      res.add(java.util.Map.entry((org.hl7.fhir.r5.model.StringType) b, path));
+    for (org.hl7.fhir.r5.model.Property p : b.children())
+      if (!isBaseElement(p.getName()) || !(b instanceof org.hl7.fhir.r5.model.Resource))
+        for (org.hl7.fhir.r5.model.Base c : p.getValues())
+          if (c != null && !(c instanceof org.hl7.fhir.r5.model.Extension))
+            res.addAll(strings5(c, path + "." + p.getName().replace("[x]", "")));
+    return res;
+  }
+
+  private static String all(org.hl7.fhir.r5.model.Resource r) {
+    List<String> parts = new ArrayList<>();
+    for (org.hl7.fhir.r5.model.Property p : r.children())
+      if (!isBaseElement(p.getName()))
+        parts.add(p.getName() + ": " + dump(p.getValues()));
+    return String.join("\n", parts);
+  }
+
+  // As for testEditedInR6, with one string anywhere in the resource changed, and the extensions beside it left as they are
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("r5Types")
+  void testNestedEditInR6(String type) {
+    Set<String> failures = new TreeSet<>();
+    Set<String> done = new TreeSet<>(); // each path once, in the first variant that has it
+    for (int v = 0; v < VARIANTS; v++) {
+      org.hl7.fhir.model.core.Resource converted = VersionConvertorFactory_50_N.convertResource(RoundTrip50_NSynthesiser.makeR5(type, v));
+      List<String> paths = strings6(converted, type).stream().map(java.util.Map.Entry::getValue).collect(Collectors.toList());
+      for (int i = 0; i < paths.size(); i++) {
+        if (!done.add(paths.get(i)))
+          continue;
+        org.hl7.fhir.model.core.Resource edited = copy(converted);
+        java.util.Map.Entry<org.hl7.fhir.model.core.StringType, String> e = strings6(edited, type).get(i);
+        e.getKey().setValue(e.getKey().getValue() + " edited");
+        String expected = all(edited);
+        String actual;
+        try {
+          actual = all(VersionConvertorFactory_50_N.convertResource(VersionConvertorFactory_50_N.convertResource(edited)));
+        } catch (Exception x) {
+          actual = stack(x);
+        }
+        if (!expected.equals(actual))
+          failures.add(e.getValue());
+      }
+    }
+    assertEquals("", String.join("\n", failures));
+  }
+
+  // the strings of r with their paths, but not those in a cross-version extension
+  private static List<java.util.Map.Entry<org.hl7.fhir.model.core.StringType, String>> strings6(org.hl7.fhir.model.Base b, String path) {
+    List<java.util.Map.Entry<org.hl7.fhir.model.core.StringType, String>> res = new ArrayList<>();
+    if (b.getClass() == org.hl7.fhir.model.core.StringType.class && b.hasPrimitiveValue())
+      res.add(java.util.Map.entry((org.hl7.fhir.model.core.StringType) b, path));
+    for (org.hl7.fhir.model.Property p : b.getChildren())
+      if (!isBaseElement(p.getName()) || !(b instanceof org.hl7.fhir.model.core.Resource))
+        for (org.hl7.fhir.model.Base c : p.getValues())
+          if (c != null && !(c instanceof org.hl7.fhir.model.core.Extension))
+            res.addAll(strings6(c, path + "." + p.getName().replace("[x]", "")));
+    return res;
+  }
+
+  private static String all(org.hl7.fhir.model.core.Resource r) {
+    List<String> parts = new ArrayList<>();
+    for (org.hl7.fhir.model.Property p : r.getChildren())
+      if (!isBaseElement(p.getName()))
+        parts.add(p.getName() + ": " + dump6(p.getValues()));
+    return String.join("\n", parts);
   }
 
   @ParameterizedTest(name = "{0}")
