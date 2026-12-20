@@ -1874,4 +1874,55 @@ public class BaseWorkerContextTests {
       TerminologyClientContext.setAllowNonConformantServers(false);
     }
   }
+
+  // ---- value sets that import each other --------------------------------------------------------
+
+  /** a value set, in version 1, that imports another */
+  private static ValueSet importing(String url, String imported) {
+    ValueSet vs = new ValueSet();
+    vs.setUrl(url);
+    vs.setVersion("1");
+    vs.getCompose().addInclude().addValueSet(imported);
+    return vs;
+  }
+
+  /** the tx-resources a request sends, by versioned url */
+  private static List<String> txResources(Parameters pin) {
+    List<String> res = new ArrayList<>();
+    for (Parameters.ParametersParameterComponent p : pin.getParameters("tx-resource")) {
+      res.add(((CanonicalResource) p.getResource()).getVUrl());
+    }
+    return res;
+  }
+
+  /**
+   * A value set the server holds goes by reference, so it isn't in the request to stop the walk of what the request
+   * depends on: with A and B importing each other and both held, building the request recursed until the stack
+   * overflowed. Not held, each is sent once, as before
+   */
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void testValueSetsThatImportEachOtherAreWalkedOnce(boolean held) throws IOException {
+    TerminologyClientContext.setAllowNonConformantServers(true);
+    TerminologyClientContext.setCanUseCacheId(true);
+    try {
+      TerminologyClientContext tc = masterWithCache(true);
+      ValueSet a = importing("http://example.org/ValueSet/a", "http://example.org/ValueSet/b");
+      ValueSet b = importing("http://example.org/ValueSet/b", "http://example.org/ValueSet/a");
+      context.cacheResource(a);
+      context.cacheResource(b);
+      if (held) {
+        tc.addToCache(a);
+        tc.addToCache(b);
+      }
+      Parameters pin = new Parameters();
+      context.addServerValidationParameters(null, tc, importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a"), pin,
+        new ValidationOptions(FhirPublication.fromCode(context.getFHIRVersion())));
+
+      assertEquals(held ? List.of() : List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
+    } finally {
+      TerminologyClientContext.setCanUseCacheId(false);
+      TerminologyClientContext.setAllowNonConformantServers(false);
+    }
+  }
 }

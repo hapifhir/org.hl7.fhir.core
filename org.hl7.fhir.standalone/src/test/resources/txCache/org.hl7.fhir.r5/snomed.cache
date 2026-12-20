@@ -773,8 +773,8 @@ e: {
   "status" : "active",
   "experimental" : false,
   "expansion" : {
-    "identifier" : "urn:uuid:42bd11d5-80fb-4c78-a067-d60fc0d3a1a6",
-    "timestamp" : "2026-12-20T00:45:24+02:00",
+    "identifier" : "urn:uuid:09737b56-9f73-4db4-b1dd-519c60fe4cb9",
+    "timestamp" : "2026-12-20T20:56:59+02:00",
     "total" : 32,
     "offset" : 0,
     "parameter" : [{
@@ -959,6 +959,13 @@ e: {
     }]
   }
 },
+  "depends-on" : {
+    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0" : "-",
+    "CodeSystem http://snomed.info/sct" : "-",
+    "supplements http://snomed.info/sct" : "-",
+    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
+    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
+  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------

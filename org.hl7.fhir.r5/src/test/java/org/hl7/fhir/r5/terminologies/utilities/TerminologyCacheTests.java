@@ -33,6 +33,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.File;
 import java.io.IOException;
@@ -387,6 +388,24 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
     TerminologyCache.CacheToken cacheToken = terminologyCache.generateValidationToken(CacheTestUtils.validationOptions,
       coding, valueSet, new Parameters());
     assertEquals("all-systems", cacheToken.getName());
+  }
+
+  /**
+   * A validation against no value set (a null url) is named from the code's system alone, as the ValueSet form names
+   * one with no value set. It used to throw a NullPointerException
+   */
+  @ParameterizedTest
+  @ValueSource(strings = {"http://example.org/cs", ""})
+  void testValidationTokenWithNoValueSetUrl(String system) throws IOException {
+    TerminologyCache terminologyCache = createTerminologyCache();
+    Coding coding = new Coding().setCode("a");
+    if (!system.isEmpty()) {
+      coding.setSystem(system);
+    }
+    TerminologyCache.CacheToken byUrl = terminologyCache.generateValidationToken(CacheTestUtils.validationOptions, coding, (String) null, new Parameters());
+    TerminologyCache.CacheToken byValueSet = terminologyCache.generateValidationToken(CacheTestUtils.validationOptions, coding, (ValueSet) null, new Parameters());
+    assertNotNull(byUrl.getName());
+    assertEquals(byValueSet.getName(), byUrl.getName());
   }
 
   @Test

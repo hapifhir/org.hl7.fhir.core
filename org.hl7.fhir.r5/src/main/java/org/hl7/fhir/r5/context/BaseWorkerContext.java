@@ -42,7 +42,6 @@ import org.hl7.fhir.exceptions.TerminologyServiceException;
 import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
-import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent;
 import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.r5.model.Enumerations.PublicationStatus;
@@ -64,6 +63,9 @@ import org.hl7.fhir.r5.terminologies.ValueSetUtilities;
 import org.hl7.fhir.r5.terminologies.client.TerminologyClient5R5;
 import org.hl7.fhir.r5.terminologies.client.TerminologyClientContext;
 import org.hl7.fhir.r5.terminologies.client.TerminologyClientManager;
+import org.hl7.fhir.r5.terminologies.client.TerminologyServerAccess;
+import org.hl7.fhir.r5.terminologies.client.TxRequestBuilder;
+import org.hl7.fhir.r5.terminologies.client.TxResultInterpreter;
 import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpander;
 import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpansionOutcome;
 import org.hl7.fhir.r5.terminologies.subsumption.SubsumptionException;
@@ -76,7 +78,6 @@ import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext.Termi
 import org.hl7.fhir.r5.terminologies.utilities.*;
 import org.hl7.fhir.r5.terminologies.validation.VSCheckerException;
 import org.hl7.fhir.r5.terminologies.validation.ValueSetValidator;
-import org.hl7.fhir.r5.utils.OperationOutcomeUtilities;
 import org.hl7.fhir.r5.utils.PackageHackerR5;
 import org.hl7.fhir.r5.utils.ResourceUtilities;
 import org.hl7.fhir.r5.utils.client.EFhirClientException;
@@ -91,7 +92,6 @@ import org.hl7.fhir.utilities.i18n.subtag.LanguageSubtagRegistryLoader;
 import org.hl7.fhir.utilities.logging.ILoggingService.LogCategory;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
-import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.utilities.*;
 
@@ -109,7 +109,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -313,6 +312,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   private final Set<String> codeSystemsUsed = new HashSet<>();
   protected ToolingClientLogger txLog;
+  /** What a terminology server's answer means: see txResults() */
+  private volatile TxResultInterpreter txResults;
+  /** What goes in a request to a terminology server: see txRequests() */
+  private volatile TxRequestBuilder txRequests;
+  /** The requests this context sends to terminology servers: see serverAccess() */
+  private volatile TerminologyServerAccess serverAccess;
   protected boolean canRunWithoutTerminology;
   protected boolean noTerminologyServer;
   private int expandCodesLimit = 1000;
@@ -1035,25 +1040,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       return new ValueSetExpansionOutcome(formatMessage(I18nConstants.ERROR_EXPANDING_VALUESET_RUNNING_WITHOUT_TERMINOLOGY_SERVICES), TerminologyServiceErrorClass.NOSERVICE, false);
     }
     txLog("$expand on " + txCache.summary(vs) + " on " + tc.getAddress());
-    if (txLog != null) {
-      txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
-    }
 
     try {
-      // the parameters are built inside the request, so that if the server has lost its cache, they
-      // are built again with everything in them (see TerminologyClientContext.send)
-      ValueSet result = tc.send(again -> {
-        Parameters p = constructParameters(opCtxt, tc, vs, hierarchical);
-        p.addParameter("count", expandCodesLimit);
-        p.addParameter("offset", 0);
-        // dependent resources are still sent; the cache-id now travels as an HTTP header
-        addDependentResources(opCtxt, tc, p, vs);
-        return tc.getClient().expandValueset(vs, p);
-      });
-      res = new ValueSetExpansionOutcome(result).setTxLink(txLog == null ? null : txLog.getLastId());
-      if (res != null && res.getValueset() != null) {
-        res.getValueset().setUserData(UserDataNames.VS_EXPANSION_SOURCE, tc.getHost());
-      }
+      res = serverAccess().expandInclude(opCtxt, tc, vs, hierarchical, expandCodesLimit);
     } catch (Exception e) {
       TerminologyServiceErrorClass errorClass = classifyExpansionFailure(e);
       res = new ValueSetExpansionOutcome(e.getMessage() == null ? e.getClass().getName() : e.getMessage(), errorClass, true);
@@ -1112,23 +1101,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         throw new FHIRException("Unable to find a server to expand '" + url + "'");
       }
       txLog("$expand " + url + " on " + tc.getAddress());
-      if (txLog != null) {
-        txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
-      }
-
-      ValueSet result = tc.send(again -> tc.getClient().expandValueset(null, p));
-      if (result != null) {
-        if (!result.hasUrl()) {
-          result.setUrl(url);
-        }
-        if (!result.hasUrl()) {
-          throw new Error(formatMessage(I18nConstants.NO_URL_IN_EXPAND_VALUE_SET_2));
-        }
-      }
-      res = new ValueSetExpansionOutcome(result).setTxLink(txLog == null ? null : txLog.getLastId());
-      if (res != null && res.getValueset() != null) {
-        res.getValueset().setUserData(UserDataNames.VS_EXPANSION_SOURCE, tc.getHost());
-      }
+      res = serverAccess().expandByUrl(tc, url, p);
     } catch (Exception e) {
       boolean registryFailed = tc == null && terminologyClientManager.lookupFailed(url);
       // no server to ask: there's no terminology service (NOSERVICE), the registry couldn't be reached (SERVER_ERROR), or
@@ -1281,51 +1254,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   private ValueSetExpansionOutcome expandOnServer(ValueSet vs, Parameters p, CacheToken cacheToken, TerminologyClientContext tc, ValueSetExpansionOutcome res) {
     List<String> allErrors = new ArrayList<>();
     txLog("$expand on " + txCache.summary(vs) + " on " + tc.getAddress());
-    if (txLog != null) {
-      txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
-    }
 
     try {
-      // what the dependent resources add to p is taken off again if the server has lost its cache,
-      // and added again with everything in it (see TerminologyClientContext.send)
-      final Parameters fp = p;
-      final ValueSet fvs = vs;
-      List<ParametersParameterComponent> given = new ArrayList<>(fp.getParameter());
-      ValueSet result = tc.send(again -> {
-        if (again) {
-          fp.getParameter().clear();
-          fp.getParameter().addAll(given);
-        }
-        if (ImplicitValueSets.isSentByUrl(fvs)) {
-          // the server knows this value set by its url (#2784)
-          fp.setParameter("url", new UriType(fvs.getUrl()));
-          return tc.getClient().expandValueset(null, fp);
-        }
-        addDependentResources(null, tc, fp, fvs);
-        if (tc.isValueSetCached(fvs)) {
-          // the server's cache has it from an earlier request (an $expand or a $validate-code sent
-          // it), so it goes by its url: a big value set sent again with every expansion is an upload
-          // the server doesn't need, and one it may refuse (FHIRsmith: cacheResendMaxConcepts)
-          fp.setParameter("url", new UriType(fvs.getUrl()));
-          if (fvs.hasVersion()) {
-            fp.setParameter("valueSetVersion", new StringType(fvs.getVersion()));
-          }
-          return tc.getClient().expandValueset(null, fp);
-        }
-        ValueSet expanded = tc.getClient().expandValueset(fvs, fp);
-        // the server keeps the value set an operation names in the cache, as well as the tx-resources
-        tc.valueSetCached(fvs);
-        return expanded;
-      });
-      if (result != null) {
-        if (!result.hasUrl()) {
-          result.setUrl(vs.getUrl());
-        }
-        if (!result.hasUrl()) {
-          throw new Error(formatMessage(I18nConstants.NO_URL_IN_EXPAND_VALUE_SET_2));
-        }
-      }
-      res = new ValueSetExpansionOutcome(result).setTxLink(txLog == null ? null : txLog.getLastId());
+      res = serverAccess().expand(tc, vs, p);
     } catch (Exception e) {
       TerminologyServiceErrorClass errorClass = classifyExpansionFailure(e);
       if (errorClass == TerminologyServiceErrorClass.UNKNOWN && res != null) {
@@ -1400,7 +1331,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       // version, or the one the parameters pin it to
       addCodeSystemDependencies(res, sys, inc.getVersion(), pinnedVersions(sys, p));
       if (!sys.contains("!") && p != null) {
-        String fixed = getFixedVersion(sys, p);
+        String fixed = TxRequestBuilder.getFixedVersion(sys, p);
         if (fixed != null) {
           addTxDependency(res, "supplements " + fixed);
         }
@@ -1610,64 +1541,17 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   /**
-   * Did the $expand fail because the server couldn't be reached just then, rather than with an answer from it? That's
-   * no response at all (a timeout or a network error), or a 408, 429, 502, 503 or 504. Those get SERVER_ERROR, which
-   * TerminologyCache.store() keeps for this run only (#2524). See classifyExpansionFailure for how the other
-   * failures are classed.
+   * See TxResultInterpreter.isServerUnavailable
    */
   public static boolean isServerUnavailable(Throwable e) {
-    boolean noResponse = false;
-    for (Throwable t = e; t != null; t = t.getCause()) {
-      if (t instanceof EFhirClientException && ((EFhirClientException) t).getCode() > 0) {
-        // there was a response, so its status decides
-        return Utilities.existsInList(((EFhirClientException) t).getCode(), 408, 429, 502, 503, 504);
-      }
-      if (t instanceof IOException) {
-        noResponse = true;
-      }
-    }
-    return noResponse;
+    return TxResultInterpreter.isServerUnavailable(e);
   }
 
   /**
-   * The error class of an $expand that threw instead of returning an expansion. Only an answer from the server about
-   * the request is cached for later runs; the other classes are kept for this run only by TerminologyCache.store()
-   * (see isTransientFailure there), so the request is made again next run:
-   * <ul>
-   *   <li>no response (a timeout or a network error), a 408, 429, 502, 503 or 504, or a server that lost its cache
-   *   twice running: SERVER_ERROR</li>
-   *   <li>a 401, 403 or 407: NOSERVICE - we may not use the server (or the proxy to it), which says nothing about the
-   *   value set</li>
-   *   <li>a 500 or any other 5xx: INTERNAL_ERROR - the server failed rather than answering</li>
-   *   <li>no response status and no OperationOutcome: INTERNAL_ERROR - the request failed on this side</li>
-   * </ul>
-   * Any other response is the server's answer: the class its OperationOutcome gives (SERVER_ERROR if the issue is
-   * transient, lock-error, timeout or throttled - see OperationOutcomeUtilities.getTerminologyErrorClass), otherwise
-   * UNKNOWN.
+   * See TxResultInterpreter.classifyExpansionFailure
    */
   public static TerminologyServiceErrorClass classifyExpansionFailure(Throwable e) {
-    if (TerminologyClientContext.isCacheGone(e) || isServerUnavailable(e)) {
-      return TerminologyServiceErrorClass.SERVER_ERROR;
-    }
-    for (Throwable t = e; t != null; t = t.getCause()) {
-      if (t instanceof EFhirClientException) {
-        EFhirClientException fe = (EFhirClientException) t;
-        int code = fe.getCode();
-        if (code == 401 || code == 403 || code == 407) {
-          return TerminologyServiceErrorClass.NOSERVICE;
-        }
-        if (code >= 500) {
-          return TerminologyServiceErrorClass.INTERNAL_ERROR;
-        }
-        if (fe.hasServerErrors()) {
-          return OperationOutcomeUtilities.getTerminologyErrorClass(fe.getServerErrors().get(0));
-        }
-        if (code > 0) {
-          return TerminologyServiceErrorClass.UNKNOWN;
-        }
-      }
-    }
-    return TerminologyServiceErrorClass.INTERNAL_ERROR;
+    return TxResultInterpreter.classifyExpansionFailure(e);
   }
 
 //  private boolean hasTooCostlyExpansion(ValueSet valueset) {
@@ -1823,14 +1707,14 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
     if (items.size() > 0) {
       TerminologyClientContext tc = terminologyClientManager.chooseServer(vs, systems, false, findValidationLanguage(options));
-      Parameters resp = processBatch(tc, batch, systems, items.size(), vs == null);
+      Parameters resp = serverAccess().validateBatch(tc, batch, systems, items.size(), vs == null);
       List<ParametersParameterComponent> validations = resp.getParameters("validation");
       for (int i = 0; i < items.size(); i++) {
         CodingValidationRequest requestAtIndex = items.get(i);
         ParametersParameterComponent responseAtIndex = validations.get(i);
 
         if (responseAtIndex.getResource() instanceof Parameters) {
-          checkBatchResultMatches(tc, requestAtIndex, (Parameters) responseAtIndex.getResource(), i);
+          txResults().checkBatchResultMatches(tc, requestAtIndex, (Parameters) responseAtIndex.getResource(), i);
           requestAtIndex.setResult(processValidationResult((Parameters) responseAtIndex.getResource(), null, tc.getAddress()));
           if (txCache != null) {
             txCache.cacheValidation(requestAtIndex.getCacheToken(), requestAtIndex.getResult(), TerminologyCache.PERMANENT);
@@ -1842,58 +1726,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
   }
 
-  /**
-   * Batch results are matched to the requests by position, so a server that returns them in the wrong
-   * order would silently give each code another code's answer - and that answer would then be cached
-   * against the wrong code. Servers that support batch validation are tested to echo the system and code
-   * of each item, so we check them, and refuse the whole batch rather than mis-attribute any of it.
-   */
-  private void checkBatchResultMatches(TerminologyClientContext tc, CodingValidationRequest requestAtIndex, Parameters result, int index) {
-    String system = null;
-    String code = null;
-    for (ParametersParameterComponent parameter : result.getParameter()) {
-      if (parameter.hasValue()) {
-        if ("system".equals(parameter.getName())) {
-          system = parameter.getValue().primitiveValue();
-        } else if ("code".equals(parameter.getName())) {
-          code = parameter.getValue().primitiveValue();
-        }
-      }
-    }
-    Coding requestCoding = requestAtIndex.getCoding();
-    // the system is only checked when we asked with one - with inferSystem, the server picks it
-    boolean mismatch = (code != null && !code.equals(requestCoding.getCode()))
-        || (system != null && requestCoding.hasSystem() && !system.equals(requestCoding.getSystem()));
-    if (mismatch) {
-      throw new FHIRException(formatMessage(I18nConstants.TX_SERVER_BATCH_RESPONSE_MISMATCH, tc.getAddress(), index,
-          (system == null ? "" : system + "#") + code, requestCoding.getSystem() + "#" + requestCoding.getCode()));
-    }
-  }
-
-  /**
-   * With a value set, the batch goes to ValueSet/$batch-validate-code (with the value set's url at the top
-   * level). Without one, each code is validated against its own code system, so the batch goes to
-   * CodeSystem/$batch-validate-code - just as the single code path uses CodeSystem/$validate-code when
-   * there is no value set. A ValueSet batch with no url is not a valid request, and servers reject it.
-   */
-  private Parameters processBatch(TerminologyClientContext tc, Parameters batch, Set<String> systems, int size, boolean againstCodeSystems) {
-    txLog("$batch validate for " + size + " codes on systems " + systems.toString());
-    if (terminologyClientManager == null) {
-      throw new FHIRException(formatMessage(I18nConstants.ATTEMPT_TO_USE_TERMINOLOGY_SERVER_WHEN_NO_TERMINOLOGY_SERVER_IS_AVAILABLE));
-    }
-    if (txLog != null) {
-      txLog.clearLastId();
-    }
-    Parameters resp = tc.send(again -> againstCodeSystems ? tc.getClient().batchValidateCS(batch) : tc.getClient().batchValidateVS(batch));
-    if (resp == null) {
-      throw new FHIRException(formatMessage(I18nConstants.TX_SERVER_NO_BATCH_RESPONSE));
-    }
-    int count = resp.getParameters("validation").size();
-    if (count != size) {
-      throw new FHIRException(formatMessage(I18nConstants.TX_SERVER_BATCH_RESPONSE_SIZE, tc.getAddress(), count, size));
-    }
-    return resp;
-  }
 
   //  @Override
 //  public void validateCodeBatchByRef(ValidationOptions options, List<? extends CodingValidationRequest> codes, String vsUrl) {
@@ -2236,14 +2068,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     txLog("$subsumes " + parent.toString() + " > " + child.toString() + " on " + tc.getAddress());
 
     try {
-      Parameters pIn = new Parameters();
-      pIn.addParameter().setName("codingA").setValue(parent);
-      pIn.addParameter().setName("codingB").setValue(child);
-      if (txLog != null) {
-        txLog.clearLastId();
-      }
-      Parameters pOut = tc.send(again -> tc.getClient().subsumes(pIn));
-      return processSubsumesResult(pOut, tc.getClient().getAddress());
+      return serverAccess().subsumes(tc, parent, child);
     } catch (Exception e) {
       // nothing - for now?
     }
@@ -2276,44 +2101,21 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return vsv;
   }
 
+  /** see TxRequestBuilder */
   protected Parameters constructParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tcd, ValueSet vs, boolean hierarchical) {
-    Parameters p = getExpansionParameters();
-    p.setParameter("includeDefinition", false);
-    p.setParameter("excludeNested", !hierarchical);
-
-    addDependentResources(opCtxt, tcd, p, vs);
-    return p;
+    return txRequests().constructParameters(opCtxt, tcd, vs, hierarchical);
   }
 
   protected Parameters constructParameters(ValidationOptions options, Coding coding) {
-    Parameters pIn = new Parameters();
-    if (options.isGuessSystem()) {
-      pIn.addParameter().setName("inferSystem").setValue(new BooleanType(true));
-      pIn.addParameter().setName("code").setValue(coding.getCodeElement());
-    } else {
-      pIn.addParameter().setName("coding").setValue(coding);
-    }
-    setTerminologyOptions(options, pIn);
-    return pIn;
+    return txRequests().constructParameters(options, coding);
   }
 
   protected Parameters constructParameters(ValidationOptions options, CodeableConcept codeableConcept) {
-    Parameters pIn = new Parameters();
-    pIn.addParameter().setName("codeableConcept").setValue(codeableConcept);
-    setTerminologyOptions(options, pIn);
-    return pIn;
+    return txRequests().constructParameters(options, codeableConcept);
   }
 
   protected Parameters constructParameters(ValidationOptions options, CodingValidationRequest codingValidationRequest) {
-    Parameters pIn = new Parameters();
-    if (options.isGuessSystem()) {
-      pIn.addParameter().setName("inferSystem").setValue(new BooleanType(true));
-      pIn.addParameter().setName("code").setValue(codingValidationRequest.getCoding().getCodeElement());
-    } else {
-      pIn.addParameter().setName("coding").setValue(codingValidationRequest.getCoding());
-    }
-    pIn.addParameters(getExpansionParameters());
-    return pIn;
+    return txRequests().constructParameters(options, codingValidationRequest);
   }
 
   private void updateUnsupportedCodeSystems(ValidationResult res, Coding code, String codeKey) {
@@ -2325,18 +2127,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   private void setTerminologyOptions(ValidationOptions options, Parameters pIn) {
-    if (options.hasLanguages()) {
-      pIn.addParameter("displayLanguage", options.getLanguages().toParameterValue());
-    }
-    if (options.isMembershipOnly()) {
-      pIn.addParameter("valueset-membership-only", true);
-    }
-    if (options.isDisplayWarningMode()) {
-      pIn.addParameter("lenient-display-validation", true);
-    }
-    if (options.isVersionFlexible()) {
-      pIn.addParameter("default-to-latest-version", true);
-    }
+    txRequests().setTerminologyOptions(options, pIn);
   }
 
   @Override
@@ -2516,609 +2307,182 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   protected ValidationResult validateOnServer2(TerminologyClientContext tc, ValueSet vs, Parameters pin, ValidationOptions options, Set<String> systems) throws FHIRException {
-
-    if (vs != null) {
-      for (ConceptSetComponent inc : vs.getCompose().getInclude()) {
-        codeSystemsUsed.add(inc.getSystem());
-      }
-      for (ConceptSetComponent inc : vs.getCompose().getExclude()) {
-        codeSystemsUsed.add(inc.getSystem());
-      }
-    }
-
-    if (tc == null) {
-      throw new FHIRException(formatMessage(I18nConstants.ATTEMPT_TO_USE_TERMINOLOGY_SERVER_WHEN_NO_TERMINOLOGY_SERVER_IS_AVAILABLE));
-    }
-    // what the validation parameters add to pin - the value set and its dependent resources, or
-    // references to them when the server has them cached - is taken off again if the server has lost
-    // its cache, and added again with everything in it (see TerminologyClientContext.send)
-    List<ParametersParameterComponent> given = new ArrayList<>(pin.getParameter());
-    Parameters pOut = tc.send(again -> {
-      if (again) {
-        pin.getParameter().clear();
-        pin.getParameter().addAll(given);
-      }
-      addServerValidationParameters(null, tc, vs, pin, options, systems);
-      if (txLog != null) {
-        txLog.clearLastId();
-      }
-      return vs == null ? tc.getClient().validateCS(pin) : tc.getClient().validateVS(pin);
-    });
-    return processValidationResult(pOut, vs == null ? null : vs.getUrl(), tc.getClient().getAddress());
+    return serverAccess().validate(tc, vs, pin, options, systems);
   }
 
   protected void addServerValidationParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext terminologyClientContext, ValueSet vs, Parameters pin, ValidationOptions options) {
     addServerValidationParameters(opCtxt, terminologyClientContext, vs, pin, options, null);
   }
 
+  /** see TxRequestBuilder */
   protected void addServerValidationParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext terminologyClientContext, ValueSet vs, Parameters pin, ValidationOptions options, Set<String> systems) {
-    if (vs != null) {
-      if (terminologyClientContext != null && terminologyClientContext.isValueSetCached(vs)) {
-        pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
-        if (vs.hasVersion()) {
-          pin.addParameter().setName("valueSetVersion").setValue(new StringType(vs.getVersion()));
-        }
-      } else if (options.getVsAsUrl() || ImplicitValueSets.isSentByUrl(vs)) {
-        pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
-      } else {
-        if (vs.hasCompose() && vs.hasExpansion()) {
-          vs = copyWithoutExpansion(vs);
-        }
-        pin.addParameter().setName("valueSet").setResource(vs);
-        if (terminologyClientContext != null) {
-          terminologyClientContext.valueSetCached(vs);
-        }
-      }
-      addDependentResources(opCtxt, terminologyClientContext, pin, vs);
-    }
-    if (systems != null) {
-      for (String s : systems) {
-        addDependentCodeSystem(opCtxt, terminologyClientContext, pin, s, null, null);
-      }
-    }
-    // cache-id is no longer sent as a parameter; it travels as an HTTP header
-    // (X-Cache-Id) set on the per-server client when its cache was started.
-    for (ParametersParameterComponent pp : pin.getParameter()) {
-      if (pp.getName().equals("profile")) {
-        throw new Error(formatMessage(I18nConstants.CAN_ONLY_SPECIFY_PROFILE_IN_THE_CONTEXT));
-      }
-    }
-    if (expansionParameters.get() == null) {
-      throw new Error(formatMessage(I18nConstants.NO_EXPANSIONPROFILE_PROVIDED));
-    }
-    String defLang = null;
-    for (ParametersParameterComponent pp : expansionParameters.get().getParameter()) {
-      if ("defaultDisplayLanguage".equals(pp.getName())) {
-        defLang = pp.getValue().primitiveValue();
-      } else if ("displayLanguage".equals(pp.getName()) && pin.hasParameter("displayLanguage")) {
-        pin.setParameter(pp);
-      } else if (!requestHasInstead(pin, pp)) {
-        pin.addParameter(pp);
-      }
-    }
-    if (defLang != null && !pin.hasParameter("displayLanguage")) {
-      pin.addParameter().setName("displayLanguage").setValue(new CodeType(defLang));
-    }
-
-    if (options.isDisplayWarningMode()) {
-      pin.addParameter("mode", "lenient-display-validation");
-    }
-    pin.addParameter("diagnostics", true);
-  }
-
-  /**
-   * whether the request already has a parameter that takes the place of the context's one: the same one, if it can only
-   * appear once, or the one for the same url (system-version and the like). A repeating parameter never does: they add
-   * up (see ExpansionParameterRules)
-   */
-  private static boolean requestHasInstead(Parameters pin, ParametersParameterComponent pp) {
-    String v = pp.hasValue() ? pp.getValue().primitiveValue() : null;
-    for (ParametersParameterComponent t : pin.getParameter()) {
-      if (ExpansionParameterRules.replaces(t.getName(), t.hasValue() ? t.getValue().primitiveValue() : null, pp.getName(), v)) {
-        return true;
-      }
-    }
-    return false;
+    txRequests().addServerValidationParameters(opCtxt, terminologyClientContext, vs, pin, options, systems);
   }
 
   private void addDependentResources(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, ValueSet vs) {
-    // send the value set's own required supplements too: through its code systems, a supplement to a particular
-    // version is only found when the copy of the code system we resolve is that version
-    for (Extension ext : vs.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
-      if (ext.hasValueCanonicalType()) {
-        String url = ext.getValueCanonicalType().asStringValue();
-        CodeSystem supp = fetchResource(CodeSystem.class, url, ExtensionUtilities.getVersionResolutionRules(ext.getValue()));
-        if (supp != null) {
-          if (opCtxt != null) {
-            opCtxt.seeSupplement(supp);
-          }
-          if (!hasCanonicalResource(pin, "tx-resource", supp.getVUrl())) {
-            checkAddToParams(tc, pin, supp);
-          }
-        }
-      }
-    }
-    for (ConceptSetComponent inc : vs.getCompose().getInclude()) {
-      addDependentResources(opCtxt, tc, pin, inc, vs);
-    }
-    for (ConceptSetComponent inc : vs.getCompose().getExclude()) {
-      addDependentResources(opCtxt, tc, pin, inc, vs);
-    }
-  }
-
-  private void addDependentResources(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, ConceptSetComponent inc, Resource src) {
-    for (CanonicalType c : inc.getValueSet()) {
-      ValueSet vs = fetchResource(ValueSet.class, c.getValue(), ExtensionUtilities.getVersionResolutionRules(c), null, src);
-      // an implicit value set the server knows by its url isn't sent (#2784)
-      if (vs != null && !ImplicitValueSets.isSentByUrl(vs) && !hasCanonicalResource(pin, "tx-resource", vs.getVUrl())) {
-        checkAddToParams(tc, pin, vs);
-        addDependentResources(opCtxt, tc, pin, vs);
-      }
-    }
-    String sys = inc.getSystem();
-    addDependentCodeSystem(opCtxt, tc, pin, sys, src, inc);
+    txRequests().addDependentResources(opCtxt, tc, pin, vs);
   }
 
   public void addDependentCodeSystem(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, String sys, Resource src, Element element) {
-    CodeSystem cs = fetchResource(CodeSystem.class, sys, ExtensionUtilities.getVersionResolutionRules(element), null, src);
-    if (cs != null && !hasCanonicalResource(pin, "tx-resource", cs.getVUrl()) && (cs.getContent() == CodeSystemContentMode.COMPLETE || cs.getContent() == CodeSystemContentMode.FRAGMENT)
-      && !serverHasPackagedCopy(tc, cs)) {
-      checkAddToParams(tc, pin, cs);
-    }
-    for (CodeSystem supp : dependentSupplements(cs, sys, pin)) {
-      if (opCtxt != null) {
-        opCtxt.seeSupplement(supp);
-      }
-      if (!hasCanonicalResource(pin, "tx-resource", supp.getVUrl())) {
-        checkAddToParams(tc, pin, supp);
-      }
-    }
-  }
-
-  /**
-   * The supplements sent with the code system sys, resolved as cs: those of cs, those by url (the resource might not
-   * be versioned, or we might not have a copy), and those of the version the parameters fix
-   */
-  private Set<CodeSystem> dependentSupplements(CodeSystem cs, String sys, Parameters pin) {
-    Set<CodeSystem> res = new LinkedHashSet<>(codeSystems.getSupplements(cs));
-    if (sys != null) {
-      res.addAll(codeSystems.getSupplements(sys));
-      if (!sys.contains("!")) {
-        String fixed = getFixedVersion(sys, pin);
-        if (fixed != null) {
-          res.addAll(codeSystems.getSupplements(fixed));
-        }
-      }
-    }
-    return res;
+    txRequests().addDependentCodeSystem(opCtxt, tc, pin, sys, src, element);
   }
 
   /**
    * the supplements sent with an include that is expanded on a server, so that an answer from the tx cache sees the
-   * same ones. The parameters are the ones the request starts from (constructParameters copies them, and only adds
-   * parameters that don't fix a version)
+   * same ones (see TxRequestBuilder)
    */
   public Set<CodeSystem> getSupplementsSentWith(ConceptSetComponent inc) {
-    Parameters p = getExpansionParametersForCacheToken();
-    Set<CodeSystem> res = new LinkedHashSet<>();
-    addSupplementsSentWith(inc, null, p == null ? new Parameters() : p, res, new HashSet<>());
-    return res;
-  }
-
-  /** follows addDependentResources: the include's code system, and the value sets it imports, with what they draw on */
-  private void addSupplementsSentWith(ConceptSetComponent inc, Resource src, Parameters pin, Set<CodeSystem> res, Set<String> imported) {
-    for (CanonicalType c : inc.getValueSet()) {
-      ValueSet vs = fetchResource(ValueSet.class, c.getValue(), ExtensionUtilities.getVersionResolutionRules(c), null, src);
-      if (vs != null && !ImplicitValueSets.isSentByUrl(vs) && imported.add(vs.getVUrl())) {
-        for (Extension ext : vs.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
-          if (ext.hasValueCanonicalType()) {
-            CodeSystem supp = fetchResource(CodeSystem.class, ext.getValueCanonicalType().asStringValue(), ExtensionUtilities.getVersionResolutionRules(ext.getValue()));
-            if (supp != null) {
-              res.add(supp);
-            }
-          }
-        }
-        for (ConceptSetComponent i : vs.getCompose().getInclude()) {
-          addSupplementsSentWith(i, vs, pin, res, imported);
-        }
-        for (ConceptSetComponent i : vs.getCompose().getExclude()) {
-          addSupplementsSentWith(i, vs, pin, res, imported);
-        }
-      }
-    }
-    CodeSystem cs = fetchResource(CodeSystem.class, inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), null, src);
-    res.addAll(dependentSupplements(cs, inc.getSystem(), pin));
+    return txRequests().getSupplementsSentWith(inc);
   }
 
   /**
-   * true if the code system came from a loaded package (not from the IG being built, or the files being
-   * validated: those are always sent, as they may differ from what the server has), and the server lists
-   * that version of it in its TerminologyCapabilities, with any content but example there (so a code system
-   * the server lists as not-present or supplement isn't sent either: the server is taken to support it. One
-   * it lists as example is sent: ours is complete or a fragment, which addDependentCodeSystem checks, and
-   * that's better than the server's example). Then the server has the same code system already, and sending it
-   * is only cost: the IG publisher sent the full ICD-10-CM (28 MB, from fhir.tx.support) to tx.fhir.org,
-   * which has it, and that took the server 2 seconds to take in, each run (2026-11-20)
+   * What goes in a request to a terminology server (see TxRequestBuilder). Made on first use, not in the constructor,
+   * so that it reaches this context through the object it's called on: a Mockito spy is a copy of the context it
+   * spies on, and a builder made in the constructor would reach the original. It holds no state, so two threads that
+   * make one at once do no harm
    */
-  private boolean serverHasPackagedCopy(TerminologyClientContext tc, CodeSystem cs) {
-    if (tc == null || !cs.hasVersion() || cs.getSourcePackage() == null || !cs.getSourcePackage().isFromNpmPackage()) {
-      return false;
+  private TxRequestBuilder txRequests() {
+    TxRequestBuilder b = txRequests;
+    if (b == null) {
+      b = new TxRequestBuilder(new RequestHost());
+      txRequests = b;
     }
-    try {
-      TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs = tc.findSystemDeclaration(cs.getVUrl());
-      if (tccs == null) {
-        return false;
-      }
-      return !"example".equals(declaredContent(tccs));
-    } catch (Exception e) {
-      // not known: send it
-      return false;
-    }
-  }
-
-  private String getFixedVersion(String sys, Parameters pin) {
-    for (ParametersParameterComponent p : pin.getParameter()) {
-      if (Utilities.existsInList(p.getName(), "system-version", "force-system-version", "default-system-version")) {
-        if (p.hasValuePrimitive() && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(sys)) {
-          return p.getValue().primitiveValue();
-        }
-      }
-    }
-    return null;
-  }
-
-  private boolean checkAddToParams(TerminologyClientContext tc, Parameters pin, CanonicalResource cr) {
-    if (cr instanceof CodeSystem && cr.hasUserData(UserDataNames.tx_from_server)) {
-      // a code system read from a terminology server (findTxResource) isn't the IG's or the user's: the server has
-      // it already, and tx.fhir.org refuses a tx-resource for a code system it supports itself (#2937)
-      logger.logDebugMessage(LogCategory.CONTEXT, "not sent, from " + cr.getUserString(UserDataNames.tx_from_server) + ": " + cr.getVUrl());
-      return false;
-    }
-    boolean cache = false;
-    boolean addToParams = false;
-    if (tc.usingCache()) {
-      if (!tc.alreadyCached(cr)) {
-        tc.addToCache(cr);
-
-        logger.logDebugMessage(LogCategory.CONTEXT, "add to cache: " + cr.getVUrl());
-
-        addToParams = true;
-        cache = true;
-      } else {
-        logger.logDebugMessage(LogCategory.CONTEXT, "already cached: " + cr.getVUrl());
-      }
-    } else {
-      addToParams = true;
-    }
-    if (addToParams) {
-      pin.addParameter().setName("tx-resource").setResource(withoutUnusedExpansion(tc, cr));
-    }
-    return cache;
+    return b;
   }
 
   /**
-   * A value set sent as a tx-resource, without its expansion when the server won't use it: the
-   * server expands the compose, and uses an expansion it's sent only when there's no compose, or
-   * when a code system the compose includes isn't one it has, or not in the version the compose
-   * names. So the expansion is left out when there's a compose and the server lists every code
-   * system the compose names in its TerminologyCapabilities, as complete or a fragment, in the
-   * version the compose names if it names one. When that isn't known, the value set is sent as it is. (The operation's
-   * own valueSet goes without its expansion whenever there's a compose: addServerValidationParameters.)
-   * VSAC value sets in IG packages carry their expansions: tx.fhir.org was sent 12 MB of them (RxNorm
-   * medication value sets) with every new cache, and expanded the compose anyway (2026-12)
+   * The requests this context sends to terminology servers (see TerminologyServerAccess). Made on first use, for the
+   * same reasons as txRequests()
    */
-  private CanonicalResource withoutUnusedExpansion(TerminologyClientContext tc, CanonicalResource cr) {
-    if (!(cr instanceof ValueSet) || tc == null) {
-      return cr;
+  private TerminologyServerAccess serverAccess() {
+    TerminologyServerAccess a = serverAccess;
+    if (a == null) {
+      a = new TerminologyServerAccess(new ServerHost());
+      serverAccess = a;
     }
-    ValueSet vs = (ValueSet) cr;
-    if (!vs.hasCompose() || !vs.hasExpansion()) {
-      return cr;
-    }
-    try {
-      if (tc.getTxCapabilities() == null) {
-        return cr;
-      }
-      for (ConceptSetComponent inc : vs.getCompose().getInclude()) {
-        if ((inc.hasSystem() && !serverCanExpand(tc, systemAndVersion(inc))) || hasUnresolvedImport(inc, vs)) {
-          return cr;
-        }
-      }
-      for (ConceptSetComponent exc : vs.getCompose().getExclude()) {
-        if ((exc.hasSystem() && !serverCanExpand(tc, systemAndVersion(exc))) || hasUnresolvedImport(exc, vs)) {
-          return cr;
-        }
-      }
-    } catch (Exception e) {
-      // not known: send it as it is
-      return cr;
-    }
-    return copyWithoutExpansion(vs);
+    return a;
   }
 
   /**
-   * Whether the server can expand an include of the code system (in the version, if one is named): it lists it in
-   * its TerminologyCapabilities, and says that what it has is complete or a fragment. A code system it lists as an
-   * example, as not-present or as a supplement, or without saying what content it has, may not be one it can
-   * expand, and then the expansion it's sent is its only answer
+   * what TerminologyServerAccess reads from this context. The build goes through this context's own methods, as it
+   * did before the requests were moved out: they can be overridden (and tests stub constructParameters on a spy)
    */
-  private boolean serverCanExpand(TerminologyClientContext tc, String system) throws IOException {
-    TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs = tc.findSystemDeclaration(system);
-    if (tccs == null) {
-      return false;
+  private class ServerHost implements TerminologyServerAccess.ITerminologyServerHost {
+    @Override
+    public ToolingClientLogger getTxLog() {
+      return txLog;
     }
-    String content = declaredContent(tccs);
-    return "complete".equals(content) || "fragment".equals(content);
+
+    @Override
+    public void txLog(String msg) {
+      BaseWorkerContext.this.txLog(msg);
+    }
+
+    @Override
+    public TerminologyClientManager getTerminologyClientManager() {
+      return terminologyClientManager;
+    }
+
+    @Override
+    public Set<String> getCodeSystemsUsed() {
+      return codeSystemsUsed;
+    }
+
+    @Override
+    public String formatMessage(String theMessage, Object... theMessageArguments) {
+      return BaseWorkerContext.this.formatMessage(theMessage, theMessageArguments);
+    }
+
+    @Override
+    public Parameters constructParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, ValueSet vs, boolean hierarchical) {
+      return BaseWorkerContext.this.constructParameters(opCtxt, tc, vs, hierarchical);
+    }
+
+    @Override
+    public void addDependentResources(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, ValueSet vs) {
+      BaseWorkerContext.this.addDependentResources(opCtxt, tc, pin, vs);
+    }
+
+    @Override
+    public void addServerValidationParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, ValueSet vs, Parameters pin, ValidationOptions options, Set<String> systems) {
+      BaseWorkerContext.this.addServerValidationParameters(opCtxt, tc, vs, pin, options, systems);
+    }
+
+    @Override
+    public ValidationResult processValidationResult(Parameters pOut, String vs, String server) {
+      return BaseWorkerContext.this.processValidationResult(pOut, vs, server);
+    }
+
+    @Override
+    public Boolean processSubsumesResult(Parameters pOut, String server) {
+      return BaseWorkerContext.this.processSubsumesResult(pOut, server);
+    }
   }
 
-  /** what a server says the content of a code system it lists is (an R4 server says it in the cross-version extension). null if it doesn't say */
-  private String declaredContent(TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs) {
-    return tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
-  }
+  /** what TxRequestBuilder reads from this context */
+  private class RequestHost implements TxRequestBuilder.IRequestHost {
+    @Override
+    public <T extends Resource> T fetchResource(Class<T> class_, String uri, VersionResolutionRules rules) {
+      return BaseWorkerContext.this.fetchResource(class_, uri, rules);
+    }
 
-  /**
-   * true if the include (or exclude) imports a value set we don't have, so that it isn't sent either
-   * (addDependentResources): the server may not have that value set, and then the expansion is all it
-   * has to go on
-   */
-  private boolean hasUnresolvedImport(ConceptSetComponent inc, ValueSet src) {
-    for (CanonicalType c : inc.getValueSet()) {
-      if (fetchResource(ValueSet.class, c.getValue(), ExtensionUtilities.getVersionResolutionRules(c), null, src) == null) {
-        return true;
-      }
+    @Override
+    public <T extends Resource> T fetchResource(Class<T> class_, String uri, VersionResolutionRules rules, String version, Resource sourceForReference) {
+      return BaseWorkerContext.this.fetchResource(class_, uri, rules, version, sourceForReference);
     }
-    return false;
-  }
 
-  /**
-   * A copy of the value set to send to a terminology server in place of one that has both a compose
-   * and an expansion, where the server is to work from the compose: what identifies the value set
-   * (and where it came from), its implicit rules, its extensions (they say how the compose is processed) and the compose. The expansion isn't
-   * copied (it can be megabytes), nor the narrative or the descriptive content, which the server
-   * doesn't use
-   */
-  private ValueSet copyWithoutExpansion(ValueSet vs) {
-    ValueSet copy = new ValueSet();
-    copy.setId(vs.getId());
-    // (implicit rules decide whether the value set can be used at all, and the package it came from decides
-    // which versions of what it refers to are the ones it means: addDependentResources)
-    if (vs.hasImplicitRulesElement()) {
-      copy.setImplicitRulesElement(vs.getImplicitRulesElement().copy());
+    @Override
+    public List<CodeSystem> getSupplements(CodeSystem cs) {
+      return codeSystems.getSupplements(cs);
     }
-    copy.setSourcePackage(vs.getSourcePackage());
-    if (vs.hasMeta()) {
-      copy.setMeta(vs.getMeta().copy());
-    }
-    if (vs.hasLanguageElement()) {
-      copy.setLanguageElement(vs.getLanguageElement().copy());
-    }
-    for (Resource r : vs.getContained()) {
-      copy.addContained(r.copy());
-    }
-    for (Extension e : vs.getExtension()) {
-      copy.addExtension(e.copy());
-    }
-    for (Extension e : vs.getModifierExtension()) {
-      copy.addModifierExtension(e.copy());
-    }
-    if (vs.hasUrlElement()) {
-      copy.setUrlElement(vs.getUrlElement().copy());
-    }
-    for (Identifier id : vs.getIdentifier()) {
-      copy.addIdentifier(id.copy());
-    }
-    if (vs.hasVersionElement()) {
-      copy.setVersionElement(vs.getVersionElement().copy());
-    }
-    if (vs.hasVersionAlgorithm()) {
-      copy.setVersionAlgorithm(vs.getVersionAlgorithm().copy());
-    }
-    if (vs.hasNameElement()) {
-      copy.setNameElement(vs.getNameElement().copy());
-    }
-    if (vs.hasTitleElement()) {
-      copy.setTitleElement(vs.getTitleElement().copy());
-    }
-    if (vs.hasStatusElement()) {
-      copy.setStatusElement(vs.getStatusElement().copy());
-    }
-    if (vs.hasExperimentalElement()) {
-      copy.setExperimentalElement(vs.getExperimentalElement().copy());
-    }
-    if (vs.hasDateElement()) {
-      copy.setDateElement(vs.getDateElement().copy());
-    }
-    if (vs.hasImmutableElement()) {
-      copy.setImmutableElement(vs.getImmutableElement().copy());
-    }
-    if (vs.hasCompose()) {
-      copy.setCompose(vs.getCompose().copy());
-    }
-    if (vs.hasScope()) {
-      copy.setScope(vs.getScope().copy());
-    }
-    return copy;
-  }
 
-  private String systemAndVersion(ConceptSetComponent inc) {
-    return inc.hasVersion() ? inc.getSystem()+"|"+inc.getVersion() : inc.getSystem();
-  }
-
-  private boolean hasCanonicalResource(Parameters pin, String name, String vUrl) {
-    for (ParametersParameterComponent p : pin.getParameter()) {
-      if (name.equals(p.getName()) && p.hasResource() &&
-        p.getResource() instanceof CanonicalResource && vUrl.equals(((CanonicalResource) p.getResource()).getVUrl())) {
-        return true;
-      }
+    @Override
+    public List<CodeSystem> getSupplements(String url) {
+      return codeSystems.getSupplements(url);
     }
-    return false;
+
+    @Override
+    public Parameters getExpansionParameters() {
+      return BaseWorkerContext.this.getExpansionParameters();
+    }
+
+    @Override
+    public Parameters getExpansionParametersForCacheToken() {
+      return BaseWorkerContext.this.getExpansionParametersForCacheToken();
+    }
+
+    @Override
+    public org.hl7.fhir.utilities.logging.ILoggingService getLogger() {
+      return logger;
+    }
+
+    @Override
+    public String formatMessage(String theMessage, Object... theMessageArguments) {
+      return BaseWorkerContext.this.formatMessage(theMessage, theMessageArguments);
+    }
   }
 
   public ValidationResult processValidationResult(Parameters pOut, String vs, String server) {
-    boolean ok = false;
-    String message = null;
-    String display = null;
-    String system = null;
-    String code = null;
-    String version = null;
-    boolean inactive = false;
-    String status = null;
-    String diagnostics = null;
-    List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
-    Set<String> unknownSystems = new HashSet<>();
+    return txResults().processValidationResult(pOut, vs, server, txLog == null ? null : txLog.getLastId());
+  }
 
-    TerminologyServiceErrorClass err = TerminologyServiceErrorClass.UNKNOWN;
-    for (ParametersParameterComponent p : pOut.getParameter()) {
-      if (p.hasValue()) {
-        if (p.getName().equals("result")) {
-          ok = ((BooleanType) p.getValue()).getValue().booleanValue();
-        } else if (p.getName().equals("message")) {
-          message = p.getValue().primitiveValue();
-        } else if (p.getName().equals("display")) {
-          display = p.getValue().primitiveValue();
-        } else if (p.getName().equals("system")) {
-          system = ((PrimitiveType<?>) p.getValue()).asStringValue();
-        } else if (p.getName().equals("version")) {
-          version = ((PrimitiveType<?>) p.getValue()).asStringValue();
-        } else if (p.getName().equals("code")) {
-          code = ((PrimitiveType<?>) p.getValue()).asStringValue();
-        } else if (p.getName().equals("diagnostics")) {
-          diagnostics = ((PrimitiveType<?>) p.getValue()).asStringValue();
-        } else if (p.getName().equals("inactive")) {
-          inactive = "true".equals(((PrimitiveType<?>) p.getValue()).asStringValue());
-        } else if (p.getName().equals("status")) {
-          status = ((PrimitiveType<?>) p.getValue()).asStringValue();
-        } else if (p.getName().equals("x-caused-by-unknown-system")) {
-          String unkSystem = ((PrimitiveType<?>) p.getValue()).asStringValue();
-          if (unkSystem != null && unkSystem.contains("|")) {
-            err = TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED_VERSION;
-            system = unkSystem.substring(0, unkSystem.indexOf("|"));
-            version = unkSystem.substring(unkSystem.indexOf("|") + 1);
-          } else {
-            err = TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED;
-            unknownSystems.add(unkSystem);
-          }
-        } else if (p.getName().equals("x-unknown-system")) {
-          unknownSystems.add(((PrimitiveType<?>) p.getValue()).asStringValue());
-        } else if (p.getName().equals("warning-withdrawn")) {
-          String msg = ((PrimitiveType<?>) p.getValue()).asStringValue();
-          OperationOutcomeIssueComponent iss = new OperationOutcomeIssueComponent(org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity.INFORMATION, org.hl7.fhir.r5.model.OperationOutcome.IssueType.BUSINESSRULE);
-          iss.getDetails().setText(formatMessage(vs == null ? I18nConstants.MSG_WITHDRAWN : I18nConstants.MSG_WITHDRAWN_SRC, msg, vs, impliedType(msg)));
-          issues.add(iss);
-        } else if (p.getName().equals("warning-deprecated")) {
-          String msg = ((PrimitiveType<?>) p.getValue()).asStringValue();
-          OperationOutcomeIssueComponent iss = new OperationOutcomeIssueComponent(org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity.INFORMATION, org.hl7.fhir.r5.model.OperationOutcome.IssueType.BUSINESSRULE);
-          iss.getDetails().setText(formatMessage(vs == null ? I18nConstants.MSG_DEPRECATED : I18nConstants.MSG_DEPRECATED_SRC, msg, vs, impliedType(msg)));
-          issues.add(iss);
-        } else if (p.getName().equals("warning-retired")) {
-          String msg = ((PrimitiveType<?>) p.getValue()).asStringValue();
-          OperationOutcomeIssueComponent iss = new OperationOutcomeIssueComponent(org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity.INFORMATION, org.hl7.fhir.r5.model.OperationOutcome.IssueType.BUSINESSRULE);
-          iss.getDetails().setText(formatMessage(vs == null ? I18nConstants.MSG_RETIRED : I18nConstants.MSG_RETIRED_SRC, msg, vs, impliedType(msg)));
-          issues.add(iss);
-        } else if (p.getName().equals("warning-experimental")) {
-          String msg = ((PrimitiveType<?>) p.getValue()).asStringValue();
-          OperationOutcomeIssueComponent iss = new OperationOutcomeIssueComponent(org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity.INFORMATION, org.hl7.fhir.r5.model.OperationOutcome.IssueType.BUSINESSRULE);
-          iss.getDetails().setText(formatMessage(vs == null ? I18nConstants.MSG_EXPERIMENTAL : I18nConstants.MSG_EXPERIMENTAL_SRC, msg, vs, impliedType(msg)));
-          issues.add(iss);
-        } else if (p.getName().equals("warning-draft")) {
-          String msg = ((PrimitiveType<?>) p.getValue()).asStringValue();
-          OperationOutcomeIssueComponent iss = new OperationOutcomeIssueComponent(org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity.INFORMATION, org.hl7.fhir.r5.model.OperationOutcome.IssueType.BUSINESSRULE);
-          iss.getDetails().setText(formatMessage(vs == null ? I18nConstants.MSG_DRAFT : I18nConstants.MSG_DRAFT_SRC, msg, vs, impliedType(msg), vs));
-          issues.add(iss);
-        } else if (p.getName().equals("cause")) {
-          try {
-            IssueType it = IssueType.fromCode(((StringType) p.getValue()).getValue());
-            if (it == IssueType.UNKNOWN) {
-              err = TerminologyServiceErrorClass.UNKNOWN;
-            } else if (it == IssueType.NOTFOUND) {
-              err = TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED;
-            } else if (it == IssueType.NOTSUPPORTED) {
-              err = TerminologyServiceErrorClass.RESOURCE_UNSUPPORTED;
-            } else {
-              err = null;
-            }
-          } catch (FHIRException e) {
-          }
-        }
-      } else if (p.hasResource()) {
-        if (p.getName().equals("issues")) {
-          OperationOutcome oo = (OperationOutcome) p.getResource();
-          for (OperationOutcomeIssueComponent iss : oo.getIssue()) {
-            iss.addExtension(ExtensionDefinitions.EXT_ISSUE_SERVER, new UrlType(server));
-            issues.add(iss);
-          }
-        } else {
-          // nothing?
-        }
-      }
+  /**
+   * What a terminology server's answer means (see TxResultInterpreter). Made on first use, not in the constructor,
+   * so that it reaches this context through the object it's called on: a Mockito spy is a copy of the context it
+   * spies on, and one made in the constructor would format messages in the original's locale. It holds no state, so
+   * two threads that make one at once do no harm
+   */
+  private TxResultInterpreter txResults() {
+    TxResultInterpreter r = txResults;
+    if (r == null) {
+      r = new TxResultInterpreter(this);
+      txResults = r;
     }
-    if (!ok && message == null) {
-      // the server didn't return a message, but it did fail. Servers are allowed to convey the reason for
-      // failure in the issues alone, so build a message from them: error issues if there are any, otherwise
-      // whatever issues there are (better than reporting an anonymous failure)
-      List<String> msgs = new ArrayList<>();
-      for (OperationOutcomeIssueComponent iss : issues) {
-        if ((iss.getSeverity() == org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity.FATAL ||
-             iss.getSeverity() == org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity.ERROR)
-            && iss.getDetails().hasText() && !msgs.contains(iss.getDetails().getText())) {
-          msgs.add(iss.getDetails().getText());
-        }
-      }
-      if (msgs.isEmpty()) {
-        for (OperationOutcomeIssueComponent iss : issues) {
-          if (iss.getDetails().hasText() && !msgs.contains(iss.getDetails().getText())) {
-            msgs.add(iss.getDetails().getText());
-          }
-        }
-      }
-      if (!msgs.isEmpty()) {
-        Collections.sort(msgs);
-        message = String.join("; ", msgs);
-      }
-    }
-    ValidationResult res = null;
-    if (!ok) {
-      if (message == null) {
-        message = "The server did not return an error message";
-      }
-      res = new ValidationResult(IssueSeverity.ERROR, message, err, null).setTxLink(txLog == null ? null : txLog.getLastId());
-      if (code != null) {
-        res.setDefinition(new ConceptDefinitionComponent().setDisplay(display).setCode(code));
-        res.setDisplay(display);
-      }
-      if (system != null) {
-        res.setSystem(system);
-      }
-      if (version != null) {
-        res.setVersion(version);
-      }
-    } else if (message != null) {
-      res = new ValidationResult(IssueSeverity.WARNING, message, system, version, new ConceptDefinitionComponent().setDisplay(display).setCode(code), display, null).setTxLink(txLog == null ? null : txLog.getLastId());
-    } else if (display != null) {
-       res = new ValidationResult(system, version, new ConceptDefinitionComponent().setDisplay(display).setCode(code), display).setTxLink(txLog == null ? null : txLog.getLastId());
-    } else {
-      res = new ValidationResult(system, version, new ConceptDefinitionComponent().setCode(code), null).setTxLink(txLog == null ? null : txLog.getLastId());
-    }
-    res.setIssues(issues);
-    res.setStatus(inactive, status);
-    res.setUnknownSystems(unknownSystems);
-    res.setServer(server);
-    res.setParameters(pOut);
-    res.setDiagnostics(diagnostics);
-    return res;
+    return r;
   }
 
   // --------------------------------------------------------------------------------------------------------------------------------------------------------
 
-  private Object impliedType(String msg) {
-    if (msg.contains("/CodeSystem")) {
-      return "CodeSystem";
-    }
-    if (msg.contains("/ValueSet")) {
-      return "ValueSet";
-    }
-    return "item";
-  }
 
   /**
    * Give this context a terminology cache kept in a folder. Until this (or
@@ -4744,10 +4108,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
 
       txLog("$validate ValueSet on " + tc.getAddress());
-      if (txLog != null) {
-        txLog.clearLastId();
-      }
-      return tc.send(again -> tc.getClient().validateResource(vs));
+      return serverAccess().validateTxResource(tc, vs);
     }
     return null;
   }
