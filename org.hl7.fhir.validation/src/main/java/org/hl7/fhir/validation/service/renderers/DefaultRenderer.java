@@ -1,16 +1,16 @@
 package org.hl7.fhir.validation.service.renderers;
 
-import java.io.File;
-
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.OperationOutcome;
 import org.hl7.fhir.model.core.OperationOutcome.IssueSeverity;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
+
+import java.io.File;
 
 public class DefaultRenderer extends ValidationOutputRenderer {
 

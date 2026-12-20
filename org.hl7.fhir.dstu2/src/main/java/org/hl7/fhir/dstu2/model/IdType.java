@@ -29,17 +29,16 @@ package org.hl7.fhir.dstu2.model;
 
 */
 
-import static org.apache.commons.lang3.StringUtils.isBlank;
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.apache.commons.lang3.*;
+import org.hl7.fhir.instance.model.api.*;
 
 import java.math.BigDecimal;
 import java.util.UUID;
 
-import org.apache.commons.lang3.*;
-import org.apache.commons.lang3.builder.HashCodeBuilder;
-import org.hl7.fhir.instance.model.api.*;
-
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 /**
  * This class represents the logical identity for a resource, or as much of that

@@ -30,20 +30,8 @@ package org.hl7.fhir.dstu3.support.conformance;
  */
 
 
-import java.io.IOException;
-import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.hl7.fhir.dstu3.support.conformance.ProfileUtilities.ProfileKnowledgeProvider.BindingResolution;
 import org.hl7.fhir.dstu3.context.IWorkerContext;
 import org.hl7.fhir.dstu3.context.IWorkerContext.ValidationResult;
 import org.hl7.fhir.dstu3.context.IWorkerContext.ValueSetExpansionOutcome;
@@ -86,10 +74,11 @@ import org.hl7.fhir.dstu3.model.UriType;
 import org.hl7.fhir.dstu3.model.ValueSet;
 import org.hl7.fhir.dstu3.model.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.dstu3.model.ValueSet.ValueSetExpansionContainsComponent;
+import org.hl7.fhir.dstu3.support.conformance.ProfileUtilities.ProfileKnowledgeProvider.BindingResolution;
 import org.hl7.fhir.dstu3.support.utils.NarrativeGenerator;
-import org.hl7.fhir.dstu3.utils.ExtensionUtilities;
 import org.hl7.fhir.dstu3.support.utils.TranslatingUtilities;
 import org.hl7.fhir.dstu3.support.utils.formats.CSVWriter;
+import org.hl7.fhir.dstu3.utils.ExtensionUtilities;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -109,6 +98,17 @@ import org.hl7.fhir.utilities.xml.SchematronWriter;
 import org.hl7.fhir.utilities.xml.SchematronWriter.Rule;
 import org.hl7.fhir.utilities.xml.SchematronWriter.SchematronType;
 import org.hl7.fhir.utilities.xml.SchematronWriter.Section;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * This class provides a set of utility operations for working with Profiles.
@@ -1841,8 +1841,6 @@ public class ProfileUtilities extends TranslatingUtilities {
         String ref;
         ref = pkp.getLinkForProfile(profile, t.getProfile());
         if (ref != null) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] parts = ref.split("\\|");
           if (parts[0].startsWith("http:") || parts[0].startsWith("https:"))
             c.addPiece(checkForNoChange(t, gen.new Piece(parts[0], parts[1], t.getCode())));
@@ -2175,8 +2173,6 @@ public class ProfileUtilities extends TranslatingUtilities {
         left.getPieces().add(gen.new Piece(ref, "\u00A0\u00A0" + s, !hasDef ? null : gt(element.getDefinitionElement())));
       if (element.hasSliceName()) {
         left.getPieces().add(gen.new Piece("br"));
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         int pathDepth = element.getPath().split("\\.").length;
         String indent = StringUtils.repeat('\u00A0', 1+2*pathDepth);
         left.getPieces().add(gen.new Piece(null, indent + "("+element.getSliceName() + ")", null));
@@ -2702,8 +2698,6 @@ public class ProfileUtilities extends TranslatingUtilities {
   		profile = source;
   		code = url.substring(1);
   	} else if (context != null) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
   		String[] parts = url.split("\\#");
   		profile = context.fetchResource(StructureDefinition.class, parts[0]);
       code = parts.length == 1 ? null : parts[1];
@@ -3111,8 +3105,6 @@ public class ProfileUtilities extends TranslatingUtilities {
 
       if (depth > paths.size()) {
         // this means that we've jumped into a sparse thing. 
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] pl = ed.getPath().split("\\.");
         for (int i = paths.size(); i < pl.length-1; i++) // -1 because the last path is in focus
           paths.add(pl[i]);

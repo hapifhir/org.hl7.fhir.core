@@ -1,10 +1,10 @@
 package org.hl7.fhir.services.elementmodel;
 
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.utilities.NamingSystemUtilities;
 import org.hl7.fhir.model.core.NamingSystem;
 import org.hl7.fhir.model.core.NamingSystem.NamingSystemIdentifierType;
 import org.hl7.fhir.model.core.NamingSystem.NamingSystemType;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.utilities.NamingSystemUtilities;
 import org.hl7.fhir.utilities.Utilities;
 
 import java.util.List;

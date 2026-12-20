@@ -29,10 +29,9 @@ package org.hl7.fhir.dstu2016may.model;
   
  */
 
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.parser.DataFormatException;
 import org.apache.commons.codec.binary.Base64;
-
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 
 /**
  * Primitive type "base64Binary" in FHIR: a sequence of bytes represented in

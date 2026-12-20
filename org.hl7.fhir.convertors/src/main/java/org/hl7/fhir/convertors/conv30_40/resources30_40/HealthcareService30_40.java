@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv30_40.resources30_40;
 
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.convertors.context.ConversionContext30_40;
 import org.hl7.fhir.convertors.conv30_40.datatypes30_40.Reference30_40;
 import org.hl7.fhir.convertors.conv30_40.datatypes30_40.complextypes30_40.Attachment30_40;
@@ -17,6 +15,8 @@ import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Enumeration;
 import org.hl7.fhir.r4.model.HealthcareService;
 import org.hl7.fhir.r4.model.HealthcareService.HealthcareServiceEligibilityComponent;
+
+import java.util.stream.Collectors;
 
 public class HealthcareService30_40 {
 

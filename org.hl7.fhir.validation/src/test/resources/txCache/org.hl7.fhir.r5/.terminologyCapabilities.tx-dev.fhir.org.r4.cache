@@ -1,7 +1,7 @@
 {
   "resourceType" : "TerminologyCapabilities",
   "id" : "FhirServer",
-  "url" : "http://tx-dev.fhir.org/r4/TerminologyCapabilities/tx",
+  "url" : "https://tx-dev.fhir.org/r4/TerminologyCapabilities/tx",
   "name" : "FHIRTerminologyServer",
   "title" : "FHIR Terminology Server",
   "status" : "active",
@@ -56,11 +56,11 @@
     }],
     "uri" : "http://dicom.nema.org/resources/ontology/DCM",
     "version" : [{
-      "value" : "01",
+      "value" : "2025.3.20250714",
       "isDefault" : true
     },
     {
-      "value" : "2025.3.20250714"
+      "value" : "01"
     }]
   },
   {
@@ -93,28 +93,6 @@
     "uri" : "http://healthit.gov/nhin/purposeofuse",
     "version" : [{
       "value" : "2.0",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "supplement"
-    }],
-    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icd10-da",
-    "version" : [{
-      "value" : "2026-06-16",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "supplement"
-    }],
-    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icpc2E-DK",
-    "version" : [{
-      "value" : "4.4.20260629",
       "isDefault" : true
     }]
   },
@@ -539,17 +517,6 @@
   {
     "extension" : [{
       "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "supplement"
-    }],
-    "uri" : "http://hl7.org/fhir/CodeSystem/example-supplement",
-    "version" : [{
-      "value" : "4.0.1",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
       "valueCode" : "complete"
     }],
     "uri" : "http://hl7.org/fhir/CodeSystem/medication-statement-status",
@@ -597,17 +564,6 @@
       "valueCode" : "complete"
     }],
     "uri" : "http://hl7.org/fhir/CodeSystem/status",
-    "version" : [{
-      "value" : "4.0.1",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "not-present"
-    }],
-    "uri" : "http://hl7.org/fhir/CodeSystem/summary",
     "version" : [{
       "value" : "4.0.1",
       "isDefault" : true
@@ -3015,17 +2971,6 @@
   {
     "extension" : [{
       "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "supplement"
-    }],
-    "uri" : "http://hl7.org/fhir/test/CodeSystem/glp-base-da",
-    "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
       "valueCode" : "complete"
     }],
     "uri" : "http://hl7.org/fhir/transaction-mode",
@@ -3416,13 +3361,10 @@
       "value" : "http://snomed.info/sct/83821000000107/version/20261021"
     },
     {
-      "value" : "http://snomed.info/sct/731000124108/version/20240301"
+      "value" : "http://snomed.info/sct/731000124108/version/20250901"
     },
     {
       "value" : "http://snomed.info/sct/731000124108/version/20260901"
-    },
-    {
-      "value" : "http://snomed.info/sct/731000124108/version/20250901"
     },
     {
       "value" : "http://snomed.info/sct/11010000107/version/20261021"
@@ -3703,9 +3645,6 @@
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/appointment-cancellation-reason",
     "version" : [{
-      "value" : "4.0.1"
-    },
-    {
       "value" : "2.1.1",
       "isDefault" : true
     }]
@@ -4257,17 +4196,6 @@
       "valueCode" : "complete"
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/color-names",
-    "version" : [{
-      "value" : "20260630",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "not-present"
-    }],
-    "uri" : "http://terminology.hl7.org/CodeSystem/color-rgb",
     "version" : [{
       "value" : "20260630",
       "isDefault" : true
@@ -6968,9 +6896,6 @@
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/program",
     "version" : [{
-      "value" : "4.0.1"
-    },
-    {
       "value" : "1.0.1",
       "isDefault" : true
     }]
@@ -7319,9 +7244,6 @@
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/service-category",
     "version" : [{
-      "value" : "4.0.1"
-    },
-    {
       "value" : "1.1.1",
       "isDefault" : true
     }]
@@ -7372,9 +7294,6 @@
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/service-type",
     "version" : [{
-      "value" : "4.0.1"
-    },
-    {
       "value" : "1.1.1",
       "isDefault" : true
     }]
@@ -7671,17 +7590,6 @@
     },
     {
       "value" : "1.0.1",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "not-present"
-    }],
-    "uri" : "http://terminology.hl7.org/CodeSystem/time-period-ranges",
-    "version" : [{
-      "value" : "1.0.0",
       "isDefault" : true
     }]
   },
@@ -16430,7 +16338,7 @@
     }],
     "uri" : "http://www.ama-assn.org/go/cpt",
     "version" : [{
-      "value" : "2023",
+      "value" : "2027-1",
       "isDefault" : true
     }]
   },
@@ -16497,17 +16405,6 @@
     "uri" : "https://fhir-terminology.ohdsi.org",
     "version" : [{
       "value" : "20240716",
-      "isDefault" : true
-    }]
-  },
-  {
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "supplement"
-    }],
-    "uri" : "https://terminology.dhp.uz/fhir/CodeSystem/loinc-supplement-uz",
-    "version" : [{
-      "value" : "2.82",
       "isDefault" : true
     }]
   },

@@ -1,13 +1,13 @@
 package org.hl7.fhir.convertors.conv50_N;
 
-import java.io.IOException;
-
 import org.hl7.fhir.convertors.conv50_N.resources50_N.Requirements50_N;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N;
 import org.hl7.fhir.services.utilities.TestingUtilities;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
 
 class Requirements50_NTest {
 

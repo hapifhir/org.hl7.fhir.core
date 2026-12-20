@@ -1,25 +1,24 @@
 package org.hl7.fhir.dstu3.support.utils.client.network;
 
+import org.hl7.fhir.dstu3.model.Bundle;
+import org.hl7.fhir.dstu3.model.Resource;
+import org.hl7.fhir.dstu3.support.utils.client.EFhirClientException;
+import org.hl7.fhir.utilities.ToolingClientLogger;
+import org.hl7.fhir.utilities.http.HTTPHeader;
+import org.hl7.fhir.utilities.http.HTTPRequest;
+
 import java.io.IOException;
 import java.net.URI;
 import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import org.hl7.fhir.dstu3.model.Bundle;
-import org.hl7.fhir.dstu3.model.Resource;
-import org.hl7.fhir.dstu3.support.utils.client.EFhirClientException;
-import org.hl7.fhir.utilities.ToolingClientLogger;
-
-import org.hl7.fhir.utilities.http.HTTPHeader;
-import org.hl7.fhir.utilities.http.HTTPRequest;
-
 public class Client {
 
   public static final String DEFAULT_CHARSET = "UTF-8";
   private static final long DEFAULT_TIMEOUT = 5000;
-  private ToolingClientLogger logger;
-  private int retryCount;
+  private volatile ToolingClientLogger logger;
+  private volatile int retryCount;
   private long timeout = DEFAULT_TIMEOUT;
   private String base;
   

@@ -8,11 +8,11 @@ import org.hl7.fhir.validation.service.ValidationService;
 import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 import picocli.CommandLine;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Callable;
+import javax.annotation.Nonnull;
 
 /**
  * Command to generate Java code from FHIR profiles.
@@ -96,8 +96,6 @@ public class CodeGenCommand extends ValidationEngineCommand implements Callable<
 
       List<String> allOptions = new ArrayList<>(options);
       for (String compactOptions : commaDelimitedOptions) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] optionParts = compactOptions.split("\\,");
         for (String option : optionParts) {
           allOptions.add(option);

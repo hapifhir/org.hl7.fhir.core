@@ -1,19 +1,19 @@
 package org.hl7.fhir.conformance.profile;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import org.hl7.fhir.services.conformance.profile.MappingAssistant;
-import org.hl7.fhir.services.conformance.profile.MappingAssistant.MappingMergeModeOption;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.core.BooleanType;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionMappingComponent;
 import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.services.conformance.profile.MappingAssistant;
+import org.hl7.fhir.services.conformance.profile.MappingAssistant.MappingMergeModeOption;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * R6 counterpart of the org.hl7.fhir.r5 test of the same name.

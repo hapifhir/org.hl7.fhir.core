@@ -2,7 +2,10 @@ package org.hl7.fhir.validation.instance.utils;
 
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.hl7.fhir.validation.ValidationFrame;
 
 import java.util.*;
 
@@ -10,7 +13,9 @@ public class ValidationContext {
 
   public static final String INTERNAL_REFERENCES_NAME = "internal.references";
 
-  private Object appContext;
+  // the frame for the call to the validator that this context is part of. Contexts made from this one get the
+  // same frame. There's always a frame; it's where the application's context object is
+  private final ValidationFrame frame;
 
   // the version we are currently validating for right now
   // not implemented yet - this is the forerunner of a major upgrade to the validator
@@ -28,13 +33,20 @@ public class ValidationContext {
   private Map<String, List<ValidationMessage>> sliceRecords;
   private Set<String> internalRefs;
   private boolean matchetype;
+  // the FHIRPath frame of the evaluation this validation is inside (an invariant that uses conformsTo(), say), or null.
+  // Contexts made from this one get it too, so everything evaluated in the nested validation adds to the outer
+  // evaluation's trace log
+  private FHIRPathEvaluationFrame fhirPathFrame;
 
-  public ValidationContext(Object appContext) {
-    this.appContext = appContext;
+  public ValidationContext(ValidationFrame frame) {
+    if (frame == null) {
+      throw new Error("A ValidationContext must have a ValidationFrame");
+    }
+    this.frame = frame;
   }
 
-  public ValidationContext(Object appContext, Element element) {
-    this.appContext = appContext;
+  public ValidationContext(ValidationFrame frame, Element element) {
+    this(frame);
     this.resource = element;
     this.rootResource = element;
     this.internalRefs = setupInternalRefs(element);
@@ -59,8 +71,8 @@ public class ValidationContext {
     }
   }
 
-  public ValidationContext(Object appContext, Element element, Element root) {
-    this.appContext = appContext;
+  public ValidationContext(ValidationFrame frame, Element element, Element root) {
+    this(frame);
     this.resource = element;
     this.rootResource = root;
     this.internalRefs = setupInternalRefs(element);
@@ -69,8 +81,8 @@ public class ValidationContext {
     dump("creating");
   }
 
-  public ValidationContext(Object appContext, Element element, Element root, Element groupingResource) {
-    this.appContext = appContext;
+  public ValidationContext(ValidationFrame frame, Element element, Element root, Element groupingResource) {
+    this(frame);
     this.resource = element;
     this.rootResource = root;
     this.groupingResource = groupingResource;
@@ -79,13 +91,15 @@ public class ValidationContext {
     dump("creating");
   }
 
+  /**
+   * the application's context object. It's held on the frame
+   */
   public Object getAppContext() {
-    return appContext;
+    return frame.getAppContext();
   }
 
-  public ValidationContext setAppContext(Object appContext) {
-    this.appContext = appContext;
-    return this;
+  public ValidationFrame getFrame() {
+    return frame;
   }
 
   public ValidationContext setResource(Element resource) {
@@ -144,7 +158,7 @@ public class ValidationContext {
   }
 
   public ValidationContext forContained(Element element) {
-    ValidationContext res = new ValidationContext(appContext);
+    ValidationContext res = new ValidationContext(frame);
     res.rootResource = resource;
     res.resource = element;
     res.profile = profile;
@@ -152,12 +166,13 @@ public class ValidationContext {
     res.version = version;      
     res.matchetype = matchetype;
     res.internalRefs = setupInternalRefs(element);
+    res.fhirPathFrame = fhirPathFrame;
     res.dump("forContained");
     return res;
   }
 
   public ValidationContext forEntry(Element element, Element groupingResource) {
-    ValidationContext res = new ValidationContext(appContext);
+    ValidationContext res = new ValidationContext(frame);
     res.rootResource = element;
     res.resource = element;
     res.profile = profile;
@@ -165,12 +180,13 @@ public class ValidationContext {
     res.version = version;  
     res.matchetype = matchetype;
     res.internalRefs = setupInternalRefs(element);
+    res.fhirPathFrame = fhirPathFrame;
     res.dump("forEntry");
     return res;
   }
 
   public ValidationContext forProfile(StructureDefinition profile) {
-    ValidationContext res = new ValidationContext(appContext);
+    ValidationContext res = new ValidationContext(frame);
     res.resource = resource;
     res.rootResource = rootResource;
     res.profile = profile;
@@ -179,12 +195,13 @@ public class ValidationContext {
     res.groupingResource = groupingResource;
     res.internalRefs = internalRefs;
     res.sliceRecords = sliceRecords != null ? sliceRecords : new HashMap<String, List<ValidationMessage>>();
+    res.fhirPathFrame = fhirPathFrame;
     res.dump("forProfile "+profile.getUrl());
     return res;
   }
 
   public ValidationContext forLocalReference(StructureDefinition profile, Element resource) {
-    ValidationContext res = new ValidationContext(appContext);
+    ValidationContext res = new ValidationContext(frame);
     res.resource = resource;
     res.rootResource = resource;
     res.profile = profile;
@@ -192,6 +209,7 @@ public class ValidationContext {
     res.checkSpecials = false;  
     res.matchetype = matchetype;
     res.internalRefs = setupInternalRefs(resource);
+    res.fhirPathFrame = fhirPathFrame;
     res.dump("forLocalReference "+profile.getUrl());
     res.version = version;
     return res;
@@ -202,7 +220,7 @@ public class ValidationContext {
   }
 
   public ValidationContext forRemoteReference(StructureDefinition profile, Element resource) {
-    ValidationContext res = new ValidationContext(appContext);
+    ValidationContext res = new ValidationContext(frame);
     res.resource = resource;
     res.rootResource = resource;
     res.profile = profile;
@@ -211,12 +229,13 @@ public class ValidationContext {
     res.version = version;  
     res.matchetype = matchetype;
     res.internalRefs = setupInternalRefs(resource);
+    res.fhirPathFrame = fhirPathFrame;
     res.dump("forRemoteReference "+profile.getUrl());
     return res;
   }
 
   public ValidationContext forSlicing() {
-    ValidationContext res = new ValidationContext(appContext);
+    ValidationContext res = new ValidationContext(frame);
     res.resource = resource;
     res.rootResource = rootResource;
     res.groupingResource = groupingResource;
@@ -226,6 +245,7 @@ public class ValidationContext {
     res.matchetype = matchetype;
     res.internalRefs = internalRefs;
     res.sliceRecords = new HashMap<String, List<ValidationMessage>>();
+    res.fhirPathFrame = fhirPathFrame;
     res.dump("forSlicing");
     return res;
   }
@@ -241,6 +261,23 @@ public class ValidationContext {
 
   public Set<String> getInternalRefs() {
     return internalRefs;
+  }
+
+  /**
+   * The FHIRPath frame for one use of the engine: the frame of the evaluation this validation is inside, if it is
+   * inside one, so that what it logs adds to that one's trace log; otherwise a new frame for this call (see
+   * ValidationFrame.newFHIRPathFrame)
+   */
+  public FHIRPathEvaluationFrame getFHIRPathFrame(FHIRPathEngine engine) {
+    return fhirPathFrame != null ? fhirPathFrame : frame.newFHIRPathFrame(engine);
+  }
+
+  /**
+   * For a validation inside a FHIRPath evaluation (conformsTo()): the evaluation's frame
+   */
+  public ValidationContext setFHIRPathFrame(FHIRPathEvaluationFrame fhirPathFrame) {
+    this.fhirPathFrame = fhirPathFrame;
+    return this;
   }
 
   public boolean isMatchetype() {

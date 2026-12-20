@@ -2,6 +2,7 @@ package org.hl7.fhir.validation.http;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.OperationOutcome;
 import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
@@ -65,8 +66,7 @@ class TxTestHTTPHandler extends BaseHTTPHandler implements HttpHandler {
    * branch of the tests, 'current$branch' (to test a server change against test changes that are not
    * merged yet) - never a path. Branch names with a '/' in them are not supported.
    */
-  @SuppressWarnings("checkstyle:patternUsage")
-  //a fixed literal reviewed here; bounded, no nested quantifiers; the input is what is matched, not the pattern
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "a fixed literal reviewed here; bounded, no nested quantifiers; the input is what is matched, not the pattern")
   private static final Pattern TEST_VERSION = Pattern.compile("^(current\\$)?[A-Za-z0-9][A-Za-z0-9._-]{0,63}$");
 
   /** The parameters fixed by setup, which a test call in a session may not pass. */
@@ -215,8 +215,6 @@ class TxTestHTTPHandler extends BaseHTTPHandler implements HttpHandler {
 
   /** Whether this is a test-version setup accepts (see TEST_VERSION). */
   static boolean isValidTestVersion(String testVersion) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //False positive: Matcher.matches() on TEST_VERSION, which is reviewed above
     boolean valid = testVersion != null && TEST_VERSION.matcher(testVersion).matches();
     return valid;
   }

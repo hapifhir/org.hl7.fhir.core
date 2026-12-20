@@ -1,10 +1,5 @@
 package org.hl7.fhir.standalone.terminology.utilities;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
-
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.BackboneElement;
 import org.hl7.fhir.model.core.BackboneType;
@@ -14,6 +9,10 @@ import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.utilities.UserDataNames;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Finds modifier extensions in a terminology resource (or in the parameters of a request). The terminology
@@ -25,6 +24,24 @@ import org.hl7.fhir.utilities.UserDataNames;
  * again is only walked once
  */
 public class ModifierExtensionFinder {
+
+  /**
+   * The only implicit rules the terminology services understand: content converted from another FHIR version
+   * that left out a code the other version requires
+   */
+  public static final String IMPLICIT_RULES_UNDERSTOOD = "https://hl7.org/fhir/implicit-rules/omitted-mandatory-interversion-code";
+
+  /**
+   * The resource's implicit rules, if it has rules that aren't understood (anything but IMPLICIT_RULES_UNDERSTOOD),
+   * else null. Implicit rules may change the meaning of anything in the resource, so a resource with rules that
+   * aren't understood can't be used, like one with a modifier extension (tx-ecosystem test suite 'implicit-rules')
+   */
+  public static String unknownImplicitRules(Resource resource) {
+    if (resource == null || !resource.hasImplicitRules() || IMPLICIT_RULES_UNDERSTOOD.equals(resource.getImplicitRules())) {
+      return null;
+    }
+    return resource.getImplicitRules();
+  }
 
   public static class Found {
     private final String path;

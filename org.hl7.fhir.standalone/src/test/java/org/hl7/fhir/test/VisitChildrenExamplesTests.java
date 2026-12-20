@@ -1,14 +1,5 @@
 package org.hl7.fhir.test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Stream;
-
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.Property;
 import org.hl7.fhir.model.core.Resource;
@@ -20,6 +11,15 @@ import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Base.forEachChild() (the generated visitChildren()) visits the same values as listChildren()

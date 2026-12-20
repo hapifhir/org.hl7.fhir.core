@@ -1,12 +1,5 @@
 package org.hl7.fhir.r5.utils;
 
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -36,8 +29,6 @@ import java.util.Map;
   
  */
 
-
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r5.context.IWorkerContext;
@@ -59,7 +50,6 @@ import org.hl7.fhir.r5.model.Reference;
 import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.utilities.FhirPublication;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.graphql.Argument;
 import org.hl7.fhir.utilities.graphql.Argument.ArgumentListStatus;
@@ -83,6 +73,13 @@ import org.hl7.fhir.utilities.graphql.StringValue;
 import org.hl7.fhir.utilities.graphql.Value;
 import org.hl7.fhir.utilities.graphql.Variable;
 import org.hl7.fhir.utilities.graphql.VariableValue;
+
+import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 public class GraphQLEngine implements IGraphQLEngine {
@@ -199,8 +196,6 @@ public class GraphQLEngine implements IGraphQLEngine {
     private Map<String, String> parseURL(String url) throws FHIRException {
       try {
         Map<String, String> map = new HashMap<String, String>();
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] pairs = url.split("&");
         for (String pair : pairs) {
           int idx = pair.indexOf("=");
@@ -897,8 +892,6 @@ public class GraphQLEngine implements IGraphQLEngine {
         params.add(arg);
     if ((carg != null)) {
       params.clear();;
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = getSingleValue(carg).split(":");
       params.add(new Argument("search-id", new StringValue(parts[0])));
       params.add(new Argument("search-offset", new StringValue(parts[1])));

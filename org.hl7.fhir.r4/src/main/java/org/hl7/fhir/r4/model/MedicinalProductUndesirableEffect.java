@@ -30,15 +30,14 @@ package org.hl7.fhir.r4.model;
 */
 
 // Generated on Tue, May 12, 2020 07:26+1000 for FHIR v4.0.1
-import java.util.ArrayList;
-import java.util.List;
-
-import org.hl7.fhir.exceptions.FHIRException;
-
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import ca.uhn.fhir.model.api.annotation.SearchParamDefinition;
+import org.hl7.fhir.exceptions.FHIRException;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Describe the undesirable effects of the medicinal product.

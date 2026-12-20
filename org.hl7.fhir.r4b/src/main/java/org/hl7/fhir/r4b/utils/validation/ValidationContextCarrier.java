@@ -1,15 +1,13 @@
 package org.hl7.fhir.r4b.utils.validation;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.elementmodel.Element;
 import org.hl7.fhir.r4b.model.DomainResource;
-import org.hl7.fhir.r4b.model.Questionnaire;
 import org.hl7.fhir.r4b.model.Resource;
-
 import org.hl7.fhir.utilities.validation.ValidationMessage;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class ValidationContextCarrier {

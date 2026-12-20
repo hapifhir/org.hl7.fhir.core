@@ -30,6 +30,7 @@ package org.hl7.fhir.utilities.npm;
  */
 
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
@@ -56,7 +57,6 @@ import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.npm.PackageGenerator.PackageType;
 import org.hl7.fhir.utilities.regex.RegexUtils;
 
-import javax.annotation.Nonnull;
 import java.io.*;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
@@ -66,10 +66,11 @@ import java.text.Normalizer;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.*;
 import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import java.util.*;
+import javax.annotation.Nonnull;
 
 /**
  * info and loader for a package 
@@ -194,14 +195,12 @@ public class NpmPackage {
     }
   }
   
-  @SuppressWarnings("checkstyle:regexUtilsUsage")
-  //anchored start char, character class suffix, safe
+  @SuppressFBWarnings(value = "REGEX_UTILS_USAGE", justification = "anchored start char, character class suffix, safe")
   public static boolean isValidName(String pid) {
     return RegexUtils.splitRegexMatch(pid, "\\.", "[a-z][a-zA-Z0-9\\-]*", 2, -1);
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //anchored segments, safe
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored segments, safe")
   public static boolean isValidVersion(String ver) {
     return ver.matches("^[0-9]+\\.[0-9]+\\.[0-9]+$");
   }
@@ -1905,8 +1904,6 @@ public class NpmPackage {
 
   public InputStream load(PackageResourceInformation p) throws IOException {
     if (p.filename.startsWith("@")) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] pl = p.filename.substring(1).split("\\/");
       return new ByteArrayInputStream(folders.get(pl[0]).content.get(pl[1]));
     } else {

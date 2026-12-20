@@ -31,18 +31,17 @@ package org.hl7.fhir.r5.elementmodel;
 
 
 
-import java.util.HashMap;
-import java.util.Map;
-
-import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.turtle.Turtle.Complex;
 import org.hl7.fhir.utilities.turtle.Turtle.Section;
 import org.hl7.fhir.utilities.turtle.Turtle.Subject;
+
+import java.util.HashMap;
+import java.util.Map;
 
 
 
@@ -136,8 +135,6 @@ public class TurtleParserR6 extends TurtleParserBase {
     }
     String versioned = value;
     if (versioned.contains("|")) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = versioned.split("\\|", 2);
       String url = parts[0];
       String version = parts[1];

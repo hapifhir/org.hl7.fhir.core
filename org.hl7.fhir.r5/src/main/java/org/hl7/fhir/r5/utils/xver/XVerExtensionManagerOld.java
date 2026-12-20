@@ -11,7 +11,6 @@ import org.hl7.fhir.r5.model.StructureDefinition.ExtensionContextType;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r5.model.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.r5.model.UriType;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.json.model.JsonElement;
@@ -176,15 +175,11 @@ public class XVerExtensionManagerOld extends XVerExtensionManager {
           TypeRefComponent tr = val.addType().setCode(translateDataType(verTarget, t));
           if (hasTargets(tr.getCode()) ) {
             s = s.substring(t.length()+1);
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //single literal character split
             String[] pipeTokens = s.substring(0, s.length()-1).split("\\|");
             for (String p : pipeTokens) {
               if ("Any".equals(p)) {
                 tr.addTargetProfile("http://hl7.org/fhir/StructureDefinition/Resource");
               } else if (p.contains(",")) {
-                @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-                //single literal character split
                 String[] commaTokens = p.split("\\,");
                 for (String pp : commaTokens) {
                   if (isResource(pp)) {

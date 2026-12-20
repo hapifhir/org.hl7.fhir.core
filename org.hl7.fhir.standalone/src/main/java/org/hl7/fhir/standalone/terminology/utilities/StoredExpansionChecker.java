@@ -1,12 +1,5 @@
 package org.hl7.fhir.standalone.terminology.utilities;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.core.Extension;
 import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
@@ -17,8 +10,15 @@ import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionParameterComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionPropertyComponent;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * Whether a value set's stored expansion (ValueSet.expansion, in the value set as it came: sent in the request,
@@ -125,7 +125,6 @@ public class StoredExpansionChecker {
 
   /** the first language in an Accept-Language style list, or null for none (or *) */
   private static String preferredLanguage(String v) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage") // single literal character splits don't compile a regex
     String first = v.split(",")[0].split(";")[0].trim();
     return Utilities.noString(first) || "*".equals(first) ? null : first;
   }
@@ -325,7 +324,6 @@ public class StoredExpansionChecker {
     if (req.displayLanguage != null) {
       List<String> storedLang = stored(exp, "displayLanguage");
       String lang = !storedLang.isEmpty() ? storedLang.get(0) : vs.hasLanguage() ? vs.getLanguage() : "";
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage") // single literal character splits don't compile a regex
       String first = lang.split(",")[0].split(";")[0].trim();
       String effective = Utilities.noString(first) ? "en" : first;
       if (!primary(effective).equals(primary(req.displayLanguage))) {

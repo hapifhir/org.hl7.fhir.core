@@ -5,7 +5,6 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.CodeableConcep
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Duration43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Identifier43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Range43_N;
-import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.SimpleQuantity43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Boolean43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;
 import org.hl7.fhir.exceptions.FHIRException;

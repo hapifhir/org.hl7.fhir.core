@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv30_40.resources30_40;
 
-import java.util.List;
-
 import org.hl7.fhir.convertors.context.ConversionContext30_40;
 import org.hl7.fhir.convertors.conv30_40.datatypes30_40.Reference30_40;
 import org.hl7.fhir.convertors.conv30_40.datatypes30_40.complextypes30_40.Address30_40;
@@ -14,6 +12,8 @@ import org.hl7.fhir.convertors.conv30_40.datatypes30_40.complextypes30_40.Period
 import org.hl7.fhir.convertors.conv30_40.datatypes30_40.primitivetypes30_40.Boolean30_40;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.CodeableConcept;
+
+import java.util.List;
 
 public class RelatedPerson30_40 {
 

@@ -31,8 +31,6 @@ package org.hl7.fhir.dstu3.support.terminologies;
 
 
 
-import java.util.List;
-
 import org.hl7.fhir.dstu3.context.IWorkerContext;
 import org.hl7.fhir.dstu3.context.IWorkerContext.ValidationResult;
 import org.hl7.fhir.dstu3.model.CodeSystem;
@@ -45,6 +43,8 @@ import org.hl7.fhir.dstu3.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.dstu3.model.ValueSet.ConceptSetFilterComponent;
 import org.hl7.fhir.dstu3.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.dstu3.support.utils.EOperationOutcome;
+
+import java.util.List;
 
 public class ValueSetCheckerSimple implements ValueSetChecker {
 

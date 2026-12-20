@@ -1,12 +1,11 @@
 package org.hl7.fhir.r5.model;
 
+import lombok.Getter;
+import org.hl7.fhir.utilities.npm.NpmPackage;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import lombok.Getter;
-import lombok.Setter;
-import org.hl7.fhir.utilities.npm.NpmPackage;
 
 public class PackageInformation {
   private String id;
@@ -121,9 +120,12 @@ public class PackageInformation {
     return b;
   }
 
+  /**
+   * whether this is a package of HL7 Terminology (THO): hl7.terminology itself, or one of its version specific
+   * packages (hl7.terminology.r4 etc.). THO content overrides the same content in the core packages
+   */
   public boolean isTHO() {
-    boolean b = id.startsWith("hl7.terminology.r");
-    return b;
+    return id != null && id.startsWith("hl7.terminology");
   }
 
   public String getVID() {

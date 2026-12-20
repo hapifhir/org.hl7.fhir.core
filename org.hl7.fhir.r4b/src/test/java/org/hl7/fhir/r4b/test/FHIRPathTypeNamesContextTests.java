@@ -1,23 +1,23 @@
 package org.hl7.fhir.r4b.test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Proxy;
-import java.util.List;
-import java.util.stream.Collectors;
-
+import org.hl7.fhir.exceptions.PathEngineException;
 import org.hl7.fhir.r4b.context.IWorkerContext;
 import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.Observation;
 import org.hl7.fhir.r4b.model.StringType;
 import org.hl7.fhir.r4b.test.utils.TestingUtilities;
-import org.hl7.fhir.exceptions.PathEngineException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Type names in is/as/ofType with a context that can't list its type names: HAPI's HapiWorkerContext throws

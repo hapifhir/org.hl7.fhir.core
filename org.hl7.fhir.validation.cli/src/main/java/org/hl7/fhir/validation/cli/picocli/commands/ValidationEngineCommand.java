@@ -12,9 +12,9 @@ import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 import org.hl7.fhir.validation.service.model.ValidationEngineParameters;
 import picocli.CommandLine;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.Locale;
+import javax.annotation.Nonnull;
 
 @Slf4j
 public abstract class ValidationEngineCommand extends ValidationServiceCommand {

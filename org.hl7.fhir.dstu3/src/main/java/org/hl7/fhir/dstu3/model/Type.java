@@ -31,9 +31,8 @@ package org.hl7.fhir.dstu3.model;
 
 
 
-import org.hl7.fhir.instance.model.api.IBaseDatatype;
-
 import ca.uhn.fhir.model.api.IElement;
+import org.hl7.fhir.instance.model.api.IBaseDatatype;
 
 /**
  * An element that is a type. Used when the element type in FHIR is a choice of more than one data type

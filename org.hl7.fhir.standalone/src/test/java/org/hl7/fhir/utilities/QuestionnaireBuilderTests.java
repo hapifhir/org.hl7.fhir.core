@@ -1,10 +1,5 @@
 package org.hl7.fhir.utilities;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-import java.util.List;
-
 import org.hl7.fhir.model.core.Questionnaire;
 import org.hl7.fhir.model.core.Questionnaire.QuestionnaireAnswerConstraint;
 import org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemComponent;
@@ -14,6 +9,11 @@ import org.hl7.fhir.services.utilities.QuestionnaireBuilder;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * R6 copy of the r5 test of the same name: the answer constraint QuestionnaireBuilder derives

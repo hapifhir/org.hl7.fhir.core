@@ -1,7 +1,6 @@
 package org.hl7.fhir.dstu2.test;
 
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-
 import org.hl7.fhir.dstu2.model.BaseDateTimeType;
 import org.hl7.fhir.dstu2.model.DateTimeType;
 import org.hl7.fhir.dstu2.model.DateType;

@@ -1,6 +1,5 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.VersionConvertorConstants;
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
@@ -18,12 +17,13 @@ import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Integer40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.MarkDown40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Uri40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4.model.Questionnaire.QuestionnaireItemType;
 import org.hl7.fhir.model.core.CodeType;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Questionnaire;
 import org.hl7.fhir.model.core.Questionnaire.QuestionnaireAnswerConstraint;
+import org.hl7.fhir.r4.model.Questionnaire.QuestionnaireItemType;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

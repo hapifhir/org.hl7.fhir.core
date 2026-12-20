@@ -32,13 +32,10 @@ package org.hl7.fhir.r4b.formats;
 
 // Generated on Mon, Jun 13, 2022 17:19+0300 for FHIR v4.3.0
 
-import org.hl7.fhir.r4b.model.*;
 import org.hl7.fhir.r4b.model.StringType;
+import org.hl7.fhir.r4b.model.*;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.turtle.Turtle.*;
-import java.io.IOException;
 
 public class RdfParser extends RdfParserBase {
 

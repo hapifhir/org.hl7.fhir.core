@@ -31,13 +31,13 @@ package org.hl7.fhir.r5.model;
 
 
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.FhirPublication;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.FhirPublication;
 
 public class Tuple extends Base {
 

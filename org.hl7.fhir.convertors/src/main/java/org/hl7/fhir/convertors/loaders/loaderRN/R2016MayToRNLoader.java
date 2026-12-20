@@ -8,18 +8,18 @@ import org.hl7.fhir.dstu2016may.formats.JsonParser;
 import org.hl7.fhir.dstu2016may.formats.XmlParser;
 import org.hl7.fhir.dstu2016may.model.Resource;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.IModelContext;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.core.Bundle.*;
+import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
+import org.hl7.fhir.services.context.PackageResourceLoader;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-
-import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.Bundle.*;
-import org.hl7.fhir.services.context.PackageResourceLoader;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

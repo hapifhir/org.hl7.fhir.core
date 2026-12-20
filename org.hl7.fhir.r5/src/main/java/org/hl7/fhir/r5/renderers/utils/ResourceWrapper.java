@@ -1,18 +1,17 @@
 package org.hl7.fhir.r5.renderers.utils;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Locale;
-
 import org.hl7.fhir.r5.context.ContextUtilities;
 import org.hl7.fhir.r5.elementmodel.Element;
 import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.model.DataType;
 import org.hl7.fhir.r5.model.Resource;
-
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
 
 /** 
  * This class is used to walk through the resources when rendering, whether
@@ -472,8 +471,6 @@ public abstract class ResourceWrapper {
         return false;
       } else {
         for (int i = 0; i < children().size(); i++) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: not using String.matches
           boolean childMatches = children().get(i).matches(b.children().get(i));
           if (!childMatches) {
             return false;

@@ -31,15 +31,14 @@ package org.hl7.fhir.r5.formats;
 
 
 
-import java.io.BufferedWriter;
+import org.hl7.fhir.utilities.Utilities;
+
 import java.io.IOException;
 import java.io.Writer;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-import org.hl7.fhir.utilities.Utilities;
 
 /**
  * A little implementation of a json write to replace Gson .... because Gson screws up decimal values, and *we care*

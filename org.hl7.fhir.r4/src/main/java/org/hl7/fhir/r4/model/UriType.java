@@ -29,12 +29,11 @@ package org.hl7.fhir.r4.model;
   
  */
 
-import java.net.URI;
-import java.net.URISyntaxException;
-
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import org.apache.commons.lang3.StringUtils;
 
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import java.net.URI;
+import java.net.URISyntaxException;
 
 /**
  * Primitive type "uri" in FHIR: any valid URI. Sometimes constrained to be only

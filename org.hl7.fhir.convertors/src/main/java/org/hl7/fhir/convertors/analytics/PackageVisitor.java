@@ -1,15 +1,7 @@
 package org.hl7.fhir.convertors.analytics;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.util.*;
-
-import javax.xml.parsers.ParserConfigurationException;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
@@ -28,6 +20,11 @@ import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+import javax.xml.parsers.ParserConfigurationException;
 
 @Slf4j
 public class PackageVisitor {
@@ -240,8 +237,6 @@ public class PackageVisitor {
       cpidSet.add(pid);
       if (step == 0 || (step == 1 && i < t/2) || (step == 2 && i >= t/2)) {
         long ms1 = System.currentTimeMillis();
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] p = url.split("\\/");
         String repo = "https://build.fhir.org/ig/"+p[0]+"/"+p[1];
         JsonObject manifest = JsonParser.parseObjectFromUrl(repo+"/package.manifest.json");

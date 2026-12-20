@@ -1,7 +1,6 @@
 package org.hl7.fhir.services.fml;
 
 import org.hl7.fhir.model.core.StructureDefinition;
-
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 import java.util.ArrayList;

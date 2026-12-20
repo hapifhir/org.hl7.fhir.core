@@ -14,7 +14,7 @@ paths:
 Much of this code has copies in other modules:
 - r5 `fhirpath`, `terminologies`, `renderers`, `elementmodel`, `conformance` and `context` have R6 copies in `org.hl7.fhir.services` (where `terminologies` becomes `terminology`) and `org.hl7.fhir.standalone` (context and terminology).
 - r5 `terminologies/CodeSystemUtilities` has a copy in `org.hl7.fhir.model/.../model/utilities`.
-- r4 and r4b have older, partly diverged copies. Some are still maintained, such as the terminology client loggers (`HTMLClientLogger`, and `TextClientLogger` in r4b), which have copies in r5 `context` and `services/utilities`.
+- r4 and r4b have older, partly diverged copies. Some are still maintained. (The terminology client loggers are not copies any more: `HTMLClientLogger` and `TextClientLogger` are in `org.hl7.fhir.utilities`, with thin subclasses in the r4, r4b and r5 `context` packages.)
 - The R6 convertors are clones of the R5 ones: `conv40_N` of `conv40_50` and `conv43_N` of `conv43_50`, with `_N` in place of `_50` in class names. A defect in one is usually in the other, so fix both.
 
 When you change a class here:

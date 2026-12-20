@@ -8186,3 +8186,220 @@ v: {
 
 }
 -------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "en-AU"
+}, "url": "http://hl7.org/fhir/ValueSet/languages", "version": "4.0.1", "langs":"en-AU", "useServer":"true", "useClient":"true", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "English (Australia)",
+  "code" : "en-AU",
+  "system" : "urn:ietf:bcp:47",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n14ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Analysing http://hl7.org/fhir/ValueSet/languages|4.0.1 for validation purposes\n14ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Parameters: disp-lang=en-AU, generate-narrative, default-to-latest\n15ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Prepare include[0]: \"(urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +36 more (56 codes))\"\n15ms http://hl7.org/fhir/ValueSet/languages|4.0.1: CodeSystem found: \"urn:ietf:bcp:47|null\"\n15ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Validate \"[undefined#en-AU (\"undefined\")]\" and infer system\n15ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Check \"undefined#en-AU\"\n15ms http://hl7.org/fhir/ValueSet/languages|4.0.1: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +36 more (56 codes)) at \n15ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Code \"en-AU\" found in urn:ietf:bcp:47|null\n15ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Inferred CodeSystem = \"urn:ietf:bcp:47\"\n15ms http://hl7.org/fhir/ValueSet/languages|4.0.1: CodeSystem found: urn:ietf:bcp:47|null for urn:ietf:bcp:47\n16ms http://hl7.org/fhir/ValueSet/languages|4.0.1: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +36 more (56 codes)) at \n16ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Code \"en-AU\" found in urn:ietf:bcp:47|null",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "application/fhir+json"
+}, "url": "http://example.org/fhir/ValueSet/capstmt-format-json-only", "version": "1.0.0", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "application/fhir+json",
+  "code" : "application/fhir+json",
+  "system" : "urn:ietf:bcp:13",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n3ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Analysing http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0 for validation purposes\n3ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n3ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Prepare include[0]: \"(urn:ietf:bcp:13)(application/fhir+json)\"\n3ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: CodeSystem found: \"urn:ietf:bcp:13|null\"\n3ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Validate \"[undefined#application/fhir+json (\"undefined\")]\" and infer system\n4ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Check \"undefined#application/fhir+json\"\n4ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: check code in (urn:ietf:bcp:13)(application/fhir+json) at \n4ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Code \"application/fhir+json\" found in urn:ietf:bcp:13|null\n5ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n5ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n5ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: check code in (urn:ietf:bcp:13)(application/fhir+json) at \n5ms http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0: Code \"application/fhir+json\" found in urn:ietf:bcp:13|null",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "json"
+}, "url": "http://hl7.org/fhir/ValueSet/mimetypes", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "code" : "json",
+  "severity" : "error",
+  "error" : "The System URI could not be determined for the code 'json' in the ValueSet 'http://hl7.org/fhir/ValueSet/mimetypes|4.0.1'; The provided code '#json' is not in the value set 'http://hl7.org/fhir/ValueSet/mimetypes|4.0.1'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "Local Error: The local terminology server cannot handle this request. Server Error: The System URI could not be determined for the code 'json' in the ValueSet 'http://hl7.org/fhir/ValueSet/mimetypes|4.0.1'; The provided code '#json' is not in the value set 'http://hl7.org/fhir/ValueSet/mimetypes|4.0.1'",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "UNABLE_TO_INFER_CODESYSTEM"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "not-found",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "cannot-infer"
+      }],
+      "text" : "The System URI could not be determined for the code 'json' in the ValueSet 'http://hl7.org/fhir/ValueSet/mimetypes|4.0.1'"
+    },
+    "expression" : ["code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code '#json' is not in the value set 'http://hl7.org/fhir/ValueSet/mimetypes|4.0.1'"
+    },
+    "expression" : ["code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "image/png"
+}, "url": "urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d", "version": "1", "langs":"en", "useServer":"true", "useClient":"false", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "image/png",
+  "code" : "image/png",
+  "system" : "urn:ietf:bcp:13",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n8ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Analysing urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1 for validation purposes\n9ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Parameters: disp-lang=en, generate-narrative\n9ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n13ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: \"urn:ietf:bcp:13|null\"\n13ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Validate \"[undefined#image/png (\"undefined\")]\" and infer system\n15ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Check \"undefined#image/png\"\n15ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n16ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"image/png\" found in urn:ietf:bcp:13|null\n18ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n18ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n18ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: check code in (urn:ietf:bcp:13) at \n19ms urn:uuid:f639a9e0-1944-3f7b-916b-24cdbef8f89d|1: Code \"image/png\" found in urn:ietf:bcp:13|null",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "image/png"
+}, "url": "http://hl7.org/fhir/ValueSet/mimetypes", "version": "4.0.1", "langs":"en", "useServer":"true", "useClient":"true", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "image/png",
+  "code" : "image/png",
+  "system" : "urn:ietf:bcp:13",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n2ms http://hl7.org/fhir/ValueSet/mimetypes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/mimetypes|4.0.1 for validation purposes\n2ms http://hl7.org/fhir/ValueSet/mimetypes|4.0.1: Parameters: disp-lang=en, generate-narrative\n2ms http://hl7.org/fhir/ValueSet/mimetypes|4.0.1: Prepare include[0]: \"(urn:ietf:bcp:13)\"\n2ms http://hl7.org/fhir/ValueSet/mimetypes|4.0.1: CodeSystem found: \"urn:ietf:bcp:13|null\"\n2ms http://hl7.org/fhir/ValueSet/mimetypes|4.0.1: Validate \"[undefined#image/png (\"undefined\")]\" and infer system\n3ms http://hl7.org/fhir/ValueSet/mimetypes|4.0.1: Check \"undefined#image/png\"\n3ms http://hl7.org/fhir/ValueSet/mimetypes|4.0.1: check code in (urn:ietf:bcp:13) at \n3ms http://hl7.org/fhir/ValueSet/mimetypes|4.0.1: Code \"image/png\" found in urn:ietf:bcp:13|null\n3ms http://hl7.org/fhir/ValueSet/mimetypes|4.0.1: Inferred CodeSystem = \"urn:ietf:bcp:13\"\n3ms http://hl7.org/fhir/ValueSet/mimetypes|4.0.1: CodeSystem found: urn:ietf:bcp:13|null for urn:ietf:bcp:13\n3ms http://hl7.org/fhir/ValueSet/mimetypes|4.0.1: check code in (urn:ietf:bcp:13) at \n3ms http://hl7.org/fhir/ValueSet/mimetypes|4.0.1: Code \"image/png\" found in urn:ietf:bcp:13|null",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "en-AU"
+}, "url": "http://hl7.org/fhir/ValueSet/languages", "version": "4.0.1", "langs":"en-US, en-AU", "useServer":"true", "useClient":"true", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "English (Australia)",
+  "code" : "en-AU",
+  "system" : "urn:ietf:bcp:47",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n3ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Analysing http://hl7.org/fhir/ValueSet/languages|4.0.1 for validation purposes\n3ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Parameters: disp-lang=en-US, en-AU, generate-narrative, default-to-latest\n4ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Prepare include[0]: \"(urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +36 more (56 codes))\"\n4ms http://hl7.org/fhir/ValueSet/languages|4.0.1: CodeSystem found: \"urn:ietf:bcp:47|null\"\n4ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Validate \"[undefined#en-AU (\"undefined\")]\" and infer system\n4ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Check \"undefined#en-AU\"\n4ms http://hl7.org/fhir/ValueSet/languages|4.0.1: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +36 more (56 codes)) at \n4ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Code \"en-AU\" found in urn:ietf:bcp:47|null\n4ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Inferred CodeSystem = \"urn:ietf:bcp:47\"\n4ms http://hl7.org/fhir/ValueSet/languages|4.0.1: CodeSystem found: urn:ietf:bcp:47|null for urn:ietf:bcp:47\n4ms http://hl7.org/fhir/ValueSet/languages|4.0.1: check code in (urn:ietf:bcp:47)(ar,bn,cs,da,de,de-AT,de-CH,de-DE,el,en,en-AU,en-CA,en-GB,en-IN,en-NZ,en-SG,en-US,es,es-AR,es-ES,... +36 more (56 codes)) at \n4ms http://hl7.org/fhir/ValueSet/languages|4.0.1: Code \"en-AU\" found in urn:ietf:bcp:47|null",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "code" : "NZ"
+}, "url": "http://hl7.org/fhir/ValueSet/iso3166-1-2", "version": "4.0.1", "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"true", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "New Zealand",
+  "code" : "NZ",
+  "system" : "urn:iso:std:iso:3166",
+  "version" : "2018",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n9ms http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1: Analysing http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1 for validation purposes\n9ms http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n9ms http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1: Prepare include[0]: \"(urn:iso:std:iso:3166)(AD,AE,AF,AG,AI,AL,AM,AO,AQ,AR,AS,AT,AU,AW,AX,AZ,BA,BB,BD,BE,... +229 more (249 codes))\"\n9ms http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1: CodeSystem found: \"urn:iso:std:iso:3166|2018\"\n9ms http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1: Validate \"[undefined#NZ (\"undefined\")]\" and infer system\n9ms http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1: Check \"undefined#NZ\"\n9ms http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1: check code in (urn:iso:std:iso:3166)(AD,AE,AF,AG,AI,AL,AM,AO,AQ,AR,AS,AT,AU,AW,AX,AZ,BA,BB,BD,BE,... +229 more (249 codes)) at \n10ms http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1: Code \"NZ\" found in urn:iso:std:iso:3166|2018\n10ms http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1: Inferred CodeSystem = \"urn:iso:std:iso:3166\"\n10ms http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1: CodeSystem found: urn:iso:std:iso:3166|2018 for urn:iso:std:iso:3166\n10ms http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1: check code in (urn:iso:std:iso:3166)(AD,AE,AF,AG,AI,AL,AM,AO,AQ,AR,AS,AT,AU,AW,AX,AZ,BA,BB,BD,BE,... +229 more (249 codes)) at \n10ms http://hl7.org/fhir/ValueSet/iso3166-1-2|4.0.1: Code \"NZ\" found in urn:iso:std:iso:3166|2018",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------

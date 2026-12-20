@@ -1,10 +1,5 @@
 package org.hl7.fhir.r5.terminologies.subsumption;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.annotation.Nonnull;
-
 import org.hl7.fhir.r5.context.BaseWorkerContext;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
 import org.hl7.fhir.r5.model.CodeSystem;
@@ -14,8 +9,8 @@ import org.hl7.fhir.r5.model.Coding;
 import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.r5.model.OperationOutcome.IssueType;
 import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
-import org.hl7.fhir.r5.terminologies.CodeSystemUtilities;
 import org.hl7.fhir.r5.terminologies.CodeSystemHierarchy;
+import org.hl7.fhir.r5.terminologies.CodeSystemUtilities;
 import org.hl7.fhir.r5.terminologies.utilities.ModifierExtensionFinder;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
@@ -23,6 +18,10 @@ import org.hl7.fhir.r5.terminologies.utilities.ValueSetProcessBase;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
+
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nonnull;
 
 /**
  * Determines whether one concept subsumes another, using the CodeSystem resources that are
@@ -106,7 +105,13 @@ public class TerminologySubsumptionTester extends ValueSetProcessBase {
             I18nConstants.SUBSUMPTION_CS_NOT_FOUND_VERSION, system, version);
       }
     }
-    // a modifier extension anywhere in the code system means it can't be used (see ModifierExtensionFinder)
+    // implicit rules that aren't understood, or a modifier extension anywhere in the code system, mean it can't be
+    // used (see ModifierExtensionFinder)
+    String rules = ModifierExtensionFinder.unknownImplicitRules(cs);
+    if (rules != null) {
+      throw fail(IssueType.BUSINESSRULE, null, "CodeSystem.implicitRules", TerminologyServiceErrorClass.PROCESSING,
+          I18nConstants.CODESYSTEM_IMPLICIT_RULES_UNKNOWN, cs.getVersionedUrl(), rules);
+    }
     ModifierExtensionFinder.Found modifier = ModifierExtensionFinder.find(cs);
     if (modifier != null) {
       throw fail(IssueType.BUSINESSRULE, null, modifier.getPath(), TerminologyServiceErrorClass.PROCESSING,

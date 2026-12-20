@@ -1,11 +1,11 @@
 package org.hl7.fhir.r5.testfactory.dataprovider;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.json.model.JsonArray;
 import org.hl7.fhir.utilities.json.model.JsonObject;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A TableDataProvider that works with in-memory JSON array data,

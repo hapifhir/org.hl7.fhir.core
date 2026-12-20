@@ -15,6 +15,8 @@ class FHIRPathExpressionFixerTest {
   private static final String R4_OFFSET = "offset.empty() or (when.exists() and ((when in ('C' | 'CM' | 'CD' | 'CV')).not()))";
   private static final String R4_OFFSET_FIXED = "offset.empty() or (when.exists() and when.select($this in ('C' | 'CM' | 'CD' | 'CV')).allFalse())";
   private static final String REF1_R4 = "reference.startsWith('#').not() or (reference.substring(1).trace('url') in %rootResource.contained.id.trace('ids'))";
+  private static final String REF1_R5 = REF1_R4 + " or (reference='#' and %rootResource!=%resource)";
+  private static final String REF1_R5_FIXED = "reference.exists() implies (reference = '#/' or " + REF1_R4 + " or (reference='#' and (%rootResource!=%resource or %resource is Provenance)))";
   private static final String PROB = "probability is decimal implies (probability as decimal) <= 100";
   private static final String PROB_FIXED = "(probability.exists() and (probability is decimal)) implies ((probability as decimal) <= 100)";
 
@@ -27,6 +29,9 @@ class FHIRPathExpressionFixerTest {
       Arguments.of("", "ele-1", "4.0.1", ""),
       // first rule wins for ref-1 (the later R3 variant is shadowed)
       Arguments.of(REF1_R4, "ref-1", "3.0.2", "reference.exists() implies (reference = '#' or reference = '#/' or (" + REF1_R4 + "))"),
+      // both published forms of the R5 ref-1 get the same fix, which allows '#' in a Provenance
+      Arguments.of(REF1_R5, "ref-1", "5.0.0", REF1_R5_FIXED),
+      Arguments.of("reference.exists()  implies (" + REF1_R5 + ")", "ref-1", "5.0.0", REF1_R5_FIXED),
       // first rule wins for name.matches
       Arguments.of("name.matches('[A-Z]([A-Za-z0-9_]){0,254}')", "cnl-0", "5.0.0", "name.exists() implies name.matches('^[A-Z]([A-Za-z0-9_]){0,254}$')"),
       // version dependent

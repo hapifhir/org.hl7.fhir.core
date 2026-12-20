@@ -29,6 +29,8 @@ package org.hl7.fhir.dstu2016may.formats;
   
  */
 
+import com.google.gson.stream.JsonWriter;
+
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.math.BigDecimal;
@@ -36,8 +38,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Stack;
-
-import com.google.gson.stream.JsonWriter;
 
 public class JsonCreatorCanonical implements JsonCreator {
 

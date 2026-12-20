@@ -1,11 +1,6 @@
 package org.hl7.fhir.support.terminology;
 
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
-
 import org.fhir.ucum.Utilities;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.formats.IParser.OutputStyle;
@@ -18,6 +13,11 @@ import org.hl7.fhir.r5.model.CodeSystem.PropertyType;
 import org.hl7.fhir.r5.model.CodeType;
 import org.hl7.fhir.utilities.CSVReader;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 @SuppressWarnings("checkstyle:systemout")
 public class ICFImporter {

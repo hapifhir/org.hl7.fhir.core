@@ -1,8 +1,5 @@
 package org.hl7.fhir.r5.utils;
 
-import java.util.List;
-import java.util.Objects;
-
 import org.hl7.fhir.r5.context.CanonicalResourceProxy;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
@@ -20,9 +17,16 @@ import org.hl7.fhir.r5.model.PackageInformation;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.model.UriType;
 import org.hl7.fhir.r5.model.UrlType;
-
+import org.hl7.fhir.r5.model.ValueSet;
+import org.hl7.fhir.r5.model.ValueSet.ConceptReferenceComponent;
+import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
+import org.hl7.fhir.r5.terminologies.ValueSetUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
+
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Work arounds for problems in published packages that can't (practically) be fixed in the packages themselves.
@@ -42,6 +46,10 @@ import org.hl7.fhir.utilities.VersionUtilities;
  * other way (e.g. HAPI) should call these methods itself.
  */
 public class PackageHackerR5 {
+
+  private static final String DESIGNATION_USE = "http://hl7.org/fhir/ValueSet/designation-use";
+  private static final String SNOMED_CT = ValueSetUtilities.CS_DISPLAY_USE_SYSTEM;
+  private static final String ACCEPTABLE = ValueSetUtilities.CS_DISPLAY_USE_CODE;
 
   private static final String SIMPLE_QUANTITY = "http://hl7.org/fhir/StructureDefinition/SimpleQuantity";
 
@@ -272,7 +280,30 @@ public class PackageHackerR5 {
         fixSimpleQuantity(ed);
       }
     }
+    if (cr instanceof ValueSet && DESIGNATION_USE.equals(cr.getUrl())) {
+      fixDesignationUse((ValueSet) cr);
+    }
     return cr;
+  }
+
+  /**
+   * The terminology committee decided that a value set's expansion gives the code system's display, when it differs
+   * from the value set's display, as a designation with use SNOMED CT 900000000000549004 (Acceptable). Published versions
+   * of designation-use (R4, R4B, R5) only list 900000000000003001 and 900000000000013009, so the extensible binding on
+   * designation.use complains about it. Add it to the enumerated SNOMED CT include, if it's not already there
+   */
+  static void fixDesignationUse(ValueSet vs) {
+    for (ConceptSetComponent inc : vs.getCompose().getInclude()) {
+      if (SNOMED_CT.equals(inc.getSystem()) && !inc.hasVersion() && inc.hasConcept() && !inc.hasFilter() && !inc.hasValueSet()) {
+        for (ConceptReferenceComponent c : inc.getConcept()) {
+          if (ACCEPTABLE.equals(c.getCode())) {
+            return;
+          }
+        }
+        inc.addConcept().setCode(ACCEPTABLE).setDisplay("Acceptable");
+        return;
+      }
+    }
   }
 
   /**
@@ -319,11 +350,41 @@ public class PackageHackerR5 {
     if (ed.hasDefinition() && ed.getDefinition() != null) {
       ed.setDefinition(ed.getDefinition().replace("http://hl7.org/fhir/5.0.0-snapshot3/", "http://hl7.org/fhir/R5/"));
     }
+    fixBuildBindingDefinition(ed);
     if (ed.hasBinding() && ed.getBinding().hasExtension(ExtensionDefinitions.EXT_BINDING_DEFINITION)) {
       Extension ext = ed.getBinding().getExtensionByUrl(ExtensionDefinitions.EXT_BINDING_DEFINITION);
       ext.setValue(new MarkdownType(ext.getValue().primitiveValue()));
     }
     fixResourceIdType(ed);
+  }
+
+  private static final String BUILD_BINDING_DEFINITION = "http://hl7.org/fhir/build/StructureDefinition/binding-definition";
+  private static final String BUILD_DEFINITION = "http://hl7.org/fhir/build/StructureDefinition/definition";
+
+  /**
+   * The R4B build (hl7.fhir.r4b.core#4.3.0) gives binding definitions in two extensions that aren't defined anywhere:
+   * build/.../binding-definition and build/.../definition. The defined extension is the tools one
+   * (ExtensionDefinitions.EXT_BINDING_DEFINITION), so they're renamed to that. Snapshots in other packages that were
+   * built on those definitions inherited them, so this is done for every package, not only the core one. If the
+   * binding already has the tools extension, the build one is dropped
+   */
+  private static void fixBuildBindingDefinition(ElementDefinition ed) {
+    if (!ed.hasBinding()) {
+      return;
+    }
+    boolean hasTools = ed.getBinding().hasExtension(ExtensionDefinitions.EXT_BINDING_DEFINITION);
+    Iterator<Extension> it = ed.getBinding().getExtension().iterator();
+    while (it.hasNext()) {
+      Extension ext = it.next();
+      if (Utilities.existsInList(ext.getUrl(), BUILD_BINDING_DEFINITION, BUILD_DEFINITION)) {
+        if (hasTools) {
+          it.remove();
+        } else {
+          ext.setUrl(ExtensionDefinitions.EXT_BINDING_DEFINITION);
+          hasTools = true;
+        }
+      }
+    }
   }
 
   /**

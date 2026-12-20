@@ -1,9 +1,9 @@
 package org.hl7.fhir.utilities;
 
+import org.hl7.fhir.exceptions.FHIRException;
+
 import java.io.IOException;
 import java.io.InputStream;
-
-import org.hl7.fhir.exceptions.FHIRException;
 
 public class MagicResources {
 

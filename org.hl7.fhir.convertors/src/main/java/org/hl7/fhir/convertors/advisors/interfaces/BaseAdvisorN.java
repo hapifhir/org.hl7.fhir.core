@@ -5,9 +5,9 @@ import org.hl7.fhir.instance.model.api.IBaseExtension;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.utilities.FhirPublication;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nonnull;
 
 public abstract class BaseAdvisorN<T extends IBaseExtension> extends BaseAdvisor {
   private final List<CodeSystem> cslist = new ArrayList<>();

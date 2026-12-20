@@ -1,8 +1,5 @@
 package org.hl7.fhir.convertors.conv10_50.resources10_50;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.convertors.context.ConversionContext10_50;
 import org.hl7.fhir.convertors.conv10_50.datatypes10_50.Reference10_50;
 import org.hl7.fhir.convertors.conv10_50.datatypes10_50.complextypes10_50.CodeableConcept10_50;
@@ -11,6 +8,9 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.CodeableConcept;
 import org.hl7.fhir.r5.model.CodeableReference;
 import org.hl7.fhir.r5.model.Coding;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Condition10_50 {
 

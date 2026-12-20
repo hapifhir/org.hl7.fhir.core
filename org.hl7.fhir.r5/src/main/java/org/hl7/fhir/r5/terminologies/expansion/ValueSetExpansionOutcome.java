@@ -1,13 +1,13 @@
 package org.hl7.fhir.r5.terminologies.expansion;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.r5.terminologies.ValueSetUtilities;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.r5.terminologies.utilities.ValueSetProcessBase;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**

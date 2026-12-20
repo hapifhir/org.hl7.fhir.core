@@ -1,16 +1,5 @@
 package org.hl7.fhir.r4.test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Stream;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.context.SimpleWorkerContext;
 import org.hl7.fhir.r4.fhirpath.ExpressionNode.Function;
@@ -33,6 +22,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Every FHIRPath function and operator has a decision recorded here about how the run's {@link ExecutionLimits} apply to
@@ -302,6 +302,11 @@ class FHIRPathLimitCoverageTests {
     return fp.evaluate(run, resource, resource, resource, fp.parse(expression));
   }
 
+  /** as evaluate(run, resource, expression), with the frame the trace log goes to */
+  private static List<Base> evaluate(LimitedExecutionContext run, FHIRPathEngine.FHIRPathEvaluationFrame frame, Resource resource, String expression) {
+    return fp.evaluate(run, frame, resource, resource, resource, fp.parse(expression));
+  }
+
   @Test
   void everyFunctionHasADecision() {
     List<Function> missing = Arrays.stream(Function.values()).filter(f -> !FUNCTIONS.containsKey(f)).toList();
@@ -357,11 +362,11 @@ class FHIRPathLimitCoverageTests {
           + "have charged at least " + c.minimum() + ": do its loops call checkLimits with the work they do?");
     } else if (coverage instanceof LogLimited c) {
       LimitedExecutionContext run = run(new ExecutionLimits(0, 0, 0, STRING_LIMIT));
-      assertDoesNotThrow(() -> evaluate(run, small, c.expression()));
-      // forLog() is " (" + the log + ")"
-      String log = fp.forLog();
-      assertTrue(log.length() > 0 && log.length() <= STRING_LIMIT + 3, name + " made a log of " + log.length() + " characters");
-      assertTrue(log.endsWith("…)"), "the log should end with an ellipsis, where it was cut: " + log);
+      FHIRPathEngine.FHIRPathEvaluationFrame frame = new FHIRPathEngine.FHIRPathEvaluationFrame(fp.getSettings());
+      assertDoesNotThrow(() -> evaluate(run, frame, small, c.expression()));
+      String log = frame.getTraceLog();
+      assertTrue(log.length() > 0 && log.length() <= STRING_LIMIT, name + " made a log of " + log.length() + " characters");
+      assertTrue(log.endsWith("…"), "the log should end with an ellipsis, where it was cut: " + log);
     }
   }
 }

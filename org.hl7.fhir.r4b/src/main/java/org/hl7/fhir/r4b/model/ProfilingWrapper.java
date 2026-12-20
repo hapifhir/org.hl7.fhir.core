@@ -29,10 +29,10 @@ package org.hl7.fhir.r4b.model;
   
  */
 
-import java.util.Map;
-
 import org.hl7.fhir.r4b.fhirpath.ExpressionNode;
 import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
+
+import java.util.Map;
 
 /**
  * This class is the base class for Profile classes - whether generated or

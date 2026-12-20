@@ -26,11 +26,11 @@ import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.npm.NpmPackage.PackagedResourceFile;
 import org.xml.sax.SAXException;
 
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.sql.*;
 import java.util.*;
+import javax.xml.parsers.ParserConfigurationException;
 
 @SuppressWarnings("checkstyle:systemout")
 public class TestGenerationDataGeneratorRN implements IPackageVisitorProcessor {

@@ -1,9 +1,5 @@
 package org.hl7.fhir.r4b.conformance;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4b.conformance.AdditionalBindingsRenderer.AdditionalBindingDetail;
@@ -15,9 +11,6 @@ import org.hl7.fhir.r4b.model.UsageContext;
 import org.hl7.fhir.r4b.renderers.DataRenderer;
 import org.hl7.fhir.r4b.renderers.IMarkdownProcessor;
 import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
-import org.hl7.fhir.r4b.utils.PublicationHacker;
-import org.hl7.fhir.r4b.model.ElementDefinition.ElementDefinitionBindingComponent;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Cell;
@@ -25,6 +18,10 @@ import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Piece;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Deprecated(forRemoval = true)

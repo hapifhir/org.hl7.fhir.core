@@ -16,14 +16,14 @@ import org.hl7.fhir.convertors.conv40_N.resources40_N.Enumerations40_N;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
 import org.hl7.fhir.convertors.igs.VersionConvertorIGBase;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.testing.TestPlan;
-import org.hl7.fhir.r4.model.Reference;
-import org.hl7.fhir.model.testing.TestReport;
-import org.hl7.fhir.model.testing.TestScript;
-import org.hl7.fhir.model.testing.TestScript.TestScriptScopeComponent;
 import org.hl7.fhir.model.core.CanonicalType;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.testing.TestPlan;
+import org.hl7.fhir.model.testing.TestReport;
+import org.hl7.fhir.model.testing.TestScript;
+import org.hl7.fhir.model.testing.TestScript.TestScriptScopeComponent;
+import org.hl7.fhir.r4.model.Reference;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

@@ -7,20 +7,19 @@ import org.apache.http.NameValuePair;
 import org.apache.http.client.utils.URLEncodedUtils;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.model.core.OperationOutcome;
 import org.hl7.fhir.model.core.OperationOutcome.IssueSeverity;
 import org.hl7.fhir.model.core.OperationOutcome.IssueType;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
+import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.services.validation.BundleValidationRule;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
 import org.hl7.fhir.services.validation.constants.IdStatus;
 import org.hl7.fhir.utilities.ByteProvider;
 import org.hl7.fhir.validation.ValidationRecord;
-import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
 import org.hl7.fhir.validation.instance.ValidationTimeout;
+import org.hl7.fhir.validation.instance.ValidatorMaxMessages;
 import org.hl7.fhir.validation.service.model.HtmlInMarkdownCheck;
 import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 import org.hl7.fhir.validation.service.utils.QuestionnaireMode;
@@ -185,6 +184,16 @@ class ValidateResourceHTTPHandler extends BaseHTTPHandler implements HttpHandler
           break;
         case ParamNames.CHECK_DISPLAY:
           warnCheckDisplayIgnored();
+          break;
+        case ParamNames.DISPLAY_WARNINGS:
+          // true or false only: anything else would quietly turn the server's own setting off
+          if ("true".equals(pair.getValue())) {
+            params.setDisplayWarnings(true);
+          } else if ("false".equals(pair.getValue())) {
+            params.setDisplayWarnings(false);
+          } else {
+            throwIllegalArgumentException(pair, null);
+          }
           break;
         case ParamNames.RESOURCE_ID_RULE:
           try {

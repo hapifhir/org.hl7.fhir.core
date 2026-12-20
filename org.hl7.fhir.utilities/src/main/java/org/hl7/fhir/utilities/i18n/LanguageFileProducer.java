@@ -1,15 +1,14 @@
 package org.hl7.fhir.utilities.i18n;
 
+import org.hl7.fhir.utilities.Utilities;
+import org.xml.sax.SAXException;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import javax.xml.parsers.ParserConfigurationException;
-
-import org.hl7.fhir.utilities.Utilities;
-import org.xml.sax.SAXException;
 
 
 public abstract class LanguageFileProducer {

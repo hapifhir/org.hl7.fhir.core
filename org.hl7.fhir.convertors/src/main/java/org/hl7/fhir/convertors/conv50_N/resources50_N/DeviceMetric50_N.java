@@ -2,12 +2,10 @@ package org.hl7.fhir.convertors.conv50_N.resources50_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext50_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.core.CodeType;
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.r5.model.DeviceMetric;
 import org.hl7.fhir.r5.model.Enumeration;
-import org.hl7.fhir.r5.model.Enumerations;
 import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.utilities.ColorUtilities;
 

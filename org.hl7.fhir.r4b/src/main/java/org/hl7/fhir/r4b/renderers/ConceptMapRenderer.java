@@ -1,11 +1,5 @@
 package org.hl7.fhir.r4b.renderers;
 
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4b.model.CodeSystem;
@@ -17,13 +11,17 @@ import org.hl7.fhir.r4b.model.ConceptMap.SourceElementComponent;
 import org.hl7.fhir.r4b.model.ConceptMap.TargetElementComponent;
 import org.hl7.fhir.r4b.model.ContactDetail;
 import org.hl7.fhir.r4b.model.ContactPoint;
-import org.hl7.fhir.r4b.model.DomainResource;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
 import org.hl7.fhir.r4b.renderers.utils.Resolver.ResourceContext;
-import org.hl7.fhir.r4b.utils.ToolingExtensions;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Rendering framework:

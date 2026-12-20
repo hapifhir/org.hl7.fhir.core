@@ -31,11 +31,8 @@ package org.hl7.fhir.r5.model;
 
 
 
-import org.apache.commons.lang3.StringUtils;
-import org.hl7.fhir.exceptions.FHIRException;
-
-
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import org.apache.commons.lang3.StringUtils;
 
 
 /**

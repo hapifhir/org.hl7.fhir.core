@@ -1,9 +1,10 @@
 package org.hl7.fhir.validation.service.model;
 
+import org.hl7.fhir.validation.service.WatchParameters;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import org.hl7.fhir.validation.service.WatchParameters;
 
 /**
  * This class is intended to provide backward compatibility for the deprecated ValidationContext class.

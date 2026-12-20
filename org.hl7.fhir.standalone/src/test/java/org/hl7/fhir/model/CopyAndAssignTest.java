@@ -2,18 +2,18 @@ package org.hl7.fhir.model;
 
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import org.hl7.fhir.model.Base.CopyObjectOptions;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Enumerations.AdministrativeGender;
 import org.hl7.fhir.model.core.Enumerations.AdministrativeGenderEnumFactory;
+import org.hl7.fhir.model.core.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import java.util.*;
 import java.util.stream.Stream;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 

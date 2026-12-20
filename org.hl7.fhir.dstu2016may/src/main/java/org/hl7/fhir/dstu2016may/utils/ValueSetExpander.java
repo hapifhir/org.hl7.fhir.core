@@ -29,10 +29,10 @@ package org.hl7.fhir.dstu2016may.utils;
   
  */
 
+import org.hl7.fhir.dstu2016may.model.ValueSet;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
-
-import org.hl7.fhir.dstu2016may.model.ValueSet;
 
 @Deprecated
 public interface ValueSetExpander {

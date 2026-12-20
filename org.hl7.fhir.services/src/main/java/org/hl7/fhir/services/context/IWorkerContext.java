@@ -1,23 +1,23 @@
 package org.hl7.fhir.services.context;
 
 import org.fhir.ucum.UcumService;
-import org.hl7.fhir.services.profilemodel.PEBuilder;
-import org.hl7.fhir.services.terminology.*;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.services.profilemodel.PEBuilder;
+import org.hl7.fhir.services.terminology.*;
 import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.utilities.TimeTracker;
 import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nonnull;
 
 
 /**
@@ -679,6 +679,31 @@ public interface IWorkerContext {
   }
 
   /**
+   * The CodeSystem supplements whose {@code supplements} is the given system (with no version), or, when a
+   * version is given, the given system with that version (system|version). Every loaded version of each
+   * supplement is returned; the caller chooses between them. Unlike fetchSupplementedCodeSystem, this doesn't
+   * need the supplemented CodeSystem to be loaded (e.g. supplements for urn:ietf:bcp:47)
+   *
+   * A context that indexes supplements loads only the matching ones; the default implementation iterates all
+   * the CodeSystems, which loads them all.
+   *
+   * @param system the URL of the supplemented code system, without a |version suffix
+   * @param version the version of the supplemented code system, or null
+   * @return the matching supplements (never null)
+   */
+  public default List<CodeSystem> fetchSupplementsFor(String system, String version) {
+    List<CodeSystem> res = new ArrayList<>();
+    String versioned = version == null ? null : system + "|" + version;
+    for (CodeSystem cs : fetchResourcesByType(CodeSystem.class)) {
+      if (cs.getContent() == Enumerations.CodeSystemContentMode.SUPPLEMENT && cs.hasSupplements()
+          && (cs.getSupplements().equals(system) || cs.getSupplements().equals(versioned))) {
+        res.add(cs);
+      }
+    }
+    return res;
+  }
+
+  /**
    * ValueSet Expansion - see $expand
    *
    * Note that caching makes a real performance difference, so turn it off with care.
@@ -985,8 +1010,6 @@ public interface IWorkerContext {
    * @throws FHIRException
    * @
    */
-  @Deprecated
-  public IResourceValidator newValidator() throws FHIRException;
 
   ITerminologyClientManager getTerminologyClientManager();
 
@@ -1009,4 +1032,17 @@ public interface IWorkerContext {
   @Deprecated
   public PEBuilder getProfiledElementBuilder(PEBuilder.PEElementPropertiesPolicy elementProps, boolean fixedProps);
 
+
+  /**
+   * Get a validator that can check whether a resource is valid
+   *
+   * this is deprecated because there's lots of properties to set on the validator;
+   * the functions using this need to be changed to use the validator directly
+   *
+   * @return a prepared generator
+   * @throws FHIRException
+   * @
+   */
+  @Deprecated
+  public IResourceValidator newValidator() throws FHIRException;
 }

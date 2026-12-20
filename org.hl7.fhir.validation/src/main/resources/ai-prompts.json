@@ -1,7 +1,7 @@
 {
   "item-parameters" : ["index", "text", "system/name", "code", "display", "FHIR Element Path", "lang-code"],
   "claude" : {
-    "model" : "claude-3-5-sonnet-20241022",
+    "model" : "claude-sonnet-5-5",
     "note" : "up to four items at a time - longer can cause timeouts and refusals",
     "system-prompt": [
       "You are a medical terminology expert. Evaluate whether text descriptions match their",
@@ -12,7 +12,7 @@
       "For each of the following cases, determine if the text can't be a description of the same situation as the code. The text may contain significantly more or less information than the code.",
       "Respond in JSON format with an array of objects containing 'index', 'isCompatible', 'explanation', and 'confidence'. Please evaluate all the items in a single go"
     ],
-    "item" : "%d. Is '%s' in conflict with the %s code %s (display = %s)?"
+    "item" : "%s. Is '%s' in conflict with the %s code %s (display = %s)?"
   },
   "chatGPT" : {
     "model" : "gpt-4o-mini",
@@ -26,7 +26,7 @@
       "For each of the following cases, determine if the text is not compatible with the code. The text may contain significantly more or less information than the code.",
       "Respond in JSON format with an array of objects containing 'index', 'isCompatible', 'explanation', and 'confidence'."
     ],
-    "item" : "%d. Is '%s' in conflict with the %s code %s (display '%s')"
+    "item" : "%s. Is '%s' in conflict with the %s code %s (display '%s')"
   },
   "ollama" : {
     "model" : "llama3.2",

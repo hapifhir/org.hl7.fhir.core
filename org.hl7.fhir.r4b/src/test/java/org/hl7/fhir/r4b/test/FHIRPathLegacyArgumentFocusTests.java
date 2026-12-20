@@ -1,11 +1,5 @@
 package org.hl7.fhir.r4b.test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
 import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.Patient;
@@ -13,6 +7,12 @@ import org.hl7.fhir.r4b.test.utils.TestingUtilities;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * FHIRPathEngine.setLegacyFunctionArgumentFocus: function arguments are evaluated against the context the function is

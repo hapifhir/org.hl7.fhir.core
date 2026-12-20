@@ -1,17 +1,18 @@
 package org.hl7.fhir.validation;
 
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.utils.URLEncodedUtils;
 import org.hl7.fhir.convertors.factory.*;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.utilities.ImplicitValueSets;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
@@ -19,17 +20,16 @@ import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.JsonParser;
-import org.hl7.fhir.services.terminology.ValidationContextCarrier.IValidationContextResourceLoader;
-import org.hl7.fhir.services.validation.IMessagingServices;
+import org.hl7.fhir.services.fhirpath.ExpressionNode;
+import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.validation.constants.ReferenceValidationPolicy;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.services.xver.XVerExtensionManager.XVerExtensionStatus;
 import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.regex.RegexChecker;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
@@ -37,6 +37,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.validation.instance.InstanceValidator;
 import org.hl7.fhir.validation.instance.advisor.BasePolicyAdvisorForFullValidation;
 import org.hl7.fhir.validation.instance.utils.BundleIndex;
@@ -44,13 +45,12 @@ import org.hl7.fhir.validation.instance.utils.IndexedElement;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.service.utils.ValidationLevel;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
 import java.util.regex.Pattern;
+import java.util.*;
+import javax.annotation.Nullable;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
@@ -83,7 +83,105 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 
  */
 
-public class BaseValidator implements IValidationContextResourceLoader, IMessagingServices {
+public class BaseValidator {
+
+  /*
+   * Open issues from the threading refactor (sorting the validator's fields into validation infrastructure, settings,
+   * session and instance). Remove each entry when it is resolved.
+   *
+   * - Parsed FHIRPath expressions are cached on the definitions they come from (invariants, slicing discriminators,
+   *   extension contexts: InstanceValidator.parseExpression and checkInvariant), and the definitions are shared by
+   *   every call. allowDoubleQuotesInFHIRPath is a setting of the call and changes what parses, so whichever call
+   *   parses an expression first decides for all of them. The cache key should include the setting, or the parse be
+   *   checked against the call's settings.
+   * - Todo: the validator's engine without a frame. Every use of the engine inside a call to validate() passes a
+   *   FHIRPath frame from the ValidationFrame (ValidationFrame.newFHIRPathFrame, ValidationContext.getFHIRPathFrame),
+   *   so the engine's own settings are never changed. But InstanceValidator.getFHIRPathEngine() hands the engine to
+   *   code outside a call, which uses the methods without a frame, and so the engine's settings rather than any
+   *   call's: ValidationEngine (evaluateFhirPath, checkFhirPath, the matchetype comparisons), ValidatorUtils
+   *   .messagesToOutcome (from Scanner), MatchetypeValidator and ScoringEngine (given the engine when they're made),
+   *   and the IG publisher (PublisherIGLoader, PublisherGenerator, ProfileTestCaseExecutor). That's safe as long as
+   *   nothing changes the engine's settings once validation has started, but they should move to frames too.
+   * - ViewDefinitionValidator (VersionEvaluationContext) and ProfileValidator make engines of their own, and use them
+   *   without frames, with the engine's settings. They should make frames as the InstanceValidator does, with the
+   *   call's settings (ProfileValidator has a field of its own for allowDoubleQuotes - see the defects below).
+   * - InstanceValidator additional resources (additionalResourcesTried, additionalResourceNames,
+   *   additionalResourcesWarned): the registry of approved additional resources is read from the network the first
+   *   time it is needed, and the result kept on the validator. Nothing guards that: two threads can both read it, and
+   *   one can see the "tried" flag set before the names are stored. additionalResourcesWarned makes the "could not
+   *   read the registry" warning appear once for the life of the validator, also unguarded.
+   * - InstanceValidator.igProfileSelector: created when first needed, without a guard, and
+   *   ImplementationGuideProfileSelector keeps its caches (closures, igProfiles, constraints, allProfiles) in plain
+   *   IdentityHashMaps and a lazily filled list. Not safe for more than one thread.
+   * - Caches on shared objects that a call to validate() writes to, in plain collections with no guard:
+   *   - ContextUtilities.oidCache, allStructuresList, canonicalResourceNames, concreteResourceNames (BaseValidator.cu,
+   *     one for the validator; canonicalResourceTypes is already a ConcurrentHashMap).
+   *   - ValidationEngine.resolvedUrls, and StandAloneValidatorFetcher.urlList, pidList, pidMap and knownFiles: the
+   *     engine and the fetcher are shared by every call that uses them.
+   *   - ValidatorSettings.certificates: CertificateScanner adds the certificate files it reads from the certificate
+   *     folders to the settings' map as it looks for a key (BundleValidator), and a settings object can be shared
+   *     by calls (the IG publisher has one for the build).
+   * - Marks for one call kept on the Elements: InstanceValidator records on an Element that this call has already
+   *   done something to it, as user data keyed by the frame's execution id (or the session id): the base64 check
+   *   (VALIDATION_FLAG_BASE64), the xhtml outcome (XhtmlValidationOutcome), the contained id check
+   *   (validator_contained_Id), the invariants already executed (EXECUTION_ID), and the attachment content
+   *   (AttachmentContent, by session). An Element can be in more than one call at once - one from a shared session's
+   *   fetch cache, say - and then two calls overwrite each other's marks: each can redo work, and repeat messages
+   *   the mark was there to give once. Only a problem with concurrent calls. The marks belong in the
+   *   frame (by Element identity), not on the Element.
+   *
+   * To check (raised in the review of the refactor):
+   * - Bundle entries validated first as a reference target: if entry B is validated as the target of a reference from
+   *   entry A, the tracker's cached result makes InstanceValidator.startInner return early when B's own entry is
+   *   validated, and checkSpecials never runs for it. Looks like it predates the refactor. Is it intended?
+   * - StructureDefinitionValidator: checkOnTypes is now given the outer valContext, not a context whose appContext is
+   *   the invariant element. Does any fetcher or policy advisor depend on the old appContext?
+   * - BasePolicyAdvisorForFullValidation.getImpliedProfilesForResource now uses the resource's context, not the
+   *   validator's. The two differ in cross-version validation: which one is right?
+   * - DateTimeUtil.applyDatePrecision (utilities) maps precision 10 to the date only, and throws for 12. If FHIRPath
+   *   defines 10 and 12 as hour and minute, lowBoundary(10) and lowBoundary(12) are wrong. Predates the refactor (it
+   *   is next to a fix in it).
+   * - Needs fixing: InstanceValidator.checkNarrative checks the types of a narrative link's selector expression with
+   *   fpe.check(), which hands back no type warnings, so they are never reported. Only an exception (as an invalid
+   *   selector) is. It should use checkOnTypes with a warnings list, and report them, as the StructureDefinition
+   *   invariants do
+   * - FHIRPathEngineSettings.copy() shares the terminologyServiceOptions (a ValidationOptions) between the settings
+   *   and every frame made from them, which is only safe if nobody changes it. ValidationOptions has withX methods
+   *   that copy it, but also setX methods (setLanguages, setGuessSystem, setActiveOnly and others, and the Lombok
+   *   setter for externalSource) that change it in place, so a change made through the engine's settings can reach a
+   *   frame that's in use on another thread. Either copy() copies the options, or ValidationOptions becomes immutable
+   * - ProfileUtilities.propertyCache (a HashMap) and sortedPropertyCache (an IdentityHashMap) aren't thread safe.
+   *   The element model parsers read and fill them (through getCachedPropertyList and getCachedSortedPropertyList,
+   *   from Property.getChildProperties and the XML parser), and the validator shares its ProfileUtilities, so two
+   *   threads parsing at once can corrupt them. They should be concurrent maps, filled with get then putIfAbsent, as
+   *   childMapCache now is. (ContextUtilities.oidCache, a HashMap, has the same problem)
+   * - The generated model getters write when they're read: with Configuration's default (status 0, auto-create),
+   *   getX() stores a new empty component when X isn't set (e.g. StructureDefinition.getSnapshot()), getXList()
+   *   stores a new empty list, and getXFirstRep() adds an element to an empty list. So reading a shared resource -
+   *   a StructureDefinition from the context, or the resource being validated - through the typed getters changes
+   *   it, and that's a data race when two threads read it at once. Mostly harmless (both threads store an empty
+   *   object, and hasX() sees the same either way), but getXFirstRep() on an empty list can have two threads adding
+   *   to the same list (e.g. ProfileUtilities.getChildMap calls sd.getSnapshot().getElementFirstRep(), which adds an
+   *   element to a StructureDefinition that has no snapshot). Not FHIRPath's alone: the validator, the renderers and
+   *   everything else that reads shared definitions does this. Either code that reads shared resources uses hasX()
+   *   first, or the getters stop auto-creating (which would break callers that rely on it)
+   *
+   * To be decided:
+   * - appContext in callbacks: five of the calls the InstanceValidator makes to the policy advisor and the fetcher
+   *   pass the validator's own ValidationContext as appContext, not the object the application put in the frame
+   *   (valContext.getAppContext()): policyForReference (two of its three calls; the third, in the reference
+   *   validation itself, passes the application's object), resolveURL, policyForCodedContent and policyForContained.
+   *   That predates the refactor. It contradicts the frame's documentation, and it hands the frame (and so the
+   *   settings and the session) to the application - but once calls run on more than one thread, that may be the
+   *   only way an implementation of those interfaces can find the frame and the session of the call it is being
+   *   asked about, and it's likely to need them. Left as it is; see ValidationFrame.getAppContext().
+   *
+   * Defects found and left as they were:
+   * - allowDoubleQuotesInFHIRPath: ProfileValidator keeps a field of its own for this, apart from the settings.
+   * - InstanceValidator.checkInvariant builds the failure message from the trace log, then appends
+   *   " (log: " + msg + ")" to msg itself, so the trace (and the invariant, if isWantInvariantInMessage) appears twice.
+   */
+
   public final static String URI_REGEX_XVER = "((http|https):\\/\\/([A-Za-z0-9\\\\\\.\\:\\%\\$\\-_]*\\/)*?)?($$)\\/[A-Za-z0-9\\-\\.]{1,64}(\\/_history\\/[A-Za-z0-9\\-\\.]{1,64})?";
 
   /**
@@ -93,12 +191,10 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    * etc...
    */
   // First char: underscore or letter. Subsequent chars: underscore, letter, digit, ., :, or -.
-  @SuppressWarnings("checkstyle:patternUsage")
-  //simple character class, possessive quantifier, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "simple character class, possessive quantifier, safe")
   private static final Pattern SEARCH_URL_PARAM_NAME = Pattern.compile("[_a-zA-Z][_a-zA-Z0-9.:-]*+");
   // Any character except = and &, zero or more times.
-  @SuppressWarnings("checkstyle:patternUsage")
-  //negated character class, possessive quantifier, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "negated character class, possessive quantifier, safe")
   private static final Pattern SEARCH_URL_PARAM_VALUE = Pattern.compile("[^=&]*+");
 
 
@@ -129,8 +225,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     }
   }
 
-
-  public class TrackedLocationRelatedMessage {
+  public static class TrackedLocationRelatedMessage {
     private Object location;
     private ValidationMessage vmsg;
     public TrackedLocationRelatedMessage(Object location, ValidationMessage vmsg) {
@@ -143,23 +238,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     }
     public ValidationMessage getVmsg() {
       return vmsg;
-    }
-  }
-
-  public class ValidationControl {
-    private boolean allowed;
-    private IssueSeverity level;
-
-    public ValidationControl(boolean allowed, IssueSeverity level) {
-      super();
-      this.allowed = allowed;
-      this.level = level;
-    }
-    public boolean isAllowed() {
-      return allowed;
-    }
-    public IssueSeverity getLevel() {
-      return level;
     }
   }
 
@@ -180,107 +258,81 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
   protected final String LAST_UPDATED = "lastUpdated";
   protected final String VERSION_ID = "versionId";
 
-  protected BaseValidator parent;
-  protected IWorkerContext context;
-  protected ValidationTimeTracker timeTracker = new ValidationTimeTracker();
-  protected XVerExtensionManager xverManager;
-  protected IValidatorResourceFetcher fetcher;
-  protected IValidationPolicyAdvisor policyAdvisor;
-  protected boolean noTerminologyChecks;
-  protected ValidatorSettings settings;
-  protected String validationContext;
+  protected BaseValidator parent; // code
+  protected IWorkerContext context; // code
+  protected XVerExtensionManager xverManager; // code
+  protected IValidatorResourceFetcher fetcher; // code
+  protected IValidationPolicyAdvisor policyAdvisor; // code
 
-  // these two related to removing warnings on extensible bindings in structures that have derivatives that replace their bindings
-  protected List<TrackedLocationRelatedMessage> trackedMessages = new ArrayList<>();
-  protected List<ValidationMessage> messagesToRemove = new ArrayList<>();
+  protected ContextUtilities cu; // code
 
-  // don't repeatedly raise the same warnings all the time
-  protected Set<String> statusWarnings = new HashSet<>();
-
-  protected ValidatorSession session;
-  protected ContextUtilities cu;
-
-  public BaseValidator(IWorkerContext context, @Nonnull ValidatorSettings settings, @Nullable XVerExtensionManager xverManager, ValidatorSession session) {
+  public BaseValidator(IWorkerContext context, @Nullable XVerExtensionManager xverManager) {
     super();
     this.context = context;
     cu = new ContextUtilities(context);
-    this.session = session;
-    if (this.session == null) {
-      this.session = new ValidatorSession();
-    }
     if (xverManager == null) {
       this.xverManager = XVerExtensionManagerFactory.createExtensionManager(context);
     } else {
       this.xverManager = xverManager;
     }
-    this.settings = settings;
     policyAdvisor = new BasePolicyAdvisorForFullValidation(ReferenceValidationPolicy.CHECK_VALID, null);
     urlRegex = URI_REGEX_XVER.replace("$$", CommaSeparatedStringBuilder.join("|", context.getResourceNames()));
     urlPattern = compileUrlRegex(urlRegex);
   }
 
-  @SuppressWarnings("checkstyle:patternUsage")
-  //Regex sourced from URI_REGEX_XVER template; constructed at initialization from known resource names
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regex sourced from URI_REGEX_XVER template; constructed at initialization from known resource names")
   private static Pattern compileUrlRegex(String regex) {
     return Pattern.compile(regex);
+  }
+
+  /**
+   * The validator to name in the calls to the fetcher and the policy advisor (their first parameter): this
+   * validator if it is one that applications use (it implements IResourceValidator, as the InstanceValidator
+   * does), otherwise the validator this one is working for. Null if there isn't one
+   */
+  protected IResourceValidator resourceValidator() {
+    if (this instanceof IResourceValidator) {
+      return (IResourceValidator) this;
+    }
+    return parent != null ? parent.resourceValidator() : null;
+  }
+
+  /**
+   * What the messages this validator raises say they come from (ValidationMessage.Source says which value is for
+   * what). It is what kind of validator this is, not a setting: a validator that isn't part of instance validation
+   * overrides this. A validator that works for another one (the type validators) says what its parent says
+   */
+  protected Source messageSource() {
+    return parent != null ? parent.messageSource() : Source.InstanceValidator;
   }
 
   public BaseValidator(BaseValidator parent) {
     super();
     this.parent = parent;
-    this.session = parent.session;
     this.context = parent.context;
     this.cu = parent.cu;
     this.xverManager = parent.xverManager;
-    this.timeTracker = parent.timeTracker;
-    this.trackedMessages = parent.trackedMessages;
-    this.messagesToRemove = parent.messagesToRemove;
-    this.statusWarnings = parent.statusWarnings;
     this.urlRegex = parent.urlRegex;
     this.urlPattern = parent.urlPattern;
-    this.settings = parent.settings;
     this.fetcher = parent.fetcher;
     this.policyAdvisor = parent.policyAdvisor;
-    this.noTerminologyChecks = parent.noTerminologyChecks;
   }
 
-  /**
-   * The definitions (url:STATUS - DEPRECATED, WITHDRAWN, RETIRED, Experimental) whose status this validator has
-   * already reported, so that each is reported only once. It's shared with the validators this one creates.
-   * <p>
-   * This is the live set, not a copy: a caller that reuses the outcome of an earlier validation instead of validating
-   * again (e.g. the IG publisher's -rapido mode) adds what that validation reported, so it isn't reported a second time
-   */
-  public Set<String> getStatusWarnings() {
-    return statusWarnings;
+  private boolean doingLevel(ValidationFrame frame, IssueSeverity error) {
+    return ValidationLevel.includes(frame.getSettings().getLevel(), error);
   }
 
-  private boolean doingLevel(IssueSeverity error) {
-    return ValidationLevel.includes(settings.getLevel(), error);
+  private boolean doingErrors(ValidationFrame frame) {
+    return doingLevel(frame, IssueSeverity.ERROR);
   }
 
-  private boolean doingErrors() {
-    return doingLevel(IssueSeverity.ERROR);
+  private boolean doingWarnings(ValidationFrame frame) {
+    return doingLevel(frame, IssueSeverity.WARNING);
   }
 
-  private boolean doingWarnings() {
-    return doingLevel(IssueSeverity.WARNING);
+  private boolean doingHints(ValidationFrame frame) {
+    return doingLevel(frame, IssueSeverity.INFORMATION);
   }
-
-  private boolean doingHints() {
-    return doingLevel(IssueSeverity.INFORMATION);
-  }
-
-
-  /**
-   * Use to control what validation the validator performs.
-   * Using this, you can turn particular kinds of validation on and off
-   * In addition, you can override the error | warning | hint level and make it a different level
-   *
-   * There is no way to do this using the command line validator; it's a service that is only
-   * offered when the validator is hosted in some other process
-   */
-  private Map<String, ValidationControl> validationControl = new HashMap<>();
 
   protected String urlRegex;
   // urlRegex, compiled once: it's checked for every bundle entry and reference
@@ -294,10 +346,10 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     }
   }
 
-  protected boolean fail(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingErrors() && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
+  protected boolean fail(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String msg = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, line, col, path, msg, IssueSeverity.FATAL, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, msg, IssueSeverity.FATAL, theMessage);
     }
     return thePass;
   }
@@ -314,10 +366,10 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean hint(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg) {
-    if (!thePass && doingHints() && !isSuppressedValidationMessage(path, msg)) {
+  protected boolean hint(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg) {
+    if (!thePass && doingHints(frame) && !isSuppressedValidationMessage(path, msg)) {
       String message = context.formatMessage(msg);
-      addValidationMessage(errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, msg);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, msg);
     }
     return thePass;
   }
@@ -329,21 +381,21 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean hintInv(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg, String invId, String msgId) {
-    if (!thePass && doingHints() && !isSuppressedValidationMessage(path, invId)) {
+  protected boolean hintInv(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg, String invId, String msgId) {
+    if (!thePass && doingHints(frame) && !isSuppressedValidationMessage(path, invId)) {
       String message = context.formatMessage(msg);
-      addValidationMessage(errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, msg).setInvId(invId).setMessageId(msgId);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, msg).setInvId(invId).setMessageId(msgId);
     }
     return thePass;
   }
 
-  protected boolean hint(List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, String msg, Object... theMessageArguments) {
-    return hint(errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(),  thePass, msg, theMessageArguments);
+  protected boolean hint(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, String msg, Object... theMessageArguments) {
+    return hint(frame, errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(),  thePass, msg, theMessageArguments);
   }
 
-  protected boolean slicingHint(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, boolean isCritical, String msg, String html, List<ValidationMessage> info) {
-    if (!thePass && doingHints()) {
-      addValidationMessage(errors, ruleDate, type, line, col, path, msg, IssueSeverity.INFORMATION, null)
+  protected boolean slicingHint(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, boolean isCritical, String msg, String html, List<ValidationMessage> info) {
+    if (!thePass && doingHints(frame)) {
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, msg, IssueSeverity.INFORMATION, null)
         .setMessageId(I18nConstants.DETAILS_FOR__MATCHING_AGAINST_PROFILE_).setSlicingHint(true).setSliceHtml(html, info).setCriticalSignpost(isCritical);
     }
     return thePass;
@@ -355,9 +407,9 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean slicingHint(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, boolean isCritical, String msg, String html, List<ValidationMessage> info, String id) {
-    if (!thePass && doingHints()) {
-      addValidationMessage(errors, ruleDate, type, line, col, path, msg, IssueSeverity.INFORMATION, id)
+  protected boolean slicingHint(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, boolean isCritical, String msg, String html, List<ValidationMessage> info, String id) {
+    if (!thePass && doingHints(frame)) {
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, msg, IssueSeverity.INFORMATION, id)
         .setMessageId(I18nConstants.DETAILS_FOR__MATCHING_AGAINST_PROFILE_).setSlicingHint(true).setSliceHtml(html, info).setCriticalSignpost(isCritical);
     }
     return thePass;
@@ -370,31 +422,31 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean hint(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingHints() && !isSuppressedValidationMessage(path, theMessage)) {
+  protected boolean hint(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingHints(frame) && !isSuppressedValidationMessage(path, theMessage)) {
       String message = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, theMessage);
     }
     return thePass;
   }
 
-  protected boolean hintPlural(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, int num, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingHints() && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
+  protected boolean hintPlural(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, int num, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingHints(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String message = context.formatMessagePlural(num, theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, theMessage);
     }
     return thePass;
   }
 
-  public ValidationMessage signpost(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, String theMessage, Object... theMessageArguments) {
+  public ValidationMessage signpost(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, String theMessage, Object... theMessageArguments) {
     String message = context.formatMessage(theMessage, theMessageArguments);
-    return addValidationMessage(errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, theMessage).setSignpost(true);
+    return addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, theMessage).setSignpost(true);
   }
 
-  protected boolean txHint(List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingHints() && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
+  protected boolean txHint(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingHints(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String message = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, Source.TerminologyEngine, theMessage).setTxLink(txLink).setDiagnostics(diagnostics);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, Source.TerminologyEngine, theMessage).setTxLink(txLink).setDiagnostics(diagnostics);
     }
     return thePass;
   }
@@ -406,11 +458,11 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean hint(List<ValidationMessage> errors, String ruleDate, IssueType type, List<String> pathParts, boolean thePass, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingHints() && !isSuppressedValidationMessage(CommaSeparatedStringBuilder.join(".", pathParts), theMessage)) {
+  protected boolean hint(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, List<String> pathParts, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingHints(frame) && !isSuppressedValidationMessage(CommaSeparatedStringBuilder.join(".", pathParts), theMessage)) {
       String path = toPath(pathParts);
       String message = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, message, IssueSeverity.INFORMATION, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, message, IssueSeverity.INFORMATION, theMessage);
     }
     return thePass;
   }
@@ -422,10 +474,10 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean hint(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingHints() && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
+  protected boolean hint(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingHints(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String message = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, message, IssueSeverity.INFORMATION, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, message, IssueSeverity.INFORMATION, theMessage);
     }
     return thePass;
   }
@@ -437,51 +489,49 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean rule(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingErrors() && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
+  protected boolean rule(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String message = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, line, col, path, message, IssueSeverity.ERROR, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.ERROR, theMessage);
     }
     return thePass;
   }
 
-  protected boolean ruleInv(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String theMessage, String invId, String msgId, Object... theMessageArguments) {
-    if (!thePass && doingErrors() && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
+  protected boolean ruleInv(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String theMessage, String invId, String msgId, Object... theMessageArguments) {
+    if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String message = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, line, col, path, message, IssueSeverity.ERROR, invId).setInvId(invId).setMessageId(msgId);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.ERROR, invId).setInvId(invId).setMessageId(msgId);
     }
     return thePass;
   }
 
-  protected boolean rule(List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingErrors() && !isSuppressedValidationMessage(stack.getLiteralPath(), theMessage)) {
+  protected boolean rule(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(stack.getLiteralPath(), theMessage)) {
       String message = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), message, IssueSeverity.ERROR, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), message, IssueSeverity.ERROR, theMessage);
     }
     return thePass;
   }
 
-  protected boolean rulePlural(List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack node, boolean thePass, int num, String theMessage, Object... theMessageArguments) {
-    return rulePlural(errors, ruleDate, type, node.line(), node.col(), node.getLiteralPath(), thePass, num, theMessage, theMessageArguments);
+  protected boolean rulePlural(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack node, boolean thePass, int num, String theMessage, Object... theMessageArguments) {
+    return rulePlural(frame, errors, ruleDate, type, node.line(), node.col(), node.getLiteralPath(), thePass, num, theMessage, theMessageArguments);
   }
 
-  protected boolean rulePlural(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, int num, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingErrors() && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
+  protected boolean rulePlural(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, int num, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String message = context.formatMessagePlural(num, theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, line, col, path, message, IssueSeverity.ERROR, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.ERROR, theMessage);
     }
     return thePass;
   }
 
-  protected boolean txRule(List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingErrors() && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
+  protected boolean txRule(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String message = context.formatMessage(theMessage, theMessageArguments);
       ValidationMessage vm = new ValidationMessage(Source.TerminologyEngine, type, line, col, path, message, IssueSeverity.ERROR).setMessageId(idForMessage(theMessage, message));
       vm.setRuleDate(ruleDate);
-      if (checkMsgId(theMessage, vm)) {
-        noteContext(vm);
-        errors.add(vm.setTxLink(txLink).setDiagnostics(diagnostics));
-      }
+      noteContext(frame, vm);
+      errors.add(vm.setTxLink(txLink).setDiagnostics(diagnostics));
     }
     return thePass;
   }
@@ -497,10 +547,10 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean rule(List<ValidationMessage> errors, String ruleDate, IssueType type, List<String> pathParts, boolean thePass, String msg) {
-    if (!thePass && doingErrors()) {
+  protected boolean rule(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, List<String> pathParts, boolean thePass, String msg) {
+    if (!thePass && doingErrors(frame)) {
       String path = toPath(pathParts);
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, msg, IssueSeverity.ERROR, null);
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, msg, IssueSeverity.ERROR, null);
     }
     return thePass;
   }
@@ -512,11 +562,11 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean rule(List<ValidationMessage> errors, String ruleDate, IssueType type, List<String> pathParts, boolean thePass, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingErrors() && !isSuppressedValidationMessage(CommaSeparatedStringBuilder.join(".", pathParts), theMessage)) {
+  protected boolean rule(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, List<String> pathParts, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(CommaSeparatedStringBuilder.join(".", pathParts), theMessage)) {
       String path = toPath(pathParts);
       String message = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, message, IssueSeverity.ERROR, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, message, IssueSeverity.ERROR, theMessage);
     }
     return thePass;
   }
@@ -530,33 +580,33 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    */
 
 
-  protected boolean rule(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingErrors() && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
+  protected boolean rule(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String message = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, message, IssueSeverity.ERROR, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, message, IssueSeverity.ERROR, theMessage);
     }
     return thePass;
   }
 
-  protected boolean rulePlural(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, int num, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingErrors() && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
+  protected boolean rulePlural(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, int num, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String message = context.formatMessagePlural(num, theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, message, IssueSeverity.ERROR, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, message, IssueSeverity.ERROR, theMessage);
     }
     return thePass;
   }
 
-  public boolean rule(List<ValidationMessage> errors, String ruleDate, Source source, IssueType type, String path, boolean thePass, String msg) {
-    if (!thePass && doingErrors()) {
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, msg, IssueSeverity.ERROR, source, null);
+  public boolean rule(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, Source source, IssueType type, String path, boolean thePass, String msg) {
+    if (!thePass && doingErrors(frame)) {
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, msg, IssueSeverity.ERROR, source, null);
     }
     return thePass;
   }
 
-  protected boolean rule(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, List<ValidationMessage> details, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingErrors() && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
+  protected boolean rule(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, List<ValidationMessage> details, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String message = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, message, IssueSeverity.ERROR, theMessage).setSliceInfo(details);
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, message, IssueSeverity.ERROR, theMessage).setSliceInfo(details);
     }
     return thePass;
   }
@@ -568,11 +618,11 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean ruleHtml(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg, String html) {
-    if (!thePass && doingErrors()) {
+  protected boolean ruleHtml(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg, String html) {
+    if (!thePass && doingErrors(frame)) {
       msg = context.formatMessage(msg);
       html = context.formatMessage(html);
-      addValidationMessage(errors, ruleDate, type, path, msg, html, IssueSeverity.ERROR, null);
+      addValidationMessage(frame, errors, ruleDate, type, path, msg, html, IssueSeverity.ERROR, null);
     }
     return thePass;
   }
@@ -612,43 +662,139 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean warning(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
+  protected boolean warning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String nmsg = context.formatMessage(msg, theMessageArguments);
       IssueSeverity severity = IssueSeverity.WARNING;
-      addValidationMessage(errors, ruleDate, type, line, col, path, nmsg, severity, msg);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, nmsg, severity, msg);
     }
     return thePass;
 
   }
 
-  protected boolean warning(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, String id, boolean thePass, String msg, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
+  protected boolean warning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, String id, boolean thePass, String msg, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String nmsg = context.formatMessage(msg, theMessageArguments);
       IssueSeverity severity = IssueSeverity.WARNING;
-      addValidationMessage(errors, ruleDate, type, line, col, path, nmsg, severity, id);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, nmsg, severity, id);
     }
     return thePass;
 
   }
 
-  protected boolean warningInv(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg, String invId, String msgId, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(path, invId, theMessageArguments)) {
+  protected boolean warningInv(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg, String invId, String msgId, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, invId, theMessageArguments)) {
       String nmsg = context.formatMessage(msg, theMessageArguments);
       IssueSeverity severity = IssueSeverity.WARNING;
       String id = idForMessage(msg, nmsg);
-      addValidationMessage(errors, ruleDate, type, line, col, path, nmsg, severity, id).setMessageId(msgId).setInvId(invId);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, nmsg, severity, id).setMessageId(msgId).setInvId(invId);
     }
     return thePass;
 
   }
 
-  protected boolean warning(List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, String msg, Object... theMessageArguments) {
-    return warning(errors, ruleDate, type, stack, null, thePass, msg, theMessageArguments);
+  protected boolean warning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, String msg, Object... theMessageArguments) {
+    return warning(frame, errors, ruleDate, type, stack, null, thePass, msg, theMessageArguments);
   }
 
-  protected boolean warning(List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, String id, boolean thePass, String msg, Object... theMessageArguments) {
-    return warning(errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), id, thePass, msg, theMessageArguments);
+  protected boolean warning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, String id, boolean thePass, String msg, Object... theMessageArguments) {
+    return warning(frame, errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), id, thePass, msg, theMessageArguments);
+  }
+
+  /** how many of the features of a regex that aren't portable are listed in its message */
+  private static final int MAX_REGEX_FEATURES_LISTED = 5;
+
+  /**
+   * Checks a regex from content - the regex extension, or the pattern of a FHIRPath matches(), matchesFull() or
+   * replaceMatches() - for features other regex engines reject, ignore or read differently (FHIRPath prescribes no
+   * dialect, and recommends PCRE), and for patterns that can backtrack catastrophically (some engines treat them as
+   * malicious content). Both are warnings: the check for backtracking is an approximation, and the regex is still a
+   * valid one. Where that check can't decide, because it depends on which characters a Unicode property matches,
+   * that's information. There is one message for a regex, with everything that was found. See RegexChecker.
+   *
+   * The work done on the regexes of one call to the validator is limited (the frame's RegexChecker), so that content built to be
+   * expensive to check can't take much time: once it's used up, a warning says that the regexes from there on
+   * aren't checked. Real content doesn't get near the limit
+   */
+  protected void checkRegex(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, String regex) {
+    String malicious = null;
+    String notChecked = null;
+    List<String> notPortable = new ArrayList<>();
+    for (RegexChecker.RegexIssue issue : frame.getRegexChecker().check(regex)) {
+      String feature = context.formatMessage(issue.getFeatureId(), issue.getFeatureArgs());
+      if (issue.getKind() == RegexChecker.Kind.MALICIOUS) {
+        malicious = feature;
+      } else if (issue.getKind() == RegexChecker.Kind.NOT_CHECKED) {
+        notChecked = feature;
+      } else {
+        notPortable.add(context.formatMessage(I18nConstants.REGEX_FEATURE_ENGINES, feature, context.formatMessage(issue.getEnginesId())));
+      }
+    }
+    // one message for the regex, whatever was found: the features that aren't portable are a list in it
+    String features = null;
+    if (!notPortable.isEmpty()) {
+      features = String.join("; ", notPortable.subList(0, Math.min(notPortable.size(), MAX_REGEX_FEATURES_LISTED)));
+      if (notPortable.size() > MAX_REGEX_FEATURES_LISTED) {
+        features = context.formatMessage(I18nConstants.REGEX_FEATURES_MORE, features, notPortable.size() - MAX_REGEX_FEATURES_LISTED);
+      }
+    }
+    if (malicious != null && features != null) {
+      warning(frame, errors, "2026-12-12", IssueType.SECURITY, stack, false, I18nConstants.REGEX_MALICIOUS_NOT_PORTABLE, regex, malicious, features);
+    } else if (malicious != null) {
+      warning(frame, errors, "2026-12-12", IssueType.SECURITY, stack, false, I18nConstants.REGEX_MALICIOUS, regex, malicious);
+    } else if (features != null && notChecked != null) {
+      warning(frame, errors, "2026-12-16", IssueType.BUSINESSRULE, stack, false, I18nConstants.REGEX_NOT_CHECKED_NOT_PORTABLE, regex, notChecked, features);
+    } else if (features != null) {
+      warning(frame, errors, "2026-12-12", IssueType.BUSINESSRULE, stack, false, I18nConstants.REGEX_NOT_PORTABLE, regex, features);
+    } else if (notChecked != null) {
+      hint(frame, errors, "2026-12-16", IssueType.INFORMATIONAL, stack, false, I18nConstants.REGEX_NOT_CHECKED, regex, notChecked);
+    }
+    if (frame.getRegexChecker().takeExhaustedNotice()) {
+      warning(frame, errors, "2026-12-15", IssueType.TOOCOSTLY, stack, false, I18nConstants.REGEX_CHECKS_STOPPED);
+    }
+  }
+
+  /**
+   * Checks the regexes in a FHIRPath expression (checkRegex): the patterns of matches(), matchesFull() and
+   * replaceMatches() that are string literals (a pattern that is worked out when the expression runs can't be checked)
+   */
+  protected void checkFHIRPathRegexes(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, ExpressionNode expression) {
+    // walked with a list of nodes still to look at, not by recursion: the parser limits how deeply an expression nests
+    // (FHIRPathEngine.MAX_PARSE_DEPTH) and how many operators it chains (MAX_OPERATOR_CHAIN), but a recursive walk goes
+    // a frame deeper for each operator of each chain, and there can be a full chain at every level of nesting
+    Deque<ExpressionNode> todo = new ArrayDeque<>();
+    if (expression != null) {
+      todo.push(expression);
+    }
+    while (!todo.isEmpty()) {
+      ExpressionNode node = todo.pop();
+      if (node.getKind() == ExpressionNode.Kind.Function && (node.getFunction() == ExpressionNode.Function.Matches
+          || node.getFunction() == ExpressionNode.Function.MatchesFull || node.getFunction() == ExpressionNode.Function.ReplaceMatches)
+          && node.getParameters() != null && !node.getParameters().isEmpty()) {
+        ExpressionNode p = node.getParameters().get(0);
+        if (p.getKind() == ExpressionNode.Kind.Constant && p.getConstant() != null && "string".equals(p.getConstant().fhirType())
+            && p.getInner() == null && p.getOpNext() == null) {
+          checkRegex(frame, errors, stack, p.getConstant().primitiveValue());
+        }
+      }
+      // pushed in reverse, so that the regexes are reported in the order they appear in the expression
+      if (node.getOpNext() != null) {
+        todo.push(node.getOpNext());
+      }
+      if (node.getGroup() != null) {
+        todo.push(node.getGroup());
+      }
+      if (node.getInner() != null) {
+        todo.push(node.getInner());
+      }
+      if (node.getParameters() != null) {
+        for (int i = node.getParameters().size() - 1; i >= 0; i--) {
+          if (node.getParameters().get(i) != null) {
+            todo.push(node.getParameters().get(i));
+          }
+        }
+      }
+    }
   }
 
   /**
@@ -659,46 +805,45 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *
    * @param system the code system, as the message names it (url, or url|version)
    */
-  protected boolean checkTxBatchSupport(List<ValidationMessage> errors, NodeStack stack, org.hl7.fhir.services.terminology.SystemSupportInformation txInfo, String system) {
+  protected boolean checkTxBatchSupport(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, org.hl7.fhir.services.terminology.SystemSupportInformation txInfo, String system) {
     if (txInfo.getServer() == null) {
-      warning(errors, "2026-11-22", IssueType.NOTSUPPORTED, stack, false, context.isNoTerminologyServer()
+      warning(frame, errors, "2026-11-22", IssueType.NOTSUPPORTED, stack, false, context.isNoTerminologyServer()
         ? I18nConstants.VALUESET_TXVER_BATCH_NO_SERVICE : I18nConstants.VALUESET_TXVER_BATCH_NO_SERVER, system);
       return false;
     }
     boolean batchOk = txInfo.getTestVersion() != null && VersionUtilities.isThisOrLater(org.hl7.fhir.standalone.terminology.client.TerminologyClientContext.TX_BATCH_VERSION,
       txInfo.getTestVersion(), VersionUtilities.VersionPrecision.MINOR);
-    return warning(errors, "2025-07-07", IssueType.NOTSUPPORTED, stack, batchOk, I18nConstants.VALUESET_TXVER_BATCH_NOT_SUPPORTED,
+    return warning(frame, errors, "2025-07-07", IssueType.NOTSUPPORTED, stack, batchOk, I18nConstants.VALUESET_TXVER_BATCH_NOT_SUPPORTED,
       txInfo.getTestVersion() == null ? "Not Known" : txInfo.getTestVersion(), system, txInfo.getServer());
   }
 
-  protected boolean warningPlural(List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, int num, String msg, Object... theMessageArguments) {
-    return warningPlural(errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), thePass, num, msg, theMessageArguments);
+  protected boolean warningPlural(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, int num, String msg, Object... theMessageArguments) {
+    return warningPlural(frame, errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), thePass, num, msg, theMessageArguments);
   }
 
-  protected boolean hintPlural(List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, int num, String msg, Object... theMessageArguments) {
-    return hintPlural(errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), thePass, num, msg, theMessageArguments);
+  protected boolean hintPlural(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, int num, String msg, Object... theMessageArguments) {
+    return hintPlural(frame, errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), thePass, num, msg, theMessageArguments);
   }
 
-  protected boolean warningPlural(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, int num, String msg, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
+  protected boolean warningPlural(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, int num, String msg, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String nmsg = context.formatMessagePlural(num, msg, theMessageArguments);
       IssueSeverity severity = IssueSeverity.WARNING;
-      addValidationMessage(errors, ruleDate, type, line, col, path, nmsg, severity, msg);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, nmsg, severity, msg);
     }
     return thePass;
 
   }
 
-  protected ValidationMessage addValidationMessage(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, String msg, IssueSeverity theSeverity, String id) {
-    Source source = this.settings.getSource();
-    return addValidationMessage(errors, ruleDate, type, line, col, path, msg, theSeverity, source, id);
+  protected ValidationMessage addValidationMessage(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, String msg, IssueSeverity theSeverity, String id) {
+    return addValidationMessage(frame, errors, ruleDate, type, line, col, path, msg, theSeverity, messageSource(), id);
   }
 
-  protected ValidationMessage addValidationMessage(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, String msg, IssueSeverity theSeverity, Source theSource, String id) {
+  protected ValidationMessage addValidationMessage(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, String msg, IssueSeverity theSeverity, Source theSource, String id) {
     ValidationMessage validationMessage = new ValidationMessage(theSource, type, line, col, path, msg, theSeverity).setMessageId(id);
     validationMessage.setRuleDate(ruleDate);
-    if (doingLevel(theSeverity) && !hasMessage(errors, validationMessage) && checkMsgId(id, validationMessage)) {
-      noteContext(validationMessage);
+    if (doingLevel(frame, theSeverity) && !hasMessage(errors, validationMessage)) {
+      noteContext(frame, validationMessage);
       errors.add(validationMessage);
     }
     return validationMessage;
@@ -713,17 +858,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     return false;
   }
 
-  public boolean checkMsgId(String id, ValidationMessage vm) {
-    if (id != null && validationControl.containsKey(id)) {
-      ValidationControl control = validationControl.get(id);
-      if (control.level != null) {
-        vm.setLevel(control.level);
-      }
-      return control.isAllowed();
-    }
-    return true;
-  }
-
   /**
    * Test a rule and add a {@link IssueSeverity#WARNING} validation message if the validation fails
    *
@@ -731,15 +865,13 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean txWarning(List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
+  protected boolean txWarning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String nmsg = context.formatMessage(msg, theMessageArguments);
       ValidationMessage vmsg = new ValidationMessage(Source.TerminologyEngine, type, line, col, path, nmsg, IssueSeverity.WARNING).setTxLink(txLink).setMessageId(idForMessage(msg, nmsg)).setDiagnostics(diagnostics);
       vmsg.setRuleDate(ruleDate);
-      if (checkMsgId(msg, vmsg)) {
-        noteContext(vmsg);
-        errors.add(vmsg);
-      }
+      noteContext(frame, vmsg);
+      errors.add(vmsg);
     }
     return thePass;
 
@@ -780,58 +912,56 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean txWarningForLaterRemoval(Object location, List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
+  protected boolean txWarningForLaterRemoval(ValidationFrame frame, Object location, List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String nmsg = context.formatMessage(msg, theMessageArguments);
       ValidationMessage vmsg = new ValidationMessage(Source.TerminologyEngine, type, line, col, path, nmsg, IssueSeverity.WARNING).setTxLink(txLink).setDiagnostics(diagnostics).setMessageId(msg);
       vmsg.setRuleDate(ruleDate);
-      if (checkMsgId(msg, vmsg)) {
-        noteContext(vmsg);
-        errors.add(vmsg);
-      }
-      trackedMessages.add(new TrackedLocationRelatedMessage(location, vmsg));
+      noteContext(frame, vmsg);
+      errors.add(vmsg);
+      frame.getTrackedMessages().add(new TrackedLocationRelatedMessage(location, vmsg));
     }
     return thePass;
 
   }
 
-  protected void removeTrackedMessagesForLocation(List<ValidationMessage> errors, Object location, String path) {
+  protected void removeTrackedMessagesForLocation(ValidationFrame frame, List<ValidationMessage> errors, Object location, String path) {
     List<TrackedLocationRelatedMessage> messages = new ArrayList<>();
-    for (TrackedLocationRelatedMessage m : trackedMessages) {
+    for (TrackedLocationRelatedMessage m : frame.getTrackedMessages()) {
       if (m.getLocation() == location) {
         messages.add(m);
-        messagesToRemove.add(m.getVmsg());
+        frame.getMessagesToRemove().add(m.getVmsg());
       }
     }
-    trackedMessages.removeAll(messages);
+    frame.getTrackedMessages().removeAll(messages);
   }
 
-  protected boolean warningOrError(boolean isError, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, String msg, Object... theMessageArguments) {
-    return warningOrError(isError, errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), thePass, msg, theMessageArguments);
+  protected boolean warningOrError(ValidationFrame frame, boolean isError, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, String msg, Object... theMessageArguments) {
+    return warningOrError(frame, isError, errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), thePass, msg, theMessageArguments);
   }
 
-  protected boolean warningOrError(boolean isError, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
+  protected boolean warningOrError(ValidationFrame frame, boolean isError, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
     if (!thePass && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String nmsg = context.formatMessage(msg, theMessageArguments);
       IssueSeverity lvl = isError ? IssueSeverity.ERROR : IssueSeverity.WARNING;
-      if (doingLevel(lvl)) {
-        addValidationMessage(errors, ruleDate, type, line, col, path, nmsg, lvl, msg);
+      if (doingLevel(frame, lvl)) {
+        addValidationMessage(frame, errors, ruleDate, type, line, col, path, nmsg, lvl, msg);
       }
     }
     return thePass;
 
   }
 
-  protected boolean hintOrError(boolean isError, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, String msg, Object... theMessageArguments) {
-    return hintOrError(isError, errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), thePass, msg, theMessageArguments);
+  protected boolean hintOrError(ValidationFrame frame, boolean isError, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, String msg, Object... theMessageArguments) {
+    return hintOrError(frame, isError, errors, ruleDate, type, stack.line(), stack.col(), stack.getLiteralPath(), thePass, msg, theMessageArguments);
   }
 
-  protected boolean hintOrError(boolean isError, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
+  protected boolean hintOrError(ValidationFrame frame, boolean isError, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
     if (!thePass && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String nmsg = context.formatMessage(msg, theMessageArguments);
       IssueSeverity lvl = isError ? IssueSeverity.ERROR : IssueSeverity.INFORMATION;
-      if (doingLevel(lvl)) {
-        addValidationMessage(errors, ruleDate, type, line, col, path, nmsg, lvl, msg);
+      if (doingLevel(frame, lvl)) {
+        addValidationMessage(frame, errors, ruleDate, type, line, col, path, nmsg, lvl, msg);
       }
     }
     return thePass;
@@ -845,11 +975,11 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean warning(List<ValidationMessage> errors, String ruleDate, IssueType type, List<String> pathParts, boolean thePass, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(CommaSeparatedStringBuilder.join(".", pathParts), theMessage)) {
+  protected boolean warning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, List<String> pathParts, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(CommaSeparatedStringBuilder.join(".", pathParts), theMessage)) {
       String path = toPath(pathParts);
       String message = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, message, IssueSeverity.WARNING, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, message, IssueSeverity.WARNING, theMessage);
     }
     return thePass;
   }
@@ -861,18 +991,18 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean warning(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
+  protected boolean warning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String message = context.formatMessage(msg, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, message, IssueSeverity.WARNING, msg);
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, message, IssueSeverity.WARNING, msg);
     }
     return thePass;
   }
 
-  protected boolean warning(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, List<ValidationMessage> details, String msg, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
+  protected boolean warning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, List<ValidationMessage> details, String msg, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String message = context.formatMessage(msg, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, message, IssueSeverity.WARNING, msg).setSliceInfo(details);
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, message, IssueSeverity.WARNING, msg).setSliceInfo(details);
     }
     return thePass;
   }
@@ -884,12 +1014,12 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean warningOrHint(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, boolean warning, String msg, Object... theMessageArguments) {
+  protected boolean warningOrHint(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, boolean warning, String msg, Object... theMessageArguments) {
     if (!thePass && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String message = context.formatMessage(msg, theMessageArguments);
       IssueSeverity lvl = warning ? IssueSeverity.WARNING : IssueSeverity.INFORMATION;
-      if  (doingLevel(lvl)) {
-        addValidationMessage(errors, ruleDate, type, -1, -1, path, message, lvl, null);
+      if  (doingLevel(frame, lvl)) {
+        addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, message, lvl, null);
       }
     }
     return thePass;
@@ -902,9 +1032,9 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean warningHtml(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg, String html) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(path, msg)) {
-      addValidationMessage(errors, ruleDate, type, path, msg, html, IssueSeverity.WARNING, null);
+  protected boolean warningHtml(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg, String html) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg)) {
+      addValidationMessage(frame, errors, ruleDate, type, path, msg, html, IssueSeverity.WARNING, null);
     }
     return thePass;
   }
@@ -916,10 +1046,10 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean warningHtml(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg, String html, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
+  protected boolean warningHtml(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg, String html, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String nmsg = context.formatMessage(msg, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, path, nmsg, html, IssueSeverity.WARNING, msg);
+      addValidationMessage(frame, errors, ruleDate, type, path, nmsg, html, IssueSeverity.WARNING, msg);
     }
     return thePass;
   }
@@ -932,10 +1062,10 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean suppressedwarning(List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
+  protected boolean suppressedwarning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String nmsg = context.formatMessage(msg, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, line, col, path, nmsg, IssueSeverity.INFORMATION, msg);
+      addValidationMessage(frame, errors, ruleDate, type, line, col, path, nmsg, IssueSeverity.INFORMATION, msg);
     }
     return thePass;
 
@@ -948,11 +1078,11 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean suppressedwarning(List<ValidationMessage> errors, String ruleDate, IssueType type, List<String> pathParts, boolean thePass, String theMessage, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(CommaSeparatedStringBuilder.join(".", pathParts), theMessage)) {
+  protected boolean suppressedwarning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, List<String> pathParts, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(CommaSeparatedStringBuilder.join(".", pathParts), theMessage)) {
       String path = toPath(pathParts);
       String message = context.formatMessage(theMessage, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, message, IssueSeverity.INFORMATION, theMessage);
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, message, IssueSeverity.INFORMATION, theMessage);
     }
     return thePass;
   }
@@ -964,9 +1094,9 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean suppressedwarning(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg) {
-    if (!thePass && doingWarnings()) {
-      addValidationMessage(errors, ruleDate, type, -1, -1, path, msg, IssueSeverity.INFORMATION, null);
+  protected boolean suppressedwarning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg) {
+    if (!thePass && doingWarnings(frame)) {
+      addValidationMessage(frame, errors, ruleDate, type, -1, -1, path, msg, IssueSeverity.INFORMATION, null);
     }
     return thePass;
   }
@@ -978,26 +1108,25 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean suppressedwarning(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg, String html) {
-    if (!thePass && doingWarnings()) {
+  protected boolean suppressedwarning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg, String html) {
+    if (!thePass && doingWarnings(frame)) {
       IssueSeverity severity = IssueSeverity.INFORMATION;
-      addValidationMessage(errors, ruleDate, type, path, msg, html, severity, null);
+      addValidationMessage(frame, errors, ruleDate, type, path, msg, html, severity, null);
     }
     return thePass;
   }
 
-  protected void addValidationMessage(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, String msg, String html, IssueSeverity theSeverity, String id) {
-    ValidationMessage vm = new ValidationMessage(settings.getSource(), type, -1, -1, path, msg, html, theSeverity);
+  protected void addValidationMessage(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, String msg, String html, IssueSeverity theSeverity, String id) {
+    ValidationMessage vm = new ValidationMessage(messageSource(), type, -1, -1, path, msg, html, theSeverity);
     vm.setRuleDate(ruleDate);
-    if (checkMsgId(id, vm)) {
-      if (doingLevel(theSeverity)) {
-        noteContext(vm);
-        errors.add(vm.setMessageId(id));
-      }
+    if (doingLevel(frame, theSeverity)) {
+      noteContext(frame, vm);
+      errors.add(vm.setMessageId(id));
     }
   }
 
-  protected void noteContext(ValidationMessage vm) {
+  protected void noteContext(ValidationFrame frame, ValidationMessage vm) {
+    String validationContext = frame.getValidationContext();
     if (validationContext != null) {
       vm.setValidationContext(validationContext);
     }
@@ -1010,16 +1139,16 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    *          Set this parameter to <code>false</code> if the validation does not pass
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
-  protected boolean suppressedwarning(List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg, String html, Object... theMessageArguments) {
-    if (!thePass && doingWarnings() && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
+  protected boolean suppressedwarning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, String path, boolean thePass, String msg, String html, Object... theMessageArguments) {
+    if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String nmsg = context.formatMessage(msg, theMessageArguments);
-      addValidationMessage(errors, ruleDate, type, path, nmsg, html, IssueSeverity.INFORMATION, msg);
+      addValidationMessage(frame, errors, ruleDate, type, path, nmsg, html, IssueSeverity.INFORMATION, msg);
     }
     return thePass;
   }
 
 
-  protected ValueSet resolveBindingReference(DomainResource ctxt, String reference, org.hl7.fhir.model.core.Element refCtxt, String uri, Resource src) {
+  protected ValueSet resolveBindingReference(ValidationFrame frame, DomainResource ctxt, String reference, org.hl7.fhir.model.core.Element refCtxt, String uri, Resource src) {
     if (reference != null) {
       if (reference.equals("http://www.rfc-editor.org/bcp/bcp13.txt")) {
         reference = "http://hl7.org/fhir/ValueSet/mimetypes";
@@ -1044,7 +1173,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
           fr = new ImplicitValueSets(context.getExpansionParameters()).generateImplicitValueSet(reference);
         }
 
-        timeTracker.tx(t, "vs "+uri);
+        frame.getTimeTracker().tx(t, "vs "+uri);
         return fr;
       }
     } else
@@ -1056,11 +1185,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     if (isBlank(uri)) {
       return ref;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] up = uri.split("\\/");
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] rp = ref.split("\\/");
     if (context.getResourceNames().contains(up[up.length - 2]) && context.getResourceNames().contains(rp[0])) {
       StringBuilder b = new StringBuilder();
@@ -1105,7 +1230,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     return null;
   }
 
-  protected Element resolveInBundle(Element bundle, String ref, String fullUrl, String type, String id, NodeStack stack, List<ValidationMessage> errors, String name, Element source, boolean isWarning, boolean isNLLink) {
+  protected Element resolveInBundle(ValidationFrame frame, Element bundle, String ref, String fullUrl, String type, String id, NodeStack stack, List<ValidationMessage> errors, String name, Element source, boolean isWarning, boolean isNLLink) {
     BundleIndex index = BundleIndex.forBundle(bundle);
 
     String fragment = null;
@@ -1121,42 +1246,38 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
         // if this something we complain about?
         // not if it's in a package, or it looks like a restful URL and it's one of the canonical resource types
         boolean ok = context.hasResource(Resource.class, ref);
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //Regex sourced from URI_REGEX_XVER configured at initialization; known FHIR resource name alternation
         boolean refMatchesUrl = urlPattern.matcher(ref).matches();
         if (!ok && refMatchesUrl) {
           String tt = extractResourceType(ref);
           ok = cu.isCanonicalResource(tt);
         }
-        if (!ok && stack != null && !session.getSessionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
-          source.setUserData(UserDataNames.validation_bundle_error, session.getSessionId());
-          hintOrError(!isWarning, errors, NO_RULE_DATE, IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND, ref, name);
+        if (!ok && stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
+          source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+          hintOrError(frame, !isWarning, errors, NO_RULE_DATE, IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND, ref, name);
         }
         return null;
       } else if (el.size() == 1) {
         if (fragment != null) {
-          int i = countFragmentMatches(el.get(0), fragment); // todo (GDG Sept 2026): should this pass in NodeStack?
+          int i = countFragmentMatches(frame, el.get(0), fragment); // todo (GDG Sept 2026): should this pass in NodeStack?
           if (i == 0) {
-            source.setUserData(UserDataNames.validation_bundle_error, session.getSessionId());
-            hintOrError(isNLLink, errors, NO_RULE_DATE, IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_FRAGMENT, ref, fragment, name);
+            source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+            hintOrError(frame, isNLLink, errors, NO_RULE_DATE, IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_FRAGMENT, ref, fragment, name);
           } else if (i > 1) {
-            source.setUserData(UserDataNames.validation_bundle_error, session.getSessionId());
-            rule(errors, "2023-11-15", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_FOUND_MULTIPLE_FRAGMENT, i, ref, fragment, name);
+            source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+            rule(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_FOUND_MULTIPLE_FRAGMENT, i, ref, fragment, name);
           }
         }
         return el.get(0);
       } else {
-        if (stack != null && !session.getSessionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
-          source.setUserData(UserDataNames.validation_bundle_error, session.getSessionId());
-          rule(errors, "2023-11-15", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_FOUND_MULTIPLE, el.size(), ref, name);
+        if (stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
+          source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+          rule(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_FOUND_MULTIPLE, el.size(), ref, name);
         }
         return null;
       }
     } else {
       // split into base, type, and id
       String u = null;
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //Regex sourced from URI_REGEX_XVER configured at initialization; known FHIR resource name alternation
       boolean fullUrlMatchesUrl = fullUrl != null && urlPattern.matcher(fullUrl).matches();
       if (fullUrlMatchesUrl && fullUrl.endsWith(type + "/" + id)) {
         u = fullUrl.substring(0, fullUrl.length() - (type + "/" + id).length()) + ref;
@@ -1167,15 +1288,13 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
         if (el.size() == 1) {
           return el.get(0);
         } else {
-          if (stack != null && !session.getSessionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
-            source.setUserData(UserDataNames.validation_bundle_error, session.getSessionId());
-            rule(errors, "2023-11-15", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_FOUND_MULTIPLE, el.size(), ref, name);
+          if (stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
+            source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+            rule(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_FOUND_MULTIPLE, el.size(), ref, name);
           }
           return null;
         }
       } else {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] parts = ref.split("\\/");
         if (parts.length >= 2) {
           String t = parts[0];
@@ -1191,29 +1310,29 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
               if (!VersionUtilities.isR4Plus(context.getFHIRVersion())) {
                 if (el.size() == 1) {
                   return el.get(0);
-                } else if (stack != null && !session.getSessionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
-                  source.setUserData(UserDataNames.validation_bundle_error, session.getSessionId());
+                } else if (stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
+                  source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
                   if (u == null) {
-                    rulePlural(errors, "2023-11-15", IssueType.INVALID, stack, false, el.size(), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_CANNOT, ref, name, CommaSeparatedStringBuilder.join(",", Utilities.sorted(tl)), fullUrl);
+                    rulePlural(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, el.size(), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_CANNOT, ref, name, CommaSeparatedStringBuilder.join(",", Utilities.sorted(tl)), fullUrl);
                   } else {
-                    rulePlural(errors, "2023-11-15", IssueType.INVALID, stack, false, el.size(), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_APPARENT, ref, name, u, CommaSeparatedStringBuilder.join(",", Utilities.sorted(tl)));
+                    rulePlural(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, el.size(), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_APPARENT, ref, name, u, CommaSeparatedStringBuilder.join(",", Utilities.sorted(tl)));
                   }
                 }
-              } else if (stack != null && !session.getSessionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
+              } else if (stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
                 if (ALLOW_TRANSIENT_BASE_REFERENCES && isTransientUrl(fullUrl) && el.size() == 1 && isTransientUrl(el.get(0).getNamedChildValue(FULL_URL, false))) {
                   return el.get(0);
                 }
-                source.setUserData(UserDataNames.validation_bundle_error, session.getSessionId());
+                source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
                 if (u == null) {
-                  rulePlural(errors, "2023-11-15", IssueType.INVALID, stack, false, el.size(), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_CANNOT, ref, name, CommaSeparatedStringBuilder.join(",", Utilities.sorted(tl)), fullUrl);
+                  rulePlural(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, el.size(), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_CANNOT, ref, name, CommaSeparatedStringBuilder.join(",", Utilities.sorted(tl)), fullUrl);
                 } else {
-                  rulePlural(errors, "2023-11-15", IssueType.INVALID, stack, false, el.size(), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_APPARENT, ref, name, u, CommaSeparatedStringBuilder.join(",", Utilities.sorted(tl)));
+                  rulePlural(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, el.size(), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_APPARENT, ref, name, u, CommaSeparatedStringBuilder.join(",", Utilities.sorted(tl)));
                 }
               }
             } else {
-              if (stack != null && !session.getSessionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
-                source.setUserData(UserDataNames.validation_bundle_error, session.getSessionId());
-                hintOrError(!isWarning, errors, NO_RULE_DATE, IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND, ref, name);
+              if (stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
+                source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+                hintOrError(frame, !isWarning, errors, NO_RULE_DATE, IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND, ref, name);
               }
             }
           }
@@ -1251,8 +1370,8 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     return result;
   }
 
-  protected List<Element> getFragmentMatches(Element element, String fragment, NodeStack stack) {
-    List<Element> result = getFragmentMatches(element, fragment);
+  protected List<Element> getFragmentMatches(ValidationFrame frame, Element element, String fragment, NodeStack stack) {
+    List<Element> result = getFragmentMatches(frame, element, fragment);
     if (element.isResource() && element.hasParentForValidator()) {
       Element bnd = getElementBundle(element);
       if (bnd != null) {
@@ -1270,8 +1389,8 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     return result;
   }
 
-  protected int countFragmentMatches(Element element, String fragment, NodeStack stack) {
-    int count = countFragmentMatches(element, fragment);
+  protected int countFragmentMatches(ValidationFrame frame, Element element, String fragment, NodeStack stack) {
+    int count = countFragmentMatches(frame, element, fragment);
     if (count == 0 && element.isResource() && element.hasParentForValidator()) {
       Element bnd = getElementBundle(element);
       if (bnd != null) {
@@ -1344,18 +1463,26 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    * doesn't change while the element is being validated
    */
   @SuppressWarnings("unchecked")
-  protected List<FragmentMatch> findFragmentMatches(Element element, String fragment) {
+  protected List<FragmentMatch> findFragmentMatches(ValidationFrame frame, Element element, String fragment) {
     Map<String, List<FragmentMatch>> index = null;
-    if (session.getSessionId().equals(element.getUserString(UserDataNames.VALIDATION_FRAGMENT_INDEX_ID))) {
+    if (frame.getExecutionId().equals(element.getUserString(UserDataNames.VALIDATION_FRAGMENT_INDEX_ID))) {
       index = (Map<String, List<FragmentMatch>>) element.getUserData(UserDataNames.VALIDATION_FRAGMENT_INDEX);
     }
     if (index == null) {
       index = new HashMap<String, List<FragmentMatch>>();
       indexFragments(index, element, "");
       element.setUserData(UserDataNames.VALIDATION_FRAGMENT_INDEX, index);
-      element.setUserData(UserDataNames.VALIDATION_FRAGMENT_INDEX_ID, session.getSessionId());
+      element.setUserData(UserDataNames.VALIDATION_FRAGMENT_INDEX_ID, frame.getExecutionId());
     }
     List<FragmentMatch> res = index.get(fragment);
+    if (res == null) {
+      // as a browser looks for it: as written, and then percent-decoded (generated hrefs are escaped, so #a%20b is
+      // the anchor "a b")
+      String decoded = Utilities.percentDecode(fragment);
+      if (!decoded.equals(fragment)) {
+        res = index.get(decoded);
+      }
+    }
     return res == null ? new ArrayList<FragmentMatch>() : res;
   }
 
@@ -1402,9 +1529,9 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     list.add(match);
   }
 
-  protected List<Element> getFragmentMatches(Element element, String fragment) {
+  protected List<Element> getFragmentMatches(ValidationFrame frame, Element element, String fragment) {
     List<Element> result = new ArrayList<>();
-    for (FragmentMatch match : findFragmentMatches(element, fragment)) {
+    for (FragmentMatch match : findFragmentMatches(frame, element, fragment)) {
       if (match.getKind() == FragmentMatchKind.ELEMENT_ID) {
         result.add(match.getElement());
       }
@@ -1412,9 +1539,9 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     return result;
   }
 
-  protected int countFragmentMatches(Element element, String fragment) {
+  protected int countFragmentMatches(ValidationFrame frame, Element element, String fragment) {
     int count = 0;
-    for (FragmentMatch match : findFragmentMatches(element, fragment)) {
+    for (FragmentMatch match : findFragmentMatches(frame, element, fragment)) {
       // an anchor name is not an id, and this counts ids
       if (match.getKind() != FragmentMatchKind.XHTML_NAME) {
         count++;
@@ -1424,13 +1551,11 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
   }
 
   protected String extractResourceType(String ref) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p = ref.split("\\/");
     return p[p.length -2];
   }
 
-  protected IndexedElement getFromBundle(Element bundle, String ref, String fullUrl, List<ValidationMessage> errors, String path, String type, boolean isTransaction, BooleanHolder bh) {
+  protected IndexedElement getFromBundle(ValidationFrame frame, Element bundle, String ref, String fullUrl, List<ValidationMessage> errors, String path, String type, boolean isTransaction, BooleanHolder bh) {
     String targetUrl;
     String version = "";
     String resourceType = null;
@@ -1445,30 +1570,26 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     } else if (fullUrl == null) {
       //This isn't a problem for signatures - if it's a signature, we won't have a resolution for a relative reference.  For anything else, this is an error
       // but this rule doesn't apply for batches or transactions
-      rule(errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, Utilities.existsInList(type, "batch-response", "transaction-response") || path.startsWith("Bundle.signature"), I18nConstants.BUNDLE_BUNDLE_FULLURL_MISSING);
+      rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, Utilities.existsInList(type, "batch-response", "transaction-response") || path.startsWith("Bundle.signature"), I18nConstants.BUNDLE_BUNDLE_FULLURL_MISSING);
       return null;
 
     } else if (StringUtils.countMatches(ref, '/') != 1 && StringUtils.countMatches(ref, '/') != 3) {
       if (isTransaction) {
-        rule(errors, NO_RULE_DATE, IssueType.INVALID, -1, -1, path, isSearchUrl(context, ref), I18nConstants.REFERENCE_REF_FORMAT1, ref);
+        rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, -1, -1, path, isSearchUrl(context, ref), I18nConstants.REFERENCE_REF_FORMAT1, ref);
       } else {
-        rule(errors, NO_RULE_DATE, IssueType.INVALID, -1, -1, path, false, I18nConstants.REFERENCE_REF_FORMAT2, ref);
+        rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, -1, -1, path, false, I18nConstants.REFERENCE_REF_FORMAT2, ref);
       }
       return null;
 
     } else {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //Regex sourced from URI_REGEX_XVER configured at initialization; known FHIR resource name alternation
       boolean fullUrlIsRestful = urlPattern.matcher(fullUrl).matches();
       if (!fullUrlIsRestful) {
         // the bundle resolution rules only define how to resolve a relative reference against a RESTful fullUrl (or, in a
         // batch/transaction, against the base of the server it is sent to, which we don't know). So it can't be resolved here
-        hint(errors, "2025-04-08", IssueType.INFORMATIONAL, -1, -1, path, false, I18nConstants.REFERENCE_REF_REL_UNSOLVEABLE, ref);
+        hint(frame, errors, "2025-04-08", IssueType.INFORMATIONAL, -1, -1, path, false, I18nConstants.REFERENCE_REF_REL_UNSOLVEABLE, ref);
         targetUrl = null;
       } else {
         String base = "";
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] parts = fullUrl.split("/");
         for (int i = 0; i < parts.length - 2; i++) {
           base = base + parts[i] + "/";
@@ -1476,8 +1597,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
 
         if (ref.contains("/_history/")) {
           version = ref.substring(ref.indexOf("/_history/") + 10);
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] refBaseParts = ref.substring(0, ref.indexOf("/_history/")).split("/");
           resourceType = refBaseParts[0];
           targetUrl = base + resourceType + "/" + refBaseParts[1];
@@ -1495,7 +1614,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       for (Element we : candidates) {
         Element r = we.getNamedChild(RESOURCE, false);
         if (r != null) {
-          rule(errors, NO_RULE_DATE, IssueType.FORBIDDEN, -1, -1, path, match == null, I18nConstants.BUNDLE_BUNDLE_MULTIPLEMATCHES, ref);
+          rule(frame, errors, NO_RULE_DATE, IssueType.FORBIDDEN, -1, -1, path, match == null, I18nConstants.BUNDLE_BUNDLE_MULTIPLEMATCHES, ref);
           match = r;
           matchEntry = we;
         }
@@ -1509,19 +1628,17 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
           Element r = we.getNamedChild(RESOURCE, false);
           if (r != null) {
             Element meta = r.getNamedChild(META, false);
-            warning(errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, meta != null && meta.getNamedChildValue(VERSION_ID, false) != null, I18nConstants.BUNDLE_BUNDLE_FULLURL_NEEDVERSION, targetUrl);
+            warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, meta != null && meta.getNamedChildValue(VERSION_ID, false) != null, I18nConstants.BUNDLE_BUNDLE_FULLURL_NEEDVERSION, targetUrl);
           }
         }
       }
     }
 
     if (match != null && resourceType != null)
-      bh.see(rule(errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, match.getType().equals(resourceType), I18nConstants.REFERENCE_REF_RESOURCETYPE, ref, match.getType()));
+      bh.see(rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, match.getType().equals(resourceType), I18nConstants.REFERENCE_REF_RESOURCETYPE, ref, match.getType()));
     if (match == null) {
-      warning(errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, !ref.startsWith("urn"), I18nConstants.BUNDLE_BUNDLE_NOT_LOCAL, ref);
+      warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, !ref.startsWith("urn"), I18nConstants.BUNDLE_BUNDLE_NOT_LOCAL, ref);
       if (!Utilities.isAbsoluteUrl(ref)) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] p = ref.split("\\/");
         List<Element> ml = null;
         if (p.length >= 2 && context.getResourceNamesAsSet().contains(p[0]) && Utilities.isValidId(p[1])) {
@@ -1529,17 +1646,17 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
         }
         if (ml != null) {
           if (ml.size() > 1) {
-            warning(errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, false, I18nConstants.BUNDLE_POSSSIBLE_MATCHES, ref, targetUrl == null ? ref : targetUrl);
+            warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, false, I18nConstants.BUNDLE_POSSSIBLE_MATCHES, ref, targetUrl == null ? ref : targetUrl);
           }
           for (Element e : ml) {
             String fu = e.getChildValue(FULL_URL);
             int i = index.getEntryIndex(e);
             if (targetUrl == null) {
-              warning(errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, false, I18nConstants.BUNDLE_BUNDLE_POSSIBLE_MATCH_NOT_RESTFUL, i, ref, fullUrl);
+              warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, false, I18nConstants.BUNDLE_BUNDLE_POSSIBLE_MATCH_NOT_RESTFUL, i, ref, fullUrl);
             } else if (fu == null) {
-              warning(errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, false, I18nConstants.BUNDLE_BUNDLE_POSSIBLE_MATCH_NO_FU, i, ref, targetUrl);
+              warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, false, I18nConstants.BUNDLE_BUNDLE_POSSIBLE_MATCH_NO_FU, i, ref, targetUrl);
             } else {
-              warning(errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, false, I18nConstants.BUNDLE_BUNDLE_POSSIBLE_MATCH_WRONG_FU, i, ref, fu, targetUrl);
+              warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, false, I18nConstants.BUNDLE_BUNDLE_POSSIBLE_MATCH_WRONG_FU, i, ref, fu, targetUrl);
             }
           }
         }
@@ -1576,8 +1693,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       if (nameValuePair.getName() == null) {
         return false;
       }
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: Matcher.matches() on SEARCH_URL_PARAM_NAME which has been independently reviewed
       boolean nameIsValid = SEARCH_URL_PARAM_NAME.matcher(nameValuePair.getName()).matches();
       if (!nameIsValid) {
         return false;
@@ -1585,18 +1700,12 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       if (nameValuePair.getValue() == null) {
         return false;
       }
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: Matcher.matches() on SEARCH_URL_PARAM_VALUE which has been independently reviewed
       boolean valueIsValid = SEARCH_URL_PARAM_VALUE.matcher(nameValuePair.getValue()).matches();
       if (!valueIsValid) {
         return false;
       }
     }
     return true;
-  }
-
-  public Map<String, ValidationControl> getValidationControl() {
-    return validationControl;
   }
 
   public XVerExtensionStatus xverStatus(String url) {
@@ -1619,20 +1728,20 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     return xverManager.getElementId(url);
   }
 
-  public StructureDefinition getXverExt(StructureDefinition profile, List<ValidationMessage> errors, String url) {
+  public StructureDefinition getXverExt(ValidationFrame frame, StructureDefinition profile, List<ValidationMessage> errors, String url) {
     if (isXverUrl(url)) {
       switch (xverStatus(url)) {
         case BadVersion:
-          rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getId(), false, I18nConstants.EXTENSION_EXT_VERSION_INVALID, url, xverVersion(url));
+          rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getId(), false, I18nConstants.EXTENSION_EXT_VERSION_INVALID, url, xverVersion(url));
           return null;
         case Unknown:
-          rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getId(), false, I18nConstants.EXTENSION_EXT_VERSION_INVALIDID, url, xverElementId(url));
+          rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getId(), false, I18nConstants.EXTENSION_EXT_VERSION_INVALIDID, url, xverElementId(url));
           return null;
         case Invalid:
-          rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getId(), false, I18nConstants.EXTENSION_EXT_VERSION_NOCHANGE, url, xverElementId(url));
+          rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getId(), false, I18nConstants.EXTENSION_EXT_VERSION_NOCHANGE, url, xverElementId(url));
           return null;
         case NotAllowed:
-          rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getId(), false, I18nConstants.EXTENSION_EXT_VERSION_NOTALLOWED, url, xverElementId(url));
+          rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getId(), false, I18nConstants.EXTENSION_EXT_VERSION_NOTALLOWED, url, xverElementId(url));
           return null;
         case Valid:
           StructureDefinition defn = xverDefn(url);
@@ -1640,7 +1749,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
           context.getManager().cacheResource(defn);
           return defn;
         default:
-          rule(errors, NO_RULE_DATE, IssueType.INVALID, profile.getId(), false, I18nConstants.EXTENSION_EXT_VERSION_INTERNAL, url);
+          rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, profile.getId(), false, I18nConstants.EXTENSION_EXT_VERSION_INTERNAL, url);
           return null;
       }
     } else {
@@ -1648,23 +1757,23 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     }
   }
 
-  public StructureDefinition getXverExt(List<ValidationMessage> errors, String path, Element element, String url, BooleanHolder errored) {
+  public StructureDefinition getXverExt(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, String url, BooleanHolder errored) {
     if (isXverUrl(url)) {
       switch (xverStatus(url)) {
         case BadVersion:
-          rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXTENSION_EXT_VERSION_INVALID, url, xverVersion(url));
+          rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXTENSION_EXT_VERSION_INVALID, url, xverVersion(url));
           errored.set(true);
           break;
         case Unknown:
-          rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXTENSION_EXT_VERSION_INVALIDID, url, xverElementId(url));
+          rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXTENSION_EXT_VERSION_INVALIDID, url, xverElementId(url));
           errored.set(true);
           break;
         case Invalid:
-          rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXTENSION_EXT_VERSION_NOCHANGE, url, xverElementId(url));
+          rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXTENSION_EXT_VERSION_NOCHANGE, url, xverElementId(url));
           errored.set(true);
           break;
         case NotAllowed:
-          rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXTENSION_EXT_VERSION_NOTALLOWED, url, xverElementId(url));
+          rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXTENSION_EXT_VERSION_NOTALLOWED, url, xverElementId(url));
           errored.set(true);
           break;
         case Valid:
@@ -1673,7 +1782,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
           context.getManager().cacheResource(ex);
           return ex;
         default:
-          rule(errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXTENSION_EXT_VERSION_INTERNAL, url);
+          rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXTENSION_EXT_VERSION_INTERNAL, url);
           errored.set(true);
           break;
       }
@@ -1683,17 +1792,16 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
 
 
 
-  @Override
-  public Resource loadContainedResource(List<ValidationMessage> errors, String path, Element resource, String id, Class<? extends Resource> class1) throws FHIRException {
+  public Resource loadContainedResource(ValidationFrame frame, List<ValidationMessage> errors, String path, Element resource, String id, Class<? extends Resource> class1) throws FHIRException {
     for (Element contained : resource.getChildren("contained")) {
       if (contained.getIdBase().equals(id)) {
-        return loadFoundResource(errors, path, contained, class1);
+        return loadFoundResource(frame, errors, path, contained, class1);
       }
     }
     return null;
   }
 
-  protected Resource loadFoundResource(List<ValidationMessage> errors, String path, Element resource, Class<? extends Resource> class1) throws FHIRException {
+  protected Resource loadFoundResource(ValidationFrame frame, List<ValidationMessage> errors, String path, Element resource, Class<? extends Resource> class1) throws FHIRException {
     try {
       FhirPublication v = FhirPublication.fromCode(context.getFHIRVersion());
       ByteArrayOutputStream bs = new ByteArrayOutputStream();
@@ -1702,7 +1810,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       Resource rN = null;
       switch (v) {
         case DSTU1:
-          rule(errors, NO_RULE_DATE, IssueType.INVALID, resource.line(), resource.col(), path, false, I18nConstants.UNSUPPORTED_VERSION_R1, resource.getIdBase());
+          rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, resource.line(), resource.col(), path, false, I18nConstants.UNSUPPORTED_VERSION_R1, resource.getIdBase());
           return null; // this can't happen
         case DSTU2:
           org.hl7.fhir.dstu2.model.Resource r2 = new org.hl7.fhir.dstu2.formats.JsonParser().parse(json);
@@ -1734,7 +1842,7 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
       if (class1.isInstance(rN))
         return (Resource) rN;
       else {
-        rule(errors, NO_RULE_DATE, IssueType.INVALID, resource.line(), resource.col(), path, false, I18nConstants.REFERENCE_REF_WRONGTARGET_LOAD, resource.getIdBase(), class1.toString(), rN.fhirType());
+        rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, resource.line(), resource.col(), path, false, I18nConstants.REFERENCE_REF_WRONGTARGET_LOAD, resource.getIdBase(), class1.toString(), rN.fhirType());
         return null;
       }
 
@@ -1796,62 +1904,92 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
         url.startsWith("urn:oid:1.3.6.1.4.1.32473.") || url.startsWith("urn:oid:2.999.");
   }
 
-  protected boolean checkDefinitionStatus(List<ValidationMessage> errors, Element element, String path, StructureDefinition ex, CanonicalResource source, String type) {
+  /**
+   * Whether content with the status source has can depend on content with the status target has, without comment
+   * (DependencyStatus.canDependOn). When it isn't known what depends on it (no source), it is taken to be active
+   * content, but draft content is not reported (there is nothing to compare its status with)
+   */
+  private boolean statusCanDependOn(DependencyStatus source, DependencyStatus target) {
+    if (source == null) {
+      return target == DependencyStatus.ACTIVE || target == DependencyStatus.DRAFT;
+    }
+    return source.canDependOn(target);
+  }
+
+
+  /**
+   * Reports (as a hint, once per session for each definition) that source depends on a definition (ex) that it
+   * shouldn't, given the status of each - see statusCanDependOn. Separately, only experimental content can depend on
+   * experimental content, though that doesn't matter when what depends on it is deprecated, withdrawn or retired.
+   *
+   * Draft and experimental definitions are only reported when the settings ask for that (warnOnDraftOrExperimental,
+   * which validating for publication turns on)
+   */
+  protected boolean checkDefinitionStatus(ValidationFrame frame, List<ValidationMessage> errors, Element element, String path, StructureDefinition ex, CanonicalResource source, String type) {
     boolean ok = true;
     String vurl = ex.getVersionedUrl();
 
-    StandardsStatus standardsStatus = ExtensionUtilities.getStandardsStatus(ex);
+    DependencyStatus targetStatus = DependencyStatus.of(ex);
+    DependencyStatus sourceStatus = source == null ? null : DependencyStatus.of(source);
 
-    if (standardsStatus == StandardsStatus.DEPRECATED) {
-      if (!statusWarnings.contains(vurl+":DEPRECATED")) {
-        Extension ext = ex.getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS);
-        ext = ext == null || !ext.hasValue() ? null : ext.getValue().getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS_REASON);
-        String note = ext == null || !ext.hasValue() ? null : MarkDownProcessor.markdownToPlainText(ext.getValue().primitiveValue());
+    if (!statusCanDependOn(sourceStatus, targetStatus)) {
+      switch (targetStatus) {
+      case DEPRECATED:
+        if (!frame.getSession().getStatusWarnings().contains(vurl+":DEPRECATED")) {
+          Extension ext = ex.getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS);
+          ext = ext == null || !ext.hasValue() ? null : ext.getValue().getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS_REASON);
+          String note = ext == null || !ext.hasValue() ? null : MarkDownProcessor.markdownToPlainText(ext.getValue().primitiveValue());
 
-        statusWarnings.add(vurl+":DEPRECATED");
-        hint(errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false,
-          Utilities.noString(note) ? I18nConstants.MSG_DEPENDS_ON_DEPRECATED : I18nConstants.MSG_DEPENDS_ON_DEPRECATED_NOTE, type, vurl, note);
-      }
-    } else if (standardsStatus == StandardsStatus.WITHDRAWN) {
-      if (!statusWarnings.contains(vurl+":WITHDRAWN")) {
-        statusWarnings.add(vurl+":WITHDRAWN");
-        hint(errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_WITHDRAWN, type, vurl);
-      }
-    } else if (ex.getStatus() == PublicationStatus.RETIRED) {
-      if (!statusWarnings.contains(vurl+":RETIRED")) {
-        statusWarnings.add(vurl+":RETIRED");
-        hint(errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_RETIRED, type, vurl);
-      }
-    } else if (false && settings.isWarnOnDraftOrExperimental() && source != null) {
-      // for now, this is disabled; these warnings are just everywhere, and it's an intractible problem.
-      // working this through QA in IG publisher
-      if (ex.getExperimental() && !source.getExperimental()) {
-        if (!statusWarnings.contains(vurl+":Experimental")) {
-          statusWarnings.add(vurl+":Experimental");
-          hint(errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_EXPERIMENTAL, type, vurl);
+          frame.getSession().getStatusWarnings().add(vurl+":DEPRECATED");
+          hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false,
+            Utilities.noString(note) ? I18nConstants.MSG_DEPENDS_ON_DEPRECATED : I18nConstants.MSG_DEPENDS_ON_DEPRECATED_NOTE, type, vurl, note);
         }
-      } else if (ex.getStatus() == PublicationStatus.DRAFT && source.getStatus() != PublicationStatus.DRAFT) {
-        if (!statusWarnings.contains(vurl+":Draft")) {
-          statusWarnings.add(vurl+":Draft");
-          hint(errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_DRAFT, type, vurl);
+        break;
+      case WITHDRAWN:
+        if (!frame.getSession().getStatusWarnings().contains(vurl+":WITHDRAWN")) {
+          frame.getSession().getStatusWarnings().add(vurl+":WITHDRAWN");
+          hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_WITHDRAWN, type, vurl);
         }
+        break;
+      case RETIRED:
+        if (!frame.getSession().getStatusWarnings().contains(vurl+":RETIRED")) {
+          frame.getSession().getStatusWarnings().add(vurl+":RETIRED");
+          hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_RETIRED, type, vurl);
+        }
+        break;
+      case DRAFT:
+        if (frame.getSettings().isWarnOnDraftOrExperimental() && !DependencyStatus.isDraftSuppressed(ex, frame.getSettings()) && !frame.getSession().getStatusWarnings().contains(vurl+":Draft")) {
+          frame.getSession().getStatusWarnings().add(vurl+":Draft");
+          hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_DRAFT, type, vurl);
+        }
+        break;
+      default:
+        break;
+      }
+    }
+    // an example can use experimental content
+    if (frame.getSettings().isWarnOnDraftOrExperimental() && !frame.isExample() && source != null && ex.getExperimental() && !source.getExperimental()
+        && !sourceStatus.isEnded()) {
+      if (!frame.getSession().getStatusWarnings().contains(vurl+":Experimental")) {
+        frame.getSession().getStatusWarnings().add(vurl+":Experimental");
+        hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_EXPERIMENTAL, type, vurl);
       }
     }
     return ok;
   }
 
 
-  protected boolean bpCheck(List<ValidationMessage> errors, IssueType invalid, int line, int col, String literalPath, boolean test, String message, Object... theMessageArguments) {
-    if (settings.getBpWarnings() != null) {
-      switch (settings.getBpWarnings()) {
+  protected boolean bpCheck(ValidationFrame frame, List<ValidationMessage> errors, IssueType invalid, int line, int col, String literalPath, boolean test, String message, Object... theMessageArguments) {
+    if (frame.getSettings().getBpWarnings() != null) {
+      switch (frame.getSettings().getBpWarnings()) {
         case Error:
-          rule(errors, NO_RULE_DATE, invalid, line, col, literalPath, test, message, theMessageArguments);
+          rule(frame, errors, NO_RULE_DATE, invalid, line, col, literalPath, test, message, theMessageArguments);
           return test;
         case Warning:
-          warning(errors, NO_RULE_DATE, invalid, line, col, literalPath, test, message, theMessageArguments);
+          warning(frame, errors, NO_RULE_DATE, invalid, line, col, literalPath, test, message, theMessageArguments);
           return true;
         case Hint:
-          hint(errors, NO_RULE_DATE, invalid, line, col, literalPath, test, message, theMessageArguments);
+          hint(frame, errors, NO_RULE_DATE, invalid, line, col, literalPath, test, message, theMessageArguments);
           return true;
         default: // do nothing
           break;
@@ -1861,13 +1999,13 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
   }
 
 
-  protected boolean isKnownUsage(UsageContext usage) {
-    for (UsageContext t : settings.getUsageContexts()) {
+  protected boolean isKnownUsage(ValidationFrame frame, UsageContext usage) {
+    for (UsageContext t : frame.getSettings().getUsageContexts()) {
       if (usagesMatch(usage, t)) {
         return true;
       }
     }
-    return isJurisdictionUsage(usage);
+    return isJurisdictionUsage(frame, usage);
   }
 
   private static final String USAGE_CONTEXT_TYPE = "http://terminology.hl7.org/CodeSystem/usage-context-type";
@@ -1877,8 +2015,8 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
    * with the value a code from urn:iso:std:iso:3166 or the UN M49 code system (see ValueSet/jurisdiction).
    * It matches when any coding in the usage's value has the same system and code as the declared jurisdiction.
    */
-  private boolean isJurisdictionUsage(UsageContext usage) {
-    Coding j = settings.getJurisdiction();
+  private boolean isJurisdictionUsage(ValidationFrame frame, UsageContext usage) {
+    Coding j = frame.getSettings().getJurisdiction();
     if (j == null || !j.hasSystem() || !j.hasCode() || !JurisdictionUtilities.isJurisdiction(j.getSystem())) {
       return false;
     }
@@ -1898,8 +2036,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
 
   private boolean usagesMatch(UsageContext usage, UsageContext t) {
     if (usage.hasCode() && t.hasCode() && usage.hasValue() && t.hasValue()) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean codeMatches = usage.getCode().matches(t.getCode());
       if (codeMatches) {
         if (usage.getValue().fhirType().equals(t.getValue().fhirType())) {
@@ -1907,8 +2043,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
           case "CodeableConcept": 
             for (Coding uc : usage.getValueCodeableConcept().getCodingList()) {
               for (Coding tc : t.getValueCodeableConcept().getCodingList()) {
-                @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-                //False positive: not using String.matches
                 boolean codingMatches = uc.matches(tc);
                 if (codingMatches) {
                   return true;
@@ -1946,10 +2080,6 @@ public class BaseValidator implements IValidationContextResourceLoader, IMessagi
     } else {
       return (InstanceValidator) parent;
     }
-  }
-
-  public ValidatorSettings getSettings() {
-    return settings;
   }
 
   // testing only, and transient
