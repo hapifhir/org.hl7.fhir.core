@@ -4738,6 +4738,10 @@ public class ProfileUtilities {
   }
 
   public StructureDefinition findProfile(UriType ref, Resource source) {
+    return findProfile(ref, source, true);
+  }
+
+  public StructureDefinition findProfile(UriType ref, Resource source, boolean snapshot) {
     String url = ref.getValue();
     if (url == null) {
       return null;
@@ -4786,14 +4790,15 @@ public class ProfileUtilities {
     if (source != null && source.getSourcePackage() != null && source.getSourcePackage().isCore()) {
       source = null;
     }
-    StructureDefinition sd = context.fetchResource(StructureDefinition.class, u, ExtensionUtilities.getVersionResolutionRules(ref), v, source);
+    StructureDefinition sd = snapshot ? context.fetchResource(StructureDefinition.class, u, ExtensionUtilities.getVersionResolutionRules(ref), v, source) :
+      context.fetchResourceRaw(StructureDefinition.class, u, ExtensionUtilities.getVersionResolutionRules(ref)) ;
     if (sd == null) {
       if (xver == null) {
         xver = XVerExtensionManagerFactory.createExtensionManager(context);
       }
       if (xver.status(u) == XVerExtensionStatus.Valid) {
         sd = xver.getDefinition(u);
-        if (sd != null && !sd.hasSnapshot()) {
+        if (sd != null && !sd.hasSnapshot() && snapshot) {
           new ContextUtilities(getContext()).generateSnapshot(sd);
         }
       }

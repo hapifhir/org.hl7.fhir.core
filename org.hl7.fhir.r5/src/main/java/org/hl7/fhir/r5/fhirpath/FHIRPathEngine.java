@@ -2973,14 +2973,14 @@ public class FHIRPathEngine {
         Set<String> toPrimitive = new HashSet<>();
         Set<String> seen = new HashSet<>();
         boolean pastPrimitive = false;
-        StructureDefinition sd = worker.fetchTypeDefinition(type);
+        StructureDefinition sd = worker.fetchTypeDefinitionRaw(type);
         while (sd != null && seen.add(sd.getUrl() + "|" + sd.getVersion())) {
           all.add(sd.getType());
           if (!pastPrimitive) {
             toPrimitive.add(sd.getType());
             pastPrimitive = sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE;
           }
-          sd = profileUtilities.findProfile(sd.getBaseDefinitionElement(), sd);
+          sd = profileUtilities.findProfile(sd.getBaseDefinitionElement(), sd, false);
         }
         if (!all.isEmpty()) {
           a.ancestors.put(type, all);
