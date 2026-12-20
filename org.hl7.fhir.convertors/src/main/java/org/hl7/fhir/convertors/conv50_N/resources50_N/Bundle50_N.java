@@ -55,8 +55,8 @@ public class Bundle50_N {
       tgt.getEntry().add(convertBundleEntryComponent(t));
     if (src.hasIssues())
       tgt.setIssues(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertResource(src.getIssues()));
-    if (src.hasMeta() && src.getMeta().hasExtension(EXT_SIGNATURE)) {
-      tgt.setSignature(Signature50_N.convertSignature((org.hl7.fhir.model.core.Signature) src.getMeta().getExtensionByUrl(EXT_SIGNATURE).getValue()));
+    if (src.hasMeta() && src.getMeta().hasExtension(EXT_SIGNATURE) && src.getMeta().getExtensionByUrl(EXT_SIGNATURE).getValue() instanceof org.hl7.fhir.model.core.Signature signature) {
+      tgt.setSignature(Signature50_N.convertSignature(signature));
       tgt.getMeta().getExtension().removeIf(ext -> EXT_SIGNATURE.equals(ext.getUrl()));
     }
     return tgt;
