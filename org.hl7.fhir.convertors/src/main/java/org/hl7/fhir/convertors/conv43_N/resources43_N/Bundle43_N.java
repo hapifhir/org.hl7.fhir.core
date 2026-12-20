@@ -2,6 +2,7 @@ package org.hl7.fhir.convertors.conv43_N.resources43_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Identifier43_N;
+import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Signature43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Decimal43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Instant43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;
@@ -43,6 +44,8 @@ import org.hl7.fhir.model.core.Enumeration;
 
 public class Bundle43_N {
 
+  public static final String EXT_SIGNATURE = "http://hl7.org/fhir/4.3/StructureDefinition/extension-Bundle.signature";
+
   public static org.hl7.fhir.model.core.Bundle convertBundle(org.hl7.fhir.r4b.model.Bundle src) throws FHIRException {
     if (src == null)
       return null;
@@ -59,6 +62,9 @@ public class Bundle43_N {
     for (org.hl7.fhir.r4b.model.Bundle.BundleLinkComponent t : src.getLink()) tgt.addLink(convertBundleLinkComponent(t));
     for (org.hl7.fhir.r4b.model.Bundle.BundleEntryComponent t : src.getEntry())
       tgt.addEntry(convertBundleEntryComponent(t));
+    // R6 dropped Bundle.signature, and a Bundle has no extensions, so it goes on meta
+    if (src.hasSignature())
+      tgt.getMeta().addExtension(EXT_SIGNATURE, Signature43_N.convertSignature(src.getSignature()));
     return tgt;
   }
 
@@ -78,6 +84,10 @@ public class Bundle43_N {
     for (org.hl7.fhir.model.core.Bundle.BundleLinkComponent t : src.getLinkList()) tgt.addLink(convertBundleLinkComponent(t));
     for (org.hl7.fhir.model.core.Bundle.BundleEntryComponent t : src.getEntryList())
       tgt.addEntry(convertBundleEntryComponent(t));
+    if (src.hasMeta() && src.getMeta().hasExtension(EXT_SIGNATURE) && src.getMeta().getExtensionByUrl(EXT_SIGNATURE).getValue() instanceof org.hl7.fhir.model.core.Signature signature) {
+      tgt.setSignature(Signature43_N.convertSignature(signature));
+      tgt.getMeta().getExtension().removeIf(ext -> EXT_SIGNATURE.equals(ext.getUrl()));
+    }
     return tgt;
   }
 
