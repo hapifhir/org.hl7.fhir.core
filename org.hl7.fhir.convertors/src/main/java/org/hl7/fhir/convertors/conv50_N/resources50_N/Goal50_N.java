@@ -30,8 +30,8 @@ public class Goal50_N {
       tgt.setLifecycleStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getLifecycleStatusElement(), convertGoalLifecycleStatus(src.getLifecycleStatusElement()), src.fhirType(), "lifecycleStatus"));
     if (src.hasStatusReason())
       tgt.getLifecycleStatusReasonList().add(new CodeableConcept().setTextElement(String50_N.convertString(src.getStatusReasonElement())));
-    for (org.hl7.fhir.r5.model.Extension e : src.getExtensionsByUrl(LIFECYCLE_STATUS_REASON_EXTENSION_URL))
-      tgt.getLifecycleStatusReasonList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) e.getValue()));
+    for (org.hl7.fhir.r5.model.CodeableConcept v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR5(src.getExtension(), tgt.getExtension(), LIFECYCLE_STATUS_REASON_EXTENSION_URL, org.hl7.fhir.r5.model.CodeableConcept.class))
+      tgt.getLifecycleStatusReasonList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v));
     if (src.hasAchievementStatus())
       tgt.setAchievementStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getAchievementStatus()));
     if (src.hasStatusDate())

@@ -107,7 +107,8 @@ public class CrossVersionElements50_N {
     String version = "6.0";
     String url = url(path, version, name);
     extensionsToElementsForPath(srcExtensions, tgt, path, version, name);
-    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
+    Property p = r6Child(tgt, name);
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()) && fits(p, e));
   }
 
   /**
@@ -130,6 +131,8 @@ public class CrossVersionElements50_N {
           if (p == null) {
             throw new FHIRException("Unknown element " + tgt.fhirType() + "." + name);
           }
+          if (!fits(p, ext))
+            continue; // not a value of the element: only an extension (the caller keeps it)
           String type = ext.hasValue() ? ext.getValue().getExtensionString(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE)
             : ext.getExtensionString(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE);
           if (ext.hasValue() && type != null) {
@@ -156,7 +159,9 @@ public class CrossVersionElements50_N {
   // every property of every element it copies (that made a conversion several times slower)
   private static final Map<String, List<String>> R5_ONLY = new java.util.concurrent.ConcurrentHashMap<>();
   private static final Map<String, List<String>> R6_ONLY = new java.util.concurrent.ConcurrentHashMap<>();
-  private static final Map<String, Boolean> HAS_ELEMENT = new java.util.concurrent.ConcurrentHashMap<>();
+  // the names asked about come from extension urls in the content, so only the ones the models have are cached: there is
+  // a limited number of those
+  private static final java.util.Set<String> HAS_ELEMENT = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
   // the R5 properties of src (by their own names, value[x] for a choice) that tgt's R6 model has no element for
   private static List<String> r5Only(org.hl7.fhir.r5.model.Base src, Base tgt) {
@@ -188,11 +193,23 @@ public class CrossVersionElements50_N {
 
   // whether b's model has an element called name (a choice by its bare name)
   private static boolean hasElement(Base b, String name) {
-    return HAS_ELEMENT.computeIfAbsent("6|" + b.getClass().getName() + "|" + name, k -> r6Child(b, name) != null);
+    String key = "6|" + b.getClass().getName() + "|" + name;
+    if (HAS_ELEMENT.contains(key))
+      return true;
+    boolean has = r6Child(b, name) != null;
+    if (has)
+      HAS_ELEMENT.add(key);
+    return has;
   }
 
   private static boolean hasElement(org.hl7.fhir.r5.model.Base b, String name) {
-    return HAS_ELEMENT.computeIfAbsent("5|" + b.getClass().getName() + "|" + name, k -> r5Child(b, name) != null);
+    String key = "5|" + b.getClass().getName() + "|" + name;
+    if (HAS_ELEMENT.contains(key))
+      return true;
+    boolean has = r5Child(b, name) != null;
+    if (has)
+      HAS_ELEMENT.add(key);
+    return has;
   }
 
   // whether the element name of b has a value (false if b's model has no such element)
@@ -268,7 +285,8 @@ public class CrossVersionElements50_N {
       if (!hasValue(tgt, name))
         extensionsToElementsForPath(srcExtensions, tgt, path, version, name);
       String u = url(path, version, name);
-      tgtExtensions.removeIf(e -> u.equals(e.getUrl()));
+      Property p = r6Child(tgt, name);
+      tgtExtensions.removeIf(e -> u.equals(e.getUrl()) && fits(p, e));
     }
   }
 
@@ -317,7 +335,8 @@ public class CrossVersionElements50_N {
     extensionsToR5Elements(srcExtensions, tgt, path, names.toArray(new String[0]));
     for (String name : names) {
       String u = url(path, "5.0", name);
-      tgtExtensions.removeIf(e -> u.equals(e.getUrl()));
+      org.hl7.fhir.r5.model.Property p = r5Child(tgt, name);
+      tgtExtensions.removeIf(e -> u.equals(e.getUrl()) && fits(p, e));
     }
   }
 
@@ -575,6 +594,22 @@ public class CrossVersionElements50_N {
     handled("ResearchStudy.objective", "outcomeMeasure");
     handled("ResearchStudy.outcomeMeasure", "reference", "type");
     handled("ResearchStudy.objective.outcomeMeasure", "endpoint", "type");
+    // kept whole when the other version doesn't give them back (restoreR5 / restoreR6): only the convertor can tell
+    // whether what was kept is still right, when there is no value
+    handled("AdverseEvent", "contributingFactor", "mitigatingAction", "preventiveAction", "supportingInfo");
+    handled("ArtifactAssessment", "content");
+    handled("BiologicallyDerivedProduct", "productCategory");
+    handled("CapabilityStatement", "rest");
+    handled("DeviceAssociation", "bodyStructure");
+    handled("DeviceDefinition", "contact", "deviceName", "productionIdentifierInUDI", "regulatoryIdentifier");
+    handled("Evidence", "statistic");
+    handled("MedicationDispense", "dosageInstruction");
+    handled("MedicationRequest", "dosageInstruction");
+    handled("MedicationStatement", "dosage");
+    handled("Observation", "bodyStructure");
+    handled("RegulatedAuthorization", "case");
+    handled("ResearchStudy", "comparisonGroup", "objective");
+    handled("Specimen", "collection");
   }
 
   private static void handled(String path, String... names) {
@@ -617,6 +652,8 @@ public class CrossVersionElements50_N {
       for (org.hl7.fhir.model.core.Extension ext : extensions) {
         if (url.equals(ext.getUrl())) {
           org.hl7.fhir.r5.model.Property p = r5Child(tgt, name);
+          if (p != null && !fits(p, ext))
+            continue; // not a value of the element: only an extension (the caller keeps it)
           String type = ext.getExtensionString(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE);
           if (ext.hasValue()) {
             tgt.setProperty(p == null ? name : p.getName(), ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(ext.getValue()));
@@ -688,16 +725,19 @@ public class CrossVersionElements50_N {
   public static void choiceToR6(org.hl7.fhir.r5.model.Base src, List<org.hl7.fhir.r5.model.Extension> srcExtensions, String path, String name,
       Base tgt, List<org.hl7.fhir.model.core.Extension> tgtExtensions) throws FHIRException {
     String url6 = url(path, "6.0", name);
-    tgtExtensions.removeIf(e -> url6.equals(e.getUrl()));
+    Property tp = r6Child(tgt, name);
+    tgtExtensions.removeIf(e -> url6.equals(e.getUrl()) && fits(tp, e));
     org.hl7.fhir.r5.model.Property p = r5Child(src, name);
-    if (p != null && p.hasValues()) {
+    if (hasValue(src, name)) {
       org.hl7.fhir.r5.model.Base v = p.getValues().get(0);
       if (allows(r6Child(tgt, name), v.fhirType()) && hasR6Type(v.fhirType()))
         tgt.setProperty(name + "[x]", ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType((org.hl7.fhir.r5.model.DataType) v));
       else
         r5ElementsToExtensions(src, path, tgtExtensions, name);
+    } else {
+      // only when R5 has no value: one set since the conversion replaces the R6 value that was kept
+      extensionsToElementsForPath(srcExtensions, tgt, path, "6.0", name);
     }
-    extensionsToElementsForPath(srcExtensions, tgt, path, "6.0", name);
   }
 
   /**
@@ -706,17 +746,18 @@ public class CrossVersionElements50_N {
   public static void choiceToR5(Base src, List<org.hl7.fhir.model.core.Extension> srcExtensions, String path, String name,
       org.hl7.fhir.r5.model.Base tgt, List<org.hl7.fhir.r5.model.Extension> tgtExtensions) throws FHIRException {
     String url5 = url(path, "5.0", name);
-    tgtExtensions.removeIf(e -> url5.equals(e.getUrl()));
+    org.hl7.fhir.r5.model.Property tp = r5Child(tgt, name);
+    tgtExtensions.removeIf(e -> url5.equals(e.getUrl()) && fits(tp, e));
     Property p = r6Child(src, name);
-    if (p != null && p.hasValues()) {
+    if (hasValue(src, name)) {
       Base v = p.getValues().get(0);
-      org.hl7.fhir.r5.model.Property tp = r5Child(tgt, name);
       if (tp != null && allows(tp.getTypeCode(), v.fhirType()) && CrossVersionDatatype50_N.isR5Type(v))
         tgt.setProperty(name + "[x]", ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType((org.hl7.fhir.model.core.DataType) v));
       else
         elementsToExtensionsForPath(src, path, tgtExtensions, "6.0", name);
+    } else {
+      extensionsToR5Elements(srcExtensions, tgt, path, name);
     }
-    extensionsToR5Elements(srcExtensions, tgt, path, name);
   }
 
   /**
@@ -730,13 +771,13 @@ public class CrossVersionElements50_N {
       java.util.function.Function<org.hl7.fhir.r5.model.Base, org.hl7.fhir.model.core.DataType> convert) throws FHIRException {
     String path = src.fhirType();
     String url6 = url(path, "6.0", name);
-    tgtExtensions.removeIf(e -> url6.equals(e.getUrl()));
+    Property tp = r6Child(tgt, name);
+    tgtExtensions.removeIf(e -> url6.equals(e.getUrl()) && fits(tp, e));
     org.hl7.fhir.r5.model.Property p = r5Child(src, name);
     List<org.hl7.fhir.r5.model.Base> values = p == null ? new ArrayList<>() : p.getValues();
     int from = 0;
     if (!values.isEmpty()) {
       org.hl7.fhir.model.core.DataType first = convert.apply(values.get(0));
-      Property tp = r6Child(tgt, name);
       if (first != null && allows(tp, first.fhirType())) {
         tgt.setProperty(tp.getName(), first);
         from = 1;
@@ -745,7 +786,7 @@ public class CrossVersionElements50_N {
     String url5 = url(path, "5.0", name);
     for (org.hl7.fhir.r5.model.Base v : values.subList(from, values.size()))
       addR6Extension(tgtExtensions, url5, v);
-    if (!srcExtensions.isEmpty())
+    if (from == 0 && !srcExtensions.isEmpty())
       extensionsToElementsForPath(srcExtensions, tgt, path, "6.0", name);
   }
 
@@ -758,12 +799,12 @@ public class CrossVersionElements50_N {
       java.util.function.Function<Base, org.hl7.fhir.r5.model.DataType> convert) throws FHIRException {
     String path = src.fhirType();
     String url5 = url(path, "5.0", name);
-    tgtExtensions.removeIf(e -> url5.equals(e.getUrl()));
+    org.hl7.fhir.r5.model.Property tp = r5Child(tgt, name);
+    tgtExtensions.removeIf(e -> url5.equals(e.getUrl()) && fits(tp, e));
     Property p = r6Child(src, name);
     if (p != null && p.hasValues()) {
       Base v = p.getValues().get(0);
       org.hl7.fhir.r5.model.DataType c = convert.apply(v);
-      org.hl7.fhir.r5.model.Property tp = r5Child(tgt, name);
       if (c != null && tp != null && allows(tp.getTypeCode(), c.fhirType()))
         tgt.setProperty(tp.getName(), c);
       else
@@ -792,16 +833,23 @@ public class CrossVersionElements50_N {
 
   /**
    * R6 to R5: the reverse of {@link #narrowToR6}. holderExtensions are the R6 element's extensions, and tgtExtensions the
-   * R5 one's (the extension, which the copy methods copied, is removed from them)
+   * R5 one's (the extension, which the copy methods copied, is removed from them). The kept value is only used when to
+   * still makes R6's value of it: if not, R6's value was changed since, and that is the one to convert
    */
-  @SuppressWarnings("unchecked")
-  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> A widenToR5(B src,
-      java.util.function.Function<B, A> back, List<org.hl7.fhir.model.core.Extension> holderExtensions, List<org.hl7.fhir.r5.model.Extension> tgtExtensions, String url) throws FHIRException {
-    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
+  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> A widenToR5(B src, Class<A> type,
+      java.util.function.Function<A, B> to, java.util.function.Function<B, A> back, List<org.hl7.fhir.model.core.Extension> holderExtensions, List<org.hl7.fhir.r5.model.Extension> tgtExtensions, String url) throws FHIRException {
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()) && type.isInstance(e.getValue()));
+    boolean none = src == null || src.isEmpty();
     for (org.hl7.fhir.model.core.Extension e : holderExtensions)
-      if (url.equals(e.getUrl()) && e.hasValue())
-        return (A) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue());
-    return src == null || src.isEmpty() ? null : back.apply(src);
+      if (url.equals(e.getUrl()) && e.hasValue()) {
+        org.hl7.fhir.r5.model.DataType kept = ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue());
+        if (type.isInstance(kept)) {
+          B made = to.apply(type.cast(kept));
+          if (made == null || made.isEmpty() ? none : !none && made.equalsDeep(src))
+            return type.cast(kept);
+        }
+      }
+    return none ? null : back.apply(src);
   }
 
   /**
@@ -829,21 +877,19 @@ public class CrossVersionElements50_N {
   /**
    * R6 to R5: the reverse of {@link #narrowListToR6}
    */
-  @SuppressWarnings("unchecked")
-  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> void widenListToR5(List<B> src, List<A> tgt,
+  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> void widenListToR5(List<B> src, List<A> tgt, Class<A> type,
       java.util.function.Function<B, A> back, List<org.hl7.fhir.model.core.Extension> holderExtensions, List<org.hl7.fhir.r5.model.Extension> tgtExtensions, String url) throws FHIRException {
-    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
-    boolean kept = false;
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()) && type.isInstance(e.getValue()));
+    tgt.clear(); // the copy methods' generic carrying may have taken them already
     for (org.hl7.fhir.model.core.Extension e : holderExtensions)
       if (url.equals(e.getUrl()) && e.hasValue()) {
-        if (!kept)
-          tgt.clear(); // the copy methods' generic carrying may have taken them already
-        tgt.add((A) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue()));
-        kept = true;
+        org.hl7.fhir.r5.model.DataType kept = ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue());
+        if (type.isInstance(kept))
+          tgt.add(type.cast(kept));
       }
-    if (!kept)
-      for (B b : src)
-        tgt.add(back.apply(b));
+    // when values were kept, this list was empty: what is in it was added since
+    for (B v : src)
+      tgt.add(back.apply(v));
   }
 
   /**
@@ -855,7 +901,8 @@ public class CrossVersionElements50_N {
       Base tgt, List<org.hl7.fhir.model.core.Extension> tgtExtensions) throws FHIRException {
     String path = src.fhirType();
     String url6 = url(path, "6.0", name);
-    tgtExtensions.removeIf(e -> url6.equals(e.getUrl()));
+    Property tp = r6Child(tgt, name);
+    tgtExtensions.removeIf(e -> url6.equals(e.getUrl()) && fits(tp, e));
     r5ElementsToExtensions(src, path, tgtExtensions, name);
     if (!srcExtensions.isEmpty())
       extensionsToElementsForPath(srcExtensions, tgt, path, "6.0", name);
@@ -868,7 +915,8 @@ public class CrossVersionElements50_N {
       org.hl7.fhir.r5.model.Base tgt, List<org.hl7.fhir.r5.model.Extension> tgtExtensions) throws FHIRException {
     String path = src.fhirType();
     String url5 = url(path, "5.0", name);
-    tgtExtensions.removeIf(e -> url5.equals(e.getUrl()));
+    org.hl7.fhir.r5.model.Property tp = r5Child(tgt, name);
+    tgtExtensions.removeIf(e -> url5.equals(e.getUrl()) && fits(tp, e));
     elementsToExtensionsForPath(src, path, tgtExtensions, "6.0", name);
     if (!srcExtensions.isEmpty())
       extensionsToR5Elements(srcExtensions, tgt, path, name);
@@ -893,14 +941,20 @@ public class CrossVersionElements50_N {
   /**
    * R5 to R6: the reverse of {@link #narrowToR5}
    */
-  @SuppressWarnings("unchecked")
-  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> B widenToR6(A src,
-      java.util.function.Function<A, B> back, List<org.hl7.fhir.r5.model.Extension> holderExtensions, List<org.hl7.fhir.model.core.Extension> tgtExtensions, String url) throws FHIRException {
-    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
+  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> B widenToR6(A src, Class<B> type,
+      java.util.function.Function<B, A> to, java.util.function.Function<A, B> back, List<org.hl7.fhir.r5.model.Extension> holderExtensions, List<org.hl7.fhir.model.core.Extension> tgtExtensions, String url) throws FHIRException {
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()) && type.isInstance(e.getValue()));
+    boolean none = src == null || src.isEmpty();
     for (org.hl7.fhir.r5.model.Extension e : holderExtensions)
-      if (url.equals(e.getUrl()) && e.hasValue())
-        return (B) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue());
-    return src == null || src.isEmpty() ? null : back.apply(src);
+      if (url.equals(e.getUrl()) && e.hasValue()) {
+        org.hl7.fhir.model.core.DataType kept = ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue());
+        if (type.isInstance(kept)) {
+          A made = to.apply(type.cast(kept));
+          if (made == null || made.isEmpty() ? none : !none && made.equalsDeep(src))
+            return type.cast(kept);
+        }
+      }
+    return none ? null : back.apply(src);
   }
 
   /**
@@ -928,21 +982,51 @@ public class CrossVersionElements50_N {
   /**
    * R5 to R6: the reverse of {@link #narrowListToR5}
    */
-  @SuppressWarnings("unchecked")
-  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> void widenListToR6(List<A> src, List<B> tgt,
+  public static <A extends org.hl7.fhir.r5.model.DataType, B extends org.hl7.fhir.model.core.DataType> void widenListToR6(List<A> src, List<B> tgt, Class<B> type,
       java.util.function.Function<A, B> back, List<org.hl7.fhir.r5.model.Extension> holderExtensions, List<org.hl7.fhir.model.core.Extension> tgtExtensions, String url) throws FHIRException {
-    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
-    boolean kept = false;
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()) && type.isInstance(e.getValue()));
+    tgt.clear(); // the copy methods' generic carrying may have taken them already
     for (org.hl7.fhir.r5.model.Extension e : holderExtensions)
       if (url.equals(e.getUrl()) && e.hasValue()) {
-        if (!kept)
-          tgt.clear(); // the copy methods' generic carrying may have taken them already
-        tgt.add((B) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue()));
-        kept = true;
+        org.hl7.fhir.model.core.DataType kept = ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue());
+        if (type.isInstance(kept))
+          tgt.add(type.cast(kept));
       }
-    if (!kept)
-      for (A a : src)
-        tgt.add(back.apply(a));
+    // when values were kept, this list was empty: what is in it was added since
+    for (A v : src)
+      tgt.add(back.apply(v));
+  }
+
+  /**
+   * R5 to R6, for an extension the caller reads itself (and leaves out when it copies the rest): the values of the type
+   * of the extensions with the url. One with a value of another type is only an extension, so it is added to tgtExtensions
+   */
+  public static <T extends org.hl7.fhir.r5.model.DataType> List<T> valuesR5(List<org.hl7.fhir.r5.model.Extension> srcExtensions, List<org.hl7.fhir.model.core.Extension> tgtExtensions, String url, Class<T> type) throws FHIRException {
+    List<T> res = new ArrayList<>();
+    for (org.hl7.fhir.r5.model.Extension e : srcExtensions)
+      if (url.equals(e.getUrl())) {
+        if (type.isInstance(e.getValue()))
+          res.add(type.cast(e.getValue()));
+        else
+          tgtExtensions.add(Extension50_N.convertExtension(e));
+      }
+    return res;
+  }
+
+  /**
+   * R6 to R5, for an extension the caller reads itself (and leaves out when it copies the rest): the values of the type
+   * of the extensions with the url. One with a value of another type is only an extension, so it is added to tgtExtensions
+   */
+  public static <T extends org.hl7.fhir.model.core.DataType> List<T> valuesR6(List<org.hl7.fhir.model.core.Extension> srcExtensions, List<org.hl7.fhir.r5.model.Extension> tgtExtensions, String url, Class<T> type) throws FHIRException {
+    List<T> res = new ArrayList<>();
+    for (org.hl7.fhir.model.core.Extension e : srcExtensions)
+      if (url.equals(e.getUrl())) {
+        if (type.isInstance(e.getValue()))
+          res.add(type.cast(e.getValue()));
+        else
+          tgtExtensions.add(Extension50_N.convertExtension(e));
+      }
+    return res;
   }
 
   /**
@@ -999,18 +1083,32 @@ public class CrossVersionElements50_N {
 
   /**
    * R6 to R5: when R5 values of the element name were kept by {@link #keepR5IfNotRegenerated}, they replace what the
-   * convertor made of tgt's element (the extensions are removed from tgtExtensions)
+   * convertor made of tgt's element (the extensions are removed from tgtExtensions). They are only used when R6 still has
+   * what they were converted to: if not, the R6 element was changed since, and what the convertor made of it stays
    */
   public static void restoreR5(List<org.hl7.fhir.model.core.Extension> srcExtensions, org.hl7.fhir.r5.model.Base tgt, String name, List<org.hl7.fhir.r5.model.Extension> tgtExtensions) throws FHIRException {
     String path = tgt.fhirType();
     String url = url(path, "5.0", name);
-    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
-    if (!hasR6Extension(srcExtensions, url))
-      return;
     org.hl7.fhir.r5.model.Property p = r5Child(tgt, name);
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()) && fits(p, e));
+    if (srcExtensions.stream().noneMatch(e -> url.equals(e.getUrl()) && fits(p, e)))
+      return;
+    org.hl7.fhir.r5.model.Resource kept = newR5Resource(path);
+    extensionsToR5Elements(srcExtensions, kept, path, name);
+    if (!sameR5(notEmptyR5(madeAgainR5(kept, name, url)), notEmptyR5(p.getValues())))
+      return;
     for (org.hl7.fhir.r5.model.Base v : new ArrayList<>(p.getValues()))
       tgt.removeChild(p.getName(), v);
-    extensionsToR5Elements(srcExtensions, tgt, path, name);
+    for (org.hl7.fhir.r5.model.Base v : r5Child(kept, name).getValues())
+      tgt.setProperty(p.getName(), v);
+  }
+
+  // what the element name of r is after a conversion to R6 and back, without the extension that keeps it
+  private static List<org.hl7.fhir.r5.model.Base> madeAgainR5(org.hl7.fhir.r5.model.Resource r, String name, String url) throws FHIRException {
+    org.hl7.fhir.model.core.Resource converted = ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertResource(r);
+    if (converted instanceof org.hl7.fhir.model.core.DomainResource)
+      ((org.hl7.fhir.model.core.DomainResource) converted).getExtensionList().removeIf(e -> url.equals(e.getUrl()));
+    return r5Child(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertResource(converted), name).getValues();
   }
 
   /**
@@ -1029,13 +1127,79 @@ public class CrossVersionElements50_N {
   public static void restoreR6(List<org.hl7.fhir.r5.model.Extension> srcExtensions, Base tgt, String name, List<org.hl7.fhir.model.core.Extension> tgtExtensions) throws FHIRException {
     String path = tgt.fhirType();
     String url = url(path, "6.0", name);
-    tgtExtensions.removeIf(e -> url.equals(e.getUrl()));
-    if (!hasR5Extension(srcExtensions, url))
-      return;
     Property p = r6Child(tgt, name);
+    tgtExtensions.removeIf(e -> url.equals(e.getUrl()) && fits(p, e));
+    if (srcExtensions.stream().noneMatch(e -> url.equals(e.getUrl()) && fits(p, e)))
+      return;
+    org.hl7.fhir.model.core.Resource kept = newR6Resource(path);
+    extensionsToElementsForPath(srcExtensions, kept, path, "6.0", name);
+    if (!sameR6(notEmptyR6(madeAgainR6(kept, name, url)), notEmptyR6(p.getValues())))
+      return;
     for (Base v : new ArrayList<>(p.getValues()))
       tgt.removeChild(p.getName(), v);
-    extensionsToElementsForPath(srcExtensions, tgt, path, "6.0", name);
+    for (Base v : r6Child(kept, name).getValues())
+      tgt.setProperty(p.getName(), v);
+  }
+
+  // what the element name of r is after a conversion to R5 and back, without the extension that keeps it
+  private static List<Base> madeAgainR6(org.hl7.fhir.model.core.Resource r, String name, String url) throws FHIRException {
+    org.hl7.fhir.r5.model.Resource converted = ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertResource(r);
+    if (converted instanceof org.hl7.fhir.r5.model.DomainResource)
+      ((org.hl7.fhir.r5.model.DomainResource) converted).getExtension().removeIf(e -> url.equals(e.getUrl()));
+    return r6Child(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertResource(converted), name).getValues();
+  }
+
+  private static org.hl7.fhir.r5.model.Resource newR5Resource(String type) throws FHIRException {
+    return org.hl7.fhir.r5.model.ResourceFactory.createResource(type);
+  }
+
+  private static org.hl7.fhir.model.core.Resource newR6Resource(String type) throws FHIRException {
+    return (org.hl7.fhir.model.core.Resource) org.hl7.fhir.model.core.ResourceFactory.createResourceOrType(type);
+  }
+
+  private static List<org.hl7.fhir.r5.model.Base> notEmptyR5(List<org.hl7.fhir.r5.model.Base> values) {
+    return values.stream().filter(v -> v != null && !v.isEmpty()).collect(java.util.stream.Collectors.toList());
+  }
+
+  private static List<Base> notEmptyR6(List<Base> values) {
+    return values.stream().filter(v -> v != null && !v.isEmpty()).collect(java.util.stream.Collectors.toList());
+  }
+
+  // whether a cross-version extension for the element p holds a value p can have. One that doesn't wasn't made by these
+  // convertors: it is kept as any other extension is
+  private static boolean fits(Property p, org.hl7.fhir.r5.model.Extension ext) {
+    return p != null && fits(p.getTypeCode(), ext.hasValue() ? ext.getValue().fhirType() : null, originalType(ext));
+  }
+
+  private static boolean fits(Property p, org.hl7.fhir.model.core.Extension ext) {
+    return p != null && fits(p.getTypeCode(), ext.hasValue() ? ext.getValue().fhirType() : null, originalType(ext));
+  }
+
+  private static boolean fits(org.hl7.fhir.r5.model.Property p, org.hl7.fhir.model.core.Extension ext) {
+    return p != null && fits(p.getTypeCode(), ext.hasValue() ? ext.getValue().fhirType() : null, originalType(ext));
+  }
+
+  private static boolean fits(org.hl7.fhir.r5.model.Property p, org.hl7.fhir.r5.model.Extension ext) {
+    return p != null && fits(p.getTypeCode(), ext.hasValue() ? ext.getValue().fhirType() : null, originalType(ext));
+  }
+
+  private static boolean fits(String typeCode, String valueType, String originalType) {
+    String type = originalType != null ? originalType : valueType;
+    if (type != null)
+      return allows(typeCode, type);
+    // no value: the content of a backbone element (which has no type, or the path of the one it is the same as)
+    return org.hl7.fhir.utilities.Utilities.noString(typeCode) || typeCode.startsWith("@") || "BackboneElement".equals(typeCode) || "Element".equals(typeCode);
+  }
+
+  // the type addR5Extension and addR6Extension recorded, for a type the other version doesn't have
+  private static String originalType(org.hl7.fhir.r5.model.Extension ext) {
+    String t = ext.hasValue() ? ext.getValue().getExtensionString(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE) : null;
+    return t != null ? t : ext.getExtensionString(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE);
+  }
+
+  private static String originalType(org.hl7.fhir.model.core.Extension ext) {
+    String t = ext.hasValue() ? ext.getValue().getExtensionString(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE) : null;
+    return t != null ? t : ext.getExtensionString(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_ORIGINAL_DATATYPE);
   }
 
   // an R5 value in a 5.0 extension (see r5ElementsToExtensions)
@@ -1068,6 +1232,9 @@ public class CrossVersionElements50_N {
       return null;
     String url5 = url(path, "5.0", name);
     String url6 = url(path, "6.0", name);
+    // a code R6 has since been given replaces the one that was kept
+    if (codeOf(src) != null)
+      tgt.getExtension().removeIf(e -> url5.equals(e.getUrl()));
     if (tgt.hasExtension(url5) && tgt.getExtensionByUrl(url5).hasValue()) {
       tgt.setValueAsString(tgt.getExtensionByUrl(url5).getValue().primitiveValue());
       tgt.getExtension().removeIf(e -> url5.equals(e.getUrl()));
@@ -1087,6 +1254,9 @@ public class CrossVersionElements50_N {
       return null;
     String url5 = url(path, "5.0", name);
     String url6 = url(path, "6.0", name);
+    // a code R5 has since been given replaces the one that was kept
+    if (codeOf(src) != null)
+      tgt.getExtensionList().removeIf(e -> url6.equals(e.getUrl()));
     if (tgt.hasExtension(url6) && tgt.getExtensionByUrl(url6).hasValue()) {
       tgt.setValueAsString(tgt.getExtensionByUrl(url6).getValue().primitiveValue());
       tgt.getExtensionList().removeIf(e -> url6.equals(e.getUrl()));
@@ -1137,10 +1307,8 @@ public class CrossVersionElements50_N {
       java.util.function.Function<T, org.hl7.fhir.model.core.CodeableConcept> back, String url) throws FHIRException {
     if (tgt == null || src == null)
       return tgt;
-    T bare = (T) tgt.copy();
-    bare.getExtension().clear();
-    bare.setId(null);
-    org.hl7.fhir.model.core.CodeableConcept regenerated = bare.hasValue() && !"?".equals(bare.getValueAsString()) ? back.apply(bare) : null;
+    // with the id and extensions, which the convertor copied to the code
+    org.hl7.fhir.model.core.CodeableConcept regenerated = tgt.hasValue() && !"?".equals(tgt.getValueAsString()) ? back.apply((T) tgt.copy()) : null;
     if (regenerated == null || !regenerated.equalsDeep(src)) {
       tgt.getExtension().clear();
       tgt.setId(null);
@@ -1150,13 +1318,20 @@ public class CrossVersionElements50_N {
   }
 
   /**
-   * R5 to R6: the reverse of {@link #conceptToR5Code}: the concept kept in the extension url on src, or else
-   * converted (what the convertor made of the R5 code)
+   * R5 to R6: the reverse of {@link #conceptToR5Code}: the concept kept in the extension url on src, if to still makes
+   * the code of src from it, or else (no concept was kept, or the code was changed since) converted, which is what the
+   * convertor made of the R5 code
    */
-  public static org.hl7.fhir.model.core.CodeableConcept r5CodeToConcept(org.hl7.fhir.r5.model.PrimitiveType<?> src,
-      org.hl7.fhir.model.core.CodeableConcept converted, String url) throws FHIRException {
-    if (src != null && src.hasExtension(url) && src.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.r5.model.CodeableConcept)
-      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(url).getValue());
+  public static org.hl7.fhir.model.core.CodeableConcept r5CodeToConcept(org.hl7.fhir.r5.model.PrimitiveType<?> src, org.hl7.fhir.model.core.CodeableConcept converted,
+      java.util.function.Function<org.hl7.fhir.model.core.CodeableConcept, ? extends org.hl7.fhir.r5.model.PrimitiveType<?>> to, String url) throws FHIRException {
+    if (src == null || !src.hasExtension(url) || !(src.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.r5.model.CodeableConcept))
+      return converted;
+    org.hl7.fhir.model.core.CodeableConcept kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(url).getValue());
+    org.hl7.fhir.r5.model.PrimitiveType<?> made = to.apply(kept);
+    if (java.util.Objects.equals(codeOf(made), codeOf(src)))
+      return kept;
+    if (converted != null)
+      converted.getExtensionList().removeIf(e -> url.equals(e.getUrl()));
     return converted;
   }
 
@@ -1169,10 +1344,9 @@ public class CrossVersionElements50_N {
       java.util.function.Function<T, org.hl7.fhir.r5.model.CodeableConcept> back, String url) throws FHIRException {
     if (tgt == null || src == null)
       return tgt;
-    T bare = (T) tgt.copy(java.util.EnumSet.noneOf(org.hl7.fhir.model.Base.CopyObjectOptions.class));
-    bare.getExtensionList().clear();
-    bare.setId(null);
-    org.hl7.fhir.r5.model.CodeableConcept regenerated = bare.hasValue() && !"?".equals(bare.getValueAsString()) ? back.apply(bare) : null;
+    // with the id and extensions, which the convertor copied to the code
+    org.hl7.fhir.r5.model.CodeableConcept regenerated = tgt.hasValue() && !"?".equals(tgt.getValueAsString())
+      ? back.apply((T) tgt.copy(java.util.EnumSet.noneOf(org.hl7.fhir.model.Base.CopyObjectOptions.class))) : null;
     if (regenerated == null || !regenerated.equalsDeep(src)) {
       tgt.getExtensionList().clear();
       tgt.setId(null);
@@ -1184,10 +1358,16 @@ public class CrossVersionElements50_N {
   /**
    * R6 to R5: the reverse of {@link #conceptToR6Code}
    */
-  public static org.hl7.fhir.r5.model.CodeableConcept r6CodeToConcept(org.hl7.fhir.model.core.PrimitiveType<?> src,
-      org.hl7.fhir.r5.model.CodeableConcept converted, String url) throws FHIRException {
-    if (src != null && src.hasExtension(url) && src.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.model.core.CodeableConcept)
-      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) src.getExtensionByUrl(url).getValue());
+  public static org.hl7.fhir.r5.model.CodeableConcept r6CodeToConcept(org.hl7.fhir.model.core.PrimitiveType<?> src, org.hl7.fhir.r5.model.CodeableConcept converted,
+      java.util.function.Function<org.hl7.fhir.r5.model.CodeableConcept, ? extends org.hl7.fhir.model.core.PrimitiveType<?>> to, String url) throws FHIRException {
+    if (src == null || !src.hasExtension(url) || !(src.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.model.core.CodeableConcept))
+      return converted;
+    org.hl7.fhir.r5.model.CodeableConcept kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) src.getExtensionByUrl(url).getValue());
+    org.hl7.fhir.model.core.PrimitiveType<?> made = to.apply(kept);
+    if (java.util.Objects.equals(codeOf(made), codeOf(src)))
+      return kept;
+    if (converted != null)
+      converted.getExtension().removeIf(e -> url.equals(e.getUrl()));
     return converted;
   }
 
@@ -1203,6 +1383,18 @@ public class CrossVersionElements50_N {
     }
   }
 
+  /**
+   * The code, or null if there is none: an enumeration with only an id or extensions may have no value, or the NULL
+   * constant, which is written as "?"
+   */
+  public static String codeOf(org.hl7.fhir.r5.model.PrimitiveType<?> e) {
+    return e == null || (e instanceof org.hl7.fhir.r5.model.Enumeration && isNull(((org.hl7.fhir.r5.model.Enumeration<?>) e).getValue())) ? null : e.getValueAsString();
+  }
+
+  public static String codeOf(org.hl7.fhir.model.core.PrimitiveType<?> e) {
+    return e == null || (e instanceof org.hl7.fhir.model.core.Enumeration && isNull(((org.hl7.fhir.model.core.Enumeration<?>) e).getValue())) ? null : e.getValueAsString();
+  }
+
   // the enumeration convertors use the NULL constant for 'no matching code'
   private static boolean isNull(Enum<?> e) {
     return e == null || "NULL".equals(e.name());
@@ -1213,7 +1405,8 @@ public class CrossVersionElements50_N {
    */
   public static void restoreR5Code(org.hl7.fhir.r5.model.PrimitiveType<?> tgt, String url) {
     if (tgt != null && tgt.hasExtension(url) && tgt.getExtensionByUrl(url).hasValue()) {
-      tgt.setValueAsString(tgt.getExtensionByUrl(url).getValue().primitiveValue());
+      if (codeOf(tgt) == null) // a code set since the conversion replaces the one that was kept
+        tgt.setValueAsString(tgt.getExtensionByUrl(url).getValue().primitiveValue());
       tgt.getExtension().removeIf(e -> url.equals(e.getUrl()));
     }
   }

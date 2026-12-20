@@ -17,6 +17,20 @@ public class AdverseEvent50_N {
   public static final String SUSPECT_ENTITY_INSTANCE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-AdverseEvent.suspectEntity.instance";
   public static final String SUSPECT_ENTITY_OCCURRENCE_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-AdverseEvent.suspectEntity.occurrence";
 
+  // R5 has a backbone element with one item, where R6 has a CodeableReference: the id and extensions of the one are
+  // the other's, and those of the item are the concept's or the reference's
+  private static org.hl7.fhir.model.core.CodeableReference itemToR6(org.hl7.fhir.r5.model.BackboneElement holder, org.hl7.fhir.r5.model.DataType item) throws FHIRException {
+    org.hl7.fhir.model.core.CodeableReference tgt = item == null ? new org.hl7.fhir.model.core.CodeableReference() : org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(item);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(holder, tgt);
+    return tgt;
+  }
+
+  private static void itemToR5(org.hl7.fhir.model.core.CodeableReference src, java.util.function.Consumer<org.hl7.fhir.r5.model.DataType> setItem, org.hl7.fhir.r5.model.BackboneElement holder) throws FHIRException {
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, holder);
+    if (src.hasConcept() || src.hasReference())
+      setItem.accept(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(src));
+  }
+
   public static org.hl7.fhir.model.core.AdverseEvent convertAdverseEvent(org.hl7.fhir.r5.model.AdverseEvent src) throws FHIRException {
     if (src == null)
       return null;
@@ -50,7 +64,7 @@ public class AdverseEvent50_N {
     if (src.hasRecordedDate())
       tgt.setRecordedDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getRecordedDateElement()));
     // R6 has CodeableReferences where R5 has References: when one is more than that, all are kept whole in R5
-    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenListToR6(src.getResultingEffect(), tgt.getResultingEffectList(), (org.hl7.fhir.r5.model.Reference t) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t), src.getExtension(), tgt.getExtension(),
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenListToR6(src.getResultingEffect(), tgt.getResultingEffectList(), org.hl7.fhir.model.core.CodeableReference.class, (org.hl7.fhir.r5.model.Reference t) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t), src.getExtension(), tgt.getExtension(),
       org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "resultingEffect"));
     if (src.hasLocation())
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getLocation()));
@@ -69,13 +83,13 @@ public class AdverseEvent50_N {
     for (org.hl7.fhir.r5.model.AdverseEvent.AdverseEventSuspectEntityComponent t : src.getSuspectEntity())
       tgt.getSuspectEntityList().add(convertAdverseEventSuspectEntityComponent(t));
     for (AdverseEvent.AdverseEventContributingFactorComponent t : src.getContributingFactor())
-      tgt.getContributingFactorList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(t.getItem()));
+      tgt.getContributingFactorList().add(itemToR6(t, t.getItem()));
     for (AdverseEvent.AdverseEventPreventiveActionComponent t : src.getPreventiveAction())
-      tgt.getPreventiveActionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(t.getItem()));
+      tgt.getPreventiveActionList().add(itemToR6(t, t.getItem()));
     for (AdverseEvent.AdverseEventMitigatingActionComponent t : src.getMitigatingAction())
-      tgt.getMitigatingActionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(t.getItem()));
+      tgt.getMitigatingActionList().add(itemToR6(t, t.getItem()));
     for (AdverseEvent.AdverseEventSupportingInfoComponent t : src.getSupportingInfo())
-      tgt.getSupportingInfoList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(t.getItem()));
+      tgt.getSupportingInfoList().add(itemToR6(t, t.getItem()));
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
       tgt.getNoteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     // R6 elements that R5 couldn't give back were kept whole on the way to R5
@@ -135,13 +149,13 @@ public class AdverseEvent50_N {
     for (org.hl7.fhir.model.core.AdverseEvent.AdverseEventSuspectEntityComponent t : src.getSuspectEntityList())
       tgt.getSuspectEntity().add(convertAdverseEventSuspectEntityComponent(t));
     for (org.hl7.fhir.model.core.CodeableReference t : src.getContributingFactorList())
-      tgt.addContributingFactor().setItem(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(t));
+      itemToR5(t, tgt.addContributingFactor()::setItem, tgt.getContributingFactor().get(tgt.getContributingFactor().size() - 1));
     for (org.hl7.fhir.model.core.CodeableReference t : src.getPreventiveActionList())
-      tgt.addPreventiveAction().setItem(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(t));
+      itemToR5(t, tgt.addPreventiveAction()::setItem, tgt.getPreventiveAction().get(tgt.getPreventiveAction().size() - 1));
     for (org.hl7.fhir.model.core.CodeableReference t : src.getMitigatingActionList())
-      tgt.addMitigatingAction().setItem(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(t));
+      itemToR5(t, tgt.addMitigatingAction()::setItem, tgt.getMitigatingAction().get(tgt.getMitigatingAction().size() - 1));
     for (org.hl7.fhir.model.core.CodeableReference t : src.getSupportingInfoList())
-      tgt.addSupportingInfo().setItem(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReferenceEither(t));
+      itemToR5(t, tgt.addSupportingInfo()::setItem, tgt.getSupportingInfo().get(tgt.getSupportingInfo().size() - 1));
     for (org.hl7.fhir.model.core.Annotation t : src.getNoteList())
       tgt.getNote().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));
     // elements R6 holds more of than R5 (other types, codes, structure): those the R5 resource doesn't give back are

@@ -85,11 +85,19 @@ public class DeviceAssociation50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasDevice())
       tgt.setDevice(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getDevice()));
-    if (src.hasExtension(R5_STATUS_EXTENSION_URL))
-      tgt.setStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) src.getExtensionByUrl(R5_STATUS_EXTENSION_URL).getValue()));
+    org.hl7.fhir.r5.model.CodeableConcept keptStatus = null;
+    for (org.hl7.fhir.model.core.CodeableConcept v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR6(src.getExtension(), tgt.getExtension(), R5_STATUS_EXTENSION_URL, org.hl7.fhir.model.core.CodeableConcept.class)) {
+      // only when R6's status and relationship are still what was made from it: if not, they were changed since
+      org.hl7.fhir.r5.model.CodeableConcept status = org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v);
+      org.hl7.fhir.model.core.DeviceAssociation made = convertDeviceAssociation(new org.hl7.fhir.r5.model.DeviceAssociation().setStatus(status));
+      if (java.util.Objects.equals(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(made.getStatusElement()), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(src.getStatusElement())) && (made.hasRelationship() ? made.getRelationship().equalsDeep(src.getRelationship()) : !src.hasRelationship()))
+        keptStatus = status;
+    }
+    if (keptStatus != null)
+      tgt.setStatus(keptStatus);
     else if (src.hasRelationship())
       tgt.setStatus(CodeableConcept50_N.convertCodeableConcept(src.getRelationship()));
-    if (src.hasExtension(R5_STATUS_EXTENSION_URL)) {
+    if (keptStatus != null) {
       // the R5 status was kept: R6's status and relationship were made from it
     } else if (src.hasStatus() && !tgt.hasStatus()) {
       tgt.setStatus(convertDeviceAssociationStatusCodes(src.getStatusElement()));

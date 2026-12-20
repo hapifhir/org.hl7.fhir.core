@@ -27,13 +27,13 @@ public class MedicationRequest50_N {
         tgt.getDispenserInstructionList().add(new org.hl7.fhir.model.core.CodeableConcept().setText(a.getText()));
       else
         tgt.addExtension(DISPENSER_INSTRUCTION_R5_EXTENSION_URL, ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(a));
-    for (org.hl7.fhir.r5.model.Extension e : src.getExtensionsByUrl(DISPENSER_INSTRUCTION_R6_EXTENSION_URL))
-      tgt.getDispenserInstructionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) e.getValue()));
+    for (org.hl7.fhir.r5.model.CodeableConcept v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR5(src.getExtension(), tgt.getExtension(), DISPENSER_INSTRUCTION_R6_EXTENSION_URL, org.hl7.fhir.r5.model.CodeableConcept.class))
+      tgt.getDispenserInstructionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v));
   }
 
   private static void dispenserInstructionToR5(org.hl7.fhir.model.core.MedicationRequest.MedicationRequestDispenseRequestComponent src, org.hl7.fhir.r5.model.MedicationRequest.MedicationRequestDispenseRequestComponent tgt) throws FHIRException {
-    for (org.hl7.fhir.model.core.Extension e : src.getExtensionsByUrl(DISPENSER_INSTRUCTION_R5_EXTENSION_URL))
-      tgt.getDispenserInstruction().add((org.hl7.fhir.r5.model.Annotation) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(e.getValue()));
+    for (org.hl7.fhir.model.core.Annotation v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR6(src.getExtension(), tgt.getExtension(), DISPENSER_INSTRUCTION_R5_EXTENSION_URL, org.hl7.fhir.model.core.Annotation.class))
+      tgt.getDispenserInstruction().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(v));
     boolean plain = src.getDispenserInstructionList().stream().allMatch(c -> c.hasText() && !c.hasCoding() && !c.hasId() && !c.hasExtension() && !c.getTextElement().hasExtension() && !c.getTextElement().hasId());
     for (org.hl7.fhir.model.core.CodeableConcept c : src.getDispenserInstructionList())
       if (plain)

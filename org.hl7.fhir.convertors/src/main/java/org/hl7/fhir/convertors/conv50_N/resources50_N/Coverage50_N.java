@@ -57,7 +57,7 @@ public class Coverage50_N {
       tgt.getClass_List().add(convertClassComponent(t));
     if (src.hasOrder())
       tgt.setOrderElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getOrderElement()));
-    tgt.setNetwork(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR6(src.getNetworkElement(), (org.hl7.fhir.r5.model.StringType v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReferenceFromString(v), src.getExtension(), tgt.getExtension(),
+    tgt.setNetwork(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR6(src.getNetworkElement(), org.hl7.fhir.model.core.Reference.class, (org.hl7.fhir.model.core.Reference v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReferenceToString(v), (org.hl7.fhir.r5.model.StringType v) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReferenceFromString(v), src.getExtension(), tgt.getExtension(),
       org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "network")));
     for (org.hl7.fhir.r5.model.Coverage.CostToBeneficiaryComponent t : src.getCostToBeneficiary())
       tgt.getCostToBeneficiaryList().add(convertCostToBeneficiaryComponent(t));

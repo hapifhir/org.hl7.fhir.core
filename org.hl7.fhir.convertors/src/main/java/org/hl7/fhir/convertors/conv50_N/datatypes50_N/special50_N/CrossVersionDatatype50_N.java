@@ -89,6 +89,8 @@ public class CrossVersionDatatype50_N {
         name = name.substring(0, name.length() - 3);
       }
       for (Base v : p.getValues()) {
+        if (v == null || v.isEmpty())
+          continue; // an extension with nothing in it can't be read back
         if ("modifierExtension".equals(name)) {
           // kept apart (in a modifierExtension sub-extension), so it comes back as a modifier extension
           tgt.addExtension().setUrl(MODIFIER).addExtension(Extension50_N.convertExtension((org.hl7.fhir.model.core.Extension) v));
@@ -223,6 +225,8 @@ public class CrossVersionDatatype50_N {
         name = name.substring(0, name.length() - 3);
       }
       for (org.hl7.fhir.r5.model.Base v : p.getValues()) {
+        if (v == null || v.isEmpty())
+          continue; // an extension with nothing in it can't be read back
         if ("modifierExtension".equals(name)) {
           // kept apart (see populateExtension)
           org.hl7.fhir.model.core.Extension m = new org.hl7.fhir.model.core.Extension().setUrl(MODIFIER);

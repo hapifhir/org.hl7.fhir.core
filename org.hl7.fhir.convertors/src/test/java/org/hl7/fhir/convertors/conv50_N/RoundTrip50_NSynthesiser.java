@@ -94,25 +94,37 @@ public class RoundTrip50_NSynthesiser {
 
   // ---- R5 ----
 
+  // variant n of an R5 resource type, or null if the convertors don't handle the type
+  static org.hl7.fhir.r5.model.Resource makeR5(String type, int variant) {
+    org.hl7.fhir.r5.model.Resource r;
+    try {
+      r = org.hl7.fhir.r5.model.ResourceFactory.createResource(type);
+      VersionConvertorFactory_50_N.convertResource(r);
+    } catch (Exception e) {
+      return null;
+    }
+    r.setId("synthetic-" + variant);
+    new RoundTrip50_NSynthesiser(variant).populate(r, 0);
+    return r;
+  }
+
+  static java.util.List<String> typesR5() {
+    java.util.List<String> res = new java.util.ArrayList<>();
+    for (org.hl7.fhir.r5.model.ResourceType rt : org.hl7.fhir.r5.model.ResourceType.values())
+      if (!SKIP_TYPES.contains(rt.name()) && makeR5(rt.name(), 0) != null)
+        res.add(rt.name());
+    return res;
+  }
+
   private int writeR5(Path target) throws IOException {
     org.hl7.fhir.r5.formats.JsonParser json = new org.hl7.fhir.r5.formats.JsonParser();
     json.setOutputStyle(org.hl7.fhir.r5.formats.IParser.OutputStyle.PRETTY);
     int n = 0;
-    for (org.hl7.fhir.r5.model.ResourceType rt : org.hl7.fhir.r5.model.ResourceType.values()) {
-      if (SKIP_TYPES.contains(rt.name()))
-        continue;
-      org.hl7.fhir.r5.model.Resource r;
-      try {
-        r = org.hl7.fhir.r5.model.ResourceFactory.createResource(rt.name());
-        VersionConvertorFactory_50_N.convertResource(r);
-      } catch (Exception e) {
-        continue; // not a type the convertors handle
-      }
-      r.setId("synthetic-" + variant);
-      populate(r, 0);
+    for (String type : typesR5()) {
+      org.hl7.fhir.r5.model.Resource r = makeR5(type, variant);
       // parsed again, so the file is what the test's parser and composer make of it
       String text = json.composeString(json.parse(json.composeString(r)));
-      Files.write(target.resolve("synthetic-" + rt.name() + "-" + variant + ".json"), text.getBytes(StandardCharsets.UTF_8));
+      Files.write(target.resolve("synthetic-" + type + "-" + variant + ".json"), text.getBytes(StandardCharsets.UTF_8));
       n++;
     }
     return n;
@@ -160,25 +172,38 @@ public class RoundTrip50_NSynthesiser {
 
   // ---- R6 ----
 
+  // variant n of an R6 resource type, or null if it isn't a resource type or the convertors don't handle it
+  static org.hl7.fhir.model.core.Resource makeR6(String type, int variant) {
+    org.hl7.fhir.model.core.Resource r;
+    try {
+      if (!(org.hl7.fhir.model.core.ResourceFactory.createResourceOrType(type) instanceof org.hl7.fhir.model.core.Resource))
+        return null;
+      r = (org.hl7.fhir.model.core.Resource) org.hl7.fhir.model.core.ResourceFactory.createResourceOrType(type);
+      VersionConvertorFactory_50_N.convertResource(r);
+    } catch (Exception e) {
+      return null;
+    }
+    r.setId("synthetic-" + variant);
+    new RoundTrip50_NSynthesiser(variant).populate(r, 0);
+    return r;
+  }
+
+  static java.util.List<String> typesR6() {
+    java.util.List<String> res = new java.util.ArrayList<>();
+    for (org.hl7.fhir.model.core.Enumerations.FHIRTypes ft : org.hl7.fhir.model.core.Enumerations.FHIRTypes.values()) {
+      String type = ft.toCode();
+      if (type != null && Character.isUpperCase(type.charAt(0)) && !SKIP_TYPES.contains(type) && makeR6(type, 0) != null)
+        res.add(type);
+    }
+    return res;
+  }
+
   private int writeR6(Path target) throws IOException {
     org.hl7.fhir.model.core.formats.JsonParser json = new org.hl7.fhir.model.core.formats.JsonParser(org.hl7.fhir.model.ModelContext.fullCoreContext());
     json.setOutputStyle(org.hl7.fhir.model.utilities.formats.OutputStyle.PRETTY);
     int n = 0;
-    for (org.hl7.fhir.model.core.Enumerations.FHIRTypes ft : org.hl7.fhir.model.core.Enumerations.FHIRTypes.values()) {
-      String type = ft.toCode();
-      if (type == null || !Character.isUpperCase(type.charAt(0)) || SKIP_TYPES.contains(type))
-        continue;
-      org.hl7.fhir.model.core.Resource r;
-      try {
-        if (!(org.hl7.fhir.model.core.ResourceFactory.createResourceOrType(type) instanceof org.hl7.fhir.model.core.Resource))
-          continue;
-        r = (org.hl7.fhir.model.core.Resource) org.hl7.fhir.model.core.ResourceFactory.createResourceOrType(type);
-        VersionConvertorFactory_50_N.convertResource(r);
-      } catch (Exception e) {
-        continue; // not a type the convertors handle
-      }
-      r.setId("synthetic-" + variant);
-      populate(r, 0);
+    for (String type : typesR6()) {
+      org.hl7.fhir.model.core.Resource r = makeR6(type, variant);
       // parsed again, so the file is what the test's parser and composer make of it
       String text = json.composeString(json.parse(json.composeString(r)));
       Files.write(target.resolve("synthetic-" + type + "-" + variant + ".json"), text.getBytes(StandardCharsets.UTF_8));

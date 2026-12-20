@@ -8,6 +8,7 @@ import org.hl7.fhir.exceptions.FHIRException;
 // the R5 side is asserted from the R6 definitions - compile errors mark real version differences
 
 public class ServiceRequest50_N {
+  public static final String PARAMETER_FOCUS_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ServiceRequest.orderDetail.parameterFocus";
 
   // statusReason is new in R6 - carried in R5 as a cross-version extension. The instantiates
   // elements were removed in R6 - carried in R6 as cross-version extensions
@@ -195,8 +196,13 @@ public class ServiceRequest50_N {
       return null;
     org.hl7.fhir.model.core.ServiceRequest.ServiceRequestOrderDetailComponent tgt = new org.hl7.fhir.model.core.ServiceRequest.ServiceRequestOrderDetailComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasParameterFocus())
-      tgt.setParameterFocus(CodeableReference50_N.convertCodeableReferenceEither(src.getParameterFocus()));
+    if (src.hasParameterFocus()) {
+      // R6 has a choice: a CodeableReference that is more than a concept or a reference is also kept whole
+      org.hl7.fhir.r5.model.CodeableReference focus = src.getParameterFocus();
+      tgt.setParameterFocus(CodeableReference50_N.convertCodeableReferenceEither(focus));
+      if (focus.hasId() || focus.hasExtension() || (focus.hasConcept() && focus.hasReference()))
+        tgt.addExtension(PARAMETER_FOCUS_EXTENSION_URL, CodeableReference50_N.convertCodeableReference(focus));
+    }
     for (org.hl7.fhir.r5.model.ServiceRequest.ServiceRequestOrderDetailParameterComponent t : src.getParameter())
       tgt.getParameterList().add(convertServiceRequestOrderDetailParameterComponent(t));
     return tgt;
@@ -206,9 +212,16 @@ public class ServiceRequest50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.ServiceRequest.ServiceRequestOrderDetailComponent tgt = new org.hl7.fhir.r5.model.ServiceRequest.ServiceRequestOrderDetailComponent();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, PARAMETER_FOCUS_EXTENSION_URL);
     if (src.hasParameterFocus())
       tgt.setParameterFocus(CodeableReference50_N.convertCodeableReferenceEither(src.getParameterFocus()));
+    for (org.hl7.fhir.model.core.CodeableReference v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR6(src.getExtension(), tgt.getExtension(), PARAMETER_FOCUS_EXTENSION_URL, org.hl7.fhir.model.core.CodeableReference.class)) {
+      // only when R6's value is still what was made from it
+      org.hl7.fhir.r5.model.CodeableReference kept = CodeableReference50_N.convertCodeableReference(v);
+      org.hl7.fhir.model.core.DataType made = CodeableReference50_N.convertCodeableReferenceEither(kept);
+      if (made == null ? !src.hasParameterFocus() : made.equalsDeep(src.getParameterFocus()))
+        tgt.setParameterFocus(kept);
+    }
     for (org.hl7.fhir.model.core.ServiceRequest.ServiceRequestOrderDetailParameterComponent t : src.getParameterList())
       tgt.getParameter().add(convertServiceRequestOrderDetailParameterComponent(t));
     return tgt;

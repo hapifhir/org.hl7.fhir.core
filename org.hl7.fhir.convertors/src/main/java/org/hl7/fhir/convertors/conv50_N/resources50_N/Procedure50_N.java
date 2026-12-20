@@ -59,7 +59,7 @@ public class Procedure50_N {
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getComplication())
       tgt.getComplicationList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     // R6 has CodeableReferences where R5 has CodeableConcepts: when one is more than that, all are kept whole in R5
-    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenListToR6(src.getFollowUp(), tgt.getFollowUpList(), (org.hl7.fhir.r5.model.CodeableConcept t) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t), src.getExtension(), tgt.getExtension(),
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenListToR6(src.getFollowUp(), tgt.getFollowUpList(), org.hl7.fhir.model.core.CodeableReference.class, (org.hl7.fhir.r5.model.CodeableConcept t) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t), src.getExtension(), tgt.getExtension(),
       org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url(src.fhirType(), "6.0", "followUp"));
     for (org.hl7.fhir.r5.model.Annotation t : src.getNote())
       tgt.getNoteList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Annotation50_N.convertAnnotation(t));

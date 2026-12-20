@@ -82,7 +82,7 @@ public class CodeableReference50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.CodeableReference tgt = new org.hl7.fhir.model.core.CodeableReference();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    // the id and extensions are the concept's, not the CodeableReference's
     tgt.setConcept(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src));
     return tgt;
   }
@@ -91,7 +91,7 @@ public class CodeableReference50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.CodeableReference tgt = new  org.hl7.fhir.r5.model.CodeableReference();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    // the id and extensions are the concept's, not the CodeableReference's
     tgt.setConcept(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src));
     return tgt;
   }
@@ -112,7 +112,7 @@ public class CodeableReference50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.CodeableReference tgt = new org.hl7.fhir.model.core.CodeableReference();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    // the id and extensions are the reference's, not the CodeableReference's
     tgt.setReference(Reference50_N.convertReference(src));
     return tgt;
   }
@@ -121,7 +121,7 @@ public class CodeableReference50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.CodeableReference tgt = new org.hl7.fhir.r5.model.CodeableReference();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    // the id and extensions are the reference's, not the CodeableReference's
     tgt.setReference(Reference50_N.convertReference(src));
     return tgt;
   }
@@ -130,16 +130,16 @@ public class CodeableReference50_N {
     if (src == null)
       return null;
     org.hl7.fhir.model.core.CodeableReference tgt = new org.hl7.fhir.model.core.CodeableReference();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     tgt.setReference(new Reference().setReference(src.asStringValue()));
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt.getReference());
     return tgt;
   }
   public static org.hl7.fhir.r5.model.CodeableReference convertCodeableReferenceCanonical(org.hl7.fhir.model.core.CanonicalType src) throws FHIRException {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.CodeableReference tgt = new org.hl7.fhir.r5.model.CodeableReference();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     tgt.setReference(new org.hl7.fhir.r5.model.Reference().setReference(src.asStringValue()));
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt.getReference());
     return tgt;
   }
 
@@ -224,8 +224,13 @@ public class CodeableReference50_N {
    * copies holder's extensions
    */
   public static org.hl7.fhir.model.core.CodeableReference convertChoiceToCodeableReference(org.hl7.fhir.r5.model.DataType value, org.hl7.fhir.r5.model.Element holder, String url) throws FHIRException {
-    if (holder.hasExtension(url) && holder.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.r5.model.CodeableReference)
-      return convertCodeableReference((org.hl7.fhir.r5.model.CodeableReference) holder.getExtensionByUrl(url).getValue());
+    if (holder.hasExtension(url) && holder.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.r5.model.CodeableReference) {
+      org.hl7.fhir.model.core.CodeableReference kept = convertCodeableReference((org.hl7.fhir.r5.model.CodeableReference) holder.getExtensionByUrl(url).getValue());
+      // only when value is still what it was converted to: one that was changed since replaces it
+      org.hl7.fhir.r5.model.DataType made = convertCodeableReferenceEither(kept);
+      if (made == null ? value == null : made.equalsDeep(value))
+        return kept;
+    }
     return value == null ? null : convertCodeableReferenceEither(value);
   }
 

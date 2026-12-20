@@ -60,9 +60,12 @@ public class ResearchSubject50_N {
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     // R5 progress is R6 subjectState and subjectMilestone. When one side's elements don't come back from the other's
     // exactly, they are also kept whole in cross-version extensions, and the way back uses those
-    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasR5Extension(src.getExtension(), SUBJECT_STATE_EXTENSION_URL) || org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasR5Extension(src.getExtension(), SUBJECT_MILESTONE_EXTENSION_URL)) {
-      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extensionsToElementsForPath(src.getExtension(), tgt, "ResearchSubject", "6.0", "subjectState", "subjectMilestone");
-      tgt.getExtension().removeIf(e -> SUBJECT_STATE_EXTENSION_URL.equals(e.getUrl()) || SUBJECT_MILESTONE_EXTENSION_URL.equals(e.getUrl()));
+    // (if the progress was changed since, it isn't what they were converted to, and it's the progress that counts)
+    org.hl7.fhir.model.core.ResearchSubject kept = new org.hl7.fhir.model.core.ResearchSubject();
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extensionsToElementsForPath(src.getExtension(), kept, "ResearchSubject", "6.0", "subjectState", "subjectMilestone");
+    if ((kept.hasSubjectState() || kept.hasSubjectMilestone()) && org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameR5(src.getProgress(), progressToR5(kept))) {
+      tgt.getSubjectStateList().addAll(kept.getSubjectStateList());
+      tgt.getSubjectMilestoneList().addAll(kept.getSubjectMilestoneList());
     } else {
       progressToR6(src.getProgress(), tgt);
       if (!org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameR5(src.getProgress(), progressToR5(tgt)))
@@ -95,8 +98,12 @@ public class ResearchSubject50_N {
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     tgt.getExtension().removeIf(e -> PROGRESS_EXTENSION_URL.equals(e.getUrl()));
-    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.hasR6Extension(src.getExtension(), PROGRESS_EXTENSION_URL)) {
-      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extensionsToR5Elements(src.getExtension(), tgt, "ResearchSubject", "progress");
+    org.hl7.fhir.r5.model.ResearchSubject kept = new org.hl7.fhir.r5.model.ResearchSubject();
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extensionsToR5Elements(src.getExtension(), kept, "ResearchSubject", "progress");
+    org.hl7.fhir.model.core.ResearchSubject made = new org.hl7.fhir.model.core.ResearchSubject();
+    progressToR6(kept.getProgress(), made);
+    if (kept.hasProgress() && org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameR6(src.getSubjectStateList(), made.getSubjectStateList()) && org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameR6(src.getSubjectMilestoneList(), made.getSubjectMilestoneList())) {
+      tgt.getProgress().addAll(kept.getProgress());
     } else {
       tgt.getProgress().addAll(progressToR5(src));
       org.hl7.fhir.model.core.ResearchSubject again = new org.hl7.fhir.model.core.ResearchSubject();

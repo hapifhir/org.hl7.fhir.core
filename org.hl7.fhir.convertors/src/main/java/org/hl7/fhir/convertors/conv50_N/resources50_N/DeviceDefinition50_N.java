@@ -220,7 +220,7 @@ public class DeviceDefinition50_N {
       tgt.getSafety().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     for (org.hl7.fhir.model.core.ProductShelfLife t : src.getShelfLifeStorageList())
       tgt.getShelfLifeStorage().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.ProductShelfLife50_N.convertProductShelfLife(t));
-    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenListToR5(src.getOutputLanguageList(), tgt.getLanguageCode(), (CodeType t) -> convertLanguage(t), src.getExtension(), tgt.getExtension(), LANGUAGE_CODE_EXTENSION_URL);
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenListToR5(src.getOutputLanguageList(), tgt.getLanguageCode(), org.hl7.fhir.r5.model.CodeableConcept.class, (CodeType t) -> convertLanguage(t), src.getExtension(), tgt.getExtension(), LANGUAGE_CODE_EXTENSION_URL);
     for (org.hl7.fhir.model.core.DeviceDefinition.DeviceDefinitionPropertyComponent t : src.getPropertyList())
       tgt.getProperty().add(convertDeviceDefinitionPropertyComponent(t));
     for (org.hl7.fhir.model.core.DeviceDefinition.DeviceDefinitionLinkComponent t : src.getLinkList())

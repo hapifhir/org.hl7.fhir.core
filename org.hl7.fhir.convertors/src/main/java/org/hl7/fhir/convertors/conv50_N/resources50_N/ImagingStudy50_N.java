@@ -230,7 +230,7 @@ public class ImagingStudy50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasUid())
       tgt.setUidElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getUidElement()));
-    tgt.setSopClass(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getSopClassElement(), (org.hl7.fhir.model.core.OidType c) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Oid50_N.convertOidToCoding(c), src.getExtension(), tgt.getExtension(), SOP_CLASS_EXTENSION_URL));
+    tgt.setSopClass(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getSopClassElement(), org.hl7.fhir.r5.model.Coding.class, (org.hl7.fhir.r5.model.Coding c) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Oid50_N.convertOidFromCoding(c), (org.hl7.fhir.model.core.OidType c) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Oid50_N.convertOidToCoding(c), src.getExtension(), tgt.getExtension(), SOP_CLASS_EXTENSION_URL));
     if (src.hasNumber())
       tgt.setNumberElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getNumberElement()));
     if (src.hasNumberOfFrames())

@@ -33,7 +33,7 @@ public class DetectedIssue50_N {
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasSeverity())
-      tgt.setSeverity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.r5CodeToConcept(src.getSeverityElement(), convertSeverity(src.getSeverityElement()), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DetectedIssue.severity"));
+      tgt.setSeverity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.r5CodeToConcept(src.getSeverityElement(), convertSeverity(src.getSeverityElement()), (org.hl7.fhir.model.core.CodeableConcept c) -> convertSeverity(c), "http://hl7.org/fhir/6.0/StructureDefinition/extension-DetectedIssue.severity"));
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     if (src.hasEncounter())

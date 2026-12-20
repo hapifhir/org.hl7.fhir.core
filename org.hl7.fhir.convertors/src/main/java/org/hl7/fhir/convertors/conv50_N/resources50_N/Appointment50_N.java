@@ -298,8 +298,8 @@ public class Appointment50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasDayOfMonth())
       tgt.setDayOfMonthElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getDayOfMonthElement()));
-    tgt.setNthWeekOfMonth(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getNthWeekOfMonthElement(), (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Appointment.WeekOfMonth> c) -> convertWeekOfMonth(c), src.getExtension(), tgt.getExtension(), NTH_WEEK_OF_MONTH_EXTENSION_URL));
-    tgt.setDayOfWeek(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getDayOfWeekElement(), (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.DaysOfWeek> c) -> convertDaysOfWeek(c), src.getExtension(), tgt.getExtension(), DAY_OF_WEEK_EXTENSION_URL));
+    tgt.setNthWeekOfMonth(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getNthWeekOfMonthElement(), org.hl7.fhir.r5.model.Coding.class, (org.hl7.fhir.r5.model.Coding c) -> convertWeekOfMonth(c), (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Appointment.WeekOfMonth> c) -> convertWeekOfMonth(c), src.getExtension(), tgt.getExtension(), NTH_WEEK_OF_MONTH_EXTENSION_URL));
+    tgt.setDayOfWeek(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getDayOfWeekElement(), org.hl7.fhir.r5.model.Coding.class, (org.hl7.fhir.r5.model.Coding c) -> convertDaysOfWeek(c), (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.DaysOfWeek> c) -> convertDaysOfWeek(c), src.getExtension(), tgt.getExtension(), DAY_OF_WEEK_EXTENSION_URL));
     if (src.hasMonthInterval())
       tgt.setMonthIntervalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getMonthIntervalElement()));
     return tgt;

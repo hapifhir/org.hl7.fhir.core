@@ -69,7 +69,7 @@ public class ArtifactAssessment50_N {
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
     if (src.hasCiteAsElement() || src.hasExtension(CITE_AS_EXTENSION_URL))
-      tgt.setCiteAs(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getCiteAsElement(), (org.hl7.fhir.model.core.MarkdownType v) -> (org.hl7.fhir.r5.model.DataType) org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(v), src.getExtension(), tgt.getExtension(), CITE_AS_EXTENSION_URL));
+      tgt.setCiteAs(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getCiteAsElement(), org.hl7.fhir.r5.model.DataType.class, v -> v instanceof org.hl7.fhir.r5.model.MarkdownType ? org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown((org.hl7.fhir.r5.model.MarkdownType) v) : null, (org.hl7.fhir.model.core.MarkdownType v) -> (org.hl7.fhir.r5.model.DataType) org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(v), src.getExtension(), tgt.getExtension(), CITE_AS_EXTENSION_URL));
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "artifact", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.ArtifactAssessment.ArtifactAssessmentRelatesToComponent t : src.getRelatesToList()) {
       org.hl7.fhir.r5.model.Extension ext = new org.hl7.fhir.r5.model.Extension(RELATES_TO_EXTENSION_URL);

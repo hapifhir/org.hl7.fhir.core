@@ -28,8 +28,8 @@ public class AuditEvent50_N {
         tgt.addExtension(CATEGORY_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCategory().get(i)));
     if (src.hasCode())
       tgt.getSubtypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
-    for (org.hl7.fhir.r5.model.Extension e : src.getExtensionsByUrl(SUBTYPE_EXTENSION_URL))
-      tgt.getSubtypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) e.getValue()));
+    for (org.hl7.fhir.r5.model.CodeableConcept v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR5(src.getExtension(), tgt.getExtension(), SUBTYPE_EXTENSION_URL, org.hl7.fhir.r5.model.CodeableConcept.class))
+      tgt.getSubtypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v));
     if (src.hasAction())
       tgt.setActionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getActionElement(), convertAuditEventAction(src.getActionElement()), src.fhirType(), "action"));
     if (src.hasSeverity())
@@ -63,8 +63,8 @@ public class AuditEvent50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, CATEGORY_EXTENSION_URL);
     if (src.hasType())
       tgt.getCategory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    for (org.hl7.fhir.model.core.Extension e : src.getExtensionsByUrl(CATEGORY_EXTENSION_URL))
-      tgt.getCategory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) e.getValue()));
+    for (org.hl7.fhir.model.core.CodeableConcept v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR6(src.getExtension(), tgt.getExtension(), CATEGORY_EXTENSION_URL, org.hl7.fhir.model.core.CodeableConcept.class))
+      tgt.getCategory().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v));
     for (int i = 0; i < src.getSubtypeList().size(); i++)
       if (i == 0)
         tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getSubtypeList().get(0)));

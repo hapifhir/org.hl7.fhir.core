@@ -63,7 +63,7 @@ public class Provenance50_N {
       tgt.getPolicy().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(t));
     if (src.hasLocation())
       tgt.setLocation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getLocation()));
-    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenListToR5(src.getAuthorizationList(), tgt.getAuthorization(), (org.hl7.fhir.model.core.CodeableConcept t) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t), src.getExtension(), tgt.getExtension(), AUTHORIZATION_EXTENSION_URL);
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenListToR5(src.getAuthorizationList(), tgt.getAuthorization(), org.hl7.fhir.r5.model.CodeableReference.class, (org.hl7.fhir.model.core.CodeableConcept t) -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t), src.getExtension(), tgt.getExtension(), AUTHORIZATION_EXTENSION_URL);
     if (src.hasWhy())
       tgt.addExtension(WHY_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getWhyElement()));
     if (src.hasActivity())

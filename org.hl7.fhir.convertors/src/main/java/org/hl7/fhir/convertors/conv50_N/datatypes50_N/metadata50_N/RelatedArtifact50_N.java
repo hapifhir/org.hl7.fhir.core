@@ -19,8 +19,11 @@ public class RelatedArtifact50_N {
       return null;
     org.hl7.fhir.model.core.RelatedArtifact tgt = new org.hl7.fhir.model.core.RelatedArtifact();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, URL_EXTENSION_URL);
-    if (src.hasPublicationStatus())
-      tgt.addExtension(PUBLICATION_STATUS_EXTENSION_URL, new org.hl7.fhir.model.core.CodeType(src.getPublicationStatus().toCode()));
+    if (src.hasPublicationStatusElement()) {
+      org.hl7.fhir.model.core.CodeType status = new org.hl7.fhir.model.core.CodeType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(src.getPublicationStatusElement()));
+      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src.getPublicationStatusElement(), status);
+      tgt.addExtension(PUBLICATION_STATUS_EXTENSION_URL, status);
+    }
     if (src.hasPublicationDate())
       tgt.addExtension(PUBLICATION_DATE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(src.getPublicationDateElement()));
     if (src.hasType())
@@ -31,8 +34,8 @@ public class RelatedArtifact50_N {
       tgt.setDisplayElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDisplayElement()));
     if (src.hasCitation())
       tgt.setCitationElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.MarkDown50_N.convertMarkDown(src.getCitationElement()));
-    if (src.hasExtension(URL_EXTENSION_URL))
-      tgt.setUrl(src.getExtensionByUrl(URL_EXTENSION_URL).getValue().primitiveValue());
+    for (org.hl7.fhir.r5.model.UrlType v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR5(src.getExtension(), tgt.getExtension(), URL_EXTENSION_URL, org.hl7.fhir.r5.model.UrlType.class))
+      tgt.setUrlElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Url50_N.convertUrl(v));
     if (src.hasDocument())
       tgt.setDocument(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Attachment50_N.convertAttachment(src.getDocument()));
     if (src.hasResource())
@@ -47,10 +50,12 @@ public class RelatedArtifact50_N {
       return null;
     org.hl7.fhir.r5.model.RelatedArtifact tgt = new org.hl7.fhir.r5.model.RelatedArtifact();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, PUBLICATION_STATUS_EXTENSION_URL, PUBLICATION_DATE_EXTENSION_URL);
-    if (src.hasExtension(PUBLICATION_STATUS_EXTENSION_URL))
-      tgt.setPublicationStatus(org.hl7.fhir.r5.model.Enumerations.PublicationStatus.fromCode(src.getExtensionByUrl(PUBLICATION_STATUS_EXTENSION_URL).getValue().primitiveValue()));
-    if (src.hasExtension(PUBLICATION_DATE_EXTENSION_URL))
-      tgt.setPublicationDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate((org.hl7.fhir.model.core.DateType) src.getExtensionByUrl(PUBLICATION_DATE_EXTENSION_URL).getValue()));
+    for (org.hl7.fhir.model.core.CodeType v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR6(src.getExtension(), tgt.getExtension(), PUBLICATION_STATUS_EXTENSION_URL, org.hl7.fhir.model.core.CodeType.class)) {
+      tgt.getPublicationStatusElement().setValueAsString(v.getValueAsString());
+      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(v, tgt.getPublicationStatusElement());
+    }
+    for (org.hl7.fhir.model.core.DateType v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR6(src.getExtension(), tgt.getExtension(), PUBLICATION_DATE_EXTENSION_URL, org.hl7.fhir.model.core.DateType.class))
+      tgt.setPublicationDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(v));
     if (src.hasType())
       tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertRelatedArtifactType(src.getTypeElement()), "RelatedArtifact", "type"));
     if (src.hasLabel())

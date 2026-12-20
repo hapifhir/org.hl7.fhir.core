@@ -52,10 +52,11 @@ public class DeviceRequest50_N {
       tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getPriorityElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()), src.fhirType(), "priority"));
     if (src.hasDoNotPerform())
       tgt.setDoNotPerformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getDoNotPerformElement()));
+    java.util.List<org.hl7.fhir.r5.model.CanonicalType> products = org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR5(src.getExtension(), tgt.getExtension(), PRODUCT_EXTENSION_URL, org.hl7.fhir.r5.model.CanonicalType.class);
     if (src.hasCode())
       tgt.setProduct(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.narrowToR6(src.getCode(), DeviceRequest50_N::productToR6, DeviceRequest50_N::productToR5, tgt.getExtension(), CODE_EXTENSION_URL));
-    else if (src.hasExtension(PRODUCT_EXTENSION_URL))
-      tgt.setProduct(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical((org.hl7.fhir.r5.model.CanonicalType) src.getExtensionByUrl(PRODUCT_EXTENSION_URL).getValue()));
+    else if (!products.isEmpty())
+      tgt.setProduct(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(products.get(0)));
     if (src.hasQuantity())
       tgt.setQuantityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getQuantityElement()));
     for (org.hl7.fhir.r5.model.DeviceRequest.DeviceRequestParameterComponent t : src.getParameter())
@@ -111,10 +112,12 @@ public class DeviceRequest50_N {
       tgt.setPriorityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getPriorityElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertRequestPriority(src.getPriorityElement()), src.fhirType(), "priority"));
     if (src.hasDoNotPerform())
       tgt.setDoNotPerformElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getDoNotPerformElement()));
-    if (src.hasProductCanonicalType())
+    if (src.hasProductCanonicalType()) {
+      // an R5 code that was kept is not this product's
+      tgt.getExtension().removeIf(e -> CODE_EXTENSION_URL.equals(e.getUrl()) && e.getValue() instanceof org.hl7.fhir.r5.model.CodeableReference);
       tgt.addExtension(PRODUCT_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getProductCanonicalType()));
-    else
-      tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getProduct(), DeviceRequest50_N::productToR5, src.getExtension(), tgt.getExtension(), CODE_EXTENSION_URL));
+    } else
+      tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getProduct(), org.hl7.fhir.r5.model.CodeableReference.class, DeviceRequest50_N::productToR6, DeviceRequest50_N::productToR5, src.getExtension(), tgt.getExtension(), CODE_EXTENSION_URL));
     if (src.hasQuantity())
       tgt.setQuantityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getQuantityElement()));
     for (org.hl7.fhir.model.core.DeviceRequest.DeviceRequestParameterComponent t : src.getParameterList())

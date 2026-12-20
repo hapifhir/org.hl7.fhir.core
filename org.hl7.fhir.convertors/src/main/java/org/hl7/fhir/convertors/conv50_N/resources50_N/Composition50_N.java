@@ -210,11 +210,12 @@ public class Composition50_N {
   public static org.hl7.fhir.r5.model.RelatedArtifact convertCompositionRelatesToComponent(org.hl7.fhir.model.core.Composition.CompositionRelatesToComponent src) throws FHIRException {
     if (src == null)
       return null;
-    org.hl7.fhir.r5.model.RelatedArtifact kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.restoreR5(src, "http://hl7.org/fhir/5.0/StructureDefinition/extension-Composition.relatesTo");
+    org.hl7.fhir.r5.model.RelatedArtifact kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.restoreR5(src, (org.hl7.fhir.r5.model.RelatedArtifact r) -> convertCompositionRelatesToComponent(r), "http://hl7.org/fhir/5.0/StructureDefinition/extension-Composition.relatesTo");
     if (kept != null)
       return kept;
     org.hl7.fhir.r5.model.RelatedArtifact tgt = new org.hl7.fhir.r5.model.RelatedArtifact();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.removeKept(tgt, "http://hl7.org/fhir/5.0/StructureDefinition/extension-Composition.relatesTo");
     if (src.hasType())
       tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.typeToR5(src.getType(), "http://hl7.org/fhir/6.0/StructureDefinition/extension-Composition.relatesTo.type"));
     if (src.hasTargetReference())

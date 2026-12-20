@@ -40,6 +40,34 @@ public class FamilyMemberHistory50_N {
     return null;
   }
 
+  // a participant is a complex extension: one with a value is only an extension
+  private static boolean isParticipant(org.hl7.fhir.model.core.Extension ext) {
+    return PARTICIPANT_EXTENSION_URL.equals(ext.getUrl()) && !ext.hasValue();
+  }
+
+  // the kept participants, with the R6 recorder and asserter: when one of those was changed since, the participant it came
+  // from is replaced (or left out, if there is none now), and the other participants stay
+  private static java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> withActors(java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> kept, org.hl7.fhir.model.core.Reference recorder, org.hl7.fhir.model.core.Reference asserter) throws FHIRException {
+    FamilyMemberHistory.FamilyMemberHistoryParticipantComponent r = firstParticipant(kept, "author");
+    FamilyMemberHistory.FamilyMemberHistoryParticipantComponent a = firstParticipant(kept, "attester");
+    boolean sameRecorder = isActor(r, recorder);
+    boolean sameAsserter = isActor(a, asserter);
+    if (sameRecorder && sameAsserter)
+      return kept;
+    java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> others = new java.util.ArrayList<>(kept);
+    others.removeIf(p -> (p == r && !sameRecorder) || (p == a && !sameAsserter));
+    // first, as the first one with the function is the one that counts
+    java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> res = participantsFor(others.contains(r) ? null : recorder, others.contains(a) ? null : asserter);
+    res.addAll(others);
+    return res;
+  }
+
+  private static boolean isActor(FamilyMemberHistory.FamilyMemberHistoryParticipantComponent p, org.hl7.fhir.model.core.Reference actor) throws FHIRException {
+    if (p == null || actor == null)
+      return p == null && actor == null;
+    return p.getActor().equalsDeep(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(actor));
+  }
+
   private static boolean sameParticipants(java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> a, java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> b) {
     if (a.size() != b.size())
       return false;
@@ -104,7 +132,8 @@ public class FamilyMemberHistory50_N {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.FamilyMemberHistory tgt = new org.hl7.fhir.r5.model.FamilyMemberHistory();
-    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt, PARTICIPANT_EXTENSION_URL);
+    ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyDomainResource(src, tgt);
+    tgt.getExtension().removeIf(e -> PARTICIPANT_EXTENSION_URL.equals(e.getUrl()) && !e.hasValue());
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
@@ -115,10 +144,15 @@ public class FamilyMemberHistory50_N {
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     if (src.hasDate())
       tgt.setDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.DateTime50_N.convertDateTime(src.getDateElement()));
-    if (src.getExtensionList().stream().anyMatch(e -> PARTICIPANT_EXTENSION_URL.equals(e.getUrl()))) {
+    if (src.getExtensionList().stream().anyMatch(FamilyMemberHistory50_N::isParticipant)) {
+      java.util.List<FamilyMemberHistory.FamilyMemberHistoryParticipantComponent> kept = new java.util.ArrayList<>();
       for (org.hl7.fhir.model.core.Extension ext : src.getExtensionList())
-        if (PARTICIPANT_EXTENSION_URL.equals(ext.getUrl()))
-          org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionDatatype50_N.populateR5Element(ext, tgt.addParticipant());
+        if (isParticipant(ext)) {
+          FamilyMemberHistory.FamilyMemberHistoryParticipantComponent p = new FamilyMemberHistory.FamilyMemberHistoryParticipantComponent();
+          org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionDatatype50_N.populateR5Element(ext, p);
+          kept.add(p);
+        }
+      tgt.getParticipant().addAll(withActors(kept, src.hasRecorder() ? src.getRecorder() : null, src.hasAsserter() ? src.getAsserter() : null));
     } else
       tgt.getParticipant().addAll(participantsFor(src.hasRecorder() ? src.getRecorder() : null, src.hasAsserter() ? src.getAsserter() : null));
     if (src.hasName())

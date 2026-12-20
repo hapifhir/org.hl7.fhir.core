@@ -76,7 +76,7 @@ public class EvidenceVariable50_N {
     for (org.hl7.fhir.r5.model.RelatedArtifact t : src.getRelatedArtifact())
       tgt.getRelatesToList().add(convertEvidenceVariableRelatesToComponent(t));
     if (src.hasHandling())
-      tgt.setHandling(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.r5CodeToConcept(src.getHandlingElement(), convertHandling(src.getHandlingElement()), HANDLING_EXTENSION_URL));
+      tgt.setHandling(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.r5CodeToConcept(src.getHandlingElement(), convertHandling(src.getHandlingElement()), (org.hl7.fhir.model.core.CodeableConcept c) -> convertHandling(c), HANDLING_EXTENSION_URL));
     if (src.hasActual())
       tgt.setActualElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getActualElement()));
     if (src.hasExtension(DEFINITION_EXTENSION_URL))
@@ -182,11 +182,12 @@ public class EvidenceVariable50_N {
   public static org.hl7.fhir.r5.model.RelatedArtifact convertEvidenceVariableRelatesToComponent(org.hl7.fhir.model.core.EvidenceVariable.EvidenceVariableRelatesToComponent src) throws FHIRException {
     if (src == null)
       return null;
-    org.hl7.fhir.r5.model.RelatedArtifact kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.restoreR5(src, "http://hl7.org/fhir/5.0/StructureDefinition/extension-EvidenceVariable.relatedArtifact");
+    org.hl7.fhir.r5.model.RelatedArtifact kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.restoreR5(src, (org.hl7.fhir.r5.model.RelatedArtifact r) -> convertEvidenceVariableRelatesToComponent(r), "http://hl7.org/fhir/5.0/StructureDefinition/extension-EvidenceVariable.relatedArtifact");
     if (kept != null)
       return kept;
     org.hl7.fhir.r5.model.RelatedArtifact tgt = new org.hl7.fhir.r5.model.RelatedArtifact();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.removeKept(tgt, "http://hl7.org/fhir/5.0/StructureDefinition/extension-EvidenceVariable.relatedArtifact");
     if (src.hasType())
       tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.RelatesTo50_N.typeToR5(src.getType(), "http://hl7.org/fhir/6.0/StructureDefinition/extension-EvidenceVariable.relatesTo.type"));
     if (src.hasTargetReference())

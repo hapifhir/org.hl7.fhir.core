@@ -1137,6 +1137,7 @@ public class ImplementationGuide50_N {
           break;
         case SNIA:
           tgt.setValue(org.hl7.fhir.r5.model.ImplementationGuide.SPDXLicense.SNIA);
+          break;
         case SWL:
           tgt.setValue(org.hl7.fhir.r5.model.ImplementationGuide.SPDXLicense.SWL);
           break;

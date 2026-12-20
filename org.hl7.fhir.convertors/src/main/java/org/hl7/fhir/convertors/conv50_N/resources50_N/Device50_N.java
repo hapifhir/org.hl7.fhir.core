@@ -142,7 +142,7 @@ public class Device50_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasDefinitionElement() || src.hasExtension(DEFINITION_EXTENSION_URL))
-      tgt.setDefinition(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getDefinitionElement(), Device50_N::definitionToR5, src.getExtension(), tgt.getExtension(), DEFINITION_EXTENSION_URL));
+      tgt.setDefinition(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.widenToR5(src.getDefinitionElement(), org.hl7.fhir.r5.model.CodeableReference.class, Device50_N::definitionToR6, Device50_N::definitionToR5, src.getExtension(), tgt.getExtension(), DEFINITION_EXTENSION_URL));
     for (org.hl7.fhir.model.core.Device.DeviceUdiCarrierComponent t : src.getUdiCarrierList())
       tgt.getUdiCarrier().add(convertDeviceUdiCarrierComponent(t));
     if (src.hasStatus())
@@ -490,10 +490,15 @@ public class Device50_N {
   private static CodeableConcept convertDeviceNameType(Enumeration<Enumerations.DeviceNameType> src) {
     if (src == null || src.isEmpty())
       return null;
-    if (src.hasExtension(NAME_TYPE_EXTENSION_URL) && src.getExtensionByUrl(NAME_TYPE_EXTENSION_URL).getValue() instanceof org.hl7.fhir.r5.model.CodeableConcept)
-      return org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(NAME_TYPE_EXTENSION_URL).getValue());
+    if (src.hasExtension(NAME_TYPE_EXTENSION_URL) && src.getExtensionByUrl(NAME_TYPE_EXTENSION_URL).getValue() instanceof org.hl7.fhir.r5.model.CodeableConcept) {
+      CodeableConcept kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(NAME_TYPE_EXTENSION_URL).getValue());
+      // not when the code was changed since
+      if (java.util.Objects.equals(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(convertDeviceNameType(kept)), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(src)))
+        return kept;
+    }
     CodeableConcept tgt = new CodeableConcept();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
+    tgt.getExtensionList().removeIf(e -> NAME_TYPE_EXTENSION_URL.equals(e.getUrl()) && e.getValue() instanceof CodeableConcept);
     if (src.getValue() != null) {
       tgt.addCoding(src.getSystem(), src.getCode(), src.getDisplay());
     }
@@ -519,7 +524,7 @@ public class Device50_N {
       }
     }
     // what the way back would make of the code: one coding, system and code, nothing else
-    boolean plain = tgt.getValue() != null && !src.hasId() && !src.hasExtension() && !src.hasText() && src.getCodingList().size() == 1;
+    boolean plain = tgt.getValue() != null && !src.hasText() && src.getCodingList().size() == 1;
     if (plain) {
       Coding c = src.getCodingList().get(0);
       plain = !c.hasId() && !c.hasExtension() && !c.hasVersion() && !c.hasDisplay() && !c.hasUserSelected();

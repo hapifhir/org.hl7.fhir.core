@@ -44,7 +44,7 @@ public class RelatesTo50_N {
     org.hl7.fhir.convertors.context.ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, cc, url);
     if (src.getValue() != null && src.getValue() != org.hl7.fhir.r5.model.RelatedArtifact.RelatedArtifactType.NULL)
       cc.addCoding(TYPE_SYSTEM, src.getValue().toCode(), src.getValue().getDisplay());
-    return CrossVersionElements50_N.r5CodeToConcept(src, cc, url);
+    return CrossVersionElements50_N.r5CodeToConcept(src, cc, c -> typeToR5(c, url), url);
   }
 
   /**
@@ -63,11 +63,21 @@ public class RelatesTo50_N {
   }
 
   /**
-   * R6 to R5: the R5 RelatedArtifact kept by {@link #keepR5}, or null
+   * R6 to R5: the R5 RelatedArtifact kept by {@link #keepR5}, or null when there is none, or src isn't what toR6 (the
+   * convertor the other way) makes of it any more: then src was changed since, and is what has to be converted
    */
-  public static org.hl7.fhir.r5.model.RelatedArtifact restoreR5(org.hl7.fhir.model.core.Element src, String url) throws FHIRException {
-    if (src != null && src.hasExtension(url) && src.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.model.core.RelatedArtifact)
-      return RelatedArtifact50_N.convertRelatedArtifact((org.hl7.fhir.model.core.RelatedArtifact) src.getExtensionByUrl(url).getValue());
-    return null;
+  public static <T extends org.hl7.fhir.model.core.Element> org.hl7.fhir.r5.model.RelatedArtifact restoreR5(T src,
+      java.util.function.Function<org.hl7.fhir.r5.model.RelatedArtifact, T> toR6, String url) throws FHIRException {
+    if (src == null || !src.hasExtension(url) || !(src.getExtensionByUrl(url).getValue() instanceof org.hl7.fhir.model.core.RelatedArtifact))
+      return null;
+    org.hl7.fhir.r5.model.RelatedArtifact kept = RelatedArtifact50_N.convertRelatedArtifact((org.hl7.fhir.model.core.RelatedArtifact) src.getExtensionByUrl(url).getValue());
+    return toR6.apply(kept).equalsDeep(src) ? kept : null;
+  }
+
+  /**
+   * R6 to R5, when {@link #restoreR5} returned null: take out a kept RelatedArtifact that was copied with the extensions
+   */
+  public static void removeKept(org.hl7.fhir.r5.model.RelatedArtifact tgt, String url) {
+    tgt.getExtension().removeIf(e -> url.equals(e.getUrl()) && e.getValue() instanceof org.hl7.fhir.r5.model.RelatedArtifact);
   }
 }
