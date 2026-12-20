@@ -725,27 +725,27 @@ msgstr "Koncepty"
 # CODESYSTEM_CONTENT_COMPLETE
 #: CODESYSTEM_CONTENT_COMPLETE
 msgid "This <param name=\"cased\"/> code system <param name=\"cs\"/> defines the following code<if test=\"code-count != 1\">s</if><param name=\"h\"/>:"
-msgstr "Tento <param name=\"cased\"/> systém kódů <param name=\"cs\"/> definuje následující kód<if test=\"code-count != 1\">y</if><param name=\"h\"/>:"
+msgstr "Tento <param name=\"cased\"/> kódový systém <param name=\"cs\"/> definuje následující kód<if test=\"code-count != 1\">y</if><param name=\"h\"/>:"
 
 # CODESYSTEM_CONTENT_EXAMPLE
 #: CODESYSTEM_CONTENT_EXAMPLE
 msgid "This <param name=\"cased\"/> code system <param name=\"cs\"/> provides some code<if test=\"code-count != 1\">s</if><param name=\"h\"/> <b>that are example only</b>:"
-msgstr "Tento <param name=\"cased\"/> systém kódů <param name=\"cs\"/> poskytuje několik kód<if test=\"code-count != 1\">ů</if><param name=\"h\"/> <b>pouze jako příklady</b>:"
+msgstr "Tento <param name=\"cased\"/> kódový systém <param name=\"cs\"/> poskytuje několik kód<if test=\"code-count != 1\">ů</if><param name=\"h\"/> <b>pouze jako příklady</b>:"
 
 # CODESYSTEM_CONTENT_FRAGMENT
 #: CODESYSTEM_CONTENT_FRAGMENT
 msgid "This <param name=\"cased\"/> code system <param name=\"cs\"/> provides <b>a fragment</b> that includes following code<if test=\"code-count != 1\">s</if><param name=\"h\"/>:"
-msgstr "Tento <param name=\"cased\"/> systém kódů <param name=\"cs\"/> poskytuje <b>fragment</b>, který obsahuje následující kód<if test=\"code-count != 1\">y</if><param name=\"h\"/>:"
+msgstr "Tento <param name=\"cased\"/> kódový systém <param name=\"cs\"/> poskytuje <b>fragment</b>, který obsahuje následující kód<if test=\"code-count != 1\">y</if><param name=\"h\"/>:"
 
 # CODESYSTEM_CONTENT_NOTPRESENT
 #: CODESYSTEM_CONTENT_NOTPRESENT
 msgid "This <param name=\"cased\"/> code system <param name=\"cs\"/> defines codes<param name=\"h\"/>, but no codes are represented here"
-msgstr "Tento <param name=\"cased\"/> systém kódů <param name=\"cs\"/> definuje kódy<param name=\"h\"/>, ale zde nejsou žádné kódy uvedeny"
+msgstr "Tento <param name=\"cased\"/> kódový systém <param name=\"cs\"/> definuje kódy<param name=\"h\"/>, ale zde nejsou žádné kódy uvedeny"
 
 # CODESYSTEM_CONTENT_SUPPLEMENT
 #: CODESYSTEM_CONTENT_SUPPLEMENT
 msgid "This code system supplement <param name=\"cs\"/> defines {0} on the following code<if test=\"code-count != 1\">s</if>:"
-msgstr "Tento doplněk systému kódů <param name=\"cs\"/> definuje {0} pro následující kód<if test=\"code-count != 1\">y</if>:"
+msgstr "Tento doplněk kódového systému <param name=\"cs\"/> definuje {0} pro následující kód<if test=\"code-count != 1\">y</if>:"
 
 # CODESYSTEM_DEPRECATED
 #: CODESYSTEM_DEPRECATED
@@ -778,7 +778,7 @@ msgstr "Úroveň"
 # CODESYSTEM_PROPS_DESC
 #: CODESYSTEM_PROPS_DESC
 msgid "This code system defines the following properties for its concepts"
-msgstr "Tento systém kódů definuje následující vlastnosti pro své koncepty"
+msgstr "Tento kódový systém definuje následující vlastnosti pro své koncepty"
 
 # CODESYSTEM_REPLACED_BY
 #: CODESYSTEM_REPLACED_BY
@@ -793,7 +793,7 @@ msgstr "Tento CodeSystem se zde nepoužívá; může být použit jinde (např. 
 # CODE_SYS_COMPLETE
 #: CODE_SYS_COMPLETE
 msgid "All the concepts defined by the code system are included in the code system resource"
-msgstr "Ve zdroji systému kódů jsou zahrnuty všechny koncepty definované systémem kódů"
+msgstr "Ve zdroji kódového systému jsou zahrnuty všechny koncepty definované kódovým systémem"
 
 # CODE_SYS_COPY
 #: CODE_SYS_COPY
@@ -813,7 +813,7 @@ msgstr "zobrazení a vlastnosti"
 # CODE_SYS_EXAMPLE
 #: CODE_SYS_EXAMPLE
 msgid "A few representative concepts are included in the code system resource"
-msgstr "Ve zdroji systému kódů je zahrnuto několik reprezentativních konceptů"
+msgstr "Ve zdroji kódového systému je zahrnuto několik reprezentativních konceptů"
 
 # CODE_SYS_FEAT
 #: CODE_SYS_FEAT
@@ -828,7 +828,7 @@ msgstr "{0} (pro terminologické systémy založené na OID)"
 # CODE_SYS_FRAGMENT
 #: CODE_SYS_FRAGMENT
 msgid "A subset of the code system concepts are included in the code system resource"
-msgstr "Ve zdroji systému kódů je zahrnuta podmnožina konceptů systému kódů"
+msgstr "Ve zdroji kódového systému je zahrnuta podmnožina konceptů kódového systému"
 
 # CODE_SYS_IN_A_HIERARCHY
 #: CODE_SYS_IN_A_HIERARCHY
@@ -838,7 +838,7 @@ msgstr "v hierarchii {0}"
 # CODE_SYS_NOTPRESENT
 #: CODE_SYS_NOTPRESENT
 msgid "None of the concepts defined by the code system are included in the code system resource"
-msgstr "Ve zdroji systému kódů nejsou zahrnuty žádné koncepty definované systémem kódů"
+msgstr "Ve zdroji kódového systému nejsou zahrnuty žádné koncepty definované kódovým systémem"
 
 # CODE_SYS_PROP
 #: CODE_SYS_PROP
@@ -853,7 +853,7 @@ msgstr "(nahrazeno"
 # CODE_SYS_SUPPLEMENT
 #: CODE_SYS_SUPPLEMENT
 msgid "This code system resource is a supplement to"
-msgstr "Tento zdroj systému kódů je doplňkem k"
+msgstr "Tento zdroj kódového systému je doplňkem k"
 
 # CODE_SYS_SUPP_CODE_NOT_HERE
 #: CODE_SYS_SUPP_CODE_NOT_HERE
@@ -863,7 +863,7 @@ msgstr "Tento doplněk CodeSystem se zde nepoužívá; může být použit jinde
 # CODE_SYS_THE_VALUE_SET
 #: CODE_SYS_THE_VALUE_SET
 msgid "{0} is the value set for all codes in this code system"
-msgstr "{0} je sada hodnot pro všechny kódy v tomto systému kódů"
+msgstr "{0} je sada hodnot pro všechny kódy v tomto kódovém systému"
 
 # CODE_SYS_UNDEF_HIER
 #: CODE_SYS_UNDEF_HIER
@@ -873,7 +873,7 @@ msgstr "v nedefinované hierarchii"
 # CODE_SYS_UNKN_MODE
 #: CODE_SYS_UNKN_MODE
 msgid "Unknown CodeSystemContentMode mode"
-msgstr "Neznámý režim CodeSystemContentMode"
+msgstr "Neznámý režim obsahu kódového systému (CodeSystemContentMode)"
 
 # CONC_MAP_CODES
 #: CONC_MAP_CODES
@@ -883,7 +883,7 @@ msgstr "Kódy"
 # CONC_MAP_CODE_SYS_UNSPEC
 #: CONC_MAP_CODE_SYS_UNSPEC
 msgid "unspecified code system"
-msgstr "neurčený systém kódů"
+msgstr "neurčený kódový systém"
 
 # CONC_MAP_EQUIV_EQUAL
 #: CONC_MAP_EQUIV_EQUAL
@@ -1958,12 +1958,12 @@ msgstr "Identifikátor"
 # DIAG_REP_REND_NOTRES
 #: DIAG_REP_REND_NOTRES
 msgid "The observation ''{0}'' could not be resolved"
-msgstr "Pozorování ''{0}'' se nepodařilo vyřešit"
+msgstr "Zdroj Observation ''{0}'' se nepodařilo vyřešit"
 
 # DIAG_REP_REND_OBS
 #: DIAG_REP_REND_OBS
 msgid "Observation"
-msgstr "Pozorování"
+msgstr "Observation"
 
 # DIAG_REP_REND_PER
 #: DIAG_REP_REND_PER
@@ -2304,7 +2304,7 @@ msgstr "Kód"
 # GENERAL_CODESYSTEM
 #: GENERAL_CODESYSTEM
 msgid "Code System"
-msgstr "Systém kódů"
+msgstr "Kódový systém"
 
 # GENERAL_COMMENT
 #: GENERAL_COMMENT
@@ -4320,7 +4320,7 @@ msgstr "linkID položky"
 # QUEST_LINKED
 #: QUEST_LINKED
 msgid "Is linked to an observation"
-msgstr "Je propojeno s pozorováním"
+msgstr "Je propojeno se zdrojem Observation"
 
 # QUEST_LINKID
 #: QUEST_LINKID
@@ -4350,7 +4350,7 @@ msgstr "Nic neurčeno"
 # QUEST_OBSERVATION
 #: QUEST_OBSERVATION
 msgid "Observation Link Period"
-msgstr "Období odkazu na pozorování"
+msgstr "Období odkazu na zdroj Observation"
 
 # QUEST_OPT
 #: QUEST_OPT
@@ -4847,7 +4847,7 @@ msgstr "Doména konceptu"
 # SDR_CONT_CH_DET_CS
 #: SDR_CONT_CH_DET_CS
 msgid "The list of codes defined by the code system has changed"
-msgstr "Seznam kódů definovaných systémem kódů se změnil"
+msgstr "Seznam kódů definovaných kódovým systémem se změnil"
 
 # SDR_CONT_CH_DET_SD
 #: SDR_CONT_CH_DET_SD
@@ -7266,7 +7266,7 @@ msgstr "Toto zahrnutí určuje hierarchii pro generování sad hodnot pro použi
 # VALUE_SET_CS_DISPLAY
 #: VALUE_SET_CS_DISPLAY
 msgid "CodeSystem display"
-msgstr ""
+msgstr "Zobrazovaný text z kódového systému"
 
 # VALUE_SET_DANISH
 #: VALUE_SET_DANISH
@@ -7337,7 +7337,7 @@ msgstr "existuje"
 # VALUE_SET_EXP
 #: VALUE_SET_EXP
 msgid "Expansion based on example code system"
-msgstr "Expanze založená na ukázkovém systému kódů"
+msgstr "Expanze založená na ukázkovém kódovém systému"
 
 # VALUE_SET_EXPANSION
 #: VALUE_SET_EXPANSION
@@ -7372,7 +7372,7 @@ msgstr "Expanze z {0} založená na"
 # VALUE_SET_EXP_FRAG
 #: VALUE_SET_EXP_FRAG
 msgid "Expansion based on code system fragment"
-msgstr "Expanze založená na fragmentu systému kódů"
+msgstr "Expanze založená na fragmentu kódového systému"
 
 # VALUE_SET_EXP_ISSUES
 #: VALUE_SET_EXP_ISSUES
@@ -7656,12 +7656,12 @@ msgstr "Uruguayská edice"
 # VALUE_SET_VS_DISPLAY
 #: VALUE_SET_VS_DISPLAY
 msgid "ValueSet display"
-msgstr ""
+msgstr "Zobrazovaný text ze sady hodnot"
 
 # VALUE_SET_VS_DISPLAY_LANG
 #: VALUE_SET_VS_DISPLAY_LANG
 msgid "ValueSet display ({0})"
-msgstr ""
+msgstr "Zobrazovaný text ze sady hodnot ({0})"
 
 # VALUE_SET_WHERE
 #: VALUE_SET_WHERE

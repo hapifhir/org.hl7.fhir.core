@@ -37,17 +37,17 @@ msgstr "Přidávání nesprávné cesty v profilu {0}: {1} oproti {2}"
 # All_observations_should_have_a_performer
 #: All_observations_should_have_a_performer
 msgid "Best Practice Recommendation: In general, all observations should have a performer"
-msgstr "Doporučený postup: Obecně by všechna pozorování měla mít uvedeného vykonavatele"
+msgstr "Doporučený postup: Obecně by všechny zdroje Observation měly mít uvedeného vykonavatele"
 
 # All_observations_should_have_a_subject
 #: All_observations_should_have_a_subject
 msgid "Best Practice Recommendation: In general, all observations should have a subject"
-msgstr "Doporučený postup: Obecně by všechna pozorování měla mít uvedený subjekt"
+msgstr "Doporučený postup: Obecně by všechny zdroje Observation měly mít uvedený subjekt"
 
 # All_observations_should_have_an_effectiveDateTime_or_an_effectivePeriod
 #: All_observations_should_have_an_effectiveDateTime_or_an_effectivePeriod
 msgid "Best Practice Recommendation: In general, all observations should have an effective[x] ({0})"
-msgstr "Doporučený postup: Obecně by všechna pozorování měla mít effective[x] ({0})"
+msgstr "Doporučený postup: Obecně by všechny zdroje Observation měly mít effective[x] ({0})"
 
 # Attempt_to_a_slice_an_element_that_does_not_repeat__from__in_
 #: Attempt_to_a_slice_an_element_that_does_not_repeat__from__in_
@@ -319,7 +319,7 @@ msgstr "Algoritmus podpisu je ''EdDSA'', který je podle RFC 9864 zastaralý: ''
 # BUNDLE_SIGNATURE_CANON_DIFF
 #: BUNDLE_SIGNATURE_CANON_DIFF
 msgid "The canonicalization in the digital signature is {0} which doesn''t match the value {1} found in the targetFormat"
-msgstr "!!Kanonikalizace v digitálním podpisu je {0}, což neodpovídá hodnotě {1} v targetFormat"
+msgstr "Kanonikalizace uvedená v digitálním podpisu má hodnotu {0}, která neodpovídá hodnotě {1} uvedené v elementu Signature.targetFormat."
 
 # BUNDLE_SIGNATURE_CANON_ERROR
 #: BUNDLE_SIGNATURE_CANON_ERROR
@@ -334,7 +334,7 @@ msgstr "Údaje podpisového certifikátu: subjekt=''{0}'', vydavatel=''{1}'', s�
 # BUNDLE_SIGNATURE_CERT_NOT_VALIDATED
 #: BUNDLE_SIGNATURE_CERT_NOT_VALIDATED
 msgid "The signature verifies with the key in a certificate, but the certificate itself has not been validated: its chain of trust, validity period and revocation status are not checked, so what it says about who signed is an unverified claim"
-msgstr ""
+msgstr "Podpis byl úspěšně ověřen klíčem z certifikátu, ale samotný certifikát nebyl validován: jeho řetězec důvěry, doba platnosti ani stav odvolání nebyly zkontrolovány, takže údaje o tom, kdo podepsal, jsou neověřeným tvrzením"
 
 # BUNDLE_SIGNATURE_CERT_SOURCE
 #: BUNDLE_SIGNATURE_CERT_SOURCE
@@ -354,27 +354,27 @@ msgstr "Hlavička podpisu obsahuje kritický parametr ''{0}'', který validátor
 # BUNDLE_SIGNATURE_CSIG_FAIL
 #: BUNDLE_SIGNATURE_CSIG_FAIL
 msgid "The counter-signature (cSig) {0} by {1} is not valid: it was not made over this signature, or not with this key"
-msgstr ""
+msgstr "Kontrasignace (cSig) {0} od {1} není platná: nebyla vytvořena nad tímto podpisem nebo tímto klíčem"
 
 # BUNDLE_SIGNATURE_CSIG_INCOMPLETE
 #: BUNDLE_SIGNATURE_CSIG_INCOMPLETE
 msgid "The counter-signature (cSig) can''t be checked: it needs a protected header and a signature"
-msgstr ""
+msgstr "Kontrasignaci (cSig) nelze zkontrolovat: vyžaduje chráněnou hlavičku a podpis"
 
 # BUNDLE_SIGNATURE_CSIG_INVALID
 #: BUNDLE_SIGNATURE_CSIG_INVALID
 msgid "The counter-signature (cSig) can''t be checked: {0}"
-msgstr ""
+msgstr "Kontrasignaci (cSig) nelze zkontrolovat: {0}"
 
 # BUNDLE_SIGNATURE_CSIG_NO_KEY
 #: BUNDLE_SIGNATURE_CSIG_NO_KEY
 msgid "The counter-signature (cSig) can''t be checked: the key ''{0}'' was not found"
-msgstr ""
+msgstr "Kontrasignaci (cSig) nelze zkontrolovat: klíč ''{0}'' nebyl nalezen"
 
 # BUNDLE_SIGNATURE_CSIG_OK
 #: BUNDLE_SIGNATURE_CSIG_OK
 msgid "The counter-signature (cSig) {0} by {1} verified OK"
-msgstr ""
+msgstr "Kontrasignace (cSig) {0} od {1} byla úspěšně ověřena"
 
 # BUNDLE_SIGNATURE_DIGSIG_INVALID
 #: BUNDLE_SIGNATURE_DIGSIG_INVALID
@@ -471,7 +471,7 @@ msgstr "Položka {0} obsahuje Provenance, který podepisuje Bundle. Podpisy tako
 # BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_SOME
 #: BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_SOME
 msgid "The entry {0} holds a Provenance that targets the Bundle (''#/'') but has no signature that can be checked. The application/jose+json signatures sign such entries, and the other signatures leave out the whole of them, so this entry is only covered by the application/jose+json signatures on the Bundle, and it signs nothing itself"
-msgstr ""
+msgstr "Položka {0} obsahuje zdroj Provenance, který odkazuje na Bundle (''#/''), ale neobsahuje žádný podpis, který lze ověřit. Podpisy ve formátu application/jose+json zahrnují i takové položky, zatímco podpisy v ostatních formátech je zcela vynechávají. Tuto položku tedy pokrývají pouze podpisy Bundle ve formátu application/jose+json. Tento zdroj Provenance sám nic nepodepisuje."
 
 # BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_UNSIGNED
 #: BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_UNSIGNED
@@ -481,47 +481,47 @@ msgstr "Položka {0} obsahuje Provenance, jehož cílem je Bundle (''#/''), ale 
 # BUNDLE_SIGNATURE_ETSIU_ITEM_INVALID
 #: BUNDLE_SIGNATURE_ETSIU_ITEM_INVALID
 msgid "The signature''s unsigned properties (etsiU) are not valid: an item is not a JSON object"
-msgstr ""
+msgstr "Nepodepsané vlastnosti podpisu (etsiU) nejsou platné: položka není objektem JSON"
 
 # BUNDLE_SIGNATURE_ETSIU_NOT_ARRAY
 #: BUNDLE_SIGNATURE_ETSIU_NOT_ARRAY
 msgid "The signature''s unsigned properties (etsiU) are not valid: etsiU is not an array"
-msgstr ""
+msgstr "Nepodepsané vlastnosti podpisu (etsiU) nejsou platné: etsiU není pole"
 
 # BUNDLE_SIGNATURE_ETSIU_NOT_CHECKED
 #: BUNDLE_SIGNATURE_ETSIU_NOT_CHECKED
 msgid "The signature''s unsigned property {0} is not checked"
-msgstr ""
+msgstr "Nepodepsaná vlastnost podpisu {0} se nekontroluje"
 
 # BUNDLE_SIGNATURE_ETSIU_NOT_VERIFIED
 #: BUNDLE_SIGNATURE_ETSIU_NOT_VERIFIED
 msgid "The signature''s unsigned properties (etsiU), and any counter-signatures in them, are not checked, because {0}"
-msgstr ""
+msgstr "Nepodepsané vlastnosti podpisu (etsiU) ani případné kontrasignace v nich se nekontrolují, protože {0}"
 
 # BUNDLE_SIGNATURE_ETSIU_REASON_ERROR
 #: BUNDLE_SIGNATURE_ETSIU_REASON_ERROR
 msgid "checking the signature they belong to failed with an error"
-msgstr ""
+msgstr "kontrola podpisu, ke kterému tyto vlastnosti patří, skončila chybou"
 
 # BUNDLE_SIGNATURE_ETSIU_REASON_INVALID
 #: BUNDLE_SIGNATURE_ETSIU_REASON_INVALID
 msgid "the signature they belong to could not be processed"
-msgstr ""
+msgstr "podpis, ke kterému tyto vlastnosti patří, nelze zpracovat"
 
 # BUNDLE_SIGNATURE_ETSIU_REASON_NO_CANON
 #: BUNDLE_SIGNATURE_ETSIU_REASON_NO_CANON
 msgid "the canonicalization of the signature they belong to is not known"
-msgstr ""
+msgstr "kanonikalizace podpisu, ke kterému tyto vlastnosti patří, není známa"
 
 # BUNDLE_SIGNATURE_ETSIU_REASON_NO_KEY
 #: BUNDLE_SIGNATURE_ETSIU_REASON_NO_KEY
 msgid "no key was found to verify the signature they belong to"
-msgstr ""
+msgstr "nebyl nalezen klíč k ověření podpisu, ke kterému tyto vlastnosti patří"
 
 # BUNDLE_SIGNATURE_ETSIU_REASON_PAYLOAD
 #: BUNDLE_SIGNATURE_ETSIU_REASON_PAYLOAD
 msgid "the content the signature covers could not be built"
-msgstr ""
+msgstr "nepodařilo se sestavit obsah, který podpis pokrývá"
 
 # BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND
 #: BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND
@@ -567,27 +567,27 @@ msgstr "Nelze zpracovat certifikát X509: {0}"
 # BUNDLE_SIGNATURE_JADES_GENERAL
 #: BUNDLE_SIGNATURE_JADES_GENERAL
 msgid "The signature is a JWS in the general JSON serialization, which is not supported: only the flattened serialization is (the JAdES proposal, for discussion)"
-msgstr ""
+msgstr "Podpis je JWS v obecné serializaci JSON, která není podporována: podporována je pouze plochá serializace (návrh JAdES k diskusi)"
 
 # BUNDLE_SIGNATURE_JADES_INCOMPLETE
 #: BUNDLE_SIGNATURE_JADES_INCOMPLETE
 msgid "The signature is not a JWS in JSON serialization: it needs a protected header and a signature"
-msgstr ""
+msgstr "Podpis není JWS v serializaci JSON: vyžaduje chráněnou hlavičku a podpis"
 
 # BUNDLE_SIGNATURE_JADES_INVALID
 #: BUNDLE_SIGNATURE_JADES_INVALID
 msgid "The signature is not a JWS in JSON serialization: {0}"
-msgstr ""
+msgstr "Podpis není JWS v serializaci JSON: {0}"
 
 # BUNDLE_SIGNATURE_JADES_NO_CANON
 #: BUNDLE_SIGNATURE_JADES_NO_CANON
 msgid "The signature''s header has no canonicalization (canon): a JWS in JSON serialization needs one (the JAdES proposal, for discussion)"
-msgstr ""
+msgstr "Hlavička podpisu neobsahuje kanonikalizaci (canon): JWS v serializaci JSON ji vyžaduje (návrh JAdES k diskusi)"
 
 # BUNDLE_SIGNATURE_JADES_SIGT
 #: BUNDLE_SIGNATURE_JADES_SIGT
 msgid "The signature''s header gives the signing time as sigT: JAdES V1.2.1 (and the JAdES proposal) use iat"
-msgstr ""
+msgstr "Hlavička podpisu uvádí čas podepsání jako sigT: JAdES V1.2.1 (i návrh JAdES) používají iat"
 
 # BUNDLE_SIGNATURE_JWS_PARTS
 #: BUNDLE_SIGNATURE_JWS_PARTS
@@ -597,7 +597,7 @@ msgstr "Data podpisu nejsou JWS v kompaktním formátu (header.payload.signature
 # BUNDLE_SIGNATURE_MULTIPLE_TARGETS_XML
 #: BUNDLE_SIGNATURE_MULTIPLE_TARGETS_XML
 msgid "A signature with more than one target (a counter-signature) is only defined for JSON"
-msgstr "Podpis s více než jedním cílem (kontrapodpis) je definován pouze pro JSON"
+msgstr "Podpis s více než jedním cílem (kontrasignace) je definován pouze pro JSON"
 
 # BUNDLE_SIGNATURE_NOT_CHECKED_DATA
 #: BUNDLE_SIGNATURE_NOT_CHECKED_DATA
@@ -612,17 +612,17 @@ msgstr "Data podpisu nejsou platným obsahem base64, a proto nelze podpis zkontr
 # BUNDLE_SIGNATURE_NOT_CHECKED_KIND
 #: BUNDLE_SIGNATURE_NOT_CHECKED_KIND
 msgid "The signature format ''{0}'' is not checked (formats that are checked: application/jose, application/jose+json and application/pkcs7-signature)"
-msgstr "!!Formát podpisu ''{0}'' se nekontroluje (známé formáty: application/jose a application/pkcs7-signature)"
+msgstr "Formát podpisu ''{0}'' se nekontroluje (kontrolované formáty: application/jose, application/jose+json a application/pkcs7-signature)"
 
 # BUNDLE_SIGNATURE_NOT_VERIFIED_FORMAT
 #: BUNDLE_SIGNATURE_NOT_VERIFIED_FORMAT
 msgid "This signature has data in the format ''{0}'', which is not a format the validator knows. If it is a digital signature of the content, it has not been verified"
-msgstr ""
+msgstr "Tento podpis obsahuje data ve formátu ''{0}'', který validátor nezná. Pokud jde o digitální podpis obsahu, nebyl ověřen"
 
 # BUNDLE_SIGNATURE_NOT_VERIFIED_NO_FORMAT
 #: BUNDLE_SIGNATURE_NOT_VERIFIED_NO_FORMAT
 msgid "This signature has data but no sigFormat. If it is a digital signature of the content, it has not been verified"
-msgstr ""
+msgstr "Tento podpis obsahuje data, ale nemá sigFormat. Pokud jde o digitální podpis obsahu, nebyl ověřen"
 
 # BUNDLE_SIGNATURE_NO_SIG_FORMAT
 #: BUNDLE_SIGNATURE_NO_SIG_FORMAT
@@ -637,32 +637,32 @@ msgstr "V podpisu není uveden čas"
 # BUNDLE_SIGNATURE_OCCURRED_INVALID
 #: BUNDLE_SIGNATURE_OCCURRED_INVALID
 msgid "The Provenance''s occurredDateTime ''{0}'' is not an instant (a date and time with a time zone), so it cannot be compared with the time in the signature"
-msgstr ""
+msgstr "Hodnota occurredDateTime ''{0}'' ve zdroji Provenance není časový okamžik (datum a čas s časovým pásmem), a proto ji nelze porovnat s časem v podpisu"
 
 # BUNDLE_SIGNATURE_OCCURRED_MISMATCH
 #: BUNDLE_SIGNATURE_OCCURRED_MISMATCH
 msgid "The time in the signature {0} is not the same as the Provenance''s occurredDateTime {1}"
-msgstr ""
+msgstr "Čas v podpisu {0} se liší od occurredDateTime {1} ve zdroji Provenance"
 
 # BUNDLE_SIGNATURE_PATIENT_NOTES_EXCLUDED
 #: BUNDLE_SIGNATURE_PATIENT_NOTES_EXCLUDED
 msgid "This patient notes section (LOINC 51855-5, with the title ''{0}'') is left out when checking the signatures on the document, so nothing in it is covered by them. This is a proposal for discussion, not part of the FHIR specification"
-msgstr ""
+msgstr "Tato sekce poznámek pacienta (LOINC 51855-5, s názvem ''{0}'') se při kontrole podpisů dokumentu vynechává, takže tyto podpisy nepokrývají nic z jejího obsahu. Jde o návrh k diskusi, nikoli o součást specifikace FHIR"
 
 # BUNDLE_SIGNATURE_PATIENT_NOTES_NESTED
 #: BUNDLE_SIGNATURE_PATIENT_NOTES_NESTED
 msgid "This patient notes section (LOINC 51855-5) is inside another section, so it is signed like the rest of the document: only a patient notes section of the Composition itself is left out when checking the signatures. This is a proposal for discussion, not part of the FHIR specification"
-msgstr ""
+msgstr "Tato sekce poznámek pacienta (LOINC 51855-5) je uvnitř jiné sekce, a proto je podepsána stejně jako zbytek dokumentu: při kontrole podpisů se vynechává pouze sekce poznámek pacienta přímo ve zdroji Composition. Jde o návrh k diskusi, nikoli o součást specifikace FHIR"
 
 # BUNDLE_SIGNATURE_PATIENT_NOTES_SECTION_EXCLUDED
 #: BUNDLE_SIGNATURE_PATIENT_NOTES_SECTION_EXCLUDED
 msgid "This section is inside a patient notes section (LOINC 51855-5) that is left out when checking the signatures on the document, so nothing in it is covered by them either. This is a proposal for discussion, not part of the FHIR specification"
-msgstr ""
+msgstr "Tato sekce je uvnitř sekce poznámek pacienta (LOINC 51855-5), která se při kontrole podpisů dokumentu vynechává, takže tyto podpisy nepokrývají ani nic z jejího obsahu. Jde o návrh k diskusi, nikoli o součást specifikace FHIR"
 
 # BUNDLE_SIGNATURE_PATIENT_NOTES_TITLE
 #: BUNDLE_SIGNATURE_PATIENT_NOTES_TITLE
 msgid "This patient notes section (LOINC 51855-5) is signed like the rest of the document: a patient notes section is only left out when checking the signatures if its title is ''{0}'' (in any case), and this one''s title is ''{1}''. This is a proposal for discussion, not part of the FHIR specification"
-msgstr ""
+msgstr "Tato sekce poznámek pacienta (LOINC 51855-5) je podepsána stejně jako zbytek dokumentu: sekce poznámek pacienta se při kontrole podpisů vynechává pouze tehdy, má-li název ''{0}'' (bez ohledu na velikost písmen), ale název této sekce je ''{1}''. Jde o návrh k diskusi, nikoli o součást specifikace FHIR"
 
 # BUNDLE_SIGNATURE_PAYLOAD_BASE64_DIFF
 #: BUNDLE_SIGNATURE_PAYLOAD_BASE64_DIFF
@@ -813,7 +813,7 @@ msgstr "Signature.when ''{0}'' není platný časový okamžik, a proto jej nelz
 # BUNDLE_SIGNATURE_WHO_MISMATCH
 #: BUNDLE_SIGNATURE_WHO_MISMATCH
 msgid "The signer''s identifier ''{0}'' (Signature.who, or the signing Provenance''s agent.who) does not match a subject value from the certificate (one of {1})"
-msgstr "!!Signature.who.identifier ''{0}'' neodpovídá žádné hodnotě subjektu z certifikátu (jedné z {1})"
+msgstr "Identifikátor podepisujícího ''{0}'' (Signature.who nebo agent.who v podepisujícím zdroji Provenance) neodpovídá žádné hodnotě subjektu z certifikátu (jedné z {1})"
 
 # BUNDLE_SIGNATURE_WHO_NOT_IN_CERT
 #: BUNDLE_SIGNATURE_WHO_NOT_IN_CERT
@@ -828,12 +828,12 @@ msgstr "Pro identifikaci podepisujícího není poskytnut digitální podpis ani
 # BUNDLE_SIGNATURE_WHO_RECOMMENDED
 #: BUNDLE_SIGNATURE_WHO_RECOMMENDED
 msgid "The signer should be identified (in the signing Provenance''s agent.who.identifier, or Signature.who.identifier) by a certificate subject identifier (one of {0})"
-msgstr "!!Identifikátor subjektu certifikátu by měl být uveden také v Signature.who.identifier (jedna z hodnot {0})"
+msgstr "Podepisující by měl být identifikován (v agent.who.identifier podepisujícího zdroje Provenance nebo v Signature.who.identifier) identifikátorem subjektu certifikátu (jednou z hodnot {0})"
 
 # BUNDLE_SIGNATURE_WORK_IN_PROGRESS
 #: BUNDLE_SIGNATURE_WORK_IN_PROGRESS
 msgid "Signature Verification is a work in progress. Feedback welcome at https://chat.fhir.org/#narrow/channel/179247-Security-and-Privacy/topic/Signature/with/524324965"
-msgstr ""
+msgstr "Ověřování podpisů je ve vývoji. Zpětná vazba je vítána na https://chat.fhir.org/#narrow/channel/179247-Security-and-Privacy/topic/Signature/with/524324965"
 
 # Bad_file_path_error
 #: Bad_file_path_error
@@ -1197,7 +1197,7 @@ msgstr "Číselníky CodeSystem definované HL7 by měly mít definici u každé
 # CODESYSTEM_CONCEPT_NO_DISPLAY
 #: CODESYSTEM_CONCEPT_NO_DISPLAY
 msgid "HL7 Defined CodeSystems should ensure that every concept has a display"
-msgstr "Číselníky CodeSystem definované HL7 by měly mít zobrazovaný text u každého konceptu"
+msgstr "Kódové systémy definované HL7 by měly mít u každého konceptu uvedenu hodnotu display"
 
 # CODESYSTEM_CS_CLASSIFIED_WITH_VERSION_NEEDED
 #: CODESYSTEM_CS_CLASSIFIED_WITH_VERSION_NEEDED
@@ -1292,7 +1292,7 @@ msgstr "CodeSystem {0} nelze najít, a proto nelze ověřit platnost konceptů"
 # CODESYSTEM_CS_SUPP_CASE_SENSITIVE
 #: CODESYSTEM_CS_SUPP_CASE_SENSITIVE
 msgid "The supplement ''{0}'' declares caseSensitive = {1}, which does not match the base code system ''{2}'' (caseSensitive = {3})"
-msgstr ""
+msgstr "Doplněk ''{0}'' deklaruje caseSensitive = {1}, což neodpovídá základnímu kódovému systému ''{2}'' (caseSensitive = {3})"
 
 # CODESYSTEM_CS_SUPP_EXT_CODE_NOT_RESERVED
 #: CODESYSTEM_CS_SUPP_EXT_CODE_NOT_RESERVED
@@ -1312,7 +1312,7 @@ msgstr "Kód ''{1}'' není deklarován v základním CodeSystem {0}, a proto nen
 # CODESYSTEM_CS_SUPP_NO_LANGUAGE
 #: CODESYSTEM_CS_SUPP_NO_LANGUAGE
 msgid "The supplement does not say what language it is in (CodeSystem.language), so the displays and designations in it that have no language ({0}) are considered correct displays in all languages"
-msgstr "Doplněk neuvádí svůj jazyk (CodeSystem.language), takže jeho zobrazované texty a označení bez jazyka ({0}) jsou považovány za správné ve všech jazycích"
+msgstr "Doplněk neuvádí svůj jazyk (CodeSystem.language), takže jeho hodnoty display a designation bez jazyka ({0}) jsou považovány za správné hodnoty display ve všech jazycích"
 
 # CODESYSTEM_CS_SUPP_NO_SUPP
 #: CODESYSTEM_CS_SUPP_NO_SUPP
@@ -1347,12 +1347,12 @@ msgstr "CodeSystem {0} má sadu hodnot všech kódů systému {1}, ale její exp
 # CODESYSTEM_DESIGNATION_DISP_CLASH_LANG
 #: CODESYSTEM_DESIGNATION_DISP_CLASH_LANG
 msgid "The designation ''{0}'' has no use and is in the same language (''{2}''), so is not differentiated from the base display (''{1}'')"
-msgstr "Označení ''{0}'' nemá uveden účel použití a je ve stejném jazyce (''{2}''), takže se neodlišuje od základního zobrazovaného textu (''{1}'')"
+msgstr "Hodnota designation ''{0}'' nemá uveden účel použití a je ve stejném jazyce (''{2}''), takže se neodlišuje od základní hodnoty display (''{1}'')"
 
 # CODESYSTEM_DESIGNATION_DISP_CLASH_NO_LANG
 #: CODESYSTEM_DESIGNATION_DISP_CLASH_NO_LANG
 msgid "The designation ''{0}'' has no use and no language, so is not differentiated from the base display (''{1}'')"
-msgstr "Označení ''{0}'' nemá uveden účel použití ani jazyk, takže se neodlišuje od základního zobrazovaného textu (''{1}'')"
+msgstr "Hodnota designation ''{0}'' nemá uveden účel použití ani jazyk, takže se neodlišuje od základní hodnoty display (''{1}'')"
 
 # CODESYSTEM_DUPLICATE_CODE
 #: CODESYSTEM_DUPLICATE_CODE
@@ -1512,7 +1512,7 @@ msgstr "Číselníky publikované HL7 MUSÍ odpovídat profilu ShareableCodeSyst
 # CODESYSTEM_SUPP_NO_DISPLAY
 #: CODESYSTEM_SUPP_NO_DISPLAY
 msgid "This display (''{0}'') differs from that defined by the base code system (''{1}''). Both displays claim to be the ''primary designation'' for the same language (''{2}''), and the correct interpretation of this is undefined"
-msgstr "Tento zobrazovaný text (''{0}'') se liší od textu definovaného základním číselníkem (''{1}''). Oba se označují za primární označení pro stejný jazyk (''{2}'') a správná interpretace této situace není definována"
+msgstr "Tato hodnota display (''{0}'') se liší od hodnoty definované základním kódovým systémem (''{1}''). Obě hodnoty display jsou označeny jako primární designation pro stejný jazyk (''{2}'') a správná interpretace této situace není definována"
 
 # CODESYSTEM_THO_CHECK
 #: CODESYSTEM_THO_CHECK
@@ -1567,7 +1567,7 @@ msgstr "Zdrojový kód ''{0}'' není platný v sadě hodnot {1}"
 # CONCEPTMAP_GROUP_SOURCE_DISPLAY_INVALID
 #: CONCEPTMAP_GROUP_SOURCE_DISPLAY_INVALID
 msgid "The source display ''{0}'' for the code ''{2}'' is not valid. Possible displays: {1}"
-msgstr "Zdrojový zobrazovaný text ''{0}'' pro kód ''{2}'' není platný. Možné texty: {1}"
+msgstr "Zdrojová hodnota display ''{0}'' pro kód ''{2}'' není platná. Možné hodnoty display: {1}"
 
 # CONCEPTMAP_GROUP_SOURCE_INCOMPLETE
 #: CONCEPTMAP_GROUP_SOURCE_INCOMPLETE
@@ -1607,7 +1607,7 @@ msgstr "Cílový kód ''{0}'' není platný v sadě hodnot {1}"
 # CONCEPTMAP_GROUP_TARGET_DISPLAY_INVALID
 #: CONCEPTMAP_GROUP_TARGET_DISPLAY_INVALID
 msgid "The target display ''{0}'' for the code ''{2}'' is not valid. Possible displays: {1}"
-msgstr "Cílový zobrazovaný text ''{0}'' pro kód ''{2}'' není platný. Možné texty: {1}"
+msgstr "Cílová hodnota display ''{0}'' pro kód ''{2}'' není platná. Možné hodnoty display: {1}"
 
 # CONCEPTMAP_GROUP_TARGET_DUPLICATION
 #: CONCEPTMAP_GROUP_TARGET_DUPLICATION
@@ -1981,25 +1981,25 @@ msgstr "Diskriminátor ({0}) je založen na typu, ale řez {1} v {2} nemá žád
 #: Display_Name_Not_Fixed_use_Supplement
 msgid "The display name ''{4}'' is not a known display name for {1}#{2}. Known display is {3} (for the language(s) ''{5}''). Use a supplement to define displays for user assigned codes"
 msgid_plural "The display name ''{4}'' is not a known display name for {1}#{2}. Known displays are {3} (for the language(s) ''{5}''). Use a supplement to define displays for user assigned codes"
-msgstr[0] "Zobrazovaný text ''{4}'' není známým textem pro {1}#{2}. Známý text je {3} (pro jazyk či jazyky ''{5}''). Texty uživatelsky přiřazených kódů definujte pomocí doplňku"
-msgstr[1] "Zobrazovaný text ''{4}'' není známým textem pro {1}#{2}. Známé texty jsou {3} (pro jazyk či jazyky ''{5}''). Texty uživatelsky přiřazených kódů definujte pomocí doplňku"
-msgstr[2] "Zobrazovaný text ''{4}'' není známým textem pro {1}#{2}. Známé texty jsou {3} (pro jazyk či jazyky ''{5}''). Texty uživatelsky přiřazených kódů definujte pomocí doplňku"
+msgstr[0] "Hodnota display ''{4}'' není známou hodnotou display pro {1}#{2}. Známá hodnota display je {3} (pro jazyk či jazyky ''{5}''). Hodnoty display uživatelsky přiřazených kódů definujte pomocí doplňku"
+msgstr[1] "Hodnota display ''{4}'' není známou hodnotou display pro {1}#{2}. Známé hodnoty display jsou {3} (pro jazyk či jazyky ''{5}''). Hodnoty display uživatelsky přiřazených kódů definujte pomocí doplňku"
+msgstr[2] "Hodnota display ''{4}'' není známou hodnotou display pro {1}#{2}. Známé hodnoty display jsou {3} (pro jazyk či jazyky ''{5}''). Hodnoty display uživatelsky přiřazených kódů definujte pomocí doplňku"
 
 # Display_Name_WS_for__should_be_one_of__instead_of
 #: Display_Name_WS_for__should_be_one_of__instead_of
 msgid "Wrong whitespace in Display Name ''{4}'' for {1}#{2}. Valid display is {3} (for the language(s) ''{5}'')"
 msgid_plural "Wrong whitespace in Display Name ''{4}'' for {1}#{2}. Valid display is one of {0} choices: {3} (for the language(s) ''{5}'')"
-msgstr[0] "Nesprávné bílé znaky v zobrazovaném textu ''{4}'' pro {1}#{2}. Platný text je {3} (pro jazyk či jazyky ''{5}'')"
-msgstr[1] "Nesprávné bílé znaky v zobrazovaném textu ''{4}'' pro {1}#{2}. Platný text je jednou z {0} možností: {3} (pro jazyk či jazyky ''{5}'')"
-msgstr[2] "Nesprávné bílé znaky v zobrazovaném textu ''{4}'' pro {1}#{2}. Platný text je jednou z {0} možností: {3} (pro jazyk či jazyky ''{5}'')"
+msgstr[0] "Nesprávné bílé znaky v hodnotě display ''{4}'' pro {1}#{2}. Platná hodnota display je {3} (pro jazyk či jazyky ''{5}'')"
+msgstr[1] "Nesprávné bílé znaky v hodnotě display ''{4}'' pro {1}#{2}. Platná hodnota display je jednou z {0} možností: {3} (pro jazyk či jazyky ''{5}'')"
+msgstr[2] "Nesprávné bílé znaky v hodnotě display ''{4}'' pro {1}#{2}. Platná hodnota display je jednou z {0} možností: {3} (pro jazyk či jazyky ''{5}'')"
 
 # Display_Name_for__should_be_one_of__instead_of
 #: Display_Name_for__should_be_one_of__instead_of
 msgid "Wrong Display Name ''{4}'' for {1}#{2}. Valid display is {3} (for the language(s) ''{5}'')"
 msgid_plural "Wrong Display Name ''{4}'' for {1}#{2}. Valid display is one of {0} choices: {3} (for the language(s) ''{5}'')"
-msgstr[0] "Nesprávný zobrazovaný text ''{4}'' pro {1}#{2}. Platný text je {3} (pro jazyk či jazyky ''{5}'')"
-msgstr[1] "Nesprávný zobrazovaný text ''{4}'' pro {1}#{2}. Platný text je jednou z {0} možností: {3} (pro jazyk či jazyky ''{5}'')"
-msgstr[2] "Nesprávný zobrazovaný text ''{4}'' pro {1}#{2}. Platný text je jednou z {0} možností: {3} (pro jazyk či jazyky ''{5}'')"
+msgstr[0] "Nesprávná hodnota display ''{4}'' pro {1}#{2}. Platná hodnota display je {3} (pro jazyk či jazyky ''{5}'')"
+msgstr[1] "Nesprávná hodnota display ''{4}'' pro {1}#{2}. Platná hodnota display je jednou z {0} možností: {3} (pro jazyk či jazyky ''{5}'')"
+msgstr[2] "Nesprávná hodnota display ''{4}'' pro {1}#{2}. Platná hodnota display je jednou z {0} možností: {3} (pro jazyk či jazyky ''{5}'')"
 
 # Does_not_match_slice_
 #: Does_not_match_slice_
@@ -2014,7 +2014,7 @@ msgstr "Duplicitní zdroj {0} typu {3} (existující verze {2}, nová verze {1})
 # ECL_TOO_COSTLY_TIME
 #: ECL_TOO_COSTLY_TIME
 msgid "The ECL expression took too long to evaluate (>{0}sec): ''{1}''"
-msgstr ""
+msgstr "Vyhodnocování výrazu ECL trvalo příliš dlouho (>{0} s): ''{1}''"
 
 # ECOSYSTEM_SERVER_UNAVAILABLE
 #: ECOSYSTEM_SERVER_UNAVAILABLE
@@ -2326,7 +2326,7 @@ msgstr "Rozšíření ''{0}'' se nesmí použít jako modifierExtension (jde o b
 # Extension_EXT_Replaced
 #: Extension_EXT_Replaced
 msgid "The extension {0} has been replaced by {1}, and is no longer defined. Use {1} instead"
-msgstr ""
+msgstr "Rozšíření {0} bylo nahrazeno rozšířením {1} a již není definováno. Použijte místo něj {1}"
 
 # Extension_EXT_Simple_ABSENT
 #: Extension_EXT_Simple_ABSENT
@@ -2436,7 +2436,7 @@ msgstr "Chyba při vyhodnocování výrazu FHIRPath: Kontrola selhala se zprávo
 # FHIRPATH_CHECK_TIMEOUT
 #: FHIRPATH_CHECK_TIMEOUT
 msgid "Error checking FHIRPath expression: checking its types didn''t finish within {0} seconds"
-msgstr ""
+msgstr "Chyba při kontrole výrazu FHIRPath: kontrola jeho typů nebyla dokončena do {0} sekund"
 
 # FHIRPATH_CHOICE_NO_TYPE_SPECIFIER
 #: FHIRPATH_CHOICE_NO_TYPE_SPECIFIER
@@ -2826,7 +2826,7 @@ msgstr "Rozšíření nejsou povolena na Resource.id (''{0}'')"
 # FILTER_CODE_NOT_IN_VALUE_SET
 #: FILTER_CODE_NOT_IN_VALUE_SET
 msgid "Code ''{0}'' is not in the value set"
-msgstr ""
+msgstr "Kód ''{0}'' není v sadě hodnot"
 
 # FILTER_NOT_UNDERSTOOD
 #: FILTER_NOT_UNDERSTOOD
@@ -3052,9 +3052,9 @@ msgstr "Koncept ''{1}'' má stav {0} a {2} a jeho použití by mělo být přezk
 #: INACTIVE_DISPLAY_FOUND
 msgid "''{1}'' is no longer considered a correct display for code ''{2}'' (status = {4}). The correct display is ''{3}''"
 msgid_plural "''{1}'' is no longer considered a correct display for code ''{2}'' (status = {4}). The correct display is one of {3}"
-msgstr[0] "''{1}'' již není považováno za správný zobrazovaný text kódu ''{2}'' (stav = {4}). Správný text je ''{3}''"
-msgstr[1] "''{1}'' již není považováno za správný zobrazovaný text kódu ''{2}'' (stav = {4}). Správný text je jedním z {3}"
-msgstr[2] "''{1}'' již není považováno za správný zobrazovaný text kódu ''{2}'' (stav = {4}). Správný text je jedním z {3}"
+msgstr[0] "''{1}'' již není považováno za správnou hodnotu display kódu ''{2}'' (stav = {4}). Správná hodnota display je ''{3}''"
+msgstr[1] "''{1}'' již není považováno za správnou hodnotu display kódu ''{2}'' (stav = {4}). Správná hodnota display je jednou z {3}"
+msgstr[2] "''{1}'' již není považováno za správnou hodnotu display kódu ''{2}'' (stav = {4}). Správná hodnota display je jednou z {3}"
 
 # INVALID_DISPLAY_NAME
 #: INVALID_DISPLAY_NAME
@@ -3304,7 +3304,7 @@ msgstr "QName ''{0}'' neodpovídá očekávanému QName ''{1}''"
 # LOOKUP_DISPLAY_LANGUAGE_FALLBACK
 #: LOOKUP_DISPLAY_LANGUAGE_FALLBACK
 msgid "There is no display in the language ''{0}'' for the code ''{1}'' in {2}, so the display is in the default language ''{3}''"
-msgstr "Pro kód ''{1}'' v {2} neexistuje zobrazovaný text v jazyce ''{0}'', a proto je text ve výchozím jazyce ''{3}''"
+msgstr "Pro kód ''{1}'' v {2} neexistuje hodnota display v jazyce ''{0}'', a proto je hodnota display ve výchozím jazyce ''{3}''"
 
 # Language_XHTML_Lang_Different1
 #: Language_XHTML_Lang_Different1
@@ -3839,48 +3839,48 @@ msgstr "Pro CodeSystem ''{0}'' verze ''{1}'' nebyl poskytnut kód"
 #: NO_KNOWN_DISPLAY
 msgid "Wrong Display Name ''{4}'' for {1}#{2}. There is no known display for this code (for the language(s) ''{5}''), only the designation {3}"
 msgid_plural "Wrong Display Name ''{4}'' for {1}#{2}. There is no known display for this code (for the language(s) ''{5}''), only {0} designations: {3}"
-msgstr[0] "Nesprávný zobrazovaný text ''{4}'' pro {1}#{2}. Pro tento kód není znám zobrazovaný text (pro jazyk či jazyky ''{5}''), pouze označení {3}"
-msgstr[1] "Nesprávný zobrazovaný text ''{4}'' pro {1}#{2}. Pro tento kód není znám zobrazovaný text (pro jazyk či jazyky ''{5}''), pouze {0} označení: {3}"
-msgstr[2] "Nesprávný zobrazovaný text ''{4}'' pro {1}#{2}. Pro tento kód není znám zobrazovaný text (pro jazyk či jazyky ''{5}''), pouze {0} označení: {3}"
+msgstr[0] "Nesprávná hodnota display ''{4}'' pro {1}#{2}. Pro tento kód není známa hodnota display (pro jazyk či jazyky ''{5}''), pouze hodnota designation {3}"
+msgstr[1] "Nesprávná hodnota display ''{4}'' pro {1}#{2}. Pro tento kód není známa hodnota display (pro jazyk či jazyky ''{5}''), pouze {0} hodnoty designation: {3}"
+msgstr[2] "Nesprávná hodnota display ''{4}'' pro {1}#{2}. Pro tento kód není známa hodnota display (pro jazyk či jazyky ''{5}''), pouze {0} hodnot designation: {3}"
 
 # NO_VALID_DISPLAY_AT_ALL
 #: NO_VALID_DISPLAY_AT_ALL
 msgid "Cannot validate display ''{0}'' for {1}#{2} in language {3}: No displays are known"
-msgstr "Nelze validovat zobrazovaný text ''{0}'' pro {1}#{2} v jazyce {3}: Nejsou známy žádné zobrazované texty"
+msgstr "Nelze validovat hodnotu display ''{0}'' pro {1}#{2} v jazyce {3}: Nejsou známy žádné hodnoty display"
 
 # NO_VALID_DISPLAY_FOUND
 #: NO_VALID_DISPLAY_FOUND
 msgid "No valid Display Names found for {1}#{2} in the language {4}"
 msgid_plural "No valid Display Names found for {1}#{2} in the languages {4}"
-msgstr[0] "Pro {1}#{2} nebyly nalezeny platné zobrazované texty v jazyce {4}"
-msgstr[1] "Pro {1}#{2} nebyly nalezeny platné zobrazované texty v jazycích {4}"
-msgstr[2] "Pro {1}#{2} nebyly nalezeny platné zobrazované texty v jazycích {4}"
+msgstr[0] "Pro {1}#{2} nebyly nalezeny platné hodnoty display v jazyce {4}"
+msgstr[1] "Pro {1}#{2} nebyly nalezeny platné hodnoty display v jazycích {4}"
+msgstr[2] "Pro {1}#{2} nebyly nalezeny platné hodnoty display v jazycích {4}"
 
 # NO_VALID_DISPLAY_FOUND_LANG_NONE
 #: NO_VALID_DISPLAY_FOUND_LANG_NONE
 msgid "''{5}'' is the default display; the code system {1} has no Display Names for the language {4}"
 msgid_plural "''{5}'' is the default display; the code system {1} has no Display Names found for the language {4}"
-msgstr[0] "''{5}'' je výchozí zobrazovaný text; číselník {1} nemá zobrazované texty pro jazyk {4}"
-msgstr[1] "''{5}'' je výchozí zobrazovaný text; číselník {1} nemá zobrazované texty pro jazyk {4}"
-msgstr[2] "''{5}'' je výchozí zobrazovaný text; číselník {1} nemá zobrazované texty pro jazyk {4}"
+msgstr[0] "''{5}'' je výchozí hodnota display; kódový systém {1} nemá hodnoty display pro jazyk {4}"
+msgstr[1] "''{5}'' je výchozí hodnota display; kódový systém {1} nemá hodnoty display pro jazyk {4}"
+msgstr[2] "''{5}'' je výchozí hodnota display; kódový systém {1} nemá hodnoty display pro jazyk {4}"
 
 # NO_VALID_DISPLAY_FOUND_LANG_SOME
 #: NO_VALID_DISPLAY_FOUND_LANG_SOME
 msgid "''{5}'' is the default display; no valid Display Names found for {1}#{2} in the language {4}"
 msgid_plural "''{5}'' is the default display; no valid Display Names found for {1}#{2} in the language {4}"
-msgstr[0] "''{5}'' je výchozí zobrazovaný text; pro {1}#{2} nebyly nalezeny platné zobrazované texty v jazyce {4}"
-msgstr[1] "''{5}'' je výchozí zobrazovaný text; pro {1}#{2} nebyly nalezeny platné zobrazované texty v jazyce {4}"
-msgstr[2] "''{5}'' je výchozí zobrazovaný text; pro {1}#{2} nebyly nalezeny platné zobrazované texty v jazyce {4}"
+msgstr[0] "''{5}'' je výchozí hodnota display; pro {1}#{2} nebyly nalezeny platné hodnoty display v jazyce {4}"
+msgstr[1] "''{5}'' je výchozí hodnota display; pro {1}#{2} nebyly nalezeny platné hodnoty display v jazyce {4}"
+msgstr[2] "''{5}'' je výchozí hodnota display; pro {1}#{2} nebyly nalezeny platné hodnoty display v jazyce {4}"
 
 # NO_VALID_DISPLAY_FOUND_NONE_FOR_LANG_ERR
 #: NO_VALID_DISPLAY_FOUND_NONE_FOR_LANG_ERR
 msgid "Wrong Display Name ''{0}'' for {1}#{2}. There are no valid display names found for language(s) ''{3}''. Default display is ''{4}''"
-msgstr "Nesprávný zobrazovaný text ''{0}'' pro {1}#{2}. Pro jazyk či jazyky ''{3}'' nebyly nalezeny platné texty. Výchozí text je ''{4}''"
+msgstr "Nesprávná hodnota display ''{0}'' pro {1}#{2}. Pro jazyk či jazyky ''{3}'' nebyly nalezeny platné hodnoty display. Výchozí hodnota display je ''{4}''"
 
 # NO_VALID_DISPLAY_FOUND_NONE_FOR_LANG_OK
 #: NO_VALID_DISPLAY_FOUND_NONE_FOR_LANG_OK
 msgid "There are no valid display names found for the code {1}#{2} for language(s) ''{3}''. The display is ''{4}'' which is a valid display for the default language"
-msgstr "Pro kód {1}#{2} nebyly nalezeny platné zobrazované texty pro jazyk či jazyky ''{3}''. Text ''{4}'' je platný pro výchozí jazyk"
+msgstr "Pro kód {1}#{2} nebyly nalezeny platné hodnoty display pro jazyk či jazyky ''{3}''. Hodnota display ''{4}'' je platná pro výchozí jazyk"
 
 # Named_items_are_out_of_order_in_the_slice
 #: Named_items_are_out_of_order_in_the_slice
@@ -4013,7 +4013,7 @@ msgstr "Kód LOINC {0} slouží pouze k objednání vyšetření (ORDER_OBS = Or
 # OBSERVATION_LOINC_PANEL_EMPTY
 #: OBSERVATION_LOINC_PANEL_EMPTY
 msgid "The LOINC code {0} is a panel ({1}), but the observation has no child observations: they go in hasMember or component"
-msgstr "Kód LOINC {0} představuje panel ({1}), ale pozorování nemá podřízená pozorování: ta patří do hasMember nebo component"
+msgstr "Kód LOINC {0} představuje panel ({1}), ale zdroj Observation nemá podřízené zdroje Observation: ty patří do hasMember nebo component"
 
 # OBSERVATION_LOINC_PANEL_VALUE
 #: OBSERVATION_LOINC_PANEL_VALUE
@@ -4028,12 +4028,12 @@ msgstr "Kód LOINC {0} je určen pro kódovaný výsledek (škála {1}), takže 
 # OBSERVATION_LOINC_SCALE_DOC
 #: OBSERVATION_LOINC_SCALE_DOC
 msgid "The LOINC code {0} is for a document (scale Doc): a document goes in a DocumentReference, not in the value of an Observation (as a {1})"
-msgstr "!!Kód LOINC {0} je určen pro dokument (škála Doc): dokument patří do DocumentReference, nikoli do hodnoty Observation"
+msgstr "Kód LOINC {0} je určen pro dokument (škála Doc): dokument patří do DocumentReference, nikoli do hodnoty Observation (jako {1})"
 
 # OBSERVATION_LOINC_SCALE_DOC_SHORT
 #: OBSERVATION_LOINC_SCALE_DOC_SHORT
 msgid "The LOINC code {0} is for a document (scale Doc): if the observation carries the report, the value should be the whole text of the report, but this {1} is a single short line of text, which doesn''t look like one"
-msgstr ""
+msgstr "Kód LOINC {0} je určen pro dokument (škála Doc): pokud zdroj Observation obsahuje zprávu, měla by hodnota obsahovat celý text zprávy, ale tato hodnota typu {1} je jediný krátký řádek textu, který jako celá zpráva nevypadá"
 
 # OBSERVATION_LOINC_SCALE_NAR
 #: OBSERVATION_LOINC_SCALE_NAR
@@ -4048,12 +4048,12 @@ msgstr "Kód LOINC {0} je určen pro kvantitativní výsledek (škála Qn), tak�
 # OBSERVATION_LOINC_TIME_PERIOD
 #: OBSERVATION_LOINC_TIME_PERIOD
 msgid "The LOINC code {0} is for a collection over a period of time ({1}), but the observation''s effective[x] is a single time, not a period"
-msgstr "Kód LOINC {0} je určen pro sběr za časové období ({1}), ale effective[x] pozorování je jediný časový okamžik, nikoli období"
+msgstr "Kód LOINC {0} je určen pro sběr za časové období ({1}), ale effective[x] zdroje Observation je jediný časový okamžik, nikoli období"
 
 # OBSERVATION_LOINC_TIME_POINT
 #: OBSERVATION_LOINC_TIME_POINT
 msgid "The LOINC code {0} is for a point in time (Pt), but the observation''s effective[x] is a period"
-msgstr "Kód LOINC {0} je určen pro časový okamžik (Pt), ale effective[x] pozorování je období"
+msgstr "Kód LOINC {0} je určen pro časový okamžik (Pt), ale effective[x] zdroje Observation je období"
 
 # OBSERVATION_LOINC_UNITS_EXAMPLE
 #: OBSERVATION_LOINC_UNITS_EXAMPLE
@@ -4957,212 +4957,212 @@ msgstr "Načtení ''{0}'' selhalo. Systémové podrobnosti: {1}: {2}"
 # REGEX_CHECKS_STOPPED
 #: REGEX_CHECKS_STOPPED
 msgid "The regexes after this point are not checked for portability or catastrophic backtracking: the regexes already checked took too much work to analyse"
-msgstr ""
+msgstr "U následujících regulárních výrazů se nekontroluje přenositelnost ani katastrofický backtracking: analýza již zkontrolovaných výrazů byla příliš náročná"
 
 # REGEX_ENGINES_JAVA_JS_NET
 #: REGEX_ENGINES_JAVA_JS_NET
 msgid "Java, JavaScript, .NET"
-msgstr ""
+msgstr "Java, JavaScript, .NET"
 
 # REGEX_ENGINES_JAVA_JS_RE2
 #: REGEX_ENGINES_JAVA_JS_RE2
 msgid "Java, JavaScript, RE2 (Go, re2js)"
-msgstr ""
+msgstr "Java, JavaScript, RE2 (Go, re2js)"
 
 # REGEX_ENGINES_JS
 #: REGEX_ENGINES_JS
 msgid "JavaScript"
-msgstr ""
+msgstr "JavaScript"
 
 # REGEX_ENGINES_JS_FLAGS
 #: REGEX_ENGINES_JS_FLAGS
 msgid "JavaScript, and they can change whether it''s case-sensitive and single line, as FHIRPath requires"
-msgstr ""
+msgstr "JavaScript, kde mohou změnit rozlišování velikosti písmen a režim zpracování jednoho řádku, jak je vyžaduje FHIRPath"
 
 # REGEX_ENGINES_JS_PYTHON
 #: REGEX_ENGINES_JS_PYTHON
 msgid "JavaScript, Python"
-msgstr ""
+msgstr "JavaScript, Python"
 
 # REGEX_ENGINES_JS_PYTHON_BEFORE_314
 #: REGEX_ENGINES_JS_PYTHON_BEFORE_314
 msgid "JavaScript, Python before 3.14"
-msgstr ""
+msgstr "JavaScript, Python před verzí 3.14"
 
 # REGEX_ENGINES_JS_RE2_PYTHON_BEFORE_311
 #: REGEX_ENGINES_JS_RE2_PYTHON_BEFORE_311
 msgid "JavaScript, RE2 (Go, re2js), Python before 3.11"
-msgstr ""
+msgstr "JavaScript, RE2 (Go, re2js), Python před verzí 3.11"
 
 # REGEX_ENGINES_NOT_JAVA
 #: REGEX_ENGINES_NOT_JAVA
 msgid "engines other than Java"
-msgstr ""
+msgstr "jiné enginy než Java"
 
 # REGEX_ENGINES_NOT_JAVA_PCRE
 #: REGEX_ENGINES_NOT_JAVA_PCRE
 msgid "most engines other than Java and PCRE, which don''t support it or read it differently"
-msgstr ""
+msgstr "většina enginů kromě Java a PCRE, které tuto konstrukci nepodporují nebo ji interpretují jinak"
 
 # REGEX_ENGINES_NOT_PCRE
 #: REGEX_ENGINES_NOT_PCRE
 msgid "most engines other than PCRE"
-msgstr ""
+msgstr "většina enginů kromě PCRE"
 
 # REGEX_ENGINES_PYTHON
 #: REGEX_ENGINES_PYTHON
 msgid "Python, which only has (?P<..>)"
-msgstr ""
+msgstr "Python, který podporuje pouze (?P<..>)"
 
 # REGEX_ENGINES_RE2
 #: REGEX_ENGINES_RE2
 msgid "RE2 (Go, re2js)"
-msgstr ""
+msgstr "RE2 (Go, re2js)"
 
 # REGEX_ENGINES_RE2_OLD_JS
 #: REGEX_ENGINES_RE2_OLD_JS
 msgid "RE2 (Go, re2js), older JavaScript engines"
-msgstr ""
+msgstr "RE2 (Go, re2js), starší enginy JavaScriptu"
 
 # REGEX_ENGINES_RE2_PYTHON
 #: REGEX_ENGINES_RE2_PYTHON
 msgid "RE2 (Go, re2js), Python"
-msgstr ""
+msgstr "RE2 (Go, re2js), Python"
 
 # REGEX_FEATURES_MORE
 #: REGEX_FEATURES_MORE
 msgid "{0}; and {1} more"
-msgstr ""
+msgstr "{0}; a další: {1}"
 
 # REGEX_FEATURE_ANCHOR
 #: REGEX_FEATURE_ANCHOR
 msgid "the anchor \\{0}"
-msgstr ""
+msgstr "kotva \\{0}"
 
 # REGEX_FEATURE_ATOMIC_GROUP
 #: REGEX_FEATURE_ATOMIC_GROUP
 msgid "an atomic group"
-msgstr ""
+msgstr "atomická skupina"
 
 # REGEX_FEATURE_BACKREFERENCE
 #: REGEX_FEATURE_BACKREFERENCE
 msgid "a backreference (\\{0})"
-msgstr ""
+msgstr "zpětný odkaz (\\{0})"
 
 # REGEX_FEATURE_CHARACTERS_NOT_KNOWN
 #: REGEX_FEATURE_CHARACTERS_NOT_KNOWN
 msgid "{0}, and the check does not work out all the characters that matches"
-msgstr ""
+msgstr "{0}, přičemž kontrola neurčuje všechny znaky, kterým tato konstrukce odpovídá"
 
 # REGEX_FEATURE_CLASS_INTERSECTION
 #: REGEX_FEATURE_CLASS_INTERSECTION
 msgid "character class intersection (&&)"
-msgstr ""
+msgstr "průnik tříd znaků (&&)"
 
 # REGEX_FEATURE_COMMENT_GROUP
 #: REGEX_FEATURE_COMMENT_GROUP
 msgid "a comment group"
-msgstr ""
+msgstr "komentářová skupina"
 
 # REGEX_FEATURE_ENGINES
 #: REGEX_FEATURE_ENGINES
 msgid "{0} ({1})"
-msgstr ""
+msgstr "{0} ({1})"
 
 # REGEX_FEATURE_ESCAPE
 #: REGEX_FEATURE_ESCAPE
 msgid "the escape \\{0}"
-msgstr ""
+msgstr "escape sekvence \\{0}"
 
 # REGEX_FEATURE_INLINE_FLAGS
 #: REGEX_FEATURE_INLINE_FLAGS
 msgid "inline flags"
-msgstr ""
+msgstr "příznaky uvnitř výrazu"
 
 # REGEX_FEATURE_JAVA_CLASS
 #: REGEX_FEATURE_JAVA_CLASS
 msgid "a Java character class (\\{0}'{'{1}'}')"
-msgstr ""
+msgstr "třída znaků Javy (\\{0}'{'{1}'}')"
 
 # REGEX_FEATURE_LOOKAHEAD
 #: REGEX_FEATURE_LOOKAHEAD
 msgid "lookahead"
-msgstr ""
+msgstr "výhled dopředu (lookahead)"
 
 # REGEX_FEATURE_LOOKBEHIND
 #: REGEX_FEATURE_LOOKBEHIND
 msgid "lookbehind"
-msgstr ""
+msgstr "výhled dozadu (lookbehind)"
 
 # REGEX_FEATURE_NAMED_BACKREFERENCE
 #: REGEX_FEATURE_NAMED_BACKREFERENCE
 msgid "a named backreference (\\k<..>)"
-msgstr ""
+msgstr "pojmenovaný zpětný odkaz (\\k<..>)"
 
 # REGEX_FEATURE_NAMED_GROUP
 #: REGEX_FEATURE_NAMED_GROUP
 msgid "a named group ((?<..>))"
-msgstr ""
+msgstr "pojmenovaná skupina ((?<..>))"
 
 # REGEX_FEATURE_NESTED_CLASS
 #: REGEX_FEATURE_NESTED_CLASS
 msgid "a character class inside a character class (union or intersection)"
-msgstr ""
+msgstr "třída znaků uvnitř jiné třídy znaků (sjednocení nebo průnik)"
 
 # REGEX_FEATURE_NESTED_QUANTIFIERS
 #: REGEX_FEATURE_NESTED_QUANTIFIERS
 msgid "nested quantifiers (a repeated item inside a repeated group, with nothing to tell the repetitions apart)"
-msgstr ""
+msgstr "vnořené kvantifikátory (opakovaná položka uvnitř opakované skupiny bez možnosti rozlišit jednotlivá opakování)"
 
 # REGEX_FEATURE_OVERLAPPING_ALTERNATIVES
 #: REGEX_FEATURE_OVERLAPPING_ALTERNATIVES
 msgid "a repeated group whose alternatives can match the same text"
-msgstr ""
+msgstr "opakovaná skupina, jejíž alternativy mohou odpovídat stejnému textu"
 
 # REGEX_FEATURE_PCRE_GROUP
 #: REGEX_FEATURE_PCRE_GROUP
 msgid "a PCRE group ((?{0}..))"
-msgstr ""
+msgstr "skupina PCRE ((?{0}..))"
 
 # REGEX_FEATURE_POSSESSIVE
 #: REGEX_FEATURE_POSSESSIVE
 msgid "a possessive quantifier"
-msgstr ""
+msgstr "posesivní kvantifikátor"
 
 # REGEX_FEATURE_PYTHON_NAMED_GROUP
 #: REGEX_FEATURE_PYTHON_NAMED_GROUP
 msgid "a Python-style named group ((?P<..>))"
-msgstr ""
+msgstr "pojmenovaná skupina ve stylu Pythonu ((?P<..>))"
 
 # REGEX_FEATURE_QUOTING
 #: REGEX_FEATURE_QUOTING
 msgid "\\Q..\\E quoting"
-msgstr ""
+msgstr "uzavření doslovného textu mezi \\Q a \\E"
 
 # REGEX_FEATURE_TOO_COMPLEX
 #: REGEX_FEATURE_TOO_COMPLEX
 msgid "a structure that is too complex to check for catastrophic backtracking"
-msgstr ""
+msgstr "struktura příliš složitá pro kontrolu katastrofického backtrackingu"
 
 # REGEX_FEATURE_TOO_DEEP
 #: REGEX_FEATURE_TOO_DEEP
 msgid "more than {0} levels of nested groups (too many to check for catastrophic backtracking)"
-msgstr ""
+msgstr "více než {0} úrovní vnořených skupin (příliš mnoho pro kontrolu katastrofického backtrackingu)"
 
 # REGEX_FEATURE_TOO_LONG
 #: REGEX_FEATURE_TOO_LONG
 msgid "more than {0} characters (too long to check for catastrophic backtracking)"
-msgstr ""
+msgstr "více než {0} znaků (příliš dlouhé pro kontrolu katastrofického backtrackingu)"
 
 # REGEX_MALICIOUS
 #: REGEX_MALICIOUS
 msgid "The regex ''{0}'' uses {1}, which some regex engines interpret as malicious content"
-msgstr ""
+msgstr "Regulární výraz ''{0}'' používá {1}, což některé enginy regulárních výrazů interpretují jako škodlivý obsah"
 
 # REGEX_MALICIOUS_NOT_PORTABLE
 #: REGEX_MALICIOUS_NOT_PORTABLE
 msgid "The regex ''{0}'' uses {1}, which some regex engines interpret as malicious content. It also uses {2}, which some regex engines reject, ignore or read differently"
-msgstr ""
+msgstr "Regulární výraz ''{0}'' používá {1}, což některé enginy regulárních výrazů interpretují jako škodlivý obsah. Používá také {2}, což některé enginy regulárních výrazů odmítají, ignorují nebo interpretují jinak"
 
 # REGEX_MATCH_TIMED_OUT
 #: REGEX_MATCH_TIMED_OUT
@@ -5172,17 +5172,17 @@ msgstr "Regulární výraz ''{0}'' nelze provést"
 # REGEX_NOT_CHECKED
 #: REGEX_NOT_CHECKED
 msgid "The regex ''{0}'' could not be checked for catastrophic backtracking, because it uses {1}"
-msgstr ""
+msgstr "U regulárního výrazu ''{0}'' nelze zkontrolovat katastrofický backtracking, protože používá {1}"
 
 # REGEX_NOT_CHECKED_NOT_PORTABLE
 #: REGEX_NOT_CHECKED_NOT_PORTABLE
 msgid "The regex ''{0}'' uses {2}, which some regex engines reject, ignore or read differently. It could not be checked for catastrophic backtracking, because it also uses {1}"
-msgstr ""
+msgstr "Regulární výraz ''{0}'' používá {2}, což některé enginy regulárních výrazů odmítají, ignorují nebo interpretují jinak. Nelze u něj zkontrolovat katastrofický backtracking, protože používá také {1}"
 
 # REGEX_NOT_PORTABLE
 #: REGEX_NOT_PORTABLE
 msgid "The regex ''{0}'' uses {1}, which some regex engines reject, ignore or read differently"
-msgstr ""
+msgstr "Regulární výraz ''{0}'' používá {1}, což některé enginy regulárních výrazů odmítají, ignorují nebo interpretují jinak"
 
 # REQUEST_TOO_COSTLY_TIME
 #: REQUEST_TOO_COSTLY_TIME
@@ -5292,7 +5292,7 @@ msgstr "Mezi možnostmi nalezeno více odpovídajících profilů pro {0}: {1}"
 # Reference_REF_NoDisplay
 #: Reference_REF_NoDisplay
 msgid "A Reference without an actual reference or identifier should have a display"
-msgstr "Reference bez vlastní reference nebo identifikátoru by měla mít zobrazovaný text"
+msgstr "Reference bez vlastní reference nebo identifikátoru by měla mít hodnotu display"
 
 # Reference_REF_NoType
 #: Reference_REF_NoType
@@ -5362,12 +5362,12 @@ msgstr "Kód SNOMED CT {0} není tělesná struktura (jeho sémantický štítek
 # SCT_CONDITION_CODE_PROXY
 #: SCT_CONDITION_CODE_PROXY
 msgid "The SNOMED CT code {0} is not a finding, disorder or situation (its semantic tag is ''{1}''): is it a condition recorded by proxy?"
-msgstr "Kód SNOMED CT {0} není nález, porucha ani situace (jeho sémantický štítek je ''{1}''): jde o nepřímo zaznamenaný zdravotní problém?"
+msgstr "Kód SNOMED CT {0} není nález, porucha ani situace (jeho sémantický štítek je ''{1}''): jde o nepřímé vyjádření zdravotního stavu ve zdroji Condition?"
 
 # SCT_CONDITION_CODE_WRONG
 #: SCT_CONDITION_CODE_WRONG
 msgid "The SNOMED CT code {0} is not a finding, disorder or situation (its semantic tag is ''{1}''), so it is not a condition"
-msgstr "Kód SNOMED CT {0} není nález, porucha ani situace (jeho sémantický štítek je ''{1}''), takže nejde o zdravotní problém"
+msgstr "Kód SNOMED CT {0} není nález, porucha ani situace (jeho sémantický štítek je ''{1}''), takže není vhodný pro zdroj Condition"
 
 # SCT_LATERALITY_CONFLICT
 #: SCT_LATERALITY_CONFLICT
@@ -5402,7 +5402,7 @@ msgstr "Kód SNOMED CT {0} není definován jako léčivý přípravek (jeho sé
 # SCT_OBSERVATION_CODE_FINDING
 #: SCT_OBSERVATION_CODE_FINDING
 msgid "The SNOMED CT code {0} is a {1}, but the observation has a result as its value: the code of an observation with a result says what was observed (an observable entity, or an evaluation procedure), and a finding goes in the value, or in a Condition. A finding can be the code when there is no value, or the value says whether it is present (a boolean, or a yes/no code)"
-msgstr "Kód SNOMED CT {0} je {1}, ale pozorování má jako hodnotu výsledek: kód pozorování s výsledkem určuje, co bylo pozorováno (pozorovatelnou entitu nebo vyhodnocovací proceduru), a nález patří do hodnoty nebo do Condition. Nález může být kódem, pokud hodnota chybí nebo určuje jeho přítomnost (booleovská hodnota nebo kód ano/ne)"
+msgstr "Kód SNOMED CT {0} je {1}, ale zdroj Observation má jako hodnotu výsledek: kód zdroje Observation s výsledkem určuje, co bylo pozorováno (pozorovatelnou entitu nebo vyhodnocovací proceduru), a nález patří do hodnoty nebo do zdroje Condition. Nález může být kódem, pokud hodnota chybí nebo určuje jeho přítomnost (booleovská hodnota nebo kód ano/ne)"
 
 # SCT_PROCEDURE_CODE_PROXY
 #: SCT_PROCEDURE_CODE_PROXY
@@ -5675,7 +5675,7 @@ msgstr "Profil pevně stanoví kód LOINC {0}, který slouží pouze k objednán
 # SD_LOINC_PANEL_EMPTY
 #: SD_LOINC_PANEL_EMPTY
 msgid "The profile fixes the LOINC code {0}, which is a panel ({1}), but allows neither hasMember nor component, so the observation can''t have any child observations"
-msgstr "Profil pevně stanoví kód LOINC {0}, který představuje panel ({1}), ale nepovoluje hasMember ani component, takže pozorování nemůže mít podřízená pozorování"
+msgstr "Profil pevně stanoví kód LOINC {0}, který představuje panel ({1}), ale nepovoluje hasMember ani component, takže zdroj Observation nemůže mít podřízené zdroje Observation"
 
 # SD_LOINC_PANEL_VALUE
 #: SD_LOINC_PANEL_VALUE
@@ -5690,12 +5690,12 @@ msgstr "Profil pevně stanoví kód LOINC {0}, který je určen pro kódovaný v
 # SD_LOINC_SCALE_DOC
 #: SD_LOINC_SCALE_DOC
 msgid "The profile fixes the LOINC code {0}, which is for a document (scale Doc), but only allows a value that is a {1}: a document goes in a DocumentReference, not in the value of an Observation (a string or markdown value can carry the text of the report)"
-msgstr "!!Profil pevně stanoví kód LOINC {0}, který je určen pro dokument (škála Doc), ale povoluje hodnotu: dokument patří do DocumentReference, nikoli do hodnoty Observation"
+msgstr "Profil pevně stanoví kód LOINC {0}, který je určen pro dokument (škála Doc), ale povoluje pouze hodnotu typu {1}: dokument patří do DocumentReference, nikoli do hodnoty Observation (hodnota typu string nebo markdown může obsahovat text zprávy)"
 
 # SD_LOINC_SCALE_DOC_MIXED
 #: SD_LOINC_SCALE_DOC_MIXED
 msgid "The profile fixes the LOINC code {0}, which is for a document (scale Doc). A value that is a {1} is fine for that (a string or markdown value can carry the text of the report), but the profile also allows a value that is a {2}: a document goes in a DocumentReference, not in the value of an Observation"
-msgstr ""
+msgstr "Profil pevně stanoví kód LOINC {0}, který je určen pro dokument (škála Doc). Hodnota typu {1} je pro tento účel vhodná (hodnota typu string nebo markdown může obsahovat text zprávy), ale profil povoluje také hodnotu typu {2}: dokument patří do DocumentReference, nikoli do hodnoty Observation"
 
 # SD_LOINC_SCALE_NAR
 #: SD_LOINC_SCALE_NAR
@@ -5985,27 +5985,27 @@ msgstr "{0} na definici dělení podle typu {1} platí pro všechny její řezy,
 # SD_TYPE_SPEC_NOT_DERIVED
 #: SD_TYPE_SPEC_NOT_DERIVED
 msgid "The type-specifier for the condition ''{0}'' on {1} is ignored: its type {2} isn''t derived from {3}, the type the base definition gives for that condition, so {3} is used (a profile can only replace a type with a type derived from it)"
-msgstr ""
+msgstr "Specifikátor typu pro podmínku ''{0}'' na {1} se ignoruje: jeho typ {2} není odvozen od typu {3}, který pro tuto podmínku určuje základní definice, a proto se použije {3} (profil může typ nahradit pouze typem, který je od něj odvozen)"
 
 # SD_TYPE_SPEC_NOT_IN_BASE
 #: SD_TYPE_SPEC_NOT_IN_BASE
 msgid "The element {0} has a type-specifier, but the element it constrains in {1} has none. A profile can''t add type-specifiers (they decide how an instance is read, so they belong to the definition of the type); it can only replace the type of one the base definition has with a type derived from it"
-msgstr ""
+msgstr "Element {0} má specifikátor typu, ale element, který omezuje v {1}, jej nemá. Profil nemůže přidávat specifikátory typu (určují způsob čtení instance, a proto patří do definice typu); může pouze nahradit typ specifikátoru ze základní definice typem, který je od něj odvozen"
 
 # SD_TYPE_SPEC_NO_BASE_CONDITION
 #: SD_TYPE_SPEC_NO_BASE_CONDITION
 msgid "The type-specifier for the condition ''{0}'' on {1} is ignored: the base definition has type-specifiers, but none for that condition, and a profile can''t add a condition to them (it would change how an instance is read)"
-msgstr ""
+msgstr "Specifikátor typu pro podmínku ''{0}'' na {1} se ignoruje: základní definice má specifikátory typu, ale žádný pro tuto podmínku, a profil k nim nemůže přidat podmínku (změnilo by to způsob čtení instance)"
 
 # SD_TYPE_SPEC_NO_TYPE
 #: SD_TYPE_SPEC_NO_TYPE
 msgid "The type-specifier for the condition ''{0}'' on {1} is ignored: it has no type, so the base definition''s type {2} is used"
-msgstr ""
+msgstr "Specifikátor typu pro podmínku ''{0}'' na {1} se ignoruje: neuvádí typ, a proto se použije typ {2} ze základní definice"
 
 # SD_TYPE_SPEC_UNKNOWN_TYPE
 #: SD_TYPE_SPEC_UNKNOWN_TYPE
 msgid "The type-specifier for the condition ''{0}'' on {1} is ignored: its type {2} can''t be found, so the base definition''s type {3} is used"
-msgstr ""
+msgstr "Specifikátor typu pro podmínku ''{0}'' na {1} se ignoruje: jeho typ {2} nelze najít, a proto se použije typ {3} ze základní definice"
 
 # SD_VALUE_COMPLEX_FIXED
 #: SD_VALUE_COMPLEX_FIXED
@@ -6475,7 +6475,7 @@ msgstr "Profil typu {0} použitý na {1} má na kořenovém elementu {2} ({3}), 
 # SNOMED_REFSET_NOT_CONCEPTS
 #: SNOMED_REFSET_NOT_CONCEPTS
 msgid "The members of reference set {0} aren''t concepts (a language reference set''s members are descriptions), so {1} can''t be evaluated for it"
-msgstr ""
+msgstr "Členové referenční sady {0} nejsou koncepty (členové jazykové referenční sady jsou popisy), a proto pro ni nelze vyhodnotit {1}"
 
 # STATUS_CODE_WARNING_CODE
 #: STATUS_CODE_WARNING_CODE
@@ -6670,27 +6670,27 @@ msgstr "Textové vyhledávání není pro číselník ''{0}'' podporováno"
 # TRANSLATE_CONCEPTMAP_NO_GROUP
 #: TRANSLATE_CONCEPTMAP_NO_GROUP
 msgid "The ConceptMap {0} has no group that maps from {1} to {2}"
-msgstr ""
+msgstr "ConceptMap {0} nemá skupinu, která mapuje z {1} na {2}"
 
 # TRANSLATE_CONCEPTMAP_NO_MAPPING
 #: TRANSLATE_CONCEPTMAP_NO_MAPPING
 msgid "The ConceptMap {0} has no mapping for {1}"
-msgstr ""
+msgstr "ConceptMap {0} nemá mapování pro {1}"
 
 # TRANSLATE_CONCEPTMAP_SOURCE_SCOPE
 #: TRANSLATE_CONCEPTMAP_SOURCE_SCOPE
 msgid "The ConceptMap {0} doesn''t apply: {1} is not in its source scope {2}"
-msgstr ""
+msgstr "ConceptMap {0} nelze použít: {1} není v jejím zdrojovém rozsahu {2}"
 
 # TRANSLATE_CONCEPTMAP_TARGET_SCOPE
 #: TRANSLATE_CONCEPTMAP_TARGET_SCOPE
 msgid "The ConceptMap {0} maps {1} to {2}, which is not in the target scope {3}"
-msgstr ""
+msgstr "ConceptMap {0} mapuje {1} na {2}, který není v cílovém rozsahu {3}"
 
 # TRANSLATE_CONCEPTMAP_UNKNOWN
 #: TRANSLATE_CONCEPTMAP_UNKNOWN
 msgid "The ConceptMap {0} is not known, so it can''t translate {1}"
-msgstr ""
+msgstr "ConceptMap {0} není známa, a proto nemůže přeložit {1}"
 
 # TRANSLATE_SCT_EDITION_TOP_LEVEL_MANY
 #: TRANSLATE_SCT_EDITION_TOP_LEVEL_MANY
@@ -6829,12 +6829,12 @@ msgstr "Tento server sám podporuje číselník {0}, a proto jej neposílejte ja
 # TYPE_CHECKS_PATTERN_CC
 #: TYPE_CHECKS_PATTERN_CC
 msgid "The pattern [system {0}, code {1}, and display ''{2}''] defined in the profile {3} not found. Issues: {4}"
-msgstr "Vzor [systém {0}, kód {1} a zobrazovaný text ''{2}''] definovaný v profilu {3} nebyl nalezen. Problémy: {4}"
+msgstr "Vzor [systém {0}, kód {1} a display ''{2}''] definovaný v profilu {3} nebyl nalezen. Problémy: {4}"
 
 # TYPE_CHECKS_PATTERN_CC_US
 #: TYPE_CHECKS_PATTERN_CC_US
 msgid "The pattern [system {0}, code {1}, display ''{2}'' and userSelected {5}] defined in the profile {3} not found. Issues: {4}"
-msgstr "Vzor [systém {0}, kód {1}, zobrazovaný text ''{2}'' a userSelected {5}] definovaný v profilu {3} nebyl nalezen. Problémy: {4}"
+msgstr "Vzor [systém {0}, kód {1}, display ''{2}'' a userSelected {5}] definovaný v profilu {3} nebyl nalezen. Problémy: {4}"
 
 # TYPE_SPECIFIC_CHECKS_CANONICAL_ABSOLUTE
 #: TYPE_SPECIFIC_CHECKS_CANONICAL_ABSOLUTE
@@ -7309,7 +7309,7 @@ msgstr "Poskytnutý kód ({1}) není v sadě hodnot {0}, přičemž se doporuču
 # Terminology_TX_Display_Wrong
 #: Terminology_TX_Display_Wrong
 msgid "Display should be ''{0}''"
-msgstr "Zobrazovaný text by měl být ''{0}''"
+msgstr "Hodnota display by měla být ''{0}''"
 
 # Terminology_TX_Error_CodeableConcept
 #: Terminology_TX_Error_CodeableConcept
@@ -7812,7 +7812,7 @@ msgstr[2] "Tento obsah zahrnuje znaky {1} (šestnáctkové hodnoty). Tyto znaky 
 # UNII_CODE_NOT_FOUND
 #: UNII_CODE_NOT_FOUND
 msgid "UNII Code ''{0}'' not found"
-msgstr ""
+msgstr "Kód UNII ''{0}'' nebyl nalezen"
 
 # UNKNOWN_CODESYSTEM
 #: UNKNOWN_CODESYSTEM
@@ -8498,13 +8498,13 @@ msgstr "Při zpracování ValueSet po cestě {1} nalezen cyklus odkazující na 
 #: VALUESET_CODE_CONCEPT_HINT
 msgctxt "VALUESET_CODE_CONCEPT_HINT"
 msgid "{3}. Note that the display in the ValueSet does not have to match; this check exists to help check that it''s not accidentally the wrong code"
-msgstr "{3}. Zobrazovaný text ve ValueSet se nemusí shodovat; tato kontrola pomáhá ověřit, zda nejde omylem o nesprávný kód"
+msgstr "{3}. Hodnota display ve ValueSet se nemusí shodovat; tato kontrola pomáhá ověřit, zda nejde omylem o nesprávný kód"
 
 # VALUESET_CODE_CONCEPT_HINT_VER
 #: VALUESET_CODE_CONCEPT_HINT_VER
 msgctxt "VALUESET_CODE_CONCEPT_HINT_VER"
 msgid "{3}. Note that the display in the ValueSet does not have to match; this check exists to help check that it''s not accidentally the wrong code"
-msgstr "{3}. Zobrazovaný text ve ValueSet se nemusí shodovat; tato kontrola pomáhá ověřit, zda nejde omylem o nesprávný kód"
+msgstr "{3}. Hodnota display ve ValueSet se nemusí shodovat; tato kontrola pomáhá ověřit, zda nejde omylem o nesprávný kód"
 
 # VALUESET_COMPOSE_PARAMETER_AFFECTS_MEMBERSHIP
 #: VALUESET_COMPOSE_PARAMETER_AFFECTS_MEMBERSHIP
@@ -8514,17 +8514,17 @@ msgstr "Sada hodnot obsahuje parametr expanze ''{0}'', který může měnit zahr
 # VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID
 #: VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID
 msgid "The designation giving the code system''s display for {1}#{2} (''{0}'') is not a valid display for the code: {3}"
-msgstr ""
+msgstr "Hodnota designation uvádějící display z kódového systému pro {1}#{2} (''{0}'') není platnou hodnotou display tohoto kódu: {3}"
 
 # VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED
 #: VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED
 msgid "The display ''{0}'' is a valid display for {1}#{2}, so the designation giving the code system''s display is not needed"
-msgstr ""
+msgstr "Hodnota display ''{0}'' je platná pro {1}#{2}, a proto není potřeba designation uvádějící display z kódového systému"
 
 # VALUESET_CONCEPT_DISPLAY_PRESENCE_MIXED
 #: VALUESET_CONCEPT_DISPLAY_PRESENCE_MIXED
 msgid "This include has some concepts with displays and some without - check that this is what is intended"
-msgstr "Toto include má některé koncepty se zobrazovanými texty a jiné bez nich – ověřte, zda je to záměr"
+msgstr "Toto include má některé koncepty s hodnotou display a jiné bez ní – ověřte, zda je to záměr"
 
 # VALUESET_CONCEPT_DISPLAY_SCT_TAG_MIXED
 #: VALUESET_CONCEPT_DISPLAY_SCT_TAG_MIXED
@@ -8554,17 +8554,17 @@ msgstr "Kódy v expanzi ze systému ''{0}'' pocházejí z verze {1}, ale expanze
 # VALUESET_EXPANSION_DISPLAYS_NOT_CHECKED
 #: VALUESET_EXPANSION_DISPLAYS_NOT_CHECKED
 msgid "The displays in the expansion could not be checked: {0}"
-msgstr ""
+msgstr "Hodnoty display v expanzi nelze zkontrolovat: {0}"
 
 # VALUESET_EXPANSION_DISPLAYS_PARTLY_CHECKED
 #: VALUESET_EXPANSION_DISPLAYS_PARTLY_CHECKED
 msgid "Only the displays of the first {0} of the {1} codes in the expansion that have one were checked"
-msgstr ""
+msgstr "Byly zkontrolovány pouze hodnoty display prvních {0} z {1} kódů v expanzi, které hodnotu display mají"
 
 # VALUESET_EXPANSION_DISPLAY_INVALID
 #: VALUESET_EXPANSION_DISPLAY_INVALID
 msgid "The display ''{0}'' is not a valid display for {1}#{2} ({3}). If the value set gives its own display for the code, the code system''s display must be given as a designation (use http://snomed.info/sct#900000000000549004)"
-msgstr ""
+msgstr "Hodnota display ''{0}'' není platná pro {1}#{2} ({3}). Pokud sada hodnot uvádí vlastní hodnotu display kódu, musí být display z kódového systému uvedeno jako designation (použijte http://snomed.info/sct#900000000000549004)"
 
 # VALUESET_EXPANSION_EXTRA
 #: VALUESET_EXPANSION_EXTRA
@@ -8678,12 +8678,12 @@ msgstr "Tato sada hodnot má jediné include s více importovanými sadami hodno
 # VALUESET_INCLUDE_CONCEPT_DUPLICATE
 #: VALUESET_INCLUDE_CONCEPT_DUPLICATE
 msgid "The code {0}#{1} is already included in this value set (at {2})"
-msgstr ""
+msgstr "Kód {0}#{1} je již zahrnut v této sadě hodnot (na {2})"
 
 # VALUESET_INCLUDE_CONCEPT_DUPLICATE_DISPLAY
 #: VALUESET_INCLUDE_CONCEPT_DUPLICATE_DISPLAY
 msgid "The code {0}#{1} is already included in this value set (at {2}) with a different display (''{3}'' there, ''{4}'' here). An expansion only has the first display"
-msgstr ""
+msgstr "Kód {0}#{1} je již zahrnut v této sadě hodnot (na {2}) s jinou hodnotou display (tam ''{3}'', zde ''{4}''). Expanze obsahuje pouze první hodnotu display"
 
 # VALUESET_INCLUDE_CSVER_CONTENT
 #: VALUESET_INCLUDE_CSVER_CONTENT
@@ -9193,7 +9193,7 @@ msgstr "Nelze najít vyloučenou sadu hodnot ''{0}''"
 # VS_EXP_PROPERTY_URI_MISMATCH
 #: VS_EXP_PROPERTY_URI_MISMATCH
 msgid "The property ''{0}'' can''t be included in the expansion: it has the URI ''{1}'' in one source and ''{2}'' in another"
-msgstr ""
+msgstr "Vlastnost ''{0}'' nelze zahrnout do expanze: má URI ''{1}'' v jednom zdroji a ''{2}'' v jiném"
 
 # Validation_BUNDLE_Message
 #: Validation_BUNDLE_Message
