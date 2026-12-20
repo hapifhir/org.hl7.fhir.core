@@ -80,6 +80,16 @@ public interface IWorkerContext {
   public long getDefinitionsVersion();
 
   /**
+   * returns true if the context can store analysis for consumers of the context, so that they know whether to make use of this feature
+   *
+   * note: as a side effect, implementations that return true for this must override fetchResourceRaw() and not generate a snapshot doing so.
+   * @return
+   */
+  public default boolean canStoreAnalysis() {
+    return false;
+  }
+
+  /**
    * as an alternative to tracking, the context can store analysis for consumers of the context,
    * and return them if the loaded set hasn't changed
    *

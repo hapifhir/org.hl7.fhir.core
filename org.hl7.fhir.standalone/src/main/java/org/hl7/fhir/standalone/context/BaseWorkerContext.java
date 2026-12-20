@@ -2542,8 +2542,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   /**
    * What a terminology server's answer means (see TxResultInterpreter). Made on first use, not in the constructor,
    * so that it reaches this context through the object it's called on: a Mockito spy is a copy of the context it
-   * spies on, and one made in the constructor would format messages in the original's locale. It holds no state, so
-   * two threads that make one at once do no harm
+   * spies on, and one made in the constructor would format messages in the original's locale. That only works if the
+   * spy is made before this is (see txRequests()). It holds no state, so two threads that make one at once do no harm
    */
   private TxResultInterpreter txResults() {
     TxResultInterpreter r = txResults;
@@ -2557,8 +2557,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   /**
    * What goes in a request to a terminology server (see TxRequestBuilder). Made on first use, not in the constructor,
    * so that it reaches this context through the object it's called on: a Mockito spy is a copy of the context it
-   * spies on, and a builder made in the constructor would reach the original. It holds no state, so two threads that
-   * make one at once do no harm
+   * spies on, and a builder made in the constructor would reach the original. That only works if the spy is made
+   * before the builder is: a spy of a context that has already used it copies the builder, which still reaches the
+   * original. It holds no state, so two threads that make one at once do no harm
    */
   private TxRequestBuilder txRequests() {
     TxRequestBuilder b = txRequests;
@@ -2571,7 +2572,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   /**
    * The requests this context sends to terminology servers (see TerminologyServerAccess). Made on first use, for the
-   * same reasons as txRequests()
+   * same reasons, and with the same limit, as txRequests()
    */
   private TerminologyServerAccess serverAccess() {
     TerminologyServerAccess a = serverAccess;
@@ -4522,6 +4523,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       cachedResourceNames = null;
       cachedResourceNameSet = null;
     }
+  }
+
+  @Override
+  public boolean canStoreAnalysis() {
+    return true;
   }
 
   public void storeAnalysis(Class className, Object analysis) {

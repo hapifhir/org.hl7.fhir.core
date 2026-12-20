@@ -21,8 +21,7 @@ import java.util.*;
  *
  * The caller (BaseWorkerContext) decides whether to use a server, chooses it, combines the answer with what it found
  * locally, and writes the result to the local terminology cache. Everything that goes to a server through the worker
- * context goes through here, so that this is where the requests can be coordinated (see
- * claude/tx-coordination-design.md, 2.7).
+ * context goes through here, so that this is where the requests can be coordinated.
  *
  * Holds no state of its own: what it uses of the worker context it reads through the host, each time.
  */

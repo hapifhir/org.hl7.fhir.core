@@ -25,8 +25,7 @@ import java.util.*;
  *
  * Holds no state of its own: everything it reads comes from the host (the worker context) or the terminology client
  * context it's given, so one builder serves every thread. What the server holds is read and recorded through the
- * TerminologyClientContext, as it was when this code was in BaseWorkerContext; see claude/tx-coordination-design.md
- * (2.6) for what has to change there for threads.
+ * TerminologyClientContext, as it was when this code was in BaseWorkerContext, and that isn't safe across threads yet.
  */
 public class TxRequestBuilder {
 
@@ -58,13 +57,8 @@ public class TxRequestBuilder {
   }
 
   /**
-   * public for testing only
-   *
-   * @param opCtxt
-   * @param tcd
-   * @param vs
-   * @param hierarchical
-   * @return
+   * The parameters of an $expand of vs on the server tcd: the context's expansion parameters, with the ones the
+   * operation needs (called through BaseWorkerContext.constructParameters, which subclasses can override)
    */
   public Parameters constructParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tcd, ValueSet vs, boolean hierarchical) {
     Parameters p = host.getExpansionParameters();
@@ -163,11 +157,12 @@ public class TxRequestBuilder {
         throw new Error(host.formatMessage(I18nConstants.CAN_ONLY_SPECIFY_PROFILE_IN_THE_CONTEXT));
       }
     }
-    if (host.getExpansionParametersForCacheToken() == null) {
+    Parameters contextParams = host.getExpansionParametersForCacheToken(); // read once: another thread can replace it
+    if (contextParams == null) {
       throw new Error(host.formatMessage(I18nConstants.NO_EXPANSIONPROFILE_PROVIDED));
     }
     String defLang = null;
-    for (ParametersParameterComponent pp : host.getExpansionParametersForCacheToken().getParameterList()) {
+    for (ParametersParameterComponent pp : contextParams.getParameterList()) {
       if ("defaultDisplayLanguage".equals(pp.getName())) {
         defLang = pp.getValue().primitiveValue();
       } else if ("displayLanguage".equals(pp.getName()) && pin.hasParameter("displayLanguage")) {
