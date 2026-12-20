@@ -679,6 +679,31 @@ public interface IWorkerContext {
   }
 
   /**
+   * The CodeSystem supplements whose {@code supplements} is the given system (with no version), or, when a
+   * version is given, the given system with that version (system|version). Every loaded version of each
+   * supplement is returned; the caller chooses between them. Unlike fetchSupplementedCodeSystem, this doesn't
+   * need the supplemented CodeSystem to be loaded (e.g. supplements for urn:ietf:bcp:47)
+   *
+   * A context that indexes supplements loads only the matching ones; the default implementation iterates all
+   * the CodeSystems, which loads them all.
+   *
+   * @param system the URL of the supplemented code system, without a |version suffix
+   * @param version the version of the supplemented code system, or null
+   * @return the matching supplements (never null)
+   */
+  public default List<CodeSystem> fetchSupplementsFor(String system, String version) {
+    List<CodeSystem> res = new ArrayList<>();
+    String versioned = version == null ? null : system + "|" + version;
+    for (CodeSystem cs : fetchResourcesByType(CodeSystem.class)) {
+      if (cs.getContent() == Enumerations.CodeSystemContentMode.SUPPLEMENT && cs.hasSupplements()
+          && (cs.getSupplements().equals(system) || cs.getSupplements().equals(versioned))) {
+        res.add(cs);
+      }
+    }
+    return res;
+  }
+
+  /**
    * ValueSet Expansion - see $expand
    *
    * Note that caching makes a real performance difference, so turn it off with care.

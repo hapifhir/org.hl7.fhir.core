@@ -872,6 +872,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   @Override
+  public List<CodeSystem> fetchSupplementsFor(String system, String version) {
+    return codeSystems.getSupplements(system, version);
+  }
+
+  @Override
   public CodeSystem fetchSupplementedCodeSystem(String system, VersionResolutionRules rules) {
     CodeSystem cs = notASupplement(fetchCodeSystem(system, rules), system, null);
     if (cs != null) {
