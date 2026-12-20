@@ -74,12 +74,13 @@ public class JsonArray extends JsonElement implements Iterable<JsonElement> {
     return items.size();
   }
 
+  // noCommas and unQuoted are only kept by the parser: items added later with add() aren't in them
   public boolean isNoComma(int i) {
-    return noCommas == null ? false : noCommas.get(i);
+    return noCommas != null && i < noCommas.size() && noCommas.get(i);
   }
 
   public boolean isUnquoted(int i) {
-    return unQuoted == null ? false : unQuoted.get(i);
+    return unQuoted != null && i < unQuoted.size() && unQuoted.get(i);
   }
   
   // for the parser only
@@ -114,15 +115,23 @@ public class JsonArray extends JsonElement implements Iterable<JsonElement> {
   }
 
   public JsonArray deepCopy() {
-    return (JsonArray) make().copy(this);
+    return deepCopy(false);
+  }
+
+  public JsonArray deepCopy(boolean copyUserData) {
+    return (JsonArray) make().copy(this, copyUserData);
   }
 
   @Override
-  protected JsonElement copy(JsonElement other) {
+  protected JsonElement copy(JsonElement other, boolean copyUserData) {
+    super.copy(other, copyUserData);
     JsonArray o = (JsonArray) other;
     for (JsonElement p : o.getItems()) {
-      add(p.deepCopy());
+      items.add(p.deepCopy(copyUserData));
     }
+    noCommas = o.noCommas == null ? null : new ArrayList<>(o.noCommas);
+    unQuoted = o.unQuoted == null ? null : new ArrayList<>(o.unQuoted);
+    extraComma = o.extraComma;
     return this;
   }
   

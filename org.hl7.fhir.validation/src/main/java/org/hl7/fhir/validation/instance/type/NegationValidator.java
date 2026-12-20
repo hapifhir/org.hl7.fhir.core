@@ -47,7 +47,7 @@ public class NegationValidator extends BaseValidator {
     if (!"AllergyIntolerance".equals(element.fhirType()) && !"Condition".equals(element.fhirType())) {
       return;
     }
-    rules = new SnomedRules(context, valContext.getFrame().getSettings());
+    rules = new SnomedRules(context, valContext.getFrame().getTxOptions());
     Element code = element.getNamedChild("code", false);
     if (code == null) {
       return;

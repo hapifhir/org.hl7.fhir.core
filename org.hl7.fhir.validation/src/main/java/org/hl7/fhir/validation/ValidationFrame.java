@@ -13,6 +13,7 @@ import org.hl7.fhir.services.validation.ResourceValidationTracker;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.utilities.regex.RegexChecker;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.validation.BaseValidator.TrackedLocationRelatedMessage;
 import org.hl7.fhir.validation.ai.CodeAndTextValidationRequest;
 import org.hl7.fhir.validation.instance.utils.MessagePositionIndexes;
@@ -72,7 +73,8 @@ public class ValidationFrame {
   /**
    * The settings this call is validated with. The validator reads every setting from here, so two
    * calls on the same validator can have different settings. The settings are not copied: don't
-   * change them while the call is running. Never null
+   * change them while the call is running. (The terminology options and the FHIRPath settings are
+   * copies, made from them when first needed: see getTxOptions and newFHIRPathFrame.) Never null
    */
   @Getter
   private final ValidatorSettings settings;
@@ -149,12 +151,38 @@ public class ValidationFrame {
 
   /**
    * Set before the call. See {@link #isExample()}
+   * <p>
+   * The terminology options and the FHIRPath settings carry it, so if they have been made already, they're made
+   * again: new copies, not changes to the old ones, which may already have been handed out (and the terminology
+   * options are part of the terminology cache key)
    *
    * @return this, so that it can be chained to the constructor
    */
   public ValidationFrame setExample(boolean example) {
-    this.example = example;
+    if (this.example != example) {
+      this.example = example;
+      txOptions = null;
+      if (fhirPathSettings != null) {
+        fhirPathSettings = withCallSettings(fhirPathEngine);
+      }
+    }
     return this;
+  }
+
+  /** see getTxOptions: made when first needed */
+  private ValidationOptions txOptions;
+
+  /**
+   * The options for the terminology operations this call does: a copy of the settings, made the first time it's
+   * needed, with what this call knows about the content that the settings don't (isExample). Use this, not the
+   * settings, as the options for terminology operations. setExample replaces it with a new copy
+   */
+  public ValidationOptions getTxOptions() {
+    if (txOptions == null) {
+      txOptions = settings.copy();
+      txOptions.setExample(example);
+    }
+    return txOptions;
   }
 
   /**
@@ -387,7 +415,7 @@ public class ValidationFrame {
     fps.setAllowDoubleQuotes(settings.isAllowDoubleQuotesInFHIRPath());
     fps.setDoImplicitStringConversion(settings.isDoImplicitFHIRPathStringConversion());
     fps.setFhirPathTypesCaseInsensitive(settings.isFhirPathTypesCaseInsensitive());
-    fps.setTerminologyServiceOptions(settings);
+    fps.setTerminologyServiceOptions(getTxOptions());
     return fps;
   }
 

@@ -734,7 +734,7 @@ public class CodeSystemValidator extends BaseValidator {
     case INTERNAL_CODE:
       if (!isSeenPropertyCode(defn, code)) {
         if (supplements != null) {
-          ValidationResult vr = context.validateCode(frame.getSettings(), supplements, null, code, null);
+          ValidationResult vr = context.validateCode(frame.getTxOptions(), supplements, null, code, null);
           rule(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), vr.isOk(), I18nConstants.CODESYSTEM_PROPERTY_BAD_INTERNAL_REFERENCE, code);
         } else {
           rule(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), codes.contains(code), I18nConstants.CODESYSTEM_PROPERTY_BAD_INTERNAL_REFERENCE, code);
@@ -744,7 +744,7 @@ public class CodeSystemValidator extends BaseValidator {
     case INTERNAL_CODE_WARNING:
       if (!isSeenPropertyCode(defn, code)) {
         if (supplements != null) {
-          ValidationResult vr = context.validateCode(frame.getSettings(), supplements, null, code, null);
+          ValidationResult vr = context.validateCode(frame.getTxOptions(), supplements, null, code, null);
           rule(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), vr.isOk(), I18nConstants.CODESYSTEM_PROPERTY_BAD_INTERNAL_REFERENCE, code);
         } else {
           warning(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), codes.contains(code), I18nConstants.CODESYSTEM_PROPERTY_BAD_INTERNAL_REFERENCE, code);
@@ -753,13 +753,13 @@ public class CodeSystemValidator extends BaseValidator {
       break;
     case VS_ERROR:
       if (defn.getValueset() != null && !isSeenPropertyCode(defn, code)) {
-        ValidationResult vo = context.validateCode(frame.getSettings(), code, defn.getValueset());
+        ValidationResult vo = context.validateCode(frame.getTxOptions(), code, defn.getValueset());
         rule(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), vo.isOk(), I18nConstants.CODESYSTEM_PROPERTY_BAD_PROPERTY_CODE, code);
       }
       break;
     case VS_WARNING:
       if (defn.getValueset() != null && !isSeenPropertyCode(defn, code)) {
-        ValidationResult vo = context.validateCode(frame.getSettings(), code, defn.getValueset());
+        ValidationResult vo = context.validateCode(frame.getTxOptions(), code, defn.getValueset());
         warning(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), vo.isOk(), I18nConstants.CODESYSTEM_PROPERTY_BAD_PROPERTY_CODE, code, defn.getValueset().getVersionedUrl());
       }
       break;

@@ -47,7 +47,7 @@ public class SnomedProfileValidator extends BaseValidator {
   }
 
   public boolean check(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition sd, NodeStack stack) {
-    rules = new SnomedRules(context, valContext.getFrame().getSettings());
+    rules = new SnomedRules(context, valContext.getFrame().getTxOptions());
     fixed = new ProfileFixedCodes(sd);
     String path = stack.getLiteralPath();
     String t = sd.getTypeName();

@@ -301,6 +301,7 @@ public class I18nConstants {
   public static final String EXTENSION_EXT_TYPE = "Extension_EXT_Type";
   public static final String EXTENSION_EXT_UNKNOWN = "Extension_EXT_Unknown";
   public static final String EXTENSION_EXT_UNKNOWN_NOTHERE = "Extension_EXT_Unknown_NotHere";
+  public static final String EXTENSION_EXT_REPLACED = "Extension_EXT_Replaced";
   public static final String EXTENSION_EXT_URL_ABSOLUTE = "Extension_EXT_URL_Absolute";
   public static final String EXTENSION_EXT_URL_NOTFOUND = "Extension_EXT_Url_NotFound";
   public static final String EXTENSION_EXT_VERSION_INTERNAL = "Extension_EXT_Version_Internal";

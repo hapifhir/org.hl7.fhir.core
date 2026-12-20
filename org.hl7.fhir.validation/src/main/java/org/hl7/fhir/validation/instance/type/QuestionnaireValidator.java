@@ -1210,7 +1210,7 @@ public class QuestionnaireValidator extends BaseValidator {
           if (vs == null) {
             warning(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_VS_BAD, qItem.getAnswerValueSet()); 
           } else {
-            ValidationResult vr = context.validateCode(frame.getSettings(), v.primitiveValue(), vs);
+            ValidationResult vr = context.validateCode(frame.getTxOptions(), v.primitiveValue(), vs);
             if (!vr.isOk()) {
               ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_VS_FAIL, v.primitiveValue(), qItem.getAnswerValueSet()) && ok;                
             }
@@ -1374,7 +1374,7 @@ public class QuestionnaireValidator extends BaseValidator {
           if (vs == null) {
             warning(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_INVALID_UNIT_VS, url); 
           } else {
-            ValidationResult vr = context.validateCode(frame.getSettings(), vdt.getSystem(), null, vdt.getCode(), null, vs);
+            ValidationResult vr = context.validateCode(frame.getTxOptions(), vdt.getSystem(), null, vdt.getCode(), null, vs);
             if (!vr.isOk()) {
               ok = rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_UNIT_FAIL_VS, genDisplay(vdt), url) && ok;                
             }

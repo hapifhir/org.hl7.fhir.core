@@ -59,7 +59,7 @@ public class ObservationValidator extends BaseValidator {
 
   private LoincObservationRules loincRules(ValidationFrame frame) {
     if (loincRules == null) {
-      loincRules = new LoincObservationRules(context, frame.getSettings());
+      loincRules = new LoincObservationRules(context, frame.getTxOptions());
     }
     return loincRules;
   }

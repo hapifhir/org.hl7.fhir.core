@@ -357,7 +357,10 @@ public class JsonParser {
         parseProperty();
         readArray("$", arr, true);
       }
-      arr.setEnd(endProperty != null ? endProperty.copy() : lexer.getLocation().copy());
+      // readArray sets the end (after the ']'); endProperty is the end of the last item read, not of the array
+      if (arr.getEnd() == null) {
+        arr.setEnd(endProperty != null ? endProperty.copy() : lexer.getLocation().copy());
+      }
       return arr; 
     case String:
       JsonString str = new JsonString(lexer.getValue());
@@ -509,8 +512,12 @@ public class JsonParser {
         lexer.takeComments(child);
         arr.addForParser(child, itemNoComma, valueUnquoted);
         next();
-        readArray(path+"["+(arr.size()-1)+"]", child, false);
-        child.setEnd(endProperty.copy());
+        // as for an array in an object: an empty array reads nothing, so move past its end here
+        if (!readArray(path+"["+(arr.size()-1)+"]", child, false))
+          next(true);
+        if (child.getEnd() == null) {
+          child.setEnd(endProperty.copy());
+        }
         break;
       case Eof : 
         throw lexer.error("Unexpected End of File");

@@ -638,7 +638,7 @@ public class ValueSetValidator extends BaseValidator {
   /** @param language the language to check displays in, if it isn't the language of the validation (an expansion says what language its displays are in) */
   private ValidationOptions txOptions(ValidationFrame frame, NodeStack stack, ValueSet externalSource, String language) {
     String lang = language != null ? language : ((InstanceValidator) parent).getValidationOptionsLanguage(frame, stack);
-    return frame.getSettings().withLanguage(lang).withCheckCodeSystemExampleContent().setDisplayWarningMode(true).withExternalSource(externalSource);
+    return frame.getTxOptions().withLanguage(lang).withCheckCodeSystemExampleContent().setDisplayWarningMode(true).withExternalSource(externalSource);
   }
 
   private void executeValidationBatch(ValidationFrame frame, List<ValidationMessage> errors, String vsid, boolean retired, String system,
@@ -988,7 +988,7 @@ public class ValueSetValidator extends BaseValidator {
             value.trim().equals(value), 
             I18nConstants.VALUESET_BAD_FILTER_VALUE_CODE, property, value) && ok;
         if (!frame.getSettings().isNoTerminologyChecks() && (rules.getCodeValidation() == CodeValidationRule.Error || rules.getCodeValidation() == CodeValidationRule.Warning)) {
-          ValidationResult vr = context.validateCode(frame.getSettings(), system, version, value, null);
+          ValidationResult vr = context.validateCode(frame.getTxOptions(), system, version, value, null);
           if (vr.isOk()) {
             warning(frame, errors, "2025-06-04", IssueType.INVALID, stack.getLiteralPath(), !vr.isInactive(), I18nConstants.VALUESET_BAD_FILTER_VALUE_VALID_CODE_INACTIVE, property, value, system);            
           } else if (rules.getCodeValidation() == CodeValidationRule.Error) {
@@ -1041,7 +1041,7 @@ public class ValueSetValidator extends BaseValidator {
         if (code == null) {
           ok = rule(frame, errors, "2025-07-10", IssueType.INVALID, stack, false, I18nConstants.VALUESET_BAD_FILTER_VALUE_CODED, property, value) && ok;
         } else if (!frame.getSettings().isNoTerminologyChecks()) {
-          ValidationResult vr = context.validateCode(frame.getSettings(), code, null);
+          ValidationResult vr = context.validateCode(frame.getTxOptions(), code, null);
           ok = rule(frame, errors, "2024-03-09", IssueType.INVALID, stack, vr.isOk(), I18nConstants.VALUESET_BAD_FILTER_VALUE_CODED_INVALID, property, value, vr.getMessage()) && ok;
         }
         break;

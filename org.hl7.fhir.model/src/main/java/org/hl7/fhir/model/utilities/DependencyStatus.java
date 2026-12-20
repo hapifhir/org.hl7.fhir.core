@@ -3,9 +3,11 @@ package org.hl7.fhir.model.utilities;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
 import org.hl7.fhir.model.core.Extension;
+import org.hl7.fhir.model.core.PackageInformation;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.utilities.StandardsStatus;
+import org.hl7.fhir.utilities.validation.ValidationOptions;
 
 /**
  * Where a canonical resource is in its life, for deciding what is said when other content depends on it (the validator's
@@ -105,5 +107,15 @@ public enum DependencyStatus {
    */
   public boolean isEnded() {
     return this == DEPRECATED || this == WITHDRAWN || this == RETIRED;
+  }
+
+  /**
+   * Whether the resource comes from a package whose draft resources the options say not to report as draft
+   * (ValidationOptions.suppressedDraftPackages). A resource that doesn't come from a package is always reported, as
+   * is everything when there are no options
+   */
+  public static boolean isDraftSuppressed(CanonicalResource resource, ValidationOptions options) {
+    PackageInformation pi = resource.getSourcePackage();
+    return pi != null && options != null && options.isDraftSuppressed(pi.getId(), pi.getVersion());
   }
 }

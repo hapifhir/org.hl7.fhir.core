@@ -46,7 +46,7 @@ public class SnomedResourceValidator extends BaseValidator {
   }
 
   public boolean validate(ValidationContext valContext, List<ValidationMessage> errors, Element element, NodeStack stack) {
-    rules = new SnomedRules(context, valContext.getFrame().getSettings());
+    rules = new SnomedRules(context, valContext.getFrame().getTxOptions());
     boolean ok = true;
     switch (element.fhirType()) {
     case "Condition":

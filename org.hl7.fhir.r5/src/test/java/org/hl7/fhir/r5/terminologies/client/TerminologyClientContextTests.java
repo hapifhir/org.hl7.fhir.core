@@ -13,6 +13,7 @@ import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -105,6 +107,22 @@ public class TerminologyClientContextTests {
     verify(client, never()).addClientHeader(any());
     verify(client, never()).setClientHeaders(any());
     verify(client).freeze();
+  }
+
+  /**
+   * The server's metadata is fetched while the client is still the context's own, and only then is the client frozen:
+   * a client whose server only answers in another format can still switch to that format (a frozen one can't)
+   */
+  @Test
+  void capabilitiesAreFetchedBeforeTheClientIsFrozen() throws IOException {
+    ITerminologyClient5 client = baseMock(capabilityStatement(false));
+
+    new TerminologyClientContext(client, null, true, mock(ILoggingService.class));
+
+    InOrder order = inOrder(client);
+    order.verify(client).getCapabilitiesStatement();
+    order.verify(client).getTerminologyCapabilities();
+    order.verify(client).freeze();
   }
 
   @Test

@@ -1475,7 +1475,7 @@ public class BundleValidator extends BaseValidator {
         }
         if (purpose == null) {
           purpose = p;
-          ValidationResult vr = context.validateCode(frame.getSettings(), system, null, code, null);
+          ValidationResult vr = context.validateCode(frame.getTxOptions(), system, null, code, null);
           if (vr.isOk()) {
             purposeDesc = vr.getDisplay();
           }
@@ -1483,7 +1483,7 @@ public class BundleValidator extends BaseValidator {
         } else if (purpose.equals(p)) {
           purposeOk = true;
           if (purposeDesc == null) {
-            ValidationResult vr = context.validateCode(frame.getSettings(), system, null, code, null);
+            ValidationResult vr = context.validateCode(frame.getTxOptions(), system, null, code, null);
             if (vr.isOk()) {
               purposeDesc = vr.getDisplay();
             }
@@ -2256,7 +2256,7 @@ public class BundleValidator extends BaseValidator {
         }
         if (purpose == null) {
           purpose = p;
-          ValidationResult vr = context.validateCode(frame.getSettings(), system, null, code, null);
+          ValidationResult vr = context.validateCode(frame.getTxOptions(), system, null, code, null);
           if (vr.isOk()) {
             purposeDesc = vr.getDisplay();
           }
@@ -2264,7 +2264,7 @@ public class BundleValidator extends BaseValidator {
         } else if (purpose.equals(p)) {
           purposeOk = true;
           if (purposeDesc == null) {
-            ValidationResult vr = context.validateCode(frame.getSettings(), system, null, code, null);
+            ValidationResult vr = context.validateCode(frame.getTxOptions(), system, null, code, null);
             if (vr.isOk()) {
               purposeDesc = vr.getDisplay();
             }

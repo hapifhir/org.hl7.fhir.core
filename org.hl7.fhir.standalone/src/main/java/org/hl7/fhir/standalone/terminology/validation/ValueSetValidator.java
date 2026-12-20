@@ -21,6 +21,7 @@ import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities;
 import org.hl7.fhir.model.utilities.CodingUtilities;
+import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.model.utilities.VersionAlgorithm;
@@ -3254,4 +3255,15 @@ public class ValueSetValidator extends ValueSetProcessBase {
     }
     return false;
   }
+
+  @Override
+  protected boolean isDraftSuppressed(CanonicalResource resource) {
+    return DependencyStatus.isDraftSuppressed(resource, options);
+  }
+
+  @Override
+  protected boolean isExample() {
+    return options != null && options.isExample();
+  }
+
 }

@@ -127,9 +127,11 @@ public class TerminologyClientContext {
     // A context is how a TerminologyClientManager owns a client, and the client is shared by every thread
     // that uses the manager from here on: its configuration (headers, format, languages) can't change any
     // more. Anything that tries gets an IllegalStateException. The cache-id can change (see applyCacheIdHeader),
-    // and so can what the manager passes on: user agent, logger, retry count
-    client.freeze();
+    // and so can what the manager passes on: user agent, logger, retry count.
+    // The server's metadata is fetched first, while the client is still this context's own: if the server only
+    // answers in another format, the client switches to it now, rather than failing once it's frozen
     initialize();
+    client.freeze();
 
     // Engage server-side caching. If this client instance already carries a
     // cache-id header, another TerminologyClientContext has already started a
