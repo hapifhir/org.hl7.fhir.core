@@ -2895,7 +2895,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       && !serverHasPackagedCopy(tc, cs)) {
       checkAddToParams(tc, pin, cs);
     }
-    for (CodeSystem supp : codeSystems.getSupplements(cs)) {
+    for (CodeSystem supp : dependentSupplements(cs, sys, pin)) {
       if (opCtxt != null) {
         opCtxt.seeSupplement(supp);
       }
@@ -2903,31 +2903,61 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         checkAddToParams(tc, pin, supp);
       }
     }
-    if (sys != null) {
-      // we also have to look at this by version because the resource might not be versioned or we might not have a copy
-      for (CodeSystem supp : codeSystems.getSupplements(sys)) {
+  }
 
-        if (opCtxt != null) {
-          opCtxt.seeSupplement(supp);
-        }
-        if (!hasCanonicalResource(pin, "tx-resource", supp.getVUrl())) {
-          checkAddToParams(tc, pin, supp);
-        }
-      }
+  /**
+   * The supplements sent with the code system sys, resolved as cs: those of cs, those by url (the resource might not
+   * be versioned, or we might not have a copy), and those of the version the parameters fix
+   */
+  private Set<CodeSystem> dependentSupplements(CodeSystem cs, String sys, Parameters pin) {
+    Set<CodeSystem> res = new LinkedHashSet<>(codeSystems.getSupplements(cs));
+    if (sys != null) {
+      res.addAll(codeSystems.getSupplements(sys));
       if (!sys.contains("!")) {
-        sys = getFixedVersion(sys, pin);
-        if (sys != null) {
-          for (CodeSystem supp : codeSystems.getSupplements(sys)) {
-            if (opCtxt != null) {
-              opCtxt.seeSupplement(supp);
-            }
-            if (!hasCanonicalResource(pin, "tx-resource", supp.getVUrl())) {
-              checkAddToParams(tc, pin, supp);
-            }
-          }
+        String fixed = getFixedVersion(sys, pin);
+        if (fixed != null) {
+          res.addAll(codeSystems.getSupplements(fixed));
         }
       }
     }
+    return res;
+  }
+
+  /**
+   * the supplements sent with an include that is expanded on a server, so that an answer from the tx cache sees the
+   * same ones. The parameters are the ones the request starts from (constructParameters copies them, and only adds
+   * parameters that don't fix a version)
+   */
+  public Set<CodeSystem> getSupplementsSentWith(ConceptSetComponent inc) {
+    Parameters p = getExpansionParametersForCacheToken();
+    Set<CodeSystem> res = new LinkedHashSet<>();
+    addSupplementsSentWith(inc, null, p == null ? new Parameters() : p, res, new HashSet<>());
+    return res;
+  }
+
+  /** follows addDependentResources: the include's code system, and the value sets it imports, with what they draw on */
+  private void addSupplementsSentWith(ConceptSetComponent inc, Resource src, Parameters pin, Set<CodeSystem> res, Set<String> imported) {
+    for (CanonicalType c : inc.getValueSetList()) {
+      ValueSet vs = fetchResource(ValueSet.class, c.getValue(), ExtensionUtilities.getVersionResolutionRules(c), null, src);
+      if (vs != null && !ImplicitValueSets.isSentByUrl(vs) && imported.add(vs.getVUrl())) {
+        for (Extension ext : vs.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
+          if (ext.hasValueCanonicalType()) {
+            CodeSystem supp = fetchResource(CodeSystem.class, ext.getValueCanonicalType().asStringValue(), ExtensionUtilities.getVersionResolutionRules(ext.getValue()));
+            if (supp != null) {
+              res.add(supp);
+            }
+          }
+        }
+        for (ConceptSetComponent i : vs.getCompose().getIncludeList()) {
+          addSupplementsSentWith(i, vs, pin, res, imported);
+        }
+        for (ConceptSetComponent i : vs.getCompose().getExcludeList()) {
+          addSupplementsSentWith(i, vs, pin, res, imported);
+        }
+      }
+    }
+    CodeSystem cs = fetchResource(CodeSystem.class, inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), null, src);
+    res.addAll(dependentSupplements(cs, inc.getSystem(), pin));
   }
 
   /**
