@@ -1,14 +1,14 @@
 package org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N;
 
-import java.util.Arrays;
-import java.util.List;
-
 import org.hl7.fhir.convertors.context.ConversionContext50_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.Factory;
 import org.hl7.fhir.model.Property;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Represents an R6 datatype that R5 doesn't have (e.g. Availability, CodeableReference, VirtualServiceDetail)

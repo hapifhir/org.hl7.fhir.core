@@ -1,13 +1,13 @@
 package org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
 import org.hl7.fhir.convertors.context.ConversionContext50_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.Property;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Carries the elements one version has and the other doesn't in cross-version extensions, and back again,

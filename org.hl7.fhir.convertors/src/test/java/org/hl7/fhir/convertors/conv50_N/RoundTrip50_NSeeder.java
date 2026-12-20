@@ -1,5 +1,9 @@
 package org.hl7.fhir.convertors.conv50_N;
 
+import org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -12,10 +16,6 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-
-import org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Populates the resource folders used by {@link RoundTrip50_NTest} from the examples of the two

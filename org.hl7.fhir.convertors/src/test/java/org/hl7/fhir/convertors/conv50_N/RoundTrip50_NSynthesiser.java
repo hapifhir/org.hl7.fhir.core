@@ -1,5 +1,7 @@
 package org.hl7.fhir.convertors.conv50_N;
 
+import org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N;
+
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -7,8 +9,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Set;
-
-import org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N;
 
 /**
  * Writes the synthetic cases used by {@link RoundTrip50_NTest}: for each resource type the convertors support, a

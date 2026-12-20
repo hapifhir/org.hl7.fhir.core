@@ -1,10 +1,7 @@
 package org.hl7.fhir.convertors.conv50_N.datatypes50_N;
 
-import org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N;
-
-import java.util.Arrays;
-
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_50_N;
+import org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N;
 import org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Extension50_N;
 import org.hl7.fhir.exceptions.FHIRException;
 
