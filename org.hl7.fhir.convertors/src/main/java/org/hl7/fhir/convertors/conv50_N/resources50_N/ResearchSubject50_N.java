@@ -63,6 +63,7 @@ public class ResearchSubject50_N {
     // (if the progress was changed since, it isn't what they were converted to, and it's the progress that counts)
     org.hl7.fhir.model.core.ResearchSubject kept = new org.hl7.fhir.model.core.ResearchSubject();
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extensionsToElementsForPath(src.getExtension(), kept, "ResearchSubject", "6.0", "subjectState", "subjectMilestone");
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.misfitsToR6(src.getExtension(), kept, "ResearchSubject", tgt.getExtension(), "subjectState", "subjectMilestone");
     if ((kept.hasSubjectState() || kept.hasSubjectMilestone()) && org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameR5(src.getProgress(), progressToR5(kept))) {
       tgt.getSubjectStateList().addAll(kept.getSubjectStateList());
       tgt.getSubjectMilestoneList().addAll(kept.getSubjectMilestoneList());
@@ -100,6 +101,7 @@ public class ResearchSubject50_N {
     tgt.getExtension().removeIf(e -> PROGRESS_EXTENSION_URL.equals(e.getUrl()));
     org.hl7.fhir.r5.model.ResearchSubject kept = new org.hl7.fhir.r5.model.ResearchSubject();
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extensionsToR5Elements(src.getExtension(), kept, "ResearchSubject", "progress");
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.misfitsToR5(src.getExtension(), kept, "ResearchSubject", tgt.getExtension(), "progress");
     org.hl7.fhir.model.core.ResearchSubject made = new org.hl7.fhir.model.core.ResearchSubject();
     progressToR6(kept.getProgress(), made);
     if (kept.hasProgress() && org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameR6(src.getSubjectStateList(), made.getSubjectStateList()) && org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.sameR6(src.getSubjectMilestoneList(), made.getSubjectMilestoneList())) {

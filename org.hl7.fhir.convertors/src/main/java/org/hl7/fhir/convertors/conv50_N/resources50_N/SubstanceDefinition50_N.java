@@ -83,6 +83,7 @@ public class SubstanceDefinition50_N {
     if (src.hasProtein())
       tgt.addExtension(PROTEIN_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getProtein()));
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extensionsToElementsForPath(src.getExtension(), tgt, "SubstanceDefinition", "6.0", "protein", "polymer", "nucleicAcid");
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.misfitsToR6(src.getExtension(), tgt, "SubstanceDefinition", tgt.getExtension(), "protein", "polymer", "nucleicAcid");
     return tgt;
   }
 

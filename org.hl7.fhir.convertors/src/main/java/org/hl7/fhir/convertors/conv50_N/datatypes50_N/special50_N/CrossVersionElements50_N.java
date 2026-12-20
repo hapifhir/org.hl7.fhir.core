@@ -155,6 +155,27 @@ public class CrossVersionElements50_N {
     }
   }
 
+  /**
+   * R5 to R6: the extensions for the named elements of tgt that {@link #extensionsToElementsForPath} doesn't use, as their
+   * value isn't one the element can have. They stay extensions, so a caller that left them all out adds these again
+   */
+  public static void misfitsToR6(List<org.hl7.fhir.r5.model.Extension> extensions, Base tgt, String path, List<org.hl7.fhir.model.core.Extension> tgtExtensions, String... names) throws FHIRException {
+    for (String name : names)
+      for (org.hl7.fhir.r5.model.Extension e : extensions)
+        if (url(path, "6.0", name).equals(e.getUrl()) && !fits(r6Child(tgt, name), e))
+          tgtExtensions.add(Extension50_N.convertExtension(e));
+  }
+
+  /**
+   * R6 to R5: as for {@link #misfitsToR6}, for {@link #extensionsToR5Elements}
+   */
+  public static void misfitsToR5(List<org.hl7.fhir.model.core.Extension> extensions, org.hl7.fhir.r5.model.Base tgt, String path, List<org.hl7.fhir.r5.model.Extension> tgtExtensions, String... names) throws FHIRException {
+    for (String name : names)
+      for (org.hl7.fhir.model.core.Extension e : extensions)
+        if (url(path, "5.0", name).equals(e.getUrl()) && !fits(r5Child(tgt, name), e))
+          tgtExtensions.add(Extension50_N.convertExtension(e));
+  }
+
   // The element names one side has and the other hasn't, per pair of model classes, so the carrying doesn't list
   // every property of every element it copies (that made a conversion several times slower)
   private static final Map<String, List<String>> R5_ONLY = new java.util.concurrent.ConcurrentHashMap<>();
@@ -1234,11 +1255,12 @@ public class CrossVersionElements50_N {
     String url6 = url(path, "6.0", name);
     // a code R6 has since been given replaces the one that was kept
     if (codeOf(src) != null)
-      tgt.getExtension().removeIf(e -> url5.equals(e.getUrl()));
-    if (tgt.hasExtension(url5) && tgt.getExtensionByUrl(url5).hasValue()) {
-      tgt.setValueAsString(tgt.getExtensionByUrl(url5).getValue().primitiveValue());
-      tgt.getExtension().removeIf(e -> url5.equals(e.getUrl()));
-    } else if (src != null && src.getValue() != null && isNull(tgt.getValue()) && !tgt.hasExtension(url6)) {
+      tgt.getExtension().removeIf(e -> isCode(e, url5, tgt));
+    org.hl7.fhir.r5.model.Extension kept = tgt.getExtension().stream().filter(e -> isCode(e, url5, tgt)).findFirst().orElse(null);
+    if (kept != null) {
+      tgt.setValueAsString(kept.getValue().primitiveValue());
+      tgt.getExtension().removeIf(e -> isCode(e, url5, tgt));
+    } else if (src != null && src.getValue() != null && isNull(tgt.getValue()) && tgt.getExtension().stream().noneMatch(e -> url6.equals(e.getUrl()) && e.getValue() instanceof org.hl7.fhir.r5.model.CodeType)) {
       tgt.setValue(null);
       tgt.addExtension(url6, new org.hl7.fhir.r5.model.CodeType(src.getValueAsString()));
     }
@@ -1256,15 +1278,28 @@ public class CrossVersionElements50_N {
     String url6 = url(path, "6.0", name);
     // a code R5 has since been given replaces the one that was kept
     if (codeOf(src) != null)
-      tgt.getExtensionList().removeIf(e -> url6.equals(e.getUrl()));
-    if (tgt.hasExtension(url6) && tgt.getExtensionByUrl(url6).hasValue()) {
-      tgt.setValueAsString(tgt.getExtensionByUrl(url6).getValue().primitiveValue());
-      tgt.getExtensionList().removeIf(e -> url6.equals(e.getUrl()));
-    } else if (src != null && src.getValue() != null && !isNull(src.getValue()) && isNull(tgt.getValue()) && !tgt.hasExtension(url5)) {
+      tgt.getExtensionList().removeIf(e -> isCode(e, url6, tgt));
+    org.hl7.fhir.model.core.Extension kept = tgt.getExtensionList().stream().filter(e -> isCode(e, url6, tgt)).findFirst().orElse(null);
+    if (kept != null) {
+      tgt.setValueAsString(kept.getValue().primitiveValue());
+      tgt.getExtensionList().removeIf(e -> isCode(e, url6, tgt));
+    } else if (src != null && src.getValue() != null && !isNull(src.getValue()) && isNull(tgt.getValue()) && tgt.getExtensionList().stream().noneMatch(e -> url5.equals(e.getUrl()) && e.getValue() instanceof org.hl7.fhir.model.core.CodeType)) {
       tgt.setValue(null);
       tgt.addExtension(url5, new org.hl7.fhir.model.core.CodeType(src.getValueAsString()));
     }
     return tgt;
+  }
+
+  // whether e is the extension url with a code that code (an enumeration, or any code) can have. Another one wasn't made
+  // by these convertors: it is kept as any other extension is
+  private static boolean isCode(org.hl7.fhir.r5.model.Extension e, String url, org.hl7.fhir.r5.model.PrimitiveType<?> code) {
+    return url.equals(e.getUrl()) && e.getValue() instanceof org.hl7.fhir.r5.model.CodeType && e.getValue().hasPrimitiveValue()
+      && (!(code instanceof org.hl7.fhir.r5.model.Enumeration) || isValidCode(c -> ((org.hl7.fhir.r5.model.Enumeration<?>) code).getEnumFactory().fromCode(c) != null, e.getValue().primitiveValue()));
+  }
+
+  private static boolean isCode(org.hl7.fhir.model.core.Extension e, String url, org.hl7.fhir.model.core.PrimitiveType<?> code) {
+    return url.equals(e.getUrl()) && e.getValue() instanceof org.hl7.fhir.model.core.CodeType && e.getValue().hasPrimitiveValue()
+      && (!(code instanceof org.hl7.fhir.model.core.Enumeration) || isValidCode(c -> ((org.hl7.fhir.model.core.Enumeration<?>) code).getEnumFactory().fromCode(c) != null, e.getValue().primitiveValue()));
   }
 
   /**
@@ -1328,8 +1363,11 @@ public class CrossVersionElements50_N {
       return converted;
     org.hl7.fhir.model.core.CodeableConcept kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(url).getValue());
     org.hl7.fhir.r5.model.PrimitiveType<?> made = to.apply(kept);
-    if (java.util.Objects.equals(codeOf(made), codeOf(src)))
+    if (java.util.Objects.equals(codeOf(made), codeOf(src))) {
+      // with the id and extensions the code was given since
+      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, kept, url);
       return kept;
+    }
     if (converted != null)
       converted.getExtensionList().removeIf(e -> url.equals(e.getUrl()));
     return converted;
@@ -1364,8 +1402,11 @@ public class CrossVersionElements50_N {
       return converted;
     org.hl7.fhir.r5.model.CodeableConcept kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) src.getExtensionByUrl(url).getValue());
     org.hl7.fhir.model.core.PrimitiveType<?> made = to.apply(kept);
-    if (java.util.Objects.equals(codeOf(made), codeOf(src)))
+    if (java.util.Objects.equals(codeOf(made), codeOf(src))) {
+      // with the id and extensions the code was given since
+      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, kept, url);
       return kept;
+    }
     if (converted != null)
       converted.getExtension().removeIf(e -> url.equals(e.getUrl()));
     return converted;
@@ -1378,7 +1419,7 @@ public class CrossVersionElements50_N {
   public static boolean isValidCode(java.util.function.Predicate<String> check, String code) {
     try {
       return code != null && check.test(code);
-    } catch (FHIRException e) {
+    } catch (FHIRException | IllegalArgumentException e) { // an enum factory throws the second
       return false;
     }
   }
@@ -1404,10 +1445,13 @@ public class CrossVersionElements50_N {
    * R6 to R5: the code kept by {@link #keepUnknownR5Code} (the extension was copied onto the R5 code with the rest)
    */
   public static void restoreR5Code(org.hl7.fhir.r5.model.PrimitiveType<?> tgt, String url) {
-    if (tgt != null && tgt.hasExtension(url) && tgt.getExtensionByUrl(url).hasValue()) {
+    if (tgt == null)
+      return;
+    org.hl7.fhir.r5.model.Extension kept = tgt.getExtension().stream().filter(e -> isCode(e, url, tgt)).findFirst().orElse(null);
+    if (kept != null) {
+      tgt.getExtension().removeIf(e -> isCode(e, url, tgt));
       if (codeOf(tgt) == null) // a code set since the conversion replaces the one that was kept
-        tgt.setValueAsString(tgt.getExtensionByUrl(url).getValue().primitiveValue());
-      tgt.getExtension().removeIf(e -> url.equals(e.getUrl()));
+        tgt.setValueAsString(kept.getValue().primitiveValue());
     }
   }
 

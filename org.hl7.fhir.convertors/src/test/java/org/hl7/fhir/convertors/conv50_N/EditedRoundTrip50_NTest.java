@@ -30,15 +30,15 @@ class EditedRoundTrip50_NTest {
   // Elements an extension made by the convertor itself carries with its value only: an id or extension on them (or on
   // something in them) is lost, and nothing else. An element that keeps them must be taken off the list
   private static final Set<String> LOSE_IDS_R5 = Set.of(
-    "Device.displayName", "Device.url", "DeviceAssociation.operation", "Measure.basis", "Requirements.actor",
+    "Device.displayName", "Device.url", "DeviceAssociation.operation", "Measure.basis",
     "SpecimenDefinition.typeTested", "TestScript.origin", "TestScript.destination",
     "ValueSet.scope");
   private static final Set<String> LOSE_IDS_R6 = Set.of(
     "ArtifactAssessment.relatesTo", "AuditEvent.entity", "Claim.statusReason", "ClaimResponse.statusReason",
     "ClaimResponse.supportingInfo", "Composition.participant", "Composition.classification",
     "ConceptMap.allowedRelationship", "ConceptMap.group", "CoverageEligibilityRequest.statusReason",
-    "CoverageEligibilityResponse.statusReason", "Device.definition", "Device.udiCarrier", "Device.additive",
-    "DeviceAssociation.status", "DeviceDefinition.url", "DeviceDefinition.version", "DeviceDefinition.name",
+    "CoverageEligibilityResponse.statusReason", "Device.udiCarrier", "Device.additive",
+    "DeviceDefinition.url", "DeviceDefinition.version", "DeviceDefinition.name",
     "DeviceDefinition.title", "DeviceDefinition.status", "DeviceDefinition.publisher", "DeviceDefinition.purpose",
     "DeviceDefinition.copyright", "DeviceDefinition.copyrightLabel", "DeviceDefinition.udiDeviceIdentifier",
     "DeviceDefinition.packaging", "DeviceDefinition.additive", "DeviceMetric.status", "Encounter.businessStatus",
@@ -56,9 +56,6 @@ class EditedRoundTrip50_NTest {
   // R5 DeviceAssociation.status holds R6's relationship, and R6's own status is in a 6.0 extension next to it. With the
   // R5 status deleted, the R6 status is still there, and becomes the R5 status
   private static final Set<String> COMES_BACK_IN_R5 = Set.of("DeviceAssociation.status");
-  // The R5 accessionIdentifier is in a 5.0 extension, and also in the R6 identifiers. The extension is the value (it can
-  // be there without the identifier), so deleting the identifiers doesn't delete it
-  private static final Set<String> COMES_BACK_IN_R6 = Set.of("Specimen.identifier");
 
   static List<String> r5Types() {
     return RoundTrip50_NSynthesiser.typesR5();
@@ -90,6 +87,7 @@ class EditedRoundTrip50_NTest {
             for (org.hl7.fhir.r5.model.Base b : other.getChildByName(p.getName()).getValues()) {
               org.hl7.fhir.r5.model.Base c = b.copy();
               strip(c);
+              changeText(c);
               if (!c.isEmpty())
                 edited.setProperty(p.getName(), c);
             }
@@ -100,7 +98,7 @@ class EditedRoundTrip50_NTest {
           } catch (Exception e) {
             actual = stack(e);
           }
-          if (!expected.equals(actual) && !COMES_BACK_IN_R5.contains(type + "." + p.getName()))
+          if (!expected.equals(actual) && !(delete && COMES_BACK_IN_R5.contains(type + "." + p.getName())))
             failures.add(type + "." + p.getName() + " variant " + v + (delete ? " deleted" : " changed") + "\n  expected " + expected + "\n  actual   " + actual);
         }
       }
@@ -129,6 +127,7 @@ class EditedRoundTrip50_NTest {
           if (!delete)
             for (org.hl7.fhir.model.Base b : copy(other).getChildByName(p.getName()).getValues()) {
               strip(b);
+              changeText(b);
               if (!b.isEmpty())
                 edited.setProperty(p.getName(), b);
             }
@@ -139,7 +138,7 @@ class EditedRoundTrip50_NTest {
           } catch (Exception e) {
             actual = stack(e);
           }
-          if (!expected.equals(actual) && !COMES_BACK_IN_R6.contains(type + "." + p.getName()))
+          if (!expected.equals(actual))
             failures.add(type + "." + p.getName() + " variant " + v + (delete ? " deleted" : " changed") + "\n  expected " + expected + "\n  actual   " + actual);
         }
       }
@@ -305,6 +304,23 @@ class EditedRoundTrip50_NTest {
     for (org.hl7.fhir.model.Property p : b.getChildren())
       for (org.hl7.fhir.model.Base c : p.getValues())
         strip(c);
+  }
+
+  // the synthetic strings are the same in every variant: make an edited value differ from the one it replaces
+  private static void changeText(org.hl7.fhir.r5.model.Base b) {
+    if (b.getClass() == org.hl7.fhir.r5.model.StringType.class && b.hasPrimitiveValue())
+      ((org.hl7.fhir.r5.model.StringType) b).setValue(b.primitiveValue() + " edited");
+    for (org.hl7.fhir.r5.model.Property p : b.children())
+      for (org.hl7.fhir.r5.model.Base c : p.getValues())
+        changeText(c);
+  }
+
+  private static void changeText(org.hl7.fhir.model.Base b) {
+    if (b.getClass() == org.hl7.fhir.model.core.StringType.class && b.hasPrimitiveValue())
+      ((org.hl7.fhir.model.core.StringType) b).setValue(b.primitiveValue() + " edited");
+    for (org.hl7.fhir.model.Property p : b.getChildren())
+      for (org.hl7.fhir.model.Base c : p.getValues())
+        changeText(c);
   }
 
   private static String text(org.hl7.fhir.r5.model.Resource r, String name) {

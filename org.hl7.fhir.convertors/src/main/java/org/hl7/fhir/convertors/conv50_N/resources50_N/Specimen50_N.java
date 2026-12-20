@@ -91,6 +91,22 @@ public class Specimen50_N {
       for (int i = identifiers.size() - 1; i >= 0 && made < 0; i--)
         if (identifiers.get(i).equalsDeep(accession))
           made = i;
+      if (made < 0) {
+        // it was changed or deleted since: the accession identifier is the one R6 has now
+        tgt.setAccessionIdentifier(null);
+        for (int i = identifiers.size() - 1; i >= 0 && made < 0; i--)
+          if (identifiers.get(i).getType().hasCoding(V2_0203, "ACSN"))
+            made = i;
+        if (made >= 0) {
+          org.hl7.fhir.model.core.Identifier now = identifiers.get(made);
+          tgt.setAccessionIdentifier(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(now));
+          // without the type, if that is only what it was given on the way to R6
+          org.hl7.fhir.r5.model.Identifier plain = tgt.getAccessionIdentifier().copy();
+          plain.setType(null);
+          if (convertAccessionIdentifier(plain).equalsDeep(now))
+            tgt.setAccessionIdentifier(plain);
+        }
+      }
     }
     for (int i = 0; i < identifiers.size(); i++)
       if (i != made)

@@ -16,12 +16,21 @@ public class Device50_N {
   public static final String DEFINITION_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-Device.definition";
 
   private static org.hl7.fhir.model.core.CanonicalType definitionToR6(org.hl7.fhir.r5.model.CodeableReference cr) {
-    return cr.hasReference() && cr.getReference().hasReference() ? new org.hl7.fhir.model.core.CanonicalType(cr.getReference().getReference()) : null;
+    if (!cr.hasReference() || !cr.getReference().hasReference())
+      return null;
+    org.hl7.fhir.model.core.CanonicalType c = new org.hl7.fhir.model.core.CanonicalType(cr.getReference().getReference());
+    c.setId(cr.getId());
+    for (org.hl7.fhir.r5.model.Extension e : cr.getExtension())
+      c.addExtension(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Extension50_N.convertExtension(e));
+    return c;
   }
 
   private static org.hl7.fhir.r5.model.CodeableReference definitionToR5(org.hl7.fhir.model.core.CanonicalType c) {
     org.hl7.fhir.r5.model.CodeableReference cr = new org.hl7.fhir.r5.model.CodeableReference();
     cr.getReference().setReference(c.getValue());
+    cr.setId(c.getId());
+    for (org.hl7.fhir.model.core.Extension e : c.getExtensionList())
+      cr.addExtension(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Extension50_N.convertExtension(e));
     return cr;
   }
 
@@ -493,8 +502,11 @@ public class Device50_N {
     if (src.hasExtension(NAME_TYPE_EXTENSION_URL) && src.getExtensionByUrl(NAME_TYPE_EXTENSION_URL).getValue() instanceof org.hl7.fhir.r5.model.CodeableConcept) {
       CodeableConcept kept = org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) src.getExtensionByUrl(NAME_TYPE_EXTENSION_URL).getValue());
       // not when the code was changed since
-      if (java.util.Objects.equals(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(convertDeviceNameType(kept)), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(src)))
+      if (java.util.Objects.equals(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(convertDeviceNameType(kept)), org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(src))) {
+        // with the id and extensions the code was given since
+        ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, kept, NAME_TYPE_EXTENSION_URL);
         return kept;
+      }
     }
     CodeableConcept tgt = new CodeableConcept();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
@@ -527,7 +539,8 @@ public class Device50_N {
     boolean plain = tgt.getValue() != null && !src.hasText() && src.getCodingList().size() == 1;
     if (plain) {
       Coding c = src.getCodingList().get(0);
-      plain = !c.hasId() && !c.hasExtension() && !c.hasVersion() && !c.hasDisplay() && !c.hasUserSelected();
+      plain = !c.hasId() && !c.hasExtension() && !c.hasVersion() && !c.hasDisplay() && !c.hasUserSelected()
+        && !c.getSystemElement().hasId() && !c.getSystemElement().hasExtension() && !c.getCodeElement().hasId() && !c.getCodeElement().hasExtension();
     }
     if (plain)
       ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);

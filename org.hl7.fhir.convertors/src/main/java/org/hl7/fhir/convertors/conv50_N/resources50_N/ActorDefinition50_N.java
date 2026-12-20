@@ -133,7 +133,10 @@ public class ActorDefinition50_N {
       return null;
     Enumeration<Enumerations.ActorDefinitionActorType> tgt = new Enumeration<Enumerations.ActorDefinitionActorType>(new Enumerations.ActorDefinitionActorTypeEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.hasExtension("http://hl7.org/fhir/6.0/StructureDefinition/extension-ActorDefinition.type")) {
+    // a code R5 has since been given replaces the one that was kept
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(src) != null)
+      tgt.getExtensionList().removeIf(e -> "http://hl7.org/fhir/6.0/StructureDefinition/extension-ActorDefinition.type".equals(e.getUrl()));
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(src) == null && org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.isValidCode(Enumerations.ActorDefinitionActorType::isValidCode, src.getExtensionString("http://hl7.org/fhir/6.0/StructureDefinition/extension-ActorDefinition.type"))) {
       tgt.setValue(Enumerations.ActorDefinitionActorType.fromCode(src.getExtensionString("http://hl7.org/fhir/6.0/StructureDefinition/extension-ActorDefinition.type")));
     } else if (src.getValue() != null) {
       switch (src.getValue()) {

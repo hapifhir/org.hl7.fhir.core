@@ -400,11 +400,11 @@ public class OperationDefinition50_N {
       return null;
     UriType tgt = new UriType();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, RESOURCE_EXTENSION_URL);
-    if (src.hasExtension(RESOURCE_EXTENSION_URL)) {
-      tgt.setValue(src.getExtensionByUrl(RESOURCE_EXTENSION_URL).getValue().primitiveValue());
-    } else if (src.getValue() != null) {
+    // a code R5 has since been given replaces the uri that was kept
+    for (org.hl7.fhir.r5.model.UriType v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR5(src.getExtension(), tgt.getExtensionList(), RESOURCE_EXTENSION_URL, org.hl7.fhir.r5.model.UriType.class))
+      tgt.setValue(v.getValue());
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(src) != null)
       tgt.setValue(src.getCode());
-    }
     return tgt;
   }
 

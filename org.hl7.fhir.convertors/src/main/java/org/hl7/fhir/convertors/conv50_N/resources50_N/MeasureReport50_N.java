@@ -87,11 +87,13 @@ public class MeasureReport50_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     for (org.hl7.fhir.model.core.CodeableConcept v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR6(src.getExtension(), tgt.getExtension(), SCORING_EXTENSION_URL, org.hl7.fhir.model.core.CodeableConcept.class))
-      tgt.setScoring(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v));
+      if (src.getGroupList().stream().noneMatch(g -> g.hasScoring())) // a group has since been given one
+        tgt.setScoring(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v));
     if (!tgt.hasScoring() && sameInAllGroups(src, "scoring"))
       tgt.setScoring(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getGroupFirstRep().getScoring()));
     for (org.hl7.fhir.model.core.CodeableConcept v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR6(src.getExtension(), tgt.getExtension(), IMPROVEMENT_NOTATION_EXTENSION_URL, org.hl7.fhir.model.core.CodeableConcept.class))
-      tgt.setImprovementNotation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v));
+      if (src.getGroupList().stream().noneMatch(g -> g.hasImprovementNotation())) // a group has since been given one
+        tgt.setImprovementNotation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v));
     if (!tgt.hasImprovementNotation() && sameInAllGroups(src, "improvementNotation"))
       tgt.setImprovementNotation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getGroupFirstRep().getImprovementNotation()));
     if (src.hasCategory())
@@ -165,11 +167,13 @@ public class MeasureReport50_N {
     if (src.hasSubject())
       tgt.setSubject(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getSubject()));
     for (org.hl7.fhir.r5.model.CodeableConcept v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR5(src.getExtension(), tgt.getExtension(), GROUP_SCORING_EXTENSION_URL, org.hl7.fhir.r5.model.CodeableConcept.class))
-      tgt.setScoring(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v));
+      if (!srcM.hasScoring()) // the report has since been given one
+        tgt.setScoring(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v));
     if (!tgt.hasScoring() && srcM.hasScoring()) // scoring moved from the root (R5) to the group (R6)
       tgt.setScoring(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(srcM.getScoring()));
     for (org.hl7.fhir.r5.model.CodeableConcept v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR5(src.getExtension(), tgt.getExtension(), GROUP_IMPROVEMENT_NOTATION_EXTENSION_URL, org.hl7.fhir.r5.model.CodeableConcept.class))
-      tgt.setImprovementNotation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v));
+      if (!srcM.hasImprovementNotation()) // the report has since been given one
+        tgt.setImprovementNotation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(v));
     if (!tgt.hasImprovementNotation() && srcM.hasImprovementNotation()) // improvementNotation moved from the root (R5) to the group (R6)
       tgt.setImprovementNotation(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(srcM.getImprovementNotation()));
     if (src.hasExtension(GROUP_COMPOSITE_SCORING_EXTENSION_URL))

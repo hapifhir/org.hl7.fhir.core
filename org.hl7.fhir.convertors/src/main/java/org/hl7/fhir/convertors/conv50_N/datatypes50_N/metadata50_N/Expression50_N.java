@@ -62,4 +62,39 @@ public class Expression50_N {
     return tgt;
   }
 
+  /**
+   * R6 to R5, for an Expression that is a string in R5: the string is the expression. When that isn't all there is (a
+   * language, a name, an id or extensions on the expression), the whole Expression is kept in the 6.0 extension url on
+   * the string, and the way back ({@link #convertString(org.hl7.fhir.r5.model.StringType, String)}) is exact
+   */
+  public static org.hl7.fhir.r5.model.StringType convertExpressionToString(org.hl7.fhir.model.core.Expression src, String url) throws FHIRException {
+    org.hl7.fhir.r5.model.StringType tgt = convertExpressionToString(src);
+    if (tgt != null && !convertString(tgt).equalsDeep(src)) {
+      tgt = src.hasExpression() ? new org.hl7.fhir.r5.model.StringType(src.getExpression()) : new org.hl7.fhir.r5.model.StringType();
+      tgt.addExtension(url, convertExpression(src));
+    }
+    return tgt;
+  }
+
+  /**
+   * R5 to R6: the Expression kept in the extension url on src, if it still has the expression src has. If not, the string
+   * was changed since, and that is the expression
+   */
+  public static org.hl7.fhir.model.core.Expression convertString(org.hl7.fhir.r5.model.StringType src, String url) throws FHIRException {
+    org.hl7.fhir.model.core.Expression tgt = convertString(src);
+    if (src == null)
+      return tgt;
+    for (org.hl7.fhir.r5.model.Extension e : src.getExtensionsByUrl(url))
+      if (e.getValue() instanceof org.hl7.fhir.r5.model.Expression) {
+        org.hl7.fhir.model.core.Expression kept = convertExpression((org.hl7.fhir.r5.model.Expression) e.getValue());
+        if (java.util.Objects.equals(kept.getExpression(), src.getValue())) {
+          // with the id and extensions the string was given since
+          ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, kept, url);
+          return kept;
+        }
+      }
+    tgt.getExtensionList().removeIf(e -> url.equals(e.getUrl()) && e.getValue() instanceof org.hl7.fhir.model.core.Expression);
+    return tgt;
+  }
+
 }

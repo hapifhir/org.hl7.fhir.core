@@ -11,6 +11,11 @@ import org.hl7.fhir.exceptions.FHIRException;
 
 public class TestScript50_N {
 
+  // R6's expressions are strings in R5 (see Expression50_N)
+  public static final String VARIABLE_EXPRESSION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-TestScript.variable.expression";
+  public static final String ASSERT_EXPRESSION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-TestScript.setup.action.assert.expression";
+  public static final String ASSERT_COMPARE_TO_SOURCE_EXPRESSION_EXTENSION_URL = "http://hl7.org/fhir/6.0/StructureDefinition/extension-TestScript.setup.action.assert.compareToSourceExpression";
+
   // R5 assert.requirement.link can be a uri, R6 reference is only a canonical
   public static final String REQUIREMENT_LINK_EXTENSION_URL = "http://hl7.org/fhir/5.0/StructureDefinition/extension-TestScript.setup.action.assert.requirement.link";
 
@@ -331,7 +336,7 @@ public class TestScript50_N {
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDescriptionElement()));
     if (src.hasExpression())
-      tgt.setExpression(Expression50_N.convertString(src.getExpressionElement()));
+      tgt.setExpression(Expression50_N.convertString(src.getExpressionElement(), VARIABLE_EXPRESSION_EXTENSION_URL));
     if (src.hasHeaderField())
       tgt.setHeaderFieldElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getHeaderFieldElement()));
     if (src.hasHint())
@@ -355,7 +360,7 @@ public class TestScript50_N {
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDescriptionElement()));
     if (src.hasExpression())
-      tgt.setExpressionElement(Expression50_N.convertExpressionToString(src.getExpression()));
+      tgt.setExpressionElement(Expression50_N.convertExpressionToString(src.getExpression(), VARIABLE_EXPRESSION_EXTENSION_URL));
     if (src.hasHeaderField())
       tgt.setHeaderFieldElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getHeaderFieldElement()));
     if (src.hasHint())
@@ -533,7 +538,7 @@ public class TestScript50_N {
     if (src.hasCompareToSourceId())
       tgt.setCompareToSourceIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getCompareToSourceIdElement()));
     if (src.hasCompareToSourceExpression())
-      tgt.setCompareToSourceExpression(Expression50_N.convertString(src.getCompareToSourceExpressionElement()));
+      tgt.setCompareToSourceExpression(Expression50_N.convertString(src.getCompareToSourceExpressionElement(), ASSERT_COMPARE_TO_SOURCE_EXPRESSION_EXTENSION_URL));
     if (src.hasCompareToSourcePath())
       tgt.setCompareToSourcePathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getCompareToSourcePathElement()));
     if (src.hasContentType())
@@ -541,7 +546,7 @@ public class TestScript50_N {
     if (src.hasDefaultManualCompletion())
       tgt.setDefaultManualCompletionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getDefaultManualCompletionElement(), convertAssertionManualCompletionType(src.getDefaultManualCompletionElement()), src.fhirType(), "defaultManualCompletion"));
     if (src.hasExpression())
-      tgt.setExpression(Expression50_N.convertString(src.getExpressionElement()));
+      tgt.setExpression(Expression50_N.convertString(src.getExpressionElement(), ASSERT_EXPRESSION_EXTENSION_URL));
     if (src.hasHeaderField())
       tgt.setHeaderFieldElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getHeaderFieldElement()));
     if (src.hasMinimumId())
@@ -591,7 +596,7 @@ public class TestScript50_N {
     if (src.hasCompareToSourceId())
       tgt.setCompareToSourceIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getCompareToSourceIdElement()));
     if (src.hasCompareToSourceExpression())
-      tgt.setCompareToSourceExpressionElement(Expression50_N.convertExpressionToString(src.getCompareToSourceExpression()));
+      tgt.setCompareToSourceExpressionElement(Expression50_N.convertExpressionToString(src.getCompareToSourceExpression(), ASSERT_COMPARE_TO_SOURCE_EXPRESSION_EXTENSION_URL));
     if (src.hasCompareToSourcePath())
       tgt.setCompareToSourcePathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getCompareToSourcePathElement()));
     if (src.hasContentType())
@@ -599,7 +604,7 @@ public class TestScript50_N {
     if (src.hasDefaultManualCompletion())
       tgt.setDefaultManualCompletionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getDefaultManualCompletionElement(), convertAssertionManualCompletionType(src.getDefaultManualCompletionElement()), src.fhirType(), "defaultManualCompletion"));
     if (src.hasExpression())
-      tgt.setExpressionElement(Expression50_N.convertExpressionToString(src.getExpression()));
+      tgt.setExpressionElement(Expression50_N.convertExpressionToString(src.getExpression(), ASSERT_EXPRESSION_EXTENSION_URL));
     if (src.hasHeaderField())
       tgt.setHeaderFieldElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getHeaderFieldElement()));
     if (src.hasMinimumId())

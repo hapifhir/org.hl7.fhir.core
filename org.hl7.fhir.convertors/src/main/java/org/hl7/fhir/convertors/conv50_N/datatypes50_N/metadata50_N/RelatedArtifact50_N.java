@@ -51,6 +51,10 @@ public class RelatedArtifact50_N {
     org.hl7.fhir.r5.model.RelatedArtifact tgt = new org.hl7.fhir.r5.model.RelatedArtifact();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt, PUBLICATION_STATUS_EXTENSION_URL, PUBLICATION_DATE_EXTENSION_URL);
     for (org.hl7.fhir.model.core.CodeType v : org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.valuesR6(src.getExtension(), tgt.getExtension(), PUBLICATION_STATUS_EXTENSION_URL, org.hl7.fhir.model.core.CodeType.class)) {
+      if (!org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.isValidCode(org.hl7.fhir.r5.model.Enumerations.PublicationStatus::isValidCode, v.getValueAsString())) {
+        tgt.addExtension(PUBLICATION_STATUS_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(v)); // not a status: only an extension
+        continue;
+      }
       tgt.getPublicationStatusElement().setValueAsString(v.getValueAsString());
       ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(v, tgt.getPublicationStatusElement());
     }

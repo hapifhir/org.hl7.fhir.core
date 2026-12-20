@@ -114,14 +114,15 @@ class KeptValues50_NTest {
   @Test
   void testExtensionWithAnotherType() throws IOException {
     for (String path : new String[] {"AuditEvent.subtype", "Goal.lifecycleStatusReason", "DeviceRequest.product", "DeviceRequest.occurrence",
-        "MedicationRequest.dosageInstruction", "Patient.contact", "AllergyIntolerance.category"}) {
+        "MedicationRequest.dosageInstruction", "Patient.contact", "AllergyIntolerance.category", "ResearchSubject.subjectState",
+        "ResearchSubject.subjectMilestone", "SubstanceDefinition.protein", "SubstanceDefinition.polymer", "SubstanceDefinition.nucleicAcid"}) {
       String url = "http://hl7.org/fhir/6.0/StructureDefinition/extension-" + path;
       org.hl7.fhir.model.core.DomainResource r = toR6(r5("{\"resourceType\":\"" + path.substring(0, path.indexOf(".")) + "\",\"extension\":[{\"url\":\"" + url + "\",\"valueString\":\"x\"}]}"));
       assertEquals(1, r.getExtensionList().size(), path);
       assertEquals("x", r.getExtensionList().get(0).getValue().primitiveValue(), path);
     }
     for (String path : new String[] {"AuditEvent.category", "MeasureReport.scoring", "MeasureReport.improvementNotation", "SpecimenDefinition.subject",
-        "DeviceAssociation.status", "DeviceRequest.code", "AllergyIntolerance.participant"}) {
+        "DeviceAssociation.status", "DeviceRequest.code", "AllergyIntolerance.participant", "ResearchSubject.progress"}) {
       String url = "http://hl7.org/fhir/5.0/StructureDefinition/extension-" + path;
       org.hl7.fhir.r5.model.DomainResource r = toR5(r6("{\"resourceType\":\"" + path.substring(0, path.indexOf(".")) + "\",\"extension\":[{\"url\":\"" + url + "\",\"valueString\":\"x\"}]}"));
       assertEquals(1, r.getExtension().size(), path);
@@ -148,5 +149,273 @@ class KeptValues50_NTest {
   void testLicenseSnia() throws IOException {
     org.hl7.fhir.r5.model.ImplementationGuide ig = toR5(r6("{\"resourceType\":\"ImplementationGuide\",\"status\":\"active\",\"license\":\"SNIA\"}"));
     assertEquals("SNIA", ig.getLicense().toCode());
+  }
+
+  private static final String X6 = "http://hl7.org/fhir/6.0/StructureDefinition/extension-";
+  private static final String X5 = "http://hl7.org/fhir/5.0/StructureDefinition/extension-";
+  private static final String MARK = "{\"url\":\"http://example.org/e\",\"valueString\":\"e\"}";
+
+  @Test
+  void testDeviceAssociationStatusEditedInR5() throws IOException {
+    for (String status : new String[] {"active", "entered-in-error"}) {
+      org.hl7.fhir.r5.model.DeviceAssociation da = toR5(r6("{\"resourceType\":\"DeviceAssociation\",\"status\":\"" + status + "\","
+        + "\"relationship\":{\"coding\":[{\"system\":\"http://example.org/s\",\"code\":\"implanted\"}],\"text\":\"OLD\"}}"));
+      da.getStatus().setText("EDITED");
+      org.hl7.fhir.model.core.DeviceAssociation edited = toR6(da);
+      assertEquals(status, edited.getStatus().toCode());
+      org.hl7.fhir.r5.model.DeviceAssociation back = toR5(edited);
+      assertEquals("EDITED", back.getStatus().getText());
+      assertEquals("implanted", back.getStatus().getCodingFirstRep().getCode());
+    }
+    // another status in R5 is another one in R6, too
+    org.hl7.fhir.r5.model.DeviceAssociation da = toR5(r6("{\"resourceType\":\"DeviceAssociation\",\"status\":\"active\"}"));
+    da.setStatus(new org.hl7.fhir.r5.model.CodeableConcept(new org.hl7.fhir.r5.model.Coding("http://hl7.org/fhir/deviceassociation-status", "entered-in-error", null)));
+    org.hl7.fhir.model.core.DeviceAssociation back = toR6(da);
+    assertEquals("entered-in-error", back.getStatus().toCode());
+  }
+
+  @Test
+  void testDeviceAssociationStatusWithoutRelationship() throws IOException {
+    for (String status : new String[] {"active", "inactive", "unknown", "entered-in-error"}) {
+      org.hl7.fhir.model.core.DeviceAssociation back = toR6(toR5(r6("{\"resourceType\":\"DeviceAssociation\",\"status\":\"" + status + "\",\"_status\":{\"id\":\"s1\",\"extension\":[" + MARK + "]}}")));
+      assertEquals(status, back.getStatus().toCode());
+      assertEquals("s1", back.getStatusElement().getId(), status);
+      assertEquals(1, back.getStatusElement().getExtensionList().size(), status);
+      assertFalse(back.hasRelationship(), status);
+    }
+  }
+
+  private static String participant(String function, String actor) {
+    return "{\"id\":\"" + actor + "\",\"extension\":[" + MARK + "],\"function\":{\"coding\":[" + java.util.Arrays.stream(function.split(","))
+      .map(f -> "{\"system\":\"" + PARTICIPANT_TYPE + "\",\"code\":\"" + f + "\"}").collect(java.util.stream.Collectors.joining(","))
+      + "],\"text\":\"" + function + "\"},\"actor\":{\"reference\":\"Practitioner/" + actor + "\"}}";
+  }
+
+  // the participants as [id] function codes: actor, after edit of the R6 resource
+  private static String participants(String type, java.util.function.BiConsumer<org.hl7.fhir.model.core.Resource, String> edit, String value, String... participants) throws IOException {
+    org.hl7.fhir.model.core.Resource r = toR6(r5("{\"resourceType\":\"" + type + "\",\"participant\":[" + String.join(",", participants) + "]}"));
+    edit.accept(r, value);
+    org.hl7.fhir.r5.model.Resource back = toR5(r);
+    StringBuilder b = new StringBuilder();
+    for (org.hl7.fhir.r5.model.Base p : back.getChildByName("participant").getValues()) {
+      org.hl7.fhir.r5.model.BackboneElement e = (org.hl7.fhir.r5.model.BackboneElement) p;
+      org.hl7.fhir.r5.model.CodeableConcept f = (org.hl7.fhir.r5.model.CodeableConcept) p.getChildByName("function").getValues().get(0);
+      org.hl7.fhir.r5.model.Reference a = (org.hl7.fhir.r5.model.Reference) p.getChildByName("actor").getValues().get(0);
+      b.append(b.length() == 0 ? "" : " ").append(e.hasId() && e.hasExtension("http://example.org/e") && f.hasText() ? e.getId() : "new").append("=")
+        .append(f.getCoding().stream().map(c -> c.getCode()).collect(java.util.stream.Collectors.joining("+"))).append(":").append(a.getReference().replace("Practitioner/", ""));
+    }
+    return b.toString();
+  }
+
+  private static void setActor(org.hl7.fhir.model.core.Resource r, String name, String actor) {
+    try {
+      r.getClass().getMethod("set" + name, org.hl7.fhir.model.core.Reference.class).invoke(r, actor == null ? null : new org.hl7.fhir.model.core.Reference().setReference("Practitioner/" + actor));
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  @Test
+  void testParticipantsAfterRecorderOrAsserterEdited() throws IOException {
+    for (String type : new String[] {"AllergyIntolerance", "Condition", "FamilyMemberHistory"}) {
+      java.util.function.BiConsumer<org.hl7.fhir.model.core.Resource, String> recorder = (r, v) -> setActor(r, "Recorder", v);
+      java.util.function.BiConsumer<org.hl7.fhir.model.core.Resource, String> asserter = (r, v) -> setActor(r, "Asserter", v);
+      // only the actor of the participant changes, in its place
+      assertEquals("V=verifier:V A=author:X", participants(type, recorder, "X", participant("verifier", "V"), participant("author", "A")), type);
+      assertEquals("A=author:A T=attester:X V=verifier:V", participants(type, asserter, "X", participant("author", "A"), participant("attester", "T"), participant("verifier", "V")), type);
+      // another author that was kept: that one comes first now
+      assertEquals("B=author:B A=author:A", participants(type, recorder, "B", participant("author", "A"), participant("author", "B")), type);
+      // one participant with both functions: it stays the one that wasn't changed
+      assertEquals("new=author:X A=attester:A", participants(type, recorder, "X", participant("author,attester", "A")), type);
+      assertEquals("A=author:A new=attester:X", participants(type, asserter, "X", participant("author,attester", "A")).replace("informant", "attester"), type);
+      // deleted
+      assertEquals("V=verifier:V", participants(type, recorder, null, participant("author", "A"), participant("verifier", "V")), type);
+      assertEquals("A=attester:A", participants(type, recorder, null, participant("author,attester", "A")), type);
+      assertEquals("A=verifier:A", participants(type, recorder, null, participant("author,verifier", "A")), type);
+      // added
+      assertEquals("V=verifier:V new=author:X", participants(type, recorder, "X", participant("verifier", "V")), type);
+      // both, to the same one
+      assertEquals("A=author+attester:X", participants(type, (r, v) -> {
+        setActor(r, "Recorder", v);
+        setActor(r, "Asserter", v);
+      }, "X", participant("author,attester", "A")), type);
+    }
+  }
+
+  @Test
+  void testResourceTypeEditedInR5() throws IOException {
+    org.hl7.fhir.r5.model.SearchParameter sp = toR5(r6("{\"resourceType\":\"SearchParameter\",\"base\":[\"http://example.org/Custom\"],\"target\":[\"http://example.org/Custom\"]}"));
+    sp.getBase().get(0).setValue(org.hl7.fhir.r5.model.Enumerations.VersionIndependentResourceTypesAll.PATIENT);
+    org.hl7.fhir.model.core.SearchParameter back = toR6(sp);
+    assertEquals("Patient", back.getBaseList().get(0).getValue());
+    assertFalse(back.getBaseList().get(0).hasExtension());
+    assertEquals("http://example.org/Custom", back.getTargetList().get(0).getValue());
+
+    org.hl7.fhir.r5.model.OperationDefinition od = toR5(r6("{\"resourceType\":\"OperationDefinition\",\"resource\":[\"http://example.org/Custom\"]}"));
+    od.getResource().get(0).setValue(org.hl7.fhir.r5.model.Enumerations.VersionIndependentResourceTypesAll.PATIENT);
+    org.hl7.fhir.model.core.OperationDefinition backOd = toR6(od);
+    assertEquals("Patient", backOd.getResourceList().get(0).getValue());
+  }
+
+  @Test
+  void testActorTypeEditedInR5() throws IOException {
+    org.hl7.fhir.r5.model.ActorDefinition ad = toR5(r6("{\"resourceType\":\"ActorDefinition\",\"type\":\"collective\"}"));
+    ad.getTypeElement().setValue(org.hl7.fhir.r5.model.Enumerations.ExampleScenarioActorType.PERSON);
+    org.hl7.fhir.model.core.ActorDefinition back = toR6(ad);
+    assertEquals("person", back.getType().toCode());
+  }
+
+  @Test
+  void testMeasureReportScoringEdited() throws IOException {
+    for (String name : new String[] {"scoring", "improvementNotation"}) {
+      // the report's own, of one without groups, and then a group with another
+      org.hl7.fhir.model.core.MeasureReport r = toR6(r5("{\"resourceType\":\"MeasureReport\",\"" + name + "\":{\"text\":\"X\"}}"));
+      r.addGroup().setProperty(name, new org.hl7.fhir.model.core.CodeableConcept().setText("Y"));
+      assertEquals("Y", text5(toR5(r), name));
+      // the groups' own, and then one for the report
+      org.hl7.fhir.r5.model.MeasureReport m = toR5(r6("{\"resourceType\":\"MeasureReport\",\"group\":[{\"" + name + "\":{\"text\":\"X\"}},{\"" + name + "\":{\"text\":\"Y\"}}]}"));
+      m.setProperty(name, new org.hl7.fhir.r5.model.CodeableConcept().setText("EDITED"));
+      org.hl7.fhir.model.core.MeasureReport back = toR6(m);
+      for (org.hl7.fhir.model.core.MeasureReport.MeasureReportGroupComponent g : back.getGroupList())
+        assertEquals("EDITED", ((org.hl7.fhir.model.core.CodeableConcept) g.getChildByName(name).getValues().get(0)).getText());
+    }
+  }
+
+  private static String text5(org.hl7.fhir.r5.model.Resource r, String name) {
+    return ((org.hl7.fhir.r5.model.CodeableConcept) r.getChildByName(name).getValues().get(0)).getText();
+  }
+
+  @Test
+  void testSopClassEditedInR6() throws IOException {
+    org.hl7.fhir.model.core.ImagingSelection is = toR6(r5("{\"resourceType\":\"ImagingSelection\",\"instance\":[{\"uid\":\"1\",\"sopClass\":{\"system\":\"http://example.org/s\",\"code\":\"abc\"}}]}"));
+    is.getInstanceList().get(0).getSopClassElement().setValue("urn:oid:9.9.9");
+    org.hl7.fhir.r5.model.ImagingSelection back = toR5(is);
+    assertEquals("urn:oid:9.9.9", back.getInstanceFirstRep().getSopClass().getCode());
+    assertEquals("urn:ietf:rfc:3986", back.getInstanceFirstRep().getSopClass().getSystem());
+    assertFalse(back.getInstanceFirstRep().getSopClass().getCodeElement().hasExtension());
+  }
+
+  @Test
+  void testAccessionIdentifierEditedInR6() throws IOException {
+    String json = "{\"resourceType\":\"Specimen\",\"identifier\":[{\"value\":\"I1\"}],\"accessionIdentifier\":{\"value\":\"A1\"}}";
+    org.hl7.fhir.model.core.Specimen s = toR6(r5(json));
+    s.getIdentifierList().get(1).setValue("A2");
+    org.hl7.fhir.r5.model.Specimen back = toR5(s);
+    assertEquals("A2", back.getAccessionIdentifier().getValue());
+    assertFalse(back.getAccessionIdentifier().hasType());
+    assertEquals(1, back.getIdentifier().size());
+
+    s = toR6(r5(json));
+    s.getIdentifierList().remove(1);
+    back = toR5(s);
+    assertFalse(back.hasAccessionIdentifier());
+    assertEquals(1, back.getIdentifier().size());
+  }
+
+  // an id or extension added to a code, when the concept it was made from was kept
+  @Test
+  void testExtensionAddedToCode() throws IOException {
+    org.hl7.fhir.r5.model.AllergyIntolerance ai = toR5(r6("{\"resourceType\":\"AllergyIntolerance\",\"category\":[{\"text\":\"mine\",\"coding\":["
+      + "{\"system\":\"http://terminology.hl7.org/CodeSystem/allergy-intolerance-category\",\"code\":\"food\"}]}]}"));
+    ai.getCategory().get(0).addExtension("http://example.org/e", new org.hl7.fhir.r5.model.StringType("e"));
+    ai.getCategory().get(0).setId("i1");
+    org.hl7.fhir.model.core.AllergyIntolerance back = toR6(ai);
+    assertEquals("mine", back.getCategoryList().get(0).getText());
+    assertEquals("i1", back.getCategoryList().get(0).getId());
+    assertEquals(1, back.getCategoryList().get(0).getExtensionList().size());
+
+    org.hl7.fhir.r5.model.DeviceMetric dm = toR5(r6("{\"resourceType\":\"DeviceMetric\",\"category\":{\"text\":\"mine\",\"coding\":["
+      + "{\"system\":\"http://hl7.org/fhir/metric-category\",\"code\":\"measurement\"}]}}"));
+    dm.getCategoryElement().addExtension("http://example.org/e", new org.hl7.fhir.r5.model.StringType("e"));
+    org.hl7.fhir.model.core.DeviceMetric backDm = toR6(dm);
+    assertEquals("mine", backDm.getCategory().getText());
+    assertEquals(1, backDm.getCategory().getExtensionList().size());
+  }
+
+  @Test
+  void testIdsAndExtensionsOfNarrowedElements() throws IOException {
+    String e = "{\"id\":\"i1\",\"extension\":[" + MARK + "]}";
+    for (String json : new String[] {
+        "{\"resourceType\":\"Device\",\"name\":[{\"value\":\"n\",\"type\":{\"coding\":[{\"system\":\"http://hl7.org/fhir/device-nametype\",\"code\":\"user-friendly-name\",\"_code\":" + e + "}]}}]}",
+        "{\"resourceType\":\"Device\",\"definition\":\"DeviceDefinition/1\",\"_definition\":" + e + "}",
+        "{\"resourceType\":\"TestScript\",\"variable\":[{\"name\":\"v\",\"expression\":{\"language\":\"text/fhirpath\",\"expression\":\"x\",\"_expression\":" + e + "}}]}",
+        "{\"resourceType\":\"Requirements\",\"actor\":[{\"id\":\"i1\",\"extension\":[" + MARK + "],\"reference\":\"http://example.org/a\",\"key\":\"k\"}]}"}) {
+      org.hl7.fhir.model.core.Resource src = r6(json);
+      org.hl7.fhir.model.core.Resource back = toR6(toR5(src));
+      assertEquals(json6(src), json6(back));
+    }
+  }
+
+  @Test
+  void testExpressionEditedInR5() throws IOException {
+    org.hl7.fhir.r5.model.TestScript t = toR5(r6("{\"resourceType\":\"TestScript\",\"variable\":[{\"name\":\"v\",\"expression\":{\"language\":\"text/fhirpath\",\"expression\":\"x\"}}]}"));
+    assertEquals("x", t.getVariableFirstRep().getExpression());
+    t.getVariableFirstRep().getExpressionElement().setValue("EDITED");
+    org.hl7.fhir.model.testing.TestScript back = toR6(t);
+    assertEquals("EDITED", back.getVariableList().get(0).getExpression().getExpression());
+    assertFalse(back.getVariableList().get(0).getExpression().hasExtension());
+  }
+
+  private static String json6(org.hl7.fhir.model.core.Resource r) throws IOException {
+    return new org.hl7.fhir.model.core.formats.JsonParser(ModelContext.fullCoreContext()).composeString(r);
+  }
+
+  // an extension the code can't be made from stays an extension, on a code too
+  @Test
+  void testCodeExtensionWithAnotherType() throws IOException {
+    String cc = "\"valueCodeableConcept\":{\"text\":\"KEEPME\"}";
+    for (String value : new String[] {cc, "\"valueString\":\"KEEPME\"", "\"valueCode\":\"KEEPME\""})
+      for (String code : new String[] {"", "\"status\":\"active\","}) {
+        org.hl7.fhir.model.core.Account a = toR6(r5("{\"resourceType\":\"Account\"," + code + "\"_status\":{\"extension\":[{\"url\":\"" + X6 + "Account.status\"," + value + "}]}}"));
+        assertEquals(1, a.getStatusElement().getExtensionList().size(), value + code);
+        assertEquals(!code.isEmpty(), CrossVersionElements50_N.codeOf(a.getStatusElement()) != null, value + code);
+        org.hl7.fhir.r5.model.Account b = toR5(r6("{\"resourceType\":\"Account\"," + code + "\"_status\":{\"extension\":[{\"url\":\"" + X5 + "Account.status\"," + value + "}]}}"));
+        assertEquals(1, b.getStatusElement().getExtension().size(), value + code);
+        assertEquals(!code.isEmpty(), CrossVersionElements50_N.codeOf(b.getStatusElement()) != null, value + code);
+      }
+    org.hl7.fhir.r5.model.Library l = toR5(r6("{\"resourceType\":\"Library\",\"relatedArtifact\":[{\"type\":\"citation\",\"extension\":[{\"url\":\"" + X5 + "RelatedArtifact.publicationStatus\",\"valueCode\":\"KEEPME\"}]}]}"));
+    assertEquals("KEEPME", l.getRelatedArtifactFirstRep().getExtensionString(X5 + "RelatedArtifact.publicationStatus"));
+  }
+
+  // an edit made to an element that still has the extension with what was kept
+  @Test
+  void testCodeEditedNextToItsExtension() throws IOException {
+    org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.PublicationStatus> r5 = CrossVersionElements50_N.toR5Code(
+      new org.hl7.fhir.model.core.Enumeration<>(new org.hl7.fhir.model.core.Enumerations.PublicationStatusEnumFactory(), org.hl7.fhir.model.core.Enumerations.PublicationStatus.ACTIVE),
+      with(new org.hl7.fhir.r5.model.Enumeration<>(new org.hl7.fhir.r5.model.Enumerations.PublicationStatusEnumFactory(), org.hl7.fhir.r5.model.Enumerations.PublicationStatus.ACTIVE), X5 + "Library.status", "draft"), "Library", "status");
+    assertEquals("active", r5.getCode());
+    assertFalse(r5.hasExtension());
+    org.hl7.fhir.r5.model.Library src = new org.hl7.fhir.r5.model.Library();
+    src.setStatus(org.hl7.fhir.r5.model.Enumerations.PublicationStatus.ACTIVE);
+    with(src.getStatusElement(), X6 + "Library.status", "draft");
+    org.hl7.fhir.model.core.Library back = toR6(src);
+    assertEquals("active", back.getStatus().toCode());
+    assertFalse(back.getStatusElement().hasExtension());
+  }
+
+  private static <T extends org.hl7.fhir.r5.model.Element> T with(T e, String url, String code) {
+    e.addExtension(url, new org.hl7.fhir.r5.model.CodeType(code));
+    return e;
+  }
+
+  // a choice with a value, and an extension with one R5 can't have: the value is the one that counts
+  @Test
+  void testChoiceGivenAValueInR5() throws IOException {
+    org.hl7.fhir.r5.model.Observation o = r5("{\"resourceType\":\"Observation\",\"component\":[{\"code\":{\"text\":\"c\"},\"valueQuantity\":{\"value\":1},"
+      + "\"extension\":[{\"url\":\"" + X6 + "Observation.component.value\",\"valueString\":\"old\"}]}]}");
+    org.hl7.fhir.model.core.Observation back = toR6(o);
+    assertTrue(back.getComponentList().get(0).getValue() instanceof org.hl7.fhir.model.core.Quantity);
+  }
+
+  @Test
+  void testParameterFocusEditedInR6() throws IOException {
+    org.hl7.fhir.model.core.ServiceRequest sr = toR6(r5("{\"resourceType\":\"ServiceRequest\",\"orderDetail\":[{\"parameterFocus\":{\"concept\":{\"text\":\"c\"},\"reference\":{\"reference\":\"Device/1\"}}}]}"));
+    org.hl7.fhir.r5.model.ServiceRequest same = toR5(sr);
+    assertEquals("Device/1", same.getOrderDetailFirstRep().getParameterFocus().getReference().getReference());
+    assertEquals("c", same.getOrderDetailFirstRep().getParameterFocus().getConcept().getText());
+    sr.getOrderDetailList().get(0).setParameterFocus(new org.hl7.fhir.model.core.CodeableConcept().setText("EDITED"));
+    org.hl7.fhir.r5.model.ServiceRequest back = toR5(sr);
+    assertEquals("EDITED", back.getOrderDetailFirstRep().getParameterFocus().getConcept().getText());
+    assertFalse(back.getOrderDetailFirstRep().getParameterFocus().hasReference());
   }
 }

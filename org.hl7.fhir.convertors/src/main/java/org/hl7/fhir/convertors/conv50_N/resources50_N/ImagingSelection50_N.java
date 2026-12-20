@@ -192,8 +192,16 @@ public class ImagingSelection50_N {
       tgt.setNumberElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getNumberElement()));
     if (src.hasSopClass())
       tgt.getSopClass().setSystem("urn:ietf:rfc:3986").setCodeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Oid50_N.convertOidToCode(src.getSopClassElement()));
-    if (src.hasSopClass() && src.getSopClassElement().hasExtension(SOP_CLASS_EXTENSION_URL) && src.getSopClassElement().getExtensionByUrl(SOP_CLASS_EXTENSION_URL).getValue() instanceof org.hl7.fhir.model.core.Coding)
-      tgt.setSopClass(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding((org.hl7.fhir.model.core.Coding) src.getSopClassElement().getExtensionByUrl(SOP_CLASS_EXTENSION_URL).getValue()));
+    if (src.hasSopClass())
+      for (org.hl7.fhir.model.core.Extension e : src.getSopClassElement().getExtensionsByUrl(SOP_CLASS_EXTENSION_URL))
+        if (e.getValue() instanceof org.hl7.fhir.model.core.Coding) {
+          // when R6's is still the code of it: if not, it was changed since
+          org.hl7.fhir.model.core.Coding kept = (org.hl7.fhir.model.core.Coding) e.getValue();
+          if (java.util.Objects.equals(kept.getCode(), src.getSopClassElement().getValue()))
+            tgt.setSopClass(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(kept));
+          else
+            tgt.getSopClass().getCodeElement().getExtension().removeIf(x -> SOP_CLASS_EXTENSION_URL.equals(x.getUrl()));
+        }
     for (org.hl7.fhir.model.core.PositiveIntType t : src.getFrameNumberList())
       tgt.addExtension(FRAME_NUMBER_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(t));
     for (org.hl7.fhir.model.core.PositiveIntType t : src.getReferencedContentItemIdentifierList())
