@@ -14,6 +14,8 @@ import org.hl7.fhir.model.core.Bundle;
 import org.hl7.fhir.model.core.Bundle.LinkRelationTypes;
 import org.hl7.fhir.model.core.Enumeration;
 
+import java.util.List;
+
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -95,11 +97,22 @@ public class Bundle40_N {
       e.setResource(ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertResource(src.getIssues()));
       e.getSearch().setMode(org.hl7.fhir.r4.model.Bundle.SearchEntryMode.OUTCOME);
     }
-    if (src.hasMeta() && src.getMeta().hasExtension(EXT_SIGNATURE) && src.getMeta().getExtensionByUrl(EXT_SIGNATURE).getValue() instanceof org.hl7.fhir.model.core.Signature signature) {
-      tgt.setSignature(Signature40_N.convertSignature(signature));
-      tgt.getMeta().getExtension().removeIf(ext -> EXT_SIGNATURE.equals(ext.getUrl()));
-    }
+    if (tgt.hasMeta())
+      restoreSignature(tgt);
     return tgt;
+  }
+
+  // Bundle.signature is the last extension on meta that holds a Signature, since that's where it was added. Any others
+  // (and other values) stay on meta
+  private static void restoreSignature(org.hl7.fhir.r4.model.Bundle tgt) {
+    List<org.hl7.fhir.r4.model.Extension> extensions = tgt.getMeta().getExtension();
+    for (int i = extensions.size() - 1; i >= 0; i--) {
+      if (EXT_SIGNATURE.equals(extensions.get(i).getUrl()) && extensions.get(i).getValue() instanceof org.hl7.fhir.r4.model.Signature signature) {
+        tgt.setSignature(signature);
+        extensions.remove(i);
+        return;
+      }
+    }
   }
 
   // an entry that is just an OperationOutcome with search.mode = outcome - R6 Bundle.issues
