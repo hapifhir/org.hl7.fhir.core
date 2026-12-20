@@ -39,7 +39,7 @@ public class DataRequirement43_N {
     org.hl7.fhir.r4b.model.DataRequirement tgt = new org.hl7.fhir.r4b.model.DataRequirement();
     ConversionContext43_N.INSTANCE.getVersionConvertor_43_N().copyElement(src, tgt);
     if (src.hasType()) {
-      tgt.setType(Enumerations.FHIRAllTypes.fromCode(src.getType().toCode()));
+      Utilities43_N.convertType(src.getTypeElement(), tgt.getTypeElement(), org.hl7.fhir.convertors.VersionConvertorConstants.EXT_DATAREQ_TYPE_R5);
     }
     for (org.hl7.fhir.model.core.CanonicalType t : src.getProfileList())
       tgt.getProfile().add(Canonical43_N.convertCanonical(t));

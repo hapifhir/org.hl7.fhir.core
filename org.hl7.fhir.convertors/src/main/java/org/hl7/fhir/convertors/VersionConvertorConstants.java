@@ -76,6 +76,11 @@ public class VersionConvertorConstants {
   // never gets here: it becomes element.noMap before any relationship is converted.)
   public static final java.util.Set<String> CONCEPTMAP_EQUIVALENCES_KEPT_BY_RELATIONSHIP = java.util.Set.of("relatedto", "equivalent", "wider", "narrower", "disjoint");
   public static final String EXT_OPDEF_ORIGINAL_TYPE = "http://hl7.org/fhir/4.0/StructureDefinition/extension-OperationDefinition.parameter.type";
+  // R5+ type code Base has no R4/R4B equivalent: it becomes Type, and one of these (on the R4/R4B element, value 'Base') restores it converting back
+  public static final String EXT_PARAMDEF_TYPE_R5 = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ParameterDefinition.type";
+  public static final String EXT_DATAREQ_TYPE_R5 = "http://hl7.org/fhir/5.0/StructureDefinition/extension-DataRequirement.type";
+  public static final String EXT_OPDEF_PARAM_TYPE_R5 = "http://hl7.org/fhir/5.0/StructureDefinition/extension-OperationDefinition.parameter.type";
+  public static final String[] EXT_BASE_TYPE_MARKERS = { EXT_PARAMDEF_TYPE_R5, EXT_DATAREQ_TYPE_R5, EXT_OPDEF_PARAM_TYPE_R5 };
   public static final String EXT_PAT_ANIMAL = "http://hl7.org/fhir/StructureDefinition/patient-animal";
   public static final String EXT_QUESTIONNAIRE_ITEM_TYPE_ORIGINAL = ExtensionDefinitions.EXT_QUESTIONNAIRE_ITEM_TYPE_ORIGINAL;
   public static final String EXT_VALUE_ALT = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ElementDefinition.valueAlternatives";

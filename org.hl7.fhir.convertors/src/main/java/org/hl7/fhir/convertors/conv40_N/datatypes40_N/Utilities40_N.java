@@ -11,10 +11,13 @@ import org.hl7.fhir.utilities.Utilities;
 public class Utilities40_N {
 
   public static void convertType(org.hl7.fhir.r4.model.PrimitiveType<?> src, org.hl7.fhir.model.core.Enumeration<FHIRTypes> tgt) {
-    // the element, not just its value, so its id and extensions come too
-    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
+    // the element, not just its value, so its id and extensions come too (but not a Base marker)
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt, VersionConvertorConstants.EXT_BASE_TYPE_MARKERS);
     String code = src.primitiveValue();
-    if (Utilities.existsInList(code, "Media")) {
+    if (hasBaseMarker(src)) {
+      tgt.setValue(FHIRTypes.BASE);
+
+    } else if (Utilities.existsInList(code, "Media")) {
       setType(tgt, code, "DocumentReference");
     
     } else if (Utilities.existsInList(code, "DeviceUseStatement")) {
@@ -69,14 +72,40 @@ public class Utilities40_N {
     tgt.addExtension(new Extension().setUrl(VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE).setValue(new CodeType(original))); 
   }
 
-  public static void convertType(org.hl7.fhir.model.core.Enumeration<FHIRTypes> src, org.hl7.fhir.r4.model.CodeType tgt) {
+  /**
+   * @param baseMarker the cross-version extension that records Base for this element, if the type is Base
+   *   (VersionConvertorConstants.EXT_PARAMDEF_TYPE_R5 or EXT_DATAREQ_TYPE_R5)
+   */
+  public static void convertType(org.hl7.fhir.model.core.Enumeration<FHIRTypes> src, org.hl7.fhir.r4.model.CodeType tgt, String baseMarker) {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt, VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE);
     if (src.hasExtension(VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE)) {
       tgt.setValueAsString(src.getExtensionString(VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE));
-    } else {
-      tgt.setValue(src.asStringValue());
+    } else if (src.hasValue()) {
+      setR4TypeCode(tgt, src.asStringValue(), baseMarker);
     }
-    
+  }
+
+  /**
+   * R4 has no Base type code (R5 added it): R4 Type is 'any kind of data type' and Any is 'any kind of
+   * resource', and nothing covers both. Base becomes Type, the nearer of the two for the values that have
+   * it (e.g. CQL parameters), and the baseMarker extension records Base, so converting back restores it
+   */
+  private static void setR4TypeCode(org.hl7.fhir.r4.model.PrimitiveType<?> tgt, String code, String baseMarker) {
+    if ("Base".equals(code)) {
+      tgt.setValueAsString("Type");
+      tgt.addExtension(new org.hl7.fhir.r4.model.Extension().setUrl(baseMarker).setValue(new org.hl7.fhir.r4.model.CodeType("Base")));
+    } else {
+      tgt.setValueAsString(code);
+    }
+  }
+
+  private static boolean hasBaseMarker(org.hl7.fhir.r4.model.Element src) {
+    for (String url : VersionConvertorConstants.EXT_BASE_TYPE_MARKERS) {
+      if (src.hasExtension(url) && "Base".equals(src.getExtensionByUrl(url).getValue().primitiveValue())) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**
@@ -88,8 +117,10 @@ public class Utilities40_N {
    */
   public static org.hl7.fhir.model.core.UriType convertParameterType(org.hl7.fhir.r4.model.CodeType src) {
     org.hl7.fhir.model.core.UriType tgt = src.hasValue() ? new org.hl7.fhir.model.core.UriType(src.getValueAsString()) : new org.hl7.fhir.model.core.UriType();
-    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
-    if ("Any".equals(src.getValueAsString())) {
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt, VersionConvertorConstants.EXT_BASE_TYPE_MARKERS);
+    if (hasBaseMarker(src)) {
+      tgt.setValue("Base");
+    } else if ("Any".equals(src.getValueAsString())) {
       tgt.setValue("Resource");
       tgt.addExtension(new Extension().setUrl(VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE).setValue(new CodeType("Any")));
     }
@@ -102,7 +133,7 @@ public class Utilities40_N {
     if (src.hasExtension(VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE)) {
       tgt.setValueAsString(src.getExtensionString(VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE));
     } else if (src.hasValue()) {
-      tgt.setValueAsString(src.getValueAsString());
+      setR4TypeCode(tgt, src.getValueAsString(), VersionConvertorConstants.EXT_OPDEF_PARAM_TYPE_R5);
     }
     return tgt;
   }
