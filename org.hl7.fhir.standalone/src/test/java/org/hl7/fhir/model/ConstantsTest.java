@@ -1,14 +1,9 @@
 package org.hl7.fhir.model;
 
 import org.hl7.fhir.model.core.Constants;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;

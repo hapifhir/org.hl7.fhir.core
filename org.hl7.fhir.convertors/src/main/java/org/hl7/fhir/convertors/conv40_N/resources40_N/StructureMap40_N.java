@@ -1,8 +1,5 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
@@ -16,11 +13,14 @@ import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Integer40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.MarkDown40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Uri40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.utilities.FHIRPathConstant;
 import org.hl7.fhir.r4.utils.ToolingExtensions;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.stream.Collectors;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -284,7 +284,12 @@ public class StructureMap40_N {
     } else {
       switch (src.getValue()) {
         case NONE:
-          return null;
+          // R6 has no 'none' (it's the default). If the R4 code has an id or extensions of its own, the element is
+          // kept with no value, and toR6Code keeps the code in a 4.0 extension
+          if (!src.hasId() && !src.hasExtension())
+            return null;
+          tgt.setValue(null);
+          break;
         case TYPES:
           tgt.setValue(org.hl7.fhir.model.fml.StructureMap.StructureMapGroupTypeModeVS.TYPES);
           break;
@@ -577,8 +582,14 @@ public class StructureMap40_N {
       tgt.setContextElement(Id40_N.convertIdToString(src.getContextElement()));
     // R6 dropped contextType (a context is always a variable): anything else (type, or no contextType with a context)
     // is kept as a 4.0 extension
-    if (src.hasContextType() ? src.getContextType() != org.hl7.fhir.r4.model.StructureMap.StructureMapContextType.VARIABLE || !src.hasContext() : src.hasContext())
-      tgt.addExtension(CONTEXT_TYPE_URL, new org.hl7.fhir.model.core.CodeType(src.hasContextType() ? src.getContextTypeElement().getValueAsString() : ""));
+    // (also when contextType has an id or extensions of its own, which the extension carries)
+    if (src.hasContextType() ? src.getContextType() != org.hl7.fhir.r4.model.StructureMap.StructureMapContextType.VARIABLE || !src.hasContext()
+        || src.getContextTypeElement().hasId() || src.getContextTypeElement().hasExtension() : src.hasContext()) {
+      org.hl7.fhir.model.core.CodeType ct = new org.hl7.fhir.model.core.CodeType(src.hasContextType() ? src.getContextTypeElement().getValueAsString() : "");
+      if (src.hasContextType())
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getContextTypeElement(), ct);
+      tgt.addExtension(CONTEXT_TYPE_URL, ct);
+    }
     if (src.hasElement())
       tgt.getElementList().add(String40_N.convertString(src.getElementElement()));
     if (src.hasVariable())
@@ -605,8 +616,10 @@ public class StructureMap40_N {
     tgt.getExtension().removeIf(e -> CONTEXT_TYPE_URL.equals(e.getUrl()));
     if (src.hasExtension(CONTEXT_TYPE_URL)) {
       String ct = src.getExtensionString(CONTEXT_TYPE_URL);
-      if (ct != null && !ct.isEmpty())
+      if (ct != null && !ct.isEmpty()) {
         tgt.getContextTypeElement().setValueAsString(ct);
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getExtensionByUrl(CONTEXT_TYPE_URL).getValue(), tgt.getContextTypeElement());
+      }
     } else if (src.hasContext())
       tgt.setContextType(org.hl7.fhir.r4.model.StructureMap.StructureMapContextType.VARIABLE);
     if (src.hasElement())
@@ -906,6 +919,8 @@ public class StructureMap40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     if (src.hasValueIdType()) {
       tgt.setValueAsString(src.getValueIdType().getValueAsString());
+      // the id's own id and extensions (from the R4 string - see convertVariableStringToParameterDataType)
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getValueIdType(), tgt);
     } else if (src.hasValue()) {
       tgt.addExtension(ToolingExtensions.EXT_ORIGINAL_VARIABLE_TYPE,ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(src.getValue()));
     }
@@ -917,6 +932,8 @@ public class StructureMap40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     if (src.hasValueIdType()) {
       tgt.setValueAsString(src.getValueIdType().getValueAsString());
+      // the id's own id and extensions (from the R4 string - see convertVariableStringToParameterDataType)
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getValueIdType(), tgt);
     } else if (src.hasValue()) {
       tgt.addExtension(ToolingExtensions.EXT_ORIGINAL_VARIABLE_TYPE,ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertType(src.getValue()));
     }

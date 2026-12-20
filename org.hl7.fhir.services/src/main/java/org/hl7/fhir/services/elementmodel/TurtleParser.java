@@ -31,8 +31,8 @@ package org.hl7.fhir.services.elementmodel;
 
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.turtle.Turtle;
 import org.hl7.fhir.utilities.turtle.Turtle.Complex;

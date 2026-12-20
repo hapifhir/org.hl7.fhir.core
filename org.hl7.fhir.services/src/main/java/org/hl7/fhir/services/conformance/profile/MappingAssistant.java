@@ -1,13 +1,13 @@
 package org.hl7.fhir.services.conformance.profile;
 
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.Element;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionMappingComponent;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionMappingComponent;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.utilities.*;
 
 import java.util.*;

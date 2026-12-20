@@ -1,5 +1,9 @@
 package org.hl7.fhir.r5.context;
 
+import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.utilities.json.model.JsonObject;
+import org.hl7.fhir.utilities.json.parser.JsonParser;
+
 import java.io.File;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -9,11 +13,6 @@ import java.sql.Statement;
 import java.sql.Types;
 import java.util.HashSet;
 import java.util.Set;
-
-import lombok.extern.slf4j.Slf4j;
-
-import org.hl7.fhir.utilities.json.model.JsonObject;
-import org.hl7.fhir.utilities.json.parser.JsonParser;
 
 
 @Slf4j

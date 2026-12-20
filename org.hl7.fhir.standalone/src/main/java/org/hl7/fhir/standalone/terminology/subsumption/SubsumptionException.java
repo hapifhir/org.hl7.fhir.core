@@ -1,11 +1,11 @@
 package org.hl7.fhir.standalone.terminology.subsumption;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Thrown when a subsumption test cannot be performed at all - typically because the 

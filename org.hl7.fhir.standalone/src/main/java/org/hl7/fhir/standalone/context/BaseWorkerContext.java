@@ -1,5 +1,6 @@
 package org.hl7.fhir.standalone.context;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -11,17 +12,6 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.TerminologyServiceException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.model.fml.StructureMap;
-import org.hl7.fhir.model.utilities.*;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.*;
-import org.hl7.fhir.services.context.ContextUtilities;
-import org.hl7.fhir.services.terminology.*;
-import org.hl7.fhir.services.utilities.CoreVersionPinner;
-import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
-import org.hl7.fhir.services.context.CanonicalResourceProxy;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
 import org.hl7.fhir.model.core.Enumerations.CodeSystemContentMode;
@@ -30,28 +20,41 @@ import org.hl7.fhir.model.core.NamingSystem.NamingSystemIdentifierType;
 import org.hl7.fhir.model.core.NamingSystem.NamingSystemType;
 import org.hl7.fhir.model.core.NamingSystem.NamingSystemUniqueIdComponent;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetComposeComponent;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.fml.StructureMap;
+import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
+import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
+import org.hl7.fhir.model.utilities.*;
+import org.hl7.fhir.services.client.EFhirClientException;
+import org.hl7.fhir.services.client.TerminologyClientR6;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.context.CanonicalResourceProxy;
+import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.context.*;
 import org.hl7.fhir.services.profilemodel.PEBuilder;
 import org.hl7.fhir.services.profilemodel.PEBuilder.PEElementPropertiesPolicy;
 import org.hl7.fhir.services.renderers.OperationOutcomeRenderer;
+import org.hl7.fhir.services.terminology.*;
+import org.hl7.fhir.services.utilities.CoreVersionPinner;
+import org.hl7.fhir.services.utilities.PackageHackerRN;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientManager;
-import org.hl7.fhir.services.client.TerminologyClientR6;
 import org.hl7.fhir.standalone.terminology.expansion.ValueSetExpander;
 import org.hl7.fhir.standalone.terminology.subsumption.SubsumptionException;
 import org.hl7.fhir.standalone.terminology.subsumption.SubsumptionOutcome;
 import org.hl7.fhir.standalone.terminology.subsumption.TerminologySubsumptionTester;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyOperationContext;
+import org.hl7.fhir.standalone.terminology.utilities.ValueSetProcessBase;
 import org.hl7.fhir.standalone.terminology.validation.VSCheckerException;
 import org.hl7.fhir.standalone.terminology.validation.ValueSetValidator;
 import org.hl7.fhir.standalone.utilities.OidIndexBuilder;
-import org.hl7.fhir.services.utilities.PackageHackerRN;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.i18n.I18nBase;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -62,11 +65,8 @@ import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
-import org.hl7.fhir.standalone.terminology.utilities.ValueSetProcessBase;
-import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
-import org.hl7.fhir.services.client.EFhirClientException;
+import org.hl7.fhir.utilities.*;
 
-import javax.annotation.Nonnull;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -74,8 +74,9 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.*;
+import javax.annotation.Nonnull;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -727,21 +728,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   /*
    * Returns true if both strings include the delimiter and have the same number of occurrences of it
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "single literal character split; all callers pass single literal character delimiters")
   private boolean hasDelimiter(String s1, String s2, String delimiter) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //single literal character split; all callers pass single literal character delimiters
     int len1 = s1.split(delimiter).length;
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //single literal character split; all callers pass single literal character delimiters
     int len2 = s2.split(delimiter).length;
     return s1.contains(delimiter) && s2.contains(delimiter) && len1 == len2;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "single literal character split; all callers pass single literal character delimiters")
   private boolean laterDelimitedVersion(String newVersion, String oldVersion, String delimiter) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //single literal character split; all callers pass single literal character delimiters
     String[] newParts = newVersion.split(delimiter);
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //single literal character split; all callers pass single literal character delimiters
     String[] oldParts = oldVersion.split(delimiter);
     for (int i = 0; i < newParts.length; i++) {
@@ -750,7 +749,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
     // This should never happen
-    throw new Error(formatMessage(I18nConstants.DELIMITED_VERSIONS_HAVE_EXACT_MATCH_FOR_DELIMITER____VS_, delimiter, newParts, oldParts));
+    throw new Error(formatMessage(I18nConstants.DELIMITED_VERSIONS_HAVE_EXACT_MATCH_FOR_DELIMITER____VS_, delimiter, Arrays.toString(newParts), Arrays.toString(oldParts)));
   }
 
   protected <T extends CanonicalResource> void seeMetadataResource(T r, Map<String, T> map, List<T> list, boolean addId) throws FHIRException {
@@ -870,6 +869,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
     return false;
+  }
+
+  @Override
+  public List<CodeSystem> fetchSupplementsFor(String system, String version) {
+    return codeSystems.getSupplements(system, version);
   }
 
   @Override
@@ -1037,6 +1041,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       return new ValueSetExpansionOutcome(formatMessage(I18nConstants.ERROR_EXPANDING_VALUESET_RUNNING_WITHOUT_TERMINOLOGY_SERVICES), TerminologyServiceErrorClass.NOSERVICE, false);
     }
     txLog("$expand on " + txCache.summary(vs) + " on " + tc.getAddress());
+    if (txLog != null) {
+      txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
+    }
 
     try {
       // the parameters are built inside the request, so that if the server has lost its cache, they
@@ -1094,7 +1101,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     p.setParameter("_limit", new IntegerType("10000"));
     p.setParameter("_incomplete", new BooleanType("true"));
 
-    CacheToken cacheToken = txCache.generateExpandToken(url, options);
+    CacheToken cacheToken = txCache.generateExpandToken(url, options, p);
     ValueSetExpansionOutcome res;
     if (options.isCacheOk()) {
       res = txCache.getExpansion(cacheToken);
@@ -1111,6 +1118,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         throw new FHIRException("Unable to find a server to expand '" + url + "'");
       }
       txLog("$expand " + url + " on " + tc.getAddress());
+      if (txLog != null) {
+        txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
+      }
 
       ValueSet result = tc.send(again -> tc.getClient().expandValueset(null, p));
       if (result != null) {
@@ -1155,32 +1165,23 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (p == null) {
       p = new Parameters();
     }
+    // the request's parameters win, as far as they can (see ExpansionParameterRules): a repeating one is added, and
+    // any other replaces the context's value (for a url|version parameter, its value for the same url)
     for (ParametersParameterComponent pp : pIn.getParameterList()) {
-      if (Utilities.existsInList(pp.getName(), "designation", "filterProperty", "useSupplement", "property", "tx-resource")) {
-        // these parameters are additive
-        p.getParameterList().add(pp.copy(Base.COPY_NOTHING));
+      ParametersParameterComponent existing = null;
+      if (ExpansionParameterRules.cardinality(pp.getName()) != ExpansionParameterRules.Cardinality.REPEATING) {
+        String v = pp.hasValue() ? pp.getValue().primitiveValue() : null;
+        for (ParametersParameterComponent t : p.getParameterList()) {
+          if (ExpansionParameterRules.replaces(pp.getName(), v, t.getName(), t.hasValue() ? t.getValue().primitiveValue() : null)) {
+            existing = t;
+            break;
+          }
+        }
+      }
+      if (existing != null) {
+        existing.setValue(pp.getValue());
       } else {
-        ParametersParameterComponent existing = null;
-        if (Utilities.existsInList(pp.getName(), "system-version", "check-system-version", "force-system-version",
-          "default-valueset-version", "check-valueset-version", "force-valueset-version") && pp.hasValue() && pp.getValue().isPrimitive()) {
-          String url = pp.getValue().primitiveValue();
-          if (url.contains("|")) {
-            url = url.substring(0, url.indexOf("|") + 1);
-          }
-          for (ParametersParameterComponent t : p.getParameterList()) {
-            if (pp.getName().equals(t.getName()) && t.hasValue() && t.getValue().isPrimitive() && t.getValue().primitiveValue().startsWith(url)) {
-              existing = t;
-              break;
-            }
-          }
-        } else {
-          existing = p.getParameter(pp.getName());
-        }
-        if (existing != null) {
-          existing.setValue(pp.getValue());
-        } else {
-          p.getParameterList().add(pp.copy(Base.COPY_NOTHING));
-        }
+        p.getParameterList().add(pp.copy(Base.COPY_NOTHING));
       }
     }
     p.setParameter("_limit", new IntegerType("10000"));
@@ -1188,10 +1189,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (options.hasLanguage()) {
       p.setParameter("displayLanguage", new CodeType(options.getLanguage()));
     }
-    if (vs.hasExpansion()) {
-      return new ValueSetExpansionOutcome(vs.copy(Base.COPY_NOTHING));
-    }
+    // a value set's own (stored) expansion is used by the expander, when its compose can't be expanded, and only if
+    // it can answer the request (see ValueSetProcessBase.storedExpansionIsTheAnswer, StoredExpansionChecker)
     if (!vs.hasUrl()) {
+      if (vs.hasExpansion()) {
+        return new ValueSetExpansionOutcome(vs.copy(Base.COPY_NOTHING));
+      }
       throw new Error(formatMessage(I18nConstants.NO_VALUE_SET_IN_URL));
     }
     for (ConceptSetComponent inc : vs.getCompose().getIncludeList()) {
@@ -1214,7 +1217,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       p.setParameter("incomplete-ok", true);
     }
 
-    CacheToken cacheToken = txCache.generateExpandToken(vs, options);
+    CacheToken cacheToken = txCache.generateExpandToken(vs, options, p);
     ValueSetExpansionOutcome res;
     if (options.isCacheOk()) {
       res = txCache.getExpansion(cacheToken);
@@ -1285,6 +1288,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   private ValueSetExpansionOutcome expandOnServer(ValueSet vs, Parameters p, CacheToken cacheToken, TerminologyClientContext tc, ValueSetExpansionOutcome res) {
     List<String> allErrors = new ArrayList<>();
     txLog("$expand on " + txCache.summary(vs) + " on " + tc.getAddress());
+    if (txLog != null) {
+      txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
+    }
 
     try {
       // what the dependent resources add to p is taken off again if the server has lost its cache,
@@ -1303,7 +1309,20 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           return tc.getClient().expandValueset(null, fp);
         }
         addDependentResources(null, tc, fp, fvs);
-        return tc.getClient().expandValueset(fvs, fp);
+        if (tc.isValueSetCached(fvs)) {
+          // the server's cache has it from an earlier request (an $expand or a $validate-code sent
+          // it), so it goes by its url: a big value set sent again with every expansion is an upload
+          // the server doesn't need, and one it may refuse (FHIRsmith: cacheResendMaxConcepts)
+          fp.setParameter("url", new UriType(fvs.getUrl()));
+          if (fvs.hasVersion()) {
+            fp.setParameter("valueSetVersion", new StringType(fvs.getVersion()));
+          }
+          return tc.getClient().expandValueset(null, fp);
+        }
+        ValueSet expanded = tc.getClient().expandValueset(fvs, fp);
+        // the server keeps the value set an operation names in the cache, as well as the tx-resources
+        tc.valueSetCached(fvs);
+        return expanded;
       });
       if (result != null) {
         if (!result.hasUrl()) {
@@ -2295,6 +2314,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     Set<String> unknownSystems = new HashSet<>();
 
     List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
+    TerminologyServiceErrorClass type = null;
 
     String localError = null;
     String localWarning = null;
@@ -2319,6 +2339,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         if (e.getIssues() != null) {
           issues.addAll(e.getIssues());
         }
+        type = e.getType();
       } catch (TerminologyOperationContext.TerminologyServiceProtectionException e) {
         OperationOutcomeIssueComponent iss = new OperationOutcomeIssueComponent(getModelContext(), org.hl7.fhir.model.core.OperationOutcome.IssueSeverity.ERROR, e.getType());
         iss.getDetails().setText(e.getMessage());
@@ -2336,6 +2357,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (localError != null && !terminologyClientManager.hasClient()) {
       if (unknownSystems.size() > 0) {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, issues).setUnknownSystems(unknownSystems);
+      } else if (type == TerminologyServiceErrorClass.INTERNAL_ERROR) {
+        // as for a Coding: the request was refused (a value set that can't be used, say)
+        return new ValidationResult(IssueSeverity.FATAL, localError, TerminologyServiceErrorClass.INTERNAL_ERROR, issues);
       } else {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.UNKNOWN, issues);
       }
@@ -2520,7 +2544,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    */
   protected void addServerValidationParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext terminologyClientContext, ValueSet vs, Parameters pin, ValidationOptions options, Set<String> systems) {
     if (vs != null) {
-      if (terminologyClientContext != null && terminologyClientContext.isTxCaching() && terminologyClientContext.getCacheId() != null && vs.getUrl() != null && terminologyClientContext.getCached().contains(vs.getUrl() + "|" + vs.getVersion())) {
+      if (terminologyClientContext != null && terminologyClientContext.isValueSetCached(vs)) {
         pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
         if (vs.hasVersion()) {
           pin.addParameter().setName("valueSetVersion").setValue(new StringType(vs.getVersion()));
@@ -2529,12 +2553,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
       } else {
         if (vs.hasCompose() && vs.hasExpansion()) {
-          vs = vs.copy(Base.COPY_NOTHING);
-          vs.setExpansion(null);
+          vs = copyWithoutExpansion(vs);
         }
         pin.addParameter().setName("valueSet").setResource(vs);
-        if (vs.getUrl() != null) {
-          terminologyClientContext.getCached().add(vs.getUrl() + "|" + vs.getVersion());
+        if (terminologyClientContext != null) {
+          terminologyClientContext.valueSetCached(vs);
         }
       }
       addDependentResources(opCtxt, terminologyClientContext, pin, vs);
@@ -2558,10 +2581,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     for (ParametersParameterComponent pp : expansionParameters.get().getParameterList()) {
       if ("defaultDisplayLanguage".equals(pp.getName())) {
         defLang = pp.getValue().primitiveValue();
-      } else if (!pin.hasParameter(pp.getName()) || isMultiInstanceParameter(pp.getName())) {
-        pin.addParameter(pp);
-      } else if ("displayLanguage".equals(pp.getName())) {
+      } else if ("displayLanguage".equals(pp.getName()) && pin.hasParameter("displayLanguage")) {
         pin.setParameter(pp);
+      } else if (!requestHasInstead(pin, pp)) {
+        pin.addParameter(pp);
       }
     }
     if (defLang != null && !pin.hasParameter("displayLanguage")) {
@@ -2574,12 +2597,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     pin.addParameter("diagnostics", true);
   }
 
-  private static final Set<String> MULTI_INSTANCE_PARAMETERS = new HashSet<>(Arrays.asList(
-    "useSupplement", "force-system-version", "property", "filterProperty", "exclude-system", "system-version",
-    "check-system-version", "default-valueset-version", "check-valueset-version", "force-valueset-version", "tx-resource"));
-
-  private boolean isMultiInstanceParameter(String name) {
-    return MULTI_INSTANCE_PARAMETERS.contains(name);
+  /**
+   * whether the request already has a parameter that takes the place of the context's one: the same one, if it can only
+   * appear once, or the one for the same url (system-version and the like). A repeating parameter never does: they add
+   * up (see ExpansionParameterRules)
+   */
+  private static boolean requestHasInstead(Parameters pin, ParametersParameterComponent pp) {
+    String v = pp.hasValue() ? pp.getValue().primitiveValue() : null;
+    for (ParametersParameterComponent t : pin.getParameterList()) {
+      if (ExpansionParameterRules.replaces(t.getName(), t.hasValue() ? t.getValue().primitiveValue() : null, pp.getName(), v)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private void addDependentResources(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, ValueSet vs) {
@@ -2664,7 +2694,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   /**
    * true if the code system came from a loaded package (not from the IG being built, or the files being
    * validated: those are always sent, as they may differ from what the server has), and the server lists
-   * that version of it, with its content. Then the server has the same code system already, and sending it
+   * that version of it in its TerminologyCapabilities, with any content but example there (so a code system
+   * the server lists as not-present or supplement isn't sent either: the server is taken to support it. One
+   * it lists as example is sent: ours is complete or a fragment, which addDependentCodeSystem checks, and
+   * that's better than the server's example). Then the server has the same code system already, and sending it
    * is only cost: the IG publisher sent the full ICD-10-CM (28 MB, from fhir.tx.support) to tx.fhir.org,
    * which has it, and that took the server 2 seconds to take in, each run (2026-11-20)
    */
@@ -2673,7 +2706,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       return false;
     }
     try {
-      return tc.listsWithContent(cs.getVUrl());
+      TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs = tc.findSystemDeclaration(cs.getVUrl());
+      if (tccs == null) {
+        return false;
+      }
+      return !"example".equals(declaredContent(tccs));
     } catch (Exception e) {
       // not known: send it
       return false;
@@ -2692,6 +2729,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   private boolean checkAddToParams(TerminologyClientContext tc, Parameters pin, CanonicalResource cr) {
+    if (cr instanceof CodeSystem && cr.hasUserData(UserDataNames.tx_from_server)) {
+      // a code system read from a terminology server (findTxResource) isn't the IG's or the user's: the server has
+      // it already, and tx.fhir.org refuses a tx-resource for a code system it supports itself (#2937)
+      logger.logDebugMessage(ILoggingService.LogCategory.CONTEXT, "not sent, from " + cr.getUserString(UserDataNames.tx_from_server) + ": " + cr.getVUrl());
+      return false;
+    }
     boolean cache = false;
     boolean addToParams = false;
     if (tc.usingCache()) {
@@ -2709,9 +2752,154 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       addToParams = true;
     }
     if (addToParams) {
-      pin.addParameter().setName("tx-resource").setResource(cr);
+      pin.addParameter().setName("tx-resource").setResource(withoutUnusedExpansion(tc, cr));
     }
     return cache;
+  }
+
+  /**
+   * A value set sent as a tx-resource, without its expansion when the server won't use it: the
+   * server expands the compose, and uses an expansion it's sent only when there's no compose, or
+   * when a code system the compose includes isn't one it has, or not in the version the compose
+   * names. So the expansion is left out when there's a compose and the server lists every code
+   * system the compose names in its TerminologyCapabilities, as complete or a fragment, in the
+   * version the compose names if it names one. When that isn't known, the value set is sent as it is. (The operation's
+   * own valueSet goes without its expansion whenever there's a compose: addServerValidationParameters.)
+   * VSAC value sets in IG packages carry their expansions: tx.fhir.org was sent 12 MB of them (RxNorm
+   * medication value sets) with every new cache, and expanded the compose anyway (2026-12)
+   */
+  private CanonicalResource withoutUnusedExpansion(TerminologyClientContext tc, CanonicalResource cr) {
+    if (!(cr instanceof ValueSet) || tc == null) {
+      return cr;
+    }
+    ValueSet vs = (ValueSet) cr;
+    if (!vs.hasCompose() || !vs.hasExpansion()) {
+      return cr;
+    }
+    try {
+      if (tc.getTxCapabilities() == null) {
+        return cr;
+      }
+      for (ConceptSetComponent inc : vs.getCompose().getIncludeList()) {
+        if ((inc.hasSystem() && !serverCanExpand(tc, systemAndVersion(inc))) || hasUnresolvedImport(inc, vs)) {
+          return cr;
+        }
+      }
+      for (ConceptSetComponent exc : vs.getCompose().getExcludeList()) {
+        if ((exc.hasSystem() && !serverCanExpand(tc, systemAndVersion(exc))) || hasUnresolvedImport(exc, vs)) {
+          return cr;
+        }
+      }
+    } catch (Exception e) {
+      // not known: send it as it is
+      return cr;
+    }
+    return copyWithoutExpansion(vs);
+  }
+
+  /**
+   * Whether the server can expand an include of the code system (in the version, if one is named): it lists it in
+   * its TerminologyCapabilities, and says that what it has is complete or a fragment. A code system it lists as an
+   * example, as not-present or as a supplement, or without saying what content it has, may not be one it can
+   * expand, and then the expansion it's sent is its only answer
+   */
+  private boolean serverCanExpand(TerminologyClientContext tc, String system) throws IOException {
+    TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs = tc.findSystemDeclaration(system);
+    if (tccs == null) {
+      return false;
+    }
+    String content = declaredContent(tccs);
+    return "complete".equals(content) || "fragment".equals(content);
+  }
+
+  /** what a server says the content of a code system it lists is (an R4 server says it in the cross-version extension). null if it doesn't say */
+  private String declaredContent(TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs) {
+    return tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
+  }
+
+  /**
+   * true if the include (or exclude) imports a value set we don't have, so that it isn't sent either
+   * (addDependentResources): the server may not have that value set, and then the expansion is all it
+   * has to go on
+   */
+  private boolean hasUnresolvedImport(ConceptSetComponent inc, ValueSet src) {
+    for (CanonicalType c : inc.getValueSetList()) {
+      if (fetchResource(ValueSet.class, c.getValue(), ExtensionUtilities.getVersionResolutionRules(c), null, src) == null) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * A copy of the value set to send to a terminology server in place of one that has both a compose
+   * and an expansion, where the server is to work from the compose: what identifies the value set
+   * (and where it came from), its implicit rules, its extensions (they say how the compose is processed) and the compose. The expansion isn't
+   * copied (it can be megabytes), nor the narrative or the descriptive content, which the server
+   * doesn't use
+   */
+  private ValueSet copyWithoutExpansion(ValueSet vs) {
+    ValueSet copy = new ValueSet();
+    copy.setId(vs.getId());
+    // (implicit rules decide whether the value set can be used at all, and the package it came from decides
+    // which versions of what it refers to are the ones it means: addDependentResources)
+    if (vs.hasImplicitRulesElement()) {
+      copy.setImplicitRulesElement(vs.getImplicitRulesElement().copy(Base.COPY_NOTHING));
+    }
+    copy.setSourcePackage(vs.getSourcePackage());
+    if (vs.hasMeta()) {
+      copy.setMeta(vs.getMeta().copy(Base.COPY_NOTHING));
+    }
+    if (vs.hasLanguageElement()) {
+      copy.setLanguageElement(vs.getLanguageElement().copy(Base.COPY_NOTHING));
+    }
+    for (Resource r : vs.getContainedList()) {
+      copy.addContained(r.copy(Base.COPY_NOTHING));
+    }
+    for (Extension e : vs.getExtensionList()) {
+      copy.addExtension(e.copy(Base.COPY_NOTHING));
+    }
+    for (Extension e : vs.getModifierExtensionList()) {
+      copy.addModifierExtension(e.copy(Base.COPY_NOTHING));
+    }
+    if (vs.hasUrlElement()) {
+      copy.setUrlElement(vs.getUrlElement().copy(Base.COPY_NOTHING));
+    }
+    for (Identifier id : vs.getIdentifierList()) {
+      copy.addIdentifier(id.copy(Base.COPY_NOTHING));
+    }
+    if (vs.hasVersionElement()) {
+      copy.setVersionElement(vs.getVersionElement().copy(Base.COPY_NOTHING));
+    }
+    if (vs.hasVersionAlgorithm()) {
+      copy.setVersionAlgorithm(vs.getVersionAlgorithm().copy(Base.COPY_NOTHING));
+    }
+    if (vs.hasNameElement()) {
+      copy.setNameElement(vs.getNameElement().copy(Base.COPY_NOTHING));
+    }
+    if (vs.hasTitleElement()) {
+      copy.setTitleElement(vs.getTitleElement().copy(Base.COPY_NOTHING));
+    }
+    if (vs.hasStatusElement()) {
+      copy.setStatusElement(vs.getStatusElement().copy(Base.COPY_NOTHING));
+    }
+    if (vs.hasExperimentalElement()) {
+      copy.setExperimentalElement(vs.getExperimentalElement().copy(Base.COPY_NOTHING));
+    }
+    if (vs.hasDateElement()) {
+      copy.setDateElement(vs.getDateElement().copy(Base.COPY_NOTHING));
+    }
+    if (vs.hasImmutableElement()) {
+      copy.setImmutableElement(vs.getImmutableElement().copy(Base.COPY_NOTHING));
+    }
+    if (vs.hasCompose()) {
+      copy.setCompose(vs.getCompose().copy(Base.COPY_NOTHING));
+    }
+    return copy;
+  }
+
+  private String systemAndVersion(ConceptSetComponent inc) {
+    return inc.hasVersion() ? inc.getSystem()+"|"+inc.getVersion() : inc.getSystem();
   }
 
   private boolean hasCanonicalResource(Parameters pin, String name, String vUrl) {
@@ -3041,6 +3229,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return fetchResourceWithExceptionByVersion(class_, uri, rules, version, sourceForReference);
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known Constants.URI_REGEX; anchored segments, safe")
   @SuppressWarnings("unchecked")
   public <T extends Resource> T fetchResourceWithExceptionByVersion(Class<T> class_, String uri, VersionResolutionRules rules, String version, Resource sourceForReference) throws FHIRException {
     if (uri == null) {
@@ -3168,7 +3357,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
             return (T) resource;
           }
         }
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //Regex sourced from known Constants.URI_REGEX; anchored segments, safe
         boolean uriMatchesKnown = uri.matches(Constants.URI_REGEX);
         if (uriMatchesKnown && !uri.contains("ValueSet")) {
@@ -3319,6 +3507,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known Constants.URI_REGEX; anchored segments, safe")
   @SuppressWarnings("unchecked")
   public <T extends Resource> T fetchResourceWithExceptionByVersion(String cls, String uri, VersionResolutionRules rules, String version, CanonicalResource source) throws FHIRException {
     if (uri == null) {
@@ -3438,7 +3627,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return (T) questionnaires.get(uri, version);
       }
       if (cls == null) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //Regex sourced from known Constants.URI_REGEX; anchored segments, safe
         boolean uriMatchesKnown = uri.matches(Constants.URI_REGEX);
         if (uriMatchesKnown && !uri.contains("ValueSet")) {
@@ -3629,8 +3817,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   @Override
   public Resource fetchResourceById(String type, String uri) {
     synchronized (lock) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = uri.split("\\/");
       if (!Utilities.noString(type) && parts.length == 1) {
         if (allResourcesById.containsKey(type)) {
@@ -3972,6 +4158,20 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
     generateSnapshot(structureDefinition, "5");
     return structureDefinition;
+  }
+
+  @Override
+  public StructureDefinition fetchTypeDefinitionRaw(String typeName) {
+    if (Utilities.isAbsoluteUrl(typeName)) {
+      StructureDefinition res = fetchResourceRaw(StructureDefinition.class, typeName, VersionResolutionRules.defaultRule());
+      if (res != null) {
+        return res;
+      }
+    }
+    // thread safety: as fetchTypeDefinition
+    synchronized (lock) {
+      return typeManager.fetchTypeDefinition(typeName);
+    }
   }
 
   void generateSnapshot(StructureDefinition structureDefinition, String breadcrumb) {
@@ -4362,6 +4562,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   private <T extends Resource> T doFindTxResource(Class<T> class_, String canonical, VersionResolutionRules rules) {
+    if (canonical == null || canonical.startsWith("#")) {
+      // a reference to a contained resource (#id) is resolved in the resource that makes it, by whoever has that
+      // resource: it's not a canonical url, and a terminology server can't know anything about it
+      return null;
+    }
     // well, we haven't found it locally. We're going look it up
     if (class_ == ValueSet.class) {
       ValueSet ivs = new ImplicitValueSets(getExpansionParameters()).generateImplicitValueSet(canonical);
@@ -4405,6 +4610,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
         scs.getCs().setWebPath(web);
         scs.getCs().setUserData(UserDataNames.render_external_link, scs.getServer()); // so we can render it differently
+        scs.getCs().setUserData(UserDataNames.tx_from_server, scs.getServer()); // so it isn't sent back to a server as a tx-resource
       }
       if (scs == null) {
         return null;

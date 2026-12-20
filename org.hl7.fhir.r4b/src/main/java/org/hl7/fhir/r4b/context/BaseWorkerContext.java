@@ -29,19 +29,8 @@ package org.hl7.fhir.r4b.context;
   
  */
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-
+import com.google.gson.JsonObject;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.fhir.ucum.UcumService;
@@ -50,10 +39,13 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.NoTerminologyServiceException;
 import org.hl7.fhir.exceptions.TerminologyServiceException;
 import org.hl7.fhir.r4b.conformance.ProfileUtilities;
-  import org.hl7.fhir.r4b.context.CanonicalResourceManager.CanonicalResourceProxy;
+import org.hl7.fhir.r4b.context.CanonicalResourceManager.CanonicalResourceProxy;
 import org.hl7.fhir.r4b.context.TerminologyCache.CacheToken;
 import org.hl7.fhir.r4b.model.BooleanType;
 import org.hl7.fhir.r4b.model.Bundle;
+import org.hl7.fhir.r4b.model.Bundle.BundleEntryComponent;
+import org.hl7.fhir.r4b.model.Bundle.BundleType;
+import org.hl7.fhir.r4b.model.Bundle.HTTPVerb;
 import org.hl7.fhir.r4b.model.CanonicalResource;
 import org.hl7.fhir.r4b.model.CanonicalType;
 import org.hl7.fhir.r4b.model.CapabilityStatement;
@@ -93,9 +85,6 @@ import org.hl7.fhir.r4b.model.TerminologyCapabilities.TerminologyCapabilitiesCod
 import org.hl7.fhir.r4b.model.TerminologyCapabilities.TerminologyCapabilitiesExpansionParameterComponent;
 import org.hl7.fhir.r4b.model.UriType;
 import org.hl7.fhir.r4b.model.ValueSet;
-import org.hl7.fhir.r4b.model.Bundle.BundleEntryComponent;
-import org.hl7.fhir.r4b.model.Bundle.BundleType;
-import org.hl7.fhir.r4b.model.Bundle.HTTPVerb;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ValueSetComposeComponent;
 import org.hl7.fhir.r4b.renderers.OperationOutcomeRenderer;
@@ -108,7 +97,6 @@ import org.hl7.fhir.r4b.terminologies.ValueSetExpanderSimple;
 import org.hl7.fhir.r4b.utils.ToolingExtensions;
 import org.hl7.fhir.r4b.utils.validation.ValidationContextCarrier;
 import org.hl7.fhir.utilities.FileUtilities;
-
 import org.hl7.fhir.utilities.OIDUtilities;
 import org.hl7.fhir.utilities.TimeTracker;
 import org.hl7.fhir.utilities.ToolingClientLogger;
@@ -122,10 +110,22 @@ import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
-
-import com.google.gson.JsonObject;
 import org.slf4j.MarkerFactory;
 import org.slf4j.event.Level;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 
 @Slf4j
@@ -503,17 +503,15 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * Returns true if both strings include the delimiter and have the same number
    * of occurrences of it
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //Regexes sourced from laterVersion; single-char patterns, safe
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regexes sourced from laterVersion; single-char patterns, safe")
   private boolean hasDelimiter(String s1, String s2, String delimiter) {
     return s1.contains(delimiter) && s2.contains(delimiter) && s1.split(delimiter).length == s2.split(delimiter).length;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regexes sourced from laterVersion; single-char patterns, safe")
   private boolean laterDelimitedVersion(String newVersion, String oldVersion, String delimiter) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regexes sourced from laterVersion; single-char patterns, safe
     String[] newParts = newVersion.split(delimiter);
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regexes sourced from laterVersion; single-char patterns, safe
     String[] oldParts = oldVersion.split(delimiter);
     for (int i = 0; i < newParts.length; i++) {
@@ -523,7 +521,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
     // This should never happen
     throw new Error(formatMessage(I18nConstants.DELIMITED_VERSIONS_HAVE_EXACT_MATCH_FOR_DELIMITER____VS_, delimiter,
-        newParts, oldParts));
+        Arrays.toString(newParts), Arrays.toString(oldParts)));
   }
 
   protected <T extends CanonicalResource> void seeMetadataResource(T r, Map<String, T> map, List<T> list, boolean addId)
@@ -1357,6 +1355,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return fetchResourceWithException(class_, uri, null, source);
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, uses Constants.URI_REGEX; non-overlapping segments, safe")
   @SuppressWarnings("unchecked")
   public <T extends Resource> T fetchResourceWithException(Class<T> class_, String uri, String version,
       CanonicalResource source) throws FHIRException {
@@ -1416,7 +1415,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         if (questionnaires.has(uri)) {
           return (T) questionnaires.get(uri, version);
         }
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, uses Constants.URI_REGEX; non-overlapping segments, safe
         boolean uriMatchesRegex = uri.matches(Constants.URI_REGEX);
         if (uriMatchesRegex && !uri.contains("ValueSet")) {
@@ -1545,6 +1543,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, uses Constants.URI_REGEX; non-overlapping segments, safe")
   @SuppressWarnings("unchecked")
   public <T extends Resource> T fetchResourceWithException(String cls, String uri, CanonicalResource source)
       throws FHIRException {
@@ -1654,7 +1653,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return (T) questionnaires.get(uri, version);
       }
       if (cls == null) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, uses Constants.URI_REGEX; non-overlapping segments, safe
         boolean uriMatchesRegex = uri.matches(Constants.URI_REGEX);
         if (uriMatchesRegex && !uri.contains("ValueSet")) {
@@ -1684,8 +1682,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   @Override
   public Resource fetchResourceById(String type, String uri) {
     synchronized (lock) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = uri.split("\\/");
       if (!Utilities.noString(type) && parts.length == 1) {
         if (allResourcesById.containsKey(type)) {

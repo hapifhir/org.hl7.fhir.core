@@ -1,7 +1,5 @@
 package org.hl7.fhir.r5.elementmodel;
 
-import java.io.ByteArrayInputStream;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -31,28 +29,11 @@ import java.io.ByteArrayInputStream;
 
  */
 
-
-
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Set;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.r5.context.ContextUtilities;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.elementmodel.Element.SpecialElement;
 import org.hl7.fhir.r5.elementmodel.JsonParser.ILogicalModelResolver;
@@ -64,14 +45,12 @@ import org.hl7.fhir.r5.formats.IParser.OutputStyle;
 import org.hl7.fhir.r5.formats.JsonCreator;
 import org.hl7.fhir.r5.formats.JsonCreatorCanonical;
 import org.hl7.fhir.r5.formats.JsonCreatorDirect;
-import org.hl7.fhir.r5.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r5.model.ElementDefinition;
+import org.hl7.fhir.r5.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r5.model.StructureDefinition;
-
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-import org.hl7.fhir.utilities.StringPair;
 import org.hl7.fhir.utilities.FileUtilities;
-
+import org.hl7.fhir.utilities.StringPair;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -88,6 +67,20 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 
 
 public class JsonParser extends ParserBase {
@@ -103,6 +96,8 @@ public class JsonParser extends ParserBase {
   private boolean elideElements;
 
   @Getter @Setter private boolean canonicalizeXhtml;
+  // canonical output writes decimals as they are in the resource (the JAdES proposal's json-lexical, for discussion)
+  @Getter @Setter private boolean lexicalNumbers;
   private Element baseElement;
   private boolean markedXhtml;
   private ILogicalModelResolver logicalModelResolver;
@@ -833,7 +828,9 @@ public class JsonParser extends ParserBase {
     markedXhtml = false;
     OutputStreamWriter osw = new OutputStreamWriter(stream, "UTF-8");
     if (style == OutputStyle.CANONICAL) {
-      json = new JsonCreatorCanonical(osw);
+      JsonCreatorCanonical jc = new JsonCreatorCanonical(osw);
+      jc.setLexical(lexicalNumbers);
+      json = jc;
     } else if (style == OutputStyle.PRETTY) {
       json = new JsonCreatorDirect(osw, true, allowComments);
     } else {
@@ -1064,7 +1061,12 @@ public class JsonParser extends ParserBase {
       json.value(Integer.valueOf(item.getValue()));
     } else if (Utilities.existsInList(type, "decimal")) {
       try {
-        json.value(new BigDecimal(item.getValue()));
+        BigDecimal bd = new BigDecimal(item.getValue());
+        if (lexicalNumbers) {
+          json.valueNum(item.getValue()); // (which refuses anything that isn't a JSON number)
+        } else {
+          json.value(bd);
+        }
       } catch (Exception e) {
         throw new NumberFormatException(context.formatMessage(I18nConstants.ERROR_WRITING_NUMBER__TO_JSON, item.getValue()));
       }
@@ -1095,7 +1097,7 @@ public class JsonParser extends ParserBase {
         }
       }
 
-      if ("named-elements".equals(element.getProperty().getDefinition().getExtensionString(ExtensionDefinitions.EXT_EXTENSION_STYLE_NEW, ExtensionDefinitions.EXT_EXTENSION_STYLE_DEPRECATED))) {
+      if ("named-elements".equals(element.getProperty().getExtensionStyle())) {
         composeNamedChildren(path + "." + element.getJsonName(), element);        
       } else {
         Set<String> done = new HashSet<String>();

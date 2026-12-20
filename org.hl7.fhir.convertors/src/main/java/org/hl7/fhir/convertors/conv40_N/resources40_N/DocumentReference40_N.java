@@ -1,24 +1,24 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Coding40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionDatatype40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Attachment40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Coding40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Period40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Instant40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.MarkDown40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionDatatype40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4.model.DocumentReference;
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.CodeableReference;
 import org.hl7.fhir.model.core.DocumentReference.DocumentReferenceAttesterComponent;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Enumerations;
+import org.hl7.fhir.r4.model.DocumentReference;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -333,7 +333,9 @@ public class DocumentReference40_N {
     }
     // if the R4 code doesn't make the same concept again, the concept goes in a 5.0 extension
     org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.DocumentReference.DocumentRelationshipType> plain = tgt.copy();
-    plain.getExtension().clear();
+    // (with the code's id and extensions, which are the concept's: they don't need the concept kept. The R4
+    // Enumeration.copy() leaves the id out)
+    plain.setId(tgt.getId());
     CodeableConcept40_N.keepCodeableConcept(src, tgt, plain.hasValue() ? convertDocumentRelationshipType(plain) : null, RELATES_TO_CODE_URL);
     return tgt;
   }

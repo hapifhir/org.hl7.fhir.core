@@ -1,12 +1,12 @@
 package org.hl7.fhir.context;
 
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.NamingSystem;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * An analysis worked out from the definitions is kept by the context until they change; one worked out while they were

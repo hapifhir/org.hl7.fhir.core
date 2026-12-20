@@ -1,20 +1,22 @@
 package org.hl7.fhir.utilities.tests;
 
+import org.hl7.fhir.utilities.ToolingClientLogger;
+
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
-import org.hl7.fhir.utilities.ToolingClientLogger;
-import org.hl7.fhir.utilities.Utilities;
-
-import lombok.Getter;
 
 public class CacheVerificationLogger implements ToolingClientLogger {
 
-  @Getter
-  int requests = 0;
+  private final AtomicInteger requests = new AtomicInteger();
+
+  public int getRequests() {
+    return requests.get();
+  }
 
   @Override
-  public void logRequest(String method, String url, List<String> headers, byte[] body) {
+  public String logRequest(String method, String url, List<String> headers, byte[] body) {
     if (!TestConfig.getInstance().isRebuildCache()) {
       System.err.println("Unexpected request to server");
       System.err.println(method);
@@ -22,7 +24,7 @@ public class CacheVerificationLogger implements ToolingClientLogger {
       if (headers != null) {
         for (String header : headers) {
 
-          System.err.println("Header: " + redact(header));
+          System.err.println("Header: " + ToolingClientLogger.presentHeader(header));
         }
       }
       if (body != null) {
@@ -31,25 +33,12 @@ public class CacheVerificationLogger implements ToolingClientLogger {
         System.err.println(new String(body, StandardCharsets.UTF_8));
       }
     }
-    requests++;
-  }
-
-  /**
-   * this output ends up in build logs, so don't echo credentials (e.g. api keys from fhir-settings.json)
-   */
-  static String redact(String header) {
-    int i = header.indexOf(':');
-    if (i > 0) {
-      String name = header.substring(0, i).trim().toLowerCase();
-      if (Utilities.existsInList(name, "api-key", "x-api-key", "authorization", "proxy-authorization", "cookie") || name.contains("token") || name.contains("secret")) {
-        return header.substring(0, i) + ": [redacted]";
-      }
-    }
-    return header;
+    requests.incrementAndGet();
+    return null;
   }
 
   @Override
-  public void logResponse(String outcome, List<String> headers, byte[] body, long start) {
+  public void logResponse(String id, String outcome, List<String> headers, byte[] body, long start) {
 
   }
 
@@ -69,8 +58,8 @@ public class CacheVerificationLogger implements ToolingClientLogger {
     if (TestConfig.getInstance().isRebuildCache()) {
       return true;
     } else {
-      if (requests != 0) {
-        System.err.println(requests + " unexpected TX server requests logged. If a new test has been added, you may need to " +
+      if (requests.get() != 0) {
+        System.err.println(requests.get() + " unexpected TX server requests logged. If a new test has been added, you may need to " +
           "rebuild the TX Cache for the test using the 'mvn test -D" + TestConfig.FHIR_TXCACHE_REBUILD + "=true' option");
         return false;
       } else {

@@ -35,12 +35,12 @@ jobs:
       - name: Run R4 SQL on FHIR tests
         continue-on-error: true
         run: |
-          mvn test -pl org.hl7.fhir.r4 -Dtest=SqlOnFhirRunnerTests
+          mvn --batch-mode test -pl org.hl7.fhir.r4 -Dtest=SqlOnFhirRunnerTests
 
       - name: Run R5 SQL on FHIR tests
         continue-on-error: true
         run: |
-          mvn test -pl org.hl7.fhir.r5 -Dtest=SqlOnFhirRunnerTests
+          mvn --batch-mode test -pl org.hl7.fhir.r5 -Dtest=SqlOnFhirRunnerTests
 
       - name: Collect test reports
         if: always()

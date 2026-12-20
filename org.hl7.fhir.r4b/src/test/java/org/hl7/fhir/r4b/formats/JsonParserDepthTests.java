@@ -1,15 +1,15 @@
 package org.hl7.fhir.r4b.formats;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4b.model.Patient;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 class JsonParserDepthTests {
 

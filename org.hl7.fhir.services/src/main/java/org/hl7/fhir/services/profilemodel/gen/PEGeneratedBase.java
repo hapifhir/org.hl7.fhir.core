@@ -28,8 +28,8 @@ package org.hl7.fhir.services.profilemodel.gen;
   POSSIBILITY OF SUCH DAMAGE.
   */
 
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.Base;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.profilemodel.PEInstance;
 
 public class PEGeneratedBase {
@@ -65,4 +65,3 @@ public class PEGeneratedBase {
   }
 
 }
-

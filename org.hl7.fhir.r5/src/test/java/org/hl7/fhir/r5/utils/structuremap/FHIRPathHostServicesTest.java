@@ -1,7 +1,5 @@
 package org.hl7.fhir.r5.utils.structuremap;
 
-import java.io.IOException;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.context.SimpleWorkerContext;
 import org.hl7.fhir.r5.model.ValueSet;
@@ -10,6 +8,8 @@ import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
 
 class FHIRPathHostServicesTest {
   static private SimpleWorkerContext context;

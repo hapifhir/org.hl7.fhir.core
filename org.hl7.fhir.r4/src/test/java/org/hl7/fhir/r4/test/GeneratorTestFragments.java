@@ -1,7 +1,5 @@
 package org.hl7.fhir.r4.test;
 
-import java.io.IOException;
-
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
@@ -13,6 +11,8 @@ import org.hl7.fhir.r4.model.Observation.ObservationStatus;
 import org.hl7.fhir.r4.model.Quantity;
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
+
+import java.io.IOException;
 
 public class GeneratorTestFragments {
 

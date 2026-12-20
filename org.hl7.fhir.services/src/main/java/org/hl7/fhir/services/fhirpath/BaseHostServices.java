@@ -1,10 +1,10 @@
 package org.hl7.fhir.services.fhirpath;
 
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.terminology.TerminologyFunctions;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.PathEngineException;
 import org.hl7.fhir.model.Base;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.terminology.TerminologyFunctions;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 
@@ -38,6 +38,16 @@ public abstract class BaseHostServices implements IHostApplicationServices {
   public List<Base> executeFunction(FHIRPathEngine engine, Object appContext, List<Base> focus, String functionName, List<List<Base>> parameters) {
     FHIRPathFunctionDefinition fd = functions.get(functionName);
     return fd == null ? null : fd.execute(engine, appContext, focus, parameters);
+  }
+
+  /**
+   * The engine calls this version, so a subclass that has functions of its own should override this one, not (only)
+   * the version without the frame
+   */
+  @Override
+  public List<Base> executeFunction(FHIRPathEngine engine, Object appContext, FHIRPathEngine.FHIRPathEvaluationFrame frame, List<Base> focus, String functionName, List<List<Base>> parameters) {
+    FHIRPathFunctionDefinition fd = functions.get(functionName);
+    return fd == null ? null : fd.execute(engine, appContext, frame, focus, parameters);
   }
 
   public BaseHostServices registerFunction(FHIRPathFunctionDefinition function) {

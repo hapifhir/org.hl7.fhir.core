@@ -1,27 +1,13 @@
 package org.hl7.fhir.r5.terminologies.utilities;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URISyntaxException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Random;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
-
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import org.apache.commons.io.IOUtils;
 import org.hl7.fhir.r5.context.CacheTestUtils;
 import org.hl7.fhir.r5.context.ExpansionOptions;
 import org.hl7.fhir.r5.formats.IParser;
 import org.hl7.fhir.r5.model.CanonicalResource;
+import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.CapabilityStatement;
 import org.hl7.fhir.r5.model.CodeableConcept;
 import org.hl7.fhir.r5.model.Coding;
@@ -41,8 +27,22 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -492,6 +492,43 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
 
     assertEquals(expectedName, expansionToken.getName());
     assertEquals(expectedName, expansionTokenHierarchical.getName());
+  }
+
+  /**
+   * The expansion parameters are part of an expansion's key: an expansion made with one count (or system-version...)
+   * isn't the answer for another. The same parameters give the same key, and none gives the key there always was
+   */
+  @Test
+  public void testExpansionTokenHasTheParameters() throws IOException, URISyntaxException {
+    TerminologyCache terminologyCache = createTerminologyCache();
+    ValueSet valueSet = new ValueSet();
+    valueSet.getCompose().addInclude().setSystem("http://example.org/cs");
+    ExpansionOptions options = new ExpansionOptions().withHierarchical(false);
+
+    Parameters p1000 = new Parameters();
+    p1000.addParameter("count", 1000);
+    Parameters p1000again = new Parameters();
+    p1000again.addParameter("count", 1000);
+    Parameters p20000 = new Parameters();
+    p20000.addParameter("count", 20000);
+    Parameters version = new Parameters();
+    version.addParameter("count", 1000);
+    version.addParameter("system-version", new CanonicalType("http://example.org/cs|2"));
+
+    TerminologyCache.CacheToken none = terminologyCache.generateExpandToken(valueSet, options);
+    TerminologyCache.CacheToken empty = terminologyCache.generateExpandToken(valueSet, options, new Parameters());
+    TerminologyCache.CacheToken t1000 = terminologyCache.generateExpandToken(valueSet, options, p1000);
+    assertEquals(none.getRequest(), empty.getRequest());
+    assertNotEquals(none.getRequest(), t1000.getRequest());
+    assertEquals(t1000.getRequest(), terminologyCache.generateExpandToken(valueSet, options, p1000again).getRequest());
+    assertNotEquals(t1000.getRequest(), terminologyCache.generateExpandToken(valueSet, options, p20000).getRequest());
+    assertNotEquals(t1000.getRequest(), terminologyCache.generateExpandToken(valueSet, options, version).getRequest());
+
+    // by url too
+    assertNotEquals(terminologyCache.generateExpandToken("http://example.org/vs", options, p1000).getRequest(),
+      terminologyCache.generateExpandToken("http://example.org/vs", options, p20000).getRequest());
+    assertEquals(terminologyCache.generateExpandToken("http://example.org/vs", options).getRequest(),
+      terminologyCache.generateExpandToken("http://example.org/vs", options, null).getRequest());
   }
 
   @Test

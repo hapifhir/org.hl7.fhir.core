@@ -1,14 +1,5 @@
 package org.hl7.fhir.utilities.json;
 
-import java.io.IOException;
-import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map.Entry;
-
-import org.hl7.fhir.utilities.Utilities;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -38,13 +29,19 @@ import org.hl7.fhir.utilities.Utilities;
   
  */
 
-
-
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import org.hl7.fhir.utilities.Utilities;
+
+import java.io.IOException;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map.Entry;
 
 public class JsonUtilities {
 
@@ -180,4 +177,51 @@ public class JsonUtilities {
   public static void setProperty(JsonObject json, String name, String value) {
     json.addProperty(name, value);    
   }
+
+  /**
+   * whether the text is a number as JSON has them (RFC 8259): an optional minus, digits with no leading zero, an
+   * optional fraction, an optional exponent. Narrower than what BigDecimal reads: no +1, .5, 1. or 01
+   */
+  public static boolean isJsonNumber(String v) {
+    if (v == null) {
+      return false;
+    }
+    int i = 0;
+    int len = v.length();
+    if (i < len && v.charAt(i) == '-') {
+      i++;
+    }
+    int start = i;
+    while (i < len && v.charAt(i) >= '0' && v.charAt(i) <= '9') {
+      i++;
+    }
+    if (i == start || (v.charAt(start) == '0' && i > start + 1)) {
+      return false;
+    }
+    if (i < len && v.charAt(i) == '.') {
+      i++;
+      start = i;
+      while (i < len && v.charAt(i) >= '0' && v.charAt(i) <= '9') {
+        i++;
+      }
+      if (i == start) {
+        return false;
+      }
+    }
+    if (i < len && (v.charAt(i) == 'e' || v.charAt(i) == 'E')) {
+      i++;
+      if (i < len && (v.charAt(i) == '+' || v.charAt(i) == '-')) {
+        i++;
+      }
+      start = i;
+      while (i < len && v.charAt(i) >= '0' && v.charAt(i) <= '9') {
+        i++;
+      }
+      if (i == start) {
+        return false;
+      }
+    }
+    return i == len;
+  }
+
 }

@@ -1,11 +1,11 @@
 package org.hl7.fhir.services.renderers;
 
-import org.hl7.fhir.services.comparison.VersionComparisonAnnotation;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.DataType;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.services.comparison.VersionComparisonAnnotation;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.KnownLinkType;

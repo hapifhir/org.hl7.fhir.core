@@ -29,7 +29,13 @@ package org.hl7.fhir.r4.model;
   
  */
 
-import static org.apache.commons.lang3.StringUtils.isBlank;
+import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
+import ca.uhn.fhir.parser.DataFormatException;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Validate;
+import org.apache.commons.lang3.time.DateUtils;
+import org.hl7.fhir.utilities.DateTimeUtil;
+import org.hl7.fhir.utilities.Utilities;
 
 import java.util.Calendar;
 import java.util.Date;
@@ -37,17 +43,9 @@ import java.util.GregorianCalendar;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.concurrent.ConcurrentHashMap;
-
 import javax.annotation.Nullable;
 
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.Validate;
-import org.apache.commons.lang3.time.DateUtils;
-import org.hl7.fhir.utilities.DateTimeUtil;
-import org.hl7.fhir.utilities.Utilities;
-
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-import ca.uhn.fhir.parser.DataFormatException;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 
 public abstract class BaseDateTimeType extends PrimitiveType<Date> {
 
@@ -990,7 +988,8 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
     return getTimeZone() != null;
   }
 
-  public static Integer compareTimes(BaseDateTimeType left, BaseDateTimeType right, Integer def) {
+  @Nullable
+  public static Integer compareTimes(BaseDateTimeType left, BaseDateTimeType right, @Nullable Integer def) {
     if (left.getYear() < right.getYear()) {
       return -1;
     } else if (left.getYear() > right.getYear()) {

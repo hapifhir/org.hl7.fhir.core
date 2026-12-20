@@ -29,14 +29,6 @@ package org.hl7.fhir.r4b.terminologies;
   
  */
 
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -52,13 +44,21 @@ import org.hl7.fhir.r4b.model.CodeType;
 import org.hl7.fhir.r4b.model.DataType;
 import org.hl7.fhir.r4b.model.DateTimeType;
 import org.hl7.fhir.r4b.model.Enumerations.PublicationStatus;
-import org.hl7.fhir.r4b.terminologies.CodeSystemUtilities.ConceptDefinitionComponentSorter;
 import org.hl7.fhir.r4b.model.Identifier;
 import org.hl7.fhir.r4b.model.Meta;
 import org.hl7.fhir.r4b.model.UriType;
+import org.hl7.fhir.r4b.terminologies.CodeSystemUtilities.ConceptDefinitionComponentSorter;
 import org.hl7.fhir.r4b.utils.ToolingExtensions;
 import org.hl7.fhir.utilities.StandardsStatus;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Slf4j
 public class CodeSystemUtilities {

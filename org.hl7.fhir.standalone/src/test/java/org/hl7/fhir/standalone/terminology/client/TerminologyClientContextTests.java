@@ -1,5 +1,28 @@
 package org.hl7.fhir.standalone.terminology.client;
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.IModelContext;
+import org.hl7.fhir.model.core.CapabilityStatement;
+import org.hl7.fhir.model.core.IdType;
+import org.hl7.fhir.model.core.OperationOutcome;
+import org.hl7.fhir.model.core.Parameters;
+import org.hl7.fhir.model.core.StringType;
+import org.hl7.fhir.model.core.TerminologyCapabilities;
+import org.hl7.fhir.services.client.EFhirClientException;
+import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
+import org.hl7.fhir.services.client.ITerminologyClientN;
+import org.hl7.fhir.utilities.http.HTTPHeader;
+import org.hl7.fhir.utilities.logging.ILoggingService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -9,34 +32,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.services.client.ClientHeaders;
-import org.hl7.fhir.services.client.EFhirClientException;
-import org.hl7.fhir.services.client.ITerminologyClientN;
-import org.hl7.fhir.model.core.OperationOutcome;
-import org.hl7.fhir.model.core.StringType;
-import org.hl7.fhir.model.core.CapabilityStatement;
-import org.hl7.fhir.model.core.IdType;
-import org.hl7.fhir.model.core.Parameters;
-import org.hl7.fhir.model.core.TerminologyCapabilities;
-import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
-import org.hl7.fhir.utilities.http.HTTPHeader;
-import org.hl7.fhir.utilities.logging.ILoggingService;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for the $cache-control client logic in TerminologyClientContext:
@@ -89,7 +90,7 @@ public class TerminologyClientContextTests {
     when(client.getAddress()).thenReturn("http://tx.example.org/r6");
     when(client.getCapabilitiesStatement()).thenReturn(cs);
     when(client.getTerminologyCapabilities()).thenReturn(new TerminologyCapabilities());
-    when(client.addClientHeader(any())).thenReturn(client);
+    when(client.setCacheId(any())).thenReturn(client);
     return client;
   }
 
@@ -104,8 +105,27 @@ public class TerminologyClientContextTests {
     assertEquals(CACHE_ID, ctx.getCacheId(), "the server-issued cache-id should be stored");
     assertTrue(ctx.usingCache(), "caching should be engaged");
     verify(client).cacheControl(eq(ITerminologyClientN.CacheControlMode.START_CACHE), argThat(sealedFalseBody()));
-    verify(client).addClientHeader(argThat(h ->
-      TerminologyClientContext.CACHE_ID_HEADER.equals(h.getName()) && CACHE_ID.equals(h.getValue())));
+    verify(client).setCacheId(CACHE_ID);
+    // the cache-id is not a client header, and a client that a context owns is frozen
+    verify(client, never()).addClientHeader(any());
+    verify(client, never()).setClientHeaders(any());
+    verify(client).freeze();
+  }
+
+  /**
+   * The server's metadata is fetched while the client is still the context's own, and only then is the client frozen:
+   * a client whose server only answers in another format can still switch to that format (a frozen one can't)
+   */
+  @Test
+  void capabilitiesAreFetchedBeforeTheClientIsFrozen() throws IOException {
+    ITerminologyClientN client = baseMock(capabilityStatement(false));
+
+    new TerminologyClientContext(client, null, true, mock(ILoggingService.class));
+
+    InOrder order = inOrder(client);
+    order.verify(client).getCapabilitiesStatement();
+    order.verify(client).getTerminologyCapabilities();
+    order.verify(client).freeze();
   }
 
   @Test
@@ -118,7 +138,7 @@ public class TerminologyClientContextTests {
     assertNull(ctx.getCacheId(), "no cache should be started when the operation isn't advertised");
     assertFalse(ctx.usingCache());
     verify(client, never()).cacheControl(any(), any());
-    verify(client, never()).addClientHeader(any());
+    verify(client, never()).setCacheId(any());
   }
 
   @Test
@@ -145,7 +165,7 @@ public class TerminologyClientContextTests {
     assertNull(ctx.getCacheId(), "a failed start must leave the cache-id null");
     assertFalse(ctx.usingCache());
     verify(logger).logMessage(argThat(m -> m != null && m.contains("tx.example.org")));
-    verify(client, never()).addClientHeader(any());
+    verify(client, never()).setCacheId(any());
   }
 
   @Test
@@ -225,7 +245,8 @@ public class TerminologyClientContextTests {
     assertEquals(CACHE_ID, ctx.getCacheId(), "the existing cache-id should be adopted");
     assertTrue(ctx.usingCache());
     verify(client, never()).cacheControl(eq(ITerminologyClientN.CacheControlMode.START_CACHE), any());
-    verify(client, never()).addClientHeader(any());
+    // a cache id given as a client header isn't sent: it is moved to the client's cache id
+    verify(client).setCacheId(CACHE_ID);
   }
 
   @Test
@@ -371,8 +392,15 @@ public class TerminologyClientContextTests {
   /** A client mock that keeps its headers, as a real client does. */
   private ITerminologyClientN headerKeepingMock(CapabilityStatement cs, List<HTTPHeader> headers) throws IOException {
     ITerminologyClientN client = baseMock(cs);
-    when(client.addClientHeader(any())).thenAnswer(inv -> { headers.add(inv.getArgument(0)); return client; });
-    when(client.setClientHeaders(any())).thenAnswer(inv -> { headers.clear(); headers.addAll(((ClientHeaders) inv.getArgument(0)).headers()); return client; });
+    // the cache id is kept apart from the client headers, and sent as the cache-id header
+    when(client.setCacheId(any())).thenAnswer(inv -> {
+      headers.removeIf(h -> TerminologyClientContext.CACHE_ID_HEADER.equals(h.getName()));
+      if (inv.getArgument(0) != null) {
+        headers.add(new HTTPHeader(TerminologyClientContext.CACHE_ID_HEADER, inv.getArgument(0)));
+      }
+      return client;
+    });
+    when(client.getCacheId()).thenAnswer(inv -> cacheHeader(headers));
     when(client.getClientHeaders()).thenAnswer(inv -> new ArrayList<>(headers));
     return client;
   }

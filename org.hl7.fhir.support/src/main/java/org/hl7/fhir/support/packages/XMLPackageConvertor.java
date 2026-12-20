@@ -1,13 +1,12 @@
 package org.hl7.fhir.support.packages;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.model.JsonProperty;
 import org.hl7.fhir.utilities.npm.NpmPackage;
+
+import java.io.File;
+import java.io.IOException;
 
 @SuppressWarnings("checkstyle:systemout")
 public class XMLPackageConvertor {

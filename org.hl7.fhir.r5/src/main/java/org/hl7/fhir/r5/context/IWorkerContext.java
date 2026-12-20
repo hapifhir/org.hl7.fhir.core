@@ -3,8 +3,8 @@ package org.hl7.fhir.r5.context;
 import lombok.Getter;
 import org.fhir.ucum.UcumService;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.profilemodel.PEBuilder;
 import org.hl7.fhir.r5.profilemodel.PEBuilder.PEElementPropertiesPolicy;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClientManager;
@@ -13,7 +13,6 @@ import org.hl7.fhir.r5.terminologies.utilities.CodingValidationRequest;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
 import org.hl7.fhir.r5.utils.validation.IResourceValidator;
 import org.hl7.fhir.r5.utils.validation.ValidationContextCarrier;
-
 import org.hl7.fhir.utilities.TimeTracker;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 
@@ -261,6 +260,20 @@ public interface IWorkerContext {
    * @return type (or exception if there is multiple candidates
    */
   public StructureDefinition fetchTypeDefinition(String typeName);
+
+  /**
+   * As fetchTypeDefinition, but without generating the snapshot of the type definition: for when only the type
+   * definition's own properties are needed (its extensions, kind etc), including while its snapshot is being generated
+   * (e.g. a logical model with elements whose type is the model itself)
+   *
+   * The default is for contexts that don't generate snapshots on demand
+   *
+   * @param typeName
+   * @return the type definition, or null
+   */
+  default public StructureDefinition fetchTypeDefinitionRaw(String typeName) {
+    return fetchTypeDefinition(typeName);
+  }
 
   /**
    * This finds all the structure definitions that have the given typeName
@@ -654,6 +667,31 @@ public interface IWorkerContext {
   public CodeSystem fetchSupplementedCodeSystem(String system, VersionResolutionRules rules, String version, List<String> specifiedSupplements, Resource sourceOfReference);
   @Deprecated(since="2026-03-10") default public CodeSystem fetchSupplementedCodeSystem(String system, String version, List<String> specifiedSupplements, Resource sourceOfReference) {
     return fetchSupplementedCodeSystem(system, VersionResolutionRules.defaultRule(), version, specifiedSupplements, sourceOfReference);
+  }
+
+  /**
+   * The CodeSystem supplements whose {@code supplements} is the given system (with no version), or, when a
+   * version is given, the given system with that version (system|version). Every loaded version of each
+   * supplement is returned; the caller chooses between them. Unlike fetchSupplementedCodeSystem, this doesn't
+   * need the supplemented CodeSystem to be loaded (e.g. supplements for urn:ietf:bcp:47)
+   *
+   * A context that indexes supplements loads only the matching ones; the default implementation iterates all
+   * the CodeSystems, which loads them all.
+   *
+   * @param system the URL of the supplemented code system, without a |version suffix
+   * @param version the version of the supplemented code system, or null
+   * @return the matching supplements (never null)
+   */
+  public default List<CodeSystem> fetchSupplementsFor(String system, String version) {
+    List<CodeSystem> res = new ArrayList<>();
+    String versioned = version == null ? null : system + "|" + version;
+    for (CodeSystem cs : fetchResourcesByType(CodeSystem.class)) {
+      if (cs.getContent() == Enumerations.CodeSystemContentMode.SUPPLEMENT && cs.hasSupplements()
+          && (cs.getSupplements().equals(system) || cs.getSupplements().equals(versioned))) {
+        res.add(cs);
+      }
+    }
+    return res;
   }
 
   /**

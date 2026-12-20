@@ -1,8 +1,8 @@
 package org.hl7.fhir.utilities;
 
-import java.util.Map;
-
 import org.hl7.fhir.utilities.xslt.XsltZipURIResolver;
+
+import java.util.Map;
 
 /**
  * Kept so that existing source and compiled clients continue to work. Behaves exactly like

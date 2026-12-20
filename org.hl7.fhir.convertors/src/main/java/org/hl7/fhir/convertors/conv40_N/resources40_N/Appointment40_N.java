@@ -2,7 +2,6 @@ package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Annotation40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Period40_N;
@@ -11,9 +10,9 @@ import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Instant40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.MarkDown40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.PositiveInt40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4.model.UnsignedIntType;
 import org.hl7.fhir.model.core.*;
 
 /*
@@ -49,8 +48,8 @@ public class Appointment40_N {
 
   private static boolean isTextOnly(org.hl7.fhir.model.core.CodeableReference cr) {
     org.hl7.fhir.model.core.CodeableConcept c = cr.getConcept();
-    return !cr.hasReference() && !cr.hasId() && !cr.hasExtension() && c.hasText() && !c.hasCoding() && !c.hasId() && !c.hasExtension()
-      && !c.getTextElement().hasId() && !c.getTextElement().hasExtension();
+    // (the text's id and extensions are the R4 string's)
+    return !cr.hasReference() && !cr.hasId() && !cr.hasExtension() && c.hasText() && !c.hasCoding() && !c.hasId() && !c.hasExtension();
   }
 
   // R6 participant.required is a boolean: R4's information-only code goes here

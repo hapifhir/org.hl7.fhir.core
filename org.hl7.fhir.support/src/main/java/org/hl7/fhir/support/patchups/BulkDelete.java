@@ -31,12 +31,12 @@ package org.hl7.fhir.support.patchups;
 
 
 
+import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.FileUtilities;
 
 @SuppressWarnings("checkstyle:systemout")
 public class BulkDelete {

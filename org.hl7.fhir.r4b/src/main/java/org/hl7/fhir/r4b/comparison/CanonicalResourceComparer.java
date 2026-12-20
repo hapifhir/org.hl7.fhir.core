@@ -1,13 +1,5 @@
 package org.hl7.fhir.r4b.comparison;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.model.CanonicalResource;
 import org.hl7.fhir.r4b.model.CanonicalType;
@@ -16,7 +8,6 @@ import org.hl7.fhir.r4b.model.CodeableConcept;
 import org.hl7.fhir.r4b.model.Coding;
 import org.hl7.fhir.r4b.model.PrimitiveType;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -28,6 +19,14 @@ import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.BackgroundColorCo
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Row;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.TableModel;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 
 @Deprecated(forRemoval = true)
@@ -156,8 +155,6 @@ public abstract class CanonicalResourceComparer extends ResourceComparer {
     comp.put(name, combined);
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //False positive: not using String.matches
   private CodeableConcept findCodeableConceptInList(List<CodeableConcept> list, CodeableConcept item) {
     for (CodeableConcept t : list) {
       if (t.matches(item)) {

@@ -68,9 +68,11 @@ public class Media40_N {
 
   public static final String STATUS_EXTENSION_URL = CrossVersionElements40_N.url("Media", "4.0", "status");
   private static final String[] R4_ONLY = {"partOf", "view", "reasonCode", "deviceName", "device", "note"};
-  private static final String[] LISTS = {"category", "modality", "context", "author", "bodyStructure", "content"};
-  private static final String[] DR_ONLY = {"version", "docStatus", "type", "event", "related", "facilityType", "practiceSetting",
+  private static final String[] LISTS = {"category", "modality", "context", "author", "content"};
+  private static final String[] DR_ONLY = {"version", "docStatus", "type", "event", "facilityType", "practiceSetting",
     "attester", "custodian", "relatesTo", "description", "securityLabel"};
+  // the DocumentReference elements R5 doesn't have (by these names): 6.0 extensions, as in DocumentReference40_N
+  private static final String[] V6 = {"bodyStructure", "related"};
   private static final String[] MEDIA_SIZE = {"height", "width", "frames", "duration"};
 
   public static boolean isMedia(DocumentReference src) {
@@ -83,8 +85,9 @@ public class Media40_N {
     DocumentReference tgt = new DocumentReference();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyDomainResource(src, tgt,
       CrossVersionElements40_N.urls("DocumentReference", "5.0", DR_ONLY, CrossVersionElements40_N.urls("DocumentReference", "5.0", LISTS,
+        CrossVersionElements40_N.urls("DocumentReference", "6.0", V6,
         CrossVersionElements40_N.url("DocumentReference", "5.0", "status"), CrossVersionElements40_N.url("DocumentReference", "5.0", "period"),
-        CrossVersionElements40_N.url("DocumentReference", "5.0", "date"))));
+        CrossVersionElements40_N.url("DocumentReference", "5.0", "date")))));
     CrossVersionElements40_N.r4ElementsToExtensions(src, "Media", tgt.getExtension(), R4_ONLY);
     for (org.hl7.fhir.r4.model.Identifier t : src.getIdentifier())
       tgt.addIdentifier(Identifier40_N.convertIdentifier(t));
@@ -134,6 +137,7 @@ public class Media40_N {
     // the rest of the lists, and the DocumentReference elements Media doesn't have
     CrossVersionElements40_N.extensionsToElements(src.getExtension(), tgt, "5.0", LISTS);
     CrossVersionElements40_N.extensionsToElements(src.getExtension(), tgt, "5.0", DR_ONLY);
+    CrossVersionElements40_N.extensionsToElements(src.getExtension(), tgt, "6.0", V6);
     return tgt;
   }
 
@@ -194,7 +198,7 @@ public class Media40_N {
       if (!tgt.hasBodySite())
         tgt.setBodySite(CodeableConcept40_N.convertCodeableReferenceToCodeableConcept(t));
       else
-        rest(tgt, "bodyStructure", t);
+        rest(tgt, "bodyStructure", t, "6.0");
     for (DocumentReference.DocumentReferenceContentComponent t : src.getContentList()) {
       if (!tgt.hasContent() && t.hasAttachment() && !t.hasProfile() && !t.hasId() && !t.hasExtension() && !t.hasModifierExtension()) {
         org.hl7.fhir.r4.model.Attachment att = Attachment40_N.convertAttachment(t.getAttachment());
@@ -213,6 +217,7 @@ public class Media40_N {
     }
     CrossVersionElements40_N.extensionsToR4Elements(src.getExtension(), tgt, "Media", MEDIA_SIZE);
     CrossVersionElements40_N.elementsToExtensions(src, tgt.getExtension(), "5.0", DR_ONLY);
+    CrossVersionElements40_N.elementsToExtensions(src, tgt.getExtension(), "6.0", "related");
     return tgt;
   }
 
@@ -225,8 +230,12 @@ public class Media40_N {
   }
 
   private static void rest(org.hl7.fhir.r4.model.Media tgt, String name, org.hl7.fhir.model.Base value) throws FHIRException {
+    rest(tgt, name, value, "5.0");
+  }
+
+  private static void rest(org.hl7.fhir.r4.model.Media tgt, String name, org.hl7.fhir.model.Base value, String version) throws FHIRException {
     DocumentReference holder = new DocumentReference();
     holder.setProperty(name, value);
-    CrossVersionElements40_N.elementsToExtensions(holder, tgt.getExtension(), "5.0", name);
+    CrossVersionElements40_N.elementsToExtensions(holder, tgt.getExtension(), version, name);
   }
 }

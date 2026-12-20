@@ -28,16 +28,7 @@ package org.hl7.fhir.r4.profilemodel.gen;
   POSSIBILITY OF SUCH DAMAGE.
   */
 
-import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.TimeZone;
-
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.r4.context.IWorkerContext;
 import org.hl7.fhir.r4.model.ElementDefinition;
 import org.hl7.fhir.r4.model.ElementDefinition.ElementDefinitionBindingComponent;
@@ -53,6 +44,16 @@ import org.hl7.fhir.r4.terminologies.ValueSetExpander.ValueSetExpansionOutcome;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TimeZone;
 
 /**
  * 
@@ -837,7 +838,7 @@ public class PECodeGenerator {
     PEDefinition source = new PEBuilder(workerContext, PEElementPropertiesPolicy.EXTENSION, true).buildPEDefinition(canonical);
     w(imports, "import java.util.List;");
     w(imports, "import java.util.ArrayList;");
-    w(imports, "import java.util.Date;\r\n");
+    w(imports, "import java.util.Date;\n");
     w(imports, "import java.math.BigDecimal;");
     w(imports, "import javax.annotation.Nullable;");
     w(imports);
@@ -870,11 +871,11 @@ public class PECodeGenerator {
     return cls.name+".java";
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public void jdoc(StringBuilder b, String doco, int indent, boolean jdoc) {
     if (!Utilities.noString(doco)) {
       String pfx = Utilities.padLeft("", ' ', indent);
       w(b, pfx+"/*"+(jdoc ? "*" : ""));
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //simple character class split; safe
       String[] docLines = doco.split("\\R");
       for (String line : docLines) {
@@ -906,7 +907,7 @@ public class PECodeGenerator {
   }
 
   private void w(StringBuilder b) {
-    b.append("\r\n");
+    b.append("\n");
 
   }
 

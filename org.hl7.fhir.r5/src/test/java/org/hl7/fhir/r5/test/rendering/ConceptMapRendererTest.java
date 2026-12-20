@@ -1,8 +1,5 @@
 package org.hl7.fhir.r5.test.rendering;
 
-import java.io.IOException;
-import java.time.ZoneId;
-
 import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.context.SimpleWorkerContext;
@@ -27,6 +24,9 @@ import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.time.ZoneId;
 
 import static org.junit.jupiter.api.Assertions.*;
 

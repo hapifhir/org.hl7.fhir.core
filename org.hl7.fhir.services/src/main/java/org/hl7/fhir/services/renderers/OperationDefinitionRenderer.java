@@ -3,17 +3,17 @@ package org.hl7.fhir.services.renderers;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.Enumerations.FHIRTypes;
 import org.hl7.fhir.model.core.OperationDefinition.OperationDefinitionParameterComponent;
 import org.hl7.fhir.model.core.OperationDefinition.OperationKind;
 import org.hl7.fhir.model.core.OperationDefinition.OperationParameterScope;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.KnownLinkType;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.StandardsStatus;
 import org.hl7.fhir.utilities.Utilities;
@@ -84,7 +84,7 @@ public class OperationDefinitionRenderer extends TerminologyRenderer {
       StructureDefinition sd = context.getContext().fetchResource(StructureDefinition.class, opd.getInputProfile(),
         ExtensionUtilities.getVersionResolutionRules(opd.getInputProfileElement()), null, opd);
       if (sd == null) { 
-        p.pre().tx(opd.getInputProfile());         
+        p.code().tx(opd.getInputProfile());         
       } else { 
         p.ah(context.prefixLocalHref(sd.getWebPath())).tx(sd.present());                  
       }       
@@ -95,7 +95,7 @@ public class OperationDefinitionRenderer extends TerminologyRenderer {
       StructureDefinition sd = context.getContext().fetchResource(StructureDefinition.class, opd.getOutputProfile(),
         ExtensionUtilities.getVersionResolutionRules(opd.getOutputProfileElement()), null, opd);
       if (sd == null) { 
-        p.pre().tx(opd.getOutputProfile());         
+        p.code().tx(opd.getOutputProfile());         
       } else { 
         p.ah(context.prefixLocalHref(sd.getWebPath())).tx(sd.present());                  
       }       

@@ -1,11 +1,10 @@
 package org.hl7.fhir.r5.utils.validation;
 
+import org.hl7.fhir.r5.context.IWorkerContext;
+import org.hl7.fhir.utilities.UUIDUtilities;
+
 import java.util.HashMap;
 import java.util.Map;
-
-import org.hl7.fhir.r5.context.IWorkerContext;
-
-import org.hl7.fhir.utilities.UUIDUtilities;
 
 /**
  * Used by the validation infrastructure to cache internal infrastructure that

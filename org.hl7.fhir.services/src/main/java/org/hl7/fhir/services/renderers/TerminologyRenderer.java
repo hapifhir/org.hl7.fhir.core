@@ -1,24 +1,25 @@
 package org.hl7.fhir.services.renderers;
 
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.model.core.CodeSystem.PropertyComponent;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.model.core.ConceptMap.SourceElementComponent;
 import org.hl7.fhir.model.core.ConceptMap.TargetElementComponent;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
-import org.hl7.fhir.services.renderers.utils.RenderingContext;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities;
+import org.hl7.fhir.services.renderers.utils.RenderingContext;
+import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.utilities.CanonicalPair;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
+import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 import java.io.IOException;
@@ -340,7 +341,8 @@ public abstract class TerminologyRenderer extends ResourceRenderer {
 
   protected void clipboard(XhtmlNode x, String img, String title, String source) {
     XhtmlNode span = x.span("cursor: pointer", formatPhrase(RenderingContext.TERM_REND_COPY, title));
-    span.attribute("onClick", "navigator.clipboard.writeText('"+Utilities.escapeJson(source)+"');");
+    // with HierarchicalTableGenerator.NO_INLINE_SCRIPTS (no event handlers), fhir-publisher-scripts.js copies the text
+    HierarchicalTableGenerator.scriptHook(span, "onClick", "navigator.clipboard.writeText("+HierarchicalTableGenerator.jsString(source)+");", "action", "copy", "text", source);
     span.img(img, "btn").setAttribute("width", "24px").setAttribute("height", "16px");
   }
   

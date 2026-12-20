@@ -1,7 +1,21 @@
 package org.hl7.fhir.r5.terminologies;
 
+import org.hl7.fhir.r5.model.Base;
+import org.hl7.fhir.r5.model.CanonicalType;
+import org.hl7.fhir.r5.model.Coding;
+import org.hl7.fhir.r5.model.ConceptMap;
+import org.hl7.fhir.r5.model.ConceptMap.ConceptMapGroupComponent;
+import org.hl7.fhir.r5.model.ConceptMap.SourceElementComponent;
+import org.hl7.fhir.r5.model.ConceptMap.TargetElementComponent;
+import org.hl7.fhir.r5.model.Enumerations.ConceptMapRelationship;
+import org.hl7.fhir.r5.model.Identifier;
+import org.hl7.fhir.r5.model.Meta;
+import org.hl7.fhir.r5.model.UriType;
+import org.hl7.fhir.r5.terminologies.ConceptMapUtilities.ConceptMapElementSorter;
+import org.hl7.fhir.r5.terminologies.ConceptMapUtilities.ElementMappingPair;
+import org.hl7.fhir.utilities.Utilities;
+
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -9,23 +23,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
-import org.hl7.fhir.r5.model.Base;
-import org.hl7.fhir.r5.model.CanonicalType;
-import org.hl7.fhir.r5.model.CodeSystem;
-import org.hl7.fhir.r5.model.Coding;
-import org.hl7.fhir.r5.model.ConceptMap;
-import org.hl7.fhir.r5.model.ConceptMap.ConceptMapGroupComponent;
-import org.hl7.fhir.r5.model.ConceptMap.SourceElementComponent;
-import org.hl7.fhir.r5.model.ConceptMap.TargetElementComponent;
-import org.hl7.fhir.r5.model.Enumerations.ConceptMapRelationship;
-import org.hl7.fhir.r5.terminologies.ConceptMapUtilities.ConceptMapElementSorter;
-import org.hl7.fhir.r5.terminologies.ConceptMapUtilities.ElementMappingPair;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.r5.model.Identifier;
-import org.hl7.fhir.r5.model.Meta;
-import org.hl7.fhir.r5.model.UriType;
-import org.hl7.fhir.r5.model.ValueSet;
 
 public class ConceptMapUtilities {
 
@@ -734,8 +731,6 @@ public class ConceptMapUtilities {
   public static List<MappingTriple> getBySource(ConceptMap map, Coding c) {
     List<MappingTriple> list = new ArrayList<>();
     for (ConceptMapGroupComponent g : map.getGroup()) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean sourceMatches = CanonicalType.matches(g.getSource(), c.getSystem(), c.getVersion());
       if (sourceMatches) {
         for (SourceElementComponent e : g.getElement()) {
@@ -757,8 +752,6 @@ public class ConceptMapUtilities {
   public static List<MappingTriple> getByTarget(ConceptMap map, Coding c) {
     List<MappingTriple> list = new ArrayList<>();
     for (ConceptMapGroupComponent g : map.getGroup()) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean targetMatches = CanonicalType.matches(g.getTarget(), c.getSystem(), c.getVersion());
       if (targetMatches) {
         for (SourceElementComponent e : g.getElement()) {

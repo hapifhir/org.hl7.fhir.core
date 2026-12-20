@@ -69,7 +69,9 @@ public class DeviceNameType40_N {
       tgt.setValueAsString("other");
     // the R4 code doesn't carry all of the R6 concept: if it can't make the same concept again, keep the concept
     org.hl7.fhir.r4.model.Enumeration<?> plain = tgt.copy();
-    plain.getExtension().clear();
+    // (with the code's id and extensions, which are the concept's: they don't need the concept kept. The R4
+    // Enumeration.copy() leaves the id out)
+    plain.setId(tgt.getId());
     CodeableConcept40_N.keepCodeableConcept(src, tgt, convertToR6(plain, codeUrl, conceptUrl), conceptUrl);
     return tgt;
   }

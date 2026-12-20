@@ -136,6 +136,12 @@ public class InstanceValidatorOptions {
   @With
   public boolean doImplicitFHIRPathStringConversion = false;
 
+  @CommandLine.Option(names = {"-fhirpath-types-case-insensitive"},
+    description = "Type names in FHIRPath is, as and ofType match FHIR types whatever their case (String is FHIR.string). Strongly discouraged: FHIRPath type names are case sensitive, and other FHIRPath engines won't do this",
+    arity = "0")
+  @With
+  public boolean fhirPathTypesCaseInsensitive = false;
+
   @CommandLine.Option(names = {"-allow-double-quotes-in-fhirpath"},
     description = "Support legacy FHIRPath statements that include double quotes: \"\"",
     arity = "0")

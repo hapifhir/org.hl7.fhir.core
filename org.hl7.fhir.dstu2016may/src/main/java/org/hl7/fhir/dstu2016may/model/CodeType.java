@@ -29,9 +29,9 @@ package org.hl7.fhir.dstu2016may.model;
   
  */
 
-import static org.apache.commons.lang3.StringUtils.defaultString;
-
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+
+import static org.apache.commons.lang3.StringUtils.defaultString;
 
 /**
  * Primitive type "code" in FHIR, when not bound to an enumerated list of codes

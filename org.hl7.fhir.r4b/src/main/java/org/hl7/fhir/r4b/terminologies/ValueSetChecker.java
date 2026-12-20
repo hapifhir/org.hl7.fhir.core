@@ -1,7 +1,5 @@
 package org.hl7.fhir.r4b.terminologies;
 
-import java.util.List;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -33,6 +31,8 @@ import java.util.List;
 
 import org.hl7.fhir.r4b.terminologies.ValueSetExpander.ETooCostly;
 import org.hl7.fhir.r4b.utils.EOperationOutcome;
+
+import java.util.List;
 
 
 

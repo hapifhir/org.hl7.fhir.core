@@ -66,20 +66,44 @@ public interface ToolingClientLogger {
         || n.contains("key") || n.contains("token") || n.contains("secret") || n.contains("password");
   }
 
-  void logRequest(String method, String url, List<String> headers, byte[] body);
-  void logResponse(String outcome, List<String> headers, byte[] body, long length);
+  /**
+   * Log a request that is about to be sent. Loggers are shared by all the threads that use a client, so
+   * a request and its response are paired by the id this returns, not by the order of the calls
+   *
+   * @return the id of the log entry, to pass to logResponse() or logFailure(), or null if nothing is being recorded.
+   *   The id is unique across all the requests this logger sees, whatever thread they come from
+   */
+  String logRequest(String method, String url, List<String> headers, byte[] body);
+
+  /**
+   * Log the response to a request
+   *
+   * @param id what logRequest() returned for the request
+   * @param elapsed how long the request took, in milliseconds
+   */
+  void logResponse(String id, String outcome, List<String> headers, byte[] body, long elapsed);
 
   /**
    * The request logged by logRequest() got no response: the connection failed, or timed out
    * waiting for one. Without this the log shows the request and nothing else, and a call that
    * held things up for a minute is easily missed.
    *
+   * @param id what logRequest() returned for the request
    * @param error what went wrong (the exception's class and message)
    * @param elapsed how long the request ran before it failed, in milliseconds
    */
-  default void logFailure(String error, long elapsed) {
+  default void logFailure(String id, String error, long elapsed) {
   }
+
+  /**
+   * The id of the last request logged on the calling thread (null if there isn't one, or since clearLastId()).
+   * Requests are made synchronously, so after a call to a terminology client, this is the request that call made
+   */
   String getLastId();
+
+  /**
+   * forget the last id for the calling thread - call before an operation that may or may not make a request
+   */
   void clearLastId();
 
 }

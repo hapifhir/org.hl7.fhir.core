@@ -1,8 +1,8 @@
 package org.hl7.fhir.test;
 
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.CapabilityStatement;
+import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.services.openapi.OpenApiGenerator;
 import org.hl7.fhir.services.openapi.Writer;
 import org.hl7.fhir.standalone.testing.TestingUtilities;

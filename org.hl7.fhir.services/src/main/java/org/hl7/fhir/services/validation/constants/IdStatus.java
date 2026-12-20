@@ -1,7 +1,6 @@
 package org.hl7.fhir.services.validation.constants;
 
 import org.hl7.fhir.exceptions.FHIRException;
-
 import org.hl7.fhir.utilities.Utilities;
 
 

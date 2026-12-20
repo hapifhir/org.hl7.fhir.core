@@ -1,35 +1,35 @@
 package org.hl7.fhir.services.renderers;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.hl7.fhir.services.terminology.ExpansionOptions;
-import org.hl7.fhir.services.terminology.ValidationResult;
-import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
-import org.hl7.fhir.services.utilities.PackageHackerRN;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
+import org.hl7.fhir.model.core.Enumeration;
+import org.hl7.fhir.model.*;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.core.ElementDefinition.*;
+import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
+import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionMappingComponent;
+import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
+import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
+import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.model.core.formats.XmlParser;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
+import org.hl7.fhir.model.utilities.formats.IParser;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.comparison.VersionComparisonAnnotation;
 import org.hl7.fhir.services.conformance.profile.BindingResolution;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.ElementChoiceGroup;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.ExtensionContext;
 import org.hl7.fhir.services.conformance.profile.SnapshotGenerationPreProcessor;
-import org.hl7.fhir.model.*;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.ElementDefinition.*;
-import org.hl7.fhir.model.core.Enumeration;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.core.formats.XmlParser;
-import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
-import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
-import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionMappingComponent;
-import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
-import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.services.renderers.mappings.ConceptMapMappingProvider;
 import org.hl7.fhir.services.renderers.mappings.ModelMappingProvider;
 import org.hl7.fhir.services.renderers.mappings.StructureDefinitionMappingProvider;
@@ -41,19 +41,20 @@ import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.KnownLinkType;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.StructureDefinitionRendererMode;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
-import org.hl7.fhir.model.utilities.formats.IParser;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.services.terminology.ExpansionOptions;
+import org.hl7.fhir.services.terminology.ValidationResult;
+import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
+import org.hl7.fhir.services.utilities.PackageHackerRN;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.json.JsonException;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
-import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.*;
-import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
+import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.*;
+import org.hl7.fhir.utilities.xhtml.NodeType;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -172,8 +173,6 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       } 
       boolean found = false; 
       for (T t : this) { 
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean tMatchesItem = t.matches(item);
         if (tMatchesItem) {
           found = true; 
@@ -2756,8 +2755,6 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
  
               ref = context.getPkp() == null ? null : context.getPkp().getLinkForProfile(profile, p.getValue()); 
               if (ref != null) { 
-                @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-                //single literal character split
                 String[] parts = ref.split("\\|");
                 if (parts[0].startsWith("http:") || parts[0].startsWith("https:")) { 
                   if (p.hasExtension(ExtensionDefinitions.EXT_PROFILE_ELEMENT)) { 
@@ -2987,8 +2984,6 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
         left.getPieces().add(gen.new Piece(ref, "\u00A0\u00A0" + s, !hasDef ? null : gt(element.getDefinitionElement()))); 
       if (element.hasSliceName()) { 
         left.getPieces().add(gen.new Piece("br")); 
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String indent = StringUtils.repeat('\u00A0', 1+2*(element.getPath().split("\\.").length));
         left.getPieces().add(gen.new Piece(null, indent + "("+element.getSliceName() + ")", null)); 
       } 
@@ -4384,7 +4379,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       sdMapCache.put(url, sdCache); 
       String webroot = sd.getUserString(UserDataNames.render_webroot); 
       for (ElementDefinition e : sd.getSnapshot().getElementList()) { 
-        context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, e, false); 
+        context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, e, sd, false); 
         sdCache.put(e.getId(), e); 
       } 
     } 
@@ -5761,6 +5756,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
     return compareString(newValue, value, null, name, parent, oldValue, null, mode, false, false, true); 
   } 
  
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private String encodeValue(DataType value, String elementName) throws FHIRException, IOException { 
     if (value == null || value.isEmpty()) { 
       return null; 
@@ -5785,7 +5781,6 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       parser.setOutputStyle(OutputStyle.PRETTY); 
       parser.compose(bs, value, null); 
     } 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = bs.toString().split("\\r?\\n");
     StringBuilder b = new StringBuilder(); 

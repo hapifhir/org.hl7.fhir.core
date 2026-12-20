@@ -28,17 +28,17 @@ POSSIBILITY OF SUCH DAMAGE.
 */
 package org.hl7.fhir.r4.test.misc;
 
-import java.io.File;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import java.io.FileOutputStream;
-import java.io.IOException;
-
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4.formats.IParser;
 import org.hl7.fhir.r4.formats.IParser.OutputStyle;
 import org.hl7.fhir.r4.formats.JsonParser;
 import org.hl7.fhir.r4.formats.XmlParser;
 import org.hl7.fhir.r4.model.Resource;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 public class ResourceTester {
 

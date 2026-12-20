@@ -2,7 +2,6 @@ package org.hl7.fhir.utilities;
 
 import java.io.IOException;
 import java.util.Map;
-
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.URIResolver;

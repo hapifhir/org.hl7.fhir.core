@@ -31,9 +31,8 @@ package org.hl7.fhir.dstu3.model;
 
 
 
-import org.apache.commons.lang3.StringUtils;
-
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import org.apache.commons.lang3.StringUtils;
 
 
 /**

@@ -1,5 +1,7 @@
 package org.hl7.fhir.utilities.i18n;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
 public class POUtilities {
 
   public static final String OUTDATED_PREFIX = "!!";
@@ -24,12 +26,12 @@ public class POUtilities {
   **/
   static final String WRAP_REGEX = "(?<!\\\\)\"";
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "bounded lookbehind, safe")
   static String escapeNonEscapedQuotes(String s) {
     /*
       Replace non escaped quotes with \"
       Be mindful that multiple \ characters are needed to escape the escapes in Java
     */
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //bounded lookbehind, safe
     String escaped = s.replaceAll(WRAP_REGEX, "\\\\\"");
     return escaped;

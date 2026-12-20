@@ -86,8 +86,7 @@ public class BasePolicyAdvisorForFullValidation implements IValidationPolicyAdvi
   }
 
   @Override
-  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator,
-      Object appContext,
+  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, Object appContext,
       String stackPath,
       ElementDefinition definition,
       StructureDefinition structure,
@@ -103,8 +102,8 @@ public class BasePolicyAdvisorForFullValidation implements IValidationPolicyAdvi
                                                                  String stackPath, ElementDefinition definition, StructureDefinition structure, Element resource, boolean valid,
                                                                  IMessagingServices msgServices, List<ValidationMessage> messages) {
     List<StructureDefinition> profiles = new ArrayList<StructureDefinition>();
-    if ("Observation".equals(resource.fhirType()) && VersionUtilities.isR4Plus(validator.getContext().getFHIRVersion())) {
-      getImpliedProfilesForObservation(profiles, msgServices, messages, validator.getContext(), stackPath, resource);
+    if ("Observation".equals(resource.fhirType()) && VersionUtilities.isR4Plus(resource.getProperty().getContext().getFHIRVersion())) {
+      getImpliedProfilesForObservation(profiles, msgServices, messages, resource.getProperty().getContext(), stackPath, resource);
     }
     return profiles;
   }

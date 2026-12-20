@@ -1,9 +1,9 @@
 package org.hl7.fhir.test;
 
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.Enumerations.ObservationStatus;
 import org.hl7.fhir.model.core.Narrative.NarrativeStatus;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 
 import java.io.IOException;

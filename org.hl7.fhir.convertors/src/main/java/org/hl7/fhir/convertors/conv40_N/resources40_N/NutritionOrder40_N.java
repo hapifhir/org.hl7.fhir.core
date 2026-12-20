@@ -1,22 +1,20 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionDatatype40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Annotation40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.SimpleQuantity40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Timing40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Canonical40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.DateTime40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Uri40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionDatatype40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4.model.NutritionOrder;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Enumerations;
+import org.hl7.fhir.r4.model.NutritionOrder;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -339,9 +337,10 @@ public class NutritionOrder40_N {
     CrossVersionElements40_N.elementsToExtensionsForPath(src, "NutritionOrder.oralDiet", tgt.getExtension(), "6.0", "caloricDensity");
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getTypeList())
       tgt.addType(CodeableConcept40_N.convertCodeableConcept(t));
-    for (org.hl7.fhir.model.core.Timing t : src.getSchedule().getTimingList()) tgt.addSchedule(Timing40_N.convertTiming(t));
-    if (src.hasSchedule())
+    if (src.hasSchedule()) {
+      for (org.hl7.fhir.model.core.Timing t : src.getSchedule().getTimingList()) tgt.addSchedule(Timing40_N.convertTiming(t));
       CrossVersionElements40_N.elementsToExtensionsForPath(src.getSchedule(), "NutritionOrder.oralDiet.schedule", tgt.getExtension(), "5.0", "asNeeded", "asNeededFor");
+    }
     for (org.hl7.fhir.model.core.NutritionOrder.NutritionOrderOralDietNutrientComponent t : src.getNutrientList())
       tgt.addNutrient(convertNutritionOrderOralDietNutrientComponent(t));
     for (org.hl7.fhir.model.core.NutritionOrder.NutritionOrderOralDietTextureComponent t : src.getTextureList())
@@ -428,9 +427,10 @@ public class NutritionOrder40_N {
       tgt.setType(CodeableConcept40_N.convertCodeableReferenceToCodeableConcept(src.getType()));
     if (src.hasProductName())
       tgt.setProductNameElement(String40_N.convertString(src.getProductNameElement()));
-    for (org.hl7.fhir.model.core.Timing t : src.getSchedule().getTimingList()) tgt.addSchedule(Timing40_N.convertTiming(t));
-    if (src.hasSchedule())
+    if (src.hasSchedule()) {
+      for (org.hl7.fhir.model.core.Timing t : src.getSchedule().getTimingList()) tgt.addSchedule(Timing40_N.convertTiming(t));
       CrossVersionElements40_N.elementsToExtensionsForPath(src.getSchedule(), "NutritionOrder.supplement.schedule", tgt.getExtension(), "5.0", "asNeeded", "asNeededFor");
+    }
     if (src.hasQuantity())
       tgt.setQuantity(SimpleQuantity40_N.convertSimpleQuantity(src.getQuantity()));
     if (src.hasInstruction())

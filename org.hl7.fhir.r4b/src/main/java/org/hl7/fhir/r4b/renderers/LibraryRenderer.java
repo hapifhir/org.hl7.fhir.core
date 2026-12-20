@@ -1,25 +1,15 @@
 package org.hl7.fhir.r4b.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.List;
-
 import org.apache.commons.codec.binary.Base64;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.r4b.model.Annotation;
 import org.hl7.fhir.r4b.model.Attachment;
-import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.ContactDetail;
 import org.hl7.fhir.r4b.model.ContactPoint;
 import org.hl7.fhir.r4b.model.DataRequirement;
-import org.hl7.fhir.r4b.model.DomainResource;
 import org.hl7.fhir.r4b.model.Library;
-import org.hl7.fhir.r4b.model.ListResource;
-import org.hl7.fhir.r4b.model.ListResource.ListResourceEntryComponent;
 import org.hl7.fhir.r4b.model.ParameterDefinition;
-import org.hl7.fhir.r4b.model.Reference;
 import org.hl7.fhir.r4b.model.RelatedArtifact;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.BaseWrapper;
@@ -27,9 +17,12 @@ import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.PropertyWrapper;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.ResourceWrapper;
 import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
 import org.hl7.fhir.r4b.renderers.utils.Resolver.ResourceContext;
-import org.hl7.fhir.r4b.renderers.utils.Resolver.ResourceWithReference;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.List;
 
 /**
  * Rendering framework:

@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv30_50.resources30_50;
 
-import java.util.List;
-
 import org.hl7.fhir.convertors.VersionConvertorConstants;
 import org.hl7.fhir.convertors.context.ConversionContext30_50;
 import org.hl7.fhir.convertors.conv30_50.datatypes30_50.ContactDetail30_50;
@@ -20,6 +18,8 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.Enumeration;
 import org.hl7.fhir.utilities.VersionUtilities;
+
+import java.util.List;
 
 public class ImplementationGuide30_50 {
 

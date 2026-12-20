@@ -58,14 +58,11 @@ POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.math.BigDecimal;
-import java.util.regex.Pattern;
-import java.util.List;
-
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.instance.model.api.IIdType;
 import org.hl7.fhir.r4.model.DecimalType;
@@ -82,10 +79,13 @@ import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * General parser for JSON content. You instantiate an JsonParser of these, but
@@ -295,8 +295,7 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
     json.valueNum(value);
   }
 
-  @SuppressWarnings("checkstyle:patternUsage")
-  //the FHIR decimal grammar; a fixed literal, never user input
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "the FHIR decimal grammar; a fixed literal, never user input")
   private static final Pattern JSON_NUMBER = Pattern.compile("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?");
 
   /**
@@ -307,8 +306,6 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
    * fall back to writing the numeric value. Canonical JSON is unaffected: JsonCreatorCanonical runs
    * both routes through JsonNumberCanonicalizer.
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //False positive: Matcher.matches() on pattern which has been independently reviewed
   protected void propDecimal(String name, DecimalType value) throws IOException {
     String s = value.asStringValue();
     if (s != null && JSON_NUMBER.matcher(s).matches()) {
@@ -326,7 +323,7 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
 
   protected void composeXhtml(String name, XhtmlNode html) throws IOException {
     if (!Utilities.noString(xhtmlMessage)) {
-      prop(name, "<div>!-- " + xhtmlMessage + " --></div>");
+      prop(name, "<div xmlns=\"http://www.w3.org/1999/xhtml\"><!-- " + xhtmlMessage + " --></div>");
     } else {
       XhtmlComposer comp = new XhtmlComposer(XhtmlComposer.XML, htmlPretty);
       prop(name, comp.compose(html));

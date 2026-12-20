@@ -29,9 +29,6 @@ package org.hl7.fhir.r4b.elementmodel;
   
  */
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.conformance.ProfileUtilities;
@@ -46,6 +43,9 @@ import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r4b.utils.ToolingExtensions;
 import org.hl7.fhir.r4b.utils.TypesUtilities;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Deprecated(forRemoval = true)
 public class Property {
@@ -234,7 +234,7 @@ public class Property {
       return definition.getType().size() == 1 && ("Resource".equals(definition.getType().get(0).getCode())
           || "DomainResource".equals(definition.getType().get(0).getCode()));
     else
-      return !definition.getPath().contains(".") && (structure.getKind() == StructureDefinitionKind.RESOURCE);
+      return !definition.getPath().contains(".") && structure != null && structure.getKind() == StructureDefinitionKind.RESOURCE;
   }
 
   public boolean isList() {

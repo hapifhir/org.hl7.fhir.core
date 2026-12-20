@@ -29,9 +29,9 @@ package org.hl7.fhir.r4b.patterns;
   
  */
 
-import java.util.List;
-
 import org.hl7.fhir.r4b.model.Extension;
+
+import java.util.List;
 
 @Deprecated(forRemoval = true)
 public interface PatternBase {

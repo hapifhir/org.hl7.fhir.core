@@ -1,24 +1,25 @@
 package org.hl7.fhir.services.renderers;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.model.core.ContactPoint.ContactPointSystem;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
 import org.hl7.fhir.model.core.Narrative.NarrativeStatus;
 import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.CodeSystemUtilities;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.Resolver.ResourceReferenceKind;
 import org.hl7.fhir.services.renderers.utils.Resolver.ResourceWithReference;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper.ElementKind;
-import org.hl7.fhir.model.utilities.CodeSystemUtilities;
 import org.hl7.fhir.services.utilities.NamingSystemUtilities;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
@@ -335,6 +336,8 @@ public abstract class ResourceRenderer extends DataRenderer {
           try {
             if (display != null && display.hasPrimitiveValue()) {
               disp = displayDataType(display);
+            } else if (rr.getResource() == null) {
+              disp = rr.getUrlReference() != null ? rr.getUrlReference() : actual.primitiveValue();
             } else if (recursionCount >= MAX_SUMMARY_RECURSION) {
               disp = "???";
             } else {
@@ -505,6 +508,7 @@ public abstract class ResourceRenderer extends DataRenderer {
     return null;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known Constants.LOCAL_REF_REGEX; anchored segments, safe")
   private boolean isLocalReference(String url) {
     if (url == null) {
       return false;
@@ -513,7 +517,6 @@ public abstract class ResourceRenderer extends DataRenderer {
       url = url.substring(0, url.indexOf("/_hist"));
     }
     
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regex sourced from known Constants.LOCAL_REF_REGEX; anchored segments, safe
     boolean urlMatchesLocal = url.matches(Constants.LOCAL_REF_REGEX);
     if (urlMatchesLocal) {
@@ -705,7 +708,9 @@ public abstract class ResourceRenderer extends DataRenderer {
         x.ah(context.prefixLocalHref(v)).addText(v.substring(7)); 
       } else { 
         ResourceWithReference rr = resolveReference(resource, uri.primitiveValue(), false);
-        if (rr != null) {
+        if (rr != null && rr.getResource() == null) {
+          x.ah(rr.getWebPath()).addText(rr.getUrlReference() != null ? rr.getUrlReference() : v);
+        } else if (rr != null) {
           x.ah(rr.getWebPath()).addText(context.getRendererFactory().factory(rr.getResource(), context.forContained()).buildSummary(rr.getResource()));
         } else {
           Resource r = context.getContext().fetchResource(Resource.class, v, ExtensionUtilities.getVersionResolutionRules(uri));

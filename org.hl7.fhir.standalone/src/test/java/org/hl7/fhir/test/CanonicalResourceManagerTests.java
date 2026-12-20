@@ -1,12 +1,12 @@
 package org.hl7.fhir.test;
 
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.standalone.context.CanonicalResourceManager;
-import org.hl7.fhir.services.context.CanonicalResourceProxy;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.PackageInformation;
 import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.services.context.CanonicalResourceProxy;
+import org.hl7.fhir.standalone.context.CanonicalResourceManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.npm.PackageGenerator;
 import org.junit.jupiter.api.Assertions;
@@ -442,8 +442,10 @@ public class CanonicalResourceManagerTests {
     Assertions.assertNotNull(mrm.get("https://terminology.hl7.org/ValueSet/234", "2000.0.0"));
   }
   
-  @Test
-  public void testUTG2() {
+  // hl7.terminology itself, and its version specific packages, override the core packages
+  @ParameterizedTest
+  @ValueSource(strings = { "hl7.terminology.r4", "hl7.terminology" })
+  void testUTG2(String thoPackageId) {
     CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(false, false);
     ValueSet vs1 = new ValueSet();
     vs1.setId("234");
@@ -462,7 +464,7 @@ public class CanonicalResourceManagerTests {
     Assertions.assertNotNull(mrm.get("https://terminology.hl7.org/ValueSet/234", "2.0.0"));
     Assertions.assertEquals("1", mrm.get("https://terminology.hl7.org/ValueSet/234").getName());
 
-    mrm.see(vs2, new PackageInformation("hl7.terminology.r4", "4.0.1", "4.0.1", new Date()));   
+    mrm.see(vs2, new PackageInformation(thoPackageId, "4.0.1", "4.0.1", new Date()));   
     Assertions.assertNotNull(mrm.get("https://terminology.hl7.org/ValueSet/234"));
     Assertions.assertEquals("2", mrm.get("https://terminology.hl7.org/ValueSet/234").getName());
     // the core copy isn't the default any more, but a reference that names its version still gets it

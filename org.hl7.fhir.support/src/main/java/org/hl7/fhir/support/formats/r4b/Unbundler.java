@@ -29,9 +29,6 @@ package org.hl7.fhir.support.formats.r4b;
   
  */
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4b.formats.JsonParser;
 import org.hl7.fhir.r4b.model.Bundle;
@@ -39,7 +36,9 @@ import org.hl7.fhir.r4b.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
 
 @Deprecated(forRemoval = true)
 public class Unbundler {

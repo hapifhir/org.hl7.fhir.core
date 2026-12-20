@@ -1,6 +1,5 @@
 package org.hl7.fhir.support.packages;
 
-import net.sourceforge.plantuml.abel.LinkStrategy;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
@@ -15,8 +14,8 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
 import java.util.stream.Stream;
+import java.util.*;
 
 public class TemplatePackageWrangler {
 

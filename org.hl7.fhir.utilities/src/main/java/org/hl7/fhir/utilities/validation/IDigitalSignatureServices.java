@@ -1,9 +1,9 @@
 package org.hl7.fhir.utilities.validation;
 
-import java.io.IOException;
-
 import org.hl7.fhir.utilities.json.JsonException;
 import org.hl7.fhir.utilities.json.model.JsonObject;
+
+import java.io.IOException;
 
 public interface IDigitalSignatureServices {
 

@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv43_N;
 
-import javax.annotation.Nonnull;
-
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_43_N;
 import org.hl7.fhir.convertors.context.ConversionContext43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.BackboneElement43_N;
@@ -9,6 +7,8 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.Element43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.Type43_N;
 import org.hl7.fhir.convertors.conv43_N.resources43_N.Resource43_N;
 import org.hl7.fhir.exceptions.FHIRException;
+
+import javax.annotation.Nonnull;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

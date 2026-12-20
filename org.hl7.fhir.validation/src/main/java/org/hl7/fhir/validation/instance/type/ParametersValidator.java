@@ -188,6 +188,10 @@ public class ParametersValidator extends BaseValidator {
     String type = parameter.hasChild("value") ? parameter.getNamedChild("value").fhirType() : null;
     String rType = parameter.hasChild("resource") ? parameter.getNamedChild("resource").fhirType() : null;
 
+    if (name == null) {
+      return true; // Parameters.parameter.name is 1..1; the structural cardinality check reports it
+    }
+
     ParamRule rule = PARAM_RULES.get(name);
     if (rule == null) {
       return true; // unknown parameter, nothing to validate
@@ -195,15 +199,15 @@ public class ParametersValidator extends BaseValidator {
 
     switch (rule.kind) {
       case VALUE:
-        if (hint(errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack, type != null, I18nConstants.PARAMETERS_STD_NO_VALUE, name)) {
+        if (hint(valContext.getFrame(), errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack, type != null, I18nConstants.PARAMETERS_STD_NO_VALUE, name)) {
           String typeList = CommaSeparatedStringBuilder.join2(", ", " or ", rule.types);
-          hintPlural(errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack,
+          hintPlural(valContext.getFrame(), errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack,
             Utilities.existsInList(type, rule.types), rule.types.length,
             I18nConstants.PARAMETERS_STD_WRONG_TYPE, name, type, typeList);
         }
         break;
       case RESOURCE:
-        if (hint(errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack, rType != null, I18nConstants.PARAMETERS_STD_NO_RESOURCE, name)) {
+        if (hint(valContext.getFrame(), errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack, rType != null, I18nConstants.PARAMETERS_STD_NO_RESOURCE, name)) {
           String typeList = CommaSeparatedStringBuilder.join2(", ", " or ", rule.types);
           boolean bok = false;
           for (String t : rule.types) {
@@ -212,7 +216,7 @@ public class ParametersValidator extends BaseValidator {
               break;
             }
           }
-          hintPlural(errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack,
+          hintPlural(valContext.getFrame(), errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack,
             bok, rule.types.length,
             I18nConstants.PARAMETERS_STD_RES_WRONG_TYPE, name, rType, typeList);
         }
@@ -220,12 +224,12 @@ public class ParametersValidator extends BaseValidator {
       case MIXED:
         if (type != null) {
           String typeList = CommaSeparatedStringBuilder.join2(", ", " or ", rule.types);
-          hintPlural(errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack,
+          hintPlural(valContext.getFrame(), errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack,
             Utilities.existsInList(type, rule.types), rule.types.length,
             I18nConstants.PARAMETERS_STD_WRONG_TYPE, name, type, typeList);
         } else if (rType != null && ( rType.equals("Resource") || rType.equals("Parameters"))) {
           String typeList = CommaSeparatedStringBuilder.join2(", ", " or ", rule.types);
-          hintPlural(errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack,
+          hintPlural(valContext.getFrame(), errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack,
             Utilities.existsInList(type, rule.types), rule.types.length,
             I18nConstants.PARAMETERS_STD_RES_WRONG_TYPE_MIXED, name, rType, typeList);
         } else {
@@ -238,13 +242,13 @@ public class ParametersValidator extends BaseValidator {
             }
           }
 
-          hintPlural(errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack,
+          hintPlural(valContext.getFrame(), errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack,
             bok, rule.types.length,
             I18nConstants.PARAMETERS_STD_RES_WRONG_TYPE_MIXED, name, rType, typeList);
         }
         break;
       case ANY_VALUE:
-        warning(errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack, type != null, I18nConstants.PARAMETERS_STD_NO_VALUE, name);
+        warning(valContext.getFrame(), errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack, type != null, I18nConstants.PARAMETERS_STD_NO_VALUE, name);
         break;
 
     }
