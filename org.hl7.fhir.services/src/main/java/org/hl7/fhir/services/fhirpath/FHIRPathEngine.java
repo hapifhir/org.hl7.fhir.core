@@ -130,6 +130,10 @@ public class FHIRPathEngine {
     /** every specialization in the context, for finding a type's descendants (see addTypeAndDescendents) */
     private List<StructureDefinition> specializations;
     private ContextUtilities cu;
+    /** for each type, the types it is or specialises, as is() finds them (see buildTypeHierarchy) */
+    private Map<String, Set<String>> ancestors = new HashMap<>();
+    /** the same, but not going past a primitive type, as as() and ofType() find them */
+    private Map<String, Set<String>> ancestorsToPrimitive = new HashMap<>();
   }
 
   public interface IDebugTracer {
@@ -428,6 +432,7 @@ public class FHIRPathEngine {
         }
       }
       a.cu = new ContextUtilities(worker);
+      buildTypeHierarchy(a);
       worker.storeAnalysis(this.getClass(), a, definitionsVersion);
     }
     analysis = a;
@@ -2943,6 +2948,41 @@ public class FHIRPathEngine {
   }
 
   /**
+   * Works out, once for the definitions in the context, the types each type is or specialises, as the walks in
+   * is(), as() and ofType() find them: the type's definition (fetchTypeDefinition), then up its base definitions.
+   * A type whose definition can't be fetched is left out, and walked when it's asked about (isOfResolvedType)
+   */
+  private void buildTypeHierarchy(FHIRPathAnalysis a) {
+    for (StructureDefinition t : a.specializations) {
+      String type = t.getType();
+      if (type == null || a.ancestors.containsKey(type)) {
+        continue;
+      }
+      try {
+        Set<String> all = new HashSet<>();
+        Set<String> toPrimitive = new HashSet<>();
+        Set<String> seen = new HashSet<>();
+        boolean pastPrimitive = false;
+        StructureDefinition sd = worker.fetchTypeDefinition(type);
+        while (sd != null && seen.add(sd.getUrl() + "|" + sd.getVersion())) {
+          all.add(sd.getType());
+          if (!pastPrimitive) {
+            toPrimitive.add(sd.getType());
+            pastPrimitive = sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE;
+          }
+          sd = profileUtilities.findProfile(sd.getBaseDefinitionElement(), sd);
+        }
+        if (!all.isEmpty()) {
+          a.ancestors.put(type, all);
+          a.ancestorsToPrimitive.put(type, toPrimitive);
+        }
+      } catch (Exception e) {
+        // left out (see above)
+      }
+    }
+  }
+
+  /**
    * Whether an item is of a type resolved by resolveTypeName, as ofType() and as decide it: a System type is a
    * System value of that type; a FHIR type is content of that type, or of a type derived from it (not going through
    * primitive types, unless throughPrimitives, as is does)
@@ -2965,6 +3005,11 @@ public class FHIRPathEngine {
     if (b.fhirType().equals(tnp)) {
       return true;
     }
+    Set<String> known = (throughPrimitives ? analysis.ancestors : analysis.ancestorsToPrimitive).get(b.fhirType());
+    if (known != null) {
+      return known.contains(tnp);
+    }
+    // a type the analysis doesn't know (e.g. its definition is ambiguous): walk it, as before
     StructureDefinition sd = worker.fetchTypeDefinition(b.fhirType());
     while (sd != null) {
       if (tnp.equals(sd.getType())) {
@@ -7176,18 +7221,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       if (ClassTypeInfo.isSystemValue(focus.get(0))) {
         return makeBoolean(false); // a System value isn't of a FHIR type (FHIR.string is not System.String)
       }
-      if (n.equals(focus.get(0).fhirType())) {
-        return makeBoolean(true);
-      } else {
-        StructureDefinition sd = worker.fetchTypeDefinition(focus.get(0).fhirType());
-        while (sd != null) {
-          if (n.equals(sd.getType())) {
-            return makeBoolean(true);
-          }
-          sd = profileUtilities.findProfile(sd.getBaseDefinitionElement(), sd);
-        }
-        return makeBoolean(false);
-      }
+      return makeBoolean(isOfResolvedType(focus.get(0), rtn, true));
     } else { 
       return makeBoolean(false);
     }
@@ -7219,20 +7253,8 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
           }
         }
 
-      } else if (tn.startsWith("FHIR.") && !ClassTypeInfo.isSystemValue(b)) {
-        String tnp = tn.substring(5);
-        if (b.fhirType().equals(tnp)) {
-          result.add(b);          
-        } else {
-          StructureDefinition sd = worker.fetchTypeDefinition(b.fhirType());
-          while (sd != null) {
-            if (tnp.equals(sd.getType())) {
-              result.add(b);
-              break;
-            }
-            sd = sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE ? null : profileUtilities.findProfile(sd.getBaseDefinitionElement(), sd);
-          }
-        }
+      } else if (tn.startsWith("FHIR.") && isOfResolvedType(b, tn, false)) {
+        result.add(b);
       }
     }
     return result;
@@ -7255,41 +7277,8 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
     
     for (Base b : focus) {
-      if (tn.startsWith("System.")) {
-        if (ClassTypeInfo.isSystemValue(b)) { 
-          if (b.hasType(tn.substring(7))) {
-            result.add(b);
-          }
-        }
-
-      } else if (tn.startsWith("FHIR.") && !ClassTypeInfo.isSystemValue(b)) {
-        String tnp = tn.substring(5);
-        if (b.fhirType().equals(tnp)) {
-          result.add(b);          
-        } else {
-          StructureDefinition sd = worker.fetchTypeDefinition(b.fhirType());
-          while (sd != null) {
-            if (tnp.equals(sd.getType())) {
-              result.add(b);
-              break;
-            }
-            sd = sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE ? null : profileUtilities.findProfile(sd.getBaseDefinitionElement(), sd);
-          }
-        }
-      } else if (tn.startsWith("CDA.")) {
-        String tnp = Utilities.pathURL(Constants.NS_CDA_ROOT, "StructureDefinition", tn.substring(4));
-        if (b.fhirType().equals(tnp)) {
-          result.add(b);          
-        } else {
-          StructureDefinition sd = worker.fetchTypeDefinition(b.fhirType());
-          while (sd != null) {
-            if (tnp.equals(sd.getType())) {
-              result.add(b);
-              break;
-            }
-            sd = sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE ? null : profileUtilities.findProfile(sd.getBaseDefinitionElement(), sd);
-          }
-        }
+      if (isOfResolvedType(b, tn, false)) {
+        result.add(b);
       }
     }
     return result;
