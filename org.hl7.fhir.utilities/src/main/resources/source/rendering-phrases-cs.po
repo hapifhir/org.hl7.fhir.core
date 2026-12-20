@@ -5206,7 +5206,7 @@ msgstr "Verze FHIR"
 # SDR_VER_RANGE_SFX
 #: SDR_VER_RANGE_SFX
 msgctxt "SDR_VER_RANGE_SFX"
-msgid "-- no content: do not translate #193 --"
+msgid "-- no content: do not translate #13 --"
 msgstr ""
 
 # SDR_VER_TO_PFX
@@ -5217,7 +5217,7 @@ msgstr "Verze FHIR do"
 # SDR_VER_TO_SFX
 #: SDR_VER_TO_SFX
 msgctxt "SDR_VER_TO_SFX"
-msgid "-- no content: do not translate #194 --"
+msgid "-- no content: do not translate #14 --"
 msgstr ""
 
 # SDR_VER_UNK
@@ -7263,6 +7263,11 @@ msgstr "Tato sada hodnot obsahuje alespoň {0} konceptů"
 msgid "This include specifies a hierarchy for when value sets are generated for use in a User Interface. The expansion contains this structure:"
 msgstr "Toto zahrnutí určuje hierarchii pro generování sad hodnot pro použití v uživatelském rozhraní. Expanze obsahuje tuto strukturu:"
 
+# VALUE_SET_CS_DISPLAY
+#: VALUE_SET_CS_DISPLAY
+msgid "CodeSystem display"
+msgstr ""
+
 # VALUE_SET_DANISH
 #: VALUE_SET_DANISH
 msgid "Danish"
@@ -7484,9 +7489,9 @@ msgstr "Loinc v"
 #: VALUE_SET_NEEDS_SUPPL
 msgid "This ValueSet requires the Code system Supplement"
 msgid_plural "This ValueSet requires the Code system Supplements"
-msgstr[0] "Tento ValueSet vyžaduje doplněk systému kódů"
-msgstr[1] "Tento ValueSet vyžaduje doplňky systému kódů"
-msgstr[2] "Tato sada hodnot vyžaduje doplňky číselníků"
+msgstr[0] "Tento ValueSet vyžaduje doplněk kódového systému"
+msgstr[1] "Tento ValueSet vyžaduje doplňky kódového systému"
+msgstr[2] "Tento ValueSet vyžaduje doplňky kódového systému"
 
 # VALUE_SET_NO
 #: VALUE_SET_NO
@@ -7647,6 +7652,16 @@ msgstr "Americká edice (s mapami ICD-10-CM)"
 #: VALUE_SET_UY
 msgid "Uruguay Edition"
 msgstr "Uruguayská edice"
+
+# VALUE_SET_VS_DISPLAY
+#: VALUE_SET_VS_DISPLAY
+msgid "ValueSet display"
+msgstr ""
+
+# VALUE_SET_VS_DISPLAY_LANG
+#: VALUE_SET_VS_DISPLAY_LANG
+msgid "ValueSet display ({0})"
+msgstr ""
 
 # VALUE_SET_WHERE
 #: VALUE_SET_WHERE

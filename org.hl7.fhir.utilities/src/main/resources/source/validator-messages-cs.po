@@ -318,8 +318,8 @@ msgstr "Algoritmus podpisu je ''EdDSA'', který je podle RFC 9864 zastaralý: ''
 
 # BUNDLE_SIGNATURE_CANON_DIFF
 #: BUNDLE_SIGNATURE_CANON_DIFF
-msgid "The canonicalization in the digital signature is {0} which doesn't match the value {1} found in the targetFormat"
-msgstr "Kanonikalizace v digitálním podpisu je {0}, což neodpovídá hodnotě {1} v targetFormat"
+msgid "The canonicalization in the digital signature is {0} which doesn''t match the value {1} found in the targetFormat"
+msgstr "!!Kanonikalizace v digitálním podpisu je {0}, což neodpovídá hodnotě {1} v targetFormat"
 
 # BUNDLE_SIGNATURE_CANON_ERROR
 #: BUNDLE_SIGNATURE_CANON_ERROR
@@ -330,6 +330,11 @@ msgstr "Chyba při zpracování targetFormat ''{0}'': {1}"
 #: BUNDLE_SIGNATURE_CERT_DETAILS
 msgid "Signing Certificate Details: Subject=''{0}'', Issuer=''{1}'', Serial=''{2}''"
 msgstr "Údaje podpisového certifikátu: subjekt=''{0}'', vydavatel=''{1}'', sériové číslo=''{2}''"
+
+# BUNDLE_SIGNATURE_CERT_NOT_VALIDATED
+#: BUNDLE_SIGNATURE_CERT_NOT_VALIDATED
+msgid "The signature verifies with the key in a certificate, but the certificate itself has not been validated: its chain of trust, validity period and revocation status are not checked, so what it says about who signed is an unverified claim"
+msgstr ""
 
 # BUNDLE_SIGNATURE_CERT_SOURCE
 #: BUNDLE_SIGNATURE_CERT_SOURCE
@@ -345,6 +350,31 @@ msgstr "Data podpisu nejsou platným obsahem base64, ale vypadají jako nativní
 #: BUNDLE_SIGNATURE_CRIT_UNKNOWN
 msgid "The signature''s header has the critical parameter ''{0}'', which the validator doesn''t process, so the signature can''t be checked"
 msgstr "Hlavička podpisu obsahuje kritický parametr ''{0}'', který validátor nezpracovává, a proto podpis nelze zkontrolovat"
+
+# BUNDLE_SIGNATURE_CSIG_FAIL
+#: BUNDLE_SIGNATURE_CSIG_FAIL
+msgid "The counter-signature (cSig) {0} by {1} is not valid: it was not made over this signature, or not with this key"
+msgstr ""
+
+# BUNDLE_SIGNATURE_CSIG_INCOMPLETE
+#: BUNDLE_SIGNATURE_CSIG_INCOMPLETE
+msgid "The counter-signature (cSig) can''t be checked: it needs a protected header and a signature"
+msgstr ""
+
+# BUNDLE_SIGNATURE_CSIG_INVALID
+#: BUNDLE_SIGNATURE_CSIG_INVALID
+msgid "The counter-signature (cSig) can''t be checked: {0}"
+msgstr ""
+
+# BUNDLE_SIGNATURE_CSIG_NO_KEY
+#: BUNDLE_SIGNATURE_CSIG_NO_KEY
+msgid "The counter-signature (cSig) can''t be checked: the key ''{0}'' was not found"
+msgstr ""
+
+# BUNDLE_SIGNATURE_CSIG_OK
+#: BUNDLE_SIGNATURE_CSIG_OK
+msgid "The counter-signature (cSig) {0} by {1} verified OK"
+msgstr ""
 
 # BUNDLE_SIGNATURE_DIGSIG_INVALID
 #: BUNDLE_SIGNATURE_DIGSIG_INVALID
@@ -438,10 +468,60 @@ msgstr "Nelze zpracovat certifikát X509: {0}"
 msgid "The entry {0} holds a Provenance that signs the Bundle. Signatures leave out the whole of such entries (so that adding a signature doesn''t change what the others signed), so nothing in this entry is covered by the signatures on the Bundle"
 msgstr "Položka {0} obsahuje Provenance, který podepisuje Bundle. Podpisy takové položky zcela vynechávají (aby přidání podpisu nezměnilo obsah podepsaný ostatními podpisy), takže nic v této položce není pokryto podpisy balíčku Bundle"
 
+# BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_SOME
+#: BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_SOME
+msgid "The entry {0} holds a Provenance that targets the Bundle (''#/'') but has no signature that can be checked. The application/jose+json signatures sign such entries, and the other signatures leave out the whole of them, so this entry is only covered by the application/jose+json signatures on the Bundle, and it signs nothing itself"
+msgstr ""
+
 # BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_UNSIGNED
 #: BUNDLE_SIGNATURE_ENTRY_NOT_COVERED_UNSIGNED
 msgid "The entry {0} holds a Provenance that targets the Bundle (''#/'') but has no signature that can be checked. Signatures leave out the whole of such entries, so nothing in this entry is covered by the signatures on the Bundle, and it signs nothing itself"
 msgstr "Položka {0} obsahuje Provenance, jehož cílem je Bundle (''#/''), ale nemá podpis, který lze zkontrolovat. Podpisy takové položky zcela vynechávají, takže nic v této položce není pokryto podpisy balíčku Bundle a sama nic nepodepisuje"
+
+# BUNDLE_SIGNATURE_ETSIU_ITEM_INVALID
+#: BUNDLE_SIGNATURE_ETSIU_ITEM_INVALID
+msgid "The signature''s unsigned properties (etsiU) are not valid: an item is not a JSON object"
+msgstr ""
+
+# BUNDLE_SIGNATURE_ETSIU_NOT_ARRAY
+#: BUNDLE_SIGNATURE_ETSIU_NOT_ARRAY
+msgid "The signature''s unsigned properties (etsiU) are not valid: etsiU is not an array"
+msgstr ""
+
+# BUNDLE_SIGNATURE_ETSIU_NOT_CHECKED
+#: BUNDLE_SIGNATURE_ETSIU_NOT_CHECKED
+msgid "The signature''s unsigned property {0} is not checked"
+msgstr ""
+
+# BUNDLE_SIGNATURE_ETSIU_NOT_VERIFIED
+#: BUNDLE_SIGNATURE_ETSIU_NOT_VERIFIED
+msgid "The signature''s unsigned properties (etsiU), and any counter-signatures in them, are not checked, because {0}"
+msgstr ""
+
+# BUNDLE_SIGNATURE_ETSIU_REASON_ERROR
+#: BUNDLE_SIGNATURE_ETSIU_REASON_ERROR
+msgid "checking the signature they belong to failed with an error"
+msgstr ""
+
+# BUNDLE_SIGNATURE_ETSIU_REASON_INVALID
+#: BUNDLE_SIGNATURE_ETSIU_REASON_INVALID
+msgid "the signature they belong to could not be processed"
+msgstr ""
+
+# BUNDLE_SIGNATURE_ETSIU_REASON_NO_CANON
+#: BUNDLE_SIGNATURE_ETSIU_REASON_NO_CANON
+msgid "the canonicalization of the signature they belong to is not known"
+msgstr ""
+
+# BUNDLE_SIGNATURE_ETSIU_REASON_NO_KEY
+#: BUNDLE_SIGNATURE_ETSIU_REASON_NO_KEY
+msgid "no key was found to verify the signature they belong to"
+msgstr ""
+
+# BUNDLE_SIGNATURE_ETSIU_REASON_PAYLOAD
+#: BUNDLE_SIGNATURE_ETSIU_REASON_PAYLOAD
+msgid "the content the signature covers could not be built"
+msgstr ""
 
 # BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND
 #: BUNDLE_SIGNATURE_HEADER_CERT_NOT_FOUND
@@ -484,6 +564,31 @@ msgctxt "BUNDLE_SIGNATURE_HEADER_X509_ERROR"
 msgid "Unable to parse X509 Certificate: {0}"
 msgstr "Nelze zpracovat certifikát X509: {0}"
 
+# BUNDLE_SIGNATURE_JADES_GENERAL
+#: BUNDLE_SIGNATURE_JADES_GENERAL
+msgid "The signature is a JWS in the general JSON serialization, which is not supported: only the flattened serialization is (the JAdES proposal, for discussion)"
+msgstr ""
+
+# BUNDLE_SIGNATURE_JADES_INCOMPLETE
+#: BUNDLE_SIGNATURE_JADES_INCOMPLETE
+msgid "The signature is not a JWS in JSON serialization: it needs a protected header and a signature"
+msgstr ""
+
+# BUNDLE_SIGNATURE_JADES_INVALID
+#: BUNDLE_SIGNATURE_JADES_INVALID
+msgid "The signature is not a JWS in JSON serialization: {0}"
+msgstr ""
+
+# BUNDLE_SIGNATURE_JADES_NO_CANON
+#: BUNDLE_SIGNATURE_JADES_NO_CANON
+msgid "The signature''s header has no canonicalization (canon): a JWS in JSON serialization needs one (the JAdES proposal, for discussion)"
+msgstr ""
+
+# BUNDLE_SIGNATURE_JADES_SIGT
+#: BUNDLE_SIGNATURE_JADES_SIGT
+msgid "The signature''s header gives the signing time as sigT: JAdES V1.2.1 (and the JAdES proposal) use iat"
+msgstr ""
+
 # BUNDLE_SIGNATURE_JWS_PARTS
 #: BUNDLE_SIGNATURE_JWS_PARTS
 msgid "The signature data is not a JWS in compact form (header.payload.signature): it has {0} parts, so it can''t be checked"
@@ -506,8 +611,18 @@ msgstr "Data podpisu nejsou platným obsahem base64, a proto nelze podpis zkontr
 
 # BUNDLE_SIGNATURE_NOT_CHECKED_KIND
 #: BUNDLE_SIGNATURE_NOT_CHECKED_KIND
-msgid "The signature format ''{0}'' is not checked (known formats: application/jose and application/pkcs7-signature)"
-msgstr "Formát podpisu ''{0}'' se nekontroluje (známé formáty: application/jose a application/pkcs7-signature)"
+msgid "The signature format ''{0}'' is not checked (formats that are checked: application/jose, application/jose+json and application/pkcs7-signature)"
+msgstr "!!Formát podpisu ''{0}'' se nekontroluje (známé formáty: application/jose a application/pkcs7-signature)"
+
+# BUNDLE_SIGNATURE_NOT_VERIFIED_FORMAT
+#: BUNDLE_SIGNATURE_NOT_VERIFIED_FORMAT
+msgid "This signature has data in the format ''{0}'', which is not a format the validator knows. If it is a digital signature of the content, it has not been verified"
+msgstr ""
+
+# BUNDLE_SIGNATURE_NOT_VERIFIED_NO_FORMAT
+#: BUNDLE_SIGNATURE_NOT_VERIFIED_NO_FORMAT
+msgid "This signature has data but no sigFormat. If it is a digital signature of the content, it has not been verified"
+msgstr ""
 
 # BUNDLE_SIGNATURE_NO_SIG_FORMAT
 #: BUNDLE_SIGNATURE_NO_SIG_FORMAT
@@ -518,6 +633,36 @@ msgstr "Chybí hodnota sigFormat. Bez uvedeného formátu podpisu nelze podpis s
 #: BUNDLE_SIGNATURE_NO_WHEN
 msgid "There is no stated time in the signature"
 msgstr "V podpisu není uveden čas"
+
+# BUNDLE_SIGNATURE_OCCURRED_INVALID
+#: BUNDLE_SIGNATURE_OCCURRED_INVALID
+msgid "The Provenance''s occurredDateTime ''{0}'' is not an instant (a date and time with a time zone), so it cannot be compared with the time in the signature"
+msgstr ""
+
+# BUNDLE_SIGNATURE_OCCURRED_MISMATCH
+#: BUNDLE_SIGNATURE_OCCURRED_MISMATCH
+msgid "The time in the signature {0} is not the same as the Provenance''s occurredDateTime {1}"
+msgstr ""
+
+# BUNDLE_SIGNATURE_PATIENT_NOTES_EXCLUDED
+#: BUNDLE_SIGNATURE_PATIENT_NOTES_EXCLUDED
+msgid "This patient notes section (LOINC 51855-5, with the title ''{0}'') is left out when checking the signatures on the document, so nothing in it is covered by them. This is a proposal for discussion, not part of the FHIR specification"
+msgstr ""
+
+# BUNDLE_SIGNATURE_PATIENT_NOTES_NESTED
+#: BUNDLE_SIGNATURE_PATIENT_NOTES_NESTED
+msgid "This patient notes section (LOINC 51855-5) is inside another section, so it is signed like the rest of the document: only a patient notes section of the Composition itself is left out when checking the signatures. This is a proposal for discussion, not part of the FHIR specification"
+msgstr ""
+
+# BUNDLE_SIGNATURE_PATIENT_NOTES_SECTION_EXCLUDED
+#: BUNDLE_SIGNATURE_PATIENT_NOTES_SECTION_EXCLUDED
+msgid "This section is inside a patient notes section (LOINC 51855-5) that is left out when checking the signatures on the document, so nothing in it is covered by them either. This is a proposal for discussion, not part of the FHIR specification"
+msgstr ""
+
+# BUNDLE_SIGNATURE_PATIENT_NOTES_TITLE
+#: BUNDLE_SIGNATURE_PATIENT_NOTES_TITLE
+msgid "This patient notes section (LOINC 51855-5) is signed like the rest of the document: a patient notes section is only left out when checking the signatures if its title is ''{0}'' (in any case), and this one''s title is ''{1}''. This is a proposal for discussion, not part of the FHIR specification"
+msgstr ""
 
 # BUNDLE_SIGNATURE_PAYLOAD_BASE64_DIFF
 #: BUNDLE_SIGNATURE_PAYLOAD_BASE64_DIFF
@@ -667,8 +812,8 @@ msgstr "Signature.when ''{0}'' není platný časový okamžik, a proto jej nelz
 
 # BUNDLE_SIGNATURE_WHO_MISMATCH
 #: BUNDLE_SIGNATURE_WHO_MISMATCH
-msgid "The  Signature.who.identifier ''{0}'' does not match a subject value from the certificate (one of {1})"
-msgstr "Signature.who.identifier ''{0}'' neodpovídá žádné hodnotě subjektu z certifikátu (jedné z {1})"
+msgid "The signer''s identifier ''{0}'' (Signature.who, or the signing Provenance''s agent.who) does not match a subject value from the certificate (one of {1})"
+msgstr "!!Signature.who.identifier ''{0}'' neodpovídá žádné hodnotě subjektu z certifikátu (jedné z {1})"
 
 # BUNDLE_SIGNATURE_WHO_NOT_IN_CERT
 #: BUNDLE_SIGNATURE_WHO_NOT_IN_CERT
@@ -682,8 +827,13 @@ msgstr "Pro identifikaci podepisujícího není poskytnut digitální podpis ani
 
 # BUNDLE_SIGNATURE_WHO_RECOMMENDED
 #: BUNDLE_SIGNATURE_WHO_RECOMMENDED
-msgid "A certificate subject identifier should also be found in Signature.who.identifier (one of {0})"
-msgstr "Identifikátor subjektu certifikátu by měl být uveden také v Signature.who.identifier (jedna z hodnot {0})"
+msgid "The signer should be identified (in the signing Provenance''s agent.who.identifier, or Signature.who.identifier) by a certificate subject identifier (one of {0})"
+msgstr "!!Identifikátor subjektu certifikátu by měl být uveden také v Signature.who.identifier (jedna z hodnot {0})"
+
+# BUNDLE_SIGNATURE_WORK_IN_PROGRESS
+#: BUNDLE_SIGNATURE_WORK_IN_PROGRESS
+msgid "Signature Verification is a work in progress. Feedback welcome at https://chat.fhir.org/#narrow/channel/179247-Security-and-Privacy/topic/Signature/with/524324965"
+msgstr ""
 
 # Bad_file_path_error
 #: Bad_file_path_error
@@ -1138,6 +1288,11 @@ msgstr "Doplňky CodeSystem by neměly uvádět sadu hodnot všech kódů; pokud
 #: CODESYSTEM_CS_SUPP_CANT_CHECK
 msgid "CodeSystem {0} cannot be found, so can''t check if concepts are valid"
 msgstr "CodeSystem {0} nelze najít, a proto nelze ověřit platnost konceptů"
+
+# CODESYSTEM_CS_SUPP_CASE_SENSITIVE
+#: CODESYSTEM_CS_SUPP_CASE_SENSITIVE
+msgid "The supplement ''{0}'' declares caseSensitive = {1}, which does not match the base code system ''{2}'' (caseSensitive = {3})"
+msgstr ""
 
 # CODESYSTEM_CS_SUPP_EXT_CODE_NOT_RESERVED
 #: CODESYSTEM_CS_SUPP_EXT_CODE_NOT_RESERVED
@@ -1856,6 +2011,11 @@ msgstr "Neodpovídá řezu ''{0}'' (diskriminátor: {1})"
 msgid "Duplicate Resource {0} of type {3} (existing version {2}, new version {1})"
 msgstr "Duplicitní zdroj {0} typu {3} (existující verze {2}, nová verze {1})"
 
+# ECL_TOO_COSTLY_TIME
+#: ECL_TOO_COSTLY_TIME
+msgid "The ECL expression took too long to evaluate (>{0}sec): ''{1}''"
+msgstr ""
+
 # ECOSYSTEM_SERVER_UNAVAILABLE
 #: ECOSYSTEM_SERVER_UNAVAILABLE
 msgid "''{0}'' could not be looked for on the server in the terminology ecosystem that provides it: {1}"
@@ -2163,6 +2323,11 @@ msgstr "Rozšíření ''{0}'' se nesmí použít jako extension (jde o modifierE
 msgid "The Extension ''{0}'' must not be used as a modifierExtension (it''s a regular extension)"
 msgstr "Rozšíření ''{0}'' se nesmí použít jako modifierExtension (jde o běžné rozšíření)"
 
+# Extension_EXT_Replaced
+#: Extension_EXT_Replaced
+msgid "The extension {0} has been replaced by {1}, and is no longer defined. Use {1} instead"
+msgstr ""
+
 # Extension_EXT_Simple_ABSENT
 #: Extension_EXT_Simple_ABSENT
 msgid "The Extension ''{0}'' definition is for a simple extension, so it must contain a value"
@@ -2268,6 +2433,11 @@ msgstr "Chyba při vyhodnocování výrazu FHIRPath: Nelze porovnat hodnoty typu
 msgid "Error evaluating FHIRPath expression: Check failed with message ''{0}''"
 msgstr "Chyba při vyhodnocování výrazu FHIRPath: Kontrola selhala se zprávou ''{0}''"
 
+# FHIRPATH_CHECK_TIMEOUT
+#: FHIRPATH_CHECK_TIMEOUT
+msgid "Error checking FHIRPath expression: checking its types didn''t finish within {0} seconds"
+msgstr ""
+
 # FHIRPATH_CHOICE_NO_TYPE_SPECIFIER
 #: FHIRPATH_CHOICE_NO_TYPE_SPECIFIER
 msgid "The expression ''{0}'' refers to an element that is a choice, but doesn''t have an .ofType() so that SQL view runners can pre-determine the full element name"
@@ -2341,7 +2511,7 @@ msgstr "Diskriminátor ''{0}'' na ''{2}'' nalezený v definicích nelze rozliši
 # FHIRPATH_DISCRIMINATOR_MULTIPLE_PROFILES
 #: FHIRPATH_DISCRIMINATOR_MULTIPLE_PROFILES
 msgctxt "FHIRPATH_DISCRIMINATOR_MULTIPLE_PROFILES"
-msgid "-- no content: do not translate #195 --"
+msgid "-- no content: do not translate #15 --"
 msgid_plural "Error in discriminator at {1}: no children, {0} type profiles"
 msgstr[0] ""
 msgstr[1] "Chyba v diskriminátoru na {1}: žádné podřízené elementy, {0} profily typu"
@@ -2350,7 +2520,7 @@ msgstr[2] "Chyba v diskriminátoru na {1}: žádné podřízené elementy, {0} p
 # FHIRPATH_DISCRIMINATOR_MULTIPLE_TYPES
 #: FHIRPATH_DISCRIMINATOR_MULTIPLE_TYPES
 msgctxt "FHIRPATH_DISCRIMINATOR_MULTIPLE_TYPES"
-msgid "-- no content: do not translate #196 --"
+msgid "-- no content: do not translate #16 --"
 msgid_plural "Error in discriminator at {1}: no children, {0} types"
 msgstr[0] ""
 msgstr[1] "Chyba v diskriminátoru na {1}: žádné podřízené elementy, {0} typy"
@@ -2374,7 +2544,7 @@ msgstr "Neplatné použití ofType() v diskriminátoru – typ nemá kód na {0}
 # FHIRPATH_DISCRIMINATOR_RESOLVE_MULTIPLE_TYPES
 #: FHIRPATH_DISCRIMINATOR_RESOLVE_MULTIPLE_TYPES
 msgctxt "FHIRPATH_DISCRIMINATOR_RESOLVE_MULTIPLE_TYPES"
-msgid "-- no content: do not translate #197 --"
+msgid "-- no content: do not translate #17 --"
 msgid_plural "Invalid use of resolve() in discriminator - {0} possible types on {1} (can only be one)"
 msgstr[0] ""
 msgstr[1] "Neplatné použití resolve() v diskriminátoru – {0} možné typy na {1} (smí být pouze jeden)"
@@ -2428,7 +2598,7 @@ msgstr "Chyba při vyhodnocování výrazu FHIRPath: Sada hodnot ''{1}'' zadaná
 # FHIRPATH_FOCUS
 #: FHIRPATH_FOCUS
 msgctxt "FHIRPATH_FOCUS"
-msgid "-- no content: do not translate #198 --"
+msgid "-- no content: do not translate #18 --"
 msgid_plural "Error evaluating FHIRPath expression: focus for {1} can only have one value, but has {0} values"
 msgstr[0] ""
 msgstr[1] "Chyba při vyhodnocování výrazu FHIRPath: Kontext pro {1} smí mít pouze jednu hodnotu, ale má {0} hodnoty"
@@ -2447,7 +2617,7 @@ msgstr "Typ {0} není platný"
 # FHIRPATH_LEFT_VALUE
 #: FHIRPATH_LEFT_VALUE
 msgctxt "FHIRPATH_LEFT_VALUE"
-msgid "-- no content: do not translate #199 --"
+msgid "-- no content: do not translate #19 --"
 msgid_plural "Error evaluating FHIRPath expression: left operand to {1} can only have 1 value, but has {0} values ({2})"
 msgstr[0] ""
 msgstr[1] "Chyba při vyhodnocování výrazu FHIRPath: Levý operand pro {1} smí mít pouze jednu hodnotu, ale má {0} hodnoty ({2})"
@@ -2521,7 +2691,7 @@ msgstr "Chyba při vyhodnocování výrazu FHIRPath: Funkci {0} lze použít pou
 # FHIRPATH_PARAMETER_CARD
 #: FHIRPATH_PARAMETER_CARD
 msgctxt "FHIRPATH_PARAMETER_CARD"
-msgid "-- no content: do not translate #200 --"
+msgid "-- no content: do not translate #20 --"
 msgid_plural "Error evaluating FHIRPath expression: parameter {1} can only have one value, but has {0} values"
 msgstr[0] ""
 msgstr[1] "Chyba při vyhodnocování výrazu FHIRPath: Parametr {1} smí mít pouze jednu hodnotu, ale má {0} hodnoty"
@@ -2563,7 +2733,7 @@ msgstr "Problém s použitím resolve() – profil {0} na {1} nebylo možné roz
 # FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGET
 #: FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGET
 msgctxt "FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGET"
-msgid "-- no content: do not translate #201 --"
+msgid "-- no content: do not translate #21 --"
 msgid_plural "Invalid use of resolve() in discriminator - {0} possible target type profiles on {1} (can only be one)"
 msgstr[0] ""
 msgstr[1] "Neplatné použití resolve() v diskriminátoru – {0} možné profily cílového typu na {1} (smí být pouze jeden)"
@@ -2572,7 +2742,7 @@ msgstr[2] "Neplatné použití resolve() v diskriminátoru – {0} možných pro
 # FHIRPATH_RIGHT_VALUE
 #: FHIRPATH_RIGHT_VALUE
 msgctxt "FHIRPATH_RIGHT_VALUE"
-msgid "-- no content: do not translate #202 --"
+msgid "-- no content: do not translate #22 --"
 msgid_plural "Error evaluating FHIRPath expression: right operand to {1} can only have 1 value, but has {0} values"
 msgstr[0] ""
 msgstr[1] "Chyba při vyhodnocování výrazu FHIRPath: Pravý operand pro {1} smí mít pouze jednu hodnotu, ale má {0} hodnoty"
@@ -2652,6 +2822,11 @@ msgstr "Chyba při vyhodnocování výrazu FHIRPath: Typ parametru {2} není pov
 #: FHIR_RESOURCE_ID_CANT_BE_EXTENDED
 msgid "Extensions are not allowed on Resource.id (''{0}'')"
 msgstr "Rozšíření nejsou povolena na Resource.id (''{0}'')"
+
+# FILTER_CODE_NOT_IN_VALUE_SET
+#: FILTER_CODE_NOT_IN_VALUE_SET
+msgid "Code ''{0}'' is not in the value set"
+msgstr ""
 
 # FILTER_NOT_UNDERSTOOD
 #: FILTER_NOT_UNDERSTOOD
@@ -3584,7 +3759,7 @@ msgstr "Reference na stažený {2} {0} z {1}"
 # MULTIPLE_LOGICAL_MODELS
 #: MULTIPLE_LOGICAL_MODELS
 msgctxt "MULTIPLE_LOGICAL_MODELS"
-msgid "-- no content: do not translate #203 --"
+msgid "-- no content: do not translate #23 --"
 msgid_plural "{0} Logical Models found in supplied profiles, so unable to parse logical model (can only be one, found {1})"
 msgstr[0] ""
 msgstr[1] "V poskytnutých profilech nalezeny {0} logické modely, a proto nelze zpracovat logický model (smí být pouze jeden, nalezeno {1})"
@@ -3852,8 +4027,13 @@ msgstr "Kód LOINC {0} je určen pro kódovaný výsledek (škála {1}), takže 
 
 # OBSERVATION_LOINC_SCALE_DOC
 #: OBSERVATION_LOINC_SCALE_DOC
-msgid "The LOINC code {0} is for a document (scale Doc): a document goes in a DocumentReference, not in the value of an Observation"
-msgstr "Kód LOINC {0} je určen pro dokument (škála Doc): dokument patří do DocumentReference, nikoli do hodnoty Observation"
+msgid "The LOINC code {0} is for a document (scale Doc): a document goes in a DocumentReference, not in the value of an Observation (as a {1})"
+msgstr "!!Kód LOINC {0} je určen pro dokument (škála Doc): dokument patří do DocumentReference, nikoli do hodnoty Observation"
+
+# OBSERVATION_LOINC_SCALE_DOC_SHORT
+#: OBSERVATION_LOINC_SCALE_DOC_SHORT
+msgid "The LOINC code {0} is for a document (scale Doc): if the observation carries the report, the value should be the whole text of the report, but this {1} is a single short line of text, which doesn''t look like one"
+msgstr ""
 
 # OBSERVATION_LOINC_SCALE_NAR
 #: OBSERVATION_LOINC_SCALE_NAR
@@ -4655,7 +4835,7 @@ msgstr "S tímto linkId je povolena pouze jedna položka odpovědi"
 # Questionnaire_QR_Item_OnlyOneI
 #: Questionnaire_QR_Item_OnlyOneI
 msgctxt "Questionnaire_QR_Item_OnlyOneI"
-msgid "-- no content: do not translate #204 --"
+msgid "-- no content: do not translate #24 --"
 msgid_plural "Only one response item with the linkId {1} allowed - found {0} items"
 msgstr[0] ""
 msgstr[1] "S linkId {1} je povolena pouze jedna položka odpovědi – nalezeny {0} položky"
@@ -4774,10 +4954,235 @@ msgstr "Typ ''{2}'' není platným cílem elementu {0} (musí být {1})"
 msgid "Fetching ''{0}'' failed. System details: {1}: {2}"
 msgstr "Načtení ''{0}'' selhalo. Systémové podrobnosti: {1}: {2}"
 
+# REGEX_CHECKS_STOPPED
+#: REGEX_CHECKS_STOPPED
+msgid "The regexes after this point are not checked for portability or catastrophic backtracking: the regexes already checked took too much work to analyse"
+msgstr ""
+
+# REGEX_ENGINES_JAVA_JS_NET
+#: REGEX_ENGINES_JAVA_JS_NET
+msgid "Java, JavaScript, .NET"
+msgstr ""
+
+# REGEX_ENGINES_JAVA_JS_RE2
+#: REGEX_ENGINES_JAVA_JS_RE2
+msgid "Java, JavaScript, RE2 (Go, re2js)"
+msgstr ""
+
+# REGEX_ENGINES_JS
+#: REGEX_ENGINES_JS
+msgid "JavaScript"
+msgstr ""
+
+# REGEX_ENGINES_JS_FLAGS
+#: REGEX_ENGINES_JS_FLAGS
+msgid "JavaScript, and they can change whether it''s case-sensitive and single line, as FHIRPath requires"
+msgstr ""
+
+# REGEX_ENGINES_JS_PYTHON
+#: REGEX_ENGINES_JS_PYTHON
+msgid "JavaScript, Python"
+msgstr ""
+
+# REGEX_ENGINES_JS_PYTHON_BEFORE_314
+#: REGEX_ENGINES_JS_PYTHON_BEFORE_314
+msgid "JavaScript, Python before 3.14"
+msgstr ""
+
+# REGEX_ENGINES_JS_RE2_PYTHON_BEFORE_311
+#: REGEX_ENGINES_JS_RE2_PYTHON_BEFORE_311
+msgid "JavaScript, RE2 (Go, re2js), Python before 3.11"
+msgstr ""
+
+# REGEX_ENGINES_NOT_JAVA
+#: REGEX_ENGINES_NOT_JAVA
+msgid "engines other than Java"
+msgstr ""
+
+# REGEX_ENGINES_NOT_JAVA_PCRE
+#: REGEX_ENGINES_NOT_JAVA_PCRE
+msgid "most engines other than Java and PCRE, which don''t support it or read it differently"
+msgstr ""
+
+# REGEX_ENGINES_NOT_PCRE
+#: REGEX_ENGINES_NOT_PCRE
+msgid "most engines other than PCRE"
+msgstr ""
+
+# REGEX_ENGINES_PYTHON
+#: REGEX_ENGINES_PYTHON
+msgid "Python, which only has (?P<..>)"
+msgstr ""
+
+# REGEX_ENGINES_RE2
+#: REGEX_ENGINES_RE2
+msgid "RE2 (Go, re2js)"
+msgstr ""
+
+# REGEX_ENGINES_RE2_OLD_JS
+#: REGEX_ENGINES_RE2_OLD_JS
+msgid "RE2 (Go, re2js), older JavaScript engines"
+msgstr ""
+
+# REGEX_ENGINES_RE2_PYTHON
+#: REGEX_ENGINES_RE2_PYTHON
+msgid "RE2 (Go, re2js), Python"
+msgstr ""
+
+# REGEX_FEATURES_MORE
+#: REGEX_FEATURES_MORE
+msgid "{0}; and {1} more"
+msgstr ""
+
+# REGEX_FEATURE_ANCHOR
+#: REGEX_FEATURE_ANCHOR
+msgid "the anchor \\{0}"
+msgstr ""
+
+# REGEX_FEATURE_ATOMIC_GROUP
+#: REGEX_FEATURE_ATOMIC_GROUP
+msgid "an atomic group"
+msgstr ""
+
+# REGEX_FEATURE_BACKREFERENCE
+#: REGEX_FEATURE_BACKREFERENCE
+msgid "a backreference (\\{0})"
+msgstr ""
+
+# REGEX_FEATURE_CHARACTERS_NOT_KNOWN
+#: REGEX_FEATURE_CHARACTERS_NOT_KNOWN
+msgid "{0}, and the check does not work out all the characters that matches"
+msgstr ""
+
+# REGEX_FEATURE_CLASS_INTERSECTION
+#: REGEX_FEATURE_CLASS_INTERSECTION
+msgid "character class intersection (&&)"
+msgstr ""
+
+# REGEX_FEATURE_COMMENT_GROUP
+#: REGEX_FEATURE_COMMENT_GROUP
+msgid "a comment group"
+msgstr ""
+
+# REGEX_FEATURE_ENGINES
+#: REGEX_FEATURE_ENGINES
+msgid "{0} ({1})"
+msgstr ""
+
+# REGEX_FEATURE_ESCAPE
+#: REGEX_FEATURE_ESCAPE
+msgid "the escape \\{0}"
+msgstr ""
+
+# REGEX_FEATURE_INLINE_FLAGS
+#: REGEX_FEATURE_INLINE_FLAGS
+msgid "inline flags"
+msgstr ""
+
+# REGEX_FEATURE_JAVA_CLASS
+#: REGEX_FEATURE_JAVA_CLASS
+msgid "a Java character class (\\{0}'{'{1}'}')"
+msgstr ""
+
+# REGEX_FEATURE_LOOKAHEAD
+#: REGEX_FEATURE_LOOKAHEAD
+msgid "lookahead"
+msgstr ""
+
+# REGEX_FEATURE_LOOKBEHIND
+#: REGEX_FEATURE_LOOKBEHIND
+msgid "lookbehind"
+msgstr ""
+
+# REGEX_FEATURE_NAMED_BACKREFERENCE
+#: REGEX_FEATURE_NAMED_BACKREFERENCE
+msgid "a named backreference (\\k<..>)"
+msgstr ""
+
+# REGEX_FEATURE_NAMED_GROUP
+#: REGEX_FEATURE_NAMED_GROUP
+msgid "a named group ((?<..>))"
+msgstr ""
+
+# REGEX_FEATURE_NESTED_CLASS
+#: REGEX_FEATURE_NESTED_CLASS
+msgid "a character class inside a character class (union or intersection)"
+msgstr ""
+
+# REGEX_FEATURE_NESTED_QUANTIFIERS
+#: REGEX_FEATURE_NESTED_QUANTIFIERS
+msgid "nested quantifiers (a repeated item inside a repeated group, with nothing to tell the repetitions apart)"
+msgstr ""
+
+# REGEX_FEATURE_OVERLAPPING_ALTERNATIVES
+#: REGEX_FEATURE_OVERLAPPING_ALTERNATIVES
+msgid "a repeated group whose alternatives can match the same text"
+msgstr ""
+
+# REGEX_FEATURE_PCRE_GROUP
+#: REGEX_FEATURE_PCRE_GROUP
+msgid "a PCRE group ((?{0}..))"
+msgstr ""
+
+# REGEX_FEATURE_POSSESSIVE
+#: REGEX_FEATURE_POSSESSIVE
+msgid "a possessive quantifier"
+msgstr ""
+
+# REGEX_FEATURE_PYTHON_NAMED_GROUP
+#: REGEX_FEATURE_PYTHON_NAMED_GROUP
+msgid "a Python-style named group ((?P<..>))"
+msgstr ""
+
+# REGEX_FEATURE_QUOTING
+#: REGEX_FEATURE_QUOTING
+msgid "\\Q..\\E quoting"
+msgstr ""
+
+# REGEX_FEATURE_TOO_COMPLEX
+#: REGEX_FEATURE_TOO_COMPLEX
+msgid "a structure that is too complex to check for catastrophic backtracking"
+msgstr ""
+
+# REGEX_FEATURE_TOO_DEEP
+#: REGEX_FEATURE_TOO_DEEP
+msgid "more than {0} levels of nested groups (too many to check for catastrophic backtracking)"
+msgstr ""
+
+# REGEX_FEATURE_TOO_LONG
+#: REGEX_FEATURE_TOO_LONG
+msgid "more than {0} characters (too long to check for catastrophic backtracking)"
+msgstr ""
+
+# REGEX_MALICIOUS
+#: REGEX_MALICIOUS
+msgid "The regex ''{0}'' uses {1}, which some regex engines interpret as malicious content"
+msgstr ""
+
+# REGEX_MALICIOUS_NOT_PORTABLE
+#: REGEX_MALICIOUS_NOT_PORTABLE
+msgid "The regex ''{0}'' uses {1}, which some regex engines interpret as malicious content. It also uses {2}, which some regex engines reject, ignore or read differently"
+msgstr ""
+
 # REGEX_MATCH_TIMED_OUT
 #: REGEX_MATCH_TIMED_OUT
 msgid "The regex ''{0}'' could not be executed"
 msgstr "Regulární výraz ''{0}'' nelze provést"
+
+# REGEX_NOT_CHECKED
+#: REGEX_NOT_CHECKED
+msgid "The regex ''{0}'' could not be checked for catastrophic backtracking, because it uses {1}"
+msgstr ""
+
+# REGEX_NOT_CHECKED_NOT_PORTABLE
+#: REGEX_NOT_CHECKED_NOT_PORTABLE
+msgid "The regex ''{0}'' uses {2}, which some regex engines reject, ignore or read differently. It could not be checked for catastrophic backtracking, because it also uses {1}"
+msgstr ""
+
+# REGEX_NOT_PORTABLE
+#: REGEX_NOT_PORTABLE
+msgid "The regex ''{0}'' uses {1}, which some regex engines reject, ignore or read differently"
+msgstr ""
 
 # REQUEST_TOO_COSTLY_TIME
 #: REQUEST_TOO_COSTLY_TIME
@@ -5284,8 +5689,13 @@ msgstr "Profil pevně stanoví kód LOINC {0}, který je určen pro kódovaný v
 
 # SD_LOINC_SCALE_DOC
 #: SD_LOINC_SCALE_DOC
-msgid "The profile fixes the LOINC code {0}, which is for a document (scale Doc), but allows a value: a document goes in a DocumentReference, not in the value of an Observation"
-msgstr "Profil pevně stanoví kód LOINC {0}, který je určen pro dokument (škála Doc), ale povoluje hodnotu: dokument patří do DocumentReference, nikoli do hodnoty Observation"
+msgid "The profile fixes the LOINC code {0}, which is for a document (scale Doc), but only allows a value that is a {1}: a document goes in a DocumentReference, not in the value of an Observation (a string or markdown value can carry the text of the report)"
+msgstr "!!Profil pevně stanoví kód LOINC {0}, který je určen pro dokument (škála Doc), ale povoluje hodnotu: dokument patří do DocumentReference, nikoli do hodnoty Observation"
+
+# SD_LOINC_SCALE_DOC_MIXED
+#: SD_LOINC_SCALE_DOC_MIXED
+msgid "The profile fixes the LOINC code {0}, which is for a document (scale Doc). A value that is a {1} is fine for that (a string or markdown value can carry the text of the report), but the profile also allows a value that is a {2}: a document goes in a DocumentReference, not in the value of an Observation"
+msgstr ""
 
 # SD_LOINC_SCALE_NAR
 #: SD_LOINC_SCALE_NAR
@@ -5571,6 +5981,31 @@ msgstr "Typ ''{0}'' na {3} odkazuje na ''{1}'', který vyžaduje parametr typu '
 #: SD_TYPE_SLICER_PARTIAL_CONSTRAINT
 msgid "The {0} on the type slicer {1} applies to all its slices, but it only makes sense for some of its types, so it has no effect on the slices for {2}"
 msgstr "{0} na definici dělení podle typu {1} platí pro všechny její řezy, ale dává smysl jen pro některé typy, a proto nemá vliv na řezy pro {2}"
+
+# SD_TYPE_SPEC_NOT_DERIVED
+#: SD_TYPE_SPEC_NOT_DERIVED
+msgid "The type-specifier for the condition ''{0}'' on {1} is ignored: its type {2} isn''t derived from {3}, the type the base definition gives for that condition, so {3} is used (a profile can only replace a type with a type derived from it)"
+msgstr ""
+
+# SD_TYPE_SPEC_NOT_IN_BASE
+#: SD_TYPE_SPEC_NOT_IN_BASE
+msgid "The element {0} has a type-specifier, but the element it constrains in {1} has none. A profile can''t add type-specifiers (they decide how an instance is read, so they belong to the definition of the type); it can only replace the type of one the base definition has with a type derived from it"
+msgstr ""
+
+# SD_TYPE_SPEC_NO_BASE_CONDITION
+#: SD_TYPE_SPEC_NO_BASE_CONDITION
+msgid "The type-specifier for the condition ''{0}'' on {1} is ignored: the base definition has type-specifiers, but none for that condition, and a profile can''t add a condition to them (it would change how an instance is read)"
+msgstr ""
+
+# SD_TYPE_SPEC_NO_TYPE
+#: SD_TYPE_SPEC_NO_TYPE
+msgid "The type-specifier for the condition ''{0}'' on {1} is ignored: it has no type, so the base definition''s type {2} is used"
+msgstr ""
+
+# SD_TYPE_SPEC_UNKNOWN_TYPE
+#: SD_TYPE_SPEC_UNKNOWN_TYPE
+msgid "The type-specifier for the condition ''{0}'' on {1} is ignored: its type {2} can''t be found, so the base definition''s type {3} is used"
+msgstr ""
 
 # SD_VALUE_COMPLEX_FIXED
 #: SD_VALUE_COMPLEX_FIXED
@@ -6037,6 +6472,11 @@ msgstr "Profil typu {0} použitý na {1} má na kořenovém elementu dělení na
 msgid "The type profile {0} used at {1} has a {2} on its root element ({3}) that cannot be compared with the {2} already on the element ({4}), so the element''s value has been kept"
 msgstr "Profil typu {0} použitý na {1} má na kořenovém elementu {2} ({3}), které nelze porovnat s {2} již přítomným na elementu ({4}), a proto byla hodnota elementu zachována"
 
+# SNOMED_REFSET_NOT_CONCEPTS
+#: SNOMED_REFSET_NOT_CONCEPTS
+msgid "The members of reference set {0} aren''t concepts (a language reference set''s members are descriptions), so {1} can''t be evaluated for it"
+msgstr ""
+
 # STATUS_CODE_WARNING_CODE
 #: STATUS_CODE_WARNING_CODE
 msgid "The concept ''{1}'' is valid but is {0}"
@@ -6226,6 +6666,31 @@ msgstr "Selektor textLink ''{0}'' je neplatný: {1}"
 #: TEXT_SEARCH_NOT_SUPPORTED
 msgid "Text search is not supported for the code system ''{0}''"
 msgstr "Textové vyhledávání není pro číselník ''{0}'' podporováno"
+
+# TRANSLATE_CONCEPTMAP_NO_GROUP
+#: TRANSLATE_CONCEPTMAP_NO_GROUP
+msgid "The ConceptMap {0} has no group that maps from {1} to {2}"
+msgstr ""
+
+# TRANSLATE_CONCEPTMAP_NO_MAPPING
+#: TRANSLATE_CONCEPTMAP_NO_MAPPING
+msgid "The ConceptMap {0} has no mapping for {1}"
+msgstr ""
+
+# TRANSLATE_CONCEPTMAP_SOURCE_SCOPE
+#: TRANSLATE_CONCEPTMAP_SOURCE_SCOPE
+msgid "The ConceptMap {0} doesn''t apply: {1} is not in its source scope {2}"
+msgstr ""
+
+# TRANSLATE_CONCEPTMAP_TARGET_SCOPE
+#: TRANSLATE_CONCEPTMAP_TARGET_SCOPE
+msgid "The ConceptMap {0} maps {1} to {2}, which is not in the target scope {3}"
+msgstr ""
+
+# TRANSLATE_CONCEPTMAP_UNKNOWN
+#: TRANSLATE_CONCEPTMAP_UNKNOWN
+msgid "The ConceptMap {0} is not known, so it can''t translate {1}"
+msgstr ""
 
 # TRANSLATE_SCT_EDITION_TOP_LEVEL_MANY
 #: TRANSLATE_SCT_EDITION_TOP_LEVEL_MANY
@@ -7344,6 +7809,11 @@ msgstr[0] "Tento obsah zahrnuje znak {1} (šestnáctková hodnota). Tento znak j
 msgstr[1] "Tento obsah zahrnuje znaky {1} (šestnáctkové hodnoty). Tyto znaky jsou v XML verzi FHIR zakázány a obecně pro ně neexistuje platné použití"
 msgstr[2] "Tento obsah zahrnuje znaky {1} (šestnáctkové hodnoty). Tyto znaky jsou v XML verzi FHIR zakázány a obecně pro ně neexistuje platné použití"
 
+# UNII_CODE_NOT_FOUND
+#: UNII_CODE_NOT_FOUND
+msgid "UNII Code ''{0}'' not found"
+msgstr ""
+
 # UNKNOWN_CODESYSTEM
 #: UNKNOWN_CODESYSTEM
 msgid "A definition for CodeSystem ''{0}'' could not be found, so the code cannot be validated"
@@ -8041,6 +8511,16 @@ msgstr "{3}. Zobrazovaný text ve ValueSet se nemusí shodovat; tato kontrola po
 msgid "The value set contains the expansion parameter ''{0}'', which can change which codes are in the value set; systems that don''t process this parameter will see a different set of codes"
 msgstr "Sada hodnot obsahuje parametr expanze ''{0}'', který může měnit zahrnuté kódy; systémy, které tento parametr nezpracovávají, uvidí jinou množinu kódů"
 
+# VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID
+#: VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_INVALID
+msgid "The designation giving the code system''s display for {1}#{2} (''{0}'') is not a valid display for the code: {3}"
+msgstr ""
+
+# VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED
+#: VALUESET_CONCEPT_ACCEPTABLE_DISPLAY_NOT_NEEDED
+msgid "The display ''{0}'' is a valid display for {1}#{2}, so the designation giving the code system''s display is not needed"
+msgstr ""
+
 # VALUESET_CONCEPT_DISPLAY_PRESENCE_MIXED
 #: VALUESET_CONCEPT_DISPLAY_PRESENCE_MIXED
 msgid "This include has some concepts with displays and some without - check that this is what is intended"
@@ -8070,6 +8550,21 @@ msgstr "V expanzi lze uvést pouze {1} kódů z číselníku ''{0}'' (podle doho
 #: VALUESET_EXPANSION_CONTAINS_VERSION_DIFFERENT
 msgid "The codes in the expansion from ''{0}'' are from version {1}, but the validator''s expansion of the compose used version {2}"
 msgstr "Kódy v expanzi ze systému ''{0}'' pocházejí z verze {1}, ale expanze definice compose provedená validátorem použila verzi {2}"
+
+# VALUESET_EXPANSION_DISPLAYS_NOT_CHECKED
+#: VALUESET_EXPANSION_DISPLAYS_NOT_CHECKED
+msgid "The displays in the expansion could not be checked: {0}"
+msgstr ""
+
+# VALUESET_EXPANSION_DISPLAYS_PARTLY_CHECKED
+#: VALUESET_EXPANSION_DISPLAYS_PARTLY_CHECKED
+msgid "Only the displays of the first {0} of the {1} codes in the expansion that have one were checked"
+msgstr ""
+
+# VALUESET_EXPANSION_DISPLAY_INVALID
+#: VALUESET_EXPANSION_DISPLAY_INVALID
+msgid "The display ''{0}'' is not a valid display for {1}#{2} ({3}). If the value set gives its own display for the code, the code system''s display must be given as a designation (use http://snomed.info/sct#900000000000549004)"
+msgstr ""
 
 # VALUESET_EXPANSION_EXTRA
 #: VALUESET_EXPANSION_EXTRA
@@ -8179,6 +8674,16 @@ msgstr "Sadu hodnot {0} nelze zpracovat: má nerozpoznaná implicitní pravidla 
 #: VALUESET_IMPORT_UNION_INTERSECTION
 msgid "This value set has a single include with multiple imported value sets. Per issue https://jira.hl7.org/browse/FHIR-25179, there has been confusion in the past whether these value sets are unioned or intersectioned. If this value set is contained in a package published prior to March 31 2022, it will be treated as a union, otherwise it will be treated as an intersection. If want a union, split the value set imports across multiple includes"
 msgstr "Tato sada hodnot má jediné include s více importovanými sadami hodnot. Podle hlášení https://jira.hl7.org/browse/FHIR-25179 dříve nebylo jasné, zda jde o sjednocení, nebo průnik těchto sad. Je-li sada hodnot v balíčku publikovaném před 31. březnem 2022, bude považována za sjednocení, jinak za průnik. Chcete-li sjednocení, rozdělte importy sad hodnot mezi více include"
+
+# VALUESET_INCLUDE_CONCEPT_DUPLICATE
+#: VALUESET_INCLUDE_CONCEPT_DUPLICATE
+msgid "The code {0}#{1} is already included in this value set (at {2})"
+msgstr ""
+
+# VALUESET_INCLUDE_CONCEPT_DUPLICATE_DISPLAY
+#: VALUESET_INCLUDE_CONCEPT_DUPLICATE_DISPLAY
+msgid "The code {0}#{1} is already included in this value set (at {2}) with a different display (''{3}'' there, ''{4}'' here). An expansion only has the first display"
+msgstr ""
 
 # VALUESET_INCLUDE_CSVER_CONTENT
 #: VALUESET_INCLUDE_CSVER_CONTENT
@@ -8684,6 +9189,11 @@ msgstr "Nelze najít vyloučenou sadu hodnot ''{0}'' verze ''{1}''"
 #: VS_EXP_IMPORT_UNK_X
 msgid "Unable to find excluded value set ''{0}''"
 msgstr "Nelze najít vyloučenou sadu hodnot ''{0}''"
+
+# VS_EXP_PROPERTY_URI_MISMATCH
+#: VS_EXP_PROPERTY_URI_MISMATCH
+msgid "The property ''{0}'' can''t be included in the expansion: it has the URI ''{1}'' in one source and ''{2}'' in another"
+msgstr ""
 
 # Validation_BUNDLE_Message
 #: Validation_BUNDLE_Message
