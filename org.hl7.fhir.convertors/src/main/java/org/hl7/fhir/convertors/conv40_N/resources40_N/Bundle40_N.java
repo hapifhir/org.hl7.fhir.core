@@ -95,8 +95,8 @@ public class Bundle40_N {
       e.setResource(ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().convertResource(src.getIssues()));
       e.getSearch().setMode(org.hl7.fhir.r4.model.Bundle.SearchEntryMode.OUTCOME);
     }
-    if (src.hasMeta() && src.getMeta().hasExtension(EXT_SIGNATURE)) {
-      tgt.setSignature(Signature40_N.convertSignature((org.hl7.fhir.model.core.Signature) src.getMeta().getExtensionByUrl(EXT_SIGNATURE).getValue()));
+    if (src.hasMeta() && src.getMeta().hasExtension(EXT_SIGNATURE) && src.getMeta().getExtensionByUrl(EXT_SIGNATURE).getValue() instanceof org.hl7.fhir.model.core.Signature signature) {
+      tgt.setSignature(Signature40_N.convertSignature(signature));
       tgt.getMeta().getExtension().removeIf(ext -> EXT_SIGNATURE.equals(ext.getUrl()));
     }
     return tgt;
