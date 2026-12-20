@@ -2,6 +2,7 @@ package org.hl7.fhir.r5.context;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.context.IWorkerContext.VersionResolutionRules;
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClient5;
@@ -1506,6 +1507,182 @@ public class BaseWorkerContextTests {
         : context.findTxResource(CodeSystem.class, url, VersionResolutionRules.defaultRule(), version);
     assertSame(cs, result);
     Mockito.verify(terminologyCache).getCodeSystem(canonical);
+  }
+
+  /**
+   * A ValueSet names a supplement in valueset-supplement and includes SNOMED CT codes, which are expanded on the
+   * server. When that include comes from the tx cache, the supplement has to be marked as seen just as a server
+   * answer marks it, or the local expansion fails with "Required supplement not found".
+   */
+  @Test
+  void cachedIncludeExpansionSeesRequiredSupplement() throws Exception {
+    assertCachedIncludeSeesSupplement("http://snomed.info/sct", new Parameters());
+  }
+
+  /** a supplement to one SNOMED CT edition is found through the system-version the expansion parameters pin */
+  @Test
+  void cachedIncludeExpansionSeesSupplementToPinnedVersion() throws Exception {
+    String edition = "http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20250101";
+    Parameters params = new Parameters();
+    params.addParameter("system-version", new CanonicalType(edition));
+    assertCachedIncludeSeesSupplement(edition, params);
+  }
+
+  /**
+   * The supplement is to a version of SNOMED CT that the include names, but the server is only sent the supplements of
+   * the code system as resolved without a version, by url, or by the version the parameters fix. So it isn't seen with
+   * a cached answer either, and is reported as missing
+   */
+  @Test
+  void cachedIncludeDoesNotSeeSupplementThatIsNotSent() throws Exception {
+    String version = "http://snomed.info/sct/900000000000207008/version/20250101";
+    ValueSetExpansionOutcome res = expandWithCachedInclude("http://snomed.info/sct|" + version, new Parameters(), version);
+    assertNotNull(res.getError());
+    assertTrue(res.getError().contains("http://example.org/fhir/CodeSystem/sct-supplement"), res.getError());
+  }
+
+  /**
+   * The include takes SNOMED CT codes that are also in a value set it imports, which draws on LOINC. The server is sent
+   * the imported value set and the LOINC supplement with it, so a cached answer has to see the LOINC supplement too
+   */
+  @Test
+  void cachedIncludeSeesSupplementSentWithItsImport() throws Exception {
+    String sct = "http://snomed.info/sct";
+    String loinc = "http://loinc.org";
+    String supplementUrl = "http://example.org/fhir/CodeSystem/loinc-supplement";
+    SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder().fromNothing();
+    ctxt.setExpansionParameters(new Parameters());
+    TerminologyCache cache = new TerminologyCache(new Object(), null);
+    ctxt.initTxCache(cache);
+    ctxt.cacheResource(supplement(supplementUrl, loinc, "A"));
+    ValueSet imported = new ValueSet();
+    imported.setUrl("http://example.org/fhir/ValueSet/loinc-codes").setVersion("0.1").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    imported.getCompose().setInactive(true).addInclude().setSystem(loinc).addConcept().setCode("8867-4");
+    ctxt.cacheResource(imported);
+
+    ValueSet vs = new ValueSet();
+    vs.setUrl("http://example.org/fhir/ValueSet/uses-supplement").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    vs.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType(supplementUrl));
+    vs.getCompose().setInactive(true).addInclude().setSystem(sct).addValueSet(imported.getUrl());
+
+    // the server answers for both includes, as an earlier build left them in the tx cache
+    cacheIncludeAnswer(cache, imported.getCompose().getIncludeFirstRep(), loinc, "8867-4");
+    cacheIncludeAnswer(cache, vs.getCompose().getIncludeFirstRep(), sct, "22298006");
+
+    ValueSetExpansionOutcome res = ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs);
+    assertNull(res.getError());
+  }
+
+  /**
+   * The supplements an include is sent with, through the value sets it imports: one an imported value set names (to a
+   * version of LOINC that isn't loaded, so its code system doesn't find it), one to a system an import excludes from,
+   * and an import cycle
+   */
+  @Test
+  void supplementsSentWithFollowImports() throws Exception {
+    SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder().fromNothing();
+    ctxt.setExpansionParameters(new Parameters());
+    CodeSystem loincSupplement = supplement("http://example.org/fhir/CodeSystem/loinc-280", "http://loinc.org|2.80", "A");
+    CodeSystem ucumSupplement = supplement("http://example.org/fhir/CodeSystem/ucum-supplement", "http://unitsofmeasure.org", "A");
+    ctxt.cacheResource(loincSupplement);
+    ctxt.cacheResource(ucumSupplement);
+    ValueSet a = new ValueSet();
+    a.setUrl("http://example.org/fhir/ValueSet/a").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    a.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType(loincSupplement.getUrl()));
+    a.getCompose().addInclude().addValueSet("http://example.org/fhir/ValueSet/b");
+    ValueSet b = new ValueSet();
+    b.setUrl("http://example.org/fhir/ValueSet/b").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    b.getCompose().addInclude().addValueSet(a.getUrl());
+    b.getCompose().addExclude().setSystem("http://unitsofmeasure.org");
+    ctxt.cacheResource(a);
+    ctxt.cacheResource(b);
+
+    ValueSet.ConceptSetComponent inc = new ValueSet.ConceptSetComponent().setSystem("http://snomed.info/sct").addValueSet(a.getUrl());
+    Set<String> sent = new HashSet<>();
+    for (CodeSystem supp : ctxt.getSupplementsSentWith(inc)) {
+      sent.add(supp.getUrl());
+    }
+    assertEquals(Set.of(loincSupplement.getUrl(), ucumSupplement.getUrl()), sent);
+  }
+
+  private void cacheIncludeAnswer(TerminologyCache cache, ValueSet.ConceptSetComponent inc, String system, String code) {
+    ValueSet include = new ValueSet();
+    include.setStatus(Enumerations.PublicationStatus.ACTIVE);
+    include.getCompose().setInactive(true).getInclude().add(inc.copy());
+    ValueSet answer = new ValueSet();
+    answer.getExpansion().setTotal(1).addContains().setSystem(system).setCode(code);
+    cache.cacheExpansion(cache.generateExpandToken(include, new ExpansionOptions().withHierarchical(false)), new ValueSetExpansionOutcome(answer), false);
+  }
+
+  private void assertCachedIncludeSeesSupplement(String supplementTarget, Parameters expansionParameters) throws Exception {
+    ValueSetExpansionOutcome res = expandWithCachedInclude(supplementTarget, expansionParameters, null);
+    assertNull(res.getError());
+    assertEquals("22298006", res.getValueset().getExpansion().getContainsFirstRep().getCode());
+  }
+
+  private ValueSetExpansionOutcome expandWithCachedInclude(String supplementTarget, Parameters expansionParameters, String includeVersion) throws Exception {
+    String sct = "http://snomed.info/sct";
+    String supplementUrl = "http://example.org/fhir/CodeSystem/sct-supplement";
+    SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder().fromNothing();
+    ctxt.setExpansionParameters(expansionParameters);
+    TerminologyCache cache = new TerminologyCache(new Object(), null);
+    ctxt.initTxCache(cache);
+    CodeSystem supplement = new CodeSystem();
+    supplement.setUrl(supplementUrl).setVersion("0.1").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    supplement.setContent(Enumerations.CodeSystemContentMode.SUPPLEMENT).setSupplements(supplementTarget);
+    ctxt.cacheResource(supplement);
+
+    ValueSet vs = new ValueSet();
+    vs.setUrl("http://example.org/fhir/ValueSet/uses-supplement").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    vs.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType(supplementUrl));
+    vs.getCompose().setInactive(true).addInclude().setSystem(sct).setVersion(includeVersion).addConcept().setCode("22298006");
+
+    // the include's server answer, as an earlier build left it in the tx cache
+    ValueSet include = new ValueSet();
+    include.setStatus(Enumerations.PublicationStatus.ACTIVE);
+    include.getCompose().setInactive(true).getInclude().add(vs.getCompose().getIncludeFirstRep().copy());
+    ValueSet answer = new ValueSet();
+    answer.getExpansion().setTotal(1).addContains().setSystem(sct).setCode("22298006").setDisplay("Myocardial infarction");
+    cache.cacheExpansion(cache.generateExpandToken(include, new ExpansionOptions().withHierarchical(false)), new ValueSetExpansionOutcome(answer), false);
+
+    ValueSetExpansionOutcome res = ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs);
+    // the supplements are collected in a copy, not in the context's expansion parameters
+    assertFalse(ctxt.getExpansionParameters().hasParameter("tx-resource"));
+    return res;
+  }
+
+  /** an edited supplement drops the cached includes of the system it supplements, and only those */
+  @Test
+  void changedSupplementClearsCachedIncludeOfItsSystem() throws Exception {
+    String sct = "http://snomed.info/sct";
+    String supplementUrl = "http://example.org/fhir/CodeSystem/sct-supplement";
+    SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder().fromNothing();
+    TerminologyCache cache = new TerminologyCache(new Object(), null);
+    ctxt.initTxCache(cache);
+    CodeSystem supplement = supplement(supplementUrl, sct, "A");
+    ctxt.cacheResource(supplement);
+    TerminologyCache.CacheToken sctInclude = cacheInclude(ctxt, cache, sct, "22298006");
+    TerminologyCache.CacheToken loincInclude = cacheInclude(ctxt, cache, "http://loinc.org", "8867-4");
+
+    ctxt.dropResource(supplement);
+    ctxt.cacheResource(supplement(supplementUrl, sct, "A changed"));
+
+    assertNull(cache.getExpansion(sctInclude));
+    assertNotNull(cache.getExpansion(loincInclude));
+  }
+
+  /** an include's server answer, cached as the context caches it */
+  private TerminologyCache.CacheToken cacheInclude(SimpleWorkerContext ctxt, TerminologyCache cache, String system, String code) {
+    ValueSet include = new ValueSet();
+    include.setStatus(Enumerations.PublicationStatus.ACTIVE);
+    include.getCompose().setInactive(true).addInclude().setSystem(system).addConcept().setCode(code);
+    TerminologyCache.CacheToken token = cache.generateExpandToken(include, new ExpansionOptions().withHierarchical(false));
+    token.setDependencies(() -> ctxt.findExpansionDependencies(include, ctxt.getExpansionParameters()));
+    ValueSet answer = new ValueSet();
+    answer.getExpansion().setTotal(1).addContains().setSystem(system).setCode(code);
+    cache.cacheExpansion(token, new ValueSetExpansionOutcome(answer), false);
+    assertNotNull(cache.getExpansion(token));
+    return token;
   }
 
   @Test
