@@ -8,7 +8,6 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.PositiveInt4
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.DataRequirement;
-import org.hl7.fhir.r4b.model.Enumerations;
 
 public class DataRequirement43_N {
   public static org.hl7.fhir.model.core.DataRequirement convertDataRequirement(org.hl7.fhir.r4b.model.DataRequirement src) throws FHIRException {

@@ -1,10 +1,10 @@
 package org.hl7.fhir.services.terminology;
 
-import java.util.Map;
-import java.util.function.Supplier;
-
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Map;
+import java.util.function.Supplier;
 
 public class CacheToken {
   @Getter @Setter
