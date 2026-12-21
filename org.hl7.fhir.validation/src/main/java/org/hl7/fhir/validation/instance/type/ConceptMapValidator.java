@@ -206,7 +206,9 @@ public class ConceptMapValidator extends BaseValidator {
           long t = System.currentTimeMillis();
           context.validateCodeBatch(ValidationOptions.defaults(), batch, null);
           log.debug("  :   .. "+(System.currentTimeMillis()-t)+"ms");
-          List<CMCodingValidationRequest> answered = answeredInBatch(valContext.getFrame(), errors, stack, batch);
+          NotChecked notChecked = new NotChecked();
+          List<CMCodingValidationRequest> answered = answeredInBatch(batch, notChecked);
+          report(valContext.getFrame(), errors, stack, notChecked);
           ok = answered.size() == batch.size() && ok;
           for (CMCodingValidationRequest cv : answered) {
             if (cv.getResult().getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {

@@ -145,6 +145,8 @@ class TxBatchFailureTests {
     verify(client, times(1)).batchValidateCS(any());
     ValidationMessage reported = only(errors, I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED);
     assertEquals(IssueSeverity.ERROR, reported.getLevel());
+    // all but the first code, which was checked on its own: the 301 in the failed batch, and the 398 not sent after it
+    assertTrue(reported.getMessage().startsWith("699 codes could not be checked"), reported.getMessage());
     for (ValidationMessage m : errors) {
       assertFalse(isInvalidCode(m), m.toString());
     }
@@ -165,12 +167,12 @@ class TxBatchFailureTests {
 
   static Stream<Arguments> firstConcepts() {
     return Stream.of(
-      Arguments.of("ValueSet", valueSet(3)),
-      Arguments.of("CodeSystem supplement", supplement(3))
+      Arguments.of("ValueSet", valueSet(700)),
+      Arguments.of("CodeSystem supplement", supplement(700))
     );
   }
 
-  /** the first concept is checked on its own: if that fails, it's not checked either, and no batch is sent */
+  /** the first concept is checked on its own: if that fails, none of the codes are checked, and no batch is sent */
   @ParameterizedTest(name = "{0}")
   @MethodSource("firstConcepts")
   void aFailedFirstCodeIsNotCheckedAndNoBatchIsSent(String name, Resource resource) throws Exception {
@@ -181,7 +183,7 @@ class TxBatchFailureTests {
     verify(client, never()).batchValidateCS(any());
     ValidationMessage reported = only(errors, I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED);
     assertEquals(IssueSeverity.ERROR, reported.getLevel());
-    assertTrue(reported.getMessage().startsWith("A code could not be checked"), reported.getMessage());
+    assertTrue(reported.getMessage().startsWith("700 codes could not be checked"), reported.getMessage());
     for (ValidationMessage m : errors) {
       assertFalse(isInvalidCode(m), m.toString());
     }

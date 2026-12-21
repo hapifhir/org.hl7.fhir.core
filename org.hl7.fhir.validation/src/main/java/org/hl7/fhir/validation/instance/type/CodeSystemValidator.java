@@ -234,6 +234,8 @@ public class CodeSystemValidator extends BaseValidator {
             List<CSCodingValidationRequest> batch = new ArrayList<>();
             boolean systemOk = true;
             boolean first = true;
+            NotChecked notChecked = new NotChecked();
+            int notSent = 0;
             try {
               for (int ce = 0; ce < concepts.size(); ce++) {
                 Element concept = concepts.get(ce);
@@ -252,18 +254,22 @@ public class CodeSystemValidator extends BaseValidator {
                   // the first concept is validated on its own, to find out whether the base code system can be
                   // validated at all. If it can, the rest go to the server in batches
                   if (first) {
-                    ValidationResult res = validateSupplementConcept(valContext.getFrame(), errors, concept, nstack, supp, options);
+                    ValidationResult res = validateSupplementConcept(valContext.getFrame(), errors, concept, nstack, supp, options, notChecked);
                     if (res != null) {
                       first = false;
                       systemOk = res.getErrorClass() != TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED && !isNotChecked(res);
                       ok = (res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED || res.isOk()) && ok;
                     }
-                  } else if (systemOk) {
+                  } else {
                     String code = concept.getChildValue("code");
-                    if (!Utilities.noString(code) && !valContext.getFrame().getSettings().isNoTerminologyChecks()) {
+                    if (Utilities.noString(code) || valContext.getFrame().getSettings().isNoTerminologyChecks()) {
+                      // nothing to check
+                    } else if (!systemOk) {
+                      notSent++;
+                    } else {
                       batch.add(new CSCodingValidationRequest(nstack, new Coding(suppCanonical.getUrl(), suppCanonical.getVersion(), code, null)));
                       if (batch.size() > VALIDATION_BATCH_SIZE) {
-                        ok = executeSupplementBatch(valContext.getFrame(), errors, batch, supp, options) && ok;
+                        ok = executeSupplementBatch(valContext.getFrame(), errors, batch, supp, options, notChecked) && ok;
                         // after a batch that wasn't checked, the server isn't sent the rest
                         systemOk = wasChecked(batch);
                         batch.clear();
@@ -272,12 +278,15 @@ public class CodeSystemValidator extends BaseValidator {
                   }
                 }
               }
-              ok = executeSupplementBatch(valContext.getFrame(), errors, batch, supp, options) && ok;
+              ok = executeSupplementBatch(valContext.getFrame(), errors, batch, supp, options, notChecked) && ok;
             } catch (Exception e) {
               ok = false;
               NodeStack es = batch.isEmpty() ? stack : batch.get(0).getStack();
               rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.EXCEPTION, es.getLiteralPath(), false, e.getMessage());
             }
+            // the codes not sent after a failure weren't checked either
+            notChecked.notSent(notSent);
+            report(valContext.getFrame(), errors, stack, notChecked);
           } else {
             if (cs.hasChildren("concept")) {
               warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_CANT_CHECK, supp);
@@ -948,7 +957,7 @@ public class CodeSystemValidator extends BaseValidator {
    * system" (a real error in the supplement) from "the base code system could not be resolved at all"
    * (nothing in the supplement can be checked). Returns null if there was nothing to check.
    */
-  private ValidationResult validateSupplementConcept(ValidationFrame frame, List<ValidationMessage> errors, Element concept, NodeStack stack, String supp, ValidationOptions options) {
+  private ValidationResult validateSupplementConcept(ValidationFrame frame, List<ValidationMessage> errors, Element concept, NodeStack stack, String supp, ValidationOptions options, NotChecked notChecked) {
     String code = concept.getChildValue("code");
     if (Utilities.noString(code) || frame.getSettings().isNoTerminologyChecks()) {
       return null;
@@ -957,16 +966,14 @@ public class CodeSystemValidator extends BaseValidator {
     ValidationResult res = context.validateCode(options, canonical.getUrl(), canonical.getVersion(), code, null);
     if (res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
       warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_CANT_CHECK, supp);
-    } else if (isNotChecked(res)) {
-      // no service, or the request failed: the code wasn't checked, which isn't the same as its being invalid
-      rulePlural(frame, errors, "2026-12-21", IssueType.EXCEPTION, stack, false, 1, I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED, res.getMessage());
-    } else {
+    } else if (notChecked.add(res, canonical.getUrl())) {
+      // (if not: no service, or the request failed - the code wasn't checked, which isn't the same as its being invalid)
       rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), res.isOk(), I18nConstants.CODESYSTEM_CS_SUPP_INVALID_CODE, supp, code);
     }
     return res;
   }
 
-  private boolean executeSupplementBatch(ValidationFrame frame, List<ValidationMessage> errors, List<CSCodingValidationRequest> batch, String supp, ValidationOptions options) {
+  private boolean executeSupplementBatch(ValidationFrame frame, List<ValidationMessage> errors, List<CSCodingValidationRequest> batch, String supp, ValidationOptions options, NotChecked notChecked) {
     boolean ok = true;
     if (!batch.isEmpty()) {
       CanonicalPair canonical = new CanonicalPair(supp);
@@ -975,7 +982,7 @@ public class CodeSystemValidator extends BaseValidator {
         return true;
       }
       context.validateCodeBatch(options, batch, null);
-      List<CSCodingValidationRequest> answered = answeredInBatch(frame, errors, batch.get(0).getStack(), batch);
+      List<CSCodingValidationRequest> answered = answeredInBatch(batch, notChecked);
       ok = answered.size() == batch.size();
       for (CSCodingValidationRequest cv : answered) {
         ok = rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack().getLiteralPath(), cv.getResult().isOk(),

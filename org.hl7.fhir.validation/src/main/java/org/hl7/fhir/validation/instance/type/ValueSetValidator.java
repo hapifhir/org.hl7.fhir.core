@@ -576,11 +576,13 @@ public class ValueSetValidator extends BaseValidator {
             } else if (concepts.size() > 1 && (si.getTestVersion() == null || !VersionUtilities.isThisOrLater("1.7.8", si.getTestVersion(), VersionUtilities.VersionPrecision.PATCH))) {
               hint(valContext.getFrame(), errors, "2023-09-06", IssueType.BUSINESSRULE, stack, false, I18nConstants.VALUESET_INC_NO_BATCH_ON_SERVER, si.getServer());
             } else {
+              NotChecked notChecked = new NotChecked();
+              int notSent = 0;
               try {
                 for (Element concept : concepts) {
                   // we treat the first differently because we want to know if the system is worth validating. if it is, then we batch the rest
                   if (first) {
-                    systemOk = validateValueSetIncludeConcept(valContext.getFrame(), errors, concept, stack, stack.push(concept, cc, null, null), system, version, csChecker, cs != null, vss);
+                    systemOk = validateValueSetIncludeConcept(valContext.getFrame(), errors, concept, stack, stack.push(concept, cc, null, null), system, version, csChecker, cs != null, vss, notChecked);
                     first = false;
                   } else if (systemOk) {
                     VSCodingValidationRequest req = prepareValidateValueSetIncludeConcept(errors, concept, stack.push(concept, cc, null, null), system, version, csChecker);
@@ -591,18 +593,23 @@ public class ValueSetValidator extends BaseValidator {
                     }
                     if (batch.size() > VALIDATION_BATCH_SIZE) {
                       // after a batch that wasn't checked, the server isn't sent the rest
-                      systemOk = executeValidationBatch(valContext.getFrame(), errors, vsid, retired, system, version, batch, stack, vss);
+                      systemOk = executeValidationBatch(valContext.getFrame(), errors, vsid, retired, system, version, batch, stack, vss, notChecked);
                       batch.clear();
                     }
+                  } else {
+                    notSent++;
                   }
                   cc++;
                 }
-                executeValidationBatch(valContext.getFrame(), errors, vsid, retired, system, version, batch, stack, vss);
+                executeValidationBatch(valContext.getFrame(), errors, vsid, retired, system, version, batch, stack, vss, notChecked);
               } catch (Exception e) {
                 ok = false;
                 VSCodingValidationRequest cv = batch.get(0);
                 rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.EXCEPTION, cv.getStack().getLiteralPath(), false, e.getMessage());
               }
+              // the codes not sent after a failure weren't checked either
+              notChecked.notSent(notSent);
+              report(valContext.getFrame(), errors, stack, notChecked);
             }
           }
         }
@@ -644,7 +651,7 @@ public class ValueSetValidator extends BaseValidator {
 
   /** @return false if the codes weren't checked: the server can't batch, there's no service, or the request failed */
   private boolean executeValidationBatch(ValidationFrame frame, List<ValidationMessage> errors, String vsid, boolean retired, String system,
-      String version, List<VSCodingValidationRequest> batch, NodeStack baseStack, ValueSet vss) {
+      String version, List<VSCodingValidationRequest> batch, NodeStack baseStack, ValueSet vss, NotChecked notChecked) {
     if (batch.size() > 0) {
       SystemSupportInformation txInfo = context.getTxSupportInfo(system, version);
       if (checkTxBatchSupport(frame, errors, baseStack, txInfo, system+(version == null ? "" : "|"+version))) {
@@ -658,7 +665,7 @@ public class ValueSetValidator extends BaseValidator {
             codes.add(cv);
           }
         }
-        List<VSCodingValidationRequest> answered = answeredInBatch(frame, errors, baseStack, codes);
+        List<VSCodingValidationRequest> answered = answeredInBatch(codes, notChecked);
         for (VSCodingValidationRequest cv : answered) {
           if (version == null) {
             warningOrError(frame, !retired, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE, system, cv.getCoding().getCode(), cv.getResult().getMessage());
@@ -678,7 +685,7 @@ public class ValueSetValidator extends BaseValidator {
     return true;
   }
 
-  private boolean validateValueSetIncludeConcept(ValidationFrame frame, List<ValidationMessage> errors, Element concept, NodeStack stackInc, NodeStack stack, String system, String version, CodeSystemChecker slv, boolean locallyKnownCodeSystem, ValueSet vs) {
+  private boolean validateValueSetIncludeConcept(ValidationFrame frame, List<ValidationMessage> errors, Element concept, NodeStack stackInc, NodeStack stack, String system, String version, CodeSystemChecker slv, boolean locallyKnownCodeSystem, ValueSet vs, NotChecked notChecked) {
     VSCodingValidationRequest req = prepareValidateValueSetIncludeConcept(errors, concept, stack, system, version, slv);
     String code = req.getCoding().getCode();
     String display = req.display;
@@ -699,9 +706,8 @@ public class ValueSetValidator extends BaseValidator {
             warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_UNC_SYSTEM_WARNING, system, vv.getMessage());
           }
           return false;
-        } else if (isNotChecked(vv)) {
+        } else if (!notChecked.add(vv, system)) {
           // no service, or the request failed: as for a batch, and the rest aren't sent
-          rulePlural(frame, errors, "2026-12-21", IssueType.EXCEPTION, stackInc, false, 1, I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED, vv.getMessage());
           return false;
         } else {
           boolean ok = vv.isOk();
@@ -720,9 +726,8 @@ public class ValueSetValidator extends BaseValidator {
         if (vv.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
           warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_UNC_SYSTEM_WARNING_VER, system+"#"+version, vv.getMessage());            
           return false;        
-        } else if (isNotChecked(vv)) {
+        } else if (!notChecked.add(vv, system)) {
           // no service, or the request failed: as for a batch, and the rest aren't sent
-          rulePlural(frame, errors, "2026-12-21", IssueType.EXCEPTION, stackInc, false, 1, I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED, vv.getMessage());
           return false;
         } else {
           boolean ok = vv.isOk();

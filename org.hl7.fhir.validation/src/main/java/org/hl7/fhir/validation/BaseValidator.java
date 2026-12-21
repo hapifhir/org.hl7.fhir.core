@@ -831,31 +831,53 @@ public class BaseValidator {
   }
 
   /**
-   * The codes in a batch that the terminology service couldn't answer for (there's no service, or the request failed)
-   * haven't been checked, which isn't the same as their being invalid: that's an error once for each reason, at stack,
-   * as when the batch request threw
-   *
-   * @return the requests that were answered
+   * The codes the terminology service couldn't answer for (there's no service, or the request failed) haven't been
+   * checked, which isn't the same as their being invalid. They're collected here, with the codes not sent after a
+   * failure, and reported once for each reason (see report)
    */
-  protected <T extends CodingValidationRequest> List<T> answeredInBatch(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, List<T> batch) {
-    List<T> answered = new ArrayList<>();
-    Map<String, Integer> failed = new LinkedHashMap<>(); // the server's message, with how many codes got it
-    Set<String> noService = new LinkedHashSet<>(); // the code systems there was no service for
-    for (T cv : batch) {
-      ValidationResult vr = cv.getResult();
+  public static class NotChecked {
+    private final Map<String, Integer> failed = new LinkedHashMap<>(); // the server's message, with how many codes got it
+    private final Set<String> noService = new LinkedHashSet<>(); // the code systems there was no service for
+    private String lastFailure; // the message of the failure that stopped the codes being sent
+
+    /** @return true if vr is an answer: there was a service, and the request didn't fail */
+    public boolean add(ValidationResult vr, String system) {
       if (vr != null && vr.getErrorClass() == TerminologyServiceErrorClass.NOSERVICE) {
-        noService.add(cv.getCoding().getSystem());
+        noService.add(system);
+        return false;
       } else if (isNotChecked(vr)) {
-        failed.merge(vr.getMessage() == null ? "?" : vr.getMessage(), 1, Integer::sum);
-      } else {
-        answered.add(cv);
+        lastFailure = vr.getMessage() == null ? "?" : vr.getMessage();
+        failed.merge(lastFailure, 1, Integer::sum);
+        return false;
+      }
+      return true;
+    }
+
+    /** codes that weren't sent: they're counted with the failure that stopped them being sent, if there was one */
+    public void notSent(int count) {
+      if (lastFailure != null && count > 0) {
+        failed.merge(lastFailure, count, Integer::sum);
       }
     }
-    for (String system : noService) {
+  }
+
+  /** an error at stack for each reason codes in nc weren't checked, as when the batch request threw */
+  protected void report(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, NotChecked nc) {
+    for (String system : nc.noService) {
       rule(frame, errors, "2026-12-21", IssueType.EXCEPTION, stack, false, I18nConstants.VALUESET_TXVER_BATCH_NO_SERVICE, system);
     }
-    for (Map.Entry<String, Integer> e : failed.entrySet()) {
+    for (Map.Entry<String, Integer> e : nc.failed.entrySet()) {
       rulePlural(frame, errors, "2026-12-21", IssueType.EXCEPTION, stack, false, e.getValue(), I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED, e.getKey());
+    }
+  }
+
+  /** @return the requests in the batch that were answered; the others are added to nc */
+  protected static <T extends CodingValidationRequest> List<T> answeredInBatch(List<T> batch, NotChecked nc) {
+    List<T> answered = new ArrayList<>();
+    for (T cv : batch) {
+      if (nc.add(cv.getResult(), cv.getCoding().getSystem())) {
+        answered.add(cv);
+      }
     }
     return answered;
   }
