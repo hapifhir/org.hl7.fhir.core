@@ -23,7 +23,6 @@ import org.mockito.Mockito;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.concurrent.TimeUnit;
 
 class ClientTest {
   private static final long TIMEOUT = 5000;
