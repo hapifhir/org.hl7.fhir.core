@@ -2,15 +2,14 @@ package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
 import org.hl7.fhir.convertors.VersionConvertorConstants;
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Coding40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.metadata40_N.ContactDetail40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.metadata40_N.UsageContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.*;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
-import org.hl7.fhir.convertors.conv40_N.resources40_N.Enumerations40_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Expression;
@@ -58,7 +57,11 @@ public class TestScript40_N {
     for (org.hl7.fhir.r4.model.Extension ext : src.getExtensionsByUrl(VersionConvertorConstants.EXT_TESTSCRIPT_SCOPE)) {
       // copyDomainResource was told to leave this extension out
       org.hl7.fhir.model.testing.TestScript.TestScriptScopeComponent scope = tgt.addScope();
-      scope.setArtifact(ext.getExtensionString("artifact"));
+      org.hl7.fhir.r4.model.Extension ae = ext.getExtensionByUrl("artifact");
+      if (ae != null && ae.getValue() instanceof org.hl7.fhir.r4.model.CanonicalType)
+        scope.setArtifactElement(Canonical40_N.convertCanonical((org.hl7.fhir.r4.model.CanonicalType) ae.getValue()));
+      else
+        scope.setArtifact(ext.getExtensionString("artifact"));
       org.hl7.fhir.r4.model.Extension se = ext.getExtensionByUrl("conformance");
       if (se != null) {
         scope.setConformance(CodeableConcept40_N.convertCodeableConcept((org.hl7.fhir.r4.model.CodeableConcept) se.getValue()));
@@ -103,7 +106,7 @@ public class TestScript40_N {
       tgt.setMetadata(convertTestScriptMetadataComponent(src.getMetadata()));
     for (org.hl7.fhir.r4.model.TestScript.TestScriptFixtureComponent t : src.getFixture())
       tgt.addFixture(convertTestScriptFixtureComponent(t));
-    for (org.hl7.fhir.r4.model.Reference t : src.getProfile()) tgt.getProfileList().add(Reference40_N.convertReferenceToCanonical(t));
+    for (org.hl7.fhir.r4.model.Reference t : src.getProfile()) tgt.getProfileList().add(Reference40_N.convertReferenceToCanonical(t, CrossVersionElements40_N.url("TestScript", "4.0", "profile")));
     for (org.hl7.fhir.r4.model.TestScript.TestScriptVariableComponent t : src.getVariable())
       tgt.addVariable(convertTestScriptVariableComponent(t));
     if (src.hasSetup())
@@ -245,7 +248,7 @@ public class TestScript40_N {
       tgt.setMetadata(convertTestScriptMetadataComponent(src.getMetadata()));
     for (TestScript.TestScriptFixtureComponent t : src.getFixtureList())
       tgt.addFixture(convertTestScriptFixtureComponent(t));
-    for (org.hl7.fhir.model.core.CanonicalType t : src.getProfileList()) tgt.addProfile(Reference40_N.convertCanonicalToReference(t));
+    for (org.hl7.fhir.model.core.CanonicalType t : src.getProfileList()) tgt.addProfile(Reference40_N.convertCanonicalToReference(t, CrossVersionElements40_N.url("TestScript", "4.0", "profile")));
     for (TestScript.TestScriptVariableComponent t : src.getVariableList())
       tgt.addVariable(convertTestScriptVariableComponent(t));
     if (src.hasSetup())
@@ -506,8 +509,8 @@ public class TestScript40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(Coding40_N.convertCoding(src.getType()));
-    if (src.hasResource())
-      tgt.setResource(src.getResource());
+    if (src.hasResourceElement())
+      tgt.setResourceElement(Code40_N.convertCodeToUri(src.getResourceElement()));
     if (src.hasLabel())
       tgt.setLabelElement(String40_N.convertString(src.getLabelElement()));
     if (src.hasDescription())
@@ -549,8 +552,8 @@ public class TestScript40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(Coding40_N.convertCoding(src.getType()));
-    if (src.hasResource())
-      tgt.setResource(src.getResource());
+    if (src.hasResourceElement())
+      tgt.setResourceElement(Code40_N.convertCodeFromUri(src.getResourceElement()));
     if (src.hasLabel())
       tgt.setLabelElement(String40_N.convertString(src.getLabelElement()));
     if (src.hasDescription())
@@ -722,8 +725,8 @@ public class TestScript40_N {
       tgt.setRequestMethodElement(CrossVersionElements40_N.toR6Code(src.getRequestMethodElement(), convertTestScriptRequestMethodCode(src.getRequestMethodElement()), src.fhirType(), "requestMethod"));
     if (src.hasRequestURL())
       tgt.setRequestURLElement(String40_N.convertString(src.getRequestURLElement()));
-    if (src.hasResource())
-      tgt.setResource(src.getResource());
+    if (src.hasResourceElement())
+      tgt.setResourceElement(Code40_N.convertCodeToUri(src.getResourceElement()));
     if (src.hasResponse())
       tgt.setResponseElement(CrossVersionElements40_N.toR6Code(src.getResponseElement(), convertAssertionResponseTypes(src.getResponseElement()), src.fhirType(), "response"));
     if (src.hasResponseCode())
@@ -775,8 +778,8 @@ public class TestScript40_N {
       tgt.setRequestMethodElement(CrossVersionElements40_N.toR4Code(src.getRequestMethodElement(), convertTestScriptRequestMethodCode(src.getRequestMethodElement()), src.fhirType(), "requestMethod"));
     if (src.hasRequestURL())
       tgt.setRequestURLElement(String40_N.convertString(src.getRequestURLElement()));
-    if (src.hasResource())
-      tgt.setResource(src.getResource());
+    if (src.hasResourceElement())
+      tgt.setResourceElement(Code40_N.convertCodeFromUri(src.getResourceElement()));
     if (src.hasResponse())
       tgt.setResponseElement(CrossVersionElements40_N.toR4Code(src.getResponseElement(), convertAssertionResponseTypes(src.getResponseElement()), src.fhirType(), "response"));
     if (src.hasResponseCode())

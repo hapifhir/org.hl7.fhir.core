@@ -1,18 +1,17 @@
 package org.hl7.fhir.validation.codegen;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.standalone.context.CanonicalResourceManager;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.standalone.context.CanonicalResourceManager;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Definitions {
 

@@ -1,13 +1,5 @@
 package org.hl7.fhir.context;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.util.List;
-
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.CanonicalType;
 import org.hl7.fhir.model.core.CodeSystem;
@@ -15,17 +7,25 @@ import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.model.core.Enumerations.FilterOperator;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
+import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.terminology.CodingValidationRequest;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.utilities.validation.ValidationOptions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
+import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * validateCodeBatch has to give the same answer as validateCode when the local check fails, rather than

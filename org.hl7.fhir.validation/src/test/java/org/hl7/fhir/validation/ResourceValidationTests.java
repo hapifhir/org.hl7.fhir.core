@@ -5,6 +5,7 @@ import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.r5.Constants;
 import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.settings.FhirSettings;
@@ -25,6 +26,7 @@ public class ResourceValidationTests {
   private static IWorkerContext ctxt;
   private static ValidationEngine engine;
   private static InstanceValidator val;
+  private static ValidatorSettings settings;
 
   @AfterAll
   static void tearDownClass() {
@@ -43,11 +45,12 @@ public class ResourceValidationTests {
       ctxt = TestingUtilities.getSharedWorkerContext();
       engine = TestUtilities.getValidationEngine("hl7.fhir.r5.core#5.0.0", FhirSettings.getTxFhirDevelopment(), null, FhirPublication.R5, true, "5.0.0", false, Constants.THO_WORKING_VERSION, Constants.EXTENSIONS_WORKING_VERSION);
       val = engine.getValidator(null);
-      val.getSettings().setDebug(false);
+      settings = engine.getValidatorSettings();
+      settings.setDebug(false);
     }
     List<ValidationMessage> errors = new ArrayList<>();
     Resource res = (Resource) new XmlParser(ModelContext.fullCoreContext()).parse(TestingUtilities.loadTestResourceStream("r5", filename));
-    val.validate(val, errors, res);
+    val.validate(new ValidationFrame(settings, new ValidatorSession(), val, errors), res);
     Assertions.assertNotNull(errors);
     return errors;
   }

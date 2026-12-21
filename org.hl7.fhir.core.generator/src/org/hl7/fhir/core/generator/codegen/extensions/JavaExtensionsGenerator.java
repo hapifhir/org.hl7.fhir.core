@@ -1,9 +1,5 @@
 package org.hl7.fhir.core.generator.codegen.extensions;
 
-import java.io.FileOutputStream;
-import java.util.*;
-
-import com.google.gson.JsonArray;
 import org.hl7.fhir.core.generator.analysis.AnalysisElementInfo;
 import org.hl7.fhir.core.generator.codegen.Configuration;
 import org.hl7.fhir.core.generator.codegen.JavaBaseGenerator;
@@ -12,6 +8,8 @@ import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.util.*;
 
 public class JavaExtensionsGenerator {
 

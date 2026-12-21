@@ -1,12 +1,12 @@
 package org.hl7.fhir.utilities.settings;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.extern.jackson.Jacksonized;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Data
 @Builder(toBuilder = true)

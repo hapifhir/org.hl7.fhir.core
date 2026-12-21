@@ -13,7 +13,6 @@ import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.model.JsonProperty;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 
-import javax.annotation.Nullable;
 import java.io.ByteArrayInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -23,6 +22,7 @@ import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.*;
+import javax.annotation.Nullable;
 
 @Slf4j
 public class PackageClient {
@@ -161,7 +161,7 @@ public class PackageClient {
       return obj.hasString("date") ? obj.asDate("date") : null;
     } catch (DateTimeParseException e) {
       try {
-        return new SimpleDateFormat("yyyyMMddhhmmss").parse(obj.getJsonString("date").asString()).toInstant();
+        return new SimpleDateFormat("yyyyMMddHHmmss").parse(obj.getJsonString("date").asString()).toInstant();
       } catch (ParseException ex) {
         // we tried to parse the date, but failed twice. We're just going to pretend we didn't get a date 
         return null;    

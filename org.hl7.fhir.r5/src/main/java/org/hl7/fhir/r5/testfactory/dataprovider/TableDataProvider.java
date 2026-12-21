@@ -1,12 +1,11 @@
 package org.hl7.fhir.r5.testfactory.dataprovider;
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.Utilities;
+
 import java.sql.DriverManager;
 import java.util.List;
 import java.util.Locale;
-
-import org.hl7.fhir.exceptions.FHIRException;
-
-import org.hl7.fhir.utilities.Utilities;
 
 
 public abstract class TableDataProvider {

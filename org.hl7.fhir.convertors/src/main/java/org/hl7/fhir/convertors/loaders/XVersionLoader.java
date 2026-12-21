@@ -1,19 +1,18 @@
 package org.hl7.fhir.convertors.loaders;
 
+import org.hl7.fhir.convertors.factory.*;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.model.IModelContext;
+import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.VersionUtilities;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-import org.hl7.fhir.convertors.factory.*;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.core.Resource;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.VersionUtilities;
-
-import javax.xml.crypto.dsig.SignatureMethod;
 
 public class XVersionLoader {
 

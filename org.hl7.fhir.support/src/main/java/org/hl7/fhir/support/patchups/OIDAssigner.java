@@ -1,13 +1,13 @@
 package org.hl7.fhir.support.patchups;
 
-import java.io.File;
-import java.io.IOException;
-
 import org.hl7.fhir.r5.elementmodel.Manager.FhirFormat;
 import org.hl7.fhir.utilities.IniFile;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.File;
+import java.io.IOException;
 
 @SuppressWarnings("checkstyle:systemout")
 public class OIDAssigner {

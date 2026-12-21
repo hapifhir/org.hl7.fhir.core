@@ -1,8 +1,5 @@
 package org.hl7.fhir.convertors.advisors;
 
-import java.io.IOException;
-import java.io.InputStream;
-
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_10_40;
 import org.hl7.fhir.convertors.advisors.support.ExpressionAdvisor40;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_10_40;
@@ -11,6 +8,9 @@ import org.hl7.fhir.r4.model.Extension;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.io.InputStream;
 
 public class Expression40Test {
 

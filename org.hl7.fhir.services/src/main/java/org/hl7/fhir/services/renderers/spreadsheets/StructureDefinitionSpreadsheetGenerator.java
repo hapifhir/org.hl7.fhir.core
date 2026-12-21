@@ -1,21 +1,20 @@
 package org.hl7.fhir.services.renderers.spreadsheets;
 
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.hl7.fhir.exceptions.DefinitionException;
-import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.*;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionContextComponent;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionMappingComponent;
-import org.hl7.fhir.services.renderers.RendererFactory;
-import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.renderers.RendererFactory;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.*;
@@ -27,7 +26,6 @@ import java.util.Enumeration;
 import java.util.List;
 
 
-@Slf4j
 public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadsheetGenerator {
   private XmlParser xml = new XmlParser(context.getModelContext());
   private JsonParser json = new JsonParser(context.getModelContext());
@@ -50,7 +48,7 @@ public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadshee
 
   public StructureDefinitionSpreadsheetGenerator renderStructureDefinition(StructureDefinition sd, boolean forMultiple) throws Exception {
     if (sd == null) {
-      log.warn("no structure!");
+      throw new IllegalArgumentException("no structure!");
     }
     if (!sd.hasSnapshot()) {
       throw new DefinitionException(context.formatMessage(I18nConstants.NEEDS_A_SNAPSHOT));

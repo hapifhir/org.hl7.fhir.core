@@ -58,10 +58,10 @@ POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-import java.util.List;
-
 import org.hl7.fhir.dstu2016may.model.Coding;
 import org.hl7.fhir.dstu2016may.model.Resource;
+
+import java.util.List;
 
 public class ResourceOrFeed {
   private Resource resource;

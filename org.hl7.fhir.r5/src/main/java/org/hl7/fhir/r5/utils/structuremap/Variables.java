@@ -3,7 +3,6 @@ package org.hl7.fhir.r5.utils.structuremap;
 import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

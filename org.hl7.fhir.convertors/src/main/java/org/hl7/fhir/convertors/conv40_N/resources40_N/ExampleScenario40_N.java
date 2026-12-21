@@ -1,21 +1,20 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
-
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.Utilities40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Coding40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.metadata40_N.ContactDetail40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.metadata40_N.UsageContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.*;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4.model.ExampleScenario;
-import org.hl7.fhir.r4.model.ExampleScenario.FHIRResourceType;
-import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Enumerations;
+import org.hl7.fhir.r4.model.ExampleScenario;
+import org.hl7.fhir.r4.model.ExampleScenario.FHIRResourceType;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -274,6 +273,8 @@ public class ExampleScenario40_N {
       tgt.setStructureType(Coding40_N.convertCoding((org.hl7.fhir.r4.model.Coding) src.getExtensionByUrl(INSTANCE_STRUCTURE_TYPE).getValue()));
     else if (src.hasResourceType()) {
       tgt.getStructureType().setCode(src.getResourceType().toCode());
+      // the resource type's own id and extensions go on Coding.code
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getResourceTypeElement(), tgt.getStructureType().getCodeElement());
       tgt.getStructureType().setSystem("http://hl7.org/fhir/fhir-types");
     }
     if (src.hasExtension(INSTANCE_STRUCTURE_VERSION))
@@ -319,16 +320,14 @@ public class ExampleScenario40_N {
       // R4 only has the FHIR resource type code; any other structure type, or more than the code, goes in a 5.0 extension
       org.hl7.fhir.model.core.Coding st = src.getStructureType();
       FHIRResourceType rt = null;
-      if ("http://hl7.org/fhir/fhir-types".equals(st.getSystem()) && st.hasCode()) {
-        try {
-          rt = FHIRResourceType.fromCode(st.getCode());
-        } catch (FHIRException e) {
-          rt = null;
-        }
-      }
-      if (rt != null)
+      if ("http://hl7.org/fhir/fhir-types".equals(st.getSystem()) && st.hasCode()
+          && Utilities40_N.canHoldR4(new org.hl7.fhir.r4.model.Enumeration<>(new org.hl7.fhir.r4.model.ExampleScenario.FHIRResourceTypeEnumFactory()), st.getCode()))
+        rt = FHIRResourceType.fromCode(st.getCode());
+      if (rt != null) {
         tgt.setResourceType(rt);
-      if (rt == null || st.hasDisplay() || st.hasVersion() || st.hasUserSelected() || st.hasId() || st.hasExtension())
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(st.getCodeElement(), tgt.getResourceTypeElement());
+      }
+      if (rt == null || Coding40_N.hasMoreThanCode(st, "http://hl7.org/fhir/fhir-types"))
         tgt.addExtension(INSTANCE_STRUCTURE_TYPE, Coding40_N.convertCoding(st));
     }
     if (src.hasTitle())
@@ -494,7 +493,7 @@ public class ExampleScenario40_N {
     if (src.hasPause())
       tgt.setPauseElement(Boolean40_N.convertBoolean(src.getPauseElement()));
     if (src.hasOperation())
-      tgt.setOperation(convertExampleScenarioProcessStepOperationComponent(src.getOperation(), src.getNumber()));
+      tgt.setOperation(convertExampleScenarioProcessStepOperationComponent(src.getOperation(), src.hasNumber() ? src.getNumberElement() : null));
     else if (src.hasNumber()) {
       tgt.addExtension(PROCESS_STEP_NUMBER, String40_N.convertString(src.getNumberElement()));
     }
@@ -518,6 +517,8 @@ public class ExampleScenario40_N {
     else if (src.hasType()) {
       tgt.getType().setSystem("http://hl7.org/fhir/restful-interaction");
       tgt.getType().setCode(src.getType());
+      // the type's own id and extensions go on Coding.code
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getTypeElement(), tgt.getType().getCodeElement(), typeUrl);
     }
     if (src.hasName())
       tgt.setTitleElement(String40_N.convertString(src.getNameElement()));
@@ -539,20 +540,23 @@ public class ExampleScenario40_N {
     return tgt;
   }
 
-  public static org.hl7.fhir.r4.model.ExampleScenario.ExampleScenarioProcessStepOperationComponent convertExampleScenarioProcessStepOperationComponent(org.hl7.fhir.model.core.ExampleScenario.ExampleScenarioProcessStepOperationComponent src, String stepPosition) throws FHIRException {
+  public static org.hl7.fhir.r4.model.ExampleScenario.ExampleScenarioProcessStepOperationComponent convertExampleScenarioProcessStepOperationComponent(org.hl7.fhir.model.core.ExampleScenario.ExampleScenarioProcessStepOperationComponent src, org.hl7.fhir.model.core.StringType stepPosition) throws FHIRException {
     if (src == null)
       return null;
     org.hl7.fhir.r4.model.ExampleScenario.ExampleScenarioProcessStepOperationComponent tgt = new org.hl7.fhir.r4.model.ExampleScenario.ExampleScenarioProcessStepOperationComponent();
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyBackboneElement(src, tgt);
     if (src.hasExtension("http://hl7.org/fhir/4.0/StructureDefinition/extension-ExampleScenario.process.step.operation.number"))
       tgt.setNumber(src.getExtensionByUrl("http://hl7.org/fhir/4.0/StructureDefinition/extension-ExampleScenario.process.step.operation.number").getValueStringType().toString());
-    else
-      tgt.setNumber(stepPosition);
+    else if (stepPosition != null)
+      // step.number, with its id and extensions
+      tgt.setNumberElement(String40_N.convertString(stepPosition));
     if (src.hasType()) {
       tgt.setType(src.getType().getCode());
+      if (src.getType().hasCodeElement())
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getType().getCodeElement(), tgt.getTypeElement());
       // R4 has just the code (of a restful interaction): anything else, the Coding is a 5.0 extension on it
       org.hl7.fhir.model.core.Coding c = src.getType();
-      if (!"http://hl7.org/fhir/restful-interaction".equals(c.getSystem()) || c.hasDisplay() || c.hasVersion() || c.hasUserSelected() || c.hasId() || c.hasExtension())
+      if (Coding40_N.hasMoreThanCode(c, "http://hl7.org/fhir/restful-interaction"))
         tgt.getTypeElement().addExtension(CrossVersionElements40_N.url("ExampleScenario.process.step.operation", "5.0", "type"), Coding40_N.convertCoding(c));
     }
     if (src.hasTitle())

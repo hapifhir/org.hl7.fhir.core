@@ -1,9 +1,9 @@
 package org.hl7.fhir.r5.terminologies.client;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Searching a server for a canonical: the url is what's before the first '|' (a url can't have a '|' in it), and the

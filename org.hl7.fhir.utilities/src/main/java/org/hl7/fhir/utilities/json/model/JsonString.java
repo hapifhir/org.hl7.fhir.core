@@ -37,7 +37,8 @@ public class JsonString extends JsonPrimitive {
   }
   
   @Override
-  protected JsonElement copy(JsonElement other) {
+  protected JsonElement copy(JsonElement other, boolean copyUserData) {
+    super.copy(other, copyUserData);
     value = ((JsonString) other).value;
     return this;
   }

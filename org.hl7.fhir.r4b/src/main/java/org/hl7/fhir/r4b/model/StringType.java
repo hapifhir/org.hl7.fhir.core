@@ -29,11 +29,10 @@ package org.hl7.fhir.r4b.model;
   
  */
 
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.utils.ToolingExtensions;
-
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 
 /**
  * Primitive type "string" in FHIR - any sequence of unicode characters less

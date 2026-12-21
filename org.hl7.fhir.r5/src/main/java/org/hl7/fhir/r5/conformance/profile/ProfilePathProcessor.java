@@ -1,15 +1,9 @@
 package org.hl7.fhir.r5.conformance.profile;
 
-import org.hl7.fhir.r5.utils.xver.XVerExtensionManager;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.Set;
-
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.With;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -29,17 +23,22 @@ import org.hl7.fhir.r5.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r5.model.StructureDefinition.TypeDerivationRule;
+import org.hl7.fhir.r5.utils.xver.XVerExtensionManager;
 import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
+import org.hl7.fhir.utilities.*;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.With;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 
@@ -352,7 +351,7 @@ public class ProfilePathProcessor {
       start++;
     } else {
       // we're just going to accept the differential slicing at face value
-      ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), currentBase.copy(), true);
+      ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), currentBase.copy(), cursors.baseSource, true);
       outcome.setPath(profileUtilities.fixedPathDest(getContextPathTarget(), outcome.getPath(), getRedirector(), getContextPathSource()));
       profileUtilities.updateFromBase(outcome, currentBase, getSourceStructureDefinition().getUrl());
 
@@ -429,7 +428,7 @@ public class ProfilePathProcessor {
             int bend = profileUtilities.findEndOfElementNoSlices(cursors.base, bstart);
             for (int i = bstart + 1; i <= bend; i++) {
               ElementDefinition src = cursors.base.getElement().get(i);
-              outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), src.copy(), true);
+              outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), src.copy(), cursors.baseSource, true);
               outcome.setId(null);
               String path = outcome.getPath();
               path = fixForRedirect(path, currentBase.getPath(), currentBase.getContentReference().substring(currentBase.getContentReference().indexOf("#") + 1));
@@ -567,8 +566,6 @@ public class ProfilePathProcessor {
     if (id == null) {
       return null;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = id.split("\\.");
     for (int i = parts.length - 2; i >= 0; i--) {
       if (parts[i].contains(":")) {
@@ -776,7 +773,7 @@ public class ProfilePathProcessor {
             }
           }
         } else {
-          addImpliedTypeSlices(elementDefinition, impliedSliceBase, currentBasePath, allowedTypes);
+          addImpliedTypeSlices(elementDefinition, impliedSliceBase, cursors.baseSource, currentBasePath, allowedTypes);
         }
       }
     }
@@ -965,14 +962,14 @@ public class ProfilePathProcessor {
       template = profileUtilities.fillOutFromBase(template, APPLY_PROPERTIES_FROM_SLICER && slicerElement != null ? slicerElement : currentBase);
     }
 
-    ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), template, true);
+    ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), template, templateSD, true);
     outcome.setPath(profileUtilities.fixedPathDest(getContextPathTarget(), outcome.getPath(), getRedirector(), getContextPathSource()));
 
     res = outcome;
     profileUtilities.updateFromBase(outcome, currentBase, getSourceStructureDefinition().getUrl());
     if (diffMatches.get(0).hasSliceName()) {
       template = merge(currentBase, slicerElement);
-      template = profileUtilities.updateURLs(getUrl(), getWebUrl(), template, true);
+      template = profileUtilities.updateURLs(getUrl(), getWebUrl(), template, cursors.baseSource, true);
       template.setPath(profileUtilities.fixedPathDest(getContextPathTarget(), template.getPath(), getRedirector(), getContextPathSource()));
 
       checkToSeeIfSlicingExists(diffMatches.get(0), template);
@@ -1301,11 +1298,7 @@ public class ProfilePathProcessor {
   }
 
   private boolean pathsMatch(String path1, String path2) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p1 = path1.split("\\.");
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p2 = path2.split("\\.");
     if (p1.length != p2.length) {
       return false;
@@ -1369,14 +1362,14 @@ public class ProfilePathProcessor {
 
 
   private void processSimplePathWithEmptyDiffMatches(ElementDefinition currentBase, String currentBasePath, List<ElementDefinition> diffMatches, ProfilePathProcessorState cursors, MappingAssistant mapHelper) {
-    ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), currentBase.copy(), true);
+    ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), currentBase.copy(), cursors.baseSource, true);
     outcome.setPath(profileUtilities.fixedPathDest(getContextPathTarget(), outcome.getPath(), getRedirector(), getContextPathSource()));
     profileUtilities.updateFromBase(outcome, currentBase, getSourceStructureDefinition().getUrl());
     profileUtilities.updateConstraintSources(outcome, getSourceStructureDefinition().getUrl());
     profileUtilities.checkExtensions(outcome);
     ProfileUtilities.markExtensions(outcome, false, cursors.baseSource);
     profileUtilities.updateFromObligationProfiles(outcome);
-    profileUtilities.updateURLs(url, webUrl, outcome, true);
+    profileUtilities.updateURLs(url, webUrl, outcome, cursors.baseSource, true);
     profileUtilities.markDerived(outcome);
     if (cursors.resultPathBase == null)
       cursors.resultPathBase = outcome.getPath();
@@ -1534,7 +1527,7 @@ public class ProfilePathProcessor {
       if (!currentBase.isChoice() && !profileUtilities.ruleMatches(dSlice.getRules(), bSlice.getRules()))
         throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants.SLICING_RULES_ON_DIFFERENTIAL__DO_NOT_MATCH_THOSE_ON_BASE___RULE___, ProfileUtilities.summarizeSlicing(dSlice), ProfileUtilities.summarizeSlicing(bSlice), path, cursors.contextName));
     }
-    ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), currentBase.copy(), true);
+    ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), currentBase.copy(), cursors.baseSource, true);
     outcome.setPath(profileUtilities.fixedPathDest(getContextPathTarget(), outcome.getPath(), getRedirector(), getContextPathSource()));
     profileUtilities.updateFromBase(outcome, currentBase, getSourceStructureDefinition().getUrl());
     if (diffMatches.get(0).hasSlicing() || !diffMatches.get(0).hasSliceName()) {
@@ -1605,7 +1598,7 @@ public class ProfilePathProcessor {
       // We need to copy children of the backbone element before we start messing around with slices
       int newBaseLimit = profileUtilities.findEndOfElement(cursors.base, cursors.baseCursor);
       for (int i = cursors.baseCursor + 1; i <= newBaseLimit; i++) {
-        outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), cursors.base.getElement().get(i).copy(), true);
+        outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), cursors.base.getElement().get(i).copy(), cursors.baseSource, true);
         outcome.setPath(profileUtilities.fixedPathDest(getContextPathTarget(), outcome.getPath(), getRedirector(), getContextPathSource()));
         ProfileUtilities.markExtensions(outcome, false, sourceStructureDefinition);
         debugCheck(outcome);
@@ -1618,7 +1611,7 @@ public class ProfilePathProcessor {
     for (int baseIndex = 0; baseIndex < baseMatches.size(); baseIndex++) {
       ElementDefinition baseItem = baseMatches.get(baseIndex);
       cursors.baseCursor = cursors.base.getElement().indexOf(baseItem);
-      outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), baseItem.copy(), true);
+      outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), baseItem.copy(), cursors.baseSource, true);
       profileUtilities.updateFromBase(outcome, currentBase, getSourceStructureDefinition().getUrl());
       outcome.setPath(profileUtilities.fixedPathDest(getContextPathTarget(), outcome.getPath(), getRedirector(), getContextPathSource()));
       outcome.setSlicing(null);
@@ -1652,7 +1645,7 @@ public class ProfilePathProcessor {
         cursors.baseCursor++;
         // just copy any children on the base
         while (cursors.baseCursor < cursors.base.getElement().size() && cursors.base.getElement().get(cursors.baseCursor).getPath().startsWith(path) && !cursors.base.getElement().get(cursors.baseCursor).getPath().equals(path)) {
-          outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), cursors.base.getElement().get(cursors.baseCursor).copy(), true);
+          outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), cursors.base.getElement().get(cursors.baseCursor).copy(), cursors.baseSource, true);
           outcome.setPath(profileUtilities.fixedPathDest(getContextPathTarget(), outcome.getPath(), getRedirector(), getContextPathSource()));
           if (!outcome.getPath().startsWith(cursors.resultPathBase))
             throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants.ADDING_WRONG_PATH));
@@ -1671,7 +1664,7 @@ public class ProfilePathProcessor {
       if (!closed && isLastOfSliceGroup(baseMatches, baseIndex)) {
         String group = sliceGroup(baseItem.getSliceName());
         while (diffpos < diffMatches.size() && isNewResliceOf(diffMatches.get(diffpos), group, baseMatches)) {
-          outcome = processNewSlice(diffMatches.get(diffpos), currentBase, currentBasePath, cursors, mapHelper);
+          processNewSlice(diffMatches.get(diffpos), currentBase, currentBasePath, cursors, mapHelper);
           diffpos++;
         }
       }
@@ -1690,11 +1683,8 @@ public class ProfilePathProcessor {
           if (baseItem.getSliceName().equals(diffItem.getSliceName()))
             throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants.NAMED_ITEMS_ARE_OUT_OF_ORDER_IN_THE_SLICE));
 
-        outcome = processNewSlice(diffItem, currentBase, currentBasePath, cursors, mapHelper);
+        processNewSlice(diffItem, currentBase, currentBasePath, cursors, mapHelper);
         diffpos++;
-      }
-      if (outcome.hasContentReference() && outcome.hasType()) {
-        outcome.getType().clear();
       }
     }
     cursors.baseCursor++;
@@ -1703,25 +1693,28 @@ public class ProfilePathProcessor {
   /**
    * Builds a new slice from the differential and adds it, with its children, to the result. A reslice (phone/work) is
    * built from its parent slice (phone), which must already be in the result; any other new slice is built from what
-   * the inherited slices were built from (see findSliceTemplate). Returns the new slice
+   * the inherited slices were built from (see findSliceTemplate)
    */
-  private ElementDefinition processNewSlice(ElementDefinition diffItem, ElementDefinition currentBase, String currentBasePath, ProfilePathProcessorState cursors, MappingAssistant mapHelper) {
+  private void processNewSlice(ElementDefinition diffItem, ElementDefinition currentBase, String currentBasePath, ProfilePathProcessorState cursors, MappingAssistant mapHelper) {
     String id = diffItem.getId();
     String lid = profileUtilities.tail(id);
     ElementDefinition template = currentBase;
+    StructureDefinition templateSD = cursors.baseSource;
     SliceTemplate sliceTemplate = null;
     if (lid.contains("/")) {
       profileUtilities.generateIds(getResult().getElement(), getUrl(), getSourceStructureDefinition().getType(), getSourceStructureDefinition());
       String baseId = id.substring(0, id.length() - lid.length()) + lid.substring(0, lid.indexOf("/")); // this is wrong if there's more than one reslice (todo: one thing at a time)
       template = profileUtilities.getById(getResult().getElement(), baseId);
+      templateSD = getSourceStructureDefinition();
     } else {
       // the new slice is built from what the other slices were built from, not from the slicer (see findSliceTemplate)
       sliceTemplate = findSliceTemplate(cursors.baseSource, currentBase);
       if (sliceTemplate != null) {
         template = sliceTemplate.ed;
+        templateSD = sliceTemplate.sd;
       }
     }
-    ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), template.copy(), true);
+    ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), template.copy(), templateSD, true);
     if (sliceTemplate != null) {
       outcome.setPath(currentBase.getPath());
       outcome.setId(currentBase.getId());
@@ -1775,7 +1768,10 @@ public class ProfilePathProcessor {
     // more than one profile: any of them may apply, so nothing is merged (marked 'none' below)
     markTypeProfileConstraints(outcome, template, typeProfileStatus);
     cursors.diffCursor = getDifferential().getElement().indexOf(diffItem) + 1;        
-    if ((!outcome.getType().isEmpty()) && (/*outcome.getType().get(0).getCode().equals("Extension") || */getDifferential().getElement().size() > cursors.diffCursor) && outcome.getPath().contains(".")/* && isDataType(outcome.getType())*/) {  // don't want to do this for the root, since that's base, and we're already processing it
+    // a new slice of a content reference has no type unless the differential states one. The differential can walk into it
+    // either way, as it can in the profile that introduced the slicing, if the element that it refers to is found
+    ProfileUtilities.ElementDefinitionResolution contentReferenceTarget = findContentReferenceTarget(sliceTemplate, currentBase);
+    if ((!outcome.getType().isEmpty() || contentReferenceTarget != null) && (/*outcome.getType().get(0).getCode().equals("Extension") || */getDifferential().getElement().size() > cursors.diffCursor) && outcome.getPath().contains(".")/* && isDataType(outcome.getType())*/) {  // don't want to do this for the root, since that's base, and we're already processing it
       if (!profileUtilities.baseWalksInto(cursors.base.getElement(), cursors.baseCursor)) {
         if (getDifferential().getElement().size() > cursors.diffCursor && profileUtilities.pathStartsWith(getDifferential().getElement().get(cursors.diffCursor).getPath(), diffItem.getPath() + ".")) {
           if (outcome.getType().size() > 1)
@@ -1783,8 +1779,7 @@ public class ProfilePathProcessor {
               if (!t.getCode().equals("Reference"))
                 throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants._HAS_CHILDREN__AND_MULTIPLE_TYPES__IN_PROFILE_, diffItem.getPath(), getDifferential().getElement().get(cursors.diffCursor).getPath(), ProfileUtilities.typeCode(outcome.getType()), getProfileName()));
             }
-          ElementDefinition.TypeRefComponent t = outcome.getType().get(0);
-          if (Utilities.existsInList(t.getCode(), "Base", "Element", "BackboneElement")) {
+          if (outcome.getType().isEmpty() || Utilities.existsInList(outcome.getType().get(0).getCode(), "Base", "Element", "BackboneElement")) {
             // the children come from the same place as the slice itself (see findSliceTemplate), if that's the same structure.
             // If the template is a content reference, the children are those of the element it refers to
             StructureDefinition childSource = cursors.baseSource;
@@ -1794,18 +1789,18 @@ public class ProfilePathProcessor {
             String contextPathTarget = contextPathSource;
             boolean viaContentReference = false;
             if (sliceTemplate != null && sliceTemplate.ed.getPath().equals(currentBase.getPath())) {
-              List<ElementDefinition> tl = sliceTemplate.sd.getSnapshot().getElement();
-              int ti = tl.indexOf(sliceTemplate.ed);
-              boolean hasChildren = ti + 1 < tl.size() && tl.get(ti + 1).getPath().startsWith(sliceTemplate.ed.getPath() + ".");
-              if (!hasChildren && sliceTemplate.ed.hasContentReference()) {
-                ProfileUtilities.ElementDefinitionResolution target = profileUtilities.getElementById(sliceTemplate.sd, tl, sliceTemplate.ed.getContentReferenceElement());
-                if (target != null) {
-                  childSource = target.getSource();
-                  childBase = target.getSource().getSnapshot();
-                  childParent = target.getElement();
-                  contextPathSource = target.getElement().getPath();
+              if (!hasChildren(sliceTemplate) && sliceTemplate.ed.hasContentReference()) {
+                if (contentReferenceTarget != null) {
+                  childSource = contentReferenceTarget.getSource();
+                  childBase = contentReferenceTarget.getSource().getSnapshot();
+                  childParent = contentReferenceTarget.getElement();
+                  contextPathSource = contentReferenceTarget.getElement().getPath();
                   contextPathTarget = currentBase.getPath();
                   viaContentReference = true;
+                  // the slice is expanded, so it takes the type and the invariants of the element it refers to in place of the
+                  // content reference, like a slice in the profile that introduced the slicing
+                  // (see processSimplePathWithOneMatchingElementInDifferential)
+                  profileUtilities.replaceFromContentReference(outcome, contentReferenceTarget.getElement());
                 }
               } else {
                 childSource = sliceTemplate.sd;
@@ -1863,7 +1858,30 @@ public class ProfilePathProcessor {
         }
       }
     }
-    return outcome;
+    // if the slice is still a content reference, it can't have the type that the differential states for it (eld-5)
+    if (outcome.hasContentReference() && outcome.hasType()) {
+      outcome.getType().clear();
+    }
+  }
+
+  /**
+   * The element that a new slice refers to, if the element that the slice is built from (see findSliceTemplate) is a
+   * content reference with no children of its own. Returns null if it isn't, or if that element can't be found
+   */
+  private ProfileUtilities.ElementDefinitionResolution findContentReferenceTarget(SliceTemplate sliceTemplate, ElementDefinition currentBase) {
+    if (sliceTemplate == null || !sliceTemplate.ed.getPath().equals(currentBase.getPath()) || !sliceTemplate.ed.hasContentReference() || hasChildren(sliceTemplate)) {
+      return null;
+    }
+    return profileUtilities.getElementById(sliceTemplate.sd, sliceTemplate.sd.getSnapshot().getElement(), sliceTemplate.ed.getContentReferenceElement());
+  }
+
+  /**
+   * True if the element has children in the snapshot that it comes from
+   */
+  private boolean hasChildren(SliceTemplate sliceTemplate) {
+    List<ElementDefinition> list = sliceTemplate.sd.getSnapshot().getElement();
+    int index = list.indexOf(sliceTemplate.ed);
+    return index + 1 < list.size() && list.get(index + 1).getPath().startsWith(sliceTemplate.ed.getPath() + ".");
   }
 
   /**
@@ -1941,7 +1959,6 @@ public class ProfilePathProcessor {
    * data type that was introduced by the derived profile, and it was built from the unsliced element, which might
    * itself be in the snapshot of the data type (or data type profile)
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
   private SliceTemplate findElementById(StructureDefinition sd, String id, int depth) {
     if (sd == null || !sd.hasSnapshot() || depth > 10) {
       return null;
@@ -1976,7 +1993,6 @@ public class ProfilePathProcessor {
     return null;
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
   private String unslicedId(String id) {
     StringBuilder b = new StringBuilder();
     for (String p : id.split("\\.")) { //single literal character split
@@ -2006,10 +2022,10 @@ public class ProfilePathProcessor {
    * They are not inherited as such: when a profile is derived from this one, they're regenerated for
    * whatever types are still uncovered (see processPathWithSlicedBaseWhereDiffsConstrainTypes)
    */
-  private void addImpliedTypeSlices(ElementDefinition slicer, ElementDefinition base, String currentBasePath, Set<String> missingTypes) {
+  private void addImpliedTypeSlices(ElementDefinition slicer, ElementDefinition base, StructureDefinition baseSD, String currentBasePath, Set<String> missingTypes) {
     for (TypeRefComponent tr : slicer.getType()) {
       if (missingTypes.contains(tr.getCode())) {
-        ElementDefinition slice = profileUtilities.updateURLs(getUrl(), getWebUrl(), base.copy(), true);
+        ElementDefinition slice = profileUtilities.updateURLs(getUrl(), getWebUrl(), base.copy(), baseSD, true);
         profileUtilities.updateFromBase(slice, base, getSourceStructureDefinition().getUrl());
         slice.setPath(slicer.getPath());
         slice.setSlicing(null);
@@ -2232,7 +2248,7 @@ public class ProfilePathProcessor {
     if (!"0".equals(e.getMax())) {
       Set<String> missingTypes = profileUtilities.getListOfTypes(e);
       missingTypes.removeAll(coveredTypes);
-      addImpliedTypeSlices(e, impliedSliceBase, currentBasePath, missingTypes);
+      addImpliedTypeSlices(e, impliedSliceBase, impliedSliceTemplate != null ? impliedSliceTemplate.sd : cursors.baseSource, currentBasePath, missingTypes);
     }
     // ok, done with that - next in the base list. A base snapshot from an older generator can have a type slicer with
     // no slices under it (no implied type slices), and then the slicer's own scope is what has been dealt with (#2662)
@@ -2244,7 +2260,7 @@ public class ProfilePathProcessor {
   private void processPathWithSlicedBaseAndEmptyDiffMatches(ElementDefinition currentBase, String currentBasePath, List<ElementDefinition> diffMatches, ProfilePathProcessorState cursors, String path, MappingAssistant mapHelper) {
     if (profileUtilities.hasInnerDiffMatches(getDifferential(), path, cursors.diffCursor, getDiffLimit(), cursors.base.getElement(), true)) {
       // so we just copy it in
-      ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), currentBase.copy(), true);
+      ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), currentBase.copy(), cursors.baseSource, true);
       outcome.setPath(profileUtilities.fixedPathDest(getContextPathTarget(), outcome.getPath(), getRedirector(), getContextPathSource()));
       profileUtilities.updateFromBase(outcome, currentBase, getSourceStructureDefinition().getUrl());
       profileUtilities.markDerived(outcome);
@@ -2293,7 +2309,7 @@ public class ProfilePathProcessor {
       // the differential doesn't say anything about this item
       // copy across the currentbase, and all of its children and siblings
       while (cursors.baseCursor < cursors.base.getElement().size() && cursors.base.getElement().get(cursors.baseCursor).getPath().startsWith(path)) {
-        ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), cursors.base.getElement().get(cursors.baseCursor).copy(), true);
+        ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), cursors.base.getElement().get(cursors.baseCursor).copy(), cursors.baseSource, true);
         outcome.setPath(profileUtilities.fixedPathDest(getContextPathTarget(), outcome.getPath(), getRedirector(), getContextPathSource()));
         if (!outcome.getPath().startsWith(cursors.resultPathBase))
           throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants.ADDING_WRONG_PATH_IN_PROFILE___VS_, getProfileName(), outcome.getPath(), cursors.resultPathBase));

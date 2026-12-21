@@ -11,8 +11,8 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.PositiveInt4
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Reference43_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4b.model.UnsignedIntType;
 import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.r4b.model.UnsignedIntType;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

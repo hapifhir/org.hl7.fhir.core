@@ -1,15 +1,14 @@
 package org.hl7.fhir.r5.terminologies.validation;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity;
 import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
-import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 
 

@@ -26,6 +26,6 @@ jobs:
             javaHomeOption: 'JDKVersion'
             jdkVersionOption: '${{unit.jdkVersion}}'
             jdkArchitectureOption: 'x64'
-            options: '-pl org.hl7.fhir.validation.cli -Dmaven.repo.local=$(MAVEN_CACHE_FOLDER)'
+            options: '--batch-mode -pl org.hl7.fhir.validation.cli -Dmaven.repo.local=$(MAVEN_CACHE_FOLDER)'
             publishJUnitResults: false
             goals: 'exec:exec'

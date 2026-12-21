@@ -28,9 +28,9 @@ package org.hl7.fhir.r5.profilemodel;
   POSSIBILITY OF SUCH DAMAGE.
   */
 
-import java.util.List;
-
 import org.hl7.fhir.r5.model.StructureDefinition;
+
+import java.util.List;
 
 public class PEDefinitionResource extends PEDefinition {
 

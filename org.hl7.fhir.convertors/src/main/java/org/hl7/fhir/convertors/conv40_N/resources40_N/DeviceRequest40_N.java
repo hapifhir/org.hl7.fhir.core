@@ -1,19 +1,16 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Annotation40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Canonical40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.DateTime40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Uri40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4.model.DeviceRequest;
-import org.hl7.fhir.model.core.CodeableReference;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Enumerations;
+import org.hl7.fhir.r4.model.DeviceRequest;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -139,9 +136,9 @@ public class DeviceRequest40_N {
       tgt.setAuthoredOnElement(DateTime40_N.convertDateTime(src.getAuthoredOnElement()));
     if (src.hasRequester())
       tgt.setRequester(Reference40_N.convertReference(src.getRequester()));
-    if (src.getPerformer().hasConcept())
+    if (src.hasPerformer() && src.getPerformer().hasConcept())
       tgt.setPerformerType(CodeableConcept40_N.convertCodeableConcept(src.getPerformer().getConcept()));
-    if (src.getPerformer().hasReference())
+    if (src.hasPerformer() && src.getPerformer().hasReference())
       tgt.setPerformer(Reference40_N.convertReference(src.getPerformer().getReference()));
     CodeableConcept40_N.convertReasonsToR4(src.getReasonList(), tgt.getReasonCode(), tgt.getReasonReference());
     for (org.hl7.fhir.model.core.Reference t : src.getInsuranceList()) tgt.addInsurance(Reference40_N.convertReference(t));

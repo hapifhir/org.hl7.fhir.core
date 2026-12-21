@@ -60,13 +60,12 @@ POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-import java.math.BigDecimal;
-import java.net.URI;
-
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.codec.binary.Base64;
-import org.hl7.fhir.dstu3.formats.FhirFormat;
 import org.hl7.fhir.utilities.regex.RegexConstants;
 
+import java.math.BigDecimal;
+import java.net.URI;
 import javax.xml.XMLConstants;
 
 public abstract class FormatUtilities {
@@ -99,8 +98,8 @@ public abstract class FormatUtilities {
     return new String(encodeBase64);
   }
   
+	@SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
 	public static boolean isValidId(String tail) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //bounded character class, safe
     boolean isValid = tail.matches(RegexConstants.ID_REGEX);
     return isValid;

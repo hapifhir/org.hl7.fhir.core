@@ -1,15 +1,8 @@
 package org.hl7.fhir.utils.sql;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
-
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.sql.Runner;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.json.model.JsonNull;
@@ -18,6 +11,13 @@ import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit tests for {@link Runner} behaviour that the official SQL on FHIR suite does not exercise:

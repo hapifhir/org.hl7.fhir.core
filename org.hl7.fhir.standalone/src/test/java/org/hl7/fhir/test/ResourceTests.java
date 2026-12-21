@@ -1,10 +1,10 @@
 package org.hl7.fhir.test;
 
 import org.hl7.fhir.model.api.GraphDefinition;
-import org.hl7.fhir.model.fml.StructureMap;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.fml.StructureMap;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.junit.jupiter.api.Test;
 

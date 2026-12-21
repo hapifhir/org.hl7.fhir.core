@@ -33,9 +33,6 @@ package org.hl7.fhir.r5.patterns;
 */
 
 // Generated on Wed, May 8, 2019 10:40+1000 for FHIR v4.1.0
-import java.util.Date;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.ActivityDefinition;
 import org.hl7.fhir.r5.model.BooleanType;
@@ -54,6 +51,9 @@ import org.hl7.fhir.r5.model.Reference;
 import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.UriType;
 import org.hl7.fhir.r5.model.UsageContext;
+
+import java.util.Date;
+import java.util.List;
 
 public class ActivityDefinitionDefinitionImpl extends PatternBaseImpl implements Definition {
 

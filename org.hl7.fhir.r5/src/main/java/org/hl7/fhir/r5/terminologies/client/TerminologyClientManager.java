@@ -1,22 +1,11 @@
 package org.hl7.fhir.r5.terminologies.client;
 
-import java.io.File;
-import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.net.URL;
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.hl7.fhir.exceptions.TerminologyServiceException;
-import org.hl7.fhir.r5.model.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent;
-import org.hl7.fhir.utilities.VersionUtil;
-import org.hl7.fhir.utilities.logging.ILoggingService;
-import org.hl7.fhir.r5.model.*;
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r5.model.Parameters.ParametersParameterComponent;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.terminologies.CodeSystemUtilities;
 import org.hl7.fhir.r5.terminologies.ImplicitValueSets;
 import org.hl7.fhir.r5.terminologies.ValueSetUtilities;
@@ -24,16 +13,37 @@ import org.hl7.fhir.r5.terminologies.client.TerminologyClientContext.Terminology
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache.SourcedCodeSystem;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache.SourcedValueSet;
-import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.utilities.VersionUtil;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
+import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.hl7.fhir.utilities.settings.FhirSettings;
+import org.hl7.fhir.utilities.*;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.*;
 
 
+/**
+ * The terminology servers a worker context uses: the master server, and whatever other servers the ecosystem
+ * routes requests to. Each is held as a TerminologyClientContext.
+ * <p>
+ * <b>The manager owns its clients, and they are frozen.</b> A client given to setMasterClient(), and every client
+ * the manager creates for another server, is frozen (see ITerminologyClient5.freeze()), because it is shared by every thread
+ * using the worker context. Set a client up - client headers, format, languages, request id provider - before
+ * giving it to the manager: afterwards those setters throw an IllegalStateException, whoever calls them. What can
+ * still be changed is what this class passes on to the master client - setUserAgent(), setLogger() and
+ * setRetryCount() - and the cache id, which the contexts look after.
+ */
 public class TerminologyClientManager implements ITerminologyClientManager {
 
   private ImplicitValueSets implicitValueSets;
@@ -772,8 +782,8 @@ public class TerminologyClientManager implements ITerminologyClientManager {
 
   /**
    * Whether a candidate server has the content of a code system (canonical may have a version).
-   * What its TerminologyCapabilities says comes first: if it lists the code system, and doesn't say
-   * the content is anything other than complete or fragment, that's enough. Otherwise its CodeSystem
+   * What its TerminologyCapabilities says comes first: if it lists the code system, that's enough,
+   * whatever content it reports (listing it says the server supports it). Otherwise its CodeSystem
    * resources are searched for, and one with complete or fragment content is needed.
    *
    * Only candidates are checked (see actuallySupportsAll): a server that provides services for a
@@ -790,7 +800,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     }
     try {
       var client = findClientContext(server, null, false);
-      if (client.listsWithContent(canonical)) {
+      if (client.supportsSystem(canonical)) {
         serverSupportMap.put(key, true);
         return true;
       }

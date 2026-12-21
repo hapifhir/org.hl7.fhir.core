@@ -32,14 +32,14 @@ package org.hl7.fhir.utilities;
 
 
 
+import org.hl7.fhir.exceptions.FHIRException;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
-
-import org.hl7.fhir.exceptions.FHIRException;
 
 /**
  * A file processor that reads a templated source file with markers ([%columnname%]), reads data

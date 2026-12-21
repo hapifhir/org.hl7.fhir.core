@@ -1,5 +1,11 @@
 package org.hl7.fhir.model.utilities;
 
+import org.hl7.fhir.model.core.CodeSystem;
+import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
+import org.hl7.fhir.model.core.CodeSystem.ConceptPropertyComponent;
+import org.hl7.fhir.model.core.CodeSystem.PropertyComponent;
+import org.hl7.fhir.utilities.Utilities;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -8,14 +14,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import javax.annotation.Nonnull;
-
-import org.hl7.fhir.model.core.CodeSystem;
-import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
-import org.hl7.fhir.model.core.CodeSystem.ConceptPropertyComponent;
-import org.hl7.fhir.model.core.CodeSystem.PropertyComponent;
-import org.hl7.fhir.utilities.Utilities;
 
 /**
  * The hierarchy of a code system: which concepts are the parents of which.

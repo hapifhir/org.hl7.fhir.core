@@ -1,14 +1,13 @@
 package org.hl7.fhir.services.renderers.utils;
 
-import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.NodeType;
-import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 import java.io.IOException;
@@ -231,8 +230,6 @@ public class ResourceWrapperModel extends ResourceWrapper {
         return false;
       } else {
         for (int i = 0; i < children().size(); i++) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: not using String.matches
           boolean childMatches = children().get(i).matches(b.children().get(i));
           if (!childMatches) {
             return false;

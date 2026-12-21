@@ -1,19 +1,20 @@
 package org.hl7.fhir.services.profilemodel.gen;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.profilemodel.PEBuilder;
 import org.hl7.fhir.services.profilemodel.PEBuilder.PEElementPropertiesPolicy;
 import org.hl7.fhir.services.profilemodel.PEDefinition;
 import org.hl7.fhir.services.profilemodel.PEType;
+import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.UserDataNames;
@@ -789,7 +790,7 @@ public class PECodeGenerator {
     PEDefinition source = new PEBuilder(workerContext, PEElementPropertiesPolicy.EXTENSION, true).buildPEDefinition(canonical);
     w(imports, "import java.util.List;");
     w(imports, "import java.util.ArrayList;");
-    w(imports, "import java.util.Date;\r\n");
+    w(imports, "import java.util.Date;\n");
     w(imports, "import java.math.BigDecimal;");
     w(imports, "import javax.annotation.Nullable;");
     w(imports);
@@ -822,11 +823,11 @@ public class PECodeGenerator {
     return cls.name+".java";
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public void jdoc(StringBuilder b, String doco, int indent, boolean jdoc) {
     if (!Utilities.noString(doco)) {
       String pfx = Utilities.padLeft("", ' ', indent);
       w(b, pfx+"/*"+(jdoc ? "*" : ""));
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //simple character class split; safe
       String[] docoLines = doco.split("\\R");
       for (String line : docoLines) {
@@ -858,7 +859,7 @@ public class PECodeGenerator {
   }
 
   private void w(StringBuilder b) {
-    b.append("\r\n");
+    b.append("\n");
 
   }
 

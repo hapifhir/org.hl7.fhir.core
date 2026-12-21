@@ -8682,12 +8682,6 @@ msgstr "Não são permitidos conteúdos experimentais neste contexto"
 msgid "Validation process exceeded maximum allowed time of {0}ms, set by {1}. Returned validation messages may be incomplete or inaccurate."
 msgstr ""
 
-# VALIDATION_VAL_GLOBAL_PROFILE_UNKNOWN
-#: VALIDATION_VAL_GLOBAL_PROFILE_UNKNOWN
-#, fuzzy
-msgid "Global Profile reference ''{0}'' from IG {1} could not be resolved, so has not been checked"
-msgstr "A referência do perfil global \"{0}\" do IG {1} não pôde ser resolvida, pelo que não foi verificada"
-
 # VALIDATION_VAL_ILLEGAL_TYPE_CONSTRAINT
 #: VALIDATION_VAL_ILLEGAL_TYPE_CONSTRAINT
 #, fuzzy
@@ -8764,12 +8758,6 @@ msgstr "Validar o recurso em relação ao perfil {0} - fornecido como parâmetro
 #, fuzzy
 msgid "Validate resource against profile {0} (per http://hl7.org/fhir/StructureDefinition/structuredefinition-dependencies in {1})"
 msgstr "Validar recurso em relação ao perfil {0} (por http://hl7.org/fhir/StructureDefinition/structuredefinition-dependencies em {1})"
-
-# VALIDATION_VAL_PROFILE_SIGNPOST_GLOBAL
-#: VALIDATION_VAL_PROFILE_SIGNPOST_GLOBAL
-#, fuzzy
-msgid "Validate resource against profile {0} - a global profile in {1}"
-msgstr "Validar o recurso em relação ao perfil {0} - um perfil global em {1}"
 
 # VALIDATION_VAL_PROFILE_SIGNPOST_META
 #: VALIDATION_VAL_PROFILE_SIGNPOST_META

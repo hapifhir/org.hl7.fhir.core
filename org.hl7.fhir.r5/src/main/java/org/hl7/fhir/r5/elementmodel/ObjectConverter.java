@@ -29,20 +29,20 @@ package org.hl7.fhir.r5.elementmodel;
   
  */
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.r5.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.formats.IParser.OutputStyle;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.Enumerations.QuantityComparator;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionKind;
+import org.hl7.fhir.r5.model.*;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 
 
@@ -54,7 +54,22 @@ public class ObjectConverter  {
 
   public ObjectConverter(IWorkerContext context) {
     this.context = context;
-    profileUtilities = new ProfileUtilities(context, null, null);
+  }
+
+  /**
+   * use this constructor when there's a ProfileUtilities at hand - it's only needed to convert data types, and
+   * creating one is not free
+   */
+  public ObjectConverter(IWorkerContext context, ProfileUtilities profileUtilities) {
+    this.context = context;
+    this.profileUtilities = profileUtilities;
+  }
+
+  private ProfileUtilities getProfileUtilities() {
+    if (profileUtilities == null) {
+      profileUtilities = new ProfileUtilities(context, null, null);
+    }
+    return profileUtilities;
   }
 
 
@@ -91,7 +106,7 @@ public class ObjectConverter  {
     if (sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE) 
       res.setValue(((PrimitiveType) base).asStringValue());
 
-    SourcedChildDefinitions children = profileUtilities.getChildMap(sd, sd.getSnapshot().getElementFirstRep(), true); 
+    SourcedChildDefinitions children = getProfileUtilities().getChildMap(sd, sd.getSnapshot().getElementFirstRep(), true); 
     for (ElementDefinition child : children.getList()) {
       String n = tail(child.getPath());
       if (sd.getKind() != StructureDefinitionKind.PRIMITIVETYPE || !"value".equals(n)) {
@@ -158,7 +173,7 @@ public class ObjectConverter  {
     return "Element".equals(e.fhirType()) || "BackboneElement".equals(e.fhirType());
   }
 
-  public DateTimeType readAsDateTime(Element e) {
+  public static DateTimeType readAsDateTime(Element e) {
     DateTimeType b = (DateTimeType) new Factory().create("dateTime");
     b.setValueAsString(e.primitiveValue());
     return b;
@@ -251,7 +266,7 @@ public class ObjectConverter  {
     return r;
   }
 
-  public TimeType readAsTime(Element e) {
+  public static TimeType readAsTime(Element e) {
     TimeType b = (TimeType) new Factory().create("time");
     ((PrimitiveType) b).setValueAsString(e.primitiveValue());
     return b;

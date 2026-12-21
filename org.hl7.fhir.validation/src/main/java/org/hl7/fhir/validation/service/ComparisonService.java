@@ -1,22 +1,22 @@
 package org.hl7.fhir.validation.service;
 
-import java.awt.Desktop;
-import java.awt.GraphicsEnvironment;
-import java.io.File;
-import java.io.IOException;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.comparison.ComparisonRenderer;
-import org.hl7.fhir.services.comparison.ComparisonSession;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.CapabilityStatement;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.utilities.EOperationOutcome;
+import org.hl7.fhir.services.comparison.ComparisonRenderer;
+import org.hl7.fhir.services.comparison.ComparisonSession;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.validation.ValidationEngine;
+
+import java.awt.Desktop;
+import java.awt.GraphicsEnvironment;
+import java.io.File;
+import java.io.IOException;
 
 @Slf4j
 public class ComparisonService {

@@ -1,9 +1,7 @@
 package org.hl7.fhir.r4b.utils;
 
 import org.hl7.fhir.r4b.context.IWorkerContext;
-import org.hl7.fhir.r4b.model.ServiceRequest;
 import org.hl7.fhir.r4b.model.StringType;
-
 import org.hl7.fhir.utilities.Utilities;
 
 

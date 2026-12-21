@@ -1,10 +1,9 @@
 package org.hl7.fhir.r5.utils.validation;
 
-import java.util.List;
-
-
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
+
+import java.util.List;
 
 
 public interface IMessagingServices {

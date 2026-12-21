@@ -1,9 +1,5 @@
 package org.hl7.fhir.support.packages;
 
-import java.io.IOException;
-import org.hl7.fhir.model.ModelContext;
-import java.util.Set;
-
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_10_50;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_30_50;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_50;
@@ -28,6 +24,9 @@ import org.hl7.fhir.utilities.json.JsonException;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
+
+import java.io.IOException;
+import java.util.Set;
 
 @SuppressWarnings("checkstyle:systemout")
 public class ResourceDependencyPackageBuilder {

@@ -3,13 +3,13 @@ package org.hl7.fhir.services.renderers;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.Requirements.RequirementsStatementComponent;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.Resolver.ResourceWithReference;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
@@ -232,6 +232,9 @@ public class RequirementsRenderer extends ResourceRenderer {
   private String getResourceDescription(ResourceWithReference res, String display) throws UnsupportedEncodingException, IOException {
     if (!Utilities.noString(display)) {
       return display;
+    }
+    if (res.getResource() == null) {
+      return res.getUrlReference() != null ? res.getUrlReference() : "??";
     }
     return context.getRendererFactory().factory(res.getResource(), context.forContained()).buildSummary(res.getResource());
   }

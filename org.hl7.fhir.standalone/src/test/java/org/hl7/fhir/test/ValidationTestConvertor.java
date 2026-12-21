@@ -1,20 +1,20 @@
 package org.hl7.fhir.test;
 
-import java.io.InputStream;
-import java.io.OutputStream;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 public class ValidationTestConvertor {
 

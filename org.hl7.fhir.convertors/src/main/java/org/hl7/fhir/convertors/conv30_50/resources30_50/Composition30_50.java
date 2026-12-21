@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv30_50.resources30_50;
 
-import java.util.Collections;
-
 import org.hl7.fhir.convertors.context.ConversionContext30_50;
 import org.hl7.fhir.convertors.conv30_50.datatypes30_50.Narrative30_50;
 import org.hl7.fhir.convertors.conv30_50.datatypes30_50.Reference30_50;
@@ -17,6 +15,8 @@ import org.hl7.fhir.r5.model.CodeableConcept;
 import org.hl7.fhir.r5.model.CodeableReference;
 import org.hl7.fhir.r5.model.Enumerations;
 import org.hl7.fhir.r5.model.RelatedArtifact;
+
+import java.util.Collections;
 
 public class Composition30_50 {
 

@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
-
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
@@ -14,9 +12,10 @@ import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.MarkDown40_N
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Uri40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Url40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
+import org.hl7.fhir.model.core.*;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -120,6 +119,7 @@ public class ActorDefinition40_N {
     }
     if (src.hasExtension(STATUS_EXTENSION_URL)) {
       tgt.setStatus(PublicationStatus.fromCode(src.getExtensionByUrl(STATUS_EXTENSION_URL).getValue().primitiveValue()));
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement((org.hl7.fhir.r4.model.Element) src.getExtensionByUrl(STATUS_EXTENSION_URL).getValue(), tgt.getStatusElement());
     }
     if (src.hasExtension(EXPERIMENTAL_EXTENSION_URL)) {
       tgt.setExperimentalElement(Boolean40_N.convertBoolean((org.hl7.fhir.r4.model.BooleanType) src.getExtensionByUrl(EXPERIMENTAL_EXTENSION_URL).getValue()));
@@ -153,6 +153,7 @@ public class ActorDefinition40_N {
     }
     if (src.hasExtension(TYPE_EXTENSION_URL)) {
       tgt.setType(Enumerations.ActorDefinitionActorType.fromCode(src.getExtensionByUrl(TYPE_EXTENSION_URL).getValue().primitiveValue()));
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement((org.hl7.fhir.r4.model.Element) src.getExtensionByUrl(TYPE_EXTENSION_URL).getValue(), tgt.getTypeElement());
     }
     if (src.hasExtension(DOCUMENTATION_EXTENSION_URL)) {
       tgt.setDocumentationElement(MarkDown40_N.convertMarkdown((org.hl7.fhir.r4.model.MarkdownType) src.getExtensionByUrl(DOCUMENTATION_EXTENSION_URL).getValue()));
@@ -189,7 +190,7 @@ public class ActorDefinition40_N {
       tgt.addExtension(TITLE_EXTENSION_URL, String40_N.convertString(src.getTitleElement()));
     }
     if (src.hasStatus()) {
-      tgt.addExtension(STATUS_EXTENSION_URL, new org.hl7.fhir.r4.model.CodeType(src.getStatus().toCode()));
+      tgt.addExtension(STATUS_EXTENSION_URL, codeWithElement(src.getStatus().toCode(), src.getStatusElement()));
     }
     if (src.hasExperimental()) {
       tgt.addExtension(EXPERIMENTAL_EXTENSION_URL, Boolean40_N.convertBoolean(src.getExperimentalElement()));
@@ -222,7 +223,7 @@ public class ActorDefinition40_N {
       tgt.addExtension(COPYRIGHT_LABEL_EXTENSION_URL, String40_N.convertString(src.getCopyrightLabelElement()));
     }
     if (src.hasType()) {
-      tgt.addExtension(TYPE_EXTENSION_URL, new org.hl7.fhir.r4.model.CodeType(src.getType().toCode()));
+      tgt.addExtension(TYPE_EXTENSION_URL, codeWithElement(src.getType().toCode(), src.getTypeElement()));
     }
     if (src.hasDocumentation()) {
       tgt.addExtension(DOCUMENTATION_EXTENSION_URL, MarkDown40_N.convertMarkdown(src.getDocumentationElement()));
@@ -238,4 +239,10 @@ public class ActorDefinition40_N {
     return tgt;
   }
 
+  // an R6 code as an R4 code, with the R6 element's id and extensions
+  private static org.hl7.fhir.r4.model.CodeType codeWithElement(String code, org.hl7.fhir.model.core.Element element) {
+    org.hl7.fhir.r4.model.CodeType tgt = new org.hl7.fhir.r4.model.CodeType(code);
+    ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(element, tgt);
+    return tgt;
+  }
 }

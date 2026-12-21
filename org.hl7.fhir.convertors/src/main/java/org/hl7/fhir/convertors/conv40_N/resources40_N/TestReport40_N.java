@@ -1,10 +1,9 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
-
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.*;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Enumeration;
@@ -51,7 +50,7 @@ public class TestReport40_N {
     if (src.hasStatus())
       tgt.setStatusElement(CrossVersionElements40_N.toR6Code(src.getStatusElement(), convertTestReportStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasTestScript())
-      tgt.setTestScriptElement(Reference40_N.convertReferenceToCanonical(src.getTestScript()));
+      tgt.setTestScriptElement(Reference40_N.convertReferenceToCanonical(src.getTestScript(), CrossVersionElements40_N.url("TestReport", "4.0", "testScript")));
     if (src.hasResult())
       tgt.setResultElement(CrossVersionElements40_N.toR6Code(src.getResultElement(), convertTestReportResult(src.getResultElement()), src.fhirType(), "result"));
     if (src.hasScore())
@@ -84,7 +83,7 @@ public class TestReport40_N {
     if (src.hasStatus())
       tgt.setStatusElement(CrossVersionElements40_N.toR4Code(src.getStatusElement(), convertTestReportStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasTestScript())
-      tgt.setTestScript(Reference40_N.convertCanonicalToReference(src.getTestScriptElement()));
+      tgt.setTestScript(Reference40_N.convertCanonicalToReference(src.getTestScriptElement(), CrossVersionElements40_N.url("TestReport", "4.0", "testScript")));
     if (src.hasResult())
       tgt.setResultElement(CrossVersionElements40_N.toR4Code(src.getResultElement(), convertTestReportResult(src.getResultElement()), src.fhirType(), "result"));
     if (src.hasScore())

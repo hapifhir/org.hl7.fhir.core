@@ -3,26 +3,26 @@ package org.hl7.fhir.services.renderers;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.core.Enumerations.FHIRVersion;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.CapabilityStatement.*;
-import org.hl7.fhir.model.core.Enumerations.FHIRVersion;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
-import javax.annotation.Nullable;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 
 public class CapabilityStatementRenderer extends ResourceRenderer {
@@ -415,8 +415,6 @@ public class CapabilityStatementRenderer extends ResourceRenderer {
   private String getVersionPathComponent(String definition) {
     if (Utilities.noString(definition)) return "";
     if (!definition.startsWith(VERS_DEF_PREFIX)) return "";
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String restOfDef[] = definition.substring(VERS_DEF_PREFIX.length()).split(" ");
     if (restOfDef[1].startsWith("(")) return "R"+restOfDef[0];
     return "";
@@ -539,7 +537,7 @@ public class CapabilityStatementRenderer extends ResourceRenderer {
       }
       XhtmlNode ul = null;
       if (igShalls.size() > 0) {
-        x.h(3,context.prefixAnchor("shallIGs")).addText(context.formatPhrase(RenderingI18nContext.CAPABILTY_SHALL_SUPP));
+        x.h(2,context.prefixAnchor("shallIGs")).addText(context.formatPhrase(RenderingI18nContext.CAPABILTY_SHALL_SUPP));
         ul = x.ul();
         for (String url : igShalls) {
           addResourceLink(ul.li(), url, url);
@@ -547,7 +545,7 @@ public class CapabilityStatementRenderer extends ResourceRenderer {
         }
       }
       if (igShoulds.size() > 0) {
-        x.h(3,context.prefixAnchor("shouldIGs")).addText(context.formatPhrase(RenderingI18nContext.CAPABILITY_SHOULD_SUPP));
+        x.h(2,context.prefixAnchor("shouldIGs")).addText(context.formatPhrase(RenderingI18nContext.CAPABILITY_SHOULD_SUPP));
         ul = x.ul();
         for (String url : igShoulds) {
           addResourceLink(ul.li(), url, url);
@@ -555,7 +553,7 @@ public class CapabilityStatementRenderer extends ResourceRenderer {
         }
       }
       if (igMays.size() > 0) {
-        x.h(3,context.prefixAnchor("mayIGs")).addText(context.formatPhrase(RenderingI18nContext.CAPABILITY_MAY_SUPP));
+        x.h(2,context.prefixAnchor("mayIGs")).addText(context.formatPhrase(RenderingI18nContext.CAPABILITY_MAY_SUPP));
         ul = x.ul();
         for (String url : igMays) {
           addResourceLink(ul.li(), url, url);
@@ -1732,8 +1730,6 @@ public class CapabilityStatementRenderer extends ResourceRenderer {
       if (Utilities.noString(path)) {
         if (isParam && (canonicalUri.toLowerCase().startsWith(SP_BASE)) && (!Utilities.noString(currentFhirBase)) && (!Utilities.noString(hostResource))) {
           String resourceName = "";
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String canonicalSuffix = canonicalUri.substring(SP_BASE.length()).split("-")[0].toLowerCase();
           if (canonicalSuffix.equals("resource")) {
             resourceName = "resource";

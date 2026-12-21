@@ -3,9 +3,12 @@ package org.hl7.fhir.utilities.npm;
 import okhttp3.mockwebserver.RecordedRequest;
 import okio.Buffer;
 import org.hl7.fhir.utilities.http.HTTPAuthenticationMode;
+import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -152,6 +155,15 @@ class PackageServerTest {
     NpmPackage npmPackage = NpmPackage.fromPackage(inputStream);
     assertDummyPackageContent(npmPackage);
   }
+
+  /** server details with no authentication type, 'none' or a type that isn't known are a server with no authentication */
+  @ParameterizedTest
+  @CsvSource(value = {"NULL,NONE", "none,NONE", "None,NONE", "basic,BASIC", "Token,TOKEN", "APIKEY,APIKEY", "kerberos,NONE"}, nullValues = "NULL")
+  void authenticationModeFromServerDetails(String authenticationType, HTTPAuthenticationMode expected) {
+    ServerDetailsPOJO pojo = ServerDetailsPOJO.builder().url("https://packages.example.org").type("fhir-package").authenticationType(authenticationType).build();
+    assertEquals(expected, PackageServer.getPackageServerFromPOJO(pojo).getAuthenticationMode());
+  }
+
   private static void assertBasicAuthorization(RecordedRequest packageRequest) {
     String authorizationHeader = packageRequest.getHeader("Authorization");
 

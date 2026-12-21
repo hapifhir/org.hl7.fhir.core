@@ -1,10 +1,10 @@
 package org.hl7.fhir.r5.utils.structuremap;
 
-import java.util.IdentityHashMap;
-import java.util.Map;
-
 import org.hl7.fhir.r5.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r5.model.StructureMap;
+
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 public class TransformContext {
   private Object appInfo;

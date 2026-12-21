@@ -60,7 +60,8 @@ public class JsonNumber extends JsonPrimitive {
   }
   
   @Override
-  protected JsonElement copy(JsonElement other) {
+  protected JsonElement copy(JsonElement other, boolean copyUserData) {
+    super.copy(other, copyUserData);
     value = ((JsonNumber) other).value;
     return this;
   }

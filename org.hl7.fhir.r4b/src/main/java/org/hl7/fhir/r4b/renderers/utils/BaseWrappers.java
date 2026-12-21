@@ -1,18 +1,17 @@
 package org.hl7.fhir.r4b.renderers.utils;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.ElementDefinition;
-import org.hl7.fhir.r4b.model.StructureDefinition;
 import org.hl7.fhir.r4b.model.Narrative.NarrativeStatus;
-import org.hl7.fhir.r4b.renderers.ResourceRenderer;
+import org.hl7.fhir.r4b.model.StructureDefinition;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
 
 @Deprecated(forRemoval = true)
 public class BaseWrappers {

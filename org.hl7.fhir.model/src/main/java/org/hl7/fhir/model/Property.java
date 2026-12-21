@@ -30,7 +30,8 @@ package org.hl7.fhir.model;
  */
 
 
-import org.hl7.fhir.model.core.StructureDefinition;import org.hl7.fhir.utilities.MergedList.IMatcher;
+import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.utilities.MergedList.IMatcher;
 
 import java.util.ArrayList;
 import java.util.*;

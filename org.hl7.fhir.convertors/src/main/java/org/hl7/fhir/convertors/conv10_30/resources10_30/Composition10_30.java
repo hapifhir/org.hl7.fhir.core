@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv10_30.resources10_30;
 
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.convertors.context.ConversionContext10_30;
 import org.hl7.fhir.convertors.conv10_30.datatypes10_30.Narrative10_30;
 import org.hl7.fhir.convertors.conv10_30.datatypes10_30.Reference10_30;
@@ -13,6 +11,8 @@ import org.hl7.fhir.convertors.conv10_30.datatypes10_30.primitivetypes10_30.Stri
 import org.hl7.fhir.dstu3.model.Composition;
 import org.hl7.fhir.dstu3.model.Enumeration;
 import org.hl7.fhir.exceptions.FHIRException;
+
+import java.util.stream.Collectors;
 
 public class Composition10_30 {
 

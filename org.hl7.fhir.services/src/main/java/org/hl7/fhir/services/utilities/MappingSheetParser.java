@@ -1,25 +1,19 @@
 package org.hl7.fhir.services.utilities;
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.model.core.ConceptMap.OtherElementComponent;
 import org.hl7.fhir.model.core.ConceptMap.SourceElementComponent;
 import org.hl7.fhir.model.core.ConceptMap.TargetElementComponent;
 import org.hl7.fhir.model.core.Enumerations.ConceptMapRelationship;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.fml.StructureMap;
 import org.hl7.fhir.model.fml.StructureMap.*;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.services.fml.StructureMapTools;
 import org.hl7.fhir.utilities.CSVReader;
-import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -61,14 +55,10 @@ public class MappingSheetParser {
       return cardinality;
     }
     public int getCardinalityMin() {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = cardinality.split("\\.");
       return Integer.parseInt(parts[0]);
     }
     public String getCardinalityMax() {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = cardinality.split("\\.");
       return parts[2];
     }
@@ -159,8 +149,6 @@ public class MappingSheetParser {
     mr.vocabMapping = csv.value(11);
     mr.derived = csv.value(12);
     if (!Utilities.noString(mr.derived)) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] s = mr.derived.split("\\=");
       mr.derived = s[0].trim();
       mr.derivedMapping = s[1].trim();

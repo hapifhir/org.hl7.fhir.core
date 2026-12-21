@@ -1,11 +1,11 @@
 package org.hl7.fhir.model.utilities;
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.Narrative.NarrativeStatus;
 import org.hl7.fhir.model.core.OperationOutcome.IssueSeverity;
 import org.hl7.fhir.model.core.OperationOutcome.IssueType;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.utilities.UserDataNames;

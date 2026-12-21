@@ -1,8 +1,8 @@
 package org.hl7.fhir.r5.utils;
 
-import java.util.Comparator;
-
 import org.hl7.fhir.r5.model.CanonicalResource;
+
+import java.util.Comparator;
 
 
 

@@ -63,7 +63,6 @@ POSSIBILITY OF SUCH DAMAGE.
 
 import java.io.ByteArrayInputStream;
 import java.util.Map;
-
 import javax.xml.transform.Source;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.URIResolver;

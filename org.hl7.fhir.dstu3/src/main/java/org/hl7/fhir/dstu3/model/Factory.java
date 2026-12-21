@@ -31,16 +31,16 @@ package org.hl7.fhir.dstu3.model;
 
 
 
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.text.ParseException;
-import java.util.UUID;
-
 import org.hl7.fhir.dstu3.model.ContactPoint.ContactPointSystem;
 import org.hl7.fhir.dstu3.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
+
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.text.ParseException;
+import java.util.UUID;
 
 /*
 Copyright (c) 2011+, HL7, Inc
@@ -183,8 +183,6 @@ public class Factory {
 	}
 
 	public static Coding makeCoding(String code) throws FHIRException {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = code.split("\\|");
 		Coding c = new Coding();
 		if (parts.length == 2) {

@@ -1,28 +1,8 @@
 package org.hl7.fhir.validation.special;
 
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.model.core.CanonicalType;
 import org.hl7.fhir.model.core.CapabilityStatement;
-import org.hl7.fhir.model.core.Extension;
-import org.hl7.fhir.model.core.OperationOutcome;
-import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
-import org.hl7.fhir.model.core.Parameters;
-import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
-import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent;
-import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemVersionComponent;
-import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemVersionFilterComponent;
-import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesExpansionParameterComponent;
-import org.hl7.fhir.model.core.Resource;
-import org.hl7.fhir.model.core.StringType;
-import org.hl7.fhir.model.core.TerminologyCapabilities;
-import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestComponent;
 import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestResourceComponent;
 import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestResourceOperationComponent;
@@ -30,24 +10,39 @@ import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestResour
 import org.hl7.fhir.model.core.CapabilityStatement.ResourceInteractionComponent;
 import org.hl7.fhir.model.core.CapabilityStatement.SystemInteractionComponent;
 import org.hl7.fhir.model.core.CodeType;
+import org.hl7.fhir.model.core.CodeableConcept;
+import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.ConceptMap;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.model.core.ConceptMap.SourceElementComponent;
-import org.hl7.fhir.model.core.CodeableConcept;
-import org.hl7.fhir.model.core.Coding;
-import org.hl7.fhir.model.core.Enumeration;
+import org.hl7.fhir.model.core.Extension;
+import org.hl7.fhir.model.core.OperationOutcome;
+import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
+import org.hl7.fhir.model.core.Parameters;
+import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
+import org.hl7.fhir.model.core.StringType;
+import org.hl7.fhir.model.core.TerminologyCapabilities;
+import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent;
+import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemVersionComponent;
+import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemVersionFilterComponent;
+import org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesExpansionParameterComponent;
+import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.ValueSet.ConceptPropertyComponent;
 import org.hl7.fhir.model.core.ValueSet.ConceptReferenceDesignationComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionParameterComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionPropertyComponent;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-import org.hl7.fhir.utilities.json.JsonException;
 import org.hl7.fhir.validation.special.TxTesterSorters.CodeTypeSorter;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 
 public class TxTesterSorters {
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "single literal character split")
   public static void sortParameters(Parameters po) {
     sortParameterList(po.getParameterList());
     for (ParametersParameterComponent p : po.getParameterList()) {
@@ -61,7 +56,6 @@ public class TxTesterSorters {
         String pv = p.getValue().primitiveValue();
         if (pv.contains("; ")) {
           List<String> bits = new ArrayList<>();
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
           //single literal character split
           String[] pvParts = pv.split("\\; ");
           for (String s : pvParts) {
@@ -309,6 +303,14 @@ public class TxTesterSorters {
         }
         String v1 = partSortValue(o1, "value");
         String v2 = partSortValue(o2, "value");
+        if (!v1.equals(v2)) {
+          return v1.compareTo(v2);
+        }
+      }
+      // a server reports each unknown system once, in whatever order it found them
+      if (o1.getName().equals(o2.getName()) && (o1.getName().equals("x-caused-by-unknown-system") || o1.getName().equals("x-unknown-system"))) {
+        String v1 = o1.hasValue() ? String.valueOf(o1.getValue().primitiveValue()) : "";
+        String v2 = o2.hasValue() ? String.valueOf(o2.getValue().primitiveValue()) : "";
         if (!v1.equals(v2)) {
           return v1.compareTo(v2);
         }

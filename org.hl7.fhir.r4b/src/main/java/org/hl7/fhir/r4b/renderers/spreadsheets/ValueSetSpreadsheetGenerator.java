@@ -1,29 +1,19 @@
 package org.hl7.fhir.r4b.renderers.spreadsheets;
 
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.util.List;
-
-import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
-import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.r4b.context.IWorkerContext;
-import org.hl7.fhir.r4b.context.SimpleWorkerContext;
 import org.hl7.fhir.r4b.model.CanonicalType;
-import org.hl7.fhir.r4b.model.ElementDefinition;
 import org.hl7.fhir.r4b.model.ValueSet;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ValueSetExpansionParameterComponent;
-import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionMappingComponent;
-import org.hl7.fhir.utilities.i18n.I18nConstants;
+
+import java.io.IOException;
+import java.util.List;
 
 @Deprecated(forRemoval = true)
-@Slf4j
 public class ValueSetSpreadsheetGenerator extends CanonicalSpreadsheetGenerator {
 
   public ValueSetSpreadsheetGenerator(IWorkerContext context) {
@@ -36,7 +26,7 @@ public class ValueSetSpreadsheetGenerator extends CanonicalSpreadsheetGenerator 
 
   public ValueSetSpreadsheetGenerator renderValueSet(ValueSet vs) throws IOException {
     if (vs == null) {
-      log.warn("no valueset!");
+      throw new IllegalArgumentException("no valueset!");
     }
     addValueSetMetadata(renderCanonicalResource(vs), vs);
     for (ConceptSetComponent inc : vs.getCompose().getInclude()) {

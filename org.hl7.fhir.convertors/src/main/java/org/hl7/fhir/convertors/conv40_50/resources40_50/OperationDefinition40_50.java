@@ -262,7 +262,7 @@ public class OperationDefinition40_50 {
     if (src.hasDocumentation())
       tgt.setDocumentationElement(String40_50.convertString(src.getDocumentationElement()));
     if (src.hasType()) {
-      Utilities40_50.convertType(src.getTypeElement(), tgt.getTypeElement());     
+      Utilities40_50.convertType(src.getTypeElement(), tgt.getTypeElement(), org.hl7.fhir.convertors.VersionConvertorConstants.EXT_OPDEF_PARAM_TYPE_R5);     
     }
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getTargetProfile())
       tgt.getTargetProfile().add(Canonical40_50.convertCanonical(t));

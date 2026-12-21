@@ -1,6 +1,5 @@
 package org.hl7.fhir.r5.tools;
 
-import org.hl7.fhir.utilities.Utilities;
 
 // generated
 

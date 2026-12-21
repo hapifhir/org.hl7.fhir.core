@@ -1,8 +1,5 @@
 package org.hl7.fhir.convertors.conv43_50.resources43_50;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.convertors.context.ConversionContext43_50;
 import org.hl7.fhir.convertors.conv43_50.datatypes43_50.general43_50.Annotation43_50;
 import org.hl7.fhir.convertors.conv43_50.datatypes43_50.general43_50.CodeableConcept43_50;
@@ -13,6 +10,9 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.CodeableConcept;
 import org.hl7.fhir.r5.model.CodeableReference;
 import org.hl7.fhir.r5.model.Coding;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

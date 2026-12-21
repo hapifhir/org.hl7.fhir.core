@@ -1,19 +1,19 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionDatatype40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Identifier40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Period40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Boolean40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.PositiveInt40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionDatatype40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4.model.Coverage;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Enumerations;
+import org.hl7.fhir.r4.model.Coverage;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -315,8 +315,8 @@ public class Coverage40_N {
   }
 
   private static boolean isValueOnly(org.hl7.fhir.model.core.Identifier t) {
-    return t.hasValue() && !t.hasSystem() && !t.hasUse() && !t.hasType() && !t.hasPeriod() && !t.hasAssigner() && !t.hasId() && !t.hasExtension()
-      && !t.getValueElement().hasExtension();
+    // (the value's id and extensions are the R4 string's)
+    return t.hasValue() && !t.hasSystem() && !t.hasUse() && !t.hasType() && !t.hasPeriod() && !t.hasAssigner() && !t.hasId() && !t.hasExtension();
   }
 
   // whether an R4 payor is a patient or related person (R6 paymentBy.party) rather than an organisation (R6 insurer)

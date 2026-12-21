@@ -1,10 +1,5 @@
 package org.hl7.fhir.model;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Stream;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.IntegerType;
@@ -19,6 +14,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 /**
  * Tests for the primitive casts in TypeConvertor (castToInteger etc): the same instance when it's
@@ -182,9 +182,9 @@ class TypeConvertorPrimitiveTests {
     "http://example.org/fhir/ValueSet/vs|1.0#frag",
     "http://example.org/ünïcode",            // an IRI
     "oid:1.2.3",                                       // wrong, but it's the validator that says so
-    "http://example.org/a b",                     // no-break space: not \s
-    "http://example.org/a b",                     // em space: not \s
-    "http://example.org/a b",                     // line separator: not \s
+    "http://example.org/a\u00A0b",                     // no-break space: not \s
+    "http://example.org/a\u2003b",                     // em space: not \s
+    "http://example.org/a\u2028b",                     // line separator: not \s
     "http://example.org/a\u001Cb",                     // file separator: Character.isWhitespace, but not \s
   };
 

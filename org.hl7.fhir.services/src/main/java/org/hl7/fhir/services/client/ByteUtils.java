@@ -1,9 +1,10 @@
 package org.hl7.fhir.services.client;
 
 import org.hl7.fhir.model.IModelContext;
+import org.hl7.fhir.model.core.Narrative;
+import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
-import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.utilities.formats.IParser;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 
@@ -21,15 +22,25 @@ public class ByteUtils {
     baos = new ByteArrayOutputStream();
     try {
       IParser parser = null;
+      // noXhtml (a terminology operation): the narrative is left out altogether, the text
+      // element with it. A server has no use for it, and an IG's code system can carry
+      // megabytes of it
       if (isJson) {
-        parser = new JsonParser(context);
+        parser = noXhtml ? new JsonParser(context) {
+          @Override
+          protected void composeNarrative(String name, Narrative element) {
+            // not sent
+          }
+        } : new JsonParser(context);
       } else {
-        parser = new XmlParser(context);
+        parser = noXhtml ? new XmlParser(context) {
+          @Override
+          protected void composeNarrative(String name, Narrative element) {
+            // not sent
+          }
+        } : new XmlParser(context);
       }
       parser.setOutputStyle(pretty ? OutputStyle.PRETTY : OutputStyle.NORMAL);
-      if (noXhtml) {
-        parser.setSuppressXhtml("Narrative removed");
-      }      
       parser.compose(baos, resource);
       baos.close();
       byteArray = baos.toByteArray();

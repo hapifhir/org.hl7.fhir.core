@@ -1,17 +1,5 @@
 package org.hl7.fhir.r5.liquid;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.regex.Pattern;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -41,28 +29,40 @@ import java.util.regex.Pattern;
   
  */
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.PathEngineException;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.fhirpath.ExpressionNode;
+import org.hl7.fhir.r5.fhirpath.ExpressionNode.CollectionStatus;
 import org.hl7.fhir.r5.fhirpath.FHIRLexer;
 import org.hl7.fhir.r5.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r5.fhirpath.FHIRPathEngine.ExpressionNodeWithOffset;
-import org.hl7.fhir.r5.fhirpath.IHostApplicationServices;
 import org.hl7.fhir.r5.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
+import org.hl7.fhir.r5.fhirpath.IHostApplicationServices;
 import org.hl7.fhir.r5.fhirpath.TypeDetails;
-import org.hl7.fhir.r5.fhirpath.ExpressionNode.CollectionStatus;
 import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.KeyIssuer;
 import org.hl7.fhir.utilities.MarkDownProcessor;
-
 import org.hl7.fhir.utilities.MarkDownProcessor.Dialect;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 
 
@@ -581,6 +581,7 @@ public class LiquidEngine implements IHostApplicationServices {
     private String statement;
     private List<LiquidExpressionNode> compiled = new ArrayList<>();
 
+    @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from Liquid expression parameter; user-supplied at runtime, Pattern.quote() applied; simple character class split; safe")
     @Override
     public List<String> evaluate(Base resource, LiquidEngineContext ctxt) throws FHIRException {
       if (compiled.size() == 0) {
@@ -686,7 +687,6 @@ public class LiquidEngine implements IHostApplicationServices {
           t = List.of(singleString(t).replace(liquifySingle(ctxt, engine.evaluate(ctxt, resource, resource, resource, i.expression)), ""));
           break;
         case REMOVE_FIRST: {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
           //Regex sourced from Liquid expression parameter; user-supplied at runtime, Pattern.quote() applied
           String removeFirstResult = singleString(t).replaceFirst(Pattern.quote(liquifySingle(ctxt, engine.evaluate(ctxt, resource, resource, resource, i.expression))), "");
           t = List.of(removeFirstResult);
@@ -749,7 +749,6 @@ public class LiquidEngine implements IHostApplicationServices {
           break;
         }
         case SPLIT: {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
           //Regex sourced from Liquid expression parameter; user-supplied at runtime, Pattern.quote() applied
           List<String> splitResult = new ArrayList<>(Arrays.asList(singleString(t).split(
             Pattern.quote(liquifySingle(ctxt, engine.evaluate(ctxt, resource, resource, resource, i.expression))))));
@@ -760,8 +759,6 @@ public class LiquidEngine implements IHostApplicationServices {
           t = List.of(singleString(t).strip());
           break;
         case STRIP_HTML: {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //simple character class match; safe
           String stripped = stripHtml(singleString(t));
           t = List.of(stripped);
           break;
@@ -786,7 +783,6 @@ public class LiquidEngine implements IHostApplicationServices {
           String ellipsis = i.expression2 != null
             ? liquifySingle(ctxt, engine.evaluate(ctxt, resource, resource, resource, i.expression2))
             : "...";
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
           //simple character class split; safe
           String[] parts = singleString(t).split("\\s+");
           if (parts.length > words) {
@@ -1218,6 +1214,7 @@ public class LiquidEngine implements IHostApplicationServices {
       }
     }
 
+    @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, fixed-width, safe; fixed-width, safe")
     private ZonedDateTime parseArbitraryDateTime(String dateTimeString) throws FHIRException {
       String s = dateTimeString == null ? "" : dateTimeString.trim();
 
@@ -1229,14 +1226,12 @@ public class LiquidEngine implements IHostApplicationServices {
 
       // Epoch handling: seconds (10 digits) or milliseconds (13 digits)
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, fixed-width, safe
         boolean isEpochMillis = s.matches("^-?\\d{13}$");
         if (isEpochMillis) {
           long ms = Long.parseLong(s);
           return ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(ms), localZone);
         }
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //anchored, fixed-width, safe
         boolean isEpochSeconds = s.matches("^-?\\d{10}$");
         if (isEpochSeconds) {
@@ -1289,19 +1284,16 @@ public class LiquidEngine implements IHostApplicationServices {
 
       // XSD partial date types: gYear (yyyy), gYearMonth (yyyy-MM), date (yyyy-MM-dd)
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //fixed-width, safe
         boolean isGYear = s.matches("-?\\d{4}");
         if (isGYear) {
           return LocalDateTime.of(Integer.parseInt(s), 1, 1, 0, 0).atZone(localZone);
         }
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //fixed-width, safe
         boolean isGYearMonth = s.matches("-?\\d{4}-\\d{2}");
         if (isGYearMonth) {
           return java.time.YearMonth.parse(s).atDay(1).atStartOfDay(localZone);
         }
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
         //fixed-width, safe
         boolean isDate = s.matches("-?\\d{4}-\\d{2}-\\d{2}");
         if (isDate) {
@@ -2091,8 +2083,11 @@ public class LiquidEngine implements IHostApplicationServices {
       }
       for (String an : node.getAttributes().keySet()) {
         String cnt = node.getAttributes().get(an);
+        // in a URL, the values put in are escaped, but not what's around them: that's what the author wrote, and the
+        // validator has to see it as written (so not attribute(), which would escape the whole URL)
+        boolean url = XhtmlNode.isUrlAttribute(an);
         for (String n : vars.keySet()) {
-          cnt = cnt.replace(n, vars.get(n));
+          cnt = cnt.replace(n, url ? Utilities.escapeUrlChars(vars.get(n)) : vars.get(n));
         }
         if (!cnt.equals(node.getAttributes().get(an))) {
           node.getAttributes().put(an, cnt);
