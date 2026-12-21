@@ -888,7 +888,7 @@ public abstract class Base implements Serializable, IBase, IElement {
       return true;
     if (div1 == null || div2 == null)
       return false;
-    return div1.equalsDeep(div2);
+    return div1 == div2 || div1.equalsDeep(div2);
   }
 
   /** ordered pairwise value-only comparison of primitive lists (see compareValues); sizes must match */
@@ -951,6 +951,9 @@ public abstract class Base implements Serializable, IBase, IElement {
 		}
 		if (e1 == null || e2 == null)
 			return false;
+    if (e1 == e2) {
+      return true;
+    }
 		if (e2.isMetadataBased() && !e1.isMetadataBased()) // respect existing order for debugging consistency; outcome must be the same either way
 			return e2.equalsDeep(e1);
 		else

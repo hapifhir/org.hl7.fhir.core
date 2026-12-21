@@ -966,7 +966,10 @@ public class TerminologyCache {
       } else {
         ct.name = NAME_FOR_NO_SYSTEM;
       }
-      ct.setName(vsUrl);
+      // with no value set the name comes from the code's system alone, as in the ValueSet form (nameCacheToken)
+      if (vsUrl != null) {
+        ct.setName(vsUrl);
+      }
       JsonParser json = new JsonParser();
       json.setOutputStyle(OutputStyle.PRETTY);
       String expJS = expParamsJson(json, expParameters);
