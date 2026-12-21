@@ -650,10 +650,13 @@ public class ValueSetValidator extends BaseValidator {
         log.debug("  : Validate "+batch.size()+" codes from "+system+" for "+vsid);
         context.validateCodeBatch(txOptions(frame, baseStack, vss), batch, null);
         log.debug("  :   .. "+(System.currentTimeMillis()-t)+"ms");
+        List<VSCodingValidationRequest> codes = new ArrayList<>();
         for (VSCodingValidationRequest cv : batch) {
-          if (cv.displayOnly) {
-            continue; // read with the request for the code, below
+          if (!cv.displayOnly) { // a display-only request is read with the request for the code, below
+            codes.add(cv);
           }
+        }
+        for (VSCodingValidationRequest cv : answeredInBatch(frame, errors, baseStack, codes)) {
           if (version == null) {
             warningOrError(frame, !retired, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE, system, cv.getCoding().getCode(), cv.getResult().getMessage());
           } else {
@@ -1679,6 +1682,13 @@ public class ValueSetValidator extends BaseValidator {
       // no terminology service, or it failed: the displays can't be checked
       warning(frame, errors, "2026-12-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_DISPLAYS_NOT_CHECKED, e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
       return true;
+    }
+    for (VSCodingValidationRequest cv : checks) {
+      if (isNotChecked(cv.getResult())) {
+        // no terminology service, or the request failed: those displays can't be checked, and are passed over below
+        warning(frame, errors, "2026-12-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.VALUESET_EXPANSION_DISPLAYS_NOT_CHECKED, cv.getResult().getMessage());
+        break;
+      }
     }
     for (VSCodingValidationRequest cv : checks) {
       ValidationResult vr = cv.getResult();

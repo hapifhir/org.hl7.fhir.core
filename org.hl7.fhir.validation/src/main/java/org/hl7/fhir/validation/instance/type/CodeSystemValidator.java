@@ -965,7 +965,7 @@ public class CodeSystemValidator extends BaseValidator {
     boolean ok = true;
     if (!batch.isEmpty()) {
       context.validateCodeBatch(options, batch, null);
-      for (CSCodingValidationRequest cv : batch) {
+      for (CSCodingValidationRequest cv : answeredInBatch(frame, errors, batch.get(0).getStack(), batch)) {
         ok = rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack().getLiteralPath(), cv.getResult().isOk(),
             I18nConstants.CODESYSTEM_CS_SUPP_INVALID_CODE, supp, cv.getCoding().getCode()) && ok;
       }

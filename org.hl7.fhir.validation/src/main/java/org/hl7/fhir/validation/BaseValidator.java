@@ -15,12 +15,15 @@ import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.utilities.ImplicitValueSets;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
+import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.JsonParser;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
+import org.hl7.fhir.services.terminology.CodingValidationRequest;
+import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
@@ -813,8 +816,44 @@ public class BaseValidator {
     }
     boolean batchOk = txInfo.getTestVersion() != null && VersionUtilities.isThisOrLater(org.hl7.fhir.standalone.terminology.client.TerminologyClientContext.TX_BATCH_VERSION,
       txInfo.getTestVersion(), VersionUtilities.VersionPrecision.MINOR);
-    return warning(frame, errors, "2025-07-07", IssueType.NOTSUPPORTED, stack, batchOk, I18nConstants.VALUESET_TXVER_BATCH_NOT_SUPPORTED,
-      txInfo.getTestVersion() == null ? "Not Known" : txInfo.getTestVersion(), system, txInfo.getServer());
+    if (!warning(frame, errors, "2025-07-07", IssueType.NOTSUPPORTED, stack, batchOk, I18nConstants.VALUESET_TXVER_BATCH_NOT_SUPPORTED,
+      txInfo.getTestVersion() == null ? "Not Known" : txInfo.getTestVersion(), system, txInfo.getServer())) {
+      return false;
+    }
+    // the server has said, in this run, that it can't do $batch-validate-code
+    String unsupported = context.getTerminologyClientManager() == null ? null : context.getTerminologyClientManager().getBatchUnsupported(txInfo.getServer());
+    return warning(frame, errors, "2026-12-21", IssueType.NOTSUPPORTED, stack, unsupported == null, I18nConstants.VALUESET_TXVER_BATCH_UNSUPPORTED,
+      system, txInfo.getServer(), unsupported);
+  }
+
+  /**
+   * The codes in a batch that the terminology service couldn't answer for (there's no service, or the request failed)
+   * haven't been checked, which isn't the same as their being invalid: that's said once, at stack, with the reason
+   *
+   * @return the requests that were answered
+   */
+  protected <T extends CodingValidationRequest> List<T> answeredInBatch(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, List<T> batch) {
+    List<T> answered = new ArrayList<>();
+    ValidationResult failure = null;
+    int count = 0;
+    for (T cv : batch) {
+      if (isNotChecked(cv.getResult())) {
+        failure = failure == null ? cv.getResult() : failure;
+        count++;
+      } else {
+        answered.add(cv);
+      }
+    }
+    if (failure != null) {
+      warningPlural(frame, errors, "2026-12-21", IssueType.EXCEPTION, stack, false, count, I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED, failure.getMessage());
+    }
+    return answered;
+  }
+
+  /** Whether the terminology service couldn't give an answer: there's no service, or the request failed */
+  protected static boolean isNotChecked(ValidationResult vr) {
+    return vr != null && (vr.getErrorClass() == TerminologyServiceErrorClass.SERVER_ERROR || vr.getErrorClass() == TerminologyServiceErrorClass.NOSERVICE
+      || vr.getErrorClass() == TerminologyServiceErrorClass.INTERNAL_ERROR);
   }
 
   protected boolean warningPlural(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, int num, String msg, Object... theMessageArguments) {
