@@ -29,17 +29,7 @@ package org.hl7.fhir.dstu2.utils;
   
  */
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.TimeoutException;
-
+import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import lombok.Getter;
 import lombok.Setter;
 import org.fhir.ucum.Decimal;
@@ -67,11 +57,21 @@ import org.hl7.fhir.dstu2.utils.FHIRLexer.FHIRLexerException;
 import org.hl7.fhir.dstu2.utils.IHostApplicationServices.FunctionDetails;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.PathEngineException;
+import org.hl7.fhir.utilities.ExecutionLimits;
 import org.hl7.fhir.utilities.Utilities;
-
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeoutException;
 
 /**
  * 
@@ -404,17 +404,27 @@ public class FHIRPathEngine {
 
   private void log(String name, List<Base> contents) {
     if (hostServices == null || !hostServices.Log(name, contents)) {
+      if (log.length() > MAX_LOG_LENGTH) {
+        return; // the log is full: it was cut, and ends with an ellipsis
+      }
       if (log.length() > 0)
         log.append("; ");
       log.append(name);
       log.append(": ");
       boolean first = true;
       for (Base b : contents) {
+        if (log.length() > MAX_LOG_LENGTH) {
+          break;
+        }
         if (first)
           first = false;
         else
           log.append(",");
         log.append(convertToString(b));
+      }
+      if (log.length() > MAX_LOG_LENGTH) {
+        log.setLength(MAX_LOG_LENGTH);
+        log.append("\u2026");
       }
     }
   }
@@ -474,6 +484,33 @@ public class FHIRPathEngine {
   // bounds the parser's recursion, so that a hostile or broken expression - e.g. "(".repeat(4000) - gets a
   // parse error, not a StackOverflowError. Real expressions don't go much deeper than 15-20
   private static final int MAX_PARSE_DEPTH = 100;
+  /** the most rounds repeat() can go: each round adds what the expression finds for the items the last one added */
+  public static final int MAX_REPEAT_ROUNDS = 1000;
+  /** the longest the trace log gets (it's then cut, and ends with an ellipsis) */
+  private static final int MAX_LOG_LENGTH = ExecutionLimits.DEFAULT_MAX_STRING_LENGTH;
+  // A decimal with this many digits, or an exponent this large (either way), is never worked with: 1e999999999 is
+  // a billion digits long when it's added to something. Arithmetic on such a value gives empty (as in R4 and later)
+  private static final int MAX_DECIMAL_SIZE = 1000;
+
+  /** whether this is a number too big to do arithmetic with (see MAX_DECIMAL_SIZE) */
+  private static boolean isHugeNumber(Base b) {
+    if (!b.hasType("decimal", "integer")) {
+      return false;
+    }
+    String v = b.primitiveValue();
+    if (v == null) {
+      return false;
+    }
+    if (v.length() > MAX_DECIMAL_SIZE + 20) {
+      return true; // too long to be a normal size number - and too long to parse quickly
+    }
+    try {
+      BigDecimal d = new BigDecimal(v);
+      return d.precision() >= MAX_DECIMAL_SIZE || Math.abs((long) d.scale()) >= MAX_DECIMAL_SIZE;
+    } catch (NumberFormatException e) {
+      return false; // not a number: the operation reports the problem
+    }
+  }
 
   private ExpressionNode parseExpression(FHIRLexer lexer, boolean proximal, int depth) throws FHIRLexerException {
     if (depth > MAX_PARSE_DEPTH) {
@@ -562,6 +599,8 @@ public class FHIRPathEngine {
     }
     result.setProximal(proximal);
     if (proximal) {
+      // the operators apply to the whole expression so far, not to an indexer on it (name[0].family = 'x')
+      focus = result;
       while (lexer.isOp()) {
         focus.setOperation(ExpressionNode.Operation.fromCode(lexer.getCurrent()));
         focus.setOpStart(lexer.getCurrentStartLocation());
@@ -1478,6 +1517,9 @@ public class FHIRPathEngine {
     List<Base> result = new ArrayList<Base>();
     Base l = left.get(0);
     Base r = right.get(0);
+    if (isHugeNumber(l) || isHugeNumber(r)) {
+      return result; // too big to work with: empty
+    }
     if (l.hasType("string", "id", "code", "uri") && r.hasType("string", "id", "code", "uri"))
       result.add(new StringType(l.primitiveValue() + r.primitiveValue()));
     else if (l.hasType("integer") && r.hasType("integer"))
@@ -1510,6 +1552,9 @@ public class FHIRPathEngine {
     List<Base> result = new ArrayList<Base>();
     Base l = left.get(0);
     Base r = right.get(0);
+    if (isHugeNumber(l) || isHugeNumber(r)) {
+      return result; // too big to work with: empty
+    }
 
     if (l.hasType("integer") && r.hasType("integer"))
       result.add(new IntegerType(Integer.parseInt(l.primitiveValue()) * Integer.parseInt(r.primitiveValue())));
@@ -1611,6 +1656,9 @@ public class FHIRPathEngine {
     List<Base> result = new ArrayList<Base>();
     Base l = left.get(0);
     Base r = right.get(0);
+    if (isHugeNumber(l) || isHugeNumber(r)) {
+      return result; // too big to work with: empty
+    }
 
     if (l.hasType("integer") && r.hasType("integer"))
       result.add(new IntegerType(Integer.parseInt(l.primitiveValue()) - Integer.parseInt(r.primitiveValue())));
@@ -1642,6 +1690,9 @@ public class FHIRPathEngine {
     List<Base> result = new ArrayList<Base>();
     Base l = left.get(0);
     Base r = right.get(0);
+    if (isHugeNumber(l) || isHugeNumber(r)) {
+      return result; // too big to work with: empty
+    }
 
     if (l.hasType("integer", "decimal") && r.hasType("integer", "decimal")) {
       Decimal d1;
@@ -1678,6 +1729,9 @@ public class FHIRPathEngine {
     List<Base> result = new ArrayList<Base>();
     Base l = left.get(0);
     Base r = right.get(0);
+    if (isHugeNumber(l) || isHugeNumber(r)) {
+      return result; // too big to work with: empty
+    }
 
     if (l.hasType("integer") && r.hasType("integer"))
       result.add(new IntegerType(Integer.parseInt(l.primitiveValue()) / Integer.parseInt(r.primitiveValue())));
@@ -1716,6 +1770,9 @@ public class FHIRPathEngine {
     List<Base> result = new ArrayList<Base>();
     Base l = left.get(0);
     Base r = right.get(0);
+    if (isHugeNumber(l) || isHugeNumber(r)) {
+      return result; // too big to work with: empty
+    }
 
     if (l.hasType("integer") && r.hasType("integer"))
       result.add(new IntegerType(Integer.parseInt(l.primitiveValue()) % Integer.parseInt(r.primitiveValue())));
@@ -2233,8 +2290,6 @@ public class FHIRPathEngine {
 
     if (focus.size() == 1 && !Utilities.noString(regex)) {
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.replaceAll is safe for user-supplied regular expressions
         String replaced = RegexTimeout.replaceAll(convertToString(focus.get(0)), regex, repl, regexTimeoutMillis);
         result.add(new StringType(replaced));
       } catch (TimeoutException e) {
@@ -2336,13 +2391,27 @@ public class FHIRPathEngine {
     current.addAll(focus);
     List<Base> added = new ArrayList<Base>();
     boolean more = true;
+    // repeat() has limits: an expression comes from content, and repeat('a') never stops finding things
+    ExecutionLimits limits = new ExecutionLimits();
+    limits.isOutOfTime(); // starts the clock
+    int rounds = 0;
     while (more) {
+      rounds++;
+      if (rounds > MAX_REPEAT_ROUNDS) {
+        throw new PathEngineException("Error evaluating FHIRPath expression: repeat() was still finding new items after "+MAX_REPEAT_ROUNDS+" rounds");
+      }
       added.clear();
       List<Base> pc = new ArrayList<Base>();
       for (Base item : current) {
         pc.clear();
         pc.add(item);
         added.addAll(execute(changeThis(context, item), pc, exp.getParameters().get(0), false));
+        if (limits.isOutOfTime()) {
+          throw new PathEngineException("Error evaluating FHIRPath expression: repeat() didn't finish within "+limits.maxSeconds()+" seconds");
+        }
+        if (limits.isTooManyItems(result.size() + added.size())) {
+          throw new PathEngineException("Error evaluating FHIRPath expression: repeat() made a collection of more than "+ExecutionLimits.DEFAULT_MAX_ITEMS+" items");
+        }
       }
       more = !added.isEmpty();
       result.addAll(added);
@@ -2479,8 +2548,6 @@ public class FHIRPathEngine {
 
     if (focus.size() == 1 && !Utilities.noString(regex)) {
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.replaceAll is safe for user-supplied regular expressions
         final boolean matchResult = RegexTimeout.matches(convertToString(focus.get(0)), regex);
         result.add(new BooleanType(matchResult));
       } catch (TimeoutException e) {

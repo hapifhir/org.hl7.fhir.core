@@ -31,13 +31,12 @@ package org.hl7.fhir.r5.utils;
 
 
 
+import org.hl7.fhir.utilities.VersionUtilities;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-
-
-import org.hl7.fhir.utilities.VersionUtilities;
 
 
 

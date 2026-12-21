@@ -4,16 +4,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.hl7.fhir.services.xver.XVerExtensionManager;
-import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.conformance.profile.BindingResolution;
-import org.hl7.fhir.services.conformance.profile.ProfileKnowledgeProvider;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.model.core.CodeSystem.ConceptPropertyComponent;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
@@ -22,7 +14,16 @@ import org.hl7.fhir.model.core.NamingSystem.NamingSystemUniqueIdComponent;
 import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.fml.StructureMap;
+import org.hl7.fhir.services.conformance.profile.BindingResolution;
+import org.hl7.fhir.services.conformance.profile.ProfileKnowledgeProvider;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities.TargetPageSet;
+import org.hl7.fhir.services.xver.XVerExtensionManager;
+import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.utilities.OIDUtilities;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
@@ -52,9 +53,9 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
   @Getter
   @Setter
   private Set<String> localFileNames;
-  @Getter
-  @Setter
-  private Set<String> masterSourceNames;
+
+  @Getter private List<TargetPageSet> targetPageSets = new ArrayList<>();
+
 
   public ContextUtilities(IWorkerContext context) {
     super();
@@ -273,7 +274,7 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
       pu.setForPublication(context.isForPublication());
       pu.setSuppressedMappings(suppressedMappings);
       pu.setLocalFileNames(localFileNames);
-      pu.setMasterSourceFileNames(masterSourceNames);
+      pu.getTargetPageSets().addAll(targetPageSets);
       if (xverManager == null) {
         xverManager = XVerExtensionManagerFactory.createExtensionManager(context);
       }
@@ -606,4 +607,3 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
   }
 
 }
-

@@ -15,7 +15,6 @@ import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ElementModelUtilities;
 import org.hl7.fhir.services.terminology.CodingValidationRequest;
 import org.hl7.fhir.services.terminology.ValidationResult;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.utilities.CanonicalPair;
 import org.hl7.fhir.utilities.Utilities;
@@ -25,6 +24,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.instance.utils.ValidationContext;
 
@@ -148,22 +148,22 @@ public class CodeSystemValidator extends BaseValidator {
     
     metaChecks(errors, cs, stack, url, content, caseSensitive, hierarchyMeaning, !Utilities.noString(supp), count, supp, valContext);
 
-    if (policyAdvisor.policyForSpecialValidation((IResourceValidator) parent, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_VALUESET_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_VALUESET_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       String vsu = cs.getNamedChildValue("valueSet", false);
       if (!Utilities.noString(vsu)) {
         if ("supplement".equals(content)) {
           csB = context.fetchCodeSystem(supp, ElementModelUtilities.getVersionResolutionRules(cs.getNamedChild("supplements")));
           if (csB != null) {
             if (csB.hasValueSet()) {
-              warning(errors, "2024-03-06", IssueType.BUSINESSRULE, stack.getLiteralPath(), vsu.equals(csB.getValueSet()), I18nConstants.CODESYSTEM_CS_NO_VS_SUPPLEMENT2, csB.getValueSet());            
+              warning(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, stack.getLiteralPath(), vsu.equals(csB.getValueSet()), I18nConstants.CODESYSTEM_CS_NO_VS_SUPPLEMENT2, csB.getValueSet());            
             } else {
-              warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_NO_VS_SUPPLEMENT1);
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_NO_VS_SUPPLEMENT1);
             }
           } else {
-            warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), "complete".equals(content), I18nConstants.CODESYSTEM_CS_NO_VS_NOTCOMPLETE);
+            warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), "complete".equals(content), I18nConstants.CODESYSTEM_CS_NO_VS_NOTCOMPLETE);
           }        
         } else { 
-          hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), "complete".equals(content), I18nConstants.CODESYSTEM_CS_NO_VS_NOTCOMPLETE);
+          hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), "complete".equals(content), I18nConstants.CODESYSTEM_CS_NO_VS_NOTCOMPLETE);
         }
         ValueSet vs;
         try {
@@ -172,13 +172,13 @@ public class CodeSystemValidator extends BaseValidator {
           vs = null;
         }
         if (vs != null) {
-          if (rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs.hasCompose(), I18nConstants.CODESYSTEM_CS_VS_INVALID, url, vsu)) { 
-            if (rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs.getCompose().getIncludeList().size() == 1, I18nConstants.CODESYSTEM_CS_VS_INVALID, url, vsu)) {
-              if (rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs.getCompose().getIncludeList().get(0).getSystem().equals(url), I18nConstants.CODESYSTEM_CS_VS_WRONGSYSTEM, url, vsu, vs.getCompose().getIncludeList().get(0).getSystem())) {
-                ok = rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), !vs.getCompose().getIncludeList().get(0).hasValueSet()
+          if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs.hasCompose(), I18nConstants.CODESYSTEM_CS_VS_INVALID, url, vsu)) { 
+            if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs.getCompose().getIncludeList().size() == 1, I18nConstants.CODESYSTEM_CS_VS_INVALID, url, vsu)) {
+              if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs.getCompose().getIncludeList().get(0).getSystem().equals(url), I18nConstants.CODESYSTEM_CS_VS_WRONGSYSTEM, url, vsu, vs.getCompose().getIncludeList().get(0).getSystem())) {
+                ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), !vs.getCompose().getIncludeList().get(0).hasValueSet()
                     && !vs.getCompose().getIncludeList().get(0).hasConcept() && !vs.getCompose().getIncludeList().get(0).hasFilter(), I18nConstants.CODESYSTEM_CS_VS_INCLUDEDETAILS, url, vsu) && ok;
                 if (vs.hasExpansion()) {
-                  ok = rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs.getExpansion().getContainsList().size() == count, I18nConstants.CODESYSTEM_CS_VS_EXP_MISMATCH, url, vsu, count, vs.getExpansion().getContainsList().size()) && ok;
+                  ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), vs.getExpansion().getContainsList().size() == count, I18nConstants.CODESYSTEM_CS_VS_EXP_MISMATCH, url, vsu, count, vs.getExpansion().getContainsList().size()) && ok;
                 }
               } else {
                 ok = false;
@@ -193,18 +193,18 @@ public class CodeSystemValidator extends BaseValidator {
       } // todo... try getting the value set the other way...
     }
     
-    if (policyAdvisor.policyForSpecialValidation((IResourceValidator) parent, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_SUPPLEMENT_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_SUPPLEMENT_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
 
       CodeSystem csSupp = null;
       if ("supplement".equals(content) || supp != null) {      
-        checkSupplementLanguages(errors, cs, stack);
-        if (rule(errors, "2024-03-06", IssueType.BUSINESSRULE, stack.getLiteralPath(), !Utilities.noString(supp), I18nConstants.CODESYSTEM_CS_SUPP_NO_SUPP)) {
+        checkSupplementLanguages(valContext.getFrame(), errors, cs, stack);
+        if (rule(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, stack.getLiteralPath(), !Utilities.noString(supp), I18nConstants.CODESYSTEM_CS_SUPP_NO_SUPP)) {
           if (context.getTxSupportInfo(supp, null).isSupported()) {
             csSupp = context.fetchCodeSystem(supp, ElementModelUtilities.getVersionResolutionRules(cs.getNamedChild("supplements")));
             if (csSupp != null) {
               if (csSupp.hasHierarchyMeaningElement() && cs.hasChild("hierarchyMeaning")) {
                 String hm = cs.getNamedChildValue("hierarchyMeaning");
-                ok = rule(errors, "2024-03-06", IssueType.BUSINESSRULE, stack.getLiteralPath(), hm.equals(csSupp.getHierarchyMeaning().toCode()), I18nConstants.CODESYSTEM_CS_SUPP_HIERARCHY_MEANING, hm, csSupp.getHierarchyMeaning().toCode()) && ok;
+                ok = rule(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, stack.getLiteralPath(), hm.equals(csSupp.getHierarchyMeaning().toCode()), I18nConstants.CODESYSTEM_CS_SUPP_HIERARCHY_MEANING, hm, csSupp.getHierarchyMeaning().toCode()) && ok;
               }
 
 
@@ -214,10 +214,10 @@ public class CodeSystemValidator extends BaseValidator {
             List<Element> concepts = new ArrayList<>();
             List<NodeStack> conceptStacks = new ArrayList<>();
             listSupplementConcepts(cs, stack, concepts, conceptStacks);
-            int codeLimit = settings.getCodeSystemValidationSizeLimit();
+            int codeLimit = valContext.getFrame().getSettings().getCodeSystemValidationSizeLimit();
             boolean checkSupplementConcepts = codeLimit == 0 || concepts.size() <= codeLimit;
             if (!checkSupplementConcepts) {
-              hint(errors, "2026-08-11", IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_TOO_MANY_CODES, concepts.size(), codeLimit);
+              hint(valContext.getFrame(), errors, "2026-08-11", IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_TOO_MANY_CODES, concepts.size(), codeLimit);
             }
             CanonicalPair suppCanonical = new CanonicalPair(supp);
             // an extension-codes supplement defines codes in the code spaces the code system reserves for
@@ -229,7 +229,7 @@ public class CodeSystemValidator extends BaseValidator {
             // no hierarchy (subsumption) is ever defined in a reserved code space, so a supplement can't nest codes
             // from one, at any level
             if (csSupp != null && !CodeSystemUtilities.getReservedCodeSpaces(csSupp).isEmpty()) {
-              checkReservedCodeHierarchy(errors, cs, stack, csSupp, supp, false);
+              checkReservedCodeHierarchy(valContext.getFrame(), errors, cs, stack, csSupp, supp, false);
             }
             List<CSCodingValidationRequest> batch = new ArrayList<>();
             boolean systemOk = true;
@@ -239,20 +239,20 @@ public class CodeSystemValidator extends BaseValidator {
                 Element concept = concepts.get(ce);
                 NodeStack nstack = conceptStacks.get(ce);
                 if (ce == 0) {
-                  rule(errors, "2023-08-15", IssueType.INVALID, nstack,  !"not-present".equals(content), I18nConstants.CODESYSTEM_CS_COUNT_NO_CONTENT_ALLOWED);
+                  rule(valContext.getFrame(), errors, "2023-08-15", IssueType.INVALID, nstack,  !"not-present".equals(content), I18nConstants.CODESYSTEM_CS_COUNT_NO_CONTENT_ALLOWED);
                 }
                 String ecode = concept.getChildValue("code");
                 if (extensionCodes && !Utilities.noString(ecode)) {
                   if (CodeSystemUtilities.isInReservedCodeSpace(csSupp, ecode)) {
                     continue;
                   }
-                  warning(errors, "2026-10-31", IssueType.BUSINESSRULE, nstack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_EXT_CODE_NOT_RESERVED, supp, ecode);
+                  warning(valContext.getFrame(), errors, "2026-10-31", IssueType.BUSINESSRULE, nstack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_EXT_CODE_NOT_RESERVED, supp, ecode);
                 }
                 if (checkSupplementConcepts) {
                   // the first concept is validated on its own, to find out whether the base code system can be
                   // validated at all. If it can, the rest go to the server in batches
                   if (first) {
-                    ValidationResult res = validateSupplementConcept(errors, concept, nstack, supp, options);
+                    ValidationResult res = validateSupplementConcept(valContext.getFrame(), errors, concept, nstack, supp, options);
                     if (res != null) {
                       first = false;
                       systemOk = res.getErrorClass() != TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED;
@@ -260,25 +260,25 @@ public class CodeSystemValidator extends BaseValidator {
                     }
                   } else if (systemOk) {
                     String code = concept.getChildValue("code");
-                    if (!Utilities.noString(code) && !noTerminologyChecks) {
+                    if (!Utilities.noString(code) && !valContext.getFrame().getSettings().isNoTerminologyChecks()) {
                       batch.add(new CSCodingValidationRequest(nstack, new Coding(suppCanonical.getUrl(), suppCanonical.getVersion(), code, null)));
                       if (batch.size() > VALIDATION_BATCH_SIZE) {
-                        ok = executeSupplementBatch(errors, batch, supp, options) && ok;
+                        ok = executeSupplementBatch(valContext.getFrame(), errors, batch, supp, options) && ok;
                         batch.clear();
                       }
                     }
                   }
                 }
               }
-              ok = executeSupplementBatch(errors, batch, supp, options) && ok;
+              ok = executeSupplementBatch(valContext.getFrame(), errors, batch, supp, options) && ok;
             } catch (Exception e) {
               ok = false;
               NodeStack es = batch.isEmpty() ? stack : batch.get(0).getStack();
-              rule(errors, NO_RULE_DATE, IssueType.EXCEPTION, es.getLiteralPath(), false, e.getMessage());
+              rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.EXCEPTION, es.getLiteralPath(), false, e.getMessage());
             }
           } else {
             if (cs.hasChildren("concept")) {
-              warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_CANT_CHECK, supp);
+              warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_CANT_CHECK, supp);
             }
           }
         } else {
@@ -288,23 +288,23 @@ public class CodeSystemValidator extends BaseValidator {
     }
 
     if (!stack.isContained()) {
-      ok = checkShareableCodeSystem(errors, cs, stack) && ok;
+      ok = checkShareableCodeSystem(valContext.getFrame(), errors, cs, stack) && ok;
     } else {
       // we approve of contained code systems in two circumstances:
       //   * inside a questionnaire for a code system only used by that questionnaire
       //   * inside a supplement, for creating properties in the supplement// otherwise, we put a hint on it that this is probably a bad idea 
       boolean isInQ = valContext.getRootResource() != null && valContext.getRootResource().fhirType().equals("Questionnaire");
       boolean isSuppProp = valContext.getRootResource() != null && valContext.getRootResource().fhirType().equals("CodeSystem"); // todo add more checks
-      hint(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), !isInQ && !isSuppProp, I18nConstants.CODESYSTEM_NOT_CONTAINED);      
+      hint(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), !isInQ && !isSuppProp, I18nConstants.CODESYSTEM_NOT_CONTAINED);      
     }
 
     Map<String, PropertyDef> properties = null;
-    if (policyAdvisor.policyForSpecialValidation((IResourceValidator) parent, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_PROPERTY_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_PROPERTY_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       properties = new HashMap<>();
       List<Element> propertyElements = cs.getChildrenByName("property");
       int i = 0;
       for (Element propertyElement : propertyElements) {
-        ok = checkPropertyDefinition(errors, cs,  stack.push(propertyElement, i, null, null), "true".equals(caseSensitive), hierarchyMeaning, csB, propertyElement, properties) && ok;
+        ok = checkPropertyDefinition(valContext.getFrame(), errors, cs,  stack.push(propertyElement, i, null, null), "true".equals(caseSensitive), hierarchyMeaning, csB, propertyElement, properties) && ok;
         i++;
       }
     }
@@ -320,7 +320,7 @@ public class CodeSystemValidator extends BaseValidator {
     if (properties != null) {
       i = 0;
       for (Element concept : concepts) {
-        ok = checkConceptProps(errors, cs,  stack.push(concept, i, null, null), "true".equals(caseSensitive), hierarchyMeaning, csB, concept, codes, properties, supp) && ok;
+        ok = checkConceptProps(valContext.getFrame(), errors, cs,  stack.push(concept, i, null, null), "true".equals(caseSensitive), hierarchyMeaning, csB, concept, codes, properties, supp) && ok;
         i++;
       }
     }
@@ -328,7 +328,7 @@ public class CodeSystemValidator extends BaseValidator {
   }
 
 
-  private boolean checkPropertyDefinition(List<ValidationMessage> errors, Element cs, NodeStack stack, boolean equals, String hierarchyMeaning, CodeSystem csB, Element property, Map<String, PropertyDef> properties) {
+  private boolean checkPropertyDefinition(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack, boolean equals, String hierarchyMeaning, CodeSystem csB, Element property, Map<String, PropertyDef> properties) {
     boolean ok = true;
     String uri = property.getNamedChildValue("uri");
     String code = property.getNamedChildValue("code");
@@ -342,15 +342,15 @@ public class CodeSystemValidator extends BaseValidator {
     
 
     if (uri != null) {
-      if (rule(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), Utilities.isAbsoluteUrl(uri), I18nConstants.CODESYSTEM_PROPERTY_ABSOLUTE_URI, uri)) {
-        if (rule(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), !properties.containsKey(uri), I18nConstants.CODESYSTEM_PROPERTY_DUPLICATE_URI, uri)) {         
+      if (rule(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), Utilities.isAbsoluteUrl(uri), I18nConstants.CODESYSTEM_PROPERTY_ABSOLUTE_URI, uri)) {
+        if (rule(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), !properties.containsKey(uri), I18nConstants.CODESYSTEM_PROPERTY_DUPLICATE_URI, uri)) {         
           properties.put(uri, pd);
           if (uri.contains("#")) {
             String base = uri.substring(0, uri.indexOf("#"));
             String pcode = uri.substring(uri.indexOf("#")+1);
             CodeSystem pcs = context.findTxResource(CodeSystem.class, base, VersionResolutionRules.defaultRule());
             if (pcs == null) {
-              warning(errors, "2025-01-09", IssueType.NOTFOUND, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_URI_UNKNOWN_BASE, base, code);
+              warning(frame, errors, "2025-01-09", IssueType.NOTFOUND, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_URI_UNKNOWN_BASE, base, code);
             } else {
               PropertyComponent cp = CodeSystemUtilities.getPropertyByUri(pcs, uri);
               if (cp != null) {
@@ -365,7 +365,7 @@ public class CodeSystemValidator extends BaseValidator {
                 }
               } else {
                 ConceptDefinitionComponent cc = CodeSystemUtilities.findCode(pcs.getConceptList(), pcode);   
-                if (warning(errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), cc != null || isOfficialRef(uri), I18nConstants.CODESYSTEM_PROPERTY_URI_INVALID, pcode, base, pcs.present(), uri, code)) {
+                if (warning(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), cc != null || isOfficialRef(uri), I18nConstants.CODESYSTEM_PROPERTY_URI_INVALID, pcode, base, pcs.present(), uri, code)) {
                   if (cc != null) {
                     foundPropDefn = true;
                     if ("code".equals(type)) {
@@ -398,9 +398,9 @@ public class CodeSystemValidator extends BaseValidator {
             }
           } else {
             if ("code".equals(type)) {
-              warning(errors, "2025-01-09", IssueType.NOTFOUND, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_URI_UNKNOWN_TYPE, uri);
+              warning(frame, errors, "2025-01-09", IssueType.NOTFOUND, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_URI_UNKNOWN_TYPE, uri);
             } else {
-              hint(errors, "2025-01-09", IssueType.NOTFOUND, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_URI_UNKNOWN, uri);              
+              hint(frame, errors, "2025-01-09", IssueType.NOTFOUND, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_URI_UNKNOWN, uri);              
             }
           }
         } else {
@@ -445,7 +445,7 @@ public class CodeSystemValidator extends BaseValidator {
             ukp = KnownProperty.ItemWeight;
             break;
           default:
-            ok = rule(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), isBaseSpec(cs.getNamedChildValue("url")) || isSelfRef(cs.getNamedChildValue("url"), uri), I18nConstants.CODESYSTEM_PROPERTY_BAD_HL7_URI, uri);
+            ok = rule(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), isBaseSpec(cs.getNamedChildValue("url")) || isSelfRef(cs.getNamedChildValue("url"), uri), I18nConstants.CODESYSTEM_PROPERTY_BAD_HL7_URI, uri);
           }
         }
       } else {
@@ -454,7 +454,7 @@ public class CodeSystemValidator extends BaseValidator {
     }    
     if (code != null) {
       boolean pcok = properties.containsKey(code);
-      if (rule(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), !pcok, I18nConstants.CODESYSTEM_PROPERTY_DUPLICATE_CODE, code)) {         
+      if (rule(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), !pcok, I18nConstants.CODESYSTEM_PROPERTY_DUPLICATE_CODE, code)) {         
         properties.put(code, pd);
       } else {
         ok = false;
@@ -501,9 +501,9 @@ public class CodeSystemValidator extends BaseValidator {
       }
     }
     if (ukp != null) {
-      ok = rule(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), ckp == null || ckp == ukp, I18nConstants.CODESYSTEM_PROPERTY_URI_CODE_MISMATCH, uri, ukp.getCode(), code) && ok;
+      ok = rule(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), ckp == null || ckp == ukp, I18nConstants.CODESYSTEM_PROPERTY_URI_CODE_MISMATCH, uri, ukp.getCode(), code) && ok;
       if (type != null) {
-        ok = rule(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), type.equals(ukp.getType()), I18nConstants.CODESYSTEM_PROPERTY_URI_TYPE_MISMATCH, uri, ukp.getType(),type) && ok;
+        ok = rule(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), type.equals(ukp.getType()), I18nConstants.CODESYSTEM_PROPERTY_URI_TYPE_MISMATCH, uri, ukp.getType(),type) && ok;
       }
       switch (ukp) {
       case Child:
@@ -513,35 +513,35 @@ public class CodeSystemValidator extends BaseValidator {
         pd.setCodeValidationRules(CodeValidationRule.INTERNAL_CODE, null);
         break;
       case Status:
-        pd.setCodeValidationRules(CodeValidationRule.VS_WARNING, findVS(errors, cs, stack, VS_PROP_STATUS, I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
+        pd.setCodeValidationRules(CodeValidationRule.VS_WARNING, findVS(frame, errors, cs, stack, VS_PROP_STATUS, I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
         break;
       default:
         break;
       }
     } else if ("code".equals(pd.getType())) { 
       if (property.hasExtension("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet")) {
-        pd.setCodeValidationRules(CodeValidationRule.VS_ERROR, findVS(errors, cs, stack, 
+        pd.setCodeValidationRules(CodeValidationRule.VS_ERROR, findVS(frame, errors, cs, stack, 
             property.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet").primitiveValue(), 
             I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
       } else if (foundPropDefn && valuesetFromUri != null) {
-        pd.setCodeValidationRules(ruleFromUri, findVS(errors, cs, stack, valuesetFromUri, I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
+        pd.setCodeValidationRules(ruleFromUri, findVS(frame, errors, cs, stack, valuesetFromUri, I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
       } else if (VersionUtilities.isR6Plus(context.getFHIRVersion())) {
-        hint(errors, "2024-03-18", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), ukp != null && type.equals(ukp.getType()), I18nConstants.CODESYSTEM_PROPERTY_CODE_WARNING);
+        hint(frame, errors, "2024-03-18", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), ukp != null && type.equals(ukp.getType()), I18nConstants.CODESYSTEM_PROPERTY_CODE_WARNING);
       } else {
         pd.setCodeValidationRules(ruleFromUri, null);
-        hint(errors, "2025-01-09", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_CODE_DEFAULT_WARNING, "code"); 
+        hint(frame, errors, "2025-01-09", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_CODE_DEFAULT_WARNING, "code"); 
       }
     } else if ("Coding".equals(pd.getType()) && property.hasExtension("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet")) {
-      pd.setCodeValidationRules(CodeValidationRule.VS_ERROR, findVS(errors, cs, stack, property.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet").primitiveValue(), I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
+      pd.setCodeValidationRules(CodeValidationRule.VS_ERROR, findVS(frame, errors, cs, stack, property.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet").primitiveValue(), I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
     }
   
     if (uri == null) {
       if (ckp == null) {
-        hint(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_UNKNOWN_CODE, code);
+        hint(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_UNKNOWN_CODE, code);
       } else {
-        warning(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_KNOWN_CODE_SUGGESTIVE, code, ckp.getUri());
+        warning(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_KNOWN_CODE_SUGGESTIVE, code, ckp.getUri());
         if (type != null) {
-          warning(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), type.equals(ckp.getType()), I18nConstants.CODESYSTEM_PROPERTY_CODE_TYPE_MISMATCH, code, ckp.getType(), type);
+          warning(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), type.equals(ckp.getType()), I18nConstants.CODESYSTEM_PROPERTY_CODE_TYPE_MISMATCH, code, ckp.getType(), type);
         }
       }
     }
@@ -573,13 +573,13 @@ public class CodeSystemValidator extends BaseValidator {
     }
   }
 
-  private ValueSet findVS(List<ValidationMessage> errors, Element cs, NodeStack stack, String url, String message) {
+  private ValueSet findVS(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack, String url, String message) {
     if (url == null) {
       return null;
     } else {
       ValueSet vs = context.findTxResource(ValueSet.class, url, VersionResolutionRules.defaultRule());
       if (vs == null) {
-        warning(errors, "2025-01-09", IssueType.NOTFOUND, cs.line(), cs.col(), stack.getLiteralPath(), false, message, url);
+        warning(frame, errors, "2025-01-09", IssueType.NOTFOUND, cs.line(), cs.col(), stack.getLiteralPath(), false, message, url);
       }
       return vs;
     }
@@ -599,26 +599,26 @@ public class CodeSystemValidator extends BaseValidator {
     String display = concept.getNamedChildValue("display");
 
     if (codes.contains(code)) {
-      ok = rule(errors, "2025-01-09", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_DUPLICATE_CODE, code) && ok;             
+      ok = rule(valContext.getFrame(), errors, "2025-01-09", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_DUPLICATE_CODE, code) && ok;             
     }
     codes.add(code);
 
     if (isHL7(cs)) {
       if (!noDisplayWarningDone) {
         if (!concept.hasChild("display")) {          
-          warning(errors, "2025-01-31", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CONCEPT_NO_DISPLAY, code);
+          warning(valContext.getFrame(), errors, "2025-01-31", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CONCEPT_NO_DISPLAY, code);
           noDisplayWarningDone = true;
         }
       }
       if (!noDefinitionWarningDone) {
         if (!concept.hasChild("definition")) {          
-          warning(errors, "2025-01-31", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CONCEPT_NO_DEFINITION, code);
+          warning(valContext.getFrame(), errors, "2025-01-31", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CONCEPT_NO_DEFINITION, code);
           noDefinitionWarningDone = true;
         }
       }
     }
     
-    if (policyAdvisor.policyForSpecialValidation((IResourceValidator) parent, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_DESIGNATION_CHECKS, stack.getLiteralPath(), cs, concept) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_DESIGNATION_CHECKS, stack.getLiteralPath(), cs, concept) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
 
       if (csB != null && !Utilities.noString(display)) {
         ConceptDefinitionComponent b = CodeSystemUtilities.findCode(csB.getConceptList(), code);
@@ -627,7 +627,7 @@ public class CodeSystemValidator extends BaseValidator {
           if ((lang == null && !csB.hasLanguage()) || 
               csB.getLanguage().equals(lang)) {
             // nothing new language wise, and the display doesn't match
-            hint(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_SUPP_NO_DISPLAY, display, b.getDisplay(), lang == null? "undefined" : lang);        
+            hint(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_SUPP_NO_DISPLAY, display, b.getDisplay(), lang == null? "undefined" : lang);        
           }
         }
       }
@@ -635,7 +635,7 @@ public class CodeSystemValidator extends BaseValidator {
       List<Element> designations = concept.getChildrenByName("designation");
       int i = 0;
       for (Element designation : designations) {
-        ok = checkDesignation(errors, cs, stack.push(designation, i, null, null), concept, designation) && ok;
+        ok = checkDesignation(valContext.getFrame(), errors, cs, stack.push(designation, i, null, null), concept, designation) && ok;
         i++;
       }
     }
@@ -649,26 +649,26 @@ public class CodeSystemValidator extends BaseValidator {
     return ok;
   }
   
-  private boolean checkConceptProps(List<ValidationMessage> errors, Element cs, NodeStack stack, boolean caseSensitive, String hierarchyMeaning, CodeSystem csB, Element concept, Set<String> codes, Map<String, PropertyDef> properties, String supplements) {
+  private boolean checkConceptProps(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack, boolean caseSensitive, String hierarchyMeaning, CodeSystem csB, Element concept, Set<String> codes, Map<String, PropertyDef> properties, String supplements) {
     boolean ok = true;
 
     List<Element> propertyElements = concept.getChildrenByName("property");
     int i = 0;
     for (Element propertyElement : propertyElements) {
-      ok = checkPropertyValue(errors, cs, stack.push(propertyElement, i, null, null), propertyElement, properties, codes, supplements) && ok;
+      ok = checkPropertyValue(frame, errors, cs, stack.push(propertyElement, i, null, null), propertyElement, properties, codes, supplements) && ok;
       i++;
     }
 
     List<Element> concepts = concept.getChildrenByName("concept");
     i = 0;
     for (Element child : concepts) {
-      ok = checkConceptProps(errors, cs,  stack.push(concept, i, null, null), caseSensitive, hierarchyMeaning, csB, child, codes, properties, supplements) && ok;
+      ok = checkConceptProps(frame, errors, cs,  stack.push(concept, i, null, null), caseSensitive, hierarchyMeaning, csB, child, codes, properties, supplements) && ok;
       i++;
     }
     return ok;
   }
 
-  private boolean checkDesignation(List<ValidationMessage> errors, Element cs, NodeStack stack, Element concept, Element designation) {
+  private boolean checkDesignation(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack, Element concept, Element designation) {
     boolean ok = true;
     
     String rlang = cs.getNamedChildValue("language");
@@ -685,9 +685,9 @@ public class CodeSystemValidator extends BaseValidator {
     if (uses.isEmpty()) {
       // if we have no uses, we're kind of implying that it's the base display, so it should be the same
       if (rlang == null && lang == null) {
-        warning(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), display == null || display.equals(value), I18nConstants.CODESYSTEM_DESIGNATION_DISP_CLASH_NO_LANG, value, display);
+        warning(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), display == null || display.equals(value), I18nConstants.CODESYSTEM_DESIGNATION_DISP_CLASH_NO_LANG, value, display);
       } else if (rlang != null && ((lang == null) || rlang.equals(lang))) {
-        warning(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), display == null || display.equals(value), I18nConstants.CODESYSTEM_DESIGNATION_DISP_CLASH_LANG, value, display, rlang);        
+        warning(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), display == null || display.equals(value), I18nConstants.CODESYSTEM_DESIGNATION_DISP_CLASH_LANG, value, display, rlang);        
       }
     } else {
       // .... do we care?
@@ -696,20 +696,20 @@ public class CodeSystemValidator extends BaseValidator {
     return ok;
   }
 
-  private boolean checkPropertyValue(List<ValidationMessage> errors, Element cs, NodeStack stack, Element property, Map<String, PropertyDef> properties, Set<String> codes, String supplements) {
+  private boolean checkPropertyValue(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack, Element property, Map<String, PropertyDef> properties, Set<String> codes, String supplements) {
     boolean ok = true;
 
     String code = property.getNamedChildValue("code");
     Element value = property.getNamedChild("value");
     if (code != null) {
       PropertyDef defn = properties.get(code);
-      warning(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), defn != null, I18nConstants.CODESYSTEM_PROPERTY_UNDEFINED, code);
+      warning(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), defn != null, I18nConstants.CODESYSTEM_PROPERTY_UNDEFINED, code);
 
-      if (rule(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), value != null, I18nConstants.CODESYSTEM_PROPERTY_NO_VALUE, code)) {
+      if (rule(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), value != null, I18nConstants.CODESYSTEM_PROPERTY_NO_VALUE, code)) {
         if (defn != null) {
-          if (rule(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), value.fhirType().equals(defn.type), I18nConstants.CODESYSTEM_PROPERTY_WRONG_TYPE, code, value.fhirType(), defn.type)) {
+          if (rule(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), value.fhirType().equals(defn.type), I18nConstants.CODESYSTEM_PROPERTY_WRONG_TYPE, code, value.fhirType(), defn.type)) {
             if ("code".equals(value.fhirType())) {
-              checkCodeProperty(errors, cs, stack, defn, value.primitiveValue(), codes, supplements);
+              checkCodeProperty(frame, errors, cs, stack, defn, value.primitiveValue(), codes, supplements);
             }
           } else {
             ok = false;
@@ -720,13 +720,13 @@ public class CodeSystemValidator extends BaseValidator {
       }
       if ("synonym".equals(code)) {
         String vcode = value.isPrimitive() ? value.primitiveValue() : null;
-        warning(errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), codes.contains(vcode), I18nConstants.CODESYSTEM_PROPERTY_SYNONYM_CHECK, vcode);
+        warning(frame, errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), codes.contains(vcode), I18nConstants.CODESYSTEM_PROPERTY_SYNONYM_CHECK, vcode);
       }
     }
     return ok;
   }
 
-  private void checkCodeProperty(List<ValidationMessage> errors, Element cs, NodeStack stack, PropertyDef defn, String code, Set<String> codes, String supplements) {
+  private void checkCodeProperty(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack, PropertyDef defn, String code, Set<String> codes, String supplements) {
     if (defn.getRule() == null) {
       return; // todo: why would this happen?
     }
@@ -734,33 +734,33 @@ public class CodeSystemValidator extends BaseValidator {
     case INTERNAL_CODE:
       if (!isSeenPropertyCode(defn, code)) {
         if (supplements != null) {
-          ValidationResult vr = context.validateCode(settings, supplements, null, code, null);
-          rule(errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), vr.isOk(), I18nConstants.CODESYSTEM_PROPERTY_BAD_INTERNAL_REFERENCE, code);
+          ValidationResult vr = context.validateCode(frame.getTxOptions(), supplements, null, code, null);
+          rule(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), vr.isOk(), I18nConstants.CODESYSTEM_PROPERTY_BAD_INTERNAL_REFERENCE, code);
         } else {
-          rule(errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), codes.contains(code), I18nConstants.CODESYSTEM_PROPERTY_BAD_INTERNAL_REFERENCE, code);
+          rule(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), codes.contains(code), I18nConstants.CODESYSTEM_PROPERTY_BAD_INTERNAL_REFERENCE, code);
         }
       }
       break;
     case INTERNAL_CODE_WARNING:
       if (!isSeenPropertyCode(defn, code)) {
         if (supplements != null) {
-          ValidationResult vr = context.validateCode(settings, supplements, null, code, null);
-          rule(errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), vr.isOk(), I18nConstants.CODESYSTEM_PROPERTY_BAD_INTERNAL_REFERENCE, code);
+          ValidationResult vr = context.validateCode(frame.getTxOptions(), supplements, null, code, null);
+          rule(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), vr.isOk(), I18nConstants.CODESYSTEM_PROPERTY_BAD_INTERNAL_REFERENCE, code);
         } else {
-          warning(errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), codes.contains(code), I18nConstants.CODESYSTEM_PROPERTY_BAD_INTERNAL_REFERENCE, code);
+          warning(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), codes.contains(code), I18nConstants.CODESYSTEM_PROPERTY_BAD_INTERNAL_REFERENCE, code);
         }
       }
       break;
     case VS_ERROR:
       if (defn.getValueset() != null && !isSeenPropertyCode(defn, code)) {
-        ValidationResult vo = context.validateCode(settings, code, defn.getValueset());
-        rule(errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), vo.isOk(), I18nConstants.CODESYSTEM_PROPERTY_BAD_PROPERTY_CODE, code);
+        ValidationResult vo = context.validateCode(frame.getTxOptions(), code, defn.getValueset());
+        rule(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), vo.isOk(), I18nConstants.CODESYSTEM_PROPERTY_BAD_PROPERTY_CODE, code);
       }
       break;
     case VS_WARNING:
       if (defn.getValueset() != null && !isSeenPropertyCode(defn, code)) {
-        ValidationResult vo = context.validateCode(settings, code, defn.getValueset());
-        warning(errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), vo.isOk(), I18nConstants.CODESYSTEM_PROPERTY_BAD_PROPERTY_CODE, code, defn.getValueset().getVersionedUrl());
+        ValidationResult vo = context.validateCode(frame.getTxOptions(), code, defn.getValueset());
+        warning(frame, errors, "2025-01-09", IssueType.INVALID, cs.line(), cs.col(), stack.getLiteralPath(), vo.isOk(), I18nConstants.CODESYSTEM_PROPERTY_BAD_PROPERTY_CODE, code, defn.getValueset().getVersionedUrl());
       }
       break;
     default:
@@ -776,33 +776,33 @@ public class CodeSystemValidator extends BaseValidator {
     return isnew;
   }
 
-  private boolean checkShareableCodeSystem(List<ValidationMessage> errors, Element cs, NodeStack stack) {
-    if (settings.isForPublication()) { 
+  private boolean checkShareableCodeSystem(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack) {
+    if (frame.getSettings().isForPublication()) { 
       if (isHL7(cs)) {
         boolean ok = true;
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("url", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "url") && ok;                      
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("version", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "version") && ok;                      
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("title", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "title") && ok;                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("name", false), I18nConstants.CODESYSTEM_SHAREABLE_EXTRA_MISSING_HL7, "name");                      
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("status", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "status") && ok;                      
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("experimental", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "experimental") && ok;                      
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("description", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "description") && ok; 
-        ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("content", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "content") && ok; 
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("url", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "url") && ok;                      
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("version", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "version") && ok;                      
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("title", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "title") && ok;                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("name", false), I18nConstants.CODESYSTEM_SHAREABLE_EXTRA_MISSING_HL7, "name");                      
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("status", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "status") && ok;                      
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("experimental", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "experimental") && ok;                      
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("description", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "description") && ok; 
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("content", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "content") && ok; 
         if (!"supplement".equals(cs.getChildValue("content"))) {
-          ok = rule(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("caseSensitive", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "caseSensitive") && ok;
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("caseSensitive", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING_HL7, "caseSensitive") && ok;
         }
         return ok;
       } else {
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("url", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "url");                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("version", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "version");                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("title", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "title");                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("name", false), I18nConstants.CODESYSTEM_SHAREABLE_EXTRA_MISSING, "name");                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("status", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "status");                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("experimental", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "experimental");                      
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("description", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "description"); 
-        warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("content", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "content"); 
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("url", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "url");                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("version", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "version");                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("title", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "title");                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("name", false), I18nConstants.CODESYSTEM_SHAREABLE_EXTRA_MISSING, "name");                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("status", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "status");                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("experimental", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "experimental");                      
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("description", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "description"); 
+        warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("content", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "content"); 
         if (!"supplement".equals(cs.getChildValue("content"))) {
-          warning(errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("caseSensitive", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "caseSensitive");
+          warning(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, cs.line(), cs.col(), stack.getLiteralPath(), cs.hasChild("caseSensitive", false), I18nConstants.CODESYSTEM_SHAREABLE_MISSING, "caseSensitive");
         }
       }
     }
@@ -810,17 +810,17 @@ public class CodeSystemValidator extends BaseValidator {
   }
   
   private void metaChecks(List<ValidationMessage> errors, Element cs, NodeStack stack, String url,  String content, String caseSensitive, String hierarchyMeaning, boolean isSupplement, int count, String supp, ValidationContext valContext) {
-    if (policyAdvisor.policyForSpecialValidation((IResourceValidator) parent, valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_METADATA_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.IGNORE_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_METADATA_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.IGNORE_RULE) {
       return;
     }
     
-    if (settings.isForPublication() && url != null && (url.contains("hl7.org"))) {
-      hint(errors, "2024-03-07", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), url.contains("terminology.hl7.org") || url.contains("hl7.org/cda/stds/core"), I18nConstants.CODESYSTEM_THO_CHECK);
+    if (valContext.getFrame().getSettings().isForPublication() && url != null && (url.contains("hl7.org"))) {
+      hint(valContext.getFrame(), errors, "2024-03-07", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), url.contains("terminology.hl7.org") || url.contains("hl7.org/cda/stds/core"), I18nConstants.CODESYSTEM_THO_CHECK);
     }
     if (isSupplement) {
       if (!"supplement".equals(content)) {
         NodeStack s = stack.push(cs.getNamedChild("content", false), -1, null, null);
-        rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_PRESENT_ELEMENT_SUPPL_WRONG);
+        rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_PRESENT_ELEMENT_SUPPL_WRONG);
       }
       // a supplement with the url of the code system it supplements claims to be a version of that
       // code system (url|version), which it is not
@@ -829,11 +829,11 @@ public class CodeSystemValidator extends BaseValidator {
         NodeStack s = stack.push(cs.getNamedChild("url", false), -1, null, null);
         String version = cs.getNamedChildValue("version", false);
         // (url|version, as the terminology server names it in its warning)
-        rule(errors, "2026-11-19", IssueType.BUSINESSRULE, s.getLiteralPath(), !url.equals(suppUrl), I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL, Utilities.noString(version) ? url : url + "|" + version);
+        rule(valContext.getFrame(), errors, "2026-11-19", IssueType.BUSINESSRULE, s.getLiteralPath(), !url.equals(suppUrl), I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL, Utilities.noString(version) ? url : url + "|" + version);
       }
       if (!Utilities.noString(caseSensitive)) {
         NodeStack s = stack.push(cs.getNamedChild("caseSensitive", false), -1, null, null);
-        rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_PRESENT_ELEMENT_SUPPL, "caseSensitive");
+        rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_PRESENT_ELEMENT_SUPPL, "caseSensitive");
       }
       // can't run this test because of csd-2/csd-3
 //      if (!Utilities.noString(hierarchyMeaning)) {
@@ -850,13 +850,13 @@ public class CodeSystemValidator extends BaseValidator {
           s = stack.push(c, -1, null, null);
         }
         if (isHL7) {
-          rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_MISSING_ELEMENT_SHALL, "content");
+          rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_MISSING_ELEMENT_SHALL, "content");
         } else {
-          warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_NONHL7_MISSING_ELEMENT, "content");          
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_NONHL7_MISSING_ELEMENT, "content");          
         } 
       } else if ("supplement".equals(content)) {
         NodeStack s = stack.push(cs.getNamedChild("content", false), -1, null, null);
-        rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_PRESENT_ELEMENT_SUPPL_MISSING);        
+        rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_PRESENT_ELEMENT_SUPPL_MISSING);        
       }
       if (Utilities.noString(caseSensitive)) {
         NodeStack s = stack;
@@ -865,9 +865,9 @@ public class CodeSystemValidator extends BaseValidator {
           s = stack.push(c, -1, null, null);
         }
         if (isHL7) {
-          warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_MISSING_ELEMENT_SHOULD, "caseSensitive");
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_MISSING_ELEMENT_SHOULD, "caseSensitive");
         } else {
-          hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_NONHL7_MISSING_ELEMENT, "caseSensitive");          
+          hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_NONHL7_MISSING_ELEMENT, "caseSensitive");          
         } 
       }      
       if (Utilities.noString(hierarchyMeaning) && hasHierarchy(cs)) {
@@ -877,9 +877,9 @@ public class CodeSystemValidator extends BaseValidator {
           s = stack.push(c, -1, null, null);
         }
         if (isHL7) {
-          warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_MISSING_ELEMENT_SHOULD, "hierarchyMeaning");
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_MISSING_ELEMENT_SHOULD, "hierarchyMeaning");
         } else {
-          hint(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_NONHL7_MISSING_ELEMENT, "hierarchyMeaning");          
+          hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_NONHL7_MISSING_ELEMENT, "hierarchyMeaning");          
         } 
       }     
     }
@@ -887,10 +887,10 @@ public class CodeSystemValidator extends BaseValidator {
     if ("classified-with".equals(hierarchyMeaning)) {
       Element vn = cs.getNamedChild("versionNeeded", false);
       NodeStack s = vn == null ? stack : stack.push(vn, -1, null, null);
-      warning(errors, "2026-10-17", IssueType.BUSINESSRULE, s, vn != null && "true".equals(vn.primitiveValue()), I18nConstants.CODESYSTEM_CS_CLASSIFIED_WITH_VERSION_NEEDED);
+      warning(valContext.getFrame(), errors, "2026-10-17", IssueType.BUSINESSRULE, s, vn != null && "true".equals(vn.primitiveValue()), I18nConstants.CODESYSTEM_CS_CLASSIFIED_WITH_VERSION_NEEDED);
     }
 
-    warning(errors, "2024-10-03", IssueType.BUSINESSRULE, stack.getLiteralPath(), !(count == 0 && "complete".equals(content)), I18nConstants.CODESYSTEM_CS_COMPLETE_AND_EMPTY);
+    warning(valContext.getFrame(), errors, "2024-10-03", IssueType.BUSINESSRULE, stack.getLiteralPath(), !(count == 0 && "complete".equals(content)), I18nConstants.CODESYSTEM_CS_COMPLETE_AND_EMPTY);
 
     if (cs.hasChild("count", false)) {
       int statedCount = Utilities.parseInt(cs.getNamedChildValue("count", false), -1);
@@ -898,21 +898,21 @@ public class CodeSystemValidator extends BaseValidator {
         var nstack = stack.push(cs.getNamedChild("count", false), -1, null, null);
         switch (content) {
         case "complete": 
-          rule(errors, "2023-08-15", IssueType.INVALID, nstack, count == statedCount, I18nConstants.CODESYSTEM_CS_COUNT_COMPLETE_WRONG, count, statedCount);
+          rule(valContext.getFrame(), errors, "2023-08-15", IssueType.INVALID, nstack, count == statedCount, I18nConstants.CODESYSTEM_CS_COUNT_COMPLETE_WRONG, count, statedCount);
           break;
         case "example":
         case "fragment":
-          warning(errors, "2023-08-15", IssueType.INVALID, nstack, count < statedCount, I18nConstants.CODESYSTEM_CS_COUNT_FRAGMENT_WRONG, count, statedCount);
+          warning(valContext.getFrame(), errors, "2023-08-15", IssueType.INVALID, nstack, count < statedCount, I18nConstants.CODESYSTEM_CS_COUNT_FRAGMENT_WRONG, count, statedCount);
           break;
         case "not-present":
           if (cs.hasChildren("concept")) {
-            hint(errors, "2023-08-15", IssueType.INVALID, stack.push(cs.getNamedChild("concept", false), -1, null, null), statedCount > 0, I18nConstants.CODESYSTEM_CS_COUNT_NOTPRESENT_ZERO, statedCount);
+            hint(valContext.getFrame(), errors, "2023-08-15", IssueType.INVALID, stack.push(cs.getNamedChild("concept", false), -1, null, null), statedCount > 0, I18nConstants.CODESYSTEM_CS_COUNT_NOTPRESENT_ZERO, statedCount);
           }
           break;
         case "supplement": 
           CodeSystem css = context.fetchCodeSystem(supp, ElementModelUtilities.getVersionResolutionRules(cs.getNamedChild("supplements")));
           if (css != null) {
-            rule(errors, "2023-08-15", IssueType.INVALID, nstack, count == css.getCount(), I18nConstants.CODESYSTEM_CS_COUNT_SUPPLEMENT_WRONG, css.getCount(), statedCount);
+            rule(valContext.getFrame(), errors, "2023-08-15", IssueType.INVALID, nstack, count == css.getCount(), I18nConstants.CODESYSTEM_CS_COUNT_SUPPLEMENT_WRONG, css.getCount(), statedCount);
           }
           break;
         default: 
@@ -924,7 +924,7 @@ public class CodeSystemValidator extends BaseValidator {
     if ("not-present".equals(content)) {
       List<Element> concepts = cs.getChildrenByName("concept");
       if (concepts.size() > 0) {
-        rule(errors, "2023-08-15", IssueType.INVALID, stack.push(concepts.get(0), 0, null, null), false, I18nConstants.CODESYSTEM_CS_COUNT_NO_CONTENT_ALLOWED);                    
+        rule(valContext.getFrame(), errors, "2023-08-15", IssueType.INVALID, stack.push(concepts.get(0), 0, null, null), false, I18nConstants.CODESYSTEM_CS_COUNT_NO_CONTENT_ALLOWED);                    
       }
     }
   }
@@ -946,27 +946,27 @@ public class CodeSystemValidator extends BaseValidator {
    * system" (a real error in the supplement) from "the base code system could not be resolved at all"
    * (nothing in the supplement can be checked). Returns null if there was nothing to check.
    */
-  private ValidationResult validateSupplementConcept(List<ValidationMessage> errors, Element concept, NodeStack stack, String supp, ValidationOptions options) {
+  private ValidationResult validateSupplementConcept(ValidationFrame frame, List<ValidationMessage> errors, Element concept, NodeStack stack, String supp, ValidationOptions options) {
     String code = concept.getChildValue("code");
-    if (Utilities.noString(code) || noTerminologyChecks) {
+    if (Utilities.noString(code) || frame.getSettings().isNoTerminologyChecks()) {
       return null;
     }
     var canonical = new CanonicalPair(supp);
     ValidationResult res = context.validateCode(options, canonical.getUrl(), canonical.getVersion(), code, null);
     if (res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
-      warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_CANT_CHECK, supp);
+      warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_CANT_CHECK, supp);
     } else {
-      rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), res.isOk(), I18nConstants.CODESYSTEM_CS_SUPP_INVALID_CODE, supp, code);
+      rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), res.isOk(), I18nConstants.CODESYSTEM_CS_SUPP_INVALID_CODE, supp, code);
     }
     return res;
   }
 
-  private boolean executeSupplementBatch(List<ValidationMessage> errors, List<CSCodingValidationRequest> batch, String supp, ValidationOptions options) {
+  private boolean executeSupplementBatch(ValidationFrame frame, List<ValidationMessage> errors, List<CSCodingValidationRequest> batch, String supp, ValidationOptions options) {
     boolean ok = true;
     if (!batch.isEmpty()) {
       context.validateCodeBatch(options, batch, null);
       for (CSCodingValidationRequest cv : batch) {
-        ok = rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack().getLiteralPath(), cv.getResult().isOk(),
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack().getLiteralPath(), cv.getResult().isOk(),
             I18nConstants.CODESYSTEM_CS_SUPP_INVALID_CODE, supp, cv.getCoding().getCode()) && ok;
       }
     }
@@ -978,13 +978,13 @@ public class CodeSystemValidator extends BaseValidator {
    * designations with no language, are correct displays in every language - which may not be what the
    * author meant, so say so.
    */
-  private void checkSupplementLanguages(List<ValidationMessage> errors, Element cs, NodeStack stack) {
+  private void checkSupplementLanguages(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack) {
     if (!Utilities.noString(cs.getNamedChildValue("language", false))) {
       return;
     }
     int noLanguage = countSupplementDisplays(cs);
     if (noLanguage > 0) {
-      warning(errors, "2026-11-02", IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_NO_LANGUAGE, noLanguage);
+      warning(frame, errors, "2026-11-02", IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_NO_LANGUAGE, noLanguage);
     }
   }
 
@@ -1022,15 +1022,15 @@ public class CodeSystemValidator extends BaseValidator {
    * hierarchy: there is no subsumption in a reserved code space. So in a supplement, such a code shouldn't be
    * nested in another concept, or have concepts nested in it.
    */
-  private void checkReservedCodeHierarchy(List<ValidationMessage> errors, Element parent, NodeStack stack, CodeSystem csSupp, String supp, boolean nested) {
+  private void checkReservedCodeHierarchy(ValidationFrame frame, List<ValidationMessage> errors, Element parent, NodeStack stack, CodeSystem csSupp, String supp, boolean nested) {
     int i = 0;
     for (Element concept : parent.getChildrenByName("concept")) {
       NodeStack cstack = stack.push(concept, i, null, null);
       String code = concept.getNamedChildValue("code", false);
       if (!Utilities.noString(code) && (nested || concept.hasChildren("concept")) && CodeSystemUtilities.isInReservedCodeSpace(csSupp, code)) {
-        warning(errors, "2026-11-02", IssueType.BUSINESSRULE, cstack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_RESERVED_CODE_HIERARCHY, code, supp);
+        warning(frame, errors, "2026-11-02", IssueType.BUSINESSRULE, cstack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_RESERVED_CODE_HIERARCHY, code, supp);
       }
-      checkReservedCodeHierarchy(errors, concept, cstack, csSupp, supp, true);
+      checkReservedCodeHierarchy(frame, errors, concept, cstack, csSupp, supp, true);
       i++;
     }
   }

@@ -1,9 +1,9 @@
 package org.hl7.fhir.test;
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.services.fhirpath.FHIRLexer.FHIRLexerException;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
@@ -233,15 +233,16 @@ public class FHIRPathParserTests {
     Assertions.assertEquals(1, opIndexer.getEnd().getLine());
     Assertions.assertEquals(9, opIndexer.getEnd().getColumn());
 
-    // the pipe operator
-    Assertions.assertEquals(1, opIndexer.getOpStart().getLine());
-    Assertions.assertEquals(11, opIndexer.getOpStart().getColumn());
-    Assertions.assertEquals(org.hl7.fhir.services.fhirpath.ExpressionNode.Operation.Union, opIndexer.getOperation());
-    Assertions.assertEquals(1, opIndexer.getOpEnd().getLine());
-    Assertions.assertEquals(12, opIndexer.getOpEnd().getColumn());
+    // the pipe operator applies to the whole of "name [0]", not to the indexer
+    Assertions.assertNull(opIndexer.getOperation());
+    Assertions.assertEquals(1, opName.getOpStart().getLine());
+    Assertions.assertEquals(11, opName.getOpStart().getColumn());
+    Assertions.assertEquals(org.hl7.fhir.services.fhirpath.ExpressionNode.Operation.Union, opName.getOperation());
+    Assertions.assertEquals(1, opName.getOpEnd().getLine());
+    Assertions.assertEquals(12, opName.getOpEnd().getColumn());
 
     // the right side
-    var opRight = opIndexer.getOpNext();
+    var opRight = opName.getOpNext();
     Assertions.assertEquals(1, opRight.getStart().getLine());
     Assertions.assertEquals(13, opRight.getStart().getColumn());
     Assertions.assertEquals("smile", opRight.getName());

@@ -1,11 +1,5 @@
 package org.hl7.fhir.r5.test.utils;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-
 import lombok.extern.slf4j.Slf4j;
 import org.fhir.ucum.UcumEssenceService;
 import org.hl7.fhir.r5.Constants;
@@ -22,6 +16,12 @@ import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager.IPackageProvider
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.tests.BaseTestingUtilities;
 import org.hl7.fhir.utilities.tests.TestConfig;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 
 @Slf4j
 public class TestingUtilities extends BaseTestingUtilities {

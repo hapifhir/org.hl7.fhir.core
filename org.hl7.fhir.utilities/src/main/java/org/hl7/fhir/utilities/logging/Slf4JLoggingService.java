@@ -1,7 +1,6 @@
 package org.hl7.fhir.utilities.logging;
 
 import lombok.RequiredArgsConstructor;
-
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;

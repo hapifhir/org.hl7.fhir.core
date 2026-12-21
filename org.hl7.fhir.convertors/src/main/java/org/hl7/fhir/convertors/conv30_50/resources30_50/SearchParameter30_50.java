@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv30_50.resources30_50;
 
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.convertors.context.ConversionContext30_50;
 import org.hl7.fhir.convertors.conv30_50.datatypes30_50.ContactDetail30_50;
 import org.hl7.fhir.convertors.conv30_50.datatypes30_50.Reference30_50;
@@ -19,6 +17,8 @@ import org.hl7.fhir.r5.model.Enumeration;
 import org.hl7.fhir.r5.model.Enumerations;
 import org.hl7.fhir.r5.model.Enumerations.VersionIndependentResourceTypesAll;
 import org.hl7.fhir.r5.model.Enumerations.VersionIndependentResourceTypesAllEnumFactory;
+
+import java.util.stream.Collectors;
 
 public class SearchParameter30_50 {
 

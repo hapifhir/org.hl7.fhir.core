@@ -34,18 +34,19 @@ import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.CodeSystem.*;
-import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
-import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
+import org.hl7.fhir.utilities.*;
 
-import javax.annotation.Nonnull;
-import java.util.*;
 import java.util.concurrent.TimeoutException;
+import java.util.*;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 @Slf4j
 public class CodeSystemUtilities extends TerminologyUtilities {
@@ -563,7 +564,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
   }
 
 
-  public static List<ConceptDefinitionComponent> findCodeWithParents(@Nonnull List<ConceptDefinitionComponent> parents, @Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
+  public static @Nullable List<ConceptDefinitionComponent> findCodeWithParents(List<ConceptDefinitionComponent> parents, @Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
     for (ConceptDefinitionComponent c : list) {
       if (c.hasCode() && c.getCode().equals(code)) {
         return addToList(parents, c);
@@ -898,8 +899,6 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     if (merged == null) {
       return false;
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] mergedList = merged.split(",");
     for (String m : mergedList) {
       if (m.equals(supplement.getVersionedUrl()) || m.equals(supplement.getUrl()) || m.startsWith(supplement.getUrl() + "|")) {
@@ -959,6 +958,9 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     }
     supplements = toMerge;
     ret.setUserData(UserDataNames.CS_SUPPLEMENT_LIST, all);
+    // the code system as loaded, before anything was merged into it: what it has in it can be looked at (and
+    // what was found cached) there, rather than in each new merged copy
+    ret.setUserData(UserDataNames.CS_SUPPLEMENT_BASE, cs.hasUserData(UserDataNames.CS_SUPPLEMENT_BASE) ? cs.getUserData(UserDataNames.CS_SUPPLEMENT_BASE) : cs);
     // readers (ValueSetValidator.resolveCodeSystem, ValueSetExpander) split this on "," alone, so the
     // separator must be a bare comma: the default ", " left every supplement after the first with a
     // leading space, and so never matched the url it was required by (useSupplement)
@@ -968,15 +970,18 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     }
     ret.setUserData(UserDataNames.tx_known_supplements, b.toString());
 
-    // index each supplement by code, rather than searching it for every concept in the code system
+    // index each supplement by code, rather than searching it for every concept in the code system. A supplement
+    // has the case sensitivity of the code system it supplements, whatever it says itself: if the code system is
+    // not case sensitive, the supplement's codes are its codes whatever case the supplement writes them in
+    boolean caseSensitive = cs.getCaseSensitive();
     List<Map<String, ConceptDefinitionComponent>> supplementIndexes = new ArrayList<>();
     for (CodeSystem sup : supplements) {
       Map<String, ConceptDefinitionComponent> index = new HashMap<>();
-      indexCodes(index, sup.getConceptList());
+      indexCodes(index, sup.getConceptList(), caseSensitive);
       supplementIndexes.add(index);
     }
     for (ConceptDefinitionComponent t : ret.getConceptList()) {
-      mergeSupplements(ret, t, supplements, supplementIndexes);
+      mergeSupplements(ret, t, supplements, supplementIndexes, caseSensitive);
     }
     // the copy shares the original's user data, so its cross-links still lead to the original
     // concepts, which have none of the supplement content - link the copy's own concepts instead
@@ -994,12 +999,22 @@ public class CodeSystemUtilities extends TerminologyUtilities {
   }
 
   // the first concept with the code wins, in the same order that findCode() searches
-  private static void indexCodes(Map<String, ConceptDefinitionComponent> index, List<ConceptDefinitionComponent> list) {
+  private static void indexCodes(Map<String, ConceptDefinitionComponent> index, List<ConceptDefinitionComponent> list, boolean caseSensitive) {
     for (ConceptDefinitionComponent c : list) {
       if (c.hasCode()) {
-        index.putIfAbsent(c.getCode(), c);
+        index.putIfAbsent(supplementIndexKey(c.getCode(), caseSensitive), c);
       }
-      indexCodes(index, c.getConceptList());
+      indexCodes(index, c.getConceptList(), caseSensitive);
+    }
+  }
+
+  // how a code is looked up in a supplement: as it is when the code system is case sensitive, and whatever
+  // case it is written in when it isn't
+  private static String supplementIndexKey(String code, boolean caseSensitive) {
+    if (code == null || caseSensitive) {
+      return code;
+    } else {
+      return code.toLowerCase(Locale.ROOT);
     }
   }
 
@@ -1017,10 +1032,10 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     return d;
   }
 
-  private static void mergeSupplements(CodeSystem ret, ConceptDefinitionComponent fdef, List<CodeSystem> supplements, List<Map<String, ConceptDefinitionComponent>> supplementIndexes) {
+  private static void mergeSupplements(CodeSystem ret, ConceptDefinitionComponent fdef, List<CodeSystem> supplements, List<Map<String, ConceptDefinitionComponent>> supplementIndexes, boolean caseSensitive) {
     for (int i = 0; i < supplements.size(); i++) {
       CodeSystem cs = supplements.get(i);
-      ConceptDefinitionComponent def = supplementIndexes.get(i).get(fdef.getCode());
+      ConceptDefinitionComponent def = supplementIndexes.get(i).get(supplementIndexKey(fdef.getCode(), caseSensitive));
       if (def != null) {
         for (Extension ext : def.getExtension()) {
           fdef.addExtension(ext.copy(EnumSet.of(Base.CopyObjectOptions.USER_DATA)));
@@ -1048,7 +1063,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     // the children once, with all the supplements (not once for each supplement, which merged each
     // supplement's content into a child as many times as there are supplements, and more below that)
     for (ConceptDefinitionComponent t : fdef.getConceptList()) {
-      mergeSupplements(ret, t, supplements, supplementIndexes);
+      mergeSupplements(ret, t, supplements, supplementIndexes, caseSensitive);
     }
   }
 
@@ -1417,8 +1432,6 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     }
     for (String regex : getReservedCodeSpaces(cs)) {
       try {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from the code system's codesystem-reservedCodeSpace extension
         boolean matches = RegexTimeout.matches(code, regex);
         if (matches) {
           return true;
@@ -1453,8 +1466,6 @@ public class CodeSystemUtilities extends TerminologyUtilities {
       Extension rcs = ext.getExtensionByUrl("reservedCodeSpace");
       if (rcs != null && rcs.hasValue() && !Utilities.noString(rcs.getValue().primitiveValue())) {
         try {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from the code system's codesystem-reservedCodeSpace extension
           boolean matches = RegexTimeout.matches(code, rcs.getValue().primitiveValue());
           if (matches) {
             Extension dd = ext.getExtensionByUrl("default-display");
@@ -1514,4 +1525,3 @@ public class CodeSystemUtilities extends TerminologyUtilities {
   }
 
 }
-

@@ -31,12 +31,12 @@ package org.hl7.fhir.dstu3.support.terminologies;
 
 
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-
 import org.hl7.fhir.dstu3.context.IWorkerContext;
 import org.hl7.fhir.dstu3.model.ExpansionProfile;
 import org.hl7.fhir.dstu3.model.ValueSet;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
 
 public interface ValueSetExpander {
 

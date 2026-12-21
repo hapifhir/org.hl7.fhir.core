@@ -31,9 +31,9 @@ package org.hl7.fhir.r5.patterns;
 
 
 
-import java.util.List;
-
 import org.hl7.fhir.r5.model.Extension;
+
+import java.util.List;
 
 public interface PatternBase {
 

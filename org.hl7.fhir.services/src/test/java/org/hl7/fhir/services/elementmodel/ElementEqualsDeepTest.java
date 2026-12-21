@@ -56,7 +56,7 @@ class ElementEqualsDeepTest {
   void preservesMatchingChoiceProperties() {
     Element element = element("extension", "Extension", null);
     element.getChildList().add(element("url", "uri", "http://example.org/extension"));
-    element.getChildList().add(element("value", "string", "example"));
+    element.getChildList().add(element("valueString", "Extension.value[x]", "string", "example")); // as a parser makes it
     Extension model = new Extension().setUrl("http://example.org/extension")
         .setValue(new StringType("example"));
 
@@ -80,7 +80,11 @@ class ElementEqualsDeepTest {
   }
 
   private static Element element(String name, String type, String value) {
-    ElementDefinition definition = new ElementDefinition().setPath(name).setMin(0).setMax("*");
+    return element(name, name, type, value);
+  }
+
+  private static Element element(String name, String path, String type, String value) {
+    ElementDefinition definition = new ElementDefinition().setPath(path).setMin(0).setMax("*");
     Property property = new Property(null, definition, null, null, null) {
       @Override
       public boolean isPrimitive(String code) {

@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.FileNotifier.FileNotifier2;
 import org.hl7.fhir.utilities.filesystem.CSFile;
@@ -20,8 +21,7 @@ public class FileUtilities {
     throw new UnsupportedOperationException("This utility class should not be instantiated");
   }
 
-  @SuppressWarnings("checkstyle:patternUsage")
-  //fixed-width, line separator character class, safe
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "fixed-width, line separator character class, safe")
   static final Pattern LINE_SEP_PATTERN = Pattern.compile("\\R");
 
   public static String bytesToString(final byte[] bs) throws IOException {
@@ -133,8 +133,6 @@ public class FileUtilities {
 
   public static List<String> fileToLines(String file) throws FileNotFoundException, IOException {
     List<String> res = new ArrayList<String>();
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //False positive: not using String.split
     String[] splitLines = LINE_SEP_PATTERN.split(fileToString(file));
     for (String s : splitLines) {
       res.add(s);
@@ -143,15 +141,11 @@ public class FileUtilities {
   }
 
   public static String[] fileToLines(File file) throws IOException {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //False positive: not using String.split
     String[] lines = LINE_SEP_PATTERN.split(fileToString(file));
     return lines;
   }
 
   public static String[] streamToLines(InputStream stream) throws IOException {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //False positive: not using String.split
     String[] lines = LINE_SEP_PATTERN.split(streamToString(stream));
     return lines;
   }

@@ -1,15 +1,15 @@
 package org.hl7.fhir.validation.service.utils;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.Arrays;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.HTTPResult;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
 
 public class ProfileLoader {
   public static byte[] loadProfileSource(String src) throws FHIRException, IOException {

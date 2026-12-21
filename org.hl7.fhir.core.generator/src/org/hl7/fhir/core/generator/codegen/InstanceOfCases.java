@@ -1,12 +1,12 @@
 package org.hl7.fhir.core.generator.codegen;
 
+import org.hl7.fhir.core.generator.engine.Definitions;
+import org.hl7.fhir.r5.model.StructureDefinition;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import org.hl7.fhir.core.generator.engine.Definitions;
-import org.hl7.fhir.r5.model.StructureDefinition;
 
 /**
  * The "} else if (x instanceof T) {" branches of a generated dispatch chain (composeType,

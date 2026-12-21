@@ -1,6 +1,5 @@
 package org.hl7.fhir.r4b.renderers.spreadsheets;
 
-import java.io.OutputStream;
 
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -8,11 +7,7 @@ import org.hl7.fhir.r4b.context.IWorkerContext;
 import org.hl7.fhir.r4b.model.CanonicalResource;
 import org.hl7.fhir.r4b.model.CodeableConcept;
 import org.hl7.fhir.r4b.model.ContactDetail;
-import org.hl7.fhir.r4b.model.ElementDefinition;
 import org.hl7.fhir.r4b.model.Identifier;
-import org.hl7.fhir.r4b.model.StructureDefinition;
-import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionMappingComponent;
-import org.hl7.fhir.r4b.renderers.DataRenderer;
 
 @Deprecated(forRemoval = true)
 public class CanonicalSpreadsheetGenerator extends SpreadsheetGenerator {

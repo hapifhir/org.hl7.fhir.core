@@ -1,17 +1,14 @@
 package org.hl7.fhir.validation;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-
 import org.hl7.fhir.convertors.factory.*;
 import org.hl7.fhir.dstu2016may.model.Resource;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.services.context.IWorkerContext;
-
-import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.utilities.VersionUtilities;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 
 public class VersionConvertor {
 

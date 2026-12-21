@@ -1,8 +1,5 @@
 package org.hl7.fhir.convertors.conv10_50.datatypes10_50;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.convertors.VersionConvertorConstants;
 import org.hl7.fhir.convertors.context.ConversionContext10_50;
 import org.hl7.fhir.convertors.conv10_50.datatypes10_50.complextypes10_50.Coding10_50;
@@ -19,6 +16,9 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.r5.model.ElementDefinition;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class ElementDefinition10_50 {
   

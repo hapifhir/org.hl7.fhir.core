@@ -1,7 +1,6 @@
 package org.hl7.fhir.r5.test.utils;
 
 import org.apache.commons.io.IOUtils;
-
 import org.hl7.fhir.utilities.tests.ResourceLoaderTests;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;

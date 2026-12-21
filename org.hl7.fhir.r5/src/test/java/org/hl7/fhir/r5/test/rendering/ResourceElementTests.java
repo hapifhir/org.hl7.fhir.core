@@ -1,14 +1,7 @@
 package org.hl7.fhir.r5.test.rendering;
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.r5.context.ContextUtilities;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.elementmodel.Manager;
@@ -22,6 +15,11 @@ import org.hl7.fhir.r5.renderers.utils.ResourceWrapper.ElementKind;
 import org.hl7.fhir.r5.test.utils.TestingUtilities;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ResourceElementTests {
 

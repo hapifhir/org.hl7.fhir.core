@@ -30,12 +30,11 @@ package org.hl7.fhir.r4.model;
 */
 
 // Generated on Tue, May 12, 2020 07:26+1000 for FHIR v4.0.1
-import java.util.List;
-
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.ICompositeType;
 
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import java.util.List;
 
 /**
  * A length - a value with a unit that is a physical distance.

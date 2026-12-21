@@ -30,13 +30,13 @@ package org.hl7.fhir.services.openapi;
  */
 
 
-import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.model.core.ContactPoint.ContactPointSystem;
+import org.hl7.fhir.model.core.Enumerations.SearchParamType;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.*;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.CapabilityStatement.*;
-import org.hl7.fhir.model.core.ContactPoint.ContactPointSystem;
-import org.hl7.fhir.model.core.Enumerations.SearchParamType;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.openapi.ParameterWriter.ParameterLocation;
 import org.hl7.fhir.services.openapi.ParameterWriter.ParameterStyle;
 import org.hl7.fhir.services.openapi.SchemaWriter.SchemaType;

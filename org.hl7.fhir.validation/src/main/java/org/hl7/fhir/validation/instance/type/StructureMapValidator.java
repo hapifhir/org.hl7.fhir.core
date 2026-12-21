@@ -1,13 +1,14 @@
 package org.hl7.fhir.validation.instance.type;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.PathEngineException;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.model.core.Enumerations.BindingStrength;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.fml.StructureMap;
 import org.hl7.fhir.model.fml.StructureMap.*;
@@ -23,7 +24,6 @@ import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.services.fml.ResolvedGroup;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
-import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
@@ -32,6 +32,7 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.instance.utils.ValidationContext;
 
@@ -302,8 +303,6 @@ public class StructureMapValidator extends BaseValidator {
         return false;
       }
       for (int i = 0; i < list.size(); i++) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean itemMatches = list.get(i).matches(other.list.get(i));
         if (!itemMatches) {
           return false;
@@ -344,7 +343,7 @@ public class StructureMapValidator extends BaseValidator {
     List<Element> imports = src.getChildrenByName("import");
     int cc = 0;
     for (Element import_ : imports) {
-      ok = validateImport(errors, src, import_, stack.push(import_, cc, null, null), cc) && ok;
+      ok = validateImport(valContext.getFrame(), errors, src, import_, stack.push(import_, cc, null, null), cc) && ok;
       cc++;
     }
     
@@ -361,16 +360,17 @@ public class StructureMapValidator extends BaseValidator {
 
       // validate the constant properties
       if (name == null || name.isEmpty()) {
-        ok = rule(errors, "2026-09-01", IssueType.INVALID, constant.line(), constant.col(), stack.getLiteralPath(), false, I18nConstants.SM_CONSTANT_NAME_MISSING) && ok;
+        ok = rule(valContext.getFrame(), errors, "2026-09-01", IssueType.INVALID, constant.line(), constant.col(), stack.getLiteralPath(), false, I18nConstants.SM_CONSTANT_NAME_MISSING) && ok;
       } else {
         v = constantVars.add(name, "source");
       }
       if (value == null || value.isEmpty()) {
-        ok = rule(errors, "2026-09-01", IssueType.INVALID, constant.line(), constant.col(), stack.getLiteralPath(), false, I18nConstants.SM_CONSTANT_VALUE_MISSING, name) && ok;
+        ok = rule(valContext.getFrame(), errors, "2026-09-01", IssueType.INVALID, constant.line(), constant.col(), stack.getLiteralPath(), false, I18nConstants.SM_CONSTANT_VALUE_MISSING, name) && ok;
       } else {
         // Determine the datatype of the constant value using FHIRPath
         try {
-          td = fpe.check(constantVars, (String)null, (String)null, null, fpe.parse(value));
+          FHIRPathEngine.FHIRPathEvaluationFrame fpFrame = valContext.getFHIRPathFrame(fpe);
+          td = fpe.check(constantVars, fpFrame, (String)null, (String)null, (String)null, fpe.parse(fpFrame, value));
           if (td.getTypes().size() == 1) {
             type = TypeDetails.FhirTypeName(td.getType());
             if (type != null && td.getType().startsWith(TypeDetails.FP_NS)) {
@@ -381,7 +381,7 @@ public class StructureMapValidator extends BaseValidator {
             }
             if (type == null) {
               // An inference limitation does not make an otherwise valid expression invalid.
-              hint(errors, "2026-09-01", IssueType.VALUE, constant.line(), constant.col(), stack.getLiteralPath(), false, I18nConstants.SM_CONSTANT_TYPE_UNDETERMINED, name, value);
+              hint(valContext.getFrame(), errors, "2026-09-01", IssueType.VALUE, constant.line(), constant.col(), stack.getLiteralPath(), false, I18nConstants.SM_CONSTANT_TYPE_UNDETERMINED, name, value);
             }
             if (v != null && type != null) {
               int max = td.getCollectionStatus() == org.hl7.fhir.services.fhirpath.ExpressionNode.CollectionStatus.SINGLETON ? 1 : Integer.MAX_VALUE;
@@ -394,7 +394,7 @@ public class StructureMapValidator extends BaseValidator {
             }
           }
         } catch (FHIRLexerException | PathEngineException | DefinitionException e) {
-          ok = rule(errors, "2026-09-01", IssueType.VALUE, constant.line(), constant.col(), stack.getLiteralPath(), false, I18nConstants.SM_CONSTANT_TYPE_UNDETERMINED, name, value) && ok;
+          ok = rule(valContext.getFrame(), errors, "2026-09-01", IssueType.VALUE, constant.line(), constant.col(), stack.getLiteralPath(), false, I18nConstants.SM_CONSTANT_TYPE_UNDETERMINED, name, value) && ok;
         }
       }
     }
@@ -421,7 +421,7 @@ public class StructureMapValidator extends BaseValidator {
     cc = 0;
     for (Element group : groups) {
       if (!group.hasUserData(UserDataNames.map_validated)) {
-        hint(errors, "2023-03-01", IssueType.INFORMATIONAL, group.line(), group.col(), stack.push(group, cc, null, null).getLiteralPath(), ok, I18nConstants.SM_ORPHAN_GROUP, group.getChildValue("name"));
+        hint(valContext.getFrame(), errors, "2023-03-01", IssueType.INFORMATIONAL, group.line(), group.col(), stack.push(group, cc, null, null).getLiteralPath(), ok, I18nConstants.SM_ORPHAN_GROUP, group.getChildValue("name"));
         ok = validateGroup(valContext, errors, src, group, stack.push(group, cc, null, null), grpNames, constantVars) && ok;
       }
       cc++;
@@ -439,11 +439,11 @@ public class StructureMapValidator extends BaseValidator {
     return true;
   }
 
-  private boolean validateImport(List<ValidationMessage> errors, Element src, Element import_, NodeStack stack, int index) {
+  private boolean validateImport(ValidationFrame frame, List<ValidationMessage> errors, Element src, Element import_, NodeStack stack, int index) {
     String url = import_.primitiveValue();
     if (url == null) {
       // an import item with no value (e.g. only extensions) names no map to resolve
-      warning(errors, "2026-10-31", IssueType.STRUCTURE, import_.line(), import_.col(), stack.getLiteralPath(), false, I18nConstants.SM_IMPORT_NO_VALUE, index);
+      warning(frame, errors, "2026-10-31", IssueType.STRUCTURE, import_.line(), import_.col(), stack.getLiteralPath(), false, I18nConstants.SM_IMPORT_NO_VALUE, index);
       return true;
     }
     boolean ok = false;
@@ -456,21 +456,21 @@ public class StructureMapValidator extends BaseValidator {
       ok = !maps.isEmpty();
       imports.addAll(maps);
     }
-    warning(errors, "2023-03-01", IssueType.INVALID, import_.line(), import_.col(), stack.getLiteralPath(), ok, I18nConstants.SM_IMPORT_NOT_FOUND, url);
+    warning(frame, errors, "2023-03-01", IssueType.INVALID, import_.line(), import_.col(), stack.getLiteralPath(), ok, I18nConstants.SM_IMPORT_NOT_FOUND, url);
     return true;
   }
 
   private boolean validateGroup(ValidationContext valContext, List<ValidationMessage> errors, Element src, Element group, NodeStack stack, List<String> grpNames, VariableSet constantVars) {
     String name = group.getChildValue("name");
-    boolean ok = rule(errors, "2023-03-01", IssueType.INVALID, group.line(), group.col(), stack.getLiteralPath(), idIsValid(name), I18nConstants.SM_NAME_INVALID, name);
-    if (!rule(errors, "2023-03-01", IssueType.INVALID, group.line(), group.col(), stack.getLiteralPath(), !grpNames.contains(name), I18nConstants.SM_GROUP_NAME_DUPLICATE, name)) {
+    boolean ok = rule(valContext.getFrame(), errors, "2023-03-01", IssueType.INVALID, group.line(), group.col(), stack.getLiteralPath(), idIsValid(name), I18nConstants.SM_NAME_INVALID, name);
+    if (!rule(valContext.getFrame(), errors, "2023-03-01", IssueType.INVALID, group.line(), group.col(), stack.getLiteralPath(), !grpNames.contains(name), I18nConstants.SM_GROUP_NAME_DUPLICATE, name)) {
       grpNames.add(name);
     }
     
     Element extend = group.getNamedChild("extends", false);
     if (extend != null) {
       ResolvedGroup grp = resolveGroup(extend.primitiveValue(), src);
-      if (rule(errors, "2023-03-01", IssueType.NOTSUPPORTED, extend.line(), extend.col(), stack.push(extend, -1, null, null).getLiteralPath(), grp != null, I18nConstants.SM_RULEGROUP_NOT_FOUND, extend.primitiveValue())) {
+      if (rule(valContext.getFrame(), errors, "2023-03-01", IssueType.NOTSUPPORTED, extend.line(), extend.col(), stack.push(extend, -1, null, null).getLiteralPath(), grp != null, I18nConstants.SM_RULEGROUP_NOT_FOUND, extend.primitiveValue())) {
         // check inputs 
       } else {
         ok = false;
@@ -494,7 +494,7 @@ public class StructureMapValidator extends BaseValidator {
     List<Element> rules = group.getChildrenByName("rule");
     cc = 0;
     for (Element rule : rules) {
-      ok = validateRule(errors, src, group, rule, stack.push(rule, cc, null, null), variables) && ok;
+      ok = validateRule(valContext.getFrame(), errors, src, group, rule, stack.push(rule, cc, null, null), variables) && ok;
       cc++;
     }              
     
@@ -559,11 +559,11 @@ public class StructureMapValidator extends BaseValidator {
       }
     }
 
-    if (rule(errors, "2023-03-01", IssueType.NOTSUPPORTED, input.line(), input.col(), stack.getLiteralPath(), idIsValid(name), I18nConstants.SM_NAME_INVALID, name) &&  // the name {0} is not valid)
-        rule(errors, "2023-03-01", IssueType.DUPLICATE, input.line(), input.col(), stack.getLiteralPath(), !variables.hasVariable(name), I18nConstants.SM_GROUP_INPUT_DUPLICATE, name)) {  // the name {0} is not valid)      
+    if (rule(valContext.getFrame(), errors, "2023-03-01", IssueType.NOTSUPPORTED, input.line(), input.col(), stack.getLiteralPath(), idIsValid(name), I18nConstants.SM_NAME_INVALID, name) &&  // the name {0} is not valid)
+        rule(valContext.getFrame(), errors, "2023-03-01", IssueType.DUPLICATE, input.line(), input.col(), stack.getLiteralPath(), !variables.hasVariable(name), I18nConstants.SM_GROUP_INPUT_DUPLICATE, name)) {  // the name {0} is not valid)      
       VariableDefn v = variables.add(name, mode);
-      if (rule(errors, "2023-03-01", IssueType.INVALID, input.line(), input.col(), stack.getLiteralPath(), Utilities.existsInList(mode, "source", "target"), I18nConstants.SM_GROUP_INPUT_MODE_INVALID, name, mode) && // the group parameter {0} mode {1} isn't valid
-          warning(errors, "2023-03-01", IssueType.NOTSUPPORTED, input.line(), input.col(), stack.getLiteralPath(), type != null, I18nConstants.SM_GROUP_INPUT_NO_TYPE, name, gname)) { // the group parameter {0} has no type, so the paths cannot be validated
+      if (rule(valContext.getFrame(), errors, "2023-03-01", IssueType.INVALID, input.line(), input.col(), stack.getLiteralPath(), Utilities.existsInList(mode, "source", "target"), I18nConstants.SM_GROUP_INPUT_MODE_INVALID, name, mode) && // the group parameter {0} mode {1} isn't valid
+          warning(valContext.getFrame(), errors, "2023-03-01", IssueType.NOTSUPPORTED, input.line(), input.col(), stack.getLiteralPath(), type != null, I18nConstants.SM_GROUP_INPUT_NO_TYPE, name, gname)) { // the group parameter {0} has no type, so the paths cannot be validated
         String smode = null;
         StructureDefinition sd = null;
         ElementDefinition ed = null;
@@ -578,28 +578,28 @@ public class StructureMapValidator extends BaseValidator {
             sd = context.fetchResource(StructureDefinition.class, url, ElementModelUtilities.getVersionResolutionRules(structure.getNamedChild("url")));
             if (sd == null) {
               try {
-                sd = (StructureDefinition) fetcher.fetchCanonicalResource((IResourceValidator) parent, valContext.getAppContext(), url);
+                sd = (StructureDefinition) fetcher.fetchCanonicalResource(resourceValidator(), valContext.getAppContext(), url);
               } catch (Exception e) {
                 // nothing?
               }
             }
             if (sd == null) {              
-              warning(errors, "2023-03-01", IssueType.INVALID, input.line(), input.col(), stack.getLiteralPath(), sd != null, I18nConstants.SM_GROUP_INPUT_TYPE_UNKNOWN_STRUCTURE, type, url);
+              warning(valContext.getFrame(), errors, "2023-03-01", IssueType.INVALID, input.line(), input.col(), stack.getLiteralPath(), sd != null, I18nConstants.SM_GROUP_INPUT_TYPE_UNKNOWN_STRUCTURE, type, url);
             }
           } else if (type != null) {
             sd = context.fetchTypeDefinition(type);
             if (sd == null) {              
-              rule(errors, "2023-03-01", IssueType.INVALID, input.line(), input.col(), stack.getLiteralPath(), sd != null, I18nConstants.SM_GROUP_INPUT_TYPE_UNKNOWN_TYPE, type);
+              rule(valContext.getFrame(), errors, "2023-03-01", IssueType.INVALID, input.line(), input.col(), stack.getLiteralPath(), sd != null, I18nConstants.SM_GROUP_INPUT_TYPE_UNKNOWN_TYPE, type);
             }
           } else {
-            rule(errors, "2023-03-01", IssueType.NOTSUPPORTED, input.line(), input.col(), stack.getLiteralPath(), structure != null, I18nConstants.SM_GROUP_INPUT_TYPE_NOT_DECLARED, type);
+            rule(valContext.getFrame(), errors, "2023-03-01", IssueType.NOTSUPPORTED, input.line(), input.col(), stack.getLiteralPath(), structure != null, I18nConstants.SM_GROUP_INPUT_TYPE_NOT_DECLARED, type);
             ok = false;
           }
           if (sd != null) {
             ed = sd.getSnapshot().getElementFirstRep();
           }
         }
-        if (rule(errors, "2023-03-01", IssueType.NOTSUPPORTED, input.line(), input.col(), stack.getLiteralPath(), smode == null || mode.equals(smode) || (smode.equals("target") && mode.equals("source")), I18nConstants.SM_GROUP_INPUT_MODE_MISMATCH, type, mode, smode)) { // the type {0} has mode {1} which doesn't match the structure definition {2}
+        if (rule(valContext.getFrame(), errors, "2023-03-01", IssueType.NOTSUPPORTED, input.line(), input.col(), stack.getLiteralPath(), smode == null || mode.equals(smode) || (smode.equals("target") && mode.equals("source")), I18nConstants.SM_GROUP_INPUT_MODE_MISMATCH, type, mode, smode)) { // the type {0} has mode {1} which doesn't match the structure definition {2}
           v.setType(1, sd, ed, null);
           ok = true;
         }
@@ -618,30 +618,30 @@ public class StructureMapValidator extends BaseValidator {
     return null;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, simple character class, safe")
   private boolean idIsValid(String name) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //anchored, simple character class, safe
     boolean validId = name != null && name.matches("[a-zA-Z][a-zA-Z0-9]*");
     return validId;
   }
 
-  private boolean validateRule(List<ValidationMessage> errors, Element src, Element group, Element rule, NodeStack stack, VariableSet variables) {
+  private boolean validateRule(ValidationFrame frame, List<ValidationMessage> errors, Element src, Element group, Element rule, NodeStack stack, VariableSet variables) {
     String name = rule.getChildValue("name");
-    boolean ok = rule(errors, "2023-03-01", IssueType.INVALID, rule.line(), rule.col(), stack.getLiteralPath(), name != null && Utilities.isValidId(name), I18nConstants.SM_NAME_INVALID, name);
+    boolean ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, rule.line(), rule.col(), stack.getLiteralPath(), name != null && Utilities.isValidId(name), I18nConstants.SM_NAME_INVALID, name);
     RuleInformation ruleInfo = new RuleInformation();
     // process the sources
     VariableSet lvars = variables.copy();
     List<Element> sources = rule.getChildrenByName("source");
     int cc = 0;
     for (Element source : sources) {
-      ok = validateRuleSource(errors, src, group, rule, source, stack.push(source, cc, null, null), lvars, ruleInfo, cc) && ok;
+      ok = validateRuleSource(frame, errors, src, group, rule, source, stack.push(source, cc, null, null), lvars, ruleInfo, cc) && ok;
       cc++;
     }
     // process the targets
     List<Element> targets = rule.getChildrenByName("target");
     cc = 0;
     for (Element target : targets) {
-      ok = validateRuleTarget(errors, src, group, rule, target, stack.push(target, cc, null, null), lvars, ruleInfo) && ok;
+      ok = validateRuleTarget(frame, errors, src, group, rule, target, stack.push(target, cc, null, null), lvars, ruleInfo) && ok;
       cc++;
     }
     
@@ -649,26 +649,26 @@ public class StructureMapValidator extends BaseValidator {
     List<Element> rules = rule.getChildrenByName("rule");
     cc = 0;
     for (Element child : rules) {
-      ok = validateRule(errors, src, group, child, stack.push(child, cc, null, null), lvars) && ok;
+      ok = validateRule(frame, errors, src, group, child, stack.push(child, cc, null, null), lvars) && ok;
       cc++;
     }
     // todo: check dependents
     List<Element> dependents = rule.getChildrenByName("dependent");
     cc = 0;
     for (Element dependent : dependents) {
-      ok = validateDependent(errors, src, group, dependent, stack.push(dependent, cc, null, null), lvars) && ok;
+      ok = validateDependent(frame, errors, src, group, dependent, stack.push(dependent, cc, null, null), lvars) && ok;
       cc++;
     }
     return ok;
   }
 
-  private boolean validateRuleSource(List<ValidationMessage> errors, Element src, Element group, Element rule, Element source, NodeStack stack, VariableSet variables, RuleInformation ruleInfo, int loopCounter) {
+  private boolean validateRuleSource(ValidationFrame frame, List<ValidationMessage> errors, Element src, Element group, Element rule, Element source, NodeStack stack, VariableSet variables, RuleInformation ruleInfo, int loopCounter) {
     String context = source.getChildValue("context");
     if (loopCounter > 0) {
       ruleInfo.setDefVariable(null);
     }
-    boolean ok = rule(errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), idIsValid(context), I18nConstants.SM_NAME_INVALID, context) &&
-        rule(errors, "2023-03-01", IssueType.UNKNOWN, source.line(), source.col(), stack.getLiteralPath(), variables.hasVariable(context, SOURCE), I18nConstants.SM_SOURCE_CONTEXT_UNKNOWN, context);
+    boolean ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), idIsValid(context), I18nConstants.SM_NAME_INVALID, context) &&
+        rule(frame, errors, "2023-03-01", IssueType.UNKNOWN, source.line(), source.col(), stack.getLiteralPath(), variables.hasVariable(context, SOURCE), I18nConstants.SM_SOURCE_CONTEXT_UNKNOWN, context);
     if (ok) {
       VariableDefn v = variables.getVariable(context, SOURCE);
       if (v.hasTypeInfo()) { // if it doesn't, that's already an issue elsewhere 
@@ -679,8 +679,8 @@ public class StructureMapValidator extends BaseValidator {
         if (!elements.isEmpty()) {
           String variable = source.getChildValue("variable");
           VariableDefn vn = null;
-          if (hint(errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), variable != null, I18nConstants.SM_RULE_SOURCE_UNASSIGNED)) {
-            if (rule(errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), idIsValid(variable), I18nConstants.SM_NAME_INVALID, variable)) {
+          if (hint(frame, errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), variable != null, I18nConstants.SM_RULE_SOURCE_UNASSIGNED)) {
+            if (rule(frame, errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), idIsValid(variable), I18nConstants.SM_NAME_INVALID, variable)) {
               vn = variables.add(variable, v.getMode()); // may overwrite
               if (loopCounter == 0) {
                 ruleInfo.setDefVariable(variable);
@@ -690,20 +690,20 @@ public class StructureMapValidator extends BaseValidator {
             }
           }            
           
-          VariableDefn resolved = resolveElementPath(errors, elements, stack, v, true);
+          VariableDefn resolved = resolveElementPath(frame, errors, elements, stack, v, true);
           if (resolved != null) {
             String path = resolved.getEd().getPath();
             String type = source.getChildValue("type");
             if (type != null) {
-              ok = rule(errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), hasType(resolved.getEd(), type), I18nConstants.SM_SOURCE_TYPE_INVALID, type, path, resolved.getEd().typeSummary()) && ok;
+              ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), hasType(resolved.getEd(), type), I18nConstants.SM_SOURCE_TYPE_INVALID, type, path, resolved.getEd().typeSummary()) && ok;
             }
             String min = source.getChildValue("min");
-            hint(errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), min == null || isMoreOrEqual(min, v.getEd().getMin()), I18nConstants.SM_RULE_SOURCE_MIN_REDUNDANT, min, v.getEd().getMin());
+            hint(frame, errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), min == null || isMoreOrEqual(min, v.getEd().getMin()), I18nConstants.SM_RULE_SOURCE_MIN_REDUNDANT, min, v.getEd().getMin());
 
             int existingMax = resolved.getMax();
             String max = source.getChildValue("max");
             int iMax = readMax(max, existingMax);
-            warning(errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), iMax <= existingMax, I18nConstants.SM_RULE_SOURCE_MAX_REDUNDANT, max, v.getMax());
+            warning(frame, errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), iMax <= existingMax, I18nConstants.SM_RULE_SOURCE_MAX_REDUNDANT, max, v.getMax());
             if (Utilities.existsInList(source.getChildValue("listMode"), "first", "last", "only_one")) {
               iMax = Math.min(iMax, 1);
             }
@@ -720,8 +720,8 @@ public class StructureMapValidator extends BaseValidator {
         } else {
           String variable = source.getChildValue("variable");
           VariableDefn vn = null;
-          if (hint(errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), variable != null, I18nConstants.SM_RULE_SOURCE_UNASSIGNED)) {
-            if (rule(errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), idIsValid(variable), I18nConstants.SM_NAME_INVALID, variable)) {
+          if (hint(frame, errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), variable != null, I18nConstants.SM_RULE_SOURCE_UNASSIGNED)) {
+            if (rule(frame, errors, "2023-03-01", IssueType.INVALID, source.line(), source.col(), stack.getLiteralPath(), idIsValid(variable), I18nConstants.SM_NAME_INVALID, variable)) {
               vn = variables.add(variable, v.getMode()); // may overwrite
               vn.copyType(v);
               if (loopCounter == 0) {
@@ -778,7 +778,7 @@ public class StructureMapValidator extends BaseValidator {
     return elements;
   }
 
-  private VariableDefn resolveElementPath(List<ValidationMessage> errors, List<Element> elements, NodeStack stack,
+  private VariableDefn resolveElementPath(ValidationFrame frame, List<ValidationMessage> errors, List<Element> elements, NodeStack stack,
       VariableDefn variable, boolean source) {
     VariableDefn resolved = variable.copy();
     String path = variable.getEd().getPath();
@@ -790,18 +790,18 @@ public class StructureMapValidator extends BaseValidator {
       path += "." + name;
       NodeStack segmentStack = stack.push(segment, i, null, null);
       List<ElementDefinitionSource> matches = getElementDefinitions(resolved.getSd(), resolved.getEd(), resolved.getType(), name);
-      if (!rule(errors, "2026-09-30", IssueType.INVALID, segment.line(), segment.col(), segmentStack.getLiteralPath(), !matches.isEmpty(),
+      if (!rule(frame, errors, "2026-09-30", IssueType.INVALID, segment.line(), segment.col(), segmentStack.getLiteralPath(), !matches.isEmpty(),
           source ? I18nConstants.SM_SOURCE_PATH_INVALID : I18nConstants.SM_TARGET_PATH_INVALID, variable.getName(), String.join(".", names), path)) {
         return null;
       }
-      if (!warning(errors, "2026-09-30", IssueType.INVALID, segment.line(), segment.col(), segmentStack.getLiteralPath(),
+      if (!warning(frame, errors, "2026-09-30", IssueType.INVALID, segment.line(), segment.col(), segmentStack.getLiteralPath(),
           matches.size() == 1 || (!source && isElementandSlicing(matches)), I18nConstants.SM_TARGET_PATH_MULTIPLE_MATCHES,
           variable.getName(), String.join(".", names), path, render(matches))) {
         return null;
       }
       ElementDefinitionSource match = matches.get(0);
       if (!source && i < elements.size() - 1) {
-        if (!rule(errors, "2026-09-30", IssueType.INVALID, segment.line(), segment.col(), segmentStack.getLiteralPath(),
+        if (!rule(frame, errors, "2026-09-30", IssueType.INVALID, segment.line(), segment.col(), segmentStack.getLiteralPath(),
             match.getEd().getTypeList().size() == 1
                 && !context.isPrimitiveType(match.getEd().getTypeFirstRep().getWorkingCode()),
             I18nConstants.SM_TARGET_PATH_TYPE_INVALID, path, match.getEd().typeSummary())) {
@@ -830,7 +830,7 @@ public class StructureMapValidator extends BaseValidator {
     }
   }
 
-  private boolean validateRuleTarget(List<ValidationMessage> errors, Element src, Element group, Element rule, Element target, NodeStack stack, VariableSet variables, RuleInformation ruleInfo) {
+  private boolean validateRuleTarget(ValidationFrame frame, List<ValidationMessage> errors, Element src, Element group, Element rule, Element target, NodeStack stack, VariableSet variables, RuleInformation ruleInfo) {
     String context = target.getChildValue("context");
     String variable = target.getChildValue("variable");
     String transform = target.getChildValue("transform");
@@ -844,28 +844,28 @@ public class StructureMapValidator extends BaseValidator {
     // Stage 1: resolve the target context, path, variable, and initial expected type.
     if (context == null) {
       if (variable != null) {
-        if (rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), idIsValid(variable), I18nConstants.SM_NAME_INVALID, variable)) {
+        if (rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), idIsValid(variable), I18nConstants.SM_NAME_INVALID, variable)) {
           outputVariable = variables.add(variable, "target"); // may overwrite
         } else {
           ok = false;
         }
       }
     } else {
-      ok = rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), idIsValid(context), I18nConstants.SM_NAME_INVALID, context) &&
-          rule(errors, "2023-03-01", IssueType.UNKNOWN, target.line(), target.col(), stack.getLiteralPath(), variables.hasVariable(context, TARGET), I18nConstants.SM_TARGET_CONTEXT_UNKNOWN, context);
+      ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), idIsValid(context), I18nConstants.SM_NAME_INVALID, context) &&
+          rule(frame, errors, "2023-03-01", IssueType.UNKNOWN, target.line(), target.col(), stack.getLiteralPath(), variables.hasVariable(context, TARGET), I18nConstants.SM_TARGET_CONTEXT_UNKNOWN, context);
       if (ok) {
         contextVariable = variables.getVariable(context, TARGET);
       }
       if (ok && contextVariable.hasTypeInfo()) {
         String listMode = target.getChildValue("listMode");
         String listRuleId = target.getChildValue("listRuleId");
-        warning(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), listRuleId == null || "share".equals(listMode), I18nConstants.SM_LIST_RULE_ID_ONLY_WHEN_SHARE);
+        warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), listRuleId == null || "share".equals(listMode), I18nConstants.SM_LIST_RULE_ID_ONLY_WHEN_SHARE);
         if (!ruleInfo.isList()) {
-          warning(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), listMode == null, I18nConstants.SM_NO_LIST_MODE_NEEDED);
-          warning(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), listRuleId == null, I18nConstants.SM_NO_LIST_RULE_ID_NEEDED);
+          warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), listMode == null, I18nConstants.SM_NO_LIST_MODE_NEEDED);
+          warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), listRuleId == null, I18nConstants.SM_NO_LIST_RULE_ID_NEEDED);
         }
         if (variable != null) {
-          if (rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), idIsValid(variable), I18nConstants.SM_NAME_INVALID, variable)) {
+          if (rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), idIsValid(variable), I18nConstants.SM_NAME_INVALID, variable)) {
             outputVariable = variables.add(variable, contextVariable.getMode()); // may overwrite
           } else {
             ok = false;
@@ -874,12 +874,12 @@ public class StructureMapValidator extends BaseValidator {
 
         List<Element> elements = getPathElements(target, false);
         if (!elements.isEmpty()) {
-          VariableDefn resolved = resolveElementPath(errors, elements, stack, contextVariable, false);
+          VariableDefn resolved = resolveElementPath(frame, errors, elements, stack, contextVariable, false);
           if (resolved != null) {
             targetElement = new ElementDefinitionSource(resolved.getSd(), resolved.getEd());
             if (transform == null) {
               transform = "create"; // implied
-              rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 0, I18nConstants.SM_TARGET_NO_TRANSFORM_NO_CHECKED, transform);
+              rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 0, I18nConstants.SM_TARGET_NO_TRANSFORM_NO_CHECKED, transform);
             }
             if (targetElement.getEd().getTypeList().size() == 1) {
               initialType = targetElement.getEd().getTypeFirstRep().getWorkingCode();
@@ -895,7 +895,7 @@ public class StructureMapValidator extends BaseValidator {
 
     // Stage 2: validate the transform and determine its result type.
     if (context == null || targetElement != null) {
-      TransformValidationResult transformResult = validateTargetTransform(errors, src, target, stack, variables, transform, params, contextVariable, targetElement, initialType);
+      TransformValidationResult transformResult = validateTargetTransform(frame, errors, src, target, stack, variables, transform, params, contextVariable, targetElement, initialType);
       ok = transformResult.ok && ok;
       boolean implicitCopy = targetElement != null && "create".equals(transform) && params.isEmpty()
           && StructureMapUtilities.AUTO_VAR_NAME.equals(variable)
@@ -906,7 +906,7 @@ public class StructureMapValidator extends BaseValidator {
           List<String> types = sourceVariable.getType() == null ? listTypes(sourceVariable.getEd().getTypeList())
               : Collections.singletonList(sourceVariable.getType());
           for (String type : types) {
-            ok = rule(errors, "2026-09-30", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(),
+            ok = rule(frame, errors, "2026-09-30", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(),
                 hasType(targetElement.getEd(), type), I18nConstants.SM_TARGET_TYPE_INVALID,
                 type, targetElement.getEd().getPath(), targetElement.getEd().typeSummary()) && ok;
           }
@@ -925,7 +925,7 @@ public class StructureMapValidator extends BaseValidator {
         if (targetElement == null || ProfileUtilities.isResourceBoundary(targetElement.getEd())) {
           StructureDefinition typeDefinition = this.context.fetchTypeDefinition(transformResult.type);
           String messageId = targetElement == null ? I18nConstants.SM_TARGET_TYPE_UNKNOWN : I18nConstants.SM_TARGET_TRANSFORM_TYPE_UNKNOWN;
-          if (rule(errors, "2023-07-30", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), typeDefinition != null, messageId, transformResult.type)) {
+          if (rule(frame, errors, "2023-07-30", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), typeDefinition != null, messageId, transformResult.type)) {
             outputVariable.setType(ruleInfo.getMaxCount(), typeDefinition, typeDefinition.getSnapshot().getElementFirstRep(), null);
           } else if (targetElement == null) {
             ok = false;
@@ -937,7 +937,7 @@ public class StructureMapValidator extends BaseValidator {
         }
       }
       if (targetElement != null && targetElement.getEd().getTypeList().size() > 1) {
-        warning(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), transformResult.type != null || implicitCopy, I18nConstants.SM_TARGET_TYPE_MULTIPLE_POSSIBLE, targetElement.getEd().typeSummary());
+        warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), transformResult.type != null || implicitCopy, I18nConstants.SM_TARGET_TYPE_MULTIPLE_POSSIBLE, targetElement.getEd().typeSummary());
       }
     }
     return ok;
@@ -953,17 +953,17 @@ public class StructureMapValidator extends BaseValidator {
     }
   }
 
-  private TransformValidationResult validateTargetTransform(List<ValidationMessage> errors, Element src, Element target, NodeStack stack, VariableSet variables,
+  private TransformValidationResult validateTargetTransform(ValidationFrame frame, List<ValidationMessage> errors, Element src, Element target, NodeStack stack, VariableSet variables,
       String transform, List<Element> params, VariableDefn contextVariable, ElementDefinitionSource targetElement, String initialType) {
     boolean ok = true;
     String type = initialType;
     if (transform == null) {
-      warning(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), false, I18nConstants.SM_TARGET_TRANSFORM_NOT_CHECKED, transform);
+      warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), false, I18nConstants.SM_TARGET_TRANSFORM_NOT_CHECKED, transform);
       return new TransformValidationResult(true, type);
     }
     switch (transform) {
     case "create":
-      ok = rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() < 2, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "0", "1", params.size());
+      ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() < 2, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "0", "1", params.size());
       if (params.size() == 1) {
         type = params.get(0).getChildValue("value");
         if (!Utilities.isAbsoluteUrl(type)) {
@@ -975,92 +975,92 @@ public class StructureMapValidator extends BaseValidator {
             }
           }
         }
-        warning(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), type != null, I18nConstants.SM_TARGET_TRANSFORM_TYPE_UNPROCESSIBLE, transform);
+        warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), type != null, I18nConstants.SM_TARGET_TRANSFORM_TYPE_UNPROCESSIBLE, transform);
       }
       break;
     case "copy":
-      ok = rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() < 2, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "0", "1", params.size());
+      ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() < 2, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "0", "1", params.size());
       if (params.size() == 1) {
         type = copyParamType(getParamValue(params, 0), variables);
-        warning(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), type != null, I18nConstants.SM_TARGET_TRANSFORM_TYPE_UNPROCESSIBLE, transform);
+        warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), type != null, I18nConstants.SM_TARGET_TRANSFORM_TYPE_UNPROCESSIBLE, transform);
       }
       break;
     case "reference":
-      ok = rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 1, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "1", "1", params.size());
+      ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 1, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "1", "1", params.size());
       type = "string";
       break;
     case "evaluate":
-      ok = validateEvaluateTransform(errors, target, stack, variables, params, contextVariable);
+      ok = validateEvaluateTransform(frame, errors, target, stack, variables, params, contextVariable);
       if (ok) {
-        type = inferEvaluateType(variables, params, contextVariable);
+        type = inferEvaluateType(frame, variables, params, contextVariable);
       }
       break;
     case "cc":
-      ok = rule(errors, "2023-05-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() >= 1 && params.size() <= 3, I18nConstants.SM_TARGET_TRANSFORM_MISSING_PARAMS, transform);
+      ok = rule(frame, errors, "2023-05-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() >= 1 && params.size() <= 3, I18nConstants.SM_TARGET_TRANSFORM_MISSING_PARAMS, transform);
       if (params.size() == 1) {
-        ok = checkParamExistsOrPrimitive(errors, getParamValue(params, 0), transform, "text", target, variables, stack, ok, true);
+        ok = checkParamExistsOrPrimitive(frame, errors, getParamValue(params, 0), transform, "text", target, variables, stack, ok, true);
       } else {
-        ok = checkParamExistsOrPrimitive(errors, getParamValue(params, 0), transform, "system", target, variables, stack, ok, true);
-        ok = checkParamExistsOrPrimitive(errors, getParamValue(params, 1), transform, "code", target, variables, stack, ok, true);
-        ok = checkParamExistsOrPrimitive(errors, getParamValue(params, 2), transform, "display", target, variables, stack, ok, false);
+        ok = checkParamExistsOrPrimitive(frame, errors, getParamValue(params, 0), transform, "system", target, variables, stack, ok, true);
+        ok = checkParamExistsOrPrimitive(frame, errors, getParamValue(params, 1), transform, "code", target, variables, stack, ok, true);
+        ok = checkParamExistsOrPrimitive(frame, errors, getParamValue(params, 2), transform, "display", target, variables, stack, ok, false);
       }
       type = "CodeableConcept";
       break;
     case "append":
-      ok = rule(errors, "2023-05-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), !params.isEmpty(), I18nConstants.SM_TARGET_TRANSFORM_MISSING_PARAMS, transform);
+      ok = rule(frame, errors, "2023-05-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), !params.isEmpty(), I18nConstants.SM_TARGET_TRANSFORM_MISSING_PARAMS, transform);
       for (int i = 0; i < params.size(); i++) {
-        ok = checkParamExistsOrPrimitive(errors, getParamValue(params, i), transform, "parameter "+i, target, variables, stack, ok, false);
+        ok = checkParamExistsOrPrimitive(frame, errors, getParamValue(params, i), transform, "parameter "+i, target, variables, stack, ok, false);
       }
       type = "string";
       break;
     case "uuid":
-      ok = rule(errors, "2023-05-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.isEmpty(), I18nConstants.SM_TARGET_TRANSFORM_MISSING_PARAMS, transform);
+      ok = rule(frame, errors, "2023-05-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.isEmpty(), I18nConstants.SM_TARGET_TRANSFORM_MISSING_PARAMS, transform);
       type = "string";
       break;
     case "translate":
-      ok = validateTranslateTransform(errors, src, target, stack, variables, params, contextVariable, targetElement);
+      ok = validateTranslateTransform(frame, errors, src, target, stack, variables, params, contextVariable, targetElement);
       break;
     case "truncate":
-      ok = rule(errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 2, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "2", "2", params.size());
-      ok = checkTransformParam(errors, getParamValue(params, 0), transform, "source", target, variables, stack, ok, true);
-      ok = checkTransformParam(errors, getParamValue(params, 1), transform, "length", target, variables, stack, ok, true);
+      ok = rule(frame, errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 2, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "2", "2", params.size());
+      ok = checkTransformParam(frame, errors, getParamValue(params, 0), transform, "source", target, variables, stack, ok, true);
+      ok = checkTransformParam(frame, errors, getParamValue(params, 1), transform, "length", target, variables, stack, ok, true);
       type = "string";
       break;
     case "cast":
-      ok = rule(errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 1 || params.size() == 2, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "1", "2", params.size());
-      ok = checkTransformParam(errors, getParamValue(params, 0), transform, "source", target, variables, stack, ok, true);
-      ok = checkTransformParam(errors, getParamValue(params, 1), transform, "type", target, variables, stack, ok, false);
+      ok = rule(frame, errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 1 || params.size() == 2, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "1", "2", params.size());
+      ok = checkTransformParam(frame, errors, getParamValue(params, 0), transform, "source", target, variables, stack, ok, true);
+      ok = checkTransformParam(frame, errors, getParamValue(params, 1), transform, "type", target, variables, stack, ok, false);
       break;
     case "c":
-      ok = rule(errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 2 || params.size() == 3, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "2", "3", params.size());
-      ok = checkTransformParam(errors, getParamValue(params, 0), transform, "system", target, variables, stack, ok, true);
-      ok = checkTransformParam(errors, getParamValue(params, 1), transform, "code", target, variables, stack, ok, true);
-      ok = checkTransformParam(errors, getParamValue(params, 2), transform, "display", target, variables, stack, ok, false);
+      ok = rule(frame, errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 2 || params.size() == 3, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "2", "3", params.size());
+      ok = checkTransformParam(frame, errors, getParamValue(params, 0), transform, "system", target, variables, stack, ok, true);
+      ok = checkTransformParam(frame, errors, getParamValue(params, 1), transform, "code", target, variables, stack, ok, true);
+      ok = checkTransformParam(frame, errors, getParamValue(params, 2), transform, "display", target, variables, stack, ok, false);
       type = "Coding";
       break;
     case "cp":
-      ok = rule(errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 1 || params.size() == 2, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "1", "2", params.size());
+      ok = rule(frame, errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 1 || params.size() == 2, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "1", "2", params.size());
       for (int i = 0; i < params.size(); i++) {
-        ok = checkTransformParam(errors, getParamValue(params, i), transform, "parameter "+i, target, variables, stack, ok, true);
+        ok = checkTransformParam(frame, errors, getParamValue(params, i), transform, "parameter "+i, target, variables, stack, ok, true);
       }
       type = "ContactPoint";
       break;
     case "id":
-      ok = rule(errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 2 || params.size() == 3, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "2", "3", params.size());
-      ok = checkTransformParam(errors, getParamValue(params, 0), transform, "system", target, variables, stack, ok, true);
-      ok = checkTransformParam(errors, getParamValue(params, 1), transform, "value", target, variables, stack, ok, true);
-      ok = checkTransformParam(errors, getParamValue(params, 2), transform, "type", target, variables, stack, ok, false);
+      ok = rule(frame, errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 2 || params.size() == 3, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "2", "3", params.size());
+      ok = checkTransformParam(frame, errors, getParamValue(params, 0), transform, "system", target, variables, stack, ok, true);
+      ok = checkTransformParam(frame, errors, getParamValue(params, 1), transform, "value", target, variables, stack, ok, true);
+      ok = checkTransformParam(frame, errors, getParamValue(params, 2), transform, "type", target, variables, stack, ok, false);
       type = "Identifier";
       break;
     case "qty":
-      ok = rule(errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 1 || params.size() == 2 || params.size() == 4, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "1", "2 or 4", params.size());
+      ok = rule(frame, errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 1 || params.size() == 2 || params.size() == 4, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, transform, "1", "2 or 4", params.size());
       for (int i = 0; i < params.size(); i++) {
-        ok = checkTransformParam(errors, getParamValue(params, i), transform, "parameter "+i, target, variables, stack, ok, true);
+        ok = checkTransformParam(frame, errors, getParamValue(params, i), transform, "parameter "+i, target, variables, stack, ok, true);
       }
       type = "Quantity";
       break;
     default:
-      warning(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), false, I18nConstants.SM_TARGET_TRANSFORM_NOT_CHECKED, transform);
+      warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), false, I18nConstants.SM_TARGET_TRANSFORM_NOT_CHECKED, transform);
     }
     return new TransformValidationResult(ok, type);
   }
@@ -1093,31 +1093,31 @@ public class StructureMapValidator extends BaseValidator {
     return params.size() > index ? params.get(index).getNamedChild("value", false) : null;
   }
 
-  private boolean validateEvaluateTransform(List<ValidationMessage> errors, Element target, NodeStack stack, VariableSet variables, List<Element> params, VariableDefn contextVariable) {
-    boolean ok = rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 1 || params.size() == 2, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, "evaluate", "1", "2", params.size());
+  private boolean validateEvaluateTransform(ValidationFrame frame, List<ValidationMessage> errors, Element target, NodeStack stack, VariableSet variables, List<Element> params, VariableDefn contextVariable) {
+    boolean ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 1 || params.size() == 2, I18nConstants.SM_TARGET_TRANSFORM_PARAM_COUNT_RANGE, "evaluate", "1", "2", params.size());
     if (ok) {
       Element expression = params.get(params.size() - 1);
       String value = expression.getChildValue("value");
-      ok = rule(errors, "2023-03-01", IssueType.INVALID, expression.line(), expression.col(), stack.getLiteralPath(), value != null, I18nConstants.SM_TARGET_TRANSFORM_PARAM_UNPROCESSIBLE, Integer.toString(params.size() - 1), params.size());
+      ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, expression.line(), expression.col(), stack.getLiteralPath(), value != null, I18nConstants.SM_TARGET_TRANSFORM_PARAM_UNPROCESSIBLE, Integer.toString(params.size() - 1), params.size());
       if (ok) {
         try {
           if (params.size() == 2) {
             // the first parameter is the context to actually use for the evaluation
             contextVariable = variables.getVariable(params.get(0).getChildValue("value"));
           }
-          checkEvaluateExpression(variables, expression, value, contextVariable);
+          checkEvaluateExpression(frame, variables, expression, value, contextVariable);
         } catch (Exception e) {
-          ok = rule(errors, "2023-03-01", IssueType.INVALID, expression.line(), expression.col(), stack.getLiteralPath(), false, I18nConstants.SM_TARGET_TRANSFORM_EXPRESSION_ERROR, e.getMessage());
+          ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, expression.line(), expression.col(), stack.getLiteralPath(), false, I18nConstants.SM_TARGET_TRANSFORM_EXPRESSION_ERROR, e.getMessage());
         }
       }
     }
     return ok;
   }
 
-  private String inferEvaluateType(VariableSet variables, List<Element> params, VariableDefn contextVariable) {
+  private String inferEvaluateType(ValidationFrame frame, VariableSet variables, List<Element> params, VariableDefn contextVariable) {
     try {
       Element expression = params.get(params.size() - 1);
-      TypeDetails details = checkEvaluateExpression(variables, expression, expression.getChildValue("value"), contextVariable);
+      TypeDetails details = checkEvaluateExpression(frame, variables, expression, expression.getChildValue("value"), contextVariable);
       if (details.getTypes().size() == 1) {
         String type = TypeDetails.FhirTypeName(details.getType());
         if (type != null && details.getType().startsWith(TypeDetails.FP_NS)) {
@@ -1134,65 +1134,66 @@ public class StructureMapValidator extends BaseValidator {
     return null;
   }
 
-  private TypeDetails checkEvaluateExpression(VariableSet variables, Element expression, String value, VariableDefn contextVariable) throws Exception {
-    fpe.setLocation(expression.getPath());
+  private TypeDetails checkEvaluateExpression(ValidationFrame frame, VariableSet variables, Element expression, String value, VariableDefn contextVariable) throws Exception {
+    FHIRPathEngine.FHIRPathEvaluationFrame fpFrame = frame.newFHIRPathFrame(fpe);
+    fpFrame.setLocation(expression.getPath());
     if (contextVariable == null) {
-      return fpe.check(variables, (String) null, (String) null, null, fpe.parse(value));
+      return fpe.check(variables, fpFrame, (String) null, (String) null, (String) null, fpe.parse(fpFrame, value));
     }
-    return fpe.check(variables, null, contextVariable.getSd().getUrl(), contextVariable.getEd().getPath(), fpe.parse(value));
+    return fpe.check(variables, fpFrame, null, contextVariable.getSd().getUrl(), contextVariable.getEd().getPath(), fpe.parse(fpFrame, value));
   }
 
-  private boolean validateTranslateTransform(List<ValidationMessage> errors, Element src, Element target, NodeStack stack, VariableSet variables, List<Element> params,
+  private boolean validateTranslateTransform(ValidationFrame frame, List<ValidationMessage> errors, Element src, Element target, NodeStack stack, VariableSet variables, List<Element> params,
       VariableDefn contextVariable, ElementDefinitionSource targetElement) {
-    boolean ok = rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 3, I18nConstants.SM_TARGET_TRANSFORM_MISSING_PARAMS, "translate");
+    boolean ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), params.size() == 3, I18nConstants.SM_TARGET_TRANSFORM_MISSING_PARAMS, "translate");
     Element source = getParamValue(params, 0);
     Element map = getParamValue(params, 1);
     Element mode = getParamValue(params, 2);
     VariableDefn sourceVariable = null;
-    if (rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), source != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_NO_PARAM, "source")) {
+    if (rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), source != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_NO_PARAM, "source")) {
       if ("id".equals(source.fhirType())) {
         sourceVariable = variables.getVariable(source.getValue(), true);
-        ok = rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), sourceVariable != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_UNKNOWN_SOURCE, source.getValue()) && ok;
+        ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), sourceVariable != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_UNKNOWN_SOURCE, source.getValue()) && ok;
       }
     } else {
       ok = false;
     }
-    if (rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), map != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_NO_PARAM, "map_uri")) {
+    if (rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), map != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_NO_PARAM, "map_uri")) {
       String reference = map.getValue();
       ConceptMap conceptMap;
       if (reference.startsWith("#")) {
-        conceptMap = (ConceptMap) loadContainedResource(errors, stack.getLiteralPath(), src, reference.substring(1), ConceptMap.class);
-        ok = rule(errors, "2023-03-01", IssueType.NOTFOUND, target.line(), target.col(), stack.getLiteralPath(), conceptMap != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_CM_NOT_FOUND, reference) && ok;
+        conceptMap = (ConceptMap) loadContainedResource(frame, errors, stack.getLiteralPath(), src, reference.substring(1), ConceptMap.class);
+        ok = rule(frame, errors, "2023-03-01", IssueType.NOTFOUND, target.line(), target.col(), stack.getLiteralPath(), conceptMap != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_CM_NOT_FOUND, reference) && ok;
       } else {
         conceptMap = this.context.fetchResource(ConceptMap.class, reference, ElementModelUtilities.getVersionResolutionRules(map));
-        warning(errors, "2023-03-01", IssueType.NOTFOUND, target.line(), target.col(), stack.getLiteralPath(), conceptMap != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_CM_NOT_FOUND, reference);
+        warning(frame, errors, "2023-03-01", IssueType.NOTFOUND, target.line(), target.col(), stack.getLiteralPath(), conceptMap != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_CM_NOT_FOUND, reference);
       }
       if (conceptMap != null && ((contextVariable != null && contextVariable.hasTypeInfo()) || (sourceVariable != null && sourceVariable.hasTypeInfo()))) {
-        ok = checkConceptMap(errors, target.line(), target.col(), stack.getLiteralPath(), conceptMap, sourceVariable == null ? null : sourceVariable.getEd(), targetElement == null ? null : targetElement.getEd()) && ok;
+        ok = checkConceptMap(frame, errors, target.line(), target.col(), stack.getLiteralPath(), conceptMap, sourceVariable == null ? null : sourceVariable.getEd(), targetElement == null ? null : targetElement.getEd()) && ok;
       }
     } else {
       ok = false;
     }
     if (mode != null) {
       String modeCode = mode.getValue();
-      ok = rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), Utilities.existsInList(modeCode, "code", "system", "display", "Coding", "CodeableConcept"), I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_CM_BAD_MODE, modeCode) && ok;
+      ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), Utilities.existsInList(modeCode, "code", "system", "display", "Coding", "CodeableConcept"), I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_CM_BAD_MODE, modeCode) && ok;
     }
     return ok;
   }
 
-  private boolean checkParamExistsOrPrimitive(List<ValidationMessage> errors, Element e, String transform, String parameterName, Element target, VariableSet variables, NodeStack stack, boolean ok, boolean mandatory) {
+  private boolean checkParamExistsOrPrimitive(ValidationFrame frame, List<ValidationMessage> errors, Element e, String transform, String parameterName, Element target, VariableSet variables, NodeStack stack, boolean ok, boolean mandatory) {
     if (!mandatory && e == null) {
       return ok;
-    } else if (rule(errors, "2023-05-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), e != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_NO_PARAM, parameterName)) {
+    } else if (rule(frame, errors, "2023-05-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), e != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_NO_PARAM, parameterName)) {
       if ("id".equals(e.fhirType())) {
         VariableDefn sv = variables.getVariable(e.getValue(), true);
         if (sv == null) {
           // the variable could also be in an output parameter
           sv = variables.getVariable(e.getValue(), false);
         }
-        ok = rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), sv != null, I18nConstants.SM_TARGET_TRANSFORM_OP_UNKNOWN_SOURCE, transform, parameterName, e.getValue()) && ok;
+        ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), sv != null, I18nConstants.SM_TARGET_TRANSFORM_OP_UNKNOWN_SOURCE, transform, parameterName, e.getValue()) && ok;
       } else {
-        ok = rule(errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), e.isPrimitive(), I18nConstants.SM_TARGET_TRANSFORM_OP_INVALID_TYPE, transform, parameterName, e.fhirType()) && ok;
+        ok = rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), e.isPrimitive(), I18nConstants.SM_TARGET_TRANSFORM_OP_INVALID_TYPE, transform, parameterName, e.fhirType()) && ok;
       }
       return ok;
     } else {
@@ -1201,19 +1202,19 @@ public class StructureMapValidator extends BaseValidator {
  
   }
 
-  private boolean checkTransformParam(List<ValidationMessage> errors, Element e, String transform, String parameterName, Element target, VariableSet variables, NodeStack stack, boolean ok, boolean mandatory) {
+  private boolean checkTransformParam(ValidationFrame frame, List<ValidationMessage> errors, Element e, String transform, String parameterName, Element target, VariableSet variables, NodeStack stack, boolean ok, boolean mandatory) {
     if (!mandatory && e == null) {
       return ok;
-    } else if (rule(errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), e != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_NO_PARAM, parameterName)) {
+    } else if (rule(frame, errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), e != null, I18nConstants.SM_TARGET_TRANSFORM_TRANSLATE_NO_PARAM, parameterName)) {
       if ("id".equals(e.fhirType())) {
         VariableDefn sv = variables.getVariable(e.getValue(), true);
         if (sv == null) {
           // the variable could also be in an output parameter
           sv = variables.getVariable(e.getValue(), false);
         }
-        ok = rule(errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), sv != null, I18nConstants.SM_TARGET_TRANSFORM_OP_UNKNOWN_SOURCE, transform, parameterName, e.getValue()) && ok;
+        ok = rule(frame, errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), sv != null, I18nConstants.SM_TARGET_TRANSFORM_OP_UNKNOWN_SOURCE, transform, parameterName, e.getValue()) && ok;
       } else {
-        ok = rule(errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), e.isPrimitive(), I18nConstants.SM_TARGET_TRANSFORM_OP_INVALID_TYPE, transform, parameterName, e.fhirType()) && ok;
+        ok = rule(frame, errors, "2026-08-31", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), e.isPrimitive(), I18nConstants.SM_TARGET_TRANSFORM_OP_INVALID_TYPE, transform, parameterName, e.fhirType()) && ok;
       }
       return ok;
     } else {
@@ -1234,15 +1235,15 @@ public class StructureMapValidator extends BaseValidator {
     return true;
   }
 
-  private boolean checkConceptMap(List<ValidationMessage> errors, int line, int col, String literalPath, ConceptMap cm, ElementDefinition srcED, ElementDefinition tgtED) { 
+  private boolean checkConceptMap(ValidationFrame frame, List<ValidationMessage> errors, int line, int col, String literalPath, ConceptMap cm, ElementDefinition srcED, ElementDefinition tgtED) { 
     boolean ok = true;
     ValueSet srcVS = null;
     if (srcED != null) {
-      if (warning(errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, srcED.getBinding().hasValueSet() && srcED.getBinding().getStrength() == BindingStrength.REQUIRED, I18nConstants.SM_TARGET_TRANSLATE_BINDING_SOURCE)) {
+      if (warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, srcED.getBinding().hasValueSet() && srcED.getBinding().getStrength() == BindingStrength.REQUIRED, I18nConstants.SM_TARGET_TRANSLATE_BINDING_SOURCE)) {
         srcVS = context.findTxResource(ValueSet.class, srcED.getBinding().getValueSet(), ExtensionUtilities.getVersionResolutionRules(srcED.getBinding().getValueSetElement()));
-        if (warning(errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, srcVS != null, I18nConstants.SM_TARGET_TRANSLATE_BINDING_VS_SOURCE, srcED.getBinding().getValueSet())) {
+        if (warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, srcVS != null, I18nConstants.SM_TARGET_TRANSLATE_BINDING_VS_SOURCE, srcED.getBinding().getValueSet())) {
           ValueSetExpansionOutcome vse = context.expandVS(srcVS, true, false);
-          if (warning(errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, vse.isOk(), I18nConstants.SM_TARGET_TRANSLATE_BINDING_VSE_SOURCE, vse.getError())) {
+          if (warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, vse.isOk(), I18nConstants.SM_TARGET_TRANSLATE_BINDING_VSE_SOURCE, vse.getError())) {
             CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
             for (ValueSetExpansionContainsComponent c : vse.getValueset().getExpansion().getContainsList()) {
               if (ConceptMapUtilities.hasMappingForSource(cm, c.getSystem(), c.getVersion(), c.getCode())) {
@@ -1250,18 +1251,18 @@ public class StructureMapValidator extends BaseValidator {
               }
             }
             if (b.count() > 0) {
-              warning(errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, srcED.getBinding().hasValueSet() && srcED.getBinding().getStrength() == BindingStrength.REQUIRED, I18nConstants.SM_TARGET_TRANSLATE_BINDING_SOURCE_UNMAPPED, b.toString());
+              warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, srcED.getBinding().hasValueSet() && srcED.getBinding().getStrength() == BindingStrength.REQUIRED, I18nConstants.SM_TARGET_TRANSLATE_BINDING_SOURCE_UNMAPPED, b.toString());
             }
           }          
         }        
       }
     }
     if (tgtED != null) {
-      if (warning(errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, tgtED.getBinding().hasValueSet() && tgtED.getBinding().getStrength() == BindingStrength.REQUIRED, I18nConstants.SM_TARGET_TRANSLATE_BINDING_TARGET)) {
+      if (warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, tgtED.getBinding().hasValueSet() && tgtED.getBinding().getStrength() == BindingStrength.REQUIRED, I18nConstants.SM_TARGET_TRANSLATE_BINDING_TARGET)) {
         ValueSet vs = context.findTxResource(ValueSet.class, tgtED.getBinding().getValueSet(), ExtensionUtilities.getVersionResolutionRules(tgtED.getBinding().getValueSetElement()));
-        if (warning(errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, vs != null, I18nConstants.SM_TARGET_TRANSLATE_BINDING_VS_TARGET, tgtED.getBinding().getValueSet())) {
+        if (warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, vs != null, I18nConstants.SM_TARGET_TRANSLATE_BINDING_VS_TARGET, tgtED.getBinding().getValueSet())) {
           ValueSetExpansionOutcome vse = context.expandVS(vs, true, false);
-          if (warning(errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, vse.isOk(), I18nConstants.SM_TARGET_TRANSLATE_BINDING_VSE_TARGET, vse.getError())) {
+          if (warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, vse.isOk(), I18nConstants.SM_TARGET_TRANSLATE_BINDING_VSE_TARGET, vse.getError())) {
             List<String> systems = new ArrayList<>();
             if (srcVS != null) {
               for (ConceptSetComponent  inc : srcVS.getCompose().getIncludeList()) {
@@ -1276,7 +1277,7 @@ public class StructureMapValidator extends BaseValidator {
               }
             }
             if (b.count() > 0) {
-              warning(errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, tgtED.getBinding().hasValueSet() && tgtED.getBinding().getStrength() == BindingStrength.REQUIRED, I18nConstants.SM_TARGET_TRANSLATE_BINDING_TARGET_WRONG, b.toString());
+              warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, tgtED.getBinding().hasValueSet() && tgtED.getBinding().getStrength() == BindingStrength.REQUIRED, I18nConstants.SM_TARGET_TRANSLATE_BINDING_TARGET_WRONG, b.toString());
             }
           }          
         }        
@@ -1486,7 +1487,7 @@ public class StructureMapValidator extends BaseValidator {
   }
 
 
-  private boolean validateDependent(List<ValidationMessage> errors, Element src, Element group, Element dependent, NodeStack stack, VariableSet variables) {
+  private boolean validateDependent(ValidationFrame frame, List<ValidationMessage> errors, Element src, Element group, Element dependent, NodeStack stack, VariableSet variables) {
     boolean ok = true;
     String name = dependent.getChildValue("name");
     if (StructureMapUtilities.DEF_GROUP_NAME.equals(name)) {
@@ -1495,10 +1496,10 @@ public class StructureMapValidator extends BaseValidator {
       if (srcVar != null && srcVar.hasTypeInfo() && tgtVar != null && tgtVar.hasTypeInfo()) {
         String srcType = srcVar.getWorkingType();
         String tgtType = tgtVar.getWorkingType();
-        if (rule(errors, "2023-03-01", IssueType.NOTFOUND, dependent.line(), dependent.col(), stack.getLiteralPath(), srcType != null, I18nConstants.SM_SOURCE_TYPE_NOT_FOUND) &&
-            rule(errors, "2023-03-01", IssueType.NOTFOUND, dependent.line(), dependent.col(), stack.getLiteralPath(), tgtType != null, I18nConstants.SM_TARGET_TYPE_NOT_FOUND)) {
+        if (rule(frame, errors, "2023-03-01", IssueType.NOTFOUND, dependent.line(), dependent.col(), stack.getLiteralPath(), srcType != null, I18nConstants.SM_SOURCE_TYPE_NOT_FOUND) &&
+            rule(frame, errors, "2023-03-01", IssueType.NOTFOUND, dependent.line(), dependent.col(), stack.getLiteralPath(), tgtType != null, I18nConstants.SM_TARGET_TYPE_NOT_FOUND)) {
           StructureMapGroupComponent grp = findDefaultGroup(src, srcType, srcVar.sd.getUrl(), tgtType, tgtVar.sd.getUrl());
-          ok = rule(errors, "2023-03-01", IssueType.NOTFOUND, dependent.line(), dependent.col(), stack.getLiteralPath(), grp != null, I18nConstants.SM_MATCHING_RULEGROUP_NOT_FOUND, 
+          ok = rule(frame, errors, "2023-03-01", IssueType.NOTFOUND, dependent.line(), dependent.col(), stack.getLiteralPath(), grp != null, I18nConstants.SM_MATCHING_RULEGROUP_NOT_FOUND, 
                   srcType+" ("+srcVar.sdSummary()+")", tgtType+" ("+tgtVar.sdSummary()+")") && ok;
         } else {
           ok = false;
@@ -1506,9 +1507,9 @@ public class StructureMapValidator extends BaseValidator {
       }
     } else {
       ResolvedGroup grp = resolveGroup(name, src);
-      if (rule(errors, "2023-03-01", IssueType.NOTFOUND, dependent.line(), dependent.col(), stack.getLiteralPath(), grp != null, I18nConstants.SM_RULEGROUP_NOT_FOUND, name)) {
+      if (rule(frame, errors, "2023-03-01", IssueType.NOTFOUND, dependent.line(), dependent.col(), stack.getLiteralPath(), grp != null, I18nConstants.SM_RULEGROUP_NOT_FOUND, name)) {
         List<Element> params = dependent.getChildren(VersionUtilities.isR5Plus(context.getFHIRVersion()) ? "parameter" : "variable");
-        if (rule(errors, "2023-03-01", IssueType.INVALID, dependent.line(), dependent.col(), stack.getLiteralPath(), params.size() == grp.getTargetGroup().getInputList().size(), I18nConstants.SM_RULEGROUP_PARAM_COUNT_MISMATCH, name, params.size(), grp.getTargetGroup().getInputList().size())) {
+        if (rule(frame, errors, "2023-03-01", IssueType.INVALID, dependent.line(), dependent.col(), stack.getLiteralPath(), params.size() == grp.getTargetGroup().getInputList().size(), I18nConstants.SM_RULEGROUP_PARAM_COUNT_MISMATCH, name, params.size(), grp.getTargetGroup().getInputList().size())) {
           VariableSet lvars = new VariableSet();
           int cc = 0;
           for (Element param : params) {
@@ -1528,10 +1529,10 @@ public class StructureMapValidator extends BaseValidator {
               v = getParameter(errors, param, pstack, variables, StructureMapInputModeVS.TARGET);
             }
 
-            if (rule(errors, "2023-06-27", IssueType.INVALID, param.line(), param.col(), pstack.getLiteralPath(), v != null, I18nConstants.SM_DEPENDENT_PARAM_NOT_FOUND, pname, input.getMode().toCode(), variables.summary())) {
-              if (rule(errors, "2023-03-01", IssueType.INVALID, param.line(), param.col(), pstack.getLiteralPath(),
+            if (rule(frame, errors, "2023-06-27", IssueType.INVALID, param.line(), param.col(), pstack.getLiteralPath(), v != null, I18nConstants.SM_DEPENDENT_PARAM_NOT_FOUND, pname, input.getMode().toCode(), variables.summary())) {
+              if (rule(frame, errors, "2023-03-01", IssueType.INVALID, param.line(), param.col(), pstack.getLiteralPath(),
                     v.mode.equals(input.getMode().toCode()) || (v.mode.equals("target") && input.getMode() == StructureMapInputModeVS.SOURCE), I18nConstants.SM_DEPENDENT_PARAM_MODE_MISMATCH, param.getChildValue("name"), v.mode, input.getMode().toCode(), grp.getTargetGroup().getName()) &&
-                rule(errors, "2023-03-01", IssueType.INVALID, param.line(), param.col(), pstack.getLiteralPath(), typesMatch(v, iType), I18nConstants.SM_DEPENDENT_PARAM_TYPE_MISMATCH, 
+                rule(frame, errors, "2023-03-01", IssueType.INVALID, param.line(), param.col(), pstack.getLiteralPath(), typesMatch(v, iType), I18nConstants.SM_DEPENDENT_PARAM_TYPE_MISMATCH, 
                     pname, v.summary(), input.getType(), grp.getTargetGroup().getName(), input.getType(), grp.getTargetMap() == null ? "$this" : grp.getTargetMap().getVersionedUrl())) {
                 lvars.add(pname, v);  
               } else {
@@ -1546,10 +1547,8 @@ public class StructureMapValidator extends BaseValidator {
             Element g = (Element) grp.getTargetGroup().getUserData(UserDataNames.map_source);
             if (g.hasUserData(UserDataNames.map_parameters)) {
               VariableSet pvars = (VariableSet) g.getUserData(UserDataNames.map_parameters);
-              @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-              //False positive: not using String.matches
               boolean pvarsMatchLvars = pvars.matches(lvars);
-              warning(errors, "2023-03-01", IssueType.INVALID, dependent.line(), dependent.col(), stack.getLiteralPath(), pvarsMatchLvars, I18nConstants.SM_DEPENDENT_PARAM_TYPE_MISMATCH_DUPLICATE, grp.getTargetGroup().getName(), pvars.summary(), lvars.summary());
+              warning(frame, errors, "2023-03-01", IssueType.INVALID, dependent.line(), dependent.col(), stack.getLiteralPath(), pvarsMatchLvars, I18nConstants.SM_DEPENDENT_PARAM_TYPE_MISMATCH_DUPLICATE, grp.getTargetGroup().getName(), pvars.summary(), lvars.summary());
             } else {
               g.setUserData(UserDataNames.map_parameters, lvars);
             }

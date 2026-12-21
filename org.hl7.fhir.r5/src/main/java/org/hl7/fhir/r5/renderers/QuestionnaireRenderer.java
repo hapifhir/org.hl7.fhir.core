@@ -1,13 +1,6 @@
 package org.hl7.fhir.r5.renderers; 
 
 import lombok.extern.slf4j.Slf4j;
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.annotation.Nonnull;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -29,8 +22,6 @@ import org.hl7.fhir.r5.renderers.utils.RenderingContext.QuestionnaireRendererMod
 import org.hl7.fhir.r5.renderers.utils.ResourceWrapper;
 import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpansionOutcome;
 import org.hl7.fhir.r5.utils.EOperationOutcome;
-
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
@@ -39,7 +30,13 @@ import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Piece;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Row;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.TableModel;
 import org.hl7.fhir.utilities.xhtml.NodeType;
-import org.hl7.fhir.utilities.xhtml.XhtmlNode; 
+import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nonnull;
 
 
 @Slf4j
@@ -923,9 +920,8 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
 
   @Nonnull 
   private String getImgPath(String code) throws IOException { 
-    return context.getLocalPrefix().length() > 0 
-        ? Utilities.path(context.getLocalPrefix(), code) 
-            : Utilities.path(code); 
+    // a URL, not a file path: always '/', whatever the OS (Utilities.path would use '\\' on Windows)
+    return context.getLocalPrefix().length() > 0 ? Utilities.pathURL(context.getLocalPrefix(), code) : code;
   } 
 
   private void item(XhtmlNode ul, String name, String value, String valueLink) { 

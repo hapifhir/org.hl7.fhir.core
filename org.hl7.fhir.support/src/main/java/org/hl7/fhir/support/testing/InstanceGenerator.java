@@ -1,23 +1,21 @@
 package org.hl7.fhir.support.testing;
 
+import org.hl7.fhir.convertors.loaders.loaderRN.R4BToRNLoader;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.ModelContext;
+import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.model.utilities.formats.FhirFormat;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
+import org.hl7.fhir.utilities.npm.NpmPackage;
+
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
-
-import org.hl7.fhir.convertors.loaders.loaderR5.R4BToR5Loader;
-import org.hl7.fhir.convertors.loaders.loaderRN.R4BToRNLoader;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.ModelContext;
-import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.services.context.IWorkerContext;
-
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.model.core.StructureDefinition;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
-import org.hl7.fhir.utilities.npm.NpmPackage;
 
 @SuppressWarnings("checkstyle:systemout")
 public class InstanceGenerator {

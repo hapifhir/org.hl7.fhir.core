@@ -1,13 +1,13 @@
 package org.hl7.fhir.r5.context;
 
-import java.util.*;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.utilities.*;
+
+import java.util.*;
 
 /**
  * This manages a cached list of resources, and provides high speed access by URL / URL+version, and assumes that patch version doesn't matter for access
@@ -274,7 +274,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     // in step - so look the url up instead of scanning. Scanning made each hl7.terminology package cost
     // O(resources already loaded), which is why the THO loads got slower the later they came: the vsac
     // packages ahead of them add ~70k ValueSets that can never match this url
-    if (cr.getPackageInfo() != null && cr.getPackageInfo().isTHO() && cr.getUrl() != null) {
+    if (isTHOPackage(cr.getPackageInfo()) && cr.getUrl() != null) {
       List<CachedCanonicalResource<T>> sameUrl = listForUrl.get(cr.getUrl());
       if (sameUrl != null) {
         List<CachedCanonicalResource<T>> toDrop = new ArrayList<>();
@@ -588,7 +588,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   }
 
   private static boolean isTHOPackage(PackageInformation packageInfo) {
-    return packageInfo != null && packageInfo.getId() != null && packageInfo.getId().startsWith("hl7.terminology");
+    return packageInfo != null && packageInfo.isTHO();
   }
 
   private boolean thoProvides(String url) {

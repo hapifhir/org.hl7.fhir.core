@@ -1,19 +1,5 @@
 package org.hl7.fhir.r4.utils;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -43,6 +29,7 @@ import java.util.Set;
   
  */
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.io.output.ByteArrayOutputStream;
@@ -161,7 +148,6 @@ import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.LoincLinker;
 import org.hl7.fhir.utilities.MarkDownProcessor;
-
 import org.hl7.fhir.utilities.MarkDownProcessor.Dialect;
 import org.hl7.fhir.utilities.TerminologyServiceOptions;
 import org.hl7.fhir.utilities.Utilities;
@@ -172,6 +158,20 @@ import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.hl7.fhir.utilities.xml.XmlGenerator;
 import org.w3c.dom.Element;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 /*
 Copyright (c) 2011+, HL7, Inc
@@ -1701,12 +1701,8 @@ public class NarrativeGenerator implements INarrativeGenerator {
     if (defn != null) {
       String displayHint = ToolingExtensions.getDisplayHint(defn);
       if (!Utilities.noString(displayHint)) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] list = displayHint.split(";");
         for (String item : list) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] parts = item.split(":");
           if (parts.length != 2)
             throw new DefinitionException("error reading display hint: '" + displayHint + "'");
@@ -3098,8 +3094,6 @@ public class NarrativeGenerator implements INarrativeGenerator {
     boolean firstVersion = true;
     for (ValueSetExpansionParameterComponent p : expansion.getParameter()) {
       if (p.getName().equals("version")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] parts = ((PrimitiveType) p.getValue()).asStringValue().split("\\|");
         if (parts.length == 2)
           versions.put(parts[0], parts[1]);
@@ -3124,8 +3118,6 @@ public class NarrativeGenerator implements INarrativeGenerator {
             if (!s.equals("http://snomed.info/sct"))
               b.append(describeSystem(s) + " version " + versions.get(s));
             else {
-              @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-              //single literal character split
               String[] sctParts = versions.get(s).split("\\/");
               if (sctParts.length >= 5) {
                 String m = describeModule(sctParts[4]);
@@ -3326,11 +3318,11 @@ public class NarrativeGenerator implements INarrativeGenerator {
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private void smartAddText(XhtmlNode p, String text) {
     if (text == null)
       return;
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = text.split("\\r\\n");
     for (int i = 0; i < lines.length; i++) {
@@ -4350,8 +4342,6 @@ public class NarrativeGenerator implements INarrativeGenerator {
         String link = text.substring(text.indexOf("[[[") + 3, text.indexOf("]]]"));
         String right = text.substring(text.indexOf("]]]") + 3);
         String url = link;
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] parts = link.split("\\#");
         StructureDefinition p = context.fetchResource(StructureDefinition.class, parts[0]);
         if (p == null)

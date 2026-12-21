@@ -1,8 +1,5 @@
 package org.hl7.fhir.r4b.utils.structuremap;
 
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.NotImplementedException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -35,6 +32,9 @@ import org.apache.commons.lang3.NotImplementedException;
 // remember group resolution
 // trace - account for which wasn't transformed in the source
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -46,28 +46,28 @@ import org.hl7.fhir.r4b.context.IWorkerContext.ValidationResult;
 import org.hl7.fhir.r4b.elementmodel.Element;
 import org.hl7.fhir.r4b.elementmodel.Property;
 import org.hl7.fhir.r4b.fhirpath.ExpressionNode;
-import org.hl7.fhir.r4b.fhirpath.FHIRLexer;
-import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.r4b.fhirpath.TypeDetails;
 import org.hl7.fhir.r4b.fhirpath.ExpressionNode.CollectionStatus;
+import org.hl7.fhir.r4b.fhirpath.FHIRLexer;
 import org.hl7.fhir.r4b.fhirpath.FHIRLexer.FHIRLexerException;
-import org.hl7.fhir.r4b.fhirpath.IHostApplicationServices;
+import org.hl7.fhir.r4b.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r4b.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
+import org.hl7.fhir.r4b.fhirpath.IHostApplicationServices;
+import org.hl7.fhir.r4b.fhirpath.TypeDetails;
 import org.hl7.fhir.r4b.fhirpath.TypeDetails.ProfiledType;
-import org.hl7.fhir.r4b.model.*;
 import org.hl7.fhir.r4b.model.ConceptMap.ConceptMapEquivalence;
 import org.hl7.fhir.r4b.model.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.r4b.model.ConceptMap.ConceptMapGroupUnmappedMode;
 import org.hl7.fhir.r4b.model.ConceptMap.SourceElementComponent;
 import org.hl7.fhir.r4b.model.ConceptMap.TargetElementComponent;
 import org.hl7.fhir.r4b.model.ElementDefinition.ElementDefinitionMappingComponent;
-import org.hl7.fhir.r4b.model.Enumeration;
 import org.hl7.fhir.r4b.model.ElementDefinition.TypeRefComponent;
+import org.hl7.fhir.r4b.model.Enumeration;
 import org.hl7.fhir.r4b.model.Enumerations.FHIRVersion;
 import org.hl7.fhir.r4b.model.Enumerations.PublicationStatus;
 import org.hl7.fhir.r4b.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionMappingComponent;
 import org.hl7.fhir.r4b.model.StructureDefinition.TypeDerivationRule;
+import org.hl7.fhir.r4b.model.*;
 import org.hl7.fhir.r4b.model.StructureMap.*;
 import org.hl7.fhir.r4b.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.r4b.renderers.TerminologyRenderer;
@@ -76,7 +76,6 @@ import org.hl7.fhir.r4b.utils.ToolingExtensions;
 import org.hl7.fhir.r4b.utils.validation.IResourceValidator;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.FhirPublication;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -706,10 +705,10 @@ public class StructureMapUtilities {
     b.append(doco.replace("\r\n", " ").replace("\r", " ").replace("\n", " "));
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private static void renderMultilineDoco(StringBuilder b, String doco, int indent) {
     if (Utilities.noString(doco))
       return;
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = doco.split("\\r?\\n");
     for (String line : lines) {
@@ -2145,8 +2144,6 @@ public class StructureMapUtilities {
           throw new FHIRException("Unable to translate - cannot find map " + conceptMapUrl);
       } else {
         if (conceptMapUrl.contains("#")) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] p = conceptMapUrl.split("\\#");
           StructureMap mapU = worker.fetchResource(StructureMap.class, p[0]);
           for (Resource r : mapU.getContained()) {

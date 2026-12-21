@@ -2,12 +2,12 @@ package org.hl7.fhir.validation.tests;
 
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemComponent;
 import org.hl7.fhir.model.core.QuestionnaireResponse.QuestionnaireResponseItemComponent;
 import org.hl7.fhir.model.core.QuestionnaireResponse.QuestionnaireResponseStatus;
 import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.utilities.FhirPublication;

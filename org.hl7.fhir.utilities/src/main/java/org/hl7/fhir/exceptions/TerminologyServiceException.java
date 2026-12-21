@@ -30,7 +30,6 @@ package org.hl7.fhir.exceptions;
  */
 
 
-import ca.uhn.fhir.context.support.IValidationSupport;
 import lombok.Getter;
 
 public class TerminologyServiceException extends FHIRException {

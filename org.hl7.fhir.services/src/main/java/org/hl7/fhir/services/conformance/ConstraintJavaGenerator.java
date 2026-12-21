@@ -32,8 +32,8 @@ package org.hl7.fhir.services.conformance;
 
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
@@ -67,14 +67,14 @@ public class ConstraintJavaGenerator {
     File destFile = ManagedFileAccess.file(Utilities.path(folder, name+".java"));
     OutputStreamWriter dest = new OutputStreamWriter(ManagedFileAccess.outStream(destFile), "UTF-8");
     
-    dest.write("package "+packageName+";\r\n");
-    dest.write("\r\n");
-    dest.write("import org.hl7.fhir.model.core.ProfilingWrapper;\r\n");
-    dest.write("\r\n");
-    dest.write("public class "+name+" {\r\n");
-    dest.write("\r\n");
+    dest.write("package "+packageName+";\n");
+    dest.write("\n");
+    dest.write("import org.hl7.fhir.model.core.ProfilingWrapper;\n");
+    dest.write("\n");
+    dest.write("public class "+name+" {\n");
+    dest.write("\n");
     
-    dest.write("}\r\n");
+    dest.write("}\n");
     dest.flush();
     dest.close();
     return destFile.getAbsolutePath();

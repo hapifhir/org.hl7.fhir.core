@@ -1,12 +1,12 @@
 package org.hl7.fhir.dstu2016may.formats;
 
-import java.io.ByteArrayOutputStream;
-
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.io.ByteArrayOutputStream;
 
 class TurtleDepthTests {
 

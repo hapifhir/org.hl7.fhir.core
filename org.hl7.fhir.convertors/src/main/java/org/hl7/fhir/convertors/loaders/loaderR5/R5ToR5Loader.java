@@ -1,14 +1,5 @@
 package org.hl7.fhir.convertors.loaders.loaderR5;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-
-import org.hl7.fhir.convertors.txClient.TerminologyClientFactory;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -38,7 +29,7 @@ import org.hl7.fhir.convertors.txClient.TerminologyClientFactory;
   
  */
 
-
+import org.hl7.fhir.convertors.txClient.TerminologyClientFactory;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.context.PackageResourceLoader;
 import org.hl7.fhir.r5.formats.JsonParser;
@@ -52,6 +43,13 @@ import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClientFactory5;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 public class R5ToR5Loader extends BaseLoaderR5 {
 

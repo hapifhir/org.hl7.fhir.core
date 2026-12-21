@@ -1,19 +1,24 @@
 package org.hl7.fhir.context;
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.client.EFhirClientException;
-import org.hl7.fhir.services.client.ITerminologyClientN;
+import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
+import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
+import org.hl7.fhir.services.client.EFhirClientException;
+import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.services.context.IContextResourceLoaderN;
 import org.hl7.fhir.services.terminology.*;
 import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.standalone.context.BaseWorkerContext;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.standalone.terminology.client.*;
 import org.hl7.fhir.standalone.terminology.expansion.ValueSetExpander;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
 import org.hl7.fhir.standalone.terminology.validation.VSCheckerException;
 import org.hl7.fhir.standalone.terminology.validation.ValueSetValidator;
-import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.UUIDUtilities;
@@ -24,17 +29,14 @@ import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.npm.PackageLoadController;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
-import org.hl7.fhir.standalone.terminology.client.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullSource;
-import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
-import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
-import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentMatcher;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -43,9 +45,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -72,6 +74,11 @@ public class BaseWorkerContextTests {
     }
 
     @Override
+    public IResourceValidator newValidator() throws FHIRException {
+      return null;
+    }
+
+    @Override
     public IPackageCacheManager packageManager() {
       return null;
     }
@@ -81,10 +88,6 @@ public class BaseWorkerContextTests {
 
     }
 
-    @Override
-    public IResourceValidator newValidator() throws FHIRException {
-      return null;
-    }
     @Override
     public PackageLoadController getPackageLoadController() {
       return null;
@@ -306,10 +309,6 @@ public class BaseWorkerContextTests {
       }
 
       @Override
-      public IResourceValidator newValidator() throws FHIRException {
-        return null;
-      }
-      @Override
       public PackageLoadController getPackageLoadController() {
         return null;
       }
@@ -377,6 +376,11 @@ public class BaseWorkerContextTests {
       @Override
       public <T extends Resource> List<T> fetchResourceVersions(Class<T> class_, String url) {
         return new ArrayList<>();
+      }
+
+      @Override
+      public IResourceValidator newValidator() throws FHIRException {
+        return null;
       }
 
     };
@@ -743,7 +747,7 @@ public class BaseWorkerContextTests {
 
       //This is the actual test. The ExpansionOptions generated should match the one above, and the rest of the test
       //should then be able to run without exception.
-      Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(same(vs), argThat(new ExpansionOptionsMatcher(opt)));
+      Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(same(vs), argThat(new ExpansionOptionsMatcher(opt)), any(Parameters.class));
       Mockito.doReturn(expectedExpansionResult).when(terminologyCache).getExpansion(cacheToken);
 
       Parameters pIn = new Parameters();
@@ -761,7 +765,7 @@ public class BaseWorkerContextTests {
     vs.setUrl(DUMMY_URL);
     ExpansionOptions opt = new ExpansionOptions().withHierarchical(true).withCacheOk(true);
 
-    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(vs,opt);
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(eq(vs), eq(opt), any(Parameters.class));
     Mockito.doReturn(expectedExpansionResult).when(terminologyCache).getExpansion(cacheToken);
 
     Parameters pIn = new Parameters();
@@ -795,7 +799,7 @@ public class BaseWorkerContextTests {
     vs.setUrl(DUMMY_URL);
     ExpansionOptions opt = new ExpansionOptions().withHierarchical(true).withCacheOk(true);
 
-    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(vs,opt);
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(eq(vs), eq(opt), any(Parameters.class));
 
     Parameters pIn = new Parameters();
 
@@ -822,7 +826,7 @@ public class BaseWorkerContextTests {
     vs.setUrl(DUMMY_URL);
     ExpansionOptions opt = new ExpansionOptions().withHierarchical(true).withCacheOk(true);
 
-    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(vs,opt);
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(eq(vs), eq(opt), any(Parameters.class));
 
     Parameters pIn = new Parameters();
 
@@ -842,6 +846,252 @@ public class BaseWorkerContextTests {
 
     Mockito.verify(terminologyCache).getExpansion(cacheToken);
     Mockito.verify(terminologyCache).cacheExpansion(cacheToken, actualExpansionResult, true);
+  }
+
+  private static CodeSystem codeSystem(String url, String display) {
+    CodeSystem cs = new CodeSystem();
+    cs.setId(Integer.toHexString(url.hashCode()));
+    cs.setUrl(url);
+    cs.setContent(Enumerations.CodeSystemContentMode.COMPLETE);
+    cs.addConcept().setCode("a").setDisplay(display);
+    return cs;
+  }
+
+  private static CodeSystem supplement(String url, String supplements, String display) {
+    CodeSystem supp = codeSystem(url, display);
+    supp.setContent(Enumerations.CodeSystemContentMode.SUPPLEMENT);
+    supp.setSupplements(supplements);
+    return supp;
+  }
+
+  @Test
+  void testExpansionDependencies() throws IOException {
+    // vs imports a, a imports b, and b imports a again; c can't be loaded. A not-present stub has no content
+    TerminologyCache cache = new TerminologyCache(new Object(), null, context);
+    context.initTxCache(cache);
+    ValueSet vs = new ValueSet();
+    vs.setUrl(DUMMY_URL);
+    vs.setVersion("1");
+    vs.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType("http://example.org/supp"));
+    vs.getCompose().addInclude().addValueSet("http://example.org/a");
+    vs.getCompose().addExclude().addValueSet("http://example.org/c");
+    ValueSet a = new ValueSet();
+    a.setUrl("http://example.org/a");
+    a.getCompose().addInclude().addValueSet("http://example.org/b");
+    ValueSet b = new ValueSet();
+    b.setUrl("http://example.org/b");
+    b.getCompose().addInclude().addValueSet("http://example.org/a");
+    b.getCompose().addInclude().setSystem("http://example.org/cs").setVersion("1.0");
+    b.getCompose().addInclude().setSystem("http://snomed.info/sct");
+    CodeSystem cs = codeSystem("http://example.org/cs", "A");
+    CodeSystem stub = codeSystem("http://snomed.info/sct", null);
+    stub.setContent(Enumerations.CodeSystemContentMode.NOTPRESENT);
+    CodeSystem supp = supplement("http://example.org/supp", "http://example.org/cs", "A");
+    context.cacheResource(a);
+    context.cacheResource(b);
+    context.cacheResource(cs);
+    context.cacheResource(stub);
+    context.cacheResource(supp);
+    Mockito.lenient().doThrow(new FHIRException("can't load c")).when(context).fetchResourceWithException(eq(ValueSet.class), eq("http://example.org/c"), any(), any(), any());
+
+    Map<String, String> deps = context.findExpansionDependencies(vs, null);
+    assertEquals(List.of("ValueSet " + DUMMY_URL + "|1", "CodeSystem http://example.org/supp", "ValueSet http://example.org/a", "ValueSet http://example.org/b",
+      "CodeSystem http://example.org/cs", "supplements http://example.org/cs", "CodeSystem http://example.org/cs|1.0", "supplements http://example.org/cs|1.0",
+      "CodeSystem http://snomed.info/sct", "supplements http://snomed.info/sct", "ValueSet http://example.org/c"), new ArrayList<>(deps.keySet()));
+    assertEquals(cache.contentDigest(a), deps.get("ValueSet http://example.org/a"));
+    assertEquals(cache.contentDigest(cs), deps.get("CodeSystem http://example.org/cs"));
+    assertEquals(cache.contentDigest(supp), deps.get("CodeSystem http://example.org/supp"));
+    assertNotEquals(TerminologyCache.ABSENT, deps.get("supplements http://example.org/cs"));
+    assertEquals(TerminologyCache.NO_CONTENT, deps.get("CodeSystem http://snomed.info/sct"));
+    assertEquals(TerminologyCache.ABSENT, deps.get("supplements http://snomed.info/sct"));
+    assertEquals(TerminologyCache.FAILED, deps.get("ValueSet http://example.org/c"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"system-version", "force-system-version", "check-system-version"})
+  void testExpansionDependenciesHaveThePinnedVersion(String param) throws IOException {
+    context.initTxCache(new TerminologyCache(new Object(), null, context));
+    ValueSet vs = new ValueSet();
+    vs.getCompose().addInclude().setSystem("http://example.org/cs");
+    Parameters p = new Parameters();
+    p.addParameter(param, new CanonicalType("http://example.org/cs|1.0"));
+
+    Map<String, String> deps = context.findExpansionDependencies(vs, p);
+    assertTrue(deps.containsKey("CodeSystem http://example.org/cs|1.0"), deps.toString());
+    assertTrue(deps.containsKey("supplements http://example.org/cs|1.0"), deps.toString());
+  }
+
+  @Test
+  void testExpansionDependenciesHaveThePinnedImport() throws IOException {
+    // the local expander imports the version default-valueset-version pins the ValueSet to; a pin without a value is
+    // left to the expansion to report
+    context.initTxCache(new TerminologyCache(new Object(), null, context));
+    ValueSet vs = new ValueSet();
+    vs.getCompose().addInclude().addValueSet("http://example.org/b");
+    Parameters p = new Parameters();
+    p.addParameter().setName("default-valueset-version");
+    p.addParameter("default-valueset-version", new CanonicalType("http://example.org/b|1"));
+
+    assertEquals(List.of("ValueSet http://example.org/b", "ValueSet http://example.org/b|1"), new ArrayList<>(context.findExpansionDependencies(vs, p).keySet()));
+  }
+
+  @Test
+  void testValidationDependencies() throws IOException {
+    // the code is checked against its code system, at the version the coding names, whether or not the ValueSet names it
+    context.initTxCache(new TerminologyCache(new Object(), null, context));
+    ValueSet vs = new ValueSet();
+    vs.getCompose().addInclude().setSystem("http://example.org/other");
+
+    assertEquals(List.of("CodeSystem http://example.org/other", "supplements http://example.org/other", "CodeSystem http://example.org/cs", "supplements http://example.org/cs",
+        "CodeSystem http://example.org/cs|1.0", "supplements http://example.org/cs|1.0"),
+      new ArrayList<>(context.findValidationDependencies(vs, List.of(new Coding("http://example.org/cs", "a", null).setVersion("1.0"))).keySet()));
+    assertEquals(List.of("CodeSystem http://example.org/cs", "supplements http://example.org/cs"),
+      new ArrayList<>(context.findValidationDependencies(null, List.of(new Coding("http://example.org/cs", "a", null), new Coding(null, "a", null))).keySet()));
+  }
+
+  private ValueSetExpansionOutcome lookUp(TerminologyCache cache, ValueSet vs) {
+    return cache.getExpansion(cache.generateExpandToken(vs, new ExpansionOptions().withHierarchical(true)));
+  }
+
+  /**
+   * With a real cache: an answer is dropped when the context loads a different version of something it depended on,
+   * and kept when what is loaded is the same
+   */
+  /** a new token each time, as the context makes one for each request */
+  private void storeExpansion(TerminologyCache cache, ValueSet vs) {
+    CacheToken token = cache.generateExpandToken(vs, new ExpansionOptions().withHierarchical(true));
+    token.setDependencies(() -> context.findExpansionDependencies(vs, null));
+    cache.cacheExpansion(token, new ValueSetExpansionOutcome(vs.copy(Base.COPY_DATA)), true);
+  }
+
+  @Test
+  void testLoadingAChangedCodeSystemOrSupplementInvalidates() throws IOException {
+    TerminologyCache cache = new TerminologyCache(new Object(), null, context);
+    context.initTxCache(cache);
+    CodeSystem cs = codeSystem("http://example.org/cs", "A");
+    context.cacheResource(cs);
+    ValueSet vs = new ValueSet();
+    vs.setUrl(DUMMY_URL);
+    vs.setVersion("1");
+    vs.getCompose().addInclude().setSystem("http://example.org/cs");
+    storeExpansion(cache, vs);
+    assertNotNull(lookUp(cache, vs));
+
+    // loaded again, unchanged
+    context.setAllowLoadingDuplicates(true);
+    context.cacheResource(codeSystem("http://example.org/cs", "A"));
+    assertNotNull(lookUp(cache, vs));
+
+    // a supplement is added
+    CodeSystem supp = supplement("http://example.org/supp", "http://example.org/cs", "A");
+    context.cacheResource(supp);
+    assertNull(lookUp(cache, vs));
+
+    storeExpansion(cache, vs);
+    assertNotNull(lookUp(cache, vs));
+    // the supplement is edited
+    context.dropResource(supp);
+    context.cacheResource(supplement("http://example.org/supp", "http://example.org/cs", "A changed"));
+    assertNull(lookUp(cache, vs));
+
+    storeExpansion(cache, vs);
+    // the code system is edited
+    context.dropResource(cs);
+    context.cacheResource(codeSystem("http://example.org/cs", "A changed"));
+    assertNull(lookUp(cache, vs));
+
+    storeExpansion(cache, vs);
+    // the code system is dropped
+    context.dropResource(cs);
+    assertNull(lookUp(cache, vs));
+  }
+
+  @Test
+  void testLoadingAChangedValueSetInvalidates() throws IOException {
+    // the key of a ValueSet with a version is its url and version, so an edit that keeps the version must invalidate
+    TerminologyCache cache = new TerminologyCache(new Object(), null, context);
+    context.initTxCache(cache);
+    ValueSet vs = new ValueSet();
+    vs.setId("vs");
+    vs.setUrl(DUMMY_URL);
+    vs.setVersion("1");
+    vs.getCompose().addInclude().setSystem("http://example.org/cs").addConcept().setCode("a");
+    context.cacheResource(vs);
+    storeExpansion(cache, vs);
+
+    ValueSet same = vs.copy(Base.COPY_DATA);
+    same.setTitle("A new title");
+    context.setAllowLoadingDuplicates(true);
+    context.cacheResource(same);
+    assertNotNull(lookUp(cache, same));
+
+    ValueSet edited = vs.copy(Base.COPY_DATA);
+    edited.getCompose().getIncludeFirstRep().addConcept().setCode("b");
+    context.dropResource(same);
+    context.cacheResource(edited);
+    assertNull(lookUp(cache, edited));
+  }
+
+  @Test
+  void testTxCacheHasAGetter() throws IOException {
+    TerminologyCache cache = new TerminologyCache(new Object(), null, context);
+    context.initTxCache(cache);
+    assertSame(cache, context.getTxCache());
+  }
+
+  @Test
+  void testWhatIsLoadedBeforeTheCacheIsGivenIsNotCompared(@TempDir java.nio.file.Path folder) throws IOException {
+    // core has its own copy of a THO code system, and is loaded before the context is given its cache folder; the
+    // answers are checked when THO's copy is loaded
+    ValueSet vs = new ValueSet();
+    vs.setUrl(DUMMY_URL);
+    vs.setVersion("1");
+    vs.getCompose().addInclude().setSystem("http://example.org/cs");
+    context.setAllowLoadingDuplicates(true);
+    context.cacheResource(codeSystem("http://example.org/cs", "THO"));
+    TerminologyCache cache = new TerminologyCache(new Object(), folder.toString(), context);
+    context.initTxCache(cache);
+    storeExpansion(cache, vs);
+    cache.unload();
+
+    // the next run
+    context.cacheResource(codeSystem("http://example.org/cs", "core"));
+    TerminologyCache next = new TerminologyCache(new Object(), folder.toString(), context);
+    context.initTxCache(next);
+    assertNotNull(lookUp(next, vs));
+    context.cacheResource(codeSystem("http://example.org/cs", "THO"));
+    assertNotNull(lookUp(next, vs));
+    context.cacheResource(codeSystem("http://example.org/cs", "THO, edited"));
+    assertNull(lookUp(next, vs));
+  }
+
+  @Test
+  void testBatchValidationSeesAnEditMadeWhileItIsWorkedOut() throws IOException {
+    TerminologyCache cache = new TerminologyCache(new Object(), null, context);
+    context.initTxCache(cache);
+    CodeSystem cs = codeSystem("http://example.org/cs", "A");
+    context.cacheResource(cs);
+    ValueSet vs = new ValueSet();
+    vs.setUrl(DUMMY_URL);
+    vs.setVersion("1");
+    vs.getCompose().addInclude().setSystem("http://example.org/cs");
+    AtomicInteger validated = new AtomicInteger();
+    Mockito.doAnswer(invocation -> {
+      if (validated.incrementAndGet() == 1) {
+        context.dropResource(cs);
+        context.cacheResource(codeSystem("http://example.org/cs", "A changed"));
+      }
+      return createdValidationResult;
+    }).when(valueSetCheckerSimple).validateCode(eq("Coding"), any(Coding.class));
+    Mockito.doReturn(valueSetCheckerSimple).when(context).constructValueSetCheckerSimple(any(), any());
+
+    for (int i = 0; i < 2; i++) {
+      List<CodingValidationRequest> codes = List.of(new CodingValidationRequest(new Coding("http://example.org/other", "a", null)));
+      context.validateCodeBatch(ValidationOptions.defaults(), codes, vs, false);
+      assertSame(createdValidationResult, codes.get(0).getResult());
+    }
+    // it wasn't known which code system the first answer used, so it wasn't stored
+    assertEquals(2, validated.get());
   }
 
   private static OperationOutcome serverError(OperationOutcome.IssueType type, String text) {
@@ -905,9 +1155,35 @@ public class BaseWorkerContextTests {
    * With a real cache: a failed $expand is answered from the cache for the rest of the run. A new cache on the same
    * folder (the next run) has it only if it was the server's answer.
    */
-  private void expandTwiceThenReload(Exception failure, boolean expectReloaded, java.nio.file.Path folder, Expansion expansion,
-                                     java.util.function.Function<TerminologyCache, CacheToken> token) throws IOException {
-    TerminologyCache cache = new TerminologyCache(new Object(), folder.toString(), context);
+  /** a real cache that records the expansion keys the context makes (with the expansion parameters), to look up what it cached */
+  private static class RecordingCache extends TerminologyCache {
+    private final List<CacheToken> expandTokens = new ArrayList<>();
+
+    RecordingCache(Object lock, String folder, org.hl7.fhir.services.context.IWorkerContext context) throws IOException {
+      super(lock, folder, context);
+    }
+
+    @Override
+    public CacheToken generateExpandToken(ValueSet vs, ExpansionOptions options, Parameters parameters) {
+      CacheToken t = super.generateExpandToken(vs, options, parameters);
+      expandTokens.add(t);
+      return t;
+    }
+
+    @Override
+    public CacheToken generateExpandToken(String url, ExpansionOptions options, Parameters parameters) {
+      CacheToken t = super.generateExpandToken(url, options, parameters);
+      expandTokens.add(t);
+      return t;
+    }
+
+    CacheToken lastExpandToken() {
+      return expandTokens.get(expandTokens.size() - 1);
+    }
+  }
+
+  private void expandTwiceThenReload(Exception failure, boolean expectReloaded, java.nio.file.Path folder, Expansion expansion) throws IOException {
+    RecordingCache cache = new RecordingCache(new Object(), folder.toString(), context);
     context.initTxCache(cache);
     Mockito.doThrow(failure).when(terminologyClient).expandValueset(any(), any(Parameters.class));
 
@@ -919,7 +1195,7 @@ public class BaseWorkerContextTests {
     cache.save();
 
     TerminologyCache next = new TerminologyCache(new Object(), folder.toString(), context);
-    ValueSetExpansionOutcome reloaded = next.getExpansion(token.apply(next));
+    ValueSetExpansionOutcome reloaded = next.getExpansion(cache.lastExpandToken());
     if (expectReloaded) {
       assertNotNull(reloaded);
       assertEquals(res.getError(), reloaded.getError());
@@ -937,8 +1213,7 @@ public class BaseWorkerContextTests {
     vs.setCompose(new ValueSet.ValueSetComposeComponent());
     vs.getCompose().setInactive(true);
     vs.getCompose().getIncludeList().add(inc);
-    expandTwiceThenReload(failure, expectReloaded, folder, () -> context.expandVS(null, inc, true, false),
-      cache -> cache.generateExpandToken(vs, new ExpansionOptions().withHierarchical(true)));
+    expandTwiceThenReload(failure, expectReloaded, folder, () -> context.expandVS(null, inc, true, false));
   }
 
   @ParameterizedTest
@@ -965,8 +1240,7 @@ public class BaseWorkerContextTests {
     context.getTerminologyClientManager().setMasterClient(terminologyClient, null);
     context.setExpansionParameters(new AtomicReference<>(new Parameters()));
     ExpansionOptions opt = new ExpansionOptions().withCacheOk(true);
-    expandTwiceThenReload(failure, expectReloaded, folder, () -> context.expandVS(opt, DUMMY_URL),
-      cache -> cache.generateExpandToken(DUMMY_URL, opt));
+    expandTwiceThenReload(failure, expectReloaded, folder, () -> context.expandVS(opt, DUMMY_URL));
   }
 
   @ParameterizedTest
@@ -995,7 +1269,7 @@ public class BaseWorkerContextTests {
     try {
       // before the real cache, which can't save the mock's capabilities
       context.getTerminologyClientManager().setMasterClient(terminologyClient, "http://tx-registry.example.org");
-      TerminologyCache cache = new TerminologyCache(new Object(), folder.toString(), context);
+      RecordingCache cache = new RecordingCache(new Object(), folder.toString(), context);
       context.initTxCache(cache);
       context.setExpansionParameters(new AtomicReference<>(new Parameters()));
       ExpansionOptions opt = new ExpansionOptions().withCacheOk(true);
@@ -1005,7 +1279,7 @@ public class BaseWorkerContextTests {
       assertSame(res, context.expandVS(opt, DUMMY_URL));
       cache.save();
       TerminologyCache next = new TerminologyCache(new Object(), folder.toString(), context);
-      assertNull(next.getExpansion(next.generateExpandToken(DUMMY_URL, opt)));
+      assertNull(next.getExpansion(cache.lastExpandToken()));
     } finally {
       org.hl7.fhir.utilities.http.ManagedWebAccess.setAccessPolicy(policy);
     }
@@ -1031,7 +1305,7 @@ public class BaseWorkerContextTests {
       String registry = "http://localhost:" + registryServer.getAddress().getPort();
       // before the real cache, which can't save the mock's capabilities
       context.getTerminologyClientManager().setMasterClient(terminologyClient, registry);
-      TerminologyCache cache = new TerminologyCache(new Object(), folder.toString(), context);
+      RecordingCache cache = new RecordingCache(new Object(), folder.toString(), context);
       context.initTxCache(cache);
       context.setExpansionParameters(new AtomicReference<>(new Parameters()));
       ExpansionOptions opt = new ExpansionOptions().withCacheOk(true);
@@ -1040,7 +1314,7 @@ public class BaseWorkerContextTests {
       assertEquals(TerminologyServiceErrorClass.RESOURCE_UNSUPPORTED, res.getErrorClass(), res.getError());
       cache.save();
       TerminologyCache next = new TerminologyCache(new Object(), folder.toString(), context);
-      ValueSetExpansionOutcome reloaded = next.getExpansion(next.generateExpandToken(DUMMY_URL, opt));
+      ValueSetExpansionOutcome reloaded = next.getExpansion(cache.lastExpandToken());
       assertNotNull(reloaded);
       assertEquals(TerminologyServiceErrorClass.RESOURCE_UNSUPPORTED, reloaded.getErrorClass());
     } finally {
@@ -1061,7 +1335,7 @@ public class BaseWorkerContextTests {
   void testExpandUrlNoServerIsForThisRun(@TempDir java.nio.file.Path folder) throws IOException {
     // no terminology server at all: NOSERVICE, so it is asked again next run
     BaseWorkerContext ctx = getBaseWorkerContext();
-    TerminologyCache cache = new TerminologyCache(new Object(), folder.toString(), ctx);
+    RecordingCache cache = new RecordingCache(new Object(), folder.toString(), ctx);
     ctx.initTxCache(cache);
     ctx.setExpansionParameters(new AtomicReference<>(new Parameters()));
     ExpansionOptions opt = new ExpansionOptions().withCacheOk(true);
@@ -1070,7 +1344,7 @@ public class BaseWorkerContextTests {
     assertEquals(TerminologyServiceErrorClass.NOSERVICE, res.getErrorClass(), res.getError());
     cache.save();
     TerminologyCache next = new TerminologyCache(new Object(), folder.toString(), ctx);
-    assertNull(next.getExpansion(next.generateExpandToken(DUMMY_URL, opt)));
+    assertNull(next.getExpansion(cache.lastExpandToken()));
   }
 
   private void expandValueSetTwiceThenReload(Exception failure, boolean expectReloaded, java.nio.file.Path folder) throws IOException {
@@ -1081,8 +1355,7 @@ public class BaseWorkerContextTests {
     ExpansionOptions opt = new ExpansionOptions().withHierarchical(true).withCacheOk(true);
     // there's no local code system, so the include is server side: the whole value set goes straight to the
     // server, without trying to expand it locally first (fhir-ig-publisher#1469)
-    expandTwiceThenReload(failure, expectReloaded, folder, () -> context.expandVS(opt, vs, new Parameters(), false),
-      cache -> cache.generateExpandToken(vs, opt));
+    expandTwiceThenReload(failure, expectReloaded, folder, () -> context.expandVS(opt, vs, new Parameters(), false));
     Mockito.verify(context, Mockito.never()).constructValueSetExpanderSimple(any(ValidationOptions.class));
   }
 
@@ -1237,6 +1510,182 @@ public class BaseWorkerContextTests {
     Mockito.verify(terminologyCache).getCodeSystem(canonical);
   }
 
+  /**
+   * A ValueSet names a supplement in valueset-supplement and includes SNOMED CT codes, which are expanded on the
+   * server. When that include comes from the tx cache, the supplement has to be marked as seen just as a server
+   * answer marks it, or the local expansion fails with "Required supplement not found".
+   */
+  @Test
+  void cachedIncludeExpansionSeesRequiredSupplement() throws Exception {
+    assertCachedIncludeSeesSupplement("http://snomed.info/sct", new Parameters());
+  }
+
+  /** a supplement to one SNOMED CT edition is found through the system-version the expansion parameters pin */
+  @Test
+  void cachedIncludeExpansionSeesSupplementToPinnedVersion() throws Exception {
+    String edition = "http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20250101";
+    Parameters params = new Parameters();
+    params.addParameter("system-version", new CanonicalType(edition));
+    assertCachedIncludeSeesSupplement(edition, params);
+  }
+
+  /**
+   * The supplement is to a version of SNOMED CT that the include names, but the server is only sent the supplements of
+   * the code system as resolved without a version, by url, or by the version the parameters fix. So it isn't seen with
+   * a cached answer either, and is reported as missing
+   */
+  @Test
+  void cachedIncludeDoesNotSeeSupplementThatIsNotSent() throws Exception {
+    String version = "http://snomed.info/sct/900000000000207008/version/20250101";
+    ValueSetExpansionOutcome res = expandWithCachedInclude("http://snomed.info/sct|" + version, new Parameters(), version);
+    assertNotNull(res.getError());
+    assertTrue(res.getError().contains("http://example.org/fhir/CodeSystem/sct-supplement"), res.getError());
+  }
+
+  /**
+   * The include takes SNOMED CT codes that are also in a value set it imports, which draws on LOINC. The server is sent
+   * the imported value set and the LOINC supplement with it, so a cached answer has to see the LOINC supplement too
+   */
+  @Test
+  void cachedIncludeSeesSupplementSentWithItsImport() throws Exception {
+    String sct = "http://snomed.info/sct";
+    String loinc = "http://loinc.org";
+    String supplementUrl = "http://example.org/fhir/CodeSystem/loinc-supplement";
+    SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder(ModelContext.fullCoreContext()).fromNothing();
+    ctxt.setExpansionParameters(new Parameters());
+    TerminologyCache cache = new TerminologyCache(new Object(), null, ctxt);
+    ctxt.initTxCache(cache);
+    ctxt.cacheResource(supplement(supplementUrl, loinc, "A"));
+    ValueSet imported = new ValueSet();
+    imported.setUrl("http://example.org/fhir/ValueSet/loinc-codes").setVersion("0.1").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    imported.getCompose().setInactive(true).addInclude().setSystem(loinc).addConcept().setCode("8867-4");
+    ctxt.cacheResource(imported);
+
+    ValueSet vs = new ValueSet();
+    vs.setUrl("http://example.org/fhir/ValueSet/uses-supplement").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    vs.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType(supplementUrl));
+    vs.getCompose().setInactive(true).addInclude().setSystem(sct).addValueSet(imported.getUrl());
+
+    // the server answers for both includes, as an earlier build left them in the tx cache
+    cacheIncludeAnswer(cache, imported.getCompose().getIncludeFirstRep(), loinc, "8867-4");
+    cacheIncludeAnswer(cache, vs.getCompose().getIncludeFirstRep(), sct, "22298006");
+
+    ValueSetExpansionOutcome res = ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs);
+    assertNull(res.getError());
+  }
+
+  /**
+   * The supplements an include is sent with, through the value sets it imports: one an imported value set names (to a
+   * version of LOINC that isn't loaded, so its code system doesn't find it), one to a system an import excludes from,
+   * and an import cycle
+   */
+  @Test
+  void supplementsSentWithFollowImports() throws Exception {
+    SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder(ModelContext.fullCoreContext()).fromNothing();
+    ctxt.setExpansionParameters(new Parameters());
+    CodeSystem loincSupplement = supplement("http://example.org/fhir/CodeSystem/loinc-280", "http://loinc.org|2.80", "A");
+    CodeSystem ucumSupplement = supplement("http://example.org/fhir/CodeSystem/ucum-supplement", "http://unitsofmeasure.org", "A");
+    ctxt.cacheResource(loincSupplement);
+    ctxt.cacheResource(ucumSupplement);
+    ValueSet a = new ValueSet();
+    a.setUrl("http://example.org/fhir/ValueSet/a").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    a.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType(loincSupplement.getUrl()));
+    a.getCompose().addInclude().addValueSet("http://example.org/fhir/ValueSet/b");
+    ValueSet b = new ValueSet();
+    b.setUrl("http://example.org/fhir/ValueSet/b").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    b.getCompose().addInclude().addValueSet(a.getUrl());
+    b.getCompose().addExclude().setSystem("http://unitsofmeasure.org");
+    ctxt.cacheResource(a);
+    ctxt.cacheResource(b);
+
+    ValueSet.ConceptSetComponent inc = new ValueSet.ConceptSetComponent().setSystem("http://snomed.info/sct").addValueSet(a.getUrl());
+    Set<String> sent = new HashSet<>();
+    for (CodeSystem supp : ctxt.getSupplementsSentWith(inc)) {
+      sent.add(supp.getUrl());
+    }
+    assertEquals(Set.of(loincSupplement.getUrl(), ucumSupplement.getUrl()), sent);
+  }
+
+  private void cacheIncludeAnswer(TerminologyCache cache, ValueSet.ConceptSetComponent inc, String system, String code) {
+    ValueSet include = new ValueSet();
+    include.setStatus(Enumerations.PublicationStatus.ACTIVE);
+    include.getCompose().setInactive(true).getIncludeList().add(inc.copy(Base.COPY_ALL));
+    ValueSet answer = new ValueSet();
+    answer.getExpansion().setTotal(1).addContains().setSystem(system).setCode(code);
+    cache.cacheExpansion(cache.generateExpandToken(include, new ExpansionOptions().withHierarchical(false)), new ValueSetExpansionOutcome(answer), false);
+  }
+
+  private void assertCachedIncludeSeesSupplement(String supplementTarget, Parameters expansionParameters) throws Exception {
+    ValueSetExpansionOutcome res = expandWithCachedInclude(supplementTarget, expansionParameters, null);
+    assertNull(res.getError());
+    assertEquals("22298006", res.getValueset().getExpansion().getContainsFirstRep().getCode());
+  }
+
+  private ValueSetExpansionOutcome expandWithCachedInclude(String supplementTarget, Parameters expansionParameters, String includeVersion) throws Exception {
+    String sct = "http://snomed.info/sct";
+    String supplementUrl = "http://example.org/fhir/CodeSystem/sct-supplement";
+    SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder(ModelContext.fullCoreContext()).fromNothing();
+    ctxt.setExpansionParameters(expansionParameters);
+    TerminologyCache cache = new TerminologyCache(new Object(), null, ctxt);
+    ctxt.initTxCache(cache);
+    CodeSystem supplement = new CodeSystem();
+    supplement.setUrl(supplementUrl).setVersion("0.1").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    supplement.setContent(Enumerations.CodeSystemContentMode.SUPPLEMENT).setSupplements(supplementTarget);
+    ctxt.cacheResource(supplement);
+
+    ValueSet vs = new ValueSet();
+    vs.setUrl("http://example.org/fhir/ValueSet/uses-supplement").setStatus(Enumerations.PublicationStatus.ACTIVE);
+    vs.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType(supplementUrl));
+    vs.getCompose().setInactive(true).addInclude().setSystem(sct).setVersion(includeVersion).addConcept().setCode("22298006");
+
+    // the include's server answer, as an earlier build left it in the tx cache
+    ValueSet include = new ValueSet();
+    include.setStatus(Enumerations.PublicationStatus.ACTIVE);
+    include.getCompose().setInactive(true).getIncludeList().add(vs.getCompose().getIncludeFirstRep().copy(Base.COPY_ALL));
+    ValueSet answer = new ValueSet();
+    answer.getExpansion().setTotal(1).addContains().setSystem(sct).setCode("22298006").setDisplay("Myocardial infarction");
+    cache.cacheExpansion(cache.generateExpandToken(include, new ExpansionOptions().withHierarchical(false)), new ValueSetExpansionOutcome(answer), false);
+
+    ValueSetExpansionOutcome res = ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs);
+    // the supplements are collected in a copy, not in the context's expansion parameters
+    assertFalse(ctxt.getExpansionParameters().hasParameter("tx-resource"));
+    return res;
+  }
+
+  /** an edited supplement drops the cached includes of the system it supplements, and only those */
+  @Test
+  void changedSupplementClearsCachedIncludeOfItsSystem() throws Exception {
+    String sct = "http://snomed.info/sct";
+    String supplementUrl = "http://example.org/fhir/CodeSystem/sct-supplement";
+    SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder(ModelContext.fullCoreContext()).fromNothing();
+    TerminologyCache cache = new TerminologyCache(new Object(), null, ctxt);
+    ctxt.initTxCache(cache);
+    CodeSystem supplement = supplement(supplementUrl, sct, "A");
+    ctxt.cacheResource(supplement);
+    CacheToken sctInclude = cacheInclude(ctxt, cache, sct, "22298006");
+    CacheToken loincInclude = cacheInclude(ctxt, cache, "http://loinc.org", "8867-4");
+
+    ctxt.dropResource(supplement);
+    ctxt.cacheResource(supplement(supplementUrl, sct, "A changed"));
+
+    assertNull(cache.getExpansion(sctInclude));
+    assertNotNull(cache.getExpansion(loincInclude));
+  }
+
+  /** an include's server answer, cached as the context caches it */
+  private CacheToken cacheInclude(SimpleWorkerContext ctxt, TerminologyCache cache, String system, String code) {
+    ValueSet include = new ValueSet();
+    include.setStatus(Enumerations.PublicationStatus.ACTIVE);
+    include.getCompose().setInactive(true).addInclude().setSystem(system).addConcept().setCode(code);
+    CacheToken token = cache.generateExpandToken(include, new ExpansionOptions().withHierarchical(false));
+    token.setDependencies(() -> ctxt.findExpansionDependencies(include, ctxt.getExpansionParameters()));
+    ValueSet answer = new ValueSet();
+    answer.getExpansion().setTotal(1).addContains().setSystem(system).setCode(code);
+    cache.cacheExpansion(token, new ValueSetExpansionOutcome(answer), false);
+    assertNotNull(cache.getExpansion(token));
+    return token;
+  }
+
   @Test
   void externalLookupAnswerIsPersisted() {
     // the lookups didn't fail, so their 'not found' is kept for later runs
@@ -1298,6 +1747,7 @@ public class BaseWorkerContextTests {
     // the local expansion comes to nothing, so the server is asked
     Mockito.doReturn(expectedExpansionResult).when(valueSetExpanderSimple).expand(eq(vs), any());
     Mockito.doReturn(valueSetExpanderSimple).when(context).constructValueSetExpanderSimple(any());
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateExpandToken(eq(vs), any(), any(Parameters.class));
     return vs;
   }
 
@@ -1419,6 +1869,57 @@ public class BaseWorkerContextTests {
       assertNull(sent.get(2).version);
       assertEquals("cid-2", tc.getCacheId());
       assertTrue(tc.isValueSetCached(vs));
+    } finally {
+      TerminologyClientContext.setCanUseCacheId(false);
+      TerminologyClientContext.setAllowNonConformantServers(false);
+    }
+  }
+
+  // ---- value sets that import each other --------------------------------------------------------
+
+  /** a value set, in version 1, that imports another */
+  private static ValueSet importing(String url, String imported) {
+    ValueSet vs = new ValueSet();
+    vs.setUrl(url);
+    vs.setVersion("1");
+    vs.getCompose().addInclude().addValueSet(imported);
+    return vs;
+  }
+
+  /** the tx-resources a request sends, by versioned url */
+  private static List<String> txResources(Parameters pin) {
+    List<String> res = new ArrayList<>();
+    for (Parameters.ParametersParameterComponent p : pin.getParameters("tx-resource")) {
+      res.add(((CanonicalResource) p.getResource()).getVUrl());
+    }
+    return res;
+  }
+
+  /**
+   * A value set the server holds goes by reference, so it isn't in the request to stop the walk of what the request
+   * depends on: with A and B importing each other and both held, building the request recursed until the stack
+   * overflowed. Not held, each is sent once, as before
+   */
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void testValueSetsThatImportEachOtherAreWalkedOnce(boolean held) throws IOException {
+    TerminologyClientContext.setAllowNonConformantServers(true);
+    TerminologyClientContext.setCanUseCacheId(true);
+    try {
+      TerminologyClientContext tc = masterWithCache(true);
+      ValueSet a = importing("http://example.org/ValueSet/a", "http://example.org/ValueSet/b");
+      ValueSet b = importing("http://example.org/ValueSet/b", "http://example.org/ValueSet/a");
+      context.cacheResource(a);
+      context.cacheResource(b);
+      if (held) {
+        tc.addToCache(a);
+        tc.addToCache(b);
+      }
+      Parameters pin = new Parameters();
+      context.addServerValidationParameters(null, tc, importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a"), pin,
+        new ValidationOptions(FhirPublication.fromCode(context.getFHIRVersion())));
+
+      assertEquals(held ? List.of() : List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
     } finally {
       TerminologyClientContext.setCanUseCacheId(false);
       TerminologyClientContext.setAllowNonConformantServers(false);

@@ -31,19 +31,16 @@ package org.hl7.fhir.r5.model;
 
 // Generated on Thu, Mar 23, 2023 19:59+1100 for FHIR v5.0.0
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.r5.model.Enumerations.*;
-import org.hl7.fhir.instance.model.api.IBaseDatatypeElement;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.instance.model.api.ICompositeType;
 import ca.uhn.fhir.model.api.annotation.Child;
-import ca.uhn.fhir.model.api.annotation.ChildOrder;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.Description;
-import ca.uhn.fhir.model.api.annotation.Block;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.instance.model.api.ICompositeType;
+import org.hl7.fhir.r5.model.Enumerations.*;
+import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * CodeableConcept Type: A concept that may be defined by a formal reference to a terminology or ontology or may be provided by text.
@@ -375,8 +372,6 @@ public boolean hasCoding(String system, String code) {
     for (Coding c : l.getCoding()) {
       boolean done = false;
       for (Coding t : r.getCoding()) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean codesMatch = t.matches(c);
         if (codesMatch) {
           handled.add(t);
@@ -406,8 +401,6 @@ public boolean hasCoding(String system, String code) {
     CodeableConcept res = new CodeableConcept();
     for (Coding c : l.getCoding()) {
       for (Coding t : r.getCoding()) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean codesMatch = t.matches(c);
         if (codesMatch) {
           res.getCoding().add(Coding.intersect(c, t));
@@ -441,4 +434,3 @@ public boolean hasCoding(String system, String code) {
 // end addition
 
 }
-

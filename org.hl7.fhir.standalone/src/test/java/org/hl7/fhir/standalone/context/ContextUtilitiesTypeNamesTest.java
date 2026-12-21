@@ -1,19 +1,5 @@
 package org.hl7.fhir.standalone.context;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.io.IOException;
-import java.util.Collection;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
-import java.util.stream.Stream;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.Enumerations.FHIRVersion;
@@ -29,6 +15,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import java.io.IOException;
+import java.util.Collection;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ContextUtilitiesTypeNamesTest {
 
@@ -79,12 +79,10 @@ class ContextUtilitiesTypeNamesTest {
   }
 
   static Stream<Arguments> lookups() {
-    // both copies of ContextUtilities, and whether the names are limited to the context's FHIR version
+    // the ContextUtilities type name lookups, and whether the names are limited to the context's FHIR version
     return Stream.of(
       Arguments.of("services getTypeNames", (Function<SimpleWorkerContext, Collection<String>>) c -> new org.hl7.fhir.services.context.ContextUtilities(c).getTypeNames(), false),
-      Arguments.of("services getTypeNameSet", (Function<SimpleWorkerContext, Collection<String>>) c -> new org.hl7.fhir.services.context.ContextUtilities(c).getTypeNameSet(), true),
-      Arguments.of("standalone getTypeNames", (Function<SimpleWorkerContext, Collection<String>>) c -> new org.hl7.fhir.standalone.context.ContextUtilities(c).getTypeNames(), false),
-      Arguments.of("standalone getTypeNameSet", (Function<SimpleWorkerContext, Collection<String>>) c -> new org.hl7.fhir.standalone.context.ContextUtilities(c).getTypeNameSet(), true));
+      Arguments.of("services getTypeNameSet", (Function<SimpleWorkerContext, Collection<String>>) c -> new org.hl7.fhir.services.context.ContextUtilities(c).getTypeNameSet(), true));
   }
 
   @ParameterizedTest(name = "{0}")

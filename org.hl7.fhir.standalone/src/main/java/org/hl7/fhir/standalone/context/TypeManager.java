@@ -1,12 +1,11 @@
 package org.hl7.fhir.standalone.context;
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.context.CanonicalResourceProxy;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
+import org.hl7.fhir.services.context.CanonicalResourceProxy;
 import org.hl7.fhir.utilities.UserDataNames;
-
 import org.hl7.fhir.utilities.Utilities;
 
 import java.util.*;

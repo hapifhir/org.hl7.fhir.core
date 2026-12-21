@@ -8,17 +8,17 @@ import org.hl7.fhir.convertors.loaders.loaderRN.R4ToRNLoader;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.services.comparison.*;
 import org.hl7.fhir.services.comparison.CapabilityStatementComparer.CapabilityStatementComparison;
 import org.hl7.fhir.services.comparison.CodeSystemComparer.CodeSystemComparison;
 import org.hl7.fhir.services.comparison.StructureDefinitionComparer.ProfileComparison;
 import org.hl7.fhir.services.comparison.ValueSetComparer.ValueSetComparison;
+import org.hl7.fhir.services.comparison.*;
 import org.hl7.fhir.services.conformance.profile.BindingResolution;
 import org.hl7.fhir.services.conformance.profile.ProfileKnowledgeProvider;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
@@ -61,8 +61,8 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
 import java.util.stream.Stream;
+import java.util.*;
 
 
 public class ComparisonTests {

@@ -1,8 +1,8 @@
 package org.hl7.fhir.utilities;
 
-import javax.xml.transform.URIResolver;
-
 import org.hl7.fhir.utilities.xslt.XsltURIResolver;
+
+import javax.xml.transform.URIResolver;
 
 /**
  * Kept so that existing source and compiled clients continue to work. Behaves exactly like

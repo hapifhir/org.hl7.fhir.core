@@ -1,23 +1,20 @@
 package org.hl7.fhir.r4b.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-
-import org.apache.poi.hssf.record.chart.DatRecord;
-import org.hl7.fhir.r4b.model.DateTimeType;
 import org.hl7.fhir.r4b.model.DateType;
-import org.hl7.fhir.r4b.model.DomainResource;
 import org.hl7.fhir.r4b.model.HumanName;
 import org.hl7.fhir.r4b.model.HumanName.NameUse;
 import org.hl7.fhir.r4b.model.Identifier;
 import org.hl7.fhir.r4b.model.Identifier.IdentifierUse;
 import org.hl7.fhir.r4b.model.Patient;
 import org.hl7.fhir.r4b.model.Resource;
-import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.BaseWrapper;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.PropertyWrapper;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.ResourceWrapper;
+import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 
 /**
  * Rendering framework:

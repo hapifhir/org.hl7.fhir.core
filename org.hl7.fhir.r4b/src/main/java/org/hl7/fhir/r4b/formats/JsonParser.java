@@ -32,15 +32,15 @@ package org.hl7.fhir.r4b.formats;
 
 // Generated on Mon, Jun 13, 2022 17:19+0300 for FHIR v4.3.0
 
-import org.hl7.fhir.r4b.model.*;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.xhtml.XhtmlNode;
-import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.json.JsonTrackingParser.PresentedBigDecimal;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.r4b.model.*;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.json.JsonTrackingParser.PresentedBigDecimal;
+import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
 import java.io.IOException;
 
 public class JsonParser extends JsonParserBase {

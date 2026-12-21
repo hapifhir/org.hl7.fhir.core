@@ -33,11 +33,11 @@ package org.hl7.fhir.dstu2.model;
  * Primitive type "date" in FHIR: any day in a gregorian calendar
  */
 
-import java.util.Date;
-import java.util.TimeZone;
-
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+
+import java.util.Date;
+import java.util.TimeZone;
 
 /**
  * Represents a FHIR date datatype. Valid precisions values for this type are:

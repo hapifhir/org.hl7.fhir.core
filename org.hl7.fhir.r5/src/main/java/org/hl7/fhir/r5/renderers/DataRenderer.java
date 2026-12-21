@@ -1,21 +1,6 @@
 package org.hl7.fhir.r5.renderers; 
 
-import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
-import static java.time.temporal.ChronoField.YEAR;
-
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.text.NumberFormat;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
-import java.time.format.FormatStyle;
-import java.time.format.SignStyle;
-import java.util.Currency;
-import java.util.List;
-
+import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -51,10 +36,8 @@ import org.hl7.fhir.r5.terminologies.JurisdictionUtilities;
 import org.hl7.fhir.r5.terminologies.NamingSystemUtilities;
 import org.hl7.fhir.r5.terminologies.utilities.SnomedUtilities;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
-
-import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
@@ -64,7 +47,21 @@ import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum; 
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.text.NumberFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.FormatStyle;
+import java.time.format.SignStyle;
+import java.util.Currency;
+import java.util.List;
+
+import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
+import static java.time.temporal.ChronoField.YEAR;
 
 
 public class DataRenderer extends Renderer implements CodeResolver { 
@@ -129,8 +126,6 @@ public class DataRenderer extends Renderer implements CodeResolver {
         String right = text.substring(text.indexOf("]]]")+3); 
         String path = null; 
         String url = link; 
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] parts = link.split("\\#");
         if (parts[0].contains(".")) { 
           path = parts[0]; 
@@ -205,8 +200,6 @@ public class DataRenderer extends Renderer implements CodeResolver {
 
   public static String describeVersion(String version) { 
     if (version.startsWith("http://snomed.info/sct")) { 
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] p = version.split("\\/");
       String ed = null; 
       String dt = ""; 
@@ -2023,8 +2016,6 @@ public class DataRenderer extends Renderer implements CodeResolver {
 
     ResourceWrapper lowC = q.child("low");
     ResourceWrapper highC = q.child("high");
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //False positive: not using String.matches
     boolean sameUnits = (lowC != null && highC != null) && ((lowC.has("unit") && highC.has("unit") && lowC.child("unit").matches(highC.child("unit")))
         || (lowC.has("code") && highC.has("code") && lowC.child("code").matches(highC.child("code"))));
     String low = "?"; 

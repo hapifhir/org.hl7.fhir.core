@@ -1,16 +1,14 @@
 package org.hl7.fhir.test.profiles;
 
-import java.util.List;
-
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.DecimalType;
 import org.hl7.fhir.model.core.ElementDefinition;
+import org.hl7.fhir.model.core.ElementDefinition.AdditionalBindingPurposeVS;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingAdditionalComponent;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionConstraintComponent;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionSlicingComponent;
 import org.hl7.fhir.model.core.ElementDefinition.SlicingRules;
-import org.hl7.fhir.model.core.ElementDefinition.AdditionalBindingPurposeVS;
 import org.hl7.fhir.model.core.Enumerations.BindingStrength;
 import org.hl7.fhir.model.core.IntegerType;
 import org.hl7.fhir.model.core.Quantity;
@@ -23,6 +21,8 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 /**
  * Unit tests for the rules TypeProfileRootMerger applies when a data type profile's root is merged into the element

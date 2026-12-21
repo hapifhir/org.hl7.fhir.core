@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv10_30.datatypes10_30;
 
-import java.util.ArrayList;
-
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_10_30;
 import org.hl7.fhir.convertors.conv10_30.datatypes10_30.complextypes10_30.Address10_30;
 import org.hl7.fhir.convertors.conv10_30.datatypes10_30.complextypes10_30.Age10_30;
@@ -42,6 +40,8 @@ import org.hl7.fhir.convertors.conv10_30.datatypes10_30.primitivetypes10_30.Unsi
 import org.hl7.fhir.convertors.conv10_30.datatypes10_30.primitivetypes10_30.Uri10_30;
 import org.hl7.fhir.convertors.conv10_30.datatypes10_30.primitivetypes10_30.Uuid10_30;
 import org.hl7.fhir.exceptions.FHIRException;
+
+import java.util.ArrayList;
 
 public class Type10_30 {
 

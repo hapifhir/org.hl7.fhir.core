@@ -64,7 +64,7 @@ public class ScannerTest implements ResourceLoaderTests {
   
   @Test
   void testNormalZip() throws IOException {
-    Scanner scanner = new Scanner(null,null,null,null);
+    Scanner scanner = new Scanner(null,null,null,null,null);
     scanner.unzip(ManagedFileAccess.fromPath(zipNormalPath).getAbsolutePath(), ManagedFileAccess.fromPath(tempDir).getAbsolutePath());
 
     Path expectedFilePath = tempDir.resolve("zip-normal").resolve("depth1").resolve("test.txt");
@@ -86,7 +86,7 @@ public class ScannerTest implements ResourceLoaderTests {
   @MethodSource("zipSlipData")
   void testUnzipZipSlip(Path path, String expectedMessage) {
     RuntimeException thrown = Assertions.assertThrows(RuntimeException.class, () -> {
-      Scanner scanner = new Scanner(null,null,null,null);
+      Scanner scanner = new Scanner(null,null,null,null,null);
       scanner.unzip(ManagedFileAccess.fromPath(path).getAbsolutePath(), ManagedFileAccess.fromPath(tempDir).getAbsolutePath());
     });
     assertNotNull(thrown);
@@ -110,7 +110,7 @@ public class ScannerTest implements ResourceLoaderTests {
     igLoader.loadIg(new ArrayList<>(), new HashMap<>(),
         ManagedFileAccess.fromPath(igPath).getAbsolutePath(), false);
 
-    Scanner scanner = new Scanner(context, null, null, null);
+    Scanner scanner = new Scanner(context, null, null, null, null);
 
     // Collect the IG URLs exactly as Scanner.validateScan(outputDirectory, sources) does,
     // so we can call genScanOutput with includeStyleResources=false (no network access)

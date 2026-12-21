@@ -1,15 +1,15 @@
 package org.hl7.fhir.dstu3.test.support.client.network;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-
 import org.hl7.fhir.dstu3.model.OperationOutcome;
 import org.hl7.fhir.dstu3.support.utils.client.network.FhirRequestBuilder;
 import org.hl7.fhir.utilities.http.*;
-import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 @ExtendWith(MockitoExtension.class)
 public class FhirRequestBuilderTests {

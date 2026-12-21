@@ -11,7 +11,6 @@ import org.hl7.fhir.convertors.conv40_50.datatypes40_50.special40_50.Reference40
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.ExampleScenario;
 import org.hl7.fhir.r4.model.ExampleScenario.FHIRResourceType;
-import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r5.model.Enumeration;
 import org.hl7.fhir.r5.model.Enumerations;
 

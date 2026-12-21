@@ -29,22 +29,18 @@ package org.hl7.fhir.r4.model;
   
  */
 
+import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import org.apache.commons.lang3.Validate;
+
 import java.util.Calendar;
-
-/**
- * Primitive type "date" in FHIR: any day in a gregorian calendar
- */
-
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.TimeZone;
 
-import org.apache.commons.lang3.Validate;
-
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
-
 /**
+ * Primitive type "date" in FHIR: any day in a gregorian calendar.
+ * <p>
  * Represents a FHIR date datatype. Valid precisions values for this type are:
  * <ul>
  * <li>{@link ca.uhn.fhir.model.api.TemporalPrecisionEnum#YEAR}

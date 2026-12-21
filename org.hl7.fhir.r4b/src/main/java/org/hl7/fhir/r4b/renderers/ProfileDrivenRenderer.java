@@ -1,21 +1,11 @@
 package org.hl7.fhir.r4b.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.r4b.formats.FormatUtilities;
 import org.hl7.fhir.r4b.model.Address;
 import org.hl7.fhir.r4b.model.Annotation;
 import org.hl7.fhir.r4b.model.Attachment;
@@ -30,7 +20,6 @@ import org.hl7.fhir.r4b.model.ContactDetail;
 import org.hl7.fhir.r4b.model.ContactPoint;
 import org.hl7.fhir.r4b.model.DataRequirement;
 import org.hl7.fhir.r4b.model.DateTimeType;
-import org.hl7.fhir.r4b.model.DomainResource;
 import org.hl7.fhir.r4b.model.Dosage;
 import org.hl7.fhir.r4b.model.ElementDefinition;
 import org.hl7.fhir.r4b.model.Enumeration;
@@ -44,7 +33,6 @@ import org.hl7.fhir.r4b.model.Meta;
 import org.hl7.fhir.r4b.model.Money;
 import org.hl7.fhir.r4b.model.Narrative;
 import org.hl7.fhir.r4b.model.Narrative.NarrativeStatus;
-import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r4b.model.Period;
 import org.hl7.fhir.r4b.model.PrimitiveType;
 import org.hl7.fhir.r4b.model.Property;
@@ -58,14 +46,13 @@ import org.hl7.fhir.r4b.model.SampledData;
 import org.hl7.fhir.r4b.model.Signature;
 import org.hl7.fhir.r4b.model.StringType;
 import org.hl7.fhir.r4b.model.StructureDefinition;
+import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r4b.model.Timing;
 import org.hl7.fhir.r4b.model.UriType;
 import org.hl7.fhir.r4b.model.UsageContext;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.BaseWrapper;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.PropertyWrapper;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.ResourceWrapper;
-import org.hl7.fhir.r4b.renderers.utils.DOMWrappers.BaseWrapperElement;
-import org.hl7.fhir.r4b.renderers.utils.DOMWrappers.ResourceWrapperElement;
 import org.hl7.fhir.r4b.renderers.utils.DirectWrappers;
 import org.hl7.fhir.r4b.renderers.utils.DirectWrappers.BaseWrapperDirect;
 import org.hl7.fhir.r4b.renderers.utils.DirectWrappers.PropertyWrapperDirect;
@@ -79,10 +66,16 @@ import org.hl7.fhir.r4b.utils.XVerExtensionManager;
 import org.hl7.fhir.r4b.utils.XVerExtensionManager.XVerExtensionStatus;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.NodeType;
-import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
-import org.hl7.fhir.utilities.xml.XMLUtil;
-import org.w3c.dom.Element;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Rendering framework:
@@ -997,12 +990,8 @@ public class ProfileDrivenRenderer extends ResourceRenderer {
     if (defn != null) {
       String displayHint = ToolingExtensions.getDisplayHint(defn);
       if (!Utilities.noString(displayHint)) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] list = displayHint.split(";");
         for (String item : list) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] parts = item.split(":");
           if (parts.length == 1) {
             hints.put("value", parts[0].trim());

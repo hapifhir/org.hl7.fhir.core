@@ -1,8 +1,8 @@
 package org.hl7.fhir.utilities.http;
 
 import com.google.common.net.InetAddresses;
-import org.hl7.fhir.utilities.http.okhttpimpl.NonPublicAddressRejectingDns;
 import org.hl7.fhir.utilities.http.okhttpimpl.NonCanonicalIPMatcher;
+import org.hl7.fhir.utilities.http.okhttpimpl.NonPublicAddressRejectingDns;
 import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
 
 import java.io.IOException;
@@ -48,7 +48,8 @@ public class ManagedWebAccessUtils {
       URL requestUrl = URI.create(requestUrlString).toURL();
       URL serverUrl = URI.create(serverUrlString).toURL();
       return urlMatchesOrigin(requestUrl, serverUrl);
-    } catch (MalformedURLException e) {
+    } catch (MalformedURLException | IllegalArgumentException | NullPointerException e) {
+      // a url that isn't one (in the settings, or the request) matches nothing, rather than breaking every request
       return false;
     }
   }

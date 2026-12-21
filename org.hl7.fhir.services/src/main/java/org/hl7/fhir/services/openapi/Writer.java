@@ -31,7 +31,6 @@ package org.hl7.fhir.services.openapi;
 
 
 import com.google.gson.*;
-import org.hl7.fhir.services.openapi.*;
 import org.hl7.fhir.utilities.FileUtilities;
 
 import java.io.IOException;

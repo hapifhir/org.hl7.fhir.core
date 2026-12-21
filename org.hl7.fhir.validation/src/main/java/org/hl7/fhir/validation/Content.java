@@ -1,7 +1,6 @@
 package org.hl7.fhir.validation;
 
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.utilities.ByteProvider;
 
 public class Content {

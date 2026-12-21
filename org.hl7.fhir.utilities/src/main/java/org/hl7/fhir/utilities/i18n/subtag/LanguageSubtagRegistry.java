@@ -1,6 +1,5 @@
 package org.hl7.fhir.utilities.i18n.subtag;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -113,4 +112,3 @@ public class LanguageSubtagRegistry {
     return variants.containsKey(subTag);
   }
 }
-

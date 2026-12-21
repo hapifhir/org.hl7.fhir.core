@@ -1,7 +1,5 @@
 package org.hl7.fhir.dstu2.formats;
 
-import java.io.IOException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,12 +30,13 @@ import java.io.IOException;
 */
 
 // Generated on Wed, Jul 13, 2016 05:32+1000 for FHIR v1.0.2
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import org.hl7.fhir.dstu2.model.*;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.utilities.Utilities;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import java.io.IOException;
 
 public class JsonParser extends JsonParserBase {
 

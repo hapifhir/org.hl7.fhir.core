@@ -31,14 +31,13 @@ package org.hl7.fhir.r5.model;
 
 
 
-import java.math.BigDecimal;
-import java.math.MathContext;
-import java.math.RoundingMode;
-
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.instance.model.api.IBaseDecimalDatatype;
 
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 
 /**
  * Primitive type "decimal" in FHIR: A rational number

@@ -3,8 +3,8 @@ package org.hl7.fhir.r5.context;
 import lombok.Getter;
 import org.fhir.ucum.UcumService;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.profilemodel.PEBuilder;
 import org.hl7.fhir.r5.profilemodel.PEBuilder.PEElementPropertiesPolicy;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClientManager;
@@ -13,7 +13,6 @@ import org.hl7.fhir.r5.terminologies.utilities.CodingValidationRequest;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
 import org.hl7.fhir.r5.utils.validation.IResourceValidator;
 import org.hl7.fhir.r5.utils.validation.ValidationContextCarrier;
-
 import org.hl7.fhir.utilities.TimeTracker;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 
@@ -79,6 +78,16 @@ public interface IWorkerContext {
    * @return a number that changes each time the content that the context represents changes
    */
   public long getDefinitionsVersion();
+
+  /**
+   * returns true if the context can store analysis for consumers of the context, so that they know whether to make use of this feature
+   *
+   * note: as a side effect, implementations that return true for this must override fetchResourceRaw() and not generate a snapshot doing so.
+   * @return
+   */
+  public default boolean canStoreAnalysis() {
+    return false;
+  }
 
   /**
    * as an alternative to tracking, the context can store analysis for consumers of the context,
@@ -668,6 +677,31 @@ public interface IWorkerContext {
   public CodeSystem fetchSupplementedCodeSystem(String system, VersionResolutionRules rules, String version, List<String> specifiedSupplements, Resource sourceOfReference);
   @Deprecated(since="2026-03-10") default public CodeSystem fetchSupplementedCodeSystem(String system, String version, List<String> specifiedSupplements, Resource sourceOfReference) {
     return fetchSupplementedCodeSystem(system, VersionResolutionRules.defaultRule(), version, specifiedSupplements, sourceOfReference);
+  }
+
+  /**
+   * The CodeSystem supplements whose {@code supplements} is the given system (with no version), or, when a
+   * version is given, the given system with that version (system|version). Every loaded version of each
+   * supplement is returned; the caller chooses between them. Unlike fetchSupplementedCodeSystem, this doesn't
+   * need the supplemented CodeSystem to be loaded (e.g. supplements for urn:ietf:bcp:47)
+   *
+   * A context that indexes supplements loads only the matching ones; the default implementation iterates all
+   * the CodeSystems, which loads them all.
+   *
+   * @param system the URL of the supplemented code system, without a |version suffix
+   * @param version the version of the supplemented code system, or null
+   * @return the matching supplements (never null)
+   */
+  public default List<CodeSystem> fetchSupplementsFor(String system, String version) {
+    List<CodeSystem> res = new ArrayList<>();
+    String versioned = version == null ? null : system + "|" + version;
+    for (CodeSystem cs : fetchResourcesByType(CodeSystem.class)) {
+      if (cs.getContent() == Enumerations.CodeSystemContentMode.SUPPLEMENT && cs.hasSupplements()
+          && (cs.getSupplements().equals(system) || cs.getSupplements().equals(versioned))) {
+        res.add(cs);
+      }
+    }
+    return res;
   }
 
   /**

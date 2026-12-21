@@ -1,12 +1,12 @@
 package org.hl7.fhir.core.generator.codegen;
 
-import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
-
 import org.hl7.fhir.core.generator.engine.Definitions;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r5.model.StructureDefinition.TypeDerivationRule;
+
+import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
 
 /**
  * Generates CoreResourceNameList, the list of names of all the concrete resources in the core
@@ -23,7 +23,7 @@ public class JavaCoreResourceNameListGenerator extends JavaBaseGenerator {
     boolean first = true;
     for (StructureDefinition sd : definitions.getStructures().getSortedList()) {
       if (sd.getKind() == StructureDefinitionKind.RESOURCE && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.getAbstract()) {
-        if (first) { first = false; } else { b.append(",\r\n"); }
+        if (first) { first = false; } else { b.append(",\n"); }
         b.append("      \""+escapeJavaString(sd.getName())+"\"");
       }
     }

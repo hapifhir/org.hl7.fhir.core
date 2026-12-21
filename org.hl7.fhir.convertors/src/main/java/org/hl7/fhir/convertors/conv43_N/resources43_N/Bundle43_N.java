@@ -2,7 +2,6 @@ package org.hl7.fhir.convertors.conv43_N.resources43_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Identifier43_N;
-import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Signature43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Decimal43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Instant43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;

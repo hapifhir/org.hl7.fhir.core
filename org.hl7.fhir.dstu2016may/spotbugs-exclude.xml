@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FindBugsFilter>
     <!--
+        DSTU2016May is deprecated, and bugs in it are not normally fixed.
+
         Generated DSTU2016May model classes contain EC_UNRELATED_TYPES in has*() methods
         that accept List<StringType> but compare with String via contains(). These are
         generated code and should not be edited directly.

@@ -1,16 +1,15 @@
 package org.hl7.fhir.r4b.utils.validation;
 
-import java.util.List;
-
 import org.hl7.fhir.r4b.elementmodel.Element;
 import org.hl7.fhir.r4b.model.ElementDefinition;
 import org.hl7.fhir.r4b.model.StructureDefinition;
 import org.hl7.fhir.r4b.model.ValueSet;
+import org.hl7.fhir.r4b.utils.validation.constants.BindingKind;
+import org.hl7.fhir.r4b.utils.validation.constants.CodedContentValidationPolicy;
 import org.hl7.fhir.r4b.utils.validation.constants.ContainedReferenceValidationPolicy;
 import org.hl7.fhir.r4b.utils.validation.constants.ReferenceValidationPolicy;
 
-import org.hl7.fhir.r4b.utils.validation.constants.CodedContentValidationPolicy;
-import org.hl7.fhir.r4b.utils.validation.constants.BindingKind;
+import java.util.List;
 
 
 public interface IValidationPolicyAdvisor {

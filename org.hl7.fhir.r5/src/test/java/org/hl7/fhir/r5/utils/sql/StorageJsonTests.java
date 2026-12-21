@@ -1,14 +1,14 @@
 package org.hl7.fhir.r5.utils.sql;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.hl7.fhir.utilities.json.model.JsonNumber;
+import org.hl7.fhir.utilities.json.model.JsonObject;
+import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.hl7.fhir.utilities.json.model.JsonNumber;
-import org.hl7.fhir.utilities.json.model.JsonObject;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Tests for the JSON text {@link StorageJson} writes for decimal cells. A JSON number carries no

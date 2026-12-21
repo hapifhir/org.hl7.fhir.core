@@ -28,13 +28,13 @@ package org.hl7.fhir.r5.profilemodel;
   POSSIBILITY OF SUCH DAMAGE.
   */
 
-import java.util.List;
-
 import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.ElementDefinition;
 import org.hl7.fhir.r5.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+
+import java.util.List;
 
 public class PEDefinitionElement extends PEDefinition {
 
