@@ -110,7 +110,7 @@ public class LiquidRenderer extends ResourceRenderer implements ILiquidRendering
       String headers = node.getAttribute("headers");
       if (headers != null) {
         StringBuilder b = new StringBuilder();
-        for (String id : headers.trim().split("\\s+")) {
+        for (String id : Utilities.simpleSplit(headers, " ")) {
           if (!id.isEmpty()) {
             b.append(b.length() == 0 ? "" : " ").append(context.prefixAnchor(id));
           }
