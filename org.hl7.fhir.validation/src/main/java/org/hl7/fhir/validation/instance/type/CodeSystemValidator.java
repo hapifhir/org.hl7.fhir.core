@@ -255,8 +255,8 @@ public class CodeSystemValidator extends BaseValidator {
                     ValidationResult res = validateSupplementConcept(valContext.getFrame(), errors, concept, nstack, supp, options);
                     if (res != null) {
                       first = false;
-                      systemOk = res.getErrorClass() != TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED;
-                      ok = (!systemOk || res.isOk()) && ok;
+                      systemOk = res.getErrorClass() != TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED && !isNotChecked(res);
+                      ok = (res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED || res.isOk()) && ok;
                     }
                   } else if (systemOk) {
                     String code = concept.getChildValue("code");
@@ -264,6 +264,8 @@ public class CodeSystemValidator extends BaseValidator {
                       batch.add(new CSCodingValidationRequest(nstack, new Coding(suppCanonical.getUrl(), suppCanonical.getVersion(), code, null)));
                       if (batch.size() > VALIDATION_BATCH_SIZE) {
                         ok = executeSupplementBatch(valContext.getFrame(), errors, batch, supp, options) && ok;
+                        // after a batch that wasn't checked, the server isn't sent the rest
+                        systemOk = wasChecked(batch);
                         batch.clear();
                       }
                     }
@@ -955,6 +957,9 @@ public class CodeSystemValidator extends BaseValidator {
     ValidationResult res = context.validateCode(options, canonical.getUrl(), canonical.getVersion(), code, null);
     if (res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
       warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_CANT_CHECK, supp);
+    } else if (isNotChecked(res)) {
+      // no service, or the request failed: the code wasn't checked, which isn't the same as its being invalid
+      rulePlural(frame, errors, "2026-12-21", IssueType.EXCEPTION, stack, false, 1, I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED, res.getMessage());
     } else {
       rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), res.isOk(), I18nConstants.CODESYSTEM_CS_SUPP_INVALID_CODE, supp, code);
     }
@@ -964,13 +969,25 @@ public class CodeSystemValidator extends BaseValidator {
   private boolean executeSupplementBatch(ValidationFrame frame, List<ValidationMessage> errors, List<CSCodingValidationRequest> batch, String supp, ValidationOptions options) {
     boolean ok = true;
     if (!batch.isEmpty()) {
+      CanonicalPair canonical = new CanonicalPair(supp);
+      String server = context.getTxSupportInfo(canonical.getUrl(), canonical.getVersion()).getServer();
+      if (server != null && !serverCanBatch(frame, errors, batch.get(0).getStack(), server, supp)) {
+        return true;
+      }
       context.validateCodeBatch(options, batch, null);
-      for (CSCodingValidationRequest cv : answeredInBatch(frame, errors, batch.get(0).getStack(), batch)) {
+      List<CSCodingValidationRequest> answered = answeredInBatch(frame, errors, batch.get(0).getStack(), batch);
+      ok = answered.size() == batch.size();
+      for (CSCodingValidationRequest cv : answered) {
         ok = rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack().getLiteralPath(), cv.getResult().isOk(),
             I18nConstants.CODESYSTEM_CS_SUPP_INVALID_CODE, supp, cv.getCoding().getCode()) && ok;
       }
     }
     return ok;
+  }
+
+  /** Whether the batch was sent, and the server answered for all of it */
+  private static boolean wasChecked(List<CSCodingValidationRequest> batch) {
+    return batch.isEmpty() || (batch.get(0).getResult() != null && !anyNotChecked(batch));
   }
 
   /**

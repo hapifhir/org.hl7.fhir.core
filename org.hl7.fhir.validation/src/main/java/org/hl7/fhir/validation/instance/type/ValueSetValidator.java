@@ -590,7 +590,8 @@ public class ValueSetValidator extends BaseValidator {
                       batch.add(req.displayCheck);
                     }
                     if (batch.size() > VALIDATION_BATCH_SIZE) {
-                      executeValidationBatch(valContext.getFrame(), errors, vsid, retired, system, version, batch, stack, vss);
+                      // after a batch that wasn't checked, the server isn't sent the rest
+                      systemOk = executeValidationBatch(valContext.getFrame(), errors, vsid, retired, system, version, batch, stack, vss);
                       batch.clear();
                     }
                   }
@@ -641,7 +642,8 @@ public class ValueSetValidator extends BaseValidator {
     return frame.getTxOptions().withLanguage(lang).withCheckCodeSystemExampleContent().setDisplayWarningMode(true).withExternalSource(externalSource);
   }
 
-  private void executeValidationBatch(ValidationFrame frame, List<ValidationMessage> errors, String vsid, boolean retired, String system,
+  /** @return false if the codes weren't checked: the server can't batch, there's no service, or the request failed */
+  private boolean executeValidationBatch(ValidationFrame frame, List<ValidationMessage> errors, String vsid, boolean retired, String system,
       String version, List<VSCodingValidationRequest> batch, NodeStack baseStack, ValueSet vss) {
     if (batch.size() > 0) {
       SystemSupportInformation txInfo = context.getTxSupportInfo(system, version);
@@ -656,7 +658,8 @@ public class ValueSetValidator extends BaseValidator {
             codes.add(cv);
           }
         }
-        for (VSCodingValidationRequest cv : answeredInBatch(frame, errors, baseStack, codes)) {
+        List<VSCodingValidationRequest> answered = answeredInBatch(frame, errors, baseStack, codes);
+        for (VSCodingValidationRequest cv : answered) {
           if (version == null) {
             warningOrError(frame, !retired, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE, system, cv.getCoding().getCode(), cv.getResult().getMessage());
           } else {
@@ -668,8 +671,11 @@ public class ValueSetValidator extends BaseValidator {
               cv.displayCheck == null ? null : cv.displayCheck.getResult(), vss);
           }
         }
+        return answered.size() == codes.size();
       }
+      return false;
     }
+    return true;
   }
 
   private boolean validateValueSetIncludeConcept(ValidationFrame frame, List<ValidationMessage> errors, Element concept, NodeStack stackInc, NodeStack stack, String system, String version, CodeSystemChecker slv, boolean locallyKnownCodeSystem, ValueSet vs) {
@@ -1378,14 +1384,17 @@ public class ValueSetValidator extends BaseValidator {
             classifyMembership(key, cv.getResult(), extra, undetermined);
             done.add(key);
           }
+          if (anyNotChecked(batch)) {
+            break; // no service, or the request failed: the rest can't be determined either, and aren't sent
+          }
         }
       }
     } catch (Exception e) {
-      // no terminology service, or it failed: anything not yet classified can't be determined
-      for (String key : keys) {
-        if (!done.contains(key)) {
-          undetermined.add(key);
-        }
+      // no terminology service, or it failed: anything not yet classified can't be determined (below)
+    }
+    for (String key : keys) {
+      if (!done.contains(key)) {
+        undetermined.add(key);
       }
     }
   }
@@ -1677,6 +1686,9 @@ public class ValueSetValidator extends BaseValidator {
       for (int i = 0; i < checks.size(); i += VALIDATION_BATCH_SIZE) {
         List<CodingValidationRequest> batch = new ArrayList<>(checks.subList(i, Math.min(i + VALIDATION_BATCH_SIZE, checks.size())));
         context.validateCodeBatch(options, batch, null);
+        if (anyNotChecked(batch)) {
+          break; // no service, or the request failed: the rest aren't sent, and are passed over below
+        }
       }
     } catch (Exception e) {
       // no terminology service, or it failed: the displays can't be checked

@@ -820,40 +820,62 @@ public class BaseValidator {
       txInfo.getTestVersion() == null ? "Not Known" : txInfo.getTestVersion(), system, txInfo.getServer())) {
       return false;
     }
-    // the server has said, in this run, that it can't do $batch-validate-code
-    String unsupported = context.getTerminologyClientManager() == null ? null : context.getTerminologyClientManager().getBatchUnsupported(txInfo.getServer());
+    return serverCanBatch(frame, errors, stack, txInfo.getServer(), system);
+  }
+
+  /** Whether the server hasn't said, in this run, that it can't do $batch-validate-code; if it has, a warning at stack */
+  protected boolean serverCanBatch(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, String server, String system) {
+    String unsupported = context.getTerminologyClientManager() == null ? null : context.getTerminologyClientManager().getBatchUnsupported(server);
     return warning(frame, errors, "2026-12-21", IssueType.NOTSUPPORTED, stack, unsupported == null, I18nConstants.VALUESET_TXVER_BATCH_UNSUPPORTED,
-      system, txInfo.getServer(), unsupported);
+      system, server, unsupported);
   }
 
   /**
    * The codes in a batch that the terminology service couldn't answer for (there's no service, or the request failed)
-   * haven't been checked, which isn't the same as their being invalid: that's said once, at stack, with the reason
+   * haven't been checked, which isn't the same as their being invalid: that's an error once for each reason, at stack,
+   * as when the batch request threw
    *
    * @return the requests that were answered
    */
   protected <T extends CodingValidationRequest> List<T> answeredInBatch(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, List<T> batch) {
     List<T> answered = new ArrayList<>();
-    ValidationResult failure = null;
-    int count = 0;
+    Map<String, Integer> failed = new LinkedHashMap<>(); // the server's message, with how many codes got it
+    Set<String> noService = new LinkedHashSet<>(); // the code systems there was no service for
     for (T cv : batch) {
-      if (isNotChecked(cv.getResult())) {
-        failure = failure == null ? cv.getResult() : failure;
-        count++;
+      ValidationResult vr = cv.getResult();
+      if (vr != null && vr.getErrorClass() == TerminologyServiceErrorClass.NOSERVICE) {
+        noService.add(cv.getCoding().getSystem());
+      } else if (isNotChecked(vr)) {
+        failed.merge(vr.getMessage() == null ? "?" : vr.getMessage(), 1, Integer::sum);
       } else {
         answered.add(cv);
       }
     }
-    if (failure != null) {
-      warningPlural(frame, errors, "2026-12-21", IssueType.EXCEPTION, stack, false, count, I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED, failure.getMessage());
+    for (String system : noService) {
+      rule(frame, errors, "2026-12-21", IssueType.EXCEPTION, stack, false, I18nConstants.VALUESET_TXVER_BATCH_NO_SERVICE, system);
+    }
+    for (Map.Entry<String, Integer> e : failed.entrySet()) {
+      rulePlural(frame, errors, "2026-12-21", IssueType.EXCEPTION, stack, false, e.getValue(), I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED, e.getKey());
     }
     return answered;
   }
 
-  /** Whether the terminology service couldn't give an answer: there's no service, or the request failed */
+  /**
+   * Whether the terminology service couldn't give an answer: there's no service, or the request failed. A failed
+   * request is a SERVER_ERROR; an INTERNAL_ERROR is a local check's error (e.g. a filter with no value), which is an
+   * answer
+   */
   protected static boolean isNotChecked(ValidationResult vr) {
-    return vr != null && (vr.getErrorClass() == TerminologyServiceErrorClass.SERVER_ERROR || vr.getErrorClass() == TerminologyServiceErrorClass.NOSERVICE
-      || vr.getErrorClass() == TerminologyServiceErrorClass.INTERNAL_ERROR);
+    return vr != null && (vr.getErrorClass() == TerminologyServiceErrorClass.SERVER_ERROR || vr.getErrorClass() == TerminologyServiceErrorClass.NOSERVICE);
+  }
+
+  protected static boolean anyNotChecked(List<? extends CodingValidationRequest> batch) {
+    for (CodingValidationRequest cv : batch) {
+      if (isNotChecked(cv.getResult())) {
+        return true;
+      }
+    }
+    return false;
   }
 
   protected boolean warningPlural(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, NodeStack stack, boolean thePass, int num, String msg, Object... theMessageArguments) {

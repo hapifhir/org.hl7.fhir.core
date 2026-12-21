@@ -206,7 +206,9 @@ public class ConceptMapValidator extends BaseValidator {
           long t = System.currentTimeMillis();
           context.validateCodeBatch(ValidationOptions.defaults(), batch, null);
           log.debug("  :   .. "+(System.currentTimeMillis()-t)+"ms");
-          for (CMCodingValidationRequest cv : answeredInBatch(valContext.getFrame(), errors, stack, batch)) {
+          List<CMCodingValidationRequest> answered = answeredInBatch(valContext.getFrame(), errors, stack, batch);
+          ok = answered.size() == batch.size() && ok;
+          for (CMCodingValidationRequest cv : answered) {
             if (cv.getResult().getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
               warning(valContext.getFrame(), errors, "2023-09-06", IssueType.BUSINESSRULE, cv.getStack(), cv.getResult().isOk(), I18nConstants.CONCEPTMAP_VS_CONCEPT_CODE_UNKNOWN_SYSTEM, cv.getCoding().getSystem(), cv.getCoding().getCode(), null);
             } else if (cv.getResult().getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED_VERSION) {
