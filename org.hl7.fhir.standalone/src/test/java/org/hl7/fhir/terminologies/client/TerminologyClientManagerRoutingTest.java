@@ -54,6 +54,9 @@ class TerminologyClientManagerRoutingTest {
   private static final String CS_B = "http://example.org/cs/b";
   private static final String CS_C = "http://example.org/cs/c";
   private static final String CS_UNKNOWN = "http://example.org/cs/nobody-has-this";
+  // D: the registry gives a server without the /r4 the client adds, as for tx.fhir.org
+  private static final String CS_D = "http://example.org/cs/d";
+  private static final String D = "https://d.example.org";
   // a supplement to A that only X knows (the Infoway fr-CA supplement to v3 ActCode pattern)
   private static final String SUPP_A = "http://example.org/supplement/a-fr|1.0.0";
 
@@ -97,6 +100,8 @@ class TerminologyClientManagerRoutingTest {
         json = RESP_AUTH;
       } else if (request.contains(enc(CS_C))) {
         json = RESP_CAND;
+      } else if (request.contains(enc(CS_D))) {
+        json = "{\"authoritative\":[{\"url\":\""+D+"\"}]}";
       } else {
         json = RESP_NONE;
       }
@@ -164,7 +169,8 @@ class TerminologyClientManagerRoutingTest {
   private class TestFactory implements ITerminologyClientFactoryN {
     @Override
     public ITerminologyClientN makeClientN(IModelContext context, String id, String url, String userAgent, ToolingClientLogger logger) throws URISyntaxException {
-      return makeFakeClient(url);
+      // as the real factories do for tx.fhir.org
+      return makeFakeClient(url.endsWith("/r4") ? url : url + "/r4");
     }
     @Override
     public String getVersion() {
@@ -329,5 +335,14 @@ class TerminologyClientManagerRoutingTest {
     TestManager mgr = makeManager();
     TerminologyClientContext tc = mgr.chooseSingleServer(valueSetOnA(true), Set.of(CS_A), true);
     assertEquals(X, tc.getAddress());
+  }
+
+  @Test
+  void testCannotBatchFlagIsFoundByTheClientsAddress() throws IOException {
+    TestManager mgr = makeManager();
+    TerminologyClientContext tc = mgr.chooseServer(null, systems(CS_D), false);
+    assertEquals(D + "/r4", tc.getAddress());
+    assertTrue(tc.setBatchUnsupported("Server returned error code 405"));
+    assertEquals("Server returned error code 405", mgr.getBatchUnsupported(tc.getAddress()));
   }
 }

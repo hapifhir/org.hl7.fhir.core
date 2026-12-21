@@ -30,6 +30,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.*;
 
 
@@ -149,7 +150,8 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   private static final boolean IGNORE_TX_REGISTRY = false;
   
   private ITerminologyClientFactory5 factory;
-  private List<TerminologyClientContext> serverList = new ArrayList<>(); // clients by server address
+  // clients by server address; read (e.g. getBatchUnsupported) while chooseServer adds to it
+  private List<TerminologyClientContext> serverList = new CopyOnWriteArrayList<>();
   private Map<String, TerminologyClientContext> serverMap = new HashMap<>(); // clients by server address
   private Map<String, Boolean> serverSupportMap = new HashMap<>(); // clients by server address
   private Map<String, ServerOptionList> resMap = new HashMap<>(); // client resolution list
@@ -563,9 +565,14 @@ public class TerminologyClientManager implements ITerminologyClientManager {
 
   @Override
   public String getBatchUnsupported(String server) {
-    // keyed by the client's own address (the master's as given, the others as made secure)
-    TerminologyClientContext client = serverMap.get(server);
-    return client == null ? null : client.getBatchUnsupported();
+    // by the client's own address: serverMap is keyed by the address it was asked for, without the /r4 etc that the
+    // client may have added
+    for (TerminologyClientContext client : serverList) {
+      if (client.getAddress().equals(server)) {
+        return client.getBatchUnsupported();
+      }
+    }
+    return null;
   }
 
   private TerminologyClientContext findClientContext(String server, Set<String> systems, boolean expand) {
