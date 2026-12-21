@@ -1813,7 +1813,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
   }
 
 
-  private Map<String, ConceptDefinitionComponent> getConceptsForCodes(CodeSystem e, ConceptSetComponent inc, ValueSet source, int index) {
+  Map<String, ConceptDefinitionComponent> getConceptsForCodes(CodeSystem e, ConceptSetComponent inc, ValueSet source, int index) {
     if (e == null) {
       e = getFetchedCodeSystem(inc.getSystem(), inc.getVersion(), source);
     }

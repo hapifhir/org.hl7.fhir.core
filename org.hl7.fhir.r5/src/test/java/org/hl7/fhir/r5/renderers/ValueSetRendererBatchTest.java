@@ -1,22 +1,6 @@
 package org.hl7.fhir.r5.renderers;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.nullable;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-
-import java.lang.reflect.Method;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-
 import org.hl7.fhir.r5.context.IWorkerContext;
-import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
@@ -27,6 +11,19 @@ import org.hl7.fhir.r5.terminologies.utilities.CodingValidationRequest;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 /**
  * The codes of an include that only the server can look up go to it in batches of 1000: a last batch of fewer
@@ -53,9 +50,7 @@ class ValueSetRendererBatchTest {
       inc.addConcept().setCode("C" + i);
     }
 
-    Method m = ValueSetRenderer.class.getDeclaredMethod("getConceptsForCodes", CodeSystem.class, ConceptSetComponent.class, ValueSet.class, int.class);
-    m.setAccessible(true);
-    Map<String, ConceptDefinitionComponent> results = (Map<String, ConceptDefinitionComponent>) m.invoke(new ValueSetRenderer(rc), null, inc, source, 0);
+    Map<String, ConceptDefinitionComponent> results = new ValueSetRenderer(rc).getConceptsForCodes(null, inc, source, 0);
 
     assertNotNull(results);
     assertEquals(1500, results.size());
