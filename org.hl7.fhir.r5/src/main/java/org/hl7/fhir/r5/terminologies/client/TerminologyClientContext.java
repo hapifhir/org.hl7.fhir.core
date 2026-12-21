@@ -116,6 +116,9 @@ public class TerminologyClientContext {
   // released when the LAST holder lets go (see shutdown()); whichever manager is
   // torn down first must not pull the cache out from under the others.
   private int holders = 1;
+  // why the server can't do $batch-validate-code, once it has said so in this run (405 or 501, or a 404 for the
+  // CodeSystem form); null until then
+  private volatile String batchUnsupported;
   private final ILoggingService logger;
 
   protected TerminologyClientContext(ITerminologyClient5 client, TerminologyCache txCache, boolean master, ILoggingService logger) throws IOException {
@@ -247,6 +250,20 @@ public class TerminologyClientContext {
 
   public String getAddress() {
     return client.getAddress();
+  }
+
+  /** Why the server can't do $batch-validate-code, if it has said so in this run, or null */
+  public String getBatchUnsupported() {
+    return batchUnsupported;
+  }
+
+  /** @return true the first time: whoever gets it says so in the log */
+  public synchronized boolean setBatchUnsupported(String reason) {
+    if (batchUnsupported != null) {
+      return false;
+    }
+    batchUnsupported = reason;
+    return true;
   }
 
   public int getUseCount() {

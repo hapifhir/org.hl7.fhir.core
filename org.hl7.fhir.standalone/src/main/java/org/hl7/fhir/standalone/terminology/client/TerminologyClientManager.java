@@ -566,6 +566,16 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     internalLog.add(new InternalLogEvent(message, server, svs, sys, sch));
   }
 
+  @Override
+  public String getBatchUnsupported(String server) {
+    for (TerminologyClientContext client : serverList) {
+      if (client.getAddress().equals(server)) {
+        return client.getBatchUnsupported();
+      }
+    }
+    return null;
+  }
+
   private TerminologyClientContext findClientContext(String server, Set<String> systems, boolean expand) {
     server = ManagedWebAccess.makeSecureRef(server);
     TerminologyClientContext client = serverMap.get(server);

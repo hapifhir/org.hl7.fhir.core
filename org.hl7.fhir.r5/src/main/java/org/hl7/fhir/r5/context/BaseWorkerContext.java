@@ -280,9 +280,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   // all maps are to the full URI
   private CanonicalResourceManager<CodeSystem> codeSystems = new CanonicalResourceManager<CodeSystem>(false, minimalMemory);
   private final HashMap<String, SystemSupportInformation> supportedCodeSystems = new HashMap<>();
-  private final Set<String> unsupportedCodeSystems = new HashSet<String>(); // know that the terminology server doesn't support them
-  // the batch operations a server said it can't do (server address and operation), with what it said: it isn't asked again in this run
-  private final Map<String, String> unsupportedBatchOperations = new ConcurrentHashMap<>();
+  // the context is used from several threads; a synchronized set, as it can be asked about a null system
+  private final Set<String> unsupportedCodeSystems = Collections.synchronizedSet(new HashSet<>()); // know that the terminology server doesn't support them
   private CanonicalResourceManager<ValueSet> valueSets = new CanonicalResourceManager<ValueSet>(false, minimalMemory);
   private CanonicalResourceManager<ConceptMap> maps = new CanonicalResourceManager<ConceptMap>(false, minimalMemory);
   protected CanonicalResourceManager<StructureMap> transforms = new CanonicalResourceManager<StructureMap>(false, minimalMemory);
@@ -428,8 +427,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       expansionParameters = other.expansionParameters != null ? new AtomicReference<>(other.copyExpansionParametersWithUserData()) : null;
       version = other.version;
       supportedCodeSystems.putAll(other.supportedCodeSystems);
-      unsupportedCodeSystems.addAll(other.unsupportedCodeSystems);
-      unsupportedBatchOperations.putAll(other.unsupportedBatchOperations);
+      synchronized (other.unsupportedCodeSystems) {
+        unsupportedCodeSystems.addAll(other.unsupportedCodeSystems);
+      }
       codeSystemsUsed.addAll(other.codeSystemsUsed);
       ucumService = other.ucumService;
       binaries.putAll(other.binaries);
@@ -1743,11 +1743,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
         return;
       }
-      String operation = tc.getAddress() + " " + (vs == null ? "CodeSystem" : "ValueSet") + "/$batch-validate-code";
-      String unsupported = unsupportedBatchOperations.get(operation);
+      String unsupported = tc.getBatchUnsupported();
       if (unsupported != null) {
-        // the server has already said it can't do this, in this run
-        txLog("$batch validate skipped: " + operation + " isn't supported (" + unsupported + ")");
+        // the server has already said, in this run, that it can't do $batch-validate-code
+        txLog("$batch validate skipped: " + tc.getAddress() + " can't do it (" + unsupported + ")");
         failBatch(items, 0, unsupported, null);
         return;
       }
@@ -1760,8 +1759,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         // server that can't do the operation isn't asked to again in this run
         String msg = e.getMessage() == null ? e.getClass().getName() : e.getMessage();
         txLog("$batch validate failed (" + msg + ")");
-        if (isOperationUnsupported(e, vs != null) && unsupportedBatchOperations.put(operation, msg) == null) {
-          logger.logMessage("The terminology server can't do " + operation + " (" + msg + "): the codes in later batches for it won't be validated in this run");
+        if (isOperationUnsupported(e, vs != null) && tc.setBatchUnsupported(msg)) {
+          logger.logMessage("The terminology server " + tc.getAddress() + " can't do $batch-validate-code (" + msg + "): the codes in later batches for it won't be validated in this run");
         }
         failBatch(items, 0, msg, txLog == null ? null : txLog.getLastId());
         return;
@@ -1814,10 +1813,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   /**
-   * Did the server say it doesn't do the operation at all, rather than fail this request? That's a 405 or 501, a 404
-   * for CodeSystem/$batch-validate-code, or a 400 or 404 with an OperationOutcome that says not-supported. A plain 404
-   * for ValueSet/$batch-validate-code can mean the server doesn't know that value set, which says nothing about
-   * other value sets. Not a server that has lost the cache: that's about the cache, not the operation
+   * Did the server say it doesn't do the operation at all, rather than fail this request? That's a 405 or 501, or a 404
+   * for CodeSystem/$batch-validate-code. A 404 for ValueSet/$batch-validate-code can mean the server doesn't know that
+   * value set, and a 400 is about the request, even with a not-supported issue. Not a server that has lost the cache:
+   * that's about the cache, not the operation
    */
   private static boolean isOperationUnsupported(Throwable e, boolean forValueSet) {
     if (TerminologyClientContext.isCacheGone(e)) {
@@ -1828,15 +1827,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         EFhirClientException fe = (EFhirClientException) t;
         if (Utilities.existsInList(fe.getCode(), 405, 501) || (fe.getCode() == 404 && !forValueSet)) {
           return true;
-        }
-        if (Utilities.existsInList(fe.getCode(), 400, 404) && fe.hasServerErrors()) {
-          for (OperationOutcome oo : fe.getServerErrors()) {
-            for (OperationOutcomeIssueComponent iss : oo.getIssue()) {
-              if (iss.getCode() == org.hl7.fhir.r5.model.OperationOutcome.IssueType.NOTSUPPORTED) {
-                return true;
-              }
-            }
-          }
         }
       }
     }

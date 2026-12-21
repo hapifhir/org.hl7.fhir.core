@@ -1,23 +1,7 @@
 package org.hl7.fhir.context;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import java.net.SocketTimeoutException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Function;
-import java.util.stream.Stream;
-
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.BooleanType;
 import org.hl7.fhir.model.core.CanonicalType;
 import org.hl7.fhir.model.core.CodeSystem;
@@ -31,19 +15,36 @@ import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.core.StringType;
 import org.hl7.fhir.model.core.UriType;
 import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
+import org.hl7.fhir.services.client.EFhirClientException;
 import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.services.terminology.CodingValidationRequest;
-import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.services.terminology.ValidationResult;
-import org.hl7.fhir.services.client.EFhirClientException;
-import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.net.SocketTimeoutException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Codes from a code system this context doesn't have go to the server as one batch, not as a $validate-code each,
@@ -90,13 +91,13 @@ class ValidateCodeBatchUnknownSystemTest {
     List<CodingValidationRequest> batch = batch(system, "C00.0");
     ctxt.validateCodeBatch(ValidationOptions.defaults(), batch, null, false);
 
-    assertSame(system, expected, batch.get(0).getResult());
+    assertAnswer(system, severityWithoutTheSystem(system), errorClassWithoutTheSystem(system), expected, batch.get(0).getResult());
 
     // and the server isn't asked about the code system again in this run, as with validateCode()
     List<CodingValidationRequest> later = batch(system, "C00.1");
     ctxt.validateCodeBatch(ValidationOptions.defaults(), later, null, false);
     verify(client, times(1)).batchValidateCS(any());
-    assertSame(system, expectedLater, later.get(0).getResult());
+    assertAnswer(system, severityWithoutTheSystem(system), errorClassWithoutTheSystem(system), expectedLater, later.get(0).getResult());
   }
 
   /**
@@ -117,7 +118,7 @@ class ValidateCodeBatchUnknownSystemTest {
     withHere(context(client)).validateCodeBatch(ValidationOptions.defaults(), batch, filterWithNoValue(), false);
 
     ValidationResult actual = batch.get(0).getResult();
-    assertSame(HERE, expected, actual);
+    assertAnswer(HERE, IssueSeverity.ERROR, serverKnowsTheSystem ? TerminologyServiceErrorClass.UNKNOWN : TerminologyServiceErrorClass.INTERNAL_ERROR, expected, actual);
     assertEquals(expected.getDiagnostics(), actual.getDiagnostics());
     assertTrue(actual.getDiagnostics().startsWith("Local Error: "), actual.getDiagnostics());
     if (!serverKnowsTheSystem) {
@@ -142,8 +143,7 @@ class ValidateCodeBatchUnknownSystemTest {
     ctxt.validateCodeBatch(ValidationOptions.defaults(), batch, null, false);
 
     verify(client, never()).batchValidateCS(any());
-    assertEquals(TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, batch.get(0).getResult().getErrorClass(), batch.get(0).getResult().getMessage());
-    assertSame(vs.getUrl(), expected, batch.get(0).getResult());
+    assertAnswer(vs.getUrl(), IssueSeverity.WARNING, TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, expected, batch.get(0).getResult());
   }
 
   /** a server that answers the batch request with an error: every code gets that error, without a request each */
@@ -167,7 +167,7 @@ class ValidateCodeBatchUnknownSystemTest {
       Arguments.of("unknown operation (404)", new EFhirClientException(404, "Server returned error code 404", (OperationOutcome) null), true),
       Arguments.of("405", new EFhirClientException(405, "Server returned error code 405", (OperationOutcome) null), true),
       Arguments.of("501", new EFhirClientException(501, "Server returned error code 501", (OperationOutcome) null), true),
-      Arguments.of("400 not-supported", new EFhirClientException(400, "Server returned error code 400", outcome(OperationOutcome.IssueType.NOTSUPPORTED, null)), true),
+      Arguments.of("400 not-supported", new EFhirClientException(400, "Server returned error code 400", outcome(OperationOutcome.IssueType.NOTSUPPORTED, null)), false),
       Arguments.of("400", new EFhirClientException(400, "Server returned error code 400", outcome(OperationOutcome.IssueType.INVALID, null)), false),
       Arguments.of("413", new EFhirClientException(413, "Server returned error code 413", (OperationOutcome) null), false),
       Arguments.of("500", new EFhirClientException(500, "Server returned error code 500", (OperationOutcome) null), false),
@@ -196,6 +196,7 @@ class ValidateCodeBatchUnknownSystemTest {
 
     verify(client, times(remembered ? 1 : 2)).batchValidateCS(any());
     verify(client, never()).validateCS(any());
+    assertEquals(remembered ? failure.getMessage() : null, ctxt.getTerminologyClientManager().getBatchUnsupported("https://tx.example.org"));
     List<CodingValidationRequest> all = new ArrayList<>(first);
     all.addAll(later);
     for (CodingValidationRequest t : all) {
@@ -204,22 +205,30 @@ class ValidateCodeBatchUnknownSystemTest {
     }
   }
 
+  static Stream<Arguments> valueSetBatchFailures() {
+    return Stream.of(
+      Arguments.of("404", new EFhirClientException(404, "Server returned error code 404", (OperationOutcome) null), false),
+      Arguments.of("404 not-supported", new EFhirClientException(404, "Server returned error code 404", outcome(OperationOutcome.IssueType.NOTSUPPORTED, null)), false),
+      Arguments.of("405", new EFhirClientException(405, "Server returned error code 405", (OperationOutcome) null), true)
+    );
+  }
+
   /**
-   * For ValueSet/$batch-validate-code a plain 404 can be about the value set, which says nothing about other value
-   * sets, so the operation is only taken as unsupported when the 404 says not-supported
+   * For ValueSet/$batch-validate-code a 404 can be about the value set, which says nothing about other value sets, so
+   * it isn't taken as the operation being unsupported, even when it says not-supported
    */
-  @ParameterizedTest
-  @ValueSource(booleans = {true, false})
-  void aValueSet404IsOnlyRememberedWhenItSaysNotSupported(boolean saysNotSupported) throws Exception {
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("valueSetBatchFailures")
+  void aValueSet404IsNotRemembered(String name, RuntimeException failure, boolean remembered) throws Exception {
     ITerminologyClientN client = client();
-    when(client.batchValidateVS(any())).thenThrow(new EFhirClientException(404, "Server returned error code 404", saysNotSupported ? outcome(OperationOutcome.IssueType.NOTSUPPORTED, null) : (OperationOutcome) null));
+    when(client.batchValidateVS(any())).thenThrow(failure);
     SimpleWorkerContext ctxt = withHere(context(client));
     List<CodingValidationRequest> first = batch(HERE, "acc");
     ctxt.validateCodeBatch(ValidationOptions.defaults(), first, filterWithNoValue(), false);
     List<CodingValidationRequest> later = batch(HERE, "acc");
     ctxt.validateCodeBatch(ValidationOptions.defaults(), later, filterWithNoValue(), false);
 
-    verify(client, times(saysNotSupported ? 1 : 2)).batchValidateVS(any());
+    verify(client, times(remembered ? 1 : 2)).batchValidateVS(any());
     assertEquals(TerminologyServiceErrorClass.SERVER_ERROR, later.get(0).getResult().getErrorClass(), later.get(0).getResult().getMessage());
   }
 
@@ -255,10 +264,25 @@ class ValidateCodeBatchUnknownSystemTest {
     ValidationResult expected = context(client()).validateCode(options, new Coding(system, "C00.0", null), null);
     List<CodingValidationRequest> batch = batch(system, "C00.0");
     context(client()).validateCodeBatch(options, batch, null, false);
-    assertSame(system, expected, batch.get(0).getResult());
+    assertAnswer(system, severityWithoutTheSystem(system), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, expected, batch.get(0).getResult());
   }
 
-  private static void assertSame(String system, ValidationResult expected, ValidationResult actual) {
+  /**
+   * Without the code system, a code from ICD-10 is an error, as it's only ever checked on a server; one from an example
+   * code system gets a warning that the code system isn't known, with no error class
+   */
+  private static IssueSeverity severityWithoutTheSystem(String system) {
+    return ICD10.equals(system) ? IssueSeverity.ERROR : IssueSeverity.WARNING;
+  }
+
+  private static TerminologyServiceErrorClass errorClassWithoutTheSystem(String system) {
+    return ICD10.equals(system) ? TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED : null;
+  }
+
+  /** the answer is the one validateCode() gives, which has this severity and error class */
+  private static void assertAnswer(String system, IssueSeverity severity, TerminologyServiceErrorClass errorClass, ValidationResult expected, ValidationResult actual) {
+    assertEquals(severity, expected.getSeverity(), system);
+    assertEquals(errorClass, expected.getErrorClass(), system);
     assertEquals(expected.getSeverity(), actual.getSeverity(), system);
     assertEquals(expected.getMessage(), actual.getMessage(), system);
     assertEquals(expected.getErrorClass(), actual.getErrorClass(), system);
