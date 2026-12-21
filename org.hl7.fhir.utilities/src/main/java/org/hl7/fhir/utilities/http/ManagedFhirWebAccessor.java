@@ -18,17 +18,11 @@ public class ManagedFhirWebAccessor extends ManagedWebAccessorBase<ManagedFhirWe
 
   private long timeout;
   private TimeUnit timeoutUnit;
-  private int retries;
   private ToolingClientLogger logger;
 
   public ManagedFhirWebAccessor withTimeout(long timeout, TimeUnit timeoutUnit) {
     this.timeout = timeout;
     this.timeoutUnit = timeoutUnit;
-    return this;
-  }
-
-  public ManagedFhirWebAccessor withRetries(int retries) {
-    this.retries = retries;
     return this;
   }
 
@@ -137,7 +131,6 @@ public class ManagedFhirWebAccessor extends ManagedWebAccessorBase<ManagedFhirWe
       httpClient = ManagedHTTPClient.builder()
         .timeout(timeout)
         .timeoutUnit(timeoutUnit)
-        .retries(retries)
         .logger(logger)
         .authProvider(getHttpAuthHeaderProvider())
         .ssrfProtectionEnabled(isSSRFProtectionEnabled())

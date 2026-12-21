@@ -96,11 +96,6 @@ public interface ITerminologyClientN {
    * Where requests and responses are logged. Can be set at any time, frozen or not: it takes effect for the requests that follow
    */
   ITerminologyClientN setLogger(ToolingClientLogger txLog) throws FHIRException;
-  int getRetryCount() throws FHIRException;
-  /**
-   * How many times a failed request is tried again. Can be set at any time, frozen or not: it takes effect for the requests that follow
-   */
-  ITerminologyClientN setRetryCount(int retryCount) throws FHIRException;
   /**
    * The format (JSON or XML) of requests and responses. Part of the client's configuration: throws an IllegalStateException once the client is frozen (see freeze())
    */

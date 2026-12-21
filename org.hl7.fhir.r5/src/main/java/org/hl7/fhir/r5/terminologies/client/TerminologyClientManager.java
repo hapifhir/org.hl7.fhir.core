@@ -30,6 +30,9 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
 import java.util.*;
 
 
@@ -41,8 +44,30 @@ import java.util.*;
  * the manager creates for another server, is frozen (see ITerminologyClient5.freeze()), because it is shared by every thread
  * using the worker context. Set a client up - client headers, format, languages, request id provider - before
  * giving it to the manager: afterwards those setters throw an IllegalStateException, whoever calls them. What can
- * still be changed is what this class passes on to the master client - setUserAgent(), setLogger() and
- * setRetryCount() - and the cache id, which the contexts look after.
+ * still be changed is what this class passes on to the master client - setUserAgent() and setLogger() -
+ * and the cache id, which the contexts look after.
+ * <p>
+ * <b>Threads.</b> A worker context is used by many threads at once, and they all route their requests through one
+ * manager. What it holds, and how each part is kept safe:
+ * <ul>
+ * <li><b>The server table</b> ({@code serverList}, {@code serverMap}): a context per server address. Making one
+ * reads the server's capabilities and starts a cache on it (see {@link TerminologyClientContext}), which takes
+ * seconds, and there must never be two for one address: two contexts would mean two caches on the server, and two
+ * records of what it holds. So a context is made by the first thread that wants it (see {@link #contextFor}), with a
+ * placeholder in the table while it is being made; other threads that want the same server wait for it, and threads
+ * that want other servers don't. The table's lock ({@code tableLock}) is held only to look up, reserve and publish
+ * - never while a server is asked anything. The list and the map are concurrent collections, so routing reads them
+ * without the lock, and a report can list them while requests are running.</li>
+ * <li><b>The routing tables</b> ({@code resMap}: what the registry said about a code system; {@code serverSupportMap}:
+ * whether a candidate server has a code system): concurrent maps. The registry and the servers are asked outside any
+ * lock, so two threads can ask the same question at once; both get the same answer, and the first one stored is
+ * kept. Saving {@code system-map.json} is serialised.</li>
+ * <li><b>The internal log</b>: a synchronized list, and checking for a message and adding it is one step, so a
+ * message is logged once. Iterating it while requests are running needs to synchronize on it.</li>
+ * <li><b>Switching the ecosystem off</b> after it fails repeatedly happens once, under the table's lock.</li>
+ * </ul>
+ * Setting up a manager - the factory, the master client, the cache, the expansion parameters, copy() - is not for
+ * concurrent use: it happens before the worker context is shared.
  */
 public class TerminologyClientManager implements ITerminologyClientManager {
 
@@ -149,11 +174,18 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   private static final boolean IGNORE_TX_REGISTRY = false;
   
   private ITerminologyClientFactory5 factory;
-  private List<TerminologyClientContext> serverList = new ArrayList<>(); // clients by server address
-  private Map<String, TerminologyClientContext> serverMap = new HashMap<>(); // clients by server address
-  private Map<String, Boolean> serverSupportMap = new HashMap<>(); // clients by server address
-  private Map<String, ServerOptionList> resMap = new HashMap<>(); // client resolution list
-  private List<InternalLogEvent> internalLog = new ArrayList<>();
+  // the contexts, the master first. Copy on write: it's rarely changed, and read (and iterated) on every routing
+  private final List<TerminologyClientContext> serverList = new CopyOnWriteArrayList<>();
+  // the contexts by server address. Synchronized rather than concurrent, because callers look up null addresses
+  private final Map<String, TerminologyClientContext> serverMap = Collections.synchronizedMap(new HashMap<>());
+  // contexts being made, by server address (see contextFor). Guarded by tableLock
+  private final Map<String, FutureTask<TerminologyClientContext>> making = new HashMap<>();
+  // held to look up, reserve and publish a context; never while a server is being asked anything
+  private final Object tableLock = new Object();
+  private final Map<String, Boolean> serverSupportMap = new ConcurrentHashMap<>(); // whether server^codesystem is usable there
+  private final Map<String, ServerOptionList> resMap = new ConcurrentHashMap<>(); // client resolution list
+  private final Object saveLock = new Object(); // serialises writing system-map.json
+  private volatile List<InternalLogEvent> internalLog = Collections.synchronizedList(new ArrayList<>());
   protected Parameters expParameters;
 
   private TerminologyCache cache;
@@ -167,11 +199,11 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   // the registry the persisted resolutions in system-map.json were made against (see setCache)
   private String cacheRegistryURL;
 
-  private boolean useEcosystem;
+  private volatile boolean useEcosystem;
 
   private ILoggingService logger;
 
-  private int ecosystemfailCount;
+  private volatile int ecosystemfailCount; // consecutive failures; counted under tableLock
 
   // canonicals for which a findValueSetOnServer / findCodeSystemOnServer call failed in this run
   // (registry or server down, timeout, error) rather than got an answer - see lookupFailed().
@@ -189,7 +221,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   // exactly once, or the holder count those contexts keep goes wrong and a shared
   // cache is closed while another manager is still using it - so repeat shutdowns
   // (unload() is a best-effort path that may run more than once) do nothing here.
-  private boolean isShutdown;
+  private boolean isShutdown; // guarded by tableLock
 
   public TerminologyClientManager(ITerminologyClientFactory5 factory, ILoggingService logger) {
     super();
@@ -206,11 +238,21 @@ public class TerminologyClientManager implements ITerminologyClientManager {
    * cache when the last of them shuts down (see TerminologyClientContext.shutdown).
    */
   public void copy(TerminologyClientManager other) {
-    for (TerminologyClientContext server : other.serverList) {
+    // one snapshot of the other manager's table, for both the holds and the copy: a context it made in between would
+    // otherwise be shared without a hold, and ended under this one
+    List<TerminologyClientContext> servers;
+    Map<String, TerminologyClientContext> map;
+    synchronized (other.tableLock) {
+      servers = new ArrayList<>(other.serverList);
+      map = new HashMap<>(other.serverMap);
+    }
+    for (TerminologyClientContext server : servers) {
       server.retain();
     }
-    serverList.addAll(other.serverList);
-    serverMap.putAll(other.serverMap);
+    synchronized (tableLock) {
+      serverList.addAll(servers);
+      serverMap.putAll(map);
+    }
     resMap.putAll(other.resMap);
     unknownHosts.addAll(other.unknownHosts);
     useEcosystem = other.useEcosystem;
@@ -544,9 +586,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       }
     } catch (Exception e) {
       String msg = "Error resolving valueSet "+vs+": "+e.getMessage();
-      if (!hasMessage(msg)) {
-        internalLog.add(new InternalLogEvent(msg, vs, request));
-      }
+      logError(msg, vs, request);
       logger.logDebugMessage(ILoggingService.LogCategory.TX, ExceptionUtils.getStackTrace(e));
       // no server because the registry couldn't be asked, not because none has it
       failedLookups.add(vs);
@@ -562,20 +602,87 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   }
 
   private TerminologyClientContext findClientContext(String server, Set<String> systems, boolean expand) {
-    server = ManagedWebAccess.makeSecureRef(server);
-    TerminologyClientContext client = serverMap.get(server);
-    if (client == null) {
-      try {
-        client = new TerminologyClientContext(factory.makeClientR5("id"+(serverList.size()+1), server, getMasterClient().getUserAgent(), getMasterClient().getLogger()), cache, false, logger);
-      } catch (Exception e) {
-        throw new TerminologyServiceException("Error accessing "+server+" for "+CommaSeparatedStringBuilder.join(",", systems)+": "+e.getMessage(), e);
-      }
-      //client.setTxCache(cache);
-      serverList.add(client);
-      serverMap.put(server, client);
-    }
+    TerminologyClientContext client = contextFor(server, () -> CommaSeparatedStringBuilder.join(",", systems));
     client.seeUse(systems, expand ? TerminologyClientContextUseType.expand : TerminologyClientContextUseType.validate);
     return client;
+  }
+
+  /**
+   * The context for a server, made if there isn't one yet. It is looked up by the address as given (the master is
+   * stored under its client's address), then made secure; one that is made is stored under the secure address.
+   * <p>
+   * Making a context reads the server's capabilities and starts a cache on it, which takes seconds, and there must
+   * not be two for one server (two caches on it, and two records of what it holds). So the first thread that wants
+   * one puts a placeholder (a {@link FutureTask}) in {@code making}, under the table's lock, and makes the context
+   * outside it; a thread that wants the same server meanwhile waits for that one, and threads that want other servers
+   * aren't held up. When it is made it is published - added to the list and the map, and the placeholder removed -
+   * in one step under the lock. If making it fails, every thread that waited gets the failure, the placeholder is
+   * removed, and the next thread that wants the server tries again (as each did before).
+   *
+   * @param forWhat what the server is wanted for, for the error message; null for none (then the error is the
+   *                cause, wrapped)
+   */
+  private TerminologyClientContext contextFor(String address, java.util.function.Supplier<String> forWhat) {
+    String server = ManagedWebAccess.makeSecureRef(address);
+    FutureTask<TerminologyClientContext> task;
+    boolean mine = false;
+    synchronized (tableLock) {
+      TerminologyClientContext existing = serverMap.get(address);
+      if (existing == null) {
+        existing = serverMap.get(server);
+      }
+      if (existing != null) {
+        return existing;
+      }
+      task = making.get(server);
+      if (task == null) {
+        String id = "id" + (serverList.size() + making.size() + 1);
+        ITerminologyClient5 master = getMasterClient();
+        task = new FutureTask<>(() -> new TerminologyClientContext(factory.makeClientR5(id, server, master.getUserAgent(), master.getLogger()), cache, false, logger));
+        making.put(server, task);
+        mine = true;
+      }
+    }
+    if (mine) {
+      task.run(); // in this thread
+    }
+    try {
+      TerminologyClientContext made = task.get(); // waits while another thread is making it
+      if (mine) {
+        boolean late;
+        synchronized (tableLock) {
+          making.remove(server);
+          late = isShutdown;
+          if (!late) {
+            serverList.add(made);
+            serverMap.put(server, made);
+          }
+        }
+        if (late) {
+          // the manager was shut down while it was being made: it's of no further use
+          made.shutdown();
+        }
+      }
+      return made;
+    } catch (ExecutionException e) {
+      if (mine) {
+        synchronized (tableLock) {
+          making.remove(server);
+        }
+      }
+      Throwable cause = e.getCause();
+      if (cause instanceof Error) {
+        throw (Error) cause;
+      }
+      String what = forWhat == null ? null : forWhat.get();
+      if (what == null) {
+        throw new TerminologyServiceException(cause);
+      }
+      throw new TerminologyServiceException("Error accessing "+server+" for "+what+": "+cause.getMessage(), cause);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new TerminologyServiceException("Interrupted waiting for the terminology server "+server, e);
+    }
   }
 
   /**
@@ -594,13 +701,17 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     String key = language == null ? s : s+" in "+language;
     ServerOptionList serverList = resMap.get(key);
     if (serverList == null) {
+      // the registry is asked outside any lock: two threads can ask at once. The first answer stored is kept
       serverList = decideWhichServer(s, language);
       // testing support
       try {
         serverList.replace("tx.fhir.org", host());
       } catch (MalformedURLException e) {
       }
-      resMap.put(key, serverList);
+      ServerOptionList stored = resMap.putIfAbsent(key, serverList);
+      if (stored != null) {
+        return stored;
+      }
       save();
     }
     return serverList;
@@ -754,9 +865,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       return ret;
     } catch (Exception e) {
       String msg = "Error resolving system "+url+": "+e.getMessage();
-      if (!hasMessage(msg)) {
-        internalLog.add(new InternalLogEvent(msg, url, request));
-      }
+      logError(msg, url, request);
       logger.logDebugMessage(ILoggingService.LogCategory.TX, ExceptionUtils.getStackTrace(e));
     }
     ServerOptionList ret = new ServerOptionList(url, getMasterClient().getAddress());
@@ -848,13 +957,17 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     return false;
   }
 
-  private boolean hasMessage(String msg) {
-    for (InternalLogEvent log : internalLog) {
-      if (msg.equals(log.message)) {
-        return true;
+  /** log an error, unless the same message has been logged already */
+  private void logError(String msg, String ctxt, String request) {
+    List<InternalLogEvent> log = internalLog;
+    synchronized (log) {
+      for (InternalLogEvent e : log) {
+        if (msg.equals(e.message)) {
+          return;
+        }
       }
+      log.add(new InternalLogEvent(msg, ctxt, request));
     }
-    return false;
   }
 
   public List<TerminologyClientContext> serverList() {
@@ -870,27 +983,21 @@ public class TerminologyClientManager implements ITerminologyClientManager {
    * down, its contexts must not be used for further requests.
    */
   public void shutdown() {
-    if (isShutdown) {
-      return;
+    List<TerminologyClientContext> servers;
+    synchronized (tableLock) {
+      if (isShutdown) {
+        return;
+      }
+      isShutdown = true;
+      servers = new ArrayList<>(serverList);
     }
-    isShutdown = true;
-    for (TerminologyClientContext server : serverList) {
+    for (TerminologyClientContext server : servers) {
       server.shutdown();
     }
   }
   
   public boolean hasClient() {
     return !serverList.isEmpty();
-  }
-
-  public int getRetryCount() {
-    return hasClient() ? getMasterClient().getRetryCount() : 0;
-  }
-
-  public void setRetryCount(int value) {
-    if (hasClient()) {
-      getMasterClient().setRetryCount(value);
-    }
   }
 
   public void setUserAgent(String value) {
@@ -938,9 +1045,11 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     // cache-id from the client's header, so we would be closing the cache we are
     // about to use. Leaving the hold means an abandoned cache lives until the
     // server's idle timeout instead, which is the harmless direction to be wrong in.
-    serverList.clear();
-    serverList.add(terminologyClientContext);
-    serverMap.put(client.getAddress(), terminologyClientContext);
+    synchronized (tableLock) {
+      serverList.clear();
+      serverList.add(terminologyClientContext);
+      serverMap.put(client.getAddress(), terminologyClientContext);
+    }
     checkRegistryMatches();
     return terminologyClientContext;
   }
@@ -978,7 +1087,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
           cacheRegistryURL = json.asString("registry");
           for (JsonObject pair : json.getJsonObjects("systems")) {
             String url = pair.asString("url");
-            if (url != null) {
+            if (url != null && pair.has("system")) {
               if (pair.has("server")) {
                 resMap.put(pair.asString("system"), new ServerOptionList(url, pair.asString("server")));
               } else {
@@ -1015,6 +1124,12 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   }
 
   private void save() {
+    synchronized (saveLock) {
+      saveInt();
+    }
+  }
+
+  private void saveInt() {
     if (cacheFile != null && cache.getFolder() != null) {
       JsonObject json = new JsonObject();
       if (monitorServiceURL != null) {
@@ -1137,16 +1252,20 @@ public class TerminologyClientManager implements ITerminologyClientManager {
         } catch (Exception e) {
           // the ecosystem cal failed, so we're just going to fall back to 
           String msg = "Error resolving valueSet "+canonical+": "+e.getMessage();
-          if (!hasMessage(msg)) {
-            internalLog.add(new InternalLogEvent(msg, canonical, request));
-          }
+          logError(msg, canonical, request);
           logger.logDebugMessage(ILoggingService.LogCategory.TX, ExceptionUtils.getStackTrace(e));
-          ecosystemfailCount++;
-          if (ecosystemfailCount > 3) {
-            // the ecosystem server is independent of the terminology server, so it can be
-            // down (or blocked) while the terminology server is fine: stop asking, and send
-            // everything to the master server for the rest of this run
-            useEcosystem = false;
+          boolean switchOff = false;
+          synchronized (tableLock) {
+            ecosystemfailCount++;
+            if (ecosystemfailCount > 3 && useEcosystem) {
+              // the ecosystem server is independent of the terminology server, so it can be
+              // down (or blocked) while the terminology server is fine: stop asking, and send
+              // everything to the master server for the rest of this run
+              useEcosystem = false;
+              switchOff = true;
+            }
+          }
+          if (switchOff) {
             logger.logMessage("The terminology ecosystem server at "+monitorServiceURL+" is not responding; all terminology requests will go to "+getMasterClient().getAddress()+" from now on");
           }
           // whatever the master server says, the registry wasn't asked, so don't let it be persisted
@@ -1154,17 +1273,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
           server = getMasterClient().getAddress();
         }
       }
-      TerminologyClientContext client = serverMap.get(server);
-      if (client == null) {
-        try {
-          client = new TerminologyClientContext(factory.makeClientR5("id"+(serverList.size()+1), ManagedWebAccess.makeSecureRef(server), getMasterClient().getUserAgent(), getMasterClient().getLogger()), cache, false, logger);
-        } catch (URISyntaxException | IOException e) {
-          throw new TerminologyServiceException(e);
-        }
-
-        serverList.add(client);
-        serverMap.put(server, client);
-      }
+      TerminologyClientContext client = contextFor(server, null);
       client.seeUse(canonical, TerminologyClientContextUseType.readVS);
       final TerminologyClientContext tcc = client;
       String criteria = searchCriteria(canonical);
@@ -1212,9 +1321,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       return new SourcedValueSet(server, vs);
     } catch (Exception e) {
       String msg = "Error resolving valueSet "+canonical+": "+e.getMessage();
-      if (!hasMessage(msg)) {
-        internalLog.add(new InternalLogEvent(msg, canonical, request));
-      }
+      logError(msg, canonical, request);
       logger.logDebugMessage(ILoggingService.LogCategory.TX, ExceptionUtils.getStackTrace(e));
       failedLookups.add(canonical);
       return null;
@@ -1257,16 +1364,8 @@ public class TerminologyClientManager implements ITerminologyClientManager {
         } catch (MalformedURLException e) {
         }
       }
-      TerminologyClientContext client = serverMap.get(server);
-      if (client == null) {
-        try {
-          client = new TerminologyClientContext(factory.makeClientR5("id"+(serverList.size()+1), ManagedWebAccess.makeSecureRef(server), getMasterClient().getUserAgent(), getMasterClient().getLogger()), cache, false, logger);
-        } catch (URISyntaxException | IOException e) {
-          throw new TerminologyServiceException("Error accessing "+server+" for "+canonical+": "+e.getMessage(), e);
-        }
-        serverList.add(client);
-        serverMap.put(server, client);
-      }
+      final String forCanonical = canonical;
+      TerminologyClientContext client = contextFor(server, () -> forCanonical);
       client.seeUse(canonical, TerminologyClientContextUseType.readCS);
       final TerminologyClientContext tcc = client;
       String criteria = searchCriteria(canonical);
@@ -1303,9 +1402,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       return new SourcedCodeSystem(server, vs);
     } catch (Exception e) {
       String msg = "Error resolving CodeSystem "+canonical+": "+e.getMessage();
-      if (!hasMessage(msg)) {
-        internalLog.add(new InternalLogEvent(msg, canonical, request));
-      }
+      logError(msg, canonical, request);
       logger.logDebugMessage(ILoggingService.LogCategory.TX, ExceptionUtils.getStackTrace(e));
       failedLookups.add(canonical);
       return null;
@@ -1338,6 +1435,10 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     return false;
   }
 
+  /**
+   * The internal log: a synchronized list, live (callers clear it). To iterate it while requests are running,
+   * synchronize on it
+   */
   public List<InternalLogEvent> getInternalLog() {
     return internalLog;
   }

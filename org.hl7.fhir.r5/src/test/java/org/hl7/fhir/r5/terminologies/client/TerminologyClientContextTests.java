@@ -2,6 +2,7 @@ package org.hl7.fhir.r5.terminologies.client;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.CapabilityStatement;
+import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.IdType;
 import org.hl7.fhir.r5.model.OperationOutcome;
 import org.hl7.fhir.r5.model.Parameters;
@@ -17,12 +18,16 @@ import org.mockito.InOrder;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiFunction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -411,6 +416,34 @@ public class TerminologyClientContextTests {
     return v;
   }
 
+  /**
+   * A request that sends the resources needs in full unless the server holds them: body gets the attempt and what goes
+   * by reference
+   */
+  static <T> ServerCacheCoordinator.Request<T> needing(Set<String> needs, BiFunction<Integer, Set<String>, T> body) {
+    return new ServerCacheCoordinator.Request<T>() {
+      private int attempt;
+
+      @Override
+      public Collection<String> prepare(int attempt) {
+        this.attempt = attempt;
+        return needs;
+      }
+
+      @Override
+      public T send(Set<String> byReference) {
+        return body.apply(attempt, byReference);
+      }
+    };
+  }
+
+  private static CodeSystem codeSystem(String url, String version) {
+    CodeSystem cs = new CodeSystem();
+    cs.setUrl(url);
+    cs.setVersion(version);
+    return cs;
+  }
+
   /** The error the server sends for a cache it doesn't have: 404, tx-issue-type cache-id-unknown. */
   private static EFhirClientException cacheIdUnknown(String id) {
     OperationOutcome oo = new OperationOutcome();
@@ -430,20 +463,24 @@ public class TerminologyClientContextTests {
     when(client.cacheControl(eq(ITerminologyClient5.CacheControlMode.START_CACHE), any())).thenReturn(cacheIdResponse("one"), cacheIdResponse("two"));
     ILoggingService logger = mock(ILoggingService.class);
     TerminologyClientContext ctx = new TerminologyClientContext(client, null, true, logger);
-    ctx.getCached().add("http://example.org/ValueSet/x|1");
+    String x = "http://example.org/ValueSet/x|1";
+    // the server holds x once a request that sent it is answered
+    ctx.send(needing(Set.of(x), (attempt, byReference) -> "sent"));
+    assertTrue(ctx.getCoordinator().isHeld(x));
 
     List<String> seen = new ArrayList<>();
-    String result = ctx.send(again -> {
-      // what the request would send by reference, and the cache it goes with
-      seen.add(again + ":" + cacheHeader(headers) + ":" + ctx.getCached().size());
-      if (!again) {
+    String result = ctx.send(needing(Set.of(x), (attempt, byReference) -> {
+      // what the request sends by reference, and the cache it goes with
+      seen.add(attempt + ":" + cacheHeader(headers) + ":" + byReference);
+      if (attempt == 0) {
         throw cacheIdUnknown("one");
       }
       return "done";
-    });
+    }));
 
     assertEquals("done", result);
-    assertEquals(List.of("false:one:1", "true:two:0"), seen, "the second time, a new cache, and nothing assumed to be in it");
+    assertEquals(List.of("0:one:[" + x + "]", "1:two:[]"), seen, "the second time, a new cache, and nothing assumed to be in it");
+    assertTrue(ctx.getCoordinator().isHeld(x), "sent in full to the new cache, which holds it now");
     assertEquals("two", ctx.getCacheId());
     assertTrue(ctx.usingCache());
     verify(client, times(2)).cacheControl(eq(ITerminologyClient5.CacheControlMode.START_CACHE), any());
@@ -522,7 +559,10 @@ public class TerminologyClientContextTests {
     TerminologyClientContext first = new TerminologyClientContext(client, null, true, mock(ILoggingService.class));
     TerminologyClientContext second = new TerminologyClientContext(client, null, false, mock(ILoggingService.class));
     assertEquals("one", second.getCacheId(), "the second context adopts the first's cache");
-    second.getCached().add("http://example.org/CodeSystem/y|2");
+    assertSame(first.getCoordinator(), second.getCoordinator(), "and the record of what it holds");
+    String y = "http://example.org/CodeSystem/y|2";
+    second.send(needing(Set.of(y), (attempt, byReference) -> null));
+    assertTrue(first.isHeld(codeSystem("http://example.org/CodeSystem/y", "2")), "what one context sent, the other refers to");
 
     first.send(again -> {
       if (!again) {
@@ -531,11 +571,11 @@ public class TerminologyClientContextTests {
       return null;
     });
     List<String> seen = new ArrayList<>();
-    second.send(again -> {
-      seen.add(again + ":" + second.getCacheId() + ":" + second.getCached().size());
+    second.send(needing(Set.of(y), (attempt, byReference) -> {
+      seen.add(attempt + ":" + second.getCacheId() + ":" + byReference);
       return null;
-    });
-    assertEquals(List.of("false:two:0"), seen, "the second context uses the new cache, and assumes nothing is in it");
+    }));
+    assertEquals(List.of("0:two:[]"), seen, "the second context uses the new cache, and assumes nothing is in it");
     verify(client, times(2)).cacheControl(eq(ITerminologyClient5.CacheControlMode.START_CACHE), any());
   }
 

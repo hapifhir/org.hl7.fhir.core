@@ -17,10 +17,11 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 /**
@@ -31,6 +32,12 @@ import java.util.Set;
  * by every thread that uses the manager, so from then on changing its headers, format, languages or request id
  * provider throws an IllegalStateException. Configure a client before it is given to a manager. The context itself
  * changes one thing on the client while it is in use: the cache id, when the server issues one or loses it.
+ * <p>
+ * <b>The server's cache belongs to the client, not the context.</b> The cache id, the record of what the server holds,
+ * and the rules every request follows so that the two stay true while threads share the client, are kept by the
+ * client's {@link ServerCacheCoordinator}, shared by every context on the same client. A request goes to the server
+ * through {@link #send(CachedRequest)} (one that refers to nothing the server might hold) or
+ * {@link #send(ServerCacheCoordinator.Request)} (one that does).
  */
 public class TerminologyClientContext {
   public static final String MIN_TEST_VERSION = "1.6.0";
@@ -40,11 +47,12 @@ public class TerminologyClientContext {
   public enum TerminologyClientContextUseType {
     expand, validate, readVS, readCS
   }
+  /** how often a context was used for something. Counted under the object's own lock (see seeUse) */
   public class TerminologyClientContextUseCount {
-    private int expands;
-    private int validates;
-    private int readVS;
-    private int readCS;
+    private volatile int expands;
+    private volatile int validates;
+    private volatile int readVS;
+    private volatile int readCS;
 
     public int getReadVS() {
       return readVS;
@@ -92,24 +100,19 @@ public class TerminologyClientContext {
   // The HTTP header that carries the server-issued cache-id on subsequent requests.
   public static final String CACHE_ID_HEADER = "X-Cache-Id";
 
-  private Map<String, TerminologyClientContextUseCount> useCounts = new HashMap<>();
-  private boolean isTxCaching;
-  private final Set<String> cached = new HashSet<>();
+  // what this context was used for, by code system or canonical. Every thread routed here counts, so it's concurrent
+  private final Map<String, TerminologyClientContextUseCount> useCounts = new ConcurrentHashMap<>();
+  private volatile boolean isTxCaching;
   private boolean master;
-  // The cache-id for this server: server-issued via $cache-control during
-  // construction, or adopted from a shared client (see the constructor). null
-  // means this server isn't caching (didn't advertise $cache-control, caching
-  // was disabled, or starting a cache failed). It changes only when the server
-  // says it no longer has the cache (see send()): a new one is started in its
-  // place. shutdown() ends its *use*, it doesn't change the identity.
-  private volatile String cacheId;
-  // Whether this context started the cache itself (and so is responsible for
-  // releasing it at shutdown), as opposed to adopting one already carried by a
-  // shared client.
-  private volatile boolean cacheOwned;
+  // The server's cache - its id, what it holds, and the rules for using it - is the client's: kept by the client's
+  // coordinator, shared with every other context on the same client (see ServerCacheCoordinator)
+  private final ServerCacheCoordinator coordinator;
+  // Whether this context started the cache (and so ends it at shutdown), as opposed to using one another context on
+  // the client started, or one the client was given
+  private final boolean startedCache;
   // Lifecycle: set once by shutdown(), never cleared. After shutdown the context
   // must not be used for further requests (see shutdown()).
-  private boolean isShutdown;
+  private volatile boolean isShutdown; // written under this object's lock; read by usingCache() and getCacheId() without it
   // How many TerminologyClientManagers currently hold this context. One context
   // object can be in several managers at once, because TerminologyClientManager.copy
   // shares the server list by reference rather than rebuilding it - so a worker
@@ -135,28 +138,15 @@ public class TerminologyClientContext {
     initialize();
     client.freeze();
 
-    // Engage server-side caching. If this client instance already carries a
-    // cache-id header, another TerminologyClientContext has already started a
-    // cache on it (e.g. the IG publisher's version comparators wrap the master
-    // client in their own per-version contexts). Adopt that cache rather than
-    // starting a second one. The adopting context re-sends
-    // resources it hasn't seen the server cache (its own bookkeeping starts
-    // empty), which is harmless because the cache is unsealed.
-    String adopted = (TerminologyClientContext.canUseCacheId && serverSupportsCacheControl()) ? existingCacheIdHeader() : null;
-    if (adopted != null) {
-      this.cacheId = adopted;
-      this.cacheOwned = false;
-      if (client.getCacheId() == null) {
-        // it was given as a client header, which isn't sent (see FHIRBaseToolingClient.generateHeaders)
-        client.setCacheId(adopted);
-      }
-    } else {
-      this.cacheId = startCache();
-      this.cacheOwned = this.cacheId != null;
-    }
-    if (this.cacheId != null) {
-      setTxCaching(true);
-    }
+    // Engage server-side caching, through the client's coordinator. If another context on this client instance has
+    // started a cache (the IG publisher's version comparators wrap the master client in their own per-version
+    // contexts), this one uses it, and shares the coordinator's record of what it holds. If the client was given a
+    // cache id by whoever made it, that cache is used. Otherwise one is started, if the server supports
+    // $cache-control and caching is on
+    boolean useCache = TerminologyClientContext.canUseCacheId && serverSupportsCacheControl();
+    this.coordinator = ServerCacheCoordinator.forClient(client);
+    this.startedCache = coordinator.attach(client, useCache, useCache ? existingCacheIdHeader() : null, logger);
+    setTxCaching(useCache && coordinator.isActive());
   }
 
   public Map<String, TerminologyClientContextUseCount> getUseCounts() {
@@ -180,26 +170,27 @@ public class TerminologyClientContext {
   }
   
   public void seeUse(String s, TerminologyClientContextUseType useType) {
-    TerminologyClientContextUseCount uc = useCounts.get(s);
-    if (uc == null) {
-      uc = new TerminologyClientContextUseCount();
-      useCounts.put(s,uc);
+    if (s == null) {
+      return;
     }
-    switch (useType) {
-    case expand:
-      uc.expands++;
-      break;
-    case readVS:
-      uc.readVS++;
-      break;
-    case readCS:
-      uc.readCS++;
-      break;
-    case validate:
-      uc.validates++;
-      break;
-    default:
-      break;
+    TerminologyClientContextUseCount uc = useCounts.computeIfAbsent(s, k -> new TerminologyClientContextUseCount());
+    synchronized (uc) {
+      switch (useType) {
+      case expand:
+        uc.expands++;
+        break;
+      case readVS:
+        uc.readVS++;
+        break;
+      case readCS:
+        uc.readCS++;
+        break;
+      case validate:
+        uc.validates++;
+        break;
+      default:
+        break;
+      }
     }
   }
 
@@ -211,12 +202,8 @@ public class TerminologyClientContext {
     this.txcaps = txcaps;
   }
 
-  public Set<String> getCached() {
-    return cached;
-  }
-
   /**
-   * The key a resource is listed by in the server's cache (see getCached()): its versioned url (url|version, or just
+   * The key a resource is known by in the record of what the server holds (see ServerCacheCoordinator): its versioned url (url|version, or just
    * the url when it has no version). The same whichever way it was sent - as a tx-resource, or as an operation's
    * value set - since the server keeps both
    */
@@ -224,27 +211,23 @@ public class TerminologyClientContext {
     return cr.getVUrl();
   }
 
-  public boolean alreadyCached(CanonicalResource cr) {
-    return cached.contains(cacheKey(cr));
-  }
-
-  public void addToCache(CanonicalResource cr) {
-    cached.add(cacheKey(cr));
-  }
-
   /**
-   * Whether the server's cache has this value set (sent as an operation's value set, or as a tx-resource: the
-   * server keeps both), so that it can be named by its url instead of being sent again
+   * Whether the server's cache holds this resource now (sent in an answered request, as a tx-resource or as an
+   * operation's value set: the server keeps both). A snapshot, for reporting and tests: whether a request sends a
+   * resource or refers to it is decided by the coordinator when the request is made, not on this
    */
-  public boolean isValueSetCached(ValueSet vs) {
-    return usingCache() && vs != null && vs.getUrl() != null && cached.contains(cacheKey(vs));
+  public boolean isHeld(CanonicalResource cr) {
+    return usingCache() && cr != null && cr.getUrl() != null && coordinator.isHeld(cacheKey(cr));
   }
 
-  /** A value set sent as an operation's value set: the server's cache has it now (see isValueSetCached) */
-  public void valueSetCached(ValueSet vs) {
-    if (usingCache() && vs != null && vs.getUrl() != null) {
-      cached.add(cacheKey(vs));
-    }
+  /** see isHeld */
+  public boolean isValueSetCached(ValueSet vs) {
+    return isHeld(vs);
+  }
+
+  /** the coordinator for this context's client, which this context's requests go through */
+  public ServerCacheCoordinator getCoordinator() {
+    return coordinator;
   }
 
   public String getAddress() {
@@ -263,14 +246,28 @@ public class TerminologyClientContext {
     this.isTxCaching = isTxCaching;
   }
 
+  /**
+   * Whether this context uses the server's cache at all: it hasn't been shut down, and caching is on for it. Requests
+   * mark the resources the server might hold whenever this is true - even while a cache is being started, when
+   * {@link #usingCache()} is false - and the coordinator decides at admission (see ServerCacheCoordinator)
+   */
+  public boolean mayUseCache() {
+    return !isShutdown && isTxCaching;
+  }
+
+  /**
+   * Whether this context's requests use the server's cache now: this context hasn't been shut down, caching is on for
+   * it, and the client has a cache now (a restart that failed leaves it without one). A snapshot: for decisions about
+   * what to send, see {@link #mayUseCache()}
+   */
   public boolean usingCache() {
-    return !isShutdown && isTxCaching && cacheId != null;
+    return !isShutdown && isTxCaching && coordinator.isActive();
   }
 
   public String getCacheId() {
     // after shutdown the cache no longer exists (or is no longer ours to use),
     // so don't report it
-    return isShutdown ? null : cacheId;
+    return isShutdown ? null : coordinator.getCacheId();
   }
 
   private void initialize() throws IOException {
@@ -305,45 +302,6 @@ public class TerminologyClientContext {
   }
 
   /**
-   * Start a server-side cache via the explicit $cache-control protocol: if the
-   * server advertises the operation (and caching is enabled), ask it to start a
-   * cache and use the server-issued id thereafter, carried as an HTTP header.
-   * The server owns the id, so it can authoritatively reject an unknown cache
-   * later. Called once, from the constructor.
-   *
-   * @return the server-issued cache-id, or null if the server doesn't support
-   * caching, caching is disabled, or the start failed.
-   */
-  private String startCache() {
-    if (!TerminologyClientContext.canUseCacheId || !serverSupportsCacheControl()) {
-      return null;
-    }
-    try {
-      // Ask for an *unsealed* cache: this client populates the cache
-      // incrementally (it sends each resource the first time it is needed, then
-      // refers to it by reference thereafter), so the cache must be allowed to
-      // grow after it is created. The protocol default is sealed=true, so we
-      // must request sealed=false explicitly. The body is r5 Parameters; the
-      // R3/R4 clients convert it down before sending.
-      Parameters body = new Parameters();
-      body.addParameter("sealed", false);
-      Parameters res = client.cacheControl(ITerminologyClientN.CacheControlMode.START_CACHE, body);
-      String id = (res != null && res.hasParameter("cache-id")) ? res.getParameterValue("cache-id").primitiveValue() : null;
-      if (id != null && !id.isEmpty()) {
-        applyCacheIdHeader(id);
-        return id;
-      } else if (logger != null) {
-        logger.logMessage("Terminology server " + getAddress() + " advertised $cache-control but $cache-control?mode=start returned no cache-id; caching disabled for this server");
-      }
-    } catch (Exception e) {
-      if (logger != null) {
-        logger.logMessage("Unable to start a terminology cache on " + getAddress() + " via $cache-control (" + e.getMessage() + "); caching disabled for this server");
-      }
-    }
-    return null;
-  }
-
-  /**
    * Take an additional hold on this context, because another manager is about to
    * start using it (see TerminologyClientManager.copy). Balanced by one shutdown().
    *
@@ -372,17 +330,20 @@ public class TerminologyClientContext {
    *
    * When this IS the last holder: if this context started the cache, it is released
    * via $cache-control?mode=end (best-effort: failures are ignored, the server times
-   * caches out anyway); an adopted cache (see the constructor) is left alone, because
-   * the context that owns it may still be using it.
+   * caches out anyway), and the other contexts on the client go on without a cache; a cache
+   * another context started, or the client was given, is left alone (see ServerCacheCoordinator.end).
    *
    * Idempotent once fully shut down, because this is reached from best-effort
    * teardown paths (e.g. BaseWorkerContext.unload()) that must be safe to run more
    * than once - though each MANAGER must call it exactly once, or the count is wrong;
    * TerminologyClientManager.shutdown() guards that. After the final shutdown the
-   * context must not be used for further requests: the underlying client still
-   * carries the (now released) cache-id header, so a server would reject them as
-   * referencing an unknown cache.
+   * context must not be used for further requests.
    */
+  /** whether this context has been shut down by its last holder */
+  boolean isShutdown() {
+    return isShutdown;
+  }
+
   public synchronized void shutdown() {
     if (isShutdown) {
       return;
@@ -395,12 +356,9 @@ public class TerminologyClientContext {
       return;
     }
     isShutdown = true;
-    if (cacheId != null && cacheOwned) {
-      try {
-        client.cacheControl(ITerminologyClientN.CacheControlMode.END_CACHE, null);
-      } catch (Exception e) {
-        // best-effort release; ignore
-      }
+    if (startedCache) {
+      // the coordinator ends it (and takes the id off the client), so the other contexts on the client go on without it
+      coordinator.end(client);
     }
     setTxCaching(false);
   }
@@ -448,15 +406,6 @@ public class TerminologyClientContext {
       }
     }
     return false;
-  }
-
-  /**
-   * Give the client the server-issued cache-id, so every subsequent request carries it. The cache-id
-   * is not one of the client's headers: it is the one thing about a client that changes while other
-   * threads are using it, and the client publishes it safely (and lets it change when it is frozen).
-   */
-  private void applyCacheIdHeader(String id) {
-    client.setCacheId(id);
   }
 
   private void checkFeature() {
@@ -581,39 +530,52 @@ public class TerminologyClientContext {
 
   private static final String TX_ISSUE_TYPE = "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type";
 
+
   /**
-   * A request that is sent with this context's cache, and that can be made again from scratch.
+   * A request that refers to nothing the server might hold (a search, a read, $lookup, $subsumes, an expansion of a
+   * value set the server has by url): see send(CachedRequest).
    */
   public interface CachedRequest<T> {
     /**
-     * Build the request and send it. Whatever the request refers to by reference because the server
-     * has it in its cache (see getCached() / alreadyCached()) must be worked out here, each time:
-     * when the server has lost the cache, this is called again, with the context's record of what
-     * the server has cleared, so everything is sent again.
+     * Send the request.
      *
-     * @param again true when this is the second time, after the server lost the cache
+     * @param again true when it is made again, because the server lost its cache, or another thread found it lost
+     *              while this request was being made (see ServerCacheCoordinator, rule 3)
      */
     T run(boolean again);
   }
 
   /**
-   * Send a request that uses this server's cache. If the server says it doesn't have the cache
-   * (tx-issue-type cache-id-unknown: it restarted, the cache expired or was dropped, or the request
-   * reached a different instance), the operation has not been performed: the context forgets what it
-   * thought the server had, starts a new cache, and makes the request again, from scratch. Once only:
-   * if the new cache is lost as well, the error goes to the caller.
+   * Send a request that refers to nothing the server might hold. It still goes through the client's coordinator: it
+   * waits while a cache is being started, and if the server says it doesn't have the cache (tx-issue-type
+   * cache-id-unknown: it restarted, the cache expired or was dropped, or the request reached a different instance),
+   * the operation hasn't been performed, a new cache is started and the request is made again. So is a request that
+   * was in flight when another thread found the cache gone. At most ServerCacheCoordinator.MAX_SESSION_RETRIES more
+   * times: then the error goes to the caller.
    */
   public <T> T send(CachedRequest<T> request) {
-    String used = syncCacheId();
-    try {
-      return request.run(false);
-    } catch (RuntimeException e) {
-      if (used == null || isShutdown || !isCacheGone(e)) {
-        throw e;
+    return coordinator.execute(client, new ServerCacheCoordinator.Request<T>() {
+      private boolean again;
+
+      @Override
+      public Collection<String> prepare(int attempt) {
+        again = attempt > 0;
+        return Collections.emptySet();
       }
-      restartCache(used, e);
-      return request.run(true);
-    }
+
+      @Override
+      public T send(Set<String> byReference) {
+        return request.run(again);
+      }
+    }, logger);
+  }
+
+  /**
+   * Send a request that may refer to resources the server holds instead of sending them: see
+   * ServerCacheCoordinator.Request for what the request does, and ServerCacheCoordinator for the rules it is made by.
+   */
+  public <T> T send(ServerCacheCoordinator.Request<T> request) {
+    return coordinator.execute(client, request, logger);
   }
 
   /**
@@ -640,48 +602,5 @@ public class TerminologyClientContext {
       }
     }
     return false;
-  }
-
-  /**
-   * The cache this context should be using now. A client can be shared by more than one context
-   * (see the constructor): if another one has replaced the cache, the header on the client names the
-   * new one, and this context's record of what the server has is for the old one, so it is dropped.
-   */
-  private synchronized String syncCacheId() {
-    if (cacheId == null || isShutdown) {
-      return cacheId;
-    }
-    String current = existingCacheIdHeader();
-    if (current != null && !current.equals(cacheId)) {
-      cached.clear();
-      cacheId = current;
-      cacheOwned = false;
-    }
-    return cacheId;
-  }
-
-  /**
-   * The server doesn't have the cache that was used: start a new one - unless another thread (or
-   * another context on the same client) already has. Never silent: the server's reason is logged,
-   * because a cache that keeps going away is a problem someone needs to hear about.
-   */
-  private synchronized void restartCache(String lost, Throwable why) {
-    syncCacheId();
-    if (cacheId != null && !cacheId.equals(lost)) {
-      return; // already replaced
-    }
-    if (logger != null) {
-      logger.logMessage("Terminology server " + getAddress() + " no longer has the cache " + lost + " (" + why.getMessage() + "); starting a new cache, and sending the request again");
-    }
-    cached.clear();
-    removeCacheIdHeader();
-    cacheId = startCache();
-    cacheOwned = cacheId != null;
-    setTxCaching(cacheId != null);
-  }
-
-  /** Take the cache-id off the client. Its headers are as they were. */
-  private void removeCacheIdHeader() {
-    client.setCacheId(null);
   }
 }

@@ -209,12 +209,6 @@ public class TerminologyClient5R5 implements ITerminologyClient5 {
   }
 
   @Override
-  public ITerminologyClient5 setRetryCount(int retryCount) throws FHIRException {
-    client.setRetryCount(retryCount);
-    return this;
-  }
-
-  @Override
   public ITerminologyClient5 setFormat(ResourceFormat fmt) throws FHIRException {
     this.client.setPreferredResourceFormat(fmt);
     return this;
@@ -224,11 +218,6 @@ public class TerminologyClient5R5 implements ITerminologyClient5 {
   public ITerminologyClient5 setRequestIdProvider(ITerminologyRequestIdProvider provider) throws FHIRException {
     this.client.setRequestIdProvider(provider);
     return this;
-  }
-
-  @Override
-  public int getRetryCount() throws FHIRException {
-    return client.getRetryCount();
   }
 
   @Override

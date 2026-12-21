@@ -19,13 +19,26 @@ import java.io.IOException;
 import java.util.*;
 
 /**
- * What goes in a request to a terminology server: the parameters of an operation, the resources it depends on (the
- * value set, the value sets it imports, their code systems and supplements), and whether each goes in full or by
- * reference because the server's cache holds it already.
- *
+ * What goes in a request to a terminology server: the parameters of an operation, and the resources it depends on (the
+ * value set, the value sets it imports, their code systems and supplements).
+ * <p>
+ * <b>The builder doesn't decide what the server holds.</b> It builds every request with every resource in full, and
+ * marks the ones the server might hold instead (when the server has a cache: {@link #heldCandidates}). Whether each of
+ * those goes in full or by reference is decided by the server's {@link ServerCacheCoordinator} when the request is
+ * made, and the marked parameters are resolved against that decision just before it is sent ({@link #resolveHeld}): a
+ * tx-resource the server holds is left out, and the operation's own value set is named by url instead. So:
+ * <ul>
+ * <li>the walk of what a request depends on is the same whatever the server holds, and it can run outside the
+ * coordinator's lock (it fetches resources from the worker context, which has locks of its own);</li>
+ * <li>nothing here reads or records the record of what the server holds: building a request has no effect on other
+ * requests, and a request built and never sent leaves nothing behind;</li>
+ * <li>the parameters are in the same order whatever is decided.</li>
+ * </ul>
+ * The one exception is a value set the options say to send by url: it never goes in full, and its version is added
+ * when the server holds it, from a snapshot ({@link TerminologyClientContext#isHeld}) - a hint, not a decision.
+ * <p>
  * Holds no state of its own: everything it reads comes from the host (the worker context) or the terminology client
- * context it's given, so one builder serves every thread. What the server holds is read and recorded through the
- * TerminologyClientContext, as it was when this code was in BaseWorkerContext, and that isn't safe across threads yet.
+ * context it's given, so one builder serves every thread.
  */
 public class TxRequestBuilder {
 
@@ -116,31 +129,27 @@ public class TxRequestBuilder {
   }
 
   /**
-   * Public for testing only
-   *
-   * @param opCtxt
-   * @param terminologyClientContext
-   * @param vs
-   * @param pin
-   * @param options
-   * @param systems
+   * The parameters of a $validate-code: the value set (or its url), every resource it depends on as a tx-resource, the
+   * code systems in systems, and the context's expansion parameters. Every resource is added in full: the ones the
+   * server might hold are marked (see mayBeHeld), and resolveHeld takes out the ones it does hold, once the
+   * coordinator has decided (see TerminologyServerAccess.validate). Public for testing
    */
   public void addServerValidationParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext terminologyClientContext, ValueSet vs, Parameters pin, ValidationOptions options, Set<String> systems) {
     if (vs != null) {
-      if (terminologyClientContext != null && terminologyClientContext.isValueSetCached(vs)) {
+      if (options.getVsAsUrl() || ImplicitValueSets.isSentByUrl(vs)) {
         pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
-        if (vs.hasVersion()) {
+        if (vs.hasVersion() && terminologyClientContext != null && terminologyClientContext.isHeld(vs)) {
+          // named by url either way: the version too, when the server holds it (as it was before the coordinator)
           pin.addParameter().setName("valueSetVersion").setValue(new StringType(vs.getVersion()));
         }
-      } else if (options.getVsAsUrl() || ImplicitValueSets.isSentByUrl(vs)) {
-        pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
       } else {
         if (vs.hasCompose() && vs.hasExpansion()) {
           vs = copyWithoutExpansion(vs);
         }
-        pin.addParameter().setName("valueSet").setResource(vs);
-        if (terminologyClientContext != null) {
-          terminologyClientContext.valueSetCached(vs);
+        ParametersParameterComponent pp = pin.addParameter().setName("valueSet").setResource(vs);
+        if (terminologyClientContext != null && terminologyClientContext.mayUseCache() && vs.hasUrl()) {
+          // the server may hold it: then it is named by url (see resolveHeld)
+          mayBeHeld(pp, vs);
         }
       }
       addDependentResources(opCtxt, terminologyClientContext, pin, vs);
@@ -353,33 +362,83 @@ public class TxRequestBuilder {
     return null;
   }
 
-  private boolean checkAddToParams(TerminologyClientContext tc, Parameters pin, CanonicalResource cr) {
+  /**
+   * Add a resource the request depends on as a tx-resource. It always goes in, in full; when the server has a cache,
+   * it is marked as one the server might hold (see mayBeHeld), and whether it stays in is decided when the request is
+   * made. So the walk of what a request depends on never reads what the server holds: it is the same whatever the
+   * server holds, and it runs outside the coordinator's lock (see ServerCacheCoordinator)
+   */
+  private void checkAddToParams(TerminologyClientContext tc, Parameters pin, CanonicalResource cr) {
     if (cr instanceof CodeSystem && cr.hasUserData(UserDataNames.tx_from_server)) {
       // a code system read from a terminology server (findTxResource) isn't the IG's or the user's: the server has
       // it already, and tx.fhir.org refuses a tx-resource for a code system it supports itself (#2937)
       host.getLogger().logDebugMessage(ILoggingService.LogCategory.CONTEXT, "not sent, from " + cr.getUserString(UserDataNames.tx_from_server) + ": " + cr.getVUrl());
-      return false;
+      return;
     }
-    boolean cache = false;
-    boolean addToParams = false;
-    if (tc.usingCache()) {
-      if (!tc.alreadyCached(cr)) {
-        tc.addToCache(cr);
+    ParametersParameterComponent pp = pin.addParameter().setName("tx-resource").setResource(withoutUnusedExpansion(tc, cr));
+    if (tc.mayUseCache()) {
+      mayBeHeld(pp, cr);
+    }
+  }
 
-        host.getLogger().logDebugMessage(ILoggingService.LogCategory.CONTEXT, "add to cache: " + cr.getVUrl());
+  // ---- what the server might hold -------------------------------------------------------------------------------
 
-        addToParams = true;
-        cache = true;
-      } else {
-        host.getLogger().logDebugMessage(ILoggingService.LogCategory.CONTEXT, "already cached: " + cr.getVUrl());
+  /**
+   * user data on a parameter that sends a resource the server might hold: the resource's key
+   * (TerminologyClientContext.cacheKey)
+   */
+  private static final String MAY_BE_HELD = "tx-request.may-be-held";
+
+  /**
+   * Mark pp, which sends cr in full, as one the server might hold instead. The request's parameters are built with
+   * every resource in full; the marks say which of them the coordinator decides on (see heldCandidates and
+   * resolveHeld). Building the whole request first, and deciding afterwards, keeps the parameters in the order they
+   * were always in, whatever the decision
+   */
+  private static void mayBeHeld(ParametersParameterComponent pp, CanonicalResource cr) {
+    pp.setUserData(MAY_BE_HELD, TerminologyClientContext.cacheKey(cr));
+  }
+
+  /**
+   * The resources in a request's parameters that the server might hold, by key, in the order they are sent: what
+   * the request gives the coordinator to decide on (ServerCacheCoordinator.Request.prepare)
+   */
+  public static Set<String> heldCandidates(Parameters pin) {
+    Set<String> res = new LinkedHashSet<>();
+    for (ParametersParameterComponent pp : pin.getParameterList()) {
+      String key = (String) pp.getUserData(MAY_BE_HELD);
+      if (key != null) {
+        res.add(key);
       }
-    } else {
-      addToParams = true;
     }
-    if (addToParams) {
-      pin.addParameter().setName("tx-resource").setResource(withoutUnusedExpansion(tc, cr));
+    return res;
+  }
+
+  /**
+   * Take out of a request's parameters the resources the server holds (byReference: as the coordinator decided,
+   * ServerCacheCoordinator.Request.send). A tx-resource the server holds is left out: the server has it. The
+   * operation's own value set, if the server holds it, is named instead: url, and valueSetVersion if it has a version.
+   * Everything else stays as it was built, in the same order.
+   */
+  public static void resolveHeld(Parameters pin, Set<String> byReference) {
+    if (byReference.isEmpty()) {
+      return;
     }
-    return cache;
+    List<ParametersParameterComponent> res = new ArrayList<>();
+    for (ParametersParameterComponent pp : pin.getParameterList()) {
+      String key = (String) pp.getUserData(MAY_BE_HELD);
+      if (key == null || !byReference.contains(key)) {
+        res.add(pp);
+      } else if ("valueSet".equals(pp.getName())) {
+        ValueSet vs = (ValueSet) pp.getResource();
+        res.add(new ParametersParameterComponent().setName("url").setValue(new UriType(vs.getUrl())));
+        if (vs.hasVersion()) {
+          res.add(new ParametersParameterComponent().setName("valueSetVersion").setValue(new StringType(vs.getVersion())));
+        }
+      }
+    }
+    pin.getParameterList().clear();
+    pin.getParameterList().addAll(res);
   }
 
   /**

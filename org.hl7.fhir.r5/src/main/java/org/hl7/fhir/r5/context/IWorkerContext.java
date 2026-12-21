@@ -1062,11 +1062,6 @@ public interface IWorkerContext {
   @Deprecated
   public IWorkerContext setPackageTracker(IWorkerContextManager.IPackageLoadingTracker packageTracker);
 
-  @Deprecated
-  public int getClientRetryCount();
-  @Deprecated
-  public IWorkerContext setClientRetryCount(int value);
-
 
   @Deprecated
   public boolean isForPublication();

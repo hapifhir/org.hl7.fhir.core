@@ -357,7 +357,6 @@ class FHIRToolingClientThreadTests {
     assertDoesNotThrow(() -> client.setCacheId("cache-1"));
     assertDoesNotThrow(() -> client.setUserAgent("fhir/other"));
     assertDoesNotThrow(() -> client.setLogger(null));
-    assertDoesNotThrow(() -> client.setRetryCount(2));
     assertDoesNotThrow(() -> client.setTimeoutFactor(2));
   }
 }

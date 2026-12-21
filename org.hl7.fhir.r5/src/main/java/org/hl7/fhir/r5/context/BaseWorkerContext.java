@@ -279,7 +279,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   // all maps are to the full URI
   private CanonicalResourceManager<CodeSystem> codeSystems = new CanonicalResourceManager<CodeSystem>(false, minimalMemory);
   private final HashMap<String, SystemSupportInformation> supportedCodeSystems = new HashMap<>();
-  private final Set<String> unsupportedCodeSystems = new HashSet<String>(); // know that the terminology server doesn't support them
+  // know that the terminology server doesn't support them. Read and written by every validation, on any thread:
+  // synchronized (not concurrent, which refuses null)
+  private final Set<String> unsupportedCodeSystems = Collections.synchronizedSet(new HashSet<String>());
   private CanonicalResourceManager<ValueSet> valueSets = new CanonicalResourceManager<ValueSet>(false, minimalMemory);
   private CanonicalResourceManager<ConceptMap> maps = new CanonicalResourceManager<ConceptMap>(false, minimalMemory);
   protected CanonicalResourceManager<StructureMap> transforms = new CanonicalResourceManager<StructureMap>(false, minimalMemory);
@@ -310,7 +312,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   @Getter
   private boolean allowLoadingDuplicates;
 
-  private final Set<String> codeSystemsUsed = new HashSet<>();
+  // the code systems the content uses. Written by every validation and expansion, on any thread: synchronized
+  // (not concurrent, which refuses null, and a value set include can have no system)
+  private final Set<String> codeSystemsUsed = Collections.synchronizedSet(new HashSet<>());
   protected ToolingClientLogger txLog;
   /** What a terminology server's answer means: see txResults() */
   private volatile TxResultInterpreter txResults;
@@ -319,7 +323,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   /** The requests this context sends to terminology servers: see serverAccess() */
   private volatile TerminologyServerAccess serverAccess;
   protected boolean canRunWithoutTerminology;
-  protected boolean noTerminologyServer;
+  protected volatile boolean noTerminologyServer;
   private int expandCodesLimit = 1000;
   protected org.hl7.fhir.utilities.logging.ILoggingService logger = new org.hl7.fhir.utilities.logging.Slf4JLoggingService(log);
   @Getter protected final TerminologyClientManager terminologyClientManager = new TerminologyClientManager(new TerminologyClient5R5.TerminologyClientR5Factory(), logger);
@@ -939,45 +943,49 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   @Override
   public SystemSupportInformation getTxSupportInfo(String system, String version) throws TerminologyServiceException {
+    // What is known already is read under the lock. The rest is done outside it: finding the code system can ask a
+    // server, and choosing a server can make a context for it (reading its capabilities and starting a cache, which
+    // take seconds), and no other thread should wait on the lock for that. Two threads can then ask about the same
+    // code system at once: the first answer stored is kept
+    String urlWithVersion = CanonicalType.urlWithVersion(system, version);
     synchronized (lock) {
-      String urlWithVersion = CanonicalType.urlWithVersion(system, version);
       if (codeSystems.has(urlWithVersion) && codeSystems.get(urlWithVersion).getContent() != CodeSystemContentMode.NOTPRESENT) {
         return new SystemSupportInformation(true, "internal", TerminologyClientContext.LATEST_VERSION, null);
       } else if (supportedCodeSystems.containsKey(urlWithVersion)) {
         return supportedCodeSystems.get(urlWithVersion);
-      } else {
-        CodeSystem res = fetchCodeSystem(system, VersionResolutionRules.defaultRule(), version);
-        if (res != null && (res.getContent() == CodeSystemContentMode.COMPLETE || res.getContent() == CodeSystemContentMode.FRAGMENT)) {
-          return new SystemSupportInformation(true, "internal", TerminologyClientContext.LATEST_VERSION, null);
-        }
-        if (system.startsWith("http://example.org") || system.startsWith("http://acme.com") || system.startsWith("http://hl7.org/fhir/valueset-")) {
-          return new SystemSupportInformation(false);
-        } else {
-          if (noTerminologyServer) {
-            return new SystemSupportInformation(false);
+      }
+    }
+    CodeSystem res = fetchCodeSystem(system, VersionResolutionRules.defaultRule(), version);
+    if (res != null && (res.getContent() == CodeSystemContentMode.COMPLETE || res.getContent() == CodeSystemContentMode.FRAGMENT)) {
+      return new SystemSupportInformation(true, "internal", TerminologyClientContext.LATEST_VERSION, null);
+    }
+    if (system.startsWith("http://example.org") || system.startsWith("http://acme.com") || system.startsWith("http://hl7.org/fhir/valueset-")) {
+      return new SystemSupportInformation(false);
+    } else {
+      if (noTerminologyServer) {
+        return new SystemSupportInformation(false);
+      }
+      if (terminologyClientManager != null) {
+        try {
+          TerminologyClientContext client = terminologyClientManager.chooseServer(null, Set.of(urlWithVersion), false);
+          SystemSupportInformation info = new SystemSupportInformation(client.supportsSystem(urlWithVersion), client.getAddress(), client.getTxTestVersion(), client.supportsSystem(urlWithVersion) ? null : "The server does not support this code system");
+          synchronized (lock) {
+            SystemSupportInformation stored = supportedCodeSystems.putIfAbsent(urlWithVersion, info);
+            return stored == null ? info : stored;
           }
-          if (terminologyClientManager != null) {
-            try {
-              TerminologyClientContext client = terminologyClientManager.chooseServer(null, Set.of(urlWithVersion), false);
-              supportedCodeSystems.put(urlWithVersion, new SystemSupportInformation(client.supportsSystem(urlWithVersion), client.getAddress(), client.getTxTestVersion(), client.supportsSystem(urlWithVersion) ? null : "The server does not support this code system"));
-            } catch (Exception e) {
-              if (canRunWithoutTerminology) {
-                noTerminologyServer = true;
-                logger.logMessage("==============!! Running without terminology server !! ==============");
-                if (terminologyClientManager.getMasterClient() != null) {
-                  logger.logMessage("txServer = " + terminologyClientManager.getMasterClient().getId());
-                  logger.logMessage("Error = " + e.getMessage() + "");
-                }
-                logger.logMessage("=====================================================================");
-                return new SystemSupportInformation(false);
-              } else {
-                e.printStackTrace();
-                throw new TerminologyServiceException(e);
-              }
+        } catch (Exception e) {
+          if (canRunWithoutTerminology) {
+            noTerminologyServer = true;
+            logger.logMessage("==============!! Running without terminology server !! ==============");
+            if (terminologyClientManager.getMasterClient() != null) {
+              logger.logMessage("txServer = " + terminologyClientManager.getMasterClient().getId());
+              logger.logMessage("Error = " + e.getMessage() + "");
             }
-            if (supportedCodeSystems.containsKey(urlWithVersion)) {
-              return supportedCodeSystems.get(urlWithVersion);
-            }
+            logger.logMessage("=====================================================================");
+            return new SystemSupportInformation(false);
+          } else {
+            e.printStackTrace();
+            throw new TerminologyServiceException(e);
           }
         }
       }
@@ -3637,15 +3645,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       return url.substring(url.lastIndexOf("/") + 1);
     }
     return url;
-  }
-
-  public int getClientRetryCount() {
-    return terminologyClientManager.getRetryCount();
-  }
-
-  public IWorkerContext setClientRetryCount(int value) {
-    terminologyClientManager.setRetryCount(value);
-    return this;
   }
 
   public TerminologyClientManager getTxClientManager() {

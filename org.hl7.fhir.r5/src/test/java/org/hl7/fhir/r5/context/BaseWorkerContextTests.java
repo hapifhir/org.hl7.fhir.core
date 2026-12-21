@@ -6,6 +6,7 @@ import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClient5;
 import org.hl7.fhir.r5.terminologies.client.TerminologyClientContext;
+import org.hl7.fhir.r5.terminologies.client.TxRequestBuilder;
 import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpander;
 import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpansionOutcome;
 import org.hl7.fhir.r5.terminologies.utilities.CodingValidationRequest;
@@ -1895,9 +1896,10 @@ public class BaseWorkerContextTests {
   }
 
   /**
-   * A value set the server holds goes by reference, so it isn't in the request to stop the walk of what the request
+   * A value set the server held went by reference, so it wasn't in the request to stop the walk of what the request
    * depends on: with A and B importing each other and both held, building the request recursed until the stack
-   * overflowed. Not held, each is sent once, as before
+   * overflowed. The walk now puts each in once, marked as one the server might hold, whatever it holds; the ones it
+   * holds are taken out when the request is made (resolveHeld)
    */
   @ParameterizedTest
   @ValueSource(booleans = {true, false})
@@ -1910,16 +1912,71 @@ public class BaseWorkerContextTests {
       ValueSet b = importing("http://example.org/ValueSet/b", "http://example.org/ValueSet/a");
       context.cacheResource(a);
       context.cacheResource(b);
-      if (held) {
-        tc.addToCache(a);
-        tc.addToCache(b);
-      }
       Parameters pin = new Parameters();
-      context.addServerValidationParameters(null, tc, importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a"), pin,
-        new ValidationOptions(FhirPublication.fromCode(context.getVersion())));
+      ValueSet op = importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a");
+      context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getVersion())));
 
+      assertEquals(List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
+      assertEquals(Set.of(op.getVUrl(), a.getVUrl(), b.getVUrl()), TxRequestBuilder.heldCandidates(pin));
+      TxRequestBuilder.resolveHeld(pin, held ? Set.of(a.getVUrl(), b.getVUrl()) : Set.of());
       assertEquals(held ? List.of() : List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
     } finally {
+      TerminologyClientContext.setCanUseCacheId(false);
+      TerminologyClientContext.setAllowNonConformantServers(false);
+    }
+  }
+
+  /**
+   * A request built while a new cache is being started marks what the server might hold, like any other: whether it
+   * holds them is decided when the request is admitted, once the new cache is there. It wasn't marked (the builder
+   * asked whether the cache was in use, which it isn't while it starts), so what it sent wasn't recorded, and the next
+   * request that needed it sent it again: a re-send, which a server may refuse
+   */
+  @Test
+  void aRequestBuiltWhileANewCacheIsStartingIsMarked() throws Exception {
+    TerminologyClientContext.setAllowNonConformantServers(true);
+    TerminologyClientContext.setCanUseCacheId(true);
+    java.util.concurrent.ExecutorService thread = java.util.concurrent.Executors.newSingleThreadExecutor();
+    java.util.concurrent.CountDownLatch starting = new java.util.concurrent.CountDownLatch(1);
+    java.util.concurrent.CountDownLatch gate = new java.util.concurrent.CountDownLatch(1);
+    try {
+      TerminologyClientContext tc = masterWithCache(true);
+      Parameters restarted = new Parameters();
+      restarted.addParameter().setName("cache-id").setValue(new IdType("cid-2"));
+      Mockito.lenient().when(terminologyClient.cacheControl(eq(ITerminologyClient5.CacheControlMode.START_CACHE), any())).thenAnswer(inv -> {
+        starting.countDown();
+        assertTrue(gate.await(10, java.util.concurrent.TimeUnit.SECONDS));
+        return restarted;
+      });
+      org.hl7.fhir.r5.model.OperationOutcome oo = new org.hl7.fhir.r5.model.OperationOutcome();
+      oo.addIssue().setSeverity(org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity.ERROR).setCode(org.hl7.fhir.r5.model.OperationOutcome.IssueType.NOTFOUND).getDetails()
+        .addCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "cache-id-unknown", null);
+      EFhirClientException gone = new EFhirClientException(404, "The cache was dropped", oo);
+      // another thread's request finds the cache gone, and starts a new one: held open until the gate opens
+      java.util.concurrent.Future<String> lost = thread.submit(() -> tc.send(again -> {
+        if (!again) {
+          throw gone;
+        }
+        return "answered";
+      }));
+      assertTrue(starting.await(10, java.util.concurrent.TimeUnit.SECONDS));
+      assertFalse(tc.usingCache(), "the new cache isn't there yet");
+
+      ValueSet a = importing("http://example.org/ValueSet/a", "http://example.org/ValueSet/b");
+      ValueSet b = importing("http://example.org/ValueSet/b", "http://example.org/ValueSet/a");
+      context.cacheResource(a);
+      context.cacheResource(b);
+      Parameters pin = new Parameters();
+      ValueSet op = importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a");
+      context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getVersion())));
+      assertEquals(Set.of(op.getVUrl(), a.getVUrl(), b.getVUrl()), TxRequestBuilder.heldCandidates(pin));
+
+      gate.countDown();
+      assertEquals("answered", lost.get(10, java.util.concurrent.TimeUnit.SECONDS));
+      assertTrue(tc.usingCache());
+    } finally {
+      gate.countDown();
+      thread.shutdownNow();
       TerminologyClientContext.setCanUseCacheId(false);
       TerminologyClientContext.setAllowNonConformantServers(false);
     }

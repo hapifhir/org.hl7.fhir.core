@@ -1570,8 +1570,8 @@ e: {
   "experimental" : false,
   "date" : "2026-11-10",
   "expansion" : {
-    "identifier" : "urn:uuid:204a80d1-f307-46bf-aa00-748e84698dc1",
-    "timestamp" : "2026-12-16T22:33:23.604Z",
+    "identifier" : "urn:uuid:a4b06541-7edf-4f59-970a-8db1de7d93a7",
+    "timestamp" : "2026-12-21T01:14:28.474Z",
     "total" : 100,
     "offset" : 0,
     "parameter" : [{
@@ -2094,7 +2094,7 @@ e: {
 },
   "depends-on" : {
     "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-loinc|1.0.0" : "-",
-    "CodeSystem http://loinc.org" : "~",
+    "CodeSystem http://loinc.org" : "-",
     "supplements http://loinc.org" : "-"
   },
   "error" : ""

@@ -1,0 +1,524 @@
+package org.hl7.fhir.standalone.terminology.client;
+
+import org.hl7.fhir.model.core.IdType;
+import org.hl7.fhir.model.core.OperationOutcome;
+import org.hl7.fhir.model.core.Parameters;
+import org.hl7.fhir.services.client.EFhirClientException;
+import org.hl7.fhir.services.client.ITerminologyClientN;
+import org.hl7.fhir.utilities.logging.ILoggingService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * The rules of ServerCacheCoordinator, with several threads: a request that needs a resource another is uploading
+ * waits for it; an upload that fails leaves the resource not held; a lost cache is replaced only once the requests in
+ * flight are answered, and their answers are discarded; claims never deadlock; contexts attaching at once share one
+ * cache. No HTTP: the client is a mock that issues cache ids, and each request's answer is released by the test.
+ */
+class ServerCacheCoordinatorTests {
+
+  private static final long WAIT = 10;
+  /** long enough to be sure something isn't going to happen without being told to */
+  private static final long NOT_YET = 300;
+
+  private static final String X = "http://example.org/ValueSet/x|1";
+  private static final String Y = "http://example.org/ValueSet/y|1";
+  private static final String Z = "http://example.org/CodeSystem/z|1";
+
+  private ExecutorService threads;
+  private ITerminologyClientN client;
+  private final AtomicReference<String> clientCacheId = new AtomicReference<>();
+  private final AtomicInteger started = new AtomicInteger();
+  /** when set, starting a cache waits for it */
+  private volatile CountDownLatch startGate;
+
+  @BeforeEach
+  void setup() throws IOException {
+    threads = Executors.newCachedThreadPool();
+    client = mock(ITerminologyClientN.class);
+    when(client.getAddress()).thenReturn("http://tx.example.org/r6");
+    when(client.setCacheId(any())).thenAnswer(inv -> {
+      clientCacheId.set(inv.getArgument(0));
+      return client;
+    });
+    when(client.getCacheId()).thenAnswer(inv -> clientCacheId.get());
+    when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.START_CACHE), any())).thenAnswer(inv -> {
+      CountDownLatch gate = startGate;
+      if (gate != null) {
+        assertTrue(gate.await(WAIT, TimeUnit.SECONDS));
+      }
+      Parameters p = new Parameters();
+      p.addParameter().setName("cache-id").setValue(new IdType("c" + started.incrementAndGet()));
+      return p;
+    });
+  }
+
+  @AfterEach
+  void teardown() {
+    threads.shutdownNow();
+  }
+
+  /** the coordinator of a client with a cache (c1) */
+  private ServerCacheCoordinator active() {
+    ServerCacheCoordinator co = ServerCacheCoordinator.forClient(client);
+    assertTrue(co.attach(client, true, null, null));
+    assertEquals("c1", co.getCacheId());
+    return co;
+  }
+
+  private static EFhirClientException cacheGone() {
+    OperationOutcome oo = new OperationOutcome();
+    oo.addIssue().setSeverity(OperationOutcome.IssueSeverity.ERROR).setCode(OperationOutcome.IssueType.NOTFOUND).getDetails()
+      .addCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "cache-id-unknown", null);
+    return new EFhirClientException(404, "The cache was dropped", oo);
+  }
+
+  /**
+   * A request the test drives: it needs some resources, records what each attempt sent (the attempt, the cache id the
+   * client had, what went by reference), says when it is sent, and answers when the test releases it
+   */
+  private class Step implements ServerCacheCoordinator.Request<String> {
+    private final String name;
+    private final Set<String> needs;
+    /** the answer to each attempt: a String, or a RuntimeException or Error to throw */
+    private final Map<Integer, Object> answers = new HashMap<>();
+    private final List<String> sent = Collections.synchronizedList(new ArrayList<>());
+    private final CountDownLatch isSent = new CountDownLatch(1);
+    private final CountDownLatch release;
+    private int attempt;
+
+    Step(String name, boolean held, String... needs) {
+      this.name = name;
+      this.needs = Set.of(needs);
+      this.release = new CountDownLatch(held ? 1 : 0);
+    }
+
+    Step answer(int attempt, Object answer) {
+      answers.put(attempt, answer);
+      return this;
+    }
+
+    @Override
+    public Collection<String> prepare(int attempt) {
+      this.attempt = attempt;
+      return needs;
+    }
+
+    @Override
+    public String send(Set<String> byReference) {
+      sent.add(attempt + ":" + clientCacheId.get() + ":" + new java.util.TreeSet<>(byReference));
+      isSent.countDown();
+      try {
+        assertTrue(release.await(WAIT, TimeUnit.SECONDS), name + " was never released");
+      } catch (InterruptedException e) {
+        throw new IllegalStateException(e);
+      }
+      Object a = answers.getOrDefault(attempt, name + attempt);
+      if (a instanceof RuntimeException) {
+        throw (RuntimeException) a;
+      }
+      if (a instanceof Error) {
+        throw (Error) a;
+      }
+      return (String) a;
+    }
+
+    boolean sentWithin(long ms) throws InterruptedException {
+      return isSent.await(ms, TimeUnit.MILLISECONDS);
+    }
+  }
+
+  private Future<String> run(ServerCacheCoordinator co, Step step) {
+    return threads.submit(() -> co.execute(client, step, null));
+  }
+
+  private static <T> T get(Future<T> f) throws Exception {
+    return f.get(WAIT, TimeUnit.SECONDS);
+  }
+
+  /** wait until the session is in state s (a signal, not a guess at timing) */
+  private static void awaitState(ServerCacheCoordinator co, ServerCacheCoordinator.SessionState s) throws InterruptedException {
+    long end = System.currentTimeMillis() + WAIT * 1000;
+    while (co.getState() != s) {
+      if (System.currentTimeMillis() > end) {
+        fail("the session never became " + s);
+      }
+      Thread.sleep(5);
+    }
+  }
+
+  /** a logger that throws from logMessage (if message) or from logDebugMessage (if debug) */
+  private static ILoggingService throwingLogger(boolean message, boolean debug) {
+    return new ILoggingService() {
+      @Override
+      public void logMessage(String msg) {
+        if (message) {
+          throw new IllegalStateException("the logger failed");
+        }
+      }
+
+      @Override
+      public void logDebugMessage(LogCategory category, String msg) {
+        if (debug) {
+          throw new IllegalStateException("the logger failed");
+        }
+      }
+    };
+  }
+
+  // ---- rule 2: a resource being uploaded --------------------------------------------------------------------------
+
+  @Test
+  void aRequestThatNeedsAResourceBeingUploadedWaits_andThenRefersToIt() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step upload = new Step("upload", true, X, Y);
+    Future<String> first = run(co, upload);
+    assertTrue(upload.sentWithin(WAIT * 1000));
+
+    Step second = new Step("second", false, X);
+    Future<String> waiting = run(co, second);
+    assertFalse(second.sentWithin(NOT_YET), "not sent while x is being uploaded: it isn't known yet whether the server will have it");
+    Step other = new Step("other", false, Z);
+    assertEquals("other0", get(run(co, other)), "a request that needs nothing being uploaded isn't held up");
+
+    upload.release.countDown();
+    assertEquals("upload0", get(first));
+    assertEquals("second0", get(waiting));
+    assertEquals(List.of("0:c1:[]"), upload.sent);
+    assertEquals(List.of("0:c1:[" + X + "]"), second.sent, "the server has it now: by reference");
+    assertTrue(co.isHeld(X));
+    assertTrue(co.isHeld(Y));
+  }
+
+  @Test
+  void anUploadThatFails5xxLeavesTheResourceNotHeld_andTheWaitingRequestSendsIt() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step upload = new Step("upload", true, X).answer(0, new EFhirClientException(500, "server error", (OperationOutcome) null));
+    Future<String> first = run(co, upload);
+    assertTrue(upload.sentWithin(WAIT * 1000));
+    Step second = new Step("second", false, X);
+    Future<String> waiting = run(co, second);
+    assertFalse(second.sentWithin(NOT_YET));
+
+    upload.release.countDown();
+    Exception e = assertThrows(Exception.class, () -> get(first));
+    assertTrue(e.getCause() instanceof EFhirClientException, "the error goes to the caller");
+    assertEquals("second0", get(waiting));
+    assertEquals(List.of("0:c1:[]"), second.sent, "x isn't known to be on the server: sent in full");
+    assertTrue(co.isHeld(X), "and held once that is answered");
+  }
+
+  /**
+   * A 4xx is an answer: the server took the request in, and stored what it sent before it failed the operation. So
+   * the request waiting for the upload refers to it, rather than sending it again (a re-send the server may refuse)
+   */
+  @Test
+  void anUploadAnswered4xxLeavesTheResourceHeld_andTheWaitingRequestRefersToIt() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step upload = new Step("upload", true, X).answer(0, new EFhirClientException(422, "unknown code system", (OperationOutcome) null));
+    Future<String> first = run(co, upload);
+    assertTrue(upload.sentWithin(WAIT * 1000));
+    Step second = new Step("second", false, X);
+    Future<String> waiting = run(co, second);
+    assertFalse(second.sentWithin(NOT_YET));
+
+    upload.release.countDown();
+    Exception e = assertThrows(Exception.class, () -> get(first));
+    assertTrue(e.getCause() instanceof EFhirClientException, "the error goes to the caller");
+    assertEquals("second0", get(waiting));
+    assertEquals(List.of("0:c1:[" + X + "]"), second.sent, "the server has x: by reference");
+  }
+
+  @Test
+  void anErrorThatIsNotAnAnswerGivesTheClaimsBack() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step broken = new Step("broken", false, X).answer(0, new AssertionError("not an answer"));
+    Exception e = assertThrows(Exception.class, () -> get(run(co, broken)));
+    assertTrue(e.getCause() instanceof AssertionError);
+    Step next = new Step("next", false, X);
+    assertEquals("next0", get(run(co, next)), "nobody waits for x for ever");
+    assertEquals(List.of("0:c1:[]"), next.sent);
+  }
+
+  /**
+   * Requests that need the same resources in different orders, many at once: none waits for ever (claims are all or
+   * nothing), and each resource is uploaded once - every later request refers to it
+   */
+  @Test
+  void claimsInAnyOrderNeverDeadlock_andEachResourceIsUploadedOnce() throws Exception {
+    ServerCacheCoordinator co = active();
+    String[][] orders = {{X, Y}, {Y, X}, {Y, Z}, {Z, X}, {X, Y, Z}, {Z, Y, X}};
+    List<Step> steps = new ArrayList<>();
+    List<Future<String>> results = new ArrayList<>();
+    for (int i = 0; i < 60; i++) {
+      Step s = new Step("s" + i, false, orders[i % orders.length]);
+      steps.add(s);
+      results.add(run(co, s));
+    }
+    for (Future<String> f : results) {
+      get(f);
+    }
+    Map<String, Integer> uploads = new HashMap<>();
+    for (Step s : steps) {
+      assertEquals(1, s.sent.size());
+      for (String key : s.needs) {
+        if (!s.sent.get(0).contains(key)) {
+          uploads.merge(key, 1, Integer::sum);
+        }
+      }
+    }
+    assertEquals(Map.of(X, 1, Y, 1, Z, 1), uploads);
+  }
+
+  // ---- rules 1 and 3: a lost cache --------------------------------------------------------------------------------
+
+  /**
+   * The server loses the cache while two requests are in flight. No new request goes out until the cache is
+   * replaced; the cache is replaced only once the two are answered; their answers are discarded (they were decided
+   * against the lost cache), and they are made again, with everything else, under the new cache - sending in full
+   * what they had referred to
+   */
+  @Test
+  void aLostCacheIsReplacedOnceTheRequestsInFlightAreAnswered_andTheirAnswersAreDiscarded() throws Exception {
+    ServerCacheCoordinator co = active();
+    get(run(co, new Step("load", false, X, Y)));
+    assertTrue(co.isHeld(X));
+    assertTrue(co.isHeld(Y));
+
+    Step a = new Step("a", true, X);
+    Step b = new Step("b", true);
+    Future<String> fa = run(co, a);
+    Future<String> fb = run(co, b);
+    assertTrue(a.sentWithin(WAIT * 1000));
+    assertTrue(b.sentWithin(WAIT * 1000));
+
+    Step loser = new Step("loser", false, Y).answer(0, cacheGone());
+    Future<String> fl = run(co, loser);
+    Thread.sleep(NOT_YET);
+    assertEquals(1, started.get(), "no new cache while a and b are in flight with the old one");
+    Step late = new Step("late", false, Z);
+    Future<String> fLate = run(co, late);
+    assertFalse(late.sentWithin(NOT_YET), "and no new request goes out");
+
+    a.release.countDown();
+    b.release.countDown();
+    assertEquals("loser1", get(fl));
+    assertEquals("a1", get(fa), "a's first answer was decided against the lost cache: discarded");
+    assertEquals("b1", get(fb), "b's too, though it referred to nothing");
+    assertEquals("late0", get(fLate));
+
+    assertEquals(2, started.get());
+    assertEquals("c2", co.getCacheId());
+    assertEquals(List.of("0:c1:[" + X + "]", "1:c2:[]"), a.sent);
+    assertEquals(List.of("0:c1:[]", "1:c2:[]"), b.sent);
+    assertEquals(List.of("0:c1:[" + Y + "]", "1:c2:[]"), loser.sent);
+    assertEquals(List.of("0:c2:[]"), late.sent);
+  }
+
+  @Test
+  void aCacheLostAgainGoesToTheCaller() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step s = new Step("s", false).answer(0, cacheGone()).answer(1, cacheGone());
+    Exception e = assertThrows(Exception.class, () -> get(run(co, s)));
+    assertTrue(TerminologyClientContext.isCacheGone(e.getCause()));
+    assertEquals(1 + ServerCacheCoordinator.MAX_SESSION_RETRIES, s.sent.size());
+    assertEquals(2, started.get(), "a new cache the first time; the second time, the next request finds out");
+  }
+
+  @Test
+  void withNoCacheEverythingGoesInFullAndNothingIsRecorded() throws Exception {
+    ServerCacheCoordinator co = ServerCacheCoordinator.forClient(client);
+    assertFalse(co.attach(client, false, null, null));
+    Step s = new Step("s", false, X);
+    get(run(co, s));
+    get(run(co, s));
+    assertEquals(List.of("0:null:[]", "0:null:[]"), s.sent);
+    assertFalse(co.isHeld(X));
+    assertEquals(0, started.get());
+  }
+
+  // ---- attaching ------------------------------------------------------------------------------------------------
+
+  @Test
+  void contextsAttachingAtOnceShareOneCache() throws Exception {
+    ServerCacheCoordinator co = ServerCacheCoordinator.forClient(client);
+    startGate = new CountDownLatch(1);
+    Future<Boolean> first = threads.submit(() -> co.attach(client, true, null, null));
+    Future<Boolean> second = threads.submit(() -> co.attach(client, true, null, null));
+    awaitState(co, ServerCacheCoordinator.SessionState.STARTING);
+    Step s = new Step("s", false);
+    Future<String> request = run(co, s);
+    assertFalse(s.sentWithin(NOT_YET), "no request while the cache is being started");
+    startGate.countDown();
+
+    assertTrue(get(first) ^ get(second), "one of them started the cache, and the other uses it");
+    get(request);
+    assertEquals(1, started.get());
+    assertEquals(List.of("0:c1:[]"), s.sent);
+    verify(client, times(1)).cacheControl(eq(ITerminologyClientN.CacheControlMode.START_CACHE), any());
+  }
+
+  @Test
+  void endingTheCacheTakesItOffTheClient() throws Exception {
+    ServerCacheCoordinator co = active();
+    get(run(co, new Step("load", false, X)));
+    co.end(client);
+    verify(client).cacheControl(eq(ITerminologyClientN.CacheControlMode.END_CACHE), any());
+    assertFalse(co.isActive());
+    assertFalse(co.isHeld(X));
+    Step after = new Step("after", false, X);
+    get(run(co, after));
+    assertEquals(List.of("0:null:[]"), after.sent, "no cache: in full, without a cache id");
+  }
+
+  // ---- starting and ending a cache with requests in flight ---------------------------------------------------------
+
+  /**
+   * Ending the cache waits for the requests in flight, which finish with it and whose answers stand; new requests wait,
+   * and then go without a cache. The client's id doesn't change while a request is between its decision and its answer
+   */
+  @Test
+  void endingTheCacheWaitsForTheRequestsInFlight_andTheirAnswersStand() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step inFlight = new Step("inFlight", true, X);
+    Future<String> first = run(co, inFlight);
+    assertTrue(inFlight.sentWithin(WAIT * 1000));
+
+    Future<?> ending = threads.submit(() -> co.end(client));
+    awaitState(co, ServerCacheCoordinator.SessionState.STARTING);
+    Step later = new Step("later", false, Y);
+    Future<String> waiting = run(co, later);
+    assertFalse(later.sentWithin(NOT_YET), "a new request waits while the cache is being ended");
+    verify(client, never()).cacheControl(eq(ITerminologyClientN.CacheControlMode.END_CACHE), any());
+    assertEquals("c1", clientCacheId.get(), "the id stays on the client while a request is in flight");
+
+    inFlight.release.countDown();
+    assertEquals("inFlight0", get(first), "its answer stands");
+    get(ending);
+    assertEquals(List.of("0:c1:[]"), inFlight.sent, "sent once");
+    verify(client).cacheControl(eq(ITerminologyClientN.CacheControlMode.END_CACHE), any());
+    assertEquals("later0", get(waiting));
+    assertEquals(List.of("0:null:[]"), later.sent, "after the end: without a cache");
+    assertNull(clientCacheId.get());
+    assertEquals(ServerCacheCoordinator.SessionState.NONE, co.getState());
+  }
+
+  /** a request in flight that finds its cache gone while it is being ended goes again, without one: no new cache */
+  @Test
+  void aRequestThatFindsItsCacheGoneWhileItIsEndedGoesAgainWithoutOne() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step inFlight = new Step("inFlight", true, X).answer(0, cacheGone());
+    Future<String> first = run(co, inFlight);
+    assertTrue(inFlight.sentWithin(WAIT * 1000));
+    Future<?> ending = threads.submit(() -> co.end(client));
+    awaitState(co, ServerCacheCoordinator.SessionState.STARTING);
+
+    inFlight.release.countDown();
+    assertEquals("inFlight1", get(first));
+    get(ending);
+    assertEquals(List.of("0:c1:[]", "1:null:[]"), inFlight.sent);
+    assertEquals(1, started.get(), "no new cache");
+  }
+
+  /**
+   * Starting a cache when there is none waits for the requests going without one, so that none of them puts its
+   * resources into the new cache without them being recorded. Their answers stand
+   */
+  @Test
+  void startingACacheWaitsForTheRequestsGoingWithoutOne() throws Exception {
+    ServerCacheCoordinator co = ServerCacheCoordinator.forClient(client);
+    assertFalse(co.attach(client, false, null, null), "no cache");
+    Step inFlight = new Step("inFlight", true, X);
+    Future<String> first = run(co, inFlight);
+    assertTrue(inFlight.sentWithin(WAIT * 1000));
+
+    Future<Boolean> attaching = threads.submit(() -> co.attach(client, true, null, null));
+    awaitState(co, ServerCacheCoordinator.SessionState.STARTING);
+    assertEquals(0, started.get(), "not started while a request is going without a cache");
+    assertNull(clientCacheId.get());
+
+    inFlight.release.countDown();
+    assertEquals("inFlight0", get(first), "its answer stands");
+    assertTrue(get(attaching));
+    assertEquals("c1", clientCacheId.get());
+    assertEquals(List.of("0:null:[]"), inFlight.sent);
+    assertFalse(co.isHeld(X), "it went without a cache, so the cache doesn't have it");
+  }
+
+  // ---- whatever goes wrong, the session leaves STARTING, and claims are given back ---------------------------------
+
+  /** a logger that fails while the cache is replaced doesn't leave the session STARTING (every thread would wait) */
+  @Test
+  void aLoggerThatFailsDuringARestartDoesNotLeaveTheSessionStarting() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step lost = new Step("lost", false, X).answer(0, cacheGone());
+    Future<String> f = threads.submit(() -> co.execute(client, lost, throwingLogger(true, false)));
+    ExecutionException e = assertThrows(ExecutionException.class, () -> get(f));
+    assertTrue(e.getCause() instanceof IllegalStateException, e.getCause().toString());
+    assertEquals(ServerCacheCoordinator.SessionState.ACTIVE, co.getState());
+    assertEquals("c2", co.getCacheId());
+    assertEquals("after0", get(run(co, new Step("after", false, X))));
+  }
+
+  /** an Error while a new cache is being started leaves the session without a cache, not STARTING */
+  @Test
+  void anErrorStartingANewCacheLeavesTheSessionWithoutOne() throws Exception {
+    ServerCacheCoordinator co = active();
+    when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.START_CACHE), any())).thenThrow(new OutOfMemoryError("test"));
+    Step lost = new Step("lost", false, X).answer(0, cacheGone());
+    ExecutionException e = assertThrows(ExecutionException.class, () -> get(run(co, lost)));
+    assertTrue(e.getCause() instanceof OutOfMemoryError, e.getCause().toString());
+    assertEquals(ServerCacheCoordinator.SessionState.NONE, co.getState());
+    Step after = new Step("after", false, X);
+    assertEquals("after0", get(run(co, after)));
+    assertEquals(List.of("0:null:[]"), after.sent);
+  }
+
+  /**
+   * A failure after a request is admitted (here, the logger's) still gives its claims back: otherwise a request that
+   * needs the same resource waits for ever
+   */
+  @Test
+  void aFailureAfterAdmissionGivesTheClaimsBack() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step failing = new Step("failing", false, X);
+    Future<String> f = threads.submit(() -> co.execute(client, failing, throwingLogger(false, true)));
+    assertThrows(ExecutionException.class, () -> get(f));
+    assertTrue(failing.sent.isEmpty(), "it failed before it was sent");
+    Step after = new Step("after", false, X);
+    assertEquals("after0", get(run(co, after)), "not held up by the failed request's claim");
+    assertEquals(List.of("0:c1:[]"), after.sent);
+  }
+}

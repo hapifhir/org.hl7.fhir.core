@@ -248,11 +248,12 @@ public class ManagedHTTPClientTest {
     return urls;
   }
 
+  /** a request is sent once: a failure is the caller's to deal with (see ManagedHTTPClient.SHARED_CLIENT) */
   @Nested
-  class Retries {
+  class NoRetries {
 
     @Test
-    void singleFailureThenSuccessIsRetriedOnce() throws IOException, InterruptedException {
+    void aServerErrorIsReturnedNotRetried() throws IOException, InterruptedException {
       server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error"));
       server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys"));
 
@@ -260,57 +261,26 @@ public class ManagedHTTPClientTest {
 
       HTTPResult res = httpClient.get(server.url("resource").url().toString(), "application/json");
 
-      assertThat(res.getCode()).isEqualTo(200);
-      assertThat(res.getContentAsString()).isEqualTo("Monkeys");
-      assertThat(server.getRequestCount()).isEqualTo(2);
-    }
-
-    @Test
-    void exhaustingDefaultRetriesReturnsLastFailureResponse() throws IOException, InterruptedException {
-      server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error 1"));
-      server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error 2"));
-
-      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().ssrfProtectionEnabled(false).build();
-
-      HTTPResult res = httpClient.get(server.url("resource").url().toString(), "application/json");
-
-      // Default retries is 1, i.e. 2 total attempts; once both fail, the last failure response is
-      // returned rather than retried indefinitely or thrown.
       assertThat(res.getCode()).isEqualTo(500);
-      assertThat(res.getContentAsString()).isEqualTo("Server Error 2");
-      assertThat(server.getRequestCount()).isEqualTo(2);
-    }
-
-    @Test
-    void zeroRetriesMeansExactlyOneAttempt() throws IOException, InterruptedException {
-      server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error"));
-
-      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().retries(0).ssrfProtectionEnabled(false).build();
-
-      HTTPResult res = httpClient.get(server.url("resource").url().toString(), "application/json");
-
-      assertThat(res.getCode()).isEqualTo(500);
+      assertThat(res.getContentAsString()).isEqualTo("Server Error");
       assertThat(server.getRequestCount()).isEqualTo(1);
     }
 
     @Test
-    void configuredRetryCountIsHonoured() throws IOException, InterruptedException {
-      int retries = 3;
-      for (int i = 0; i < retries; i++) {
-        server.enqueue(new MockResponse().setResponseCode(503).setBody("Unavailable"));
-      }
+    void aClientErrorIsReturnedNotRetried() throws IOException, InterruptedException {
+      server.enqueue(new MockResponse().setResponseCode(422).setBody("Refused"));
       server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys"));
 
-      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().retries(retries).ssrfProtectionEnabled(false).build();
+      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().ssrfProtectionEnabled(false).build();
 
       HTTPResult res = httpClient.get(server.url("resource").url().toString(), "application/json");
 
-      assertThat(res.getCode()).isEqualTo(200);
-      assertThat(server.getRequestCount()).isEqualTo(retries + 1);
+      assertThat(res.getCode()).isEqualTo(422);
+      assertThat(server.getRequestCount()).isEqualTo(1);
     }
 
     @Test
-    void redirectResponseIsNotTreatedAsFailureNeedingRetry() throws IOException, InterruptedException {
+    void aRedirectIsFollowedOnce() throws IOException, InterruptedException {
       HttpUrl target = server.url("target");
       server.enqueue(
         new MockResponse()
@@ -323,8 +293,7 @@ public class ManagedHTTPClientTest {
       HTTPResult res = httpClient.get(server.url("start").url().toString(), "application/json");
 
       assertThat(res.getCode()).isEqualTo(200);
-      // One request per hop - if redirects were (mis)treated as retryable failures, the initial
-      // hop alone would consume both queued responses before the client ever saw the redirect.
+      // one request per hop
       assertThat(server.getRequestCount()).isEqualTo(2);
     }
   }

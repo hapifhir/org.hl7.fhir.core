@@ -18,7 +18,6 @@ public class Client {
   public static final String DEFAULT_CHARSET = "UTF-8";
   private static final long DEFAULT_TIMEOUT = 5000;
   private volatile ToolingClientLogger logger;
-  private volatile int retryCount;
   private long timeout = DEFAULT_TIMEOUT;
   private String base;
   
@@ -39,14 +38,6 @@ public class Client {
     this.logger = logger;
   }
 
-  public int getRetryCount() {
-    return retryCount;
-  }
-
-  public void setRetryCount(int retryCount) {
-    this.retryCount = retryCount;
-  }
-
   public long getTimeout() {
     return timeout;
   }
@@ -63,7 +54,7 @@ public class Client {
       .withUrl(optionsUri.toURL())
       .withMethod(HTTPRequest.HttpMethod.OPTIONS);
 
-    return executeFhirRequest(request, resourceFormat, Collections.emptyList(), message, retryCount, timeout);
+    return executeFhirRequest(request, resourceFormat, Collections.emptyList(), message, timeout);
   }
 
   public <T extends Resource> ResourceRequest<T> issueGetResourceRequest(URI resourceUri,
@@ -74,7 +65,7 @@ public class Client {
     HTTPRequest request = new HTTPRequest()
       .withUrl(resourceUri.toURL())
       .withMethod(HTTPRequest.HttpMethod.GET);
-    return executeFhirRequest(request, resourceFormat, headers, message, retryCount, timeout);
+    return executeFhirRequest(request, resourceFormat, headers, message, timeout);
   }
 
   public int tester(int trytry) {
@@ -100,7 +91,7 @@ public class Client {
       .withUrl(resourceUri.toURL())
       .withMethod(HTTPRequest.HttpMethod.PUT)
       .withBody(payload);
-    return executeFhirRequest(request, resourceFormat, headers, message, retryCount, timeout);
+    return executeFhirRequest(request, resourceFormat, headers, message, timeout);
   }
 
   public <T extends Resource> ResourceRequest<T> issuePostRequest(URI resourceUri,
@@ -123,21 +114,27 @@ public class Client {
       .withUrl(resourceUri.toURL())
       .withMethod(HTTPRequest.HttpMethod.POST)
       .withBody(payload);
-    return executeFhirRequest(request, resourceFormat, headers, message, retryCount, timeout);
+    return executeFhirRequest(request, resourceFormat, headers, message, timeout);
   }
 
   public boolean issueDeleteRequest(URI resourceUri) throws IOException {
     HTTPRequest request = new HTTPRequest()
       .withUrl(resourceUri.toURL())
       .withMethod(HTTPRequest.HttpMethod.DELETE);
-    return executeFhirRequest(request, null, Collections.emptyList(), null, retryCount, timeout).isSuccessfulRequest();
+    return executeFhirRequest(request, null, Collections.emptyList(), null, timeout).isSuccessfulRequest();
   }
 
+  /** a search, with no client headers: use the overload that takes the headers */
   public Bundle issueGetFeedRequest(URI resourceUri, String resourceFormat) throws IOException {
+    return issueGetFeedRequest(resourceUri, resourceFormat, Collections.emptyList());
+  }
+
+  /** a search, or another GET that returns a Bundle, with the client's headers (cache id, request id, languages...) */
+  public Bundle issueGetFeedRequest(URI resourceUri, String resourceFormat, Iterable<HTTPHeader> headers) throws IOException {
     HTTPRequest request = new HTTPRequest()
       .withUrl(resourceUri.toURL())
       .withMethod(HTTPRequest.HttpMethod.GET);
-    return executeBundleRequest(request, resourceFormat, Collections.emptyList(), null, retryCount, timeout);
+    return executeBundleRequest(request, resourceFormat, headers, null, timeout);
   }
 
   public Bundle issuePostFeedRequest(URI resourceUri,
@@ -153,7 +150,7 @@ public class Client {
       .withMethod(HTTPRequest.HttpMethod.POST)
       .withBody(payload);
 
-    return executeBundleRequest(request, resourceFormat, Collections.emptyList(), null, retryCount, timeout);
+    return executeBundleRequest(request, resourceFormat, Collections.emptyList(), null, timeout);
   }
 
   public Bundle postBatchRequest(URI resourceUri,
@@ -167,19 +164,17 @@ public class Client {
       .withUrl(resourceUri.toURL())
       .withMethod(HTTPRequest.HttpMethod.POST)
       .withBody(payload);
-    return executeBundleRequest(request, resourceFormat, Collections.emptyList(), message, retryCount, timeout);
+    return executeBundleRequest(request, resourceFormat, Collections.emptyList(), message, timeout);
   }
 
   public <T extends Resource> Bundle executeBundleRequest(HTTPRequest request,
                                                              String resourceFormat,
                                                              Iterable<HTTPHeader> headers,
                                                              String message,
-                                                             int retryCount,
                                                              long timeout) throws IOException {
     return new FhirRequestBuilder(request, base)
       .withLogger(logger)
       .withResourceFormat(resourceFormat)
-      .withRetryCount(retryCount)
       .withMessage(message)
       .withHeaders(headers == null ? Collections.emptyList() : headers)
       .withTimeout(timeout, TimeUnit.MILLISECONDS)
@@ -190,12 +185,10 @@ public class Client {
                                                                     String resourceFormat,
                                                                     Iterable<HTTPHeader> headers,
                                                                     String message,
-                                                                    int retryCount,
                                                                     long timeout) throws IOException {
     return new FhirRequestBuilder(request, base)
       .withLogger(logger)
       .withResourceFormat(resourceFormat)
-      .withRetryCount(retryCount)
       .withMessage(message)
       .withHeaders(headers == null ? Collections.emptyList() : headers)
       .withTimeout(timeout, TimeUnit.MILLISECONDS)

@@ -253,12 +253,6 @@ public class TerminologyClient5R4 implements ITerminologyClient5 {
   }
 
   @Override
-  public ITerminologyClient5 setRetryCount(int retryCount) throws FHIRException {
-    client.setRetryCount(retryCount);
-    return this;
-  }
-
-  @Override
   public ITerminologyClient5 setFormat(ResourceFormat fmt) throws FHIRException {
     if (fmt == ResourceFormat.RESOURCE_XML) {
       this.client.setPreferredResourceFormat(org.hl7.fhir.r4.utils.client.ResourceFormat.RESOURCE_XML);
@@ -301,11 +295,6 @@ public class TerminologyClient5R4 implements ITerminologyClient5 {
       }
       throw new org.hl7.fhir.r5.utils.client.EFhirClientException(e.getCode(), e.getMessage(), r5.isEmpty() ? null : r5.get(0));
     }
-  }
-
-  @Override
-  public int getRetryCount() throws FHIRException {
-    return client.getRetryCount();
   }
 
   @Override

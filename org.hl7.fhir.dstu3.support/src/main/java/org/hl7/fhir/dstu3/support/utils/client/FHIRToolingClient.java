@@ -463,7 +463,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
     recordUse();
     Bundle feed = null;
     try {
-      feed = client.issueGetFeedRequest(new URI(url), getPreferredResourceFormat());
+      feed = client.issueGetFeedRequest(new URI(url), getPreferredResourceFormat(), generateHeaders(false));
     } catch (Exception e) {
       handleException("An error has occurred while trying to read a bundle", e);
     }
@@ -656,17 +656,6 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
    */
   public void setLogger(ToolingClientLogger logger) {
     client.setLogger(logger);
-  }
-
-  public int getRetryCount() {
-    return client.getRetryCount();
-  }
-
-  /**
-   * How many times a failed request is tried again. Can be set at any time, frozen or not: it takes effect for the requests that follow
-   */
-  public void setRetryCount(int retryCount) {
-    client.setRetryCount(retryCount);
   }
 
 

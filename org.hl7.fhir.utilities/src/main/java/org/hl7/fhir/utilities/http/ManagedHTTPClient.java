@@ -15,7 +15,6 @@ import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.http.okhttpimpl.LoggingInterceptor;
 import org.hl7.fhir.utilities.http.okhttpimpl.NonPublicAddressRejectingDns;
 import org.hl7.fhir.utilities.http.okhttpimpl.ProxyAuthenticator;
-import org.hl7.fhir.utilities.http.okhttpimpl.RetryInterceptor;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 
 import java.io.IOException;
@@ -67,11 +66,6 @@ public class ManagedHTTPClient {
   @Getter
   private final TimeUnit timeoutUnit;
 
-  private static final int DEFAULT_RETRIES = 1;
-
-  @Getter
-  private final int retries;
-
   @Getter
   private final List<HTTPHeader> headers;
 
@@ -104,8 +98,11 @@ public class ManagedHTTPClient {
    * <p>
    * Only connection infrastructure is shared. Timeouts and interceptors are still applied
    * per instance in {@link #buildBaseClient()} - neither participates in {@code Address}
-   * equality, so they do not prevent reuse. Interceptors in particular must NOT be hoisted
-   * here: {@link RetryInterceptor} holds a per-request retry counter that it never resets.
+   * equality, so they do not prevent reuse.
+   * <p>
+   * A request is sent once: a failure is not retried here. If the server answered, sending the request again won't
+   * change the answer, and a terminology server may refuse resources it has already been sent; if it didn't, the
+   * caller decides.
    */
   private static final OkHttpClient SHARED_CLIENT = new OkHttpClient.Builder()
     .proxyAuthenticator(new ProxyAuthenticator())
@@ -125,14 +122,12 @@ public class ManagedHTTPClient {
   @Builder
   private ManagedHTTPClient(Long timeout,
                             TimeUnit timeoutUnit,
-                            Integer retries,
                             Collection<HTTPHeader> headers,
                             IHTTPAuthenticationProvider authProvider,
                             Boolean ssrfProtectionEnabled,
                             ToolingClientLogger logger) {
     this.timeout = timeout != null ? timeout : DEFAULT_TIMEOUT;
     this.timeoutUnit = timeoutUnit != null ? timeoutUnit : DEFAULT_TIMEOUT_UNIT;
-    this.retries = retries != null ? retries : DEFAULT_RETRIES;
     this.headers = headers != null ? List.copyOf(new ArrayList<>(headers)) : Collections.emptyList();
     this.authProvider = authProvider;
     // Boxed so an unset builder value (null) defaults to true, rather than the primitive default of false.
@@ -147,7 +142,6 @@ public class ManagedHTTPClient {
    */
   private OkHttpClient buildBaseClient() {
     OkHttpClient.Builder builder = SHARED_CLIENT.newBuilder()
-      .addInterceptor(new RetryInterceptor(retries))
       .connectTimeout(timeout, timeoutUnit)
       .writeTimeout(timeout, timeoutUnit)
       .readTimeout(timeout, timeoutUnit);
