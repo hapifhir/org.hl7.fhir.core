@@ -699,6 +699,10 @@ public class ValueSetValidator extends BaseValidator {
             warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_UNC_SYSTEM_WARNING, system, vv.getMessage());
           }
           return false;
+        } else if (isNotChecked(vv)) {
+          // no service, or the request failed: as for a batch, and the rest aren't sent
+          rulePlural(frame, errors, "2026-12-21", IssueType.EXCEPTION, stackInc, false, 1, I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED, vv.getMessage());
+          return false;
         } else {
           boolean ok = vv.isOk();
           rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, ok, I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE, system, code, vv.getMessage());
@@ -716,6 +720,10 @@ public class ValueSetValidator extends BaseValidator {
         if (vv.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
           warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_UNC_SYSTEM_WARNING_VER, system+"#"+version, vv.getMessage());            
           return false;        
+        } else if (isNotChecked(vv)) {
+          // no service, or the request failed: as for a batch, and the rest aren't sent
+          rulePlural(frame, errors, "2026-12-21", IssueType.EXCEPTION, stackInc, false, 1, I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED, vv.getMessage());
+          return false;
         } else {
           boolean ok = vv.isOk();
           rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, ok, I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE_VER, system, version, code, vv.getMessage());
@@ -1353,7 +1361,7 @@ public class ValueSetValidator extends BaseValidator {
    * only the codes that are definitely not in the value set, and undetermined the codes that couldn't be checked.
    * One code is validated on its own; more than one is validated in batches
    */
-  private void checkMembership(ValidationFrame frame, NodeStack stack, ValueSet vs, Set<String> extra, Set<String> undetermined) {
+  void checkMembership(ValidationFrame frame, NodeStack stack, ValueSet vs, Set<String> extra, Set<String> undetermined) {
     if (frame.getSettings().isNoTerminologyChecks()) {
       undetermined.addAll(extra);
       extra.clear();

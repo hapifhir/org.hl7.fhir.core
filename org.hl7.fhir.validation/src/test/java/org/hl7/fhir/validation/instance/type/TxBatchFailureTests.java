@@ -35,6 +35,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.instance.InstanceValidator;
+import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,7 +43,9 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -53,8 +56,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -156,6 +161,48 @@ class TxBatchFailureTests {
     for (ValidationMessage m : errors) {
       assertFalse(m.getMessageId() != null && m.getMessageId().contains("DISPLAY_INVALID"), m.toString());
     }
+  }
+
+  static Stream<Arguments> firstConcepts() {
+    return Stream.of(
+      Arguments.of("ValueSet", valueSet(3)),
+      Arguments.of("CodeSystem supplement", supplement(3))
+    );
+  }
+
+  /** the first concept is checked on its own: if that fails, it's not checked either, and no batch is sent */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("firstConcepts")
+  void aFailedFirstCodeIsNotCheckedAndNoBatchIsSent(String name, Resource resource) throws Exception {
+    ITerminologyClientN client = server(500, SERVER_MESSAGE);
+    doThrow(new EFhirClientException(500, SERVER_MESSAGE, (OperationOutcome) null)).when(client).validateCS(any());
+    List<ValidationMessage> errors = validate(context(client), resource);
+
+    verify(client, never()).batchValidateCS(any());
+    ValidationMessage reported = only(errors, I18nConstants.TERMINOLOGY_TX_BATCH_NOT_CHECKED);
+    assertEquals(IssueSeverity.ERROR, reported.getLevel());
+    assertTrue(reported.getMessage().startsWith("A code could not be checked"), reported.getMessage());
+    for (ValidationMessage m : errors) {
+      assertFalse(isInvalidCode(m), m.toString());
+    }
+  }
+
+  @Test
+  void membershipChecksStopAfterABatchFails() throws Exception {
+    ITerminologyClientN client = server(500, SERVER_MESSAGE);
+    SimpleWorkerContext context = context(client);
+    Set<String> extra = new HashSet<>();
+    for (int i = 0; i < 700; i++) {
+      extra.add(ICD10 + "#" + code(i));
+    }
+    Set<String> undetermined = new HashSet<>();
+    ValidationFrame frame = new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), new ArrayList<>());
+
+    new ValueSetValidator(new InstanceValidator(context, null, null)).checkMembership(frame, new NodeStack(context), icd10Scope(), extra, undetermined);
+
+    verify(client, times(1)).batchValidateVS(any());
+    assertTrue(extra.isEmpty(), extra.toString());
+    assertEquals(700, undetermined.size());
   }
 
   /** an error from the check done here (e.g. a filter with no value) is an answer, not a code that wasn't checked */
