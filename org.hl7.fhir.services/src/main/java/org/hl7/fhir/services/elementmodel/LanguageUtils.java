@@ -83,31 +83,9 @@ public class LanguageUtils {
   }
 
   public void generateTranslations(Element resource, LanguageProducerLanguageSession session) {
-    translate(null, resource, session, resource.fhirType());
-  }
-  
-  
-  private void translate(Element parent, Element element, LanguageProducerLanguageSession langSession, String path) {
-    String npath = pathForElement(path, element);
-    if (element.isPrimitive() && isTranslatable(element)) {
-      String base = element.primitiveValue();
-      if (base != null) {
-        String translation = getSpecialTranslation(path, parent, element, langSession.getTargetLang());
-        if (translation == null) {
-          translation = element.getTranslation(langSession.getTargetLang());
-        }
-        langSession.entry(new TextUnit(npath, contextForElement(element), base, translation));
-      }
+    for (TranslationUnit unit : generateTranslations(resource, session.getTargetLang())) {
+      session.entry(new TextUnit(unit.getId(), unit.getContext(), unit.getSrcText(), unit.getTgtText()));
     }
-    for (Element c: element.getChildList()) {
-      if (!c.getName().equals("designation")) {
-        translate(element, c, langSession, npath);
-      }
-    }
-  }
-
-  private String contextForElement(Element element) {
-    throw new Error("Not done yet");
   }
 
   private String getSpecialTranslation(String path, Element parent, Element element, String targetLang) {
@@ -135,10 +113,6 @@ public class LanguageUtils {
       }
     }
     return null;
-  }
-
-  private boolean isTranslatable(Element element) {    
-    return element.getProperty().isTranslatable();
   }
 
   private String pathForElement(String path, Element element) {
@@ -170,7 +144,7 @@ public class LanguageUtils {
   
   
   public int importFromTranslations(Element resource, List<TranslationUnit> translations) {
-    return importFromTranslations(resource.fhirType(), null, resource, translations, new HashSet<>());
+    return importFromTranslations(resource, translations, null);
   }
   
   public int importFromTranslations(Element resource, List<TranslationUnit> translations, List<ValidationMessage> messages) {
@@ -283,7 +257,9 @@ public class LanguageUtils {
       String base = element.primitiveValue();
       if (base != null) {
         String epath = pathForElement(path, element.fhirType());
-        Set<TranslationUnit> tlist = findTranslations(epath, base, translations);
+        String legacyPath = parent == null ? null
+            : pathForElement(parent.fhirType() + "." + path.substring(path.lastIndexOf('.') + 1), parent.fhirType());
+        Set<TranslationUnit> tlist = findTranslations(epath, legacyPath, base, translations);
         for (TranslationUnit translation : tlist) {
           t++;
           if (!handleAsSpecial(parent, element, translation)) {
@@ -340,28 +316,24 @@ public class LanguageUtils {
 
   private int importFromTranslations(String path, Element parent, Element element, List<TranslationUnit> translations, Set<TranslationUnit> usedUnits) {
     String npath = pathForElement(path, element);
-    int t = 0;
-    if (element.isPrimitive() && isTranslatable(element) && !isExemptFromTranslations(npath)) {
-      String base = element.primitiveValue();
-      if (base != null) {
-        Set<TranslationUnit> tlist = findTranslations(npath, base, translations);
-        for (TranslationUnit translation : tlist) {
-          t++;
-          if (!handleAsSpecial(parent, element, translation)) {
-            element.setTranslation(translation.getLanguage(), translation.getTgtText());
-            usedUnits.add(translation);
-          }
+    int count = 0;
+    TranslationElement field = translationElement(element, path);
+    if (field != null) {
+      for (TranslationUnit translation : findTranslations(field.id, field.legacyId, field.value.primitiveValue(), translations)) {
+        if (!handleAsSpecial(parent, field.value, translation)) {
+          field.value.setTranslation(translation.getLanguage(), translation.getTgtText());
         }
+        usedUnits.add(translation);
+        count++;
       }
     }
-    // Create a copy of the children collection before iterating
-    List<Element> childrenCopy = List.copyOf(element.getChildList());
-    for (Element c : childrenCopy) {
-      if (!c.getName().equals("designation")) {
-        t = t + importFromTranslations(npath, element, c, translations, usedUnits);
+    // Import adds translation extensions; don't change the collection being traversed.
+    for (Element child : List.copyOf(element.getChildList())) {
+      if (!child.getName().equals("designation")) {
+        count += importFromTranslations(npath, element, child, translations, usedUnits);
       }
     }
-    return t;
+    return count;
   }
 
   private boolean handleAsSpecial(Element parent, Element element, TranslationUnit translation) {
@@ -397,6 +369,22 @@ public class LanguageUtils {
     d.addElement("language").setValue(targetLang);
     d.addElement("value").setValue(translation);
     return true;
+  }
+
+  private Set<TranslationUnit> findTranslations(String path, String legacyPath, String src, List<TranslationUnit> translations) {
+    Set<TranslationUnit> matches = findTranslations(path, src, translations);
+    if (legacyPath != null && !legacyPath.equals(path)) {
+      Set<String> specificLanguages = new HashSet<>();
+      for (TranslationUnit match : matches) {
+        specificLanguages.add(match.getLanguage());
+      }
+      for (TranslationUnit legacy : findTranslations(legacyPath, src, translations)) {
+        if (!specificLanguages.contains(legacy.getLanguage())) {
+          matches.add(legacy);
+        }
+      }
+    }
+    return matches;
   }
 
   private Set<TranslationUnit> findTranslations(String path, String src, List<TranslationUnit> translations) {
@@ -706,48 +694,71 @@ public class LanguageUtils {
 
   public List<TranslationUnit> generateTranslations(Element e, String lang) {
     TranslationUnitCollection list = new TranslationUnitCollection();
-    generateTranslations(e, lang, list, e.fhirType());
+    generateTranslations(e, lang, list, null);
     return list.list;
   }
 
+  private static class TranslationElement {
+    final Element value;
+    final String id;
+    final String legacyId;
+
+    TranslationElement(Element value, String id, String legacyId) {
+      this.value = value;
+      this.id = id;
+      this.legacyId = legacyId;
+    }
+  }
+
+  // Resource-relative paths are shared by export and import. The definition's base path is retained
+  // only as an import alias for catalogs exported before resource-relative IDs were used.
   @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored segments, safe")
-  private void generateTranslations(Element e, String lang, TranslationUnitCollection list, String path) {
-    String npath = pathForElement(path, e);
-    String elementPath = e.getProperty().getDefinition().getBase().getPath();
-    if (e.getName().equals("extension")) {
-      String url = e.getChildValue("url");
-      //anchored segments, safe
-      Matcher m = Pattern.compile(INTERVERSION_PATTERN).matcher(url);
-      boolean matched = m.matches();
-      if (matched) {
-        elementPath = m.group(1);
-      }
-    }
-    if ((e.getProperty().isTranslatable() || isTranslatable(elementPath)) 
-        && !isExemptFromTranslations(elementPath)) {
-      String id = elementPath; // .getProperty().getDefinition().getPath();
-      String context = null;
-      if (e.getName().equals("extension")) {
-        context = id;
-        // the text is the extension's value; a complex extension (e.g. a cross-version extension for a data type)
-        // has none - it has sub-extensions instead, which are looked at below
-        Element value = e.getNamedChild("value", false);
-        if (value != null) {
-          e = value;
+  private TranslationElement translationElement(Element element, String path) {
+    String basePath = element.getProperty().getDefinition().getBase().getPath();
+    String id = pathForElement(path, element);
+    Element value = element;
+    if ("extension".equals(element.getName())) {
+      String url = element.getChildValue("url");
+      if (url != null) {
+        Matcher matcher = Pattern.compile(INTERVERSION_PATTERN).matcher(url);
+        if (matcher.matches()) {
+          basePath = matcher.group(1);
+          id = basePath;
+          // Complex cross-version extensions have no text of their own; visit their children instead.
+          value = element.getNamedChild("value", false);
+          if (value == null) {
+            return null;
+          }
         }
-      } else {
-        context = elementPath;        
-      }
-      if (!e.getName().equals("extension")) {
-        String src = e.primitiveValue();
-        String tgt = getTranslation(e, lang);
-        // no need to check for an existing unit: add() ignores one with the same id and source text
-        list.add(new TranslationUnit(lang, id, context, src, tgt));
       }
     }
-    if (e.hasChildren()) {
-      for (Element c : e.getChildList()) {
-        generateTranslations(c, lang, list, npath);
+    if ((element.getProperty().isTranslatable() || isTranslatable(basePath))
+        && !isExemptFromTranslations(basePath) && value.isPrimitive() && value.primitiveValue() != null) {
+      return new TranslationElement(value, id, basePath);
+    }
+    return null;
+  }
+
+  private void generateTranslations(Element element, String lang, TranslationUnitCollection list, String path) {
+    generateTranslations(null, element, lang, list, path);
+  }
+
+  private void generateTranslations(Element parent, Element element, String lang, TranslationUnitCollection list, String path) {
+    TranslationElement field = translationElement(element, path);
+    if (field != null) {
+      String target = getSpecialTranslation(path, parent, field.value, lang);
+      if (target == null) {
+        target = getTranslation(field.value, lang);
+      }
+      list.add(new TranslationUnit(lang, field.id, field.legacyId, field.value.primitiveValue(), target));
+    }
+    String npath = pathForElement(path, element);
+    if (element.hasChildren()) {
+      for (Element child : element.getChildList()) {
+        // Designations already carry translations and are also skipped by the importer.
+        if (!"designation".equals(child.getName())) {
+          generateTranslations(element, child, lang, list, npath);
+        }
       }
     }
   }

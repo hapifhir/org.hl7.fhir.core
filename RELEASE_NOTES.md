@@ -24,6 +24,8 @@
 
 ## Other code changes
 
+* Translation catalogs: element exports and imports use the same resource-relative IDs (for example, `AllergyIntolerance.clinicalStatus.coding.display`). Previously exported IDs such as `Coding.display` remain accepted on import; an exact resource-relative ID takes precedence for its language.
+
 This version includes a major reorganization of the InstanceValidator, in order to support using the validator in a multi-threaded environment.
 
 **If you validate through the ValidationEngine (as the command line validator, validator-wrapper and most applications do), nothing changes for you**, apart from the removal of ValidationControl (below). The engine's own methods and settings are as they were.
