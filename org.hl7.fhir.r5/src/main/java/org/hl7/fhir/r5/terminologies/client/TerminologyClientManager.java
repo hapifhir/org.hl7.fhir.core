@@ -563,12 +563,9 @@ public class TerminologyClientManager implements ITerminologyClientManager {
 
   @Override
   public String getBatchUnsupported(String server) {
-    for (TerminologyClientContext client : serverList) {
-      if (client.getAddress().equals(server)) {
-        return client.getBatchUnsupported();
-      }
-    }
-    return null;
+    // keyed by the client's own address (the master's as given, the others as made secure)
+    TerminologyClientContext client = serverMap.get(server);
+    return client == null ? null : client.getBatchUnsupported();
   }
 
   private TerminologyClientContext findClientContext(String server, Set<String> systems, boolean expand) {
