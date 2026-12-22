@@ -1,5 +1,18 @@
 package org.hl7.fhir.model;
 
+import org.hl7.fhir.model.core.DataType;
+import org.hl7.fhir.model.core.HumanName;
+import org.hl7.fhir.model.core.IdType;
+import org.hl7.fhir.model.core.Patient;
+import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.core.StringType;
+import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.model.core.formats.XmlParser;
+import org.hl7.fhir.utilities.xhtml.NodeType;
+import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -12,19 +25,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
-import org.hl7.fhir.model.core.DataType;
-import org.hl7.fhir.model.core.IdType;
-import org.hl7.fhir.model.core.HumanName;
-import org.hl7.fhir.model.core.Patient;
-import org.hl7.fhir.model.core.Resource;
-import org.hl7.fhir.model.core.StringType;
-import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.core.formats.XmlParser;
-import org.hl7.fhir.utilities.xhtml.NodeType;
-import org.hl7.fhir.utilities.xhtml.XhtmlNode;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
 
 /**
  * Freezing, checked across the whole model by reflection: on a frozen object, no public getter changes any

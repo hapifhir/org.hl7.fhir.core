@@ -1,9 +1,5 @@
 package org.hl7.fhir.model.core;
 
-import java.io.IOException;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
-
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
@@ -13,6 +9,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import java.io.IOException;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
  * An IdType made from parts builds its value when the parts are set, not on first read: getValue() mustn't

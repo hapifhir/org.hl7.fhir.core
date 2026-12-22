@@ -1,13 +1,13 @@
 package org.hl7.fhir.model.core;
 
-import java.io.IOException;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
 
 /**
  * Freezing fixes the model context along with the content: a frozen node can't adopt a context or have it changed,

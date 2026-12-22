@@ -1,7 +1,5 @@
 package org.hl7.fhir.model.core;
 
-import java.io.IOException;
-
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.Narrative.NarrativeStatus;
@@ -10,6 +8,8 @@ import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
 
 /**
  * Freezing a resource freezes its narrative's XHTML, through the XhtmlType that the Narrative presents as its

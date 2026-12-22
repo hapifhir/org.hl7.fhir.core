@@ -1,20 +1,20 @@
 package org.hl7.fhir.model.core;
 
+import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
+import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.IModelContext;
+import org.hl7.fhir.model.ModelContext;
+import org.hl7.fhir.model.core.Enumerations.AdministrativeGender;
+import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.Date;
-
-import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.model.ModelContext;
-import org.hl7.fhir.model.core.Enumerations.AdministrativeGender;
-import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
 
 /**
  * The frozen checks on the paths that don't go through the generated setters: copying onto an object, the
