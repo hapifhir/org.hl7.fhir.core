@@ -1,8 +1,5 @@
 package org.hl7.fhir.convertors.conv43_N.resources43_N;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.convertors.context.ConversionContext43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Annotation43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.CodeableConcept43_N;
@@ -10,9 +7,10 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Identifier43_N
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.DateTime43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Reference43_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.CodeableReference;
-import org.hl7.fhir.model.core.Coding;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

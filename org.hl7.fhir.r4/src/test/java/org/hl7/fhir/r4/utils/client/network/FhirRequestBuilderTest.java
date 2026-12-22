@@ -1,6 +1,5 @@
 package org.hl7.fhir.r4.utils.client.network;
 
-import okhttp3.Request;
 import org.hl7.fhir.r4.model.OperationOutcome;
 import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.hl7.fhir.utilities.http.HTTPHeaderUtil;

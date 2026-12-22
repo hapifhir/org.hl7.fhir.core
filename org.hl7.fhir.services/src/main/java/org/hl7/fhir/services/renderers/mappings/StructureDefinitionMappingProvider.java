@@ -1,14 +1,14 @@
 package org.hl7.fhir.services.renderers.mappings;
 
-import org.hl7.fhir.services.fhirpath.ExpressionNode;
-import org.hl7.fhir.services.fhirpath.ExpressionNode.Kind;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionMappingComponent;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.StructureDefinition.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.services.fhirpath.ExpressionNode;
+import org.hl7.fhir.services.fhirpath.ExpressionNode.Kind;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.renderers.StructureDefinitionRenderer.Column;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.utilities.MappingSpace;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
@@ -87,8 +87,6 @@ public class StructureDefinitionMappingProvider extends ModelMappingProvider {
           }
         }
         if (m != null) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] maps = (m.getMap() == null ? "" : m.getMap()).split("\\,");
           for (String s : maps) {
             String tgt = processMap(s);
@@ -139,8 +137,6 @@ public class StructureDefinitionMappingProvider extends ModelMappingProvider {
       for (ElementDefinition ed : dest.getSnapshot().getElementList()) {
         for (ElementDefinitionMappingComponent m : ed.getMappingList()) {
           if (m.hasIdentity() && m.getIdentity().equals(map.getIdentity())) {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //single literal character split
             String[] maps = (m.getMap() == null ? "" : m.getMap()).split("\\,");
             for (String s : maps) {
               String tgt = processMap(s);

@@ -1,18 +1,18 @@
 package org.hl7.fhir.test;
 
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.fml.StructureMap;
+import org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleTargetComponent;
+import org.hl7.fhir.model.utilities.formats.FhirFormat;
+import org.hl7.fhir.model.*;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.elementmodel.Manager;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fml.ITransformerServices;
 import org.hl7.fhir.services.fml.StructureMapTools;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.services.elementmodel.Manager;
-import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.model.*;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.fml.StructureMap;
-import org.hl7.fhir.model.fml.StructureMap.StructureMapGroupRuleTargetComponent;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.junit.jupiter.api.Assertions;
@@ -517,5 +517,31 @@ public class StructureMapToolsTest implements ITransformerServices {
     StructureMap map = scu.parse(APPEND_MAP, "append");
     FHIRException e = Assertions.assertThrows(FHIRException.class, () -> scu.transform(null, patient(), map, patient()));
     Assertions.assertTrue(e.getMessage().contains("transform made a string of more than"), e.getMessage());
+  }
+
+  // a literal in evaluate() is part of the map: what goes in the target is a copy that belongs to the target
+  private static final String LITERAL_MAP = "map \"http://example.org/StructureMap/literal\" = \"literal\"\n\n"
+      + "uses \"http://hl7.org/fhir/StructureDefinition/Patient\" alias Patient as source\n"
+      + "uses \"http://hl7.org/fhir/StructureDefinition/Observation\" alias Observation as target\n\n"
+      + "group start(source src : Patient, target tgt : Observation) {\n"
+      + "  src -> tgt.value = evaluate(src, 5 'mg') \"value\";\n"
+      + "}\n";
+
+  @Test
+  void aLiteralIsCopiedIntoTheTarget() throws IOException {
+    StructureMapTools scu = new StructureMapTools(context, this);
+    StructureMap map = scu.parse(LITERAL_MAP, "literal");
+
+    Observation first = new Observation();
+    first.setModelContext(context.getModelContext());
+    scu.transform(null, patient(), map, first);
+    first.getValueQuantity().setCode("g").addExtension("http://example.org/ext", new StringType("mine"));
+
+    Observation second = new Observation();
+    second.setModelContext(context.getModelContext());
+    scu.transform(null, patient(), map, second);
+    Assertions.assertFalse(second.getValue().isFrozen());
+    Assertions.assertEquals("mg", second.getValueQuantity().getCode());
+    Assertions.assertFalse(second.getValue().hasExtension());
   }
 }

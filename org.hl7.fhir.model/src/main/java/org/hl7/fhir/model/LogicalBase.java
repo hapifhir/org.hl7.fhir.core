@@ -12,7 +12,7 @@ public abstract class LogicalBase extends Base {
 
   @Override
   public void setIdBase(String value) {
-    // nothing    
+    checkNotFrozen(); // nothing to set, but a frozen object refuses every change
   }
 
 }

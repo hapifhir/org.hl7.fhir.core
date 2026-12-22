@@ -1,12 +1,12 @@
 package org.hl7.fhir.validation.special;
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.json.model.JsonObject;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.json.model.JsonObject;
 
 /**
  * The expected response(s) of a tx-ecosystem test case.

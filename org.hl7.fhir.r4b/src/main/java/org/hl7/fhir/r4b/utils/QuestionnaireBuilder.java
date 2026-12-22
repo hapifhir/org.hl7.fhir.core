@@ -1,10 +1,5 @@
 package org.hl7.fhir.r4b.utils;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -47,8 +42,12 @@ import org.hl7.fhir.r4b.model.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.r4b.terminologies.ValueSetExpander;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

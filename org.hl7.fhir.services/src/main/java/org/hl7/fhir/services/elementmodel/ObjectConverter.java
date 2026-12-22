@@ -30,15 +30,15 @@ package org.hl7.fhir.services.elementmodel;
  */
 
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.Factory;
+import org.hl7.fhir.model.core.Enumerations.QuantityComparator;
+import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
 import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.Factory;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.model.core.Enumerations.QuantityComparator;
-import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

@@ -1,12 +1,12 @@
 package org.hl7.fhir.dstu3.model;
 
-import static org.junit.Assert.assertTrue;
-
-import java.io.IOException;
-
 import org.hl7.fhir.dstu3.formats.JsonParser;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+
+import static org.junit.Assert.assertTrue;
 
 public class MedicationAdministrationCopyTest {
 

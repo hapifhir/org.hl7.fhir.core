@@ -8,11 +8,9 @@ import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 import picocli.CommandLine;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
-
 import javax.annotation.Nonnull;
 
 @Slf4j

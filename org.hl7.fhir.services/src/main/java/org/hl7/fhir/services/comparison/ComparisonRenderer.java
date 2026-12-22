@@ -1,19 +1,19 @@
 package org.hl7.fhir.services.comparison;
 
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.fhirpath.*;
-import org.hl7.fhir.services.liquid.LiquidEngine;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.exceptions.PathEngineException;
-import org.hl7.fhir.model.*;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.model.utilities.Tuple;
+import org.hl7.fhir.model.*;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.fhirpath.*;
+import org.hl7.fhir.services.liquid.LiquidEngine;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
@@ -120,14 +120,14 @@ public class ComparisonRenderer implements IHostApplicationServices {
   private void dumpBinaries() throws IOException {
     if (contextLeft != null && contextLeft.getBinaryKeysAsSet() != null) {
       for (String k : contextLeft.getBinaryKeysAsSet()) {
-        if (!Utilities.isProhibitedBinaryFile(k)) {
+        if (Utilities.isRenderingSupportFile(k)) {
           FileUtilities.bytesToFile(contextLeft.getBinaryForKey(k), Utilities.path(folder, k));
         }
       }
     }
     if (contextRight != null && contextRight.getBinaryKeysAsSet() != null) {
       for (String k : contextRight.getBinaryKeysAsSet()) {
-        if (!Utilities.isProhibitedBinaryFile(k)) {
+        if (Utilities.isRenderingSupportFile(k)) {
           FileUtilities.bytesToFile(contextRight.getBinaryForKey(k), Utilities.path(folder, k));
         }
       }

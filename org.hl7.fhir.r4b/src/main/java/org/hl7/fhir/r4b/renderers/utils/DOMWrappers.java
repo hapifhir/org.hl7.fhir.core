@@ -1,20 +1,13 @@
 package org.hl7.fhir.r4b.renderers.utils;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4b.formats.FormatUtilities;
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.ElementDefinition;
-import org.hl7.fhir.r4b.model.Property;
 import org.hl7.fhir.r4b.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4b.model.StructureDefinition;
 import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionKind;
-import org.hl7.fhir.r4b.renderers.ResourceRenderer;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.BaseWrapper;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.PropertyWrapper;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.RendererWrapperImpl;
@@ -27,6 +20,11 @@ import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.hl7.fhir.utilities.xml.XmlGenerator;
 import org.w3c.dom.Element;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
 
 @Deprecated(forRemoval = true)
 public class DOMWrappers {

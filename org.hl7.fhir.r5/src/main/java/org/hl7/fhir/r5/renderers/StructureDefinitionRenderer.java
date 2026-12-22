@@ -1,18 +1,6 @@
 package org.hl7.fhir.r5.renderers; 
  
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.Stack;
-
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.exceptions.DefinitionException;
@@ -34,7 +22,6 @@ import org.hl7.fhir.r5.formats.IParser;
 import org.hl7.fhir.r5.formats.IParser.OutputStyle;
 import org.hl7.fhir.r5.formats.JsonParser;
 import org.hl7.fhir.r5.formats.XmlParser;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.r5.model.ElementDefinition.AdditionalBindingPurposeVS;
 import org.hl7.fhir.r5.model.ElementDefinition.AggregationMode;
@@ -53,6 +40,7 @@ import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionMappingComponent;
 import org.hl7.fhir.r5.model.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionContainsComponent;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.renderers.mappings.ConceptMapMappingProvider;
 import org.hl7.fhir.r5.renderers.mappings.ModelMappingProvider;
 import org.hl7.fhir.r5.renderers.mappings.StructureDefinitionMappingProvider;
@@ -78,9 +66,7 @@ import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpansionOutcome;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
 import org.hl7.fhir.r5.utils.EOperationOutcome;
 import org.hl7.fhir.r5.utils.PackageHackerR5;
-
 import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.json.JsonException;
@@ -94,6 +80,19 @@ import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.TableModel;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
+import org.hl7.fhir.utilities.*;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.Stack;
 
 
 @Slf4j
@@ -208,8 +207,6 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       } 
       boolean found = false; 
       for (T t : this) { 
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean tMatchesItem = t.matches(item);
         if (tMatchesItem) {
           found = true; 
@@ -2758,8 +2755,6 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
  
               ref = context.getPkp() == null ? null : context.getPkp().getLinkForProfile(profile, p.getValue()); 
               if (ref != null) { 
-                @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-                //single literal character split
                 String[] parts = ref.split("\\|");
                 if (parts[0].startsWith("http:") || parts[0].startsWith("https:")) { 
                   if (p.hasExtension(ExtensionDefinitions.EXT_PROFILE_ELEMENT)) { 
@@ -2947,8 +2942,6 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
         left.getPieces().add(gen.new Piece(ref, "\u00A0\u00A0" + s, !hasDef ? null : gt(element.getDefinitionElement()))); 
       if (element.hasSliceName()) { 
         left.getPieces().add(gen.new Piece("br")); 
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String indent = StringUtils.repeat('\u00A0', 1+2*(element.getPath().split("\\.").length));
         left.getPieces().add(gen.new Piece(null, indent + "("+element.getSliceName() + ")", null)); 
       } 
@@ -4344,7 +4337,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       sdMapCache.put(url, sdCache); 
       String webroot = sd.getUserString(UserDataNames.render_webroot); 
       for (ElementDefinition e : sd.getSnapshot().getElement()) { 
-        context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, e, false); 
+        context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, e, sd, false); 
         sdCache.put(e.getId(), e); 
       } 
     } 
@@ -5693,6 +5686,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
     return compareString(newValue, value, null, name, parent, oldValue, null, mode, false, false, true); 
   } 
  
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private String encodeValue(DataType value, String elementName) throws FHIRException, IOException { 
     if (value == null || value.isEmpty()) { 
       return null; 
@@ -5717,7 +5711,6 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       parser.setOutputStyle(OutputStyle.PRETTY); 
       parser.compose(bs, value, null); 
     } 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = bs.toString().split("\\r?\\n");
     StringBuilder b = new StringBuilder(); 

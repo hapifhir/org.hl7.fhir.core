@@ -44,7 +44,11 @@ import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
-
+/**
+ * The div of a Narrative, wrapping the XhtmlNode that the Narrative holds. Freezing it (as part of freezing
+ * the resource) freezes the XhtmlNode tree too: after that, changing a node, its attributes or its child
+ * list throws an IllegalStateException, as changing a frozen model object does
+ */
 public class XhtmlType extends PrimitiveType<String> {
 
   private Narrative place;
@@ -95,11 +99,15 @@ public class XhtmlType extends PrimitiveType<String> {
 
   @Override
   public void setIdBase(String value) {
+    checkNotFrozen();
   }
 
   @Override
-  public PrimitiveType<String> copy(EnumSet<CopyObjectOptions> options) {
-    return null;
+  public XhtmlType copy(EnumSet<CopyObjectOptions> options) {
+    // this is a view of a narrative, so the copy is a view of a copy of the narrative: nothing done to it reaches this one's
+    XhtmlType dst = new XhtmlType(modelContext, place == null ? null : place.copy(options));
+    copyValues(dst, options);
+    return dst;
   }
 
   public String getValue() {
@@ -107,12 +115,20 @@ public class XhtmlType extends PrimitiveType<String> {
   }
 
   public XhtmlNode getXhtml() {
-    return place == null ? new XhtmlNode(NodeType.Element, "div") : place.getDiv();
+    if (place != null) {
+      return place.getDiv();
+    }
+    XhtmlNode div = new XhtmlNode(NodeType.Element, "div");
+    if (isFrozen()) {
+      div.freeze();
+    }
+    return div;
   }
 
   @Override
   public Base setProperty(String name, Base value) throws FHIRException {
     if ("value".equals(name)) {
+      checkNotFrozen();
       if (value instanceof StringType) {
         // div is already generated with getValue, we cannot just overwrite it
         place.getDiv().setValueAsString(((StringType) value).asStringValue());
@@ -161,13 +177,43 @@ public class XhtmlType extends PrimitiveType<String> {
   }
 
   public void setPlace(Narrative place) {
+    checkNotFrozen();
     this.place = place;
   }
 
   @Override
   public Base setXhtml(XhtmlNode node) {
+    checkNotFrozen();
     return place.setDiv(node);
   }
-  
+
+  /**
+   * The Narrative creates one of these whenever it's asked for its div, so whether it's frozen is up to the 
+   * Narrative
+   */
+  @Override
+  public boolean isFrozen() {
+    return super.isFrozen() || (place != null && place.isFrozen());
+  }
+
+  @Override
+  protected void checkNotFrozen() {
+    if (isFrozen()) {
+      throw new IllegalStateException("This "+fhirType()+" is frozen and cannot be changed");
+    }
+  }
+
+  @Override
+  protected void applyFreezing(Freezing freezing) {
+    super.applyFreezing(freezing);
+    // the field, not hasDiv(): that's false for a div that's there but empty
+    if (place != null && place.div != null) {
+      if (freezing == Freezing.NONE) {
+        place.div.unfreeze();
+      } else {
+        place.div.freeze();
+      }
+    }
+  }
 
 }

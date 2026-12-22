@@ -1,14 +1,5 @@
 package org.hl7.fhir.terminologies;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.spy;
-
-import java.io.IOException;
-
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.CanonicalType;
 import org.hl7.fhir.model.core.CodeSystem;
@@ -17,10 +8,10 @@ import org.hl7.fhir.model.core.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
 import org.hl7.fhir.model.core.Extension;
 import org.hl7.fhir.model.core.Parameters;
+import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionParameterComponent;
-import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
@@ -29,6 +20,15 @@ import org.hl7.fhir.standalone.terminology.utilities.TerminologyOperationContext
 import org.hl7.fhir.standalone.terminology.utilities.ValueSetProcessBase.TerminologyOperationDetails;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
 
 /**
  * Parameters, properties and extensions without a value are skipped, not dereferenced. ValueSet.expansion.parameter.value[x]

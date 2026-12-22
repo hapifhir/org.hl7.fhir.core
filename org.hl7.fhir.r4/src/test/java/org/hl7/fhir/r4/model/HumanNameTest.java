@@ -1,8 +1,8 @@
 package org.hl7.fhir.r4.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class HumanNameTest {
 

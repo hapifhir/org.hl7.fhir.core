@@ -31,13 +31,13 @@ package org.hl7.fhir.r5.model;
 
 
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.FhirPublication;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.FhirPublication;
 
 public class Tuple extends Base {
 
@@ -107,6 +107,26 @@ public class Tuple extends Base {
     Tuple tuple = new Tuple();
     copyValues(tuple);
     return tuple;
+  }
+
+  @Override
+  public void copyValues(Base dst) {
+    super.copyValues(dst);
+    if (dst instanceof Tuple) {
+      Tuple tuple = (Tuple) dst;
+      tuple.publicationVersion = publicationVersion;
+      tuple.properties.clear();
+      for (Map.Entry<String, List<Base>> e : properties.entrySet()) {
+        List<Base> list = null;
+        if (e.getValue() != null) {
+          list = new ArrayList<>();
+          for (Base b : e.getValue()) {
+            list.add(b == null ? null : b.copy());
+          }
+        }
+        tuple.properties.put(e.getKey(), list);
+      }
+    }
   }
 
 

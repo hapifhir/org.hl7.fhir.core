@@ -1,10 +1,5 @@
 package org.hl7.fhir.support.packages;
 
-import java.io.IOException;
-import java.util.Date;
-
-import javax.annotation.Nonnull;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -34,7 +29,6 @@ import javax.annotation.Nonnull;
   
  */
 
-
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_10_30;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_10_30;
 import org.hl7.fhir.dstu3.formats.IParser.OutputStyle;
@@ -47,6 +41,10 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.IOException;
+import java.util.Date;
+import javax.annotation.Nonnull;
 
 @SuppressWarnings("checkstyle:systemout")
 public class IGPackConverter102 extends BaseAdvisor_10_30 {

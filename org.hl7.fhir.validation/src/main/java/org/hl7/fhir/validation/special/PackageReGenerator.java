@@ -1,17 +1,6 @@
 package org.hl7.fhir.validation.special;
 
-import java.io.IOException;
-import java.io.File;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.convertors.txClient.TerminologyClientFactory;
@@ -19,16 +8,6 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.Property;
-import org.hl7.fhir.services.context.ContextUtilities;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.services.fhirpath.ExpressionNode;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.core.formats.XmlParser;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementDocumentComponent;
 import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestComponent;
 import org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestResourceComponent;
@@ -39,17 +18,38 @@ import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.model.core.OperationDefinition.OperationDefinitionParameterComponent;
 import org.hl7.fhir.model.core.SearchParameter.SearchParameterComponentComponent;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
-import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
+import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.model.core.formats.XmlParser;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.r5.utils.NPMPackageGenerator;
+import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.fhirpath.ExpressionNode;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
-import org.hl7.fhir.validation.IgLoader;
-import lombok.Getter;
 import org.hl7.fhir.utilities.settings.FhirSettings;
+import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.validation.IgLoader;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Given a package id, and an expansion parameters, 

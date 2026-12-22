@@ -30,11 +30,10 @@ package org.hl7.fhir.r5.model;
  */
 
 
-import org.hl7.fhir.instance.model.api.IAnyResource;
-import org.hl7.fhir.instance.model.api.IIdType;
-
 import ca.uhn.fhir.context.FhirVersionEnum;
 import ca.uhn.fhir.model.api.IElement;
+import org.hl7.fhir.instance.model.api.IAnyResource;
+import org.hl7.fhir.instance.model.api.IIdType;
 
 public abstract class BaseResource extends Base implements IAnyResource, IElement {
 

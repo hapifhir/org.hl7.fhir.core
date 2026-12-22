@@ -1,14 +1,14 @@
 package org.hl7.fhir.services.elementmodel;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.hl7.fhir.utilities.i18n.LanguageFileProducer.TranslationUnit;
+import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import org.hl7.fhir.utilities.i18n.LanguageFileProducer.TranslationUnit;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class LanguageUtilsTranslationOrderTest {
 

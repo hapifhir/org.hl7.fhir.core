@@ -28,13 +28,12 @@ package org.hl7.fhir.r5.conformance;
   POSSIBILITY OF SUCH DAMAGE.
 
  */
-import java.util.List;
-
-import org.hl7.fhir.r5.elementmodel.TurtleParser;
 import org.hl7.fhir.r5.context.IWorkerContext;
+import org.hl7.fhir.r5.elementmodel.TurtleParser;
 import org.hl7.fhir.r5.model.StructureDefinition;
-
 import org.hl7.fhir.utilities.VersionUtilities;
+
+import java.util.List;
 
 
 public class ShExGenerator extends ShExGeneratorBase {

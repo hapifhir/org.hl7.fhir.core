@@ -1,22 +1,5 @@
 package org.hl7.fhir.utilities.http;
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.URL;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
-import java.util.concurrent.TimeUnit;
-
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.ToolingClientLogger;
-import org.hl7.fhir.utilities.http.okhttpimpl.LoggingInterceptor;
-import org.hl7.fhir.utilities.http.okhttpimpl.NonPublicAddressRejectingDns;
-import org.hl7.fhir.utilities.http.okhttpimpl.ProxyAuthenticator;
-import org.hl7.fhir.utilities.http.okhttpimpl.RetryInterceptor;
-import org.hl7.fhir.utilities.settings.FhirSettings;
-
 import lombok.Builder;
 import lombok.Getter;
 import okhttp3.Dns;
@@ -27,7 +10,21 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.ToolingClientLogger;
+import org.hl7.fhir.utilities.http.okhttpimpl.LoggingInterceptor;
+import org.hl7.fhir.utilities.http.okhttpimpl.NonPublicAddressRejectingDns;
+import org.hl7.fhir.utilities.http.okhttpimpl.ProxyAuthenticator;
+import org.hl7.fhir.utilities.http.okhttpimpl.RetryInterceptor;
+import org.hl7.fhir.utilities.settings.FhirSettings;
 
+import java.io.IOException;
+import java.net.URI;
+import java.net.URL;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.TimeUnit;
+import java.util.*;
 import javax.annotation.Nonnull;
 
 /**

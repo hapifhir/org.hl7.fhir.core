@@ -1,22 +1,23 @@
 package org.hl7.fhir.services.renderers;
 
-import org.hl7.fhir.services.fml.StructureMapTools;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.model.core.ConceptMap.SourceElementComponent;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Enumerations.ConceptMapRelationship;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.fml.StructureMap;
 import org.hl7.fhir.model.fml.StructureMap.*;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
+import org.hl7.fhir.services.fml.StructureMapTools;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
@@ -821,10 +822,10 @@ public class StructureMapRenderer extends TerminologyRenderer {
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private void renderMultilineDoco(XhtmlNode x,String doco, int indent, Collection<String> tokens) {
     if (Utilities.noString(doco))
       return;
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = doco.split("\\r?\\n");
     for (String line : lines) {

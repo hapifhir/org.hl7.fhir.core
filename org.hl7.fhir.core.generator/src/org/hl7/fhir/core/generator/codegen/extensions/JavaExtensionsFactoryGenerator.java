@@ -1,13 +1,5 @@
 package org.hl7.fhir.core.generator.codegen.extensions;
 
-import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import org.hl7.fhir.core.generator.analysis.AnalysisElementInfo;
 import org.hl7.fhir.core.generator.codegen.Configuration;
 import org.hl7.fhir.core.generator.codegen.JavaBaseGenerator;
@@ -17,6 +9,14 @@ import org.hl7.fhir.r5.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionContextComponent;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class JavaExtensionsFactoryGenerator extends JavaBaseGenerator {
 
@@ -80,10 +80,10 @@ public class JavaExtensionsFactoryGenerator extends JavaBaseGenerator {
   }
 
   public void generateSimple(StructureDefinition sd, String name, String constName) throws Exception {
-    src.append("// -- "+sanitizeComment(name)+" -------------------------------------\r\n");
-    src.append("// "+sanitizeComment(sd.getVersionedUrl())+"\r\n");
-    src.append("// "+sanitizeComment(sd.getTitle())+"\r\n");
-    src.append("\r\n");
+    src.append("// -- "+sanitizeComment(name)+" -------------------------------------\n");
+    src.append("// "+sanitizeComment(sd.getVersionedUrl())+"\n");
+    src.append("// "+sanitizeComment(sd.getTitle())+"\n");
+    src.append("\n");
     
     Set<String> contexts = new HashSet<>();
     for (StructureDefinitionContextComponent c : sd.getContext()) {
@@ -96,32 +96,32 @@ public class JavaExtensionsFactoryGenerator extends JavaBaseGenerator {
     List<TypeTuple> types = analyseTypes(edValue);
     if (types.size() > 5) {
       if (wantGen(sd, "make"+name, "DataType")) {
-        src.append("  public static Extension make"+name+"(DataType value) {\r\n");
-        src.append("    return new Extension(ExtensionDefinitions.EXT_"+constName+").setValue(value);\r\n");
-        src.append("  }\r\n");
-        src.append("\r\n");
+        src.append("  public static Extension make"+name+"(DataType value) {\n");
+        src.append("    return new Extension(ExtensionDefinitions.EXT_"+constName+").setValue(value);\n");
+        src.append("  }\n");
+        src.append("\n");
       }
       for (String ctxt : Utilities.sorted(contexts)) {
         if (wantGen(sd, verb+name, ctxt, "DataType")) {
-          src.append("  public static "+ctxt+" "+verb+name+"("+ctxt+" context, DataType value) {\r\n");
-          src.append("    ExtensionUtilities."+verb+"Extension(context, ExtensionDefinitions.EXT_"+constName+", value);\r\n");
-          src.append("    return context;\r\n");
-          src.append("  }\r\n");
-          src.append("\r\n");
+          src.append("  public static "+ctxt+" "+verb+name+"("+ctxt+" context, DataType value) {\n");
+          src.append("    ExtensionUtilities."+verb+"Extension(context, ExtensionDefinitions.EXT_"+constName+", value);\n");
+          src.append("    return context;\n");
+          src.append("  }\n");
+          src.append("\n");
         }
         if (repeats) {
           if (wantGen(sd, "get"+name+"List", ctxt)) {
-            src.append("  public static List<DataType> get"+name+"List("+ctxt+" context) {\r\n");
-            src.append("    return ExtensionUtilities.getExtensionList(DataType.class, context, ExtensionDefinitions.EXT_"+constName+");\r\n");
-            src.append("  }\r\n");
-            src.append("\r\n");
+            src.append("  public static List<DataType> get"+name+"List("+ctxt+" context) {\n");
+            src.append("    return ExtensionUtilities.getExtensionList(DataType.class, context, ExtensionDefinitions.EXT_"+constName+");\n");
+            src.append("  }\n");
+            src.append("\n");
           }
         } else {
           if (wantGen(sd, "get"+name, ctxt)) {
-            src.append("  public static DataType get"+name+"("+ctxt+" context) {\r\n");
-            src.append("    return ExtensionUtilities.getExtension(DataType.class, context, ExtensionDefinitions.EXT_"+constName+");\r\n");
-            src.append("  }\r\n");
-            src.append("\r\n");
+            src.append("  public static DataType get"+name+"("+ctxt+" context) {\n");
+            src.append("    return ExtensionUtilities.getExtension(DataType.class, context, ExtensionDefinitions.EXT_"+constName+");\n");
+            src.append("  }\n");
+            src.append("\n");
           }
         }
       }
@@ -129,10 +129,10 @@ public class JavaExtensionsFactoryGenerator extends JavaBaseGenerator {
       for (TypeTuple t : types) {
         String sfx = typeCount(t.getJavaType(), types) > 1 ? Utilities.capitalize(t.getFhirType()) : "";
         if (wantGen(sd, "make"+name+sfx, t.getJavaType())) {
-          src.append("  public static Extension make"+name+sfx+"("+t.getJavaType()+" value) {\r\n");
-          src.append("    return new Extension(ExtensionDefinitions.EXT_"+constName+").setValue("+(t.adapt("value"))+");\r\n");
-          src.append("  }\r\n");
-          src.append("\r\n");
+          src.append("  public static Extension make"+name+sfx+"("+t.getJavaType()+" value) {\n");
+          src.append("    return new Extension(ExtensionDefinitions.EXT_"+constName+").setValue("+(t.adapt("value"))+");\n");
+          src.append("  }\n");
+          src.append("\n");
         }
       }
       for (String ctxt : Utilities.sorted(contexts)) {
@@ -140,36 +140,36 @@ public class JavaExtensionsFactoryGenerator extends JavaBaseGenerator {
         for (TypeTuple t : types) {
           String sfx = typeCount(t.getJavaType(), types) > 1 ? Utilities.capitalize(t.getFhirType()) : "";
           if (wantGen(sd, verb+name+sfx, ctxt, t.getJavaType())) {
-            src.append("  public static "+ctxt+" "+verb+name+sfx+"("+ctxt+" context, "+t.getJavaType()+" value) {\r\n");
-            src.append("    ExtensionUtilities."+verb+"Extension(context, ExtensionDefinitions.EXT_"+constName+", "+(t.adapt("value"))+");\r\n");
-            src.append("    return context;\r\n");
-            src.append("  }\r\n");
-            src.append("\r\n");
+            src.append("  public static "+ctxt+" "+verb+name+sfx+"("+ctxt+" context, "+t.getJavaType()+" value) {\n");
+            src.append("    ExtensionUtilities."+verb+"Extension(context, ExtensionDefinitions.EXT_"+constName+", "+(t.adapt("value"))+");\n");
+            src.append("    return context;\n");
+            src.append("  }\n");
+            src.append("\n");
           }
           sfx = types.size() > 1 ? Utilities.capitalize(t.getJavaType()) : "";
           if (!td.contains(sfx)) {
             td.add(sfx);
             if (repeats) {
               if (wantGen(sd, "get"+name+sfx+"List", ctxt)) {
-                src.append("  public static List<"+t.getJavaRType()+"> get"+name+sfx+"List("+ctxt+" context) {\r\n");
+                src.append("  public static List<"+t.getJavaRType()+"> get"+name+sfx+"List("+ctxt+" context) {\n");
                 if (t.getFhirType() == null) {
-                  src.append("    return ExtensionUtilities.getExtensionList("+t.getJavaType()+".class, context, ExtensionDefinitions.EXT_"+constName+");\r\n");
+                  src.append("    return ExtensionUtilities.getExtensionList("+t.getJavaType()+".class, context, ExtensionDefinitions.EXT_"+constName+");\n");
                 } else {
-                  src.append("    return ExtensionUtilities.getExtension"+t.suffix()+"List(context, ExtensionDefinitions.EXT_"+constName+");\r\n");
+                  src.append("    return ExtensionUtilities.getExtension"+t.suffix()+"List(context, ExtensionDefinitions.EXT_"+constName+");\n");
                 }
-                src.append("  }\r\n");
-                src.append("\r\n");
+                src.append("  }\n");
+                src.append("\n");
               }
             } else {
               if (wantGen(sd, "get"+name+sfx, ctxt)) {
-                src.append("  public static "+t.getJavaRType()+" get"+name+sfx+"("+ctxt+" context) {\r\n");
+                src.append("  public static "+t.getJavaRType()+" get"+name+sfx+"("+ctxt+" context) {\n");
                 if (t.getFhirType() == null) {
-                  src.append("    return ExtensionUtilities.getExtension("+t.getJavaType()+".class, context, ExtensionDefinitions.EXT_"+constName+");\r\n");
+                  src.append("    return ExtensionUtilities.getExtension("+t.getJavaType()+".class, context, ExtensionDefinitions.EXT_"+constName+");\n");
                 } else {
-                  src.append("    return ExtensionUtilities.getExtension"+t.suffix()+"(context, ExtensionDefinitions.EXT_"+constName+");\r\n");
+                  src.append("    return ExtensionUtilities.getExtension"+t.suffix()+"(context, ExtensionDefinitions.EXT_"+constName+");\n");
                 }
-                src.append("  }\r\n");
-                src.append("\r\n");
+                src.append("  }\n");
+                src.append("\n");
               }
             }
           }
@@ -271,7 +271,7 @@ public class JavaExtensionsFactoryGenerator extends JavaBaseGenerator {
     case "integer" : return new TypeTuple("int", "Integer", type, "IntegerType");
     case "positiveInt" : return new TypeTuple("int", "Integer",  type, "PositiveIntType");
     case "unsignedInt" : return new TypeTuple("int", "Integer",type, "UnsignedType");
-    case "integer64" : return new TypeTuple("long", "UInteger", type, "Integer64Type");
+    case "integer64" : return new TypeTuple("long", "Long", type, "Integer64Type");
     case "base64Binary" : return new TypeTuple("byte[]", "byte[]", type, "Base64BinaryType");
     case "decimal" : return new TypeTuple("float", "BigDecimal", type, "DecimalType");
     }

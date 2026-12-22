@@ -7,11 +7,11 @@ import org.hl7.fhir.validation.service.ValidationService;
 import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 import picocli.CommandLine;
 
-import javax.annotation.Nonnull;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Callable;
+import javax.annotation.Nonnull;
 
 /**
  * Command to scan and validate FHIR resources against loaded Implementation Guides.
@@ -71,6 +71,7 @@ public class ScanCommand extends ValidationEngineCommand implements Callable<Int
       Scanner scanner = new Scanner(
         validationEngine.getContext(),
         validationEngine.getValidator(null),
+        validationEngine.getValidatorSettings(),
         validationEngine.getIgLoader(),
         validationEngine.getFhirPathEngine()
       );

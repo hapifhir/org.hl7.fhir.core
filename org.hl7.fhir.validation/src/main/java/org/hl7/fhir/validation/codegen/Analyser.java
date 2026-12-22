@@ -1,21 +1,20 @@
 package org.hl7.fhir.validation.codegen;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.model.core.Enumerations.BindingStrength;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.UserDataNames;
-
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public class Analyser {
 
@@ -391,8 +390,6 @@ public class Analyser {
     return "http://hl7.org/fhir/StructureDefinition/"+name;
   }
   private ElementDefinition getElementForPath(StructureDefinition structure, String pathname) throws Exception {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] path = pathname.split("\\.");
     if (!path[0].equals(structure.getName()))
       throw new Exception("Element Path '"+pathname+"' is not legal in this context ("+structure.getName()+")");

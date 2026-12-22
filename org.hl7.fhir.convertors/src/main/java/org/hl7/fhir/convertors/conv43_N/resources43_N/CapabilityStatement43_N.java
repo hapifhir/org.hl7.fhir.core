@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv43_N.resources43_N;
 
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.convertors.context.ConversionContext43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.CodeableConcept43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Coding43_N;
@@ -18,10 +16,12 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Uri43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Url43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Reference43_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4b.model.CapabilityStatement;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Enumerations;
+import org.hl7.fhir.r4b.model.CapabilityStatement;
 import org.hl7.fhir.r4b.model.CodeType;
+
+import java.util.stream.Collectors;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

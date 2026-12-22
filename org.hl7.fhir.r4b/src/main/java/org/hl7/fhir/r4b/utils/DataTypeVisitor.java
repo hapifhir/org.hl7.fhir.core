@@ -5,7 +5,6 @@ import org.hl7.fhir.r4b.model.DataType;
 import org.hl7.fhir.r4b.model.Property;
 import org.hl7.fhir.r4b.model.Resource;
 
-import org.hl7.fhir.utilities.Utilities;
 
 
 public class DataTypeVisitor {

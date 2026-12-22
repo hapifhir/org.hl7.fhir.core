@@ -26,6 +26,11 @@ public final class ParamNames  {
   @Deprecated
   public static final String CHECK_DISPLAY = "checkDisplay";
   public static final String RESOURCE_ID_RULE = "resourceIdRule";
+  /**
+   * true: a wrong display is a warning, not an error (as -display-issues-are-warnings does for the whole server); false:
+   * an error. When it's not given, the server's own setting applies
+   */
+  public static final String DISPLAY_WARNINGS = "displayWarnings";
   public static final String ASSUME_VALID_REST_REFERENCES = "assumeValidRestReferences";
   public static final String HINT_ABOUT_NON_MUST_SUPPORT = "hintAboutNonMustSupport";
   public static final String WANT_INVARIANTS_IN_MESSAGES = "wantInvariantsInMessages";
@@ -41,6 +46,7 @@ public final class ParamNames  {
   public static final String NO_EXPERIMENTAL_CONTENT = "noExperimentalContent";
   public static final String SHOW_TERMINOLOGY_ROUTING = "txRouting";
   public static final String DO_IMPLICIT_FHIR_PATH_STRING_CONVERSION = "implicitFhirpathStringConversions";
+  public static final String FHIR_PATH_TYPES_CASE_INSENSITIVE = "fhirpathTypesCaseInsensitive";
   public static final String ALLOW_DOUBLE_QUOTES_IN_FHIR_PATH = "allowDoubleQuotesInFhirpath";
   public static final String MAX_VALIDATION_MESSAGES = "maxValidationMessages";
   public static final String VALIDATION_TIMEOUT = "validationTimeout";

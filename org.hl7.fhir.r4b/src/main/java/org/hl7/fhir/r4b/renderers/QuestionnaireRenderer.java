@@ -1,23 +1,13 @@
 package org.hl7.fhir.r4b.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.model.CanonicalType;
 import org.hl7.fhir.r4b.model.CodeType;
 import org.hl7.fhir.r4b.model.CodeableConcept;
 import org.hl7.fhir.r4b.model.Coding;
-import org.hl7.fhir.r4b.model.DomainResource;
 import org.hl7.fhir.r4b.model.Expression;
 import org.hl7.fhir.r4b.model.Extension;
-import org.hl7.fhir.r4b.model.PrimitiveType;
 import org.hl7.fhir.r4b.model.Questionnaire;
-import org.hl7.fhir.r4b.model.ValueSet;
-import org.hl7.fhir.r4b.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.r4b.model.Questionnaire.QuestionnaireItemAnswerOptionComponent;
 import org.hl7.fhir.r4b.model.Questionnaire.QuestionnaireItemComponent;
 import org.hl7.fhir.r4b.model.Questionnaire.QuestionnaireItemEnableWhenComponent;
@@ -25,19 +15,25 @@ import org.hl7.fhir.r4b.model.Questionnaire.QuestionnaireItemInitialComponent;
 import org.hl7.fhir.r4b.model.Questionnaire.QuestionnaireItemType;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.model.StructureDefinition;
+import org.hl7.fhir.r4b.model.ValueSet;
+import org.hl7.fhir.r4b.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
 import org.hl7.fhir.r4b.terminologies.ValueSetExpander.ValueSetExpansionOutcome;
 import org.hl7.fhir.r4b.utils.ToolingExtensions;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
-import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Cell;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Piece;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Row;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.TableModel;
+import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nonnull;
 
 /**
@@ -920,8 +916,8 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
 
   @Nonnull
   private String getImgPath(String code) throws IOException {
-    return context.getLocalPrefix().length() > 0 ? Utilities.path(context.getLocalPrefix(), code)
-        : Utilities.path(code);
+    // a URL, not a file path: always '/', whatever the OS (Utilities.path would use '\\' on Windows)
+    return context.getLocalPrefix().length() > 0 ? Utilities.pathURL(context.getLocalPrefix(), code) : code;
   }
 
   private void item(XhtmlNode ul, String name, String value, String valueLink) {

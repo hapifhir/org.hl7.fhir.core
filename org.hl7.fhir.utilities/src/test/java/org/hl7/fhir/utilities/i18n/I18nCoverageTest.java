@@ -3,13 +3,13 @@ package org.hl7.fhir.utilities.i18n;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-import javax.annotation.Nonnull;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.lang.reflect.Field;
 import java.util.*;
+import javax.annotation.Nonnull;
 
 import static org.junit.jupiter.api.Assertions.*;
 

@@ -6,39 +6,38 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.exceptions.PathEngineException;
 import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
+import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
+import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
+import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.conformance.profile.BindingResolution;
 import org.hl7.fhir.services.conformance.profile.ProfileKnowledgeProvider;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.AllowUnknownProfile;
 import org.hl7.fhir.services.conformance.profile.SnapshotGenerationPreProcessor;
 import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.CollectionStatus;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
 import org.hl7.fhir.services.fhirpath.IHostApplicationServices;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.core.formats.XmlParser;
-import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
-import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
-import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.services.renderers.RendererFactory;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.ResourceRendererMode;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
+import org.hl7.fhir.services.xver.XVerExtensionManagerNew;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestPackageLoader;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.npm.CommonPackages;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -54,13 +53,13 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
 
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
+import javax.xml.parsers.ParserConfigurationException;
 
 public class SnapShotGenerationTests {
   
@@ -468,6 +467,8 @@ public class SnapShotGenerationTests {
     public Base findContainingResource(Object appContext, Base item) {
       return null;
     }
+
+
   }
 
   private static FHIRPathEngine fp;
@@ -601,11 +602,14 @@ public class SnapShotGenerationTests {
     pu.setForPublication(test.isForPublication());
     pu.setIds(test.getSource(), false);
     pu.setAllowUnknownProfile(test.allow);
-    if (!testContext.hasPackage(CommonPackages.ID_XVER, CommonPackages.VER_XVER)) {
-      NpmPackage npm = new FilesystemPackageCacheManager.Builder().build().loadPackage(CommonPackages.ID_XVER, CommonPackages.VER_XVER);
-      testContext.getManager().loadFromPackage(npm, new TestPackageLoader(Utilities.stringSet("StructureDefinition"),testContext));
+    // the package based cross-version extensions (there are no r6 packages yet, so the r5 ones)
+    for (String pid : Utilities.strings("hl7.fhir.uv.xver-r3.r5", "hl7.fhir.uv.xver-r4.r5")) {
+      if (!testContext.hasPackage(pid, XVerExtensionManagerNew.XVER_VERSION_RELEASE)) {
+        NpmPackage npm = new FilesystemPackageCacheManager.Builder().build().loadPackage(pid, XVerExtensionManagerNew.XVER_VERSION_RELEASE);
+        testContext.getManager().loadFromPackage(npm, new TestPackageLoader(Utilities.stringSet("StructureDefinition"),testContext));
+      }
     }
-    pu.setXver(XVerExtensionManagerFactory.createExtensionManager(testContext));
+    pu.setXver(new XVerExtensionManagerNew(testContext));
     if (test.isSort()) {
       List<String> errors = new ArrayList<String>();
       int lastCount = output.getDifferential().getElementList().size();

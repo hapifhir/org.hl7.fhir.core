@@ -4,7 +4,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.model.*;
-
 import org.hl7.fhir.utilities.StandardsStatus;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -1250,7 +1249,7 @@ public class ExtensionUtilities {
         list.addAll(((BackboneElement) context).getModifierExtension());
       }
       if (context instanceof BackboneType) {
-        list.addAll(((BackboneElement) context).getModifierExtension());
+        list.addAll(((BackboneType) context).getModifierExtension());
       }
       if (context instanceof DomainResource) {
         list.addAll(((DomainResource) context).getModifierExtension());
@@ -1349,7 +1348,7 @@ public class ExtensionUtilities {
       if (ext.hasUrl() && ext.getUrl().equals(url)) {
         if (found) {
           throw new FHIRException("Multiple Extensions for "+url);
-        } else if (ext.hasValueIntegerType()) {
+        } else if (ext.hasValueDecimalType()) {
           found = true;
           result = ext.getValueDecimalType().getValue();
         }
@@ -1410,8 +1409,6 @@ public class ExtensionUtilities {
       for (Base v : p.getValues()) {
         if (v instanceof Element) {
           res = stripExtensions((Element) v, exceptions) || res;
-        } else if (v instanceof Element) {
-          res = stripExtensions((Resource) v, exceptions) || res;
         }
       }
     }
@@ -1432,8 +1429,6 @@ public class ExtensionUtilities {
       for (Base v : p.getValues()) {
         if (v instanceof Element) {
           res = stripExtensions((Element) v, exceptions) || res;
-        } else if (v instanceof Element) {
-          res = stripExtensions((Resource) v, exceptions) || res;
         }
       }
     }

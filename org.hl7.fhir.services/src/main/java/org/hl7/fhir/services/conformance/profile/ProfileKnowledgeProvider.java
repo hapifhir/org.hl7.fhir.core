@@ -4,7 +4,6 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Element;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
 import org.hl7.fhir.model.core.Resource;
-
 import org.hl7.fhir.model.core.StructureDefinition;
 
 

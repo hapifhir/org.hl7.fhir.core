@@ -16,6 +16,18 @@ import java.util.Locale;
 import java.util.Set;
 
 
+
+/**
+ * NOTE: the first parameter of several of these methods is an IResourceValidator: the validator that is
+ * making the call. IResourceValidator is the validator's old interface, and it is deprecated: it is how an
+ * implementation reaches the validator's settings when the validator was created the old way (with its own
+ * settings and session), and it throws if the validator wasn't. Implementations written for the current API
+ * should not use it: what a call needs to know is in its other parameters. It can be null, when the call
+ * doesn't come from a validator
+ *
+ * this interface will have breaking changes or be deprecated in the future - part of the rework of the InstanceValidator refactor
+ *
+ */
 public interface IValidatorResourceFetcher {
 
   Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRException, IOException;

@@ -1,7 +1,5 @@
 package org.hl7.fhir.r4b.utils;
 
-import java.util.List;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -41,6 +39,8 @@ import org.hl7.fhir.r4b.model.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.util.List;
 
 public class OperationOutcomeUtilities {
 

@@ -1,10 +1,5 @@
 package org.hl7.fhir.convertors.advisors.interfaces;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.annotation.Nonnull;
-
 import org.hl7.fhir.dstu3.model.Bundle;
 import org.hl7.fhir.dstu3.model.CodeSystem;
 import org.hl7.fhir.dstu3.model.Extension;
@@ -13,6 +8,10 @@ import org.hl7.fhir.dstu3.model.ValueSet;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.IBaseExtension;
 import org.hl7.fhir.utilities.FhirPublication;
+
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nonnull;
 
 public abstract class BaseAdvisor30<T extends IBaseExtension> extends BaseAdvisor {
   private final List<CodeSystem> cslist = new ArrayList<>();

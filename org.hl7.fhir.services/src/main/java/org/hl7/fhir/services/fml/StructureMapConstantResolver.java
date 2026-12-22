@@ -1,12 +1,12 @@
 package org.hl7.fhir.services.fml;
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.fhirpath.ExpressionNode;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.model.*;
 import org.hl7.fhir.model.core.BooleanType;
 import org.hl7.fhir.model.fml.StructureMap;
 import org.hl7.fhir.model.fml.StructureMap.StructureMapConstComponent;
+import org.hl7.fhir.model.*;
+import org.hl7.fhir.services.fhirpath.ExpressionNode;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 
 import java.util.ArrayList;
 import java.util.Collections;

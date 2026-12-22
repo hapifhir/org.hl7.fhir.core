@@ -1,10 +1,10 @@
 package org.hl7.fhir.convertors.conv40_N;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 class DeviceDefinition40_NTest {
 

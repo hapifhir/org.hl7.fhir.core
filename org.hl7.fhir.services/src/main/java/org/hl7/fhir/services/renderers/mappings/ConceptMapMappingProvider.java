@@ -1,10 +1,10 @@
 package org.hl7.fhir.services.renderers.mappings;
 
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.model.core.ConceptMap.SourceElementComponent;
 import org.hl7.fhir.model.core.ConceptMap.TargetElementComponent;
 import org.hl7.fhir.model.core.Enumerations.ConceptMapRelationship;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.renderers.StructureDefinitionRenderer.Column;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.utilities.Utilities;

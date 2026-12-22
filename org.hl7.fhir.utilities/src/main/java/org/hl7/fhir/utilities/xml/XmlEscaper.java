@@ -1,5 +1,7 @@
 package org.hl7.fhir.utilities.xml;
 
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,8 +11,6 @@ import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
-
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 public class XmlEscaper {
 
@@ -102,4 +102,3 @@ public class XmlEscaper {
   }
 
 }       
-

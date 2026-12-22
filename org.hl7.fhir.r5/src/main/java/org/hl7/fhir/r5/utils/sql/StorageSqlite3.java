@@ -1,15 +1,14 @@
 package org.hl7.fhir.r5.utils.sql;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLType;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.Base;
-import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.r5.utils.sql.Validator.TrueFalseOrUnknown;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+import org.hl7.fhir.utilities.UserDataNames;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.util.List;
 
 
 

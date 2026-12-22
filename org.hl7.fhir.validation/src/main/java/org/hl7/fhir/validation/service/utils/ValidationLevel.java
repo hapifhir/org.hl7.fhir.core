@@ -1,10 +1,10 @@
 package org.hl7.fhir.validation.service.utils;
 
-import java.util.List;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
+
+import java.util.List;
 
 public enum ValidationLevel {
   HINTS,

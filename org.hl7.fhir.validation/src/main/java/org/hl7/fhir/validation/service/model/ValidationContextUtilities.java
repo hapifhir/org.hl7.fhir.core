@@ -1,9 +1,10 @@
 package org.hl7.fhir.validation.service.model;
 
+import org.hl7.fhir.validation.service.WatchParameters;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import org.hl7.fhir.validation.service.WatchParameters;
 
 /**
  * This class is intended to provide backward compatibility for the deprecated ValidationContext class.
@@ -100,6 +101,7 @@ public class ValidationContextUtilities {
     validationContext.setExpansionParameters(instanceValidatorParameters.getExpansionParameters());
     validationContext.setProfiles(instanceValidatorParameters.getProfiles());
     validationContext.setDoImplicitFHIRPathStringConversion(instanceValidatorParameters.isDoImplicitFHIRPathStringConversion());
+    validationContext.setFhirPathTypesCaseInsensitive(instanceValidatorParameters.isFhirPathTypesCaseInsensitive());
     validationContext.setAllowDoubleQuotesInFHIRPath(instanceValidatorParameters.isAllowDoubleQuotesInFHIRPath());
     validationContext.setBundleValidationRules(new ArrayList<>(instanceValidatorParameters.getBundleValidationRules()));
     validationContext.setJurisdiction(instanceValidatorParameters.getJurisdiction());
@@ -233,6 +235,7 @@ public class ValidationContextUtilities {
     instanceValidatorParameters.setExpansionParameters(validationContext.getExpansionParameters());
     instanceValidatorParameters.setProfiles(validationContext.getProfiles());
     instanceValidatorParameters.setDoImplicitFHIRPathStringConversion(validationContext.isDoImplicitFHIRPathStringConversion());
+    instanceValidatorParameters.setFhirPathTypesCaseInsensitive(validationContext.isFhirPathTypesCaseInsensitive());
     instanceValidatorParameters.setAllowDoubleQuotesInFHIRPath(validationContext.isAllowDoubleQuotesInFHIRPath());
     instanceValidatorParameters.setBundleValidationRules(new ArrayList<>(validationContext.getBundleValidationRules()));
     instanceValidatorParameters.setJurisdiction(validationContext.getJurisdiction());

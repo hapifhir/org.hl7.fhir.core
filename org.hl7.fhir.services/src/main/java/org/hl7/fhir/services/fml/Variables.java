@@ -3,7 +3,6 @@ package org.hl7.fhir.services.fml;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

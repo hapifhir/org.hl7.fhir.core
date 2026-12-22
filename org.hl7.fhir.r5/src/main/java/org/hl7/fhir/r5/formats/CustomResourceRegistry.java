@@ -28,11 +28,11 @@ package org.hl7.fhir.r5.formats;
   POSSIBILITY OF SUCH DAMAGE.
  */
 
-import java.util.HashMap;
-import java.util.Map;
-
 import org.hl7.fhir.r5.formats.ParserBase.CustomResourceHandler;
 import org.hl7.fhir.r5.formats.ParserBase.IParserFactory;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * A registry of the parsers/composers for custom (additional) resources - resources that are not

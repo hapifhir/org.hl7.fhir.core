@@ -1,8 +1,17 @@
 package org.hl7.fhir.convertors.conv40_N;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.ModelContext;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.json.parser.JsonParser;
+import org.hl7.fhir.utilities.settings.FhirSettings;
+import org.hl7.fhir.utilities.tests.TestConfig;
+import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.IOException;
 import java.net.URI;
@@ -19,18 +28,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.json.parser.JsonParser;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.ModelContext;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.utilities.settings.FhirSettings;
-import org.hl7.fhir.utilities.tests.TestConfig;
-import org.junit.jupiter.api.function.Executable;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Round trip tests for R4 <-> R6 conversion, driven by the examples from the two specifications.

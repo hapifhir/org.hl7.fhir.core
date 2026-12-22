@@ -1,12 +1,5 @@
 package org.hl7.fhir.r5.utils;
 
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.fhirpath.ExpressionNode;
@@ -17,13 +10,19 @@ import org.hl7.fhir.r5.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r5.model.GraphDefinition;
 import org.hl7.fhir.r5.model.GraphDefinition.GraphDefinitionLinkComponent;
 import org.hl7.fhir.r5.model.Resource;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.graphql.Argument;
 import org.hl7.fhir.utilities.graphql.EGraphEngine;
 import org.hl7.fhir.utilities.graphql.EGraphQLException;
 import org.hl7.fhir.utilities.graphql.IGraphQLStorageServices;
 import org.hl7.fhir.utilities.graphql.StringValue;
+
+import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 
 
 public class GraphDefinitionEngine {
@@ -246,8 +245,6 @@ public class GraphDefinitionEngine {
 
   public Map<String, List<String>> splitQuery(String string) {
     final Map<String, List<String>> query_pairs = new LinkedHashMap<String, List<String>>();
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     final String[] pairs = string.split("&");
     for (String pair : pairs) {
       final int idx = pair.indexOf("=");

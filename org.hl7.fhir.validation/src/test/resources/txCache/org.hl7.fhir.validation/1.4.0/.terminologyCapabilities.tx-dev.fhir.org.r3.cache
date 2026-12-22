@@ -22,12 +22,6 @@
     "uri" : "http://healthit.gov/nhin/purposeofuse"
   },
   {
-    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icd10-da"
-  },
-  {
-    "uri" : "http://hl7.dk/fhir/core/CodeSystem/icpc2E-DK"
-  },
-  {
     "uri" : "http://hl7.org/fhir/abstract-types"
   },
   {
@@ -245,9 +239,6 @@
   },
   {
     "uri" : "http://hl7.org/fhir/CodeSystem/example"
-  },
-  {
-    "uri" : "http://hl7.org/fhir/CodeSystem/summary"
   },
   {
     "uri" : "http://hl7.org/fhir/common-tags"
@@ -1057,16 +1048,10 @@
     "uri" : "http://hl7.org/fhir/sequence-type"
   },
   {
-    "uri" : "http://hl7.org/fhir/service-category"
-  },
-  {
     "uri" : "http://hl7.org/fhir/service-provision-conditions"
   },
   {
     "uri" : "http://hl7.org/fhir/service-referral-method"
-  },
-  {
-    "uri" : "http://hl7.org/fhir/service-type"
   },
   {
     "uri" : "http://hl7.org/fhir/sid/cvx"
@@ -1151,9 +1136,6 @@
   },
   {
     "uri" : "http://hl7.org/fhir/task-status"
-  },
-  {
-    "uri" : "http://hl7.org/fhir/test/CodeSystem/glp-base-da"
   },
   {
     "uri" : "http://hl7.org/fhir/testscript-operation-codes"
@@ -3127,9 +3109,6 @@
     "uri" : "http://terminology.hl7.org/CodeSystem/color-names"
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/color-rgb"
-  },
-  {
     "uri" : "http://terminology.hl7.org/CodeSystem/common-tags"
   },
   {
@@ -3884,9 +3863,6 @@
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/testscript-profile-origin-types"
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/time-period-ranges"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/title-type"
@@ -5774,9 +5750,6 @@
   },
   {
     "uri" : "https://fhir-terminology.ohdsi.org"
-  },
-  {
-    "uri" : "https://terminology.dhp.uz/fhir/CodeSystem/loinc-supplement-uz"
   },
   {
     "uri" : "https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/cdcnhsn.html"

@@ -13,10 +13,9 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Uri43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Url43_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4b.model.CodeType;
-import org.hl7.fhir.r4b.model.TerminologyCapabilities;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Enumerations;
+import org.hl7.fhir.r4b.model.TerminologyCapabilities;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

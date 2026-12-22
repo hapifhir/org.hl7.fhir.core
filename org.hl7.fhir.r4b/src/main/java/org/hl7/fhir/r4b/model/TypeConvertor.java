@@ -1,7 +1,5 @@
 package org.hl7.fhir.r4b.model;
 
-import java.io.IOException;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.elementmodel.Element;
 import org.hl7.fhir.r4b.elementmodel.ObjectConverter;
@@ -9,6 +7,8 @@ import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
+
+import java.io.IOException;
 
 public class TypeConvertor {
 

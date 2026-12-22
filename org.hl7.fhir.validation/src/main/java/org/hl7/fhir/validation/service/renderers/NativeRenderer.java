@@ -1,16 +1,16 @@
 package org.hl7.fhir.validation.service.renderers;
 
-import java.io.File;
-import java.io.IOException;
-
 import org.hl7.fhir.model.ModelContext;
-import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.model.utilities.formats.IParser;
-import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.core.Bundle;
 import org.hl7.fhir.model.core.OperationOutcome;
+import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.model.core.formats.XmlParser;
+import org.hl7.fhir.model.utilities.formats.FhirFormat;
+import org.hl7.fhir.model.utilities.formats.IParser;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
+
+import java.io.File;
+import java.io.IOException;
 
 
 public class NativeRenderer extends ValidationOutputRenderer {

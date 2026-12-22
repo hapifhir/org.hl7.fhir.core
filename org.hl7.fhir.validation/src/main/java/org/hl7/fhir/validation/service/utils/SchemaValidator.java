@@ -1,13 +1,12 @@
 package org.hl7.fhir.validation.service.utils;
 
+import org.hl7.fhir.model.utilities.formats.FhirFormat;
+import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.xml.sax.SAXException;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.List;
-
-import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.services.elementmodel.Manager;
-import org.hl7.fhir.utilities.validation.ValidationMessage;
-import org.xml.sax.SAXException;
 
 public class SchemaValidator {
 

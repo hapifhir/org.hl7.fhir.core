@@ -12,7 +12,6 @@ import org.hl7.fhir.convertors.loaders.loaderRN.*;
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.r5.context.IContextResourceLoader;
 import org.hl7.fhir.services.context.IContextResourceLoaderN;
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 

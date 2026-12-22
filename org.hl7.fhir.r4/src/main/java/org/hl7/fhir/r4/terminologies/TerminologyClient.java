@@ -29,14 +29,14 @@ package org.hl7.fhir.r4.terminologies;
   
  */
 
-import java.util.Map;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.context.HTMLClientLogger;
 import org.hl7.fhir.r4.model.CapabilityStatement;
 import org.hl7.fhir.r4.model.Parameters;
 import org.hl7.fhir.r4.model.TerminologyCapabilities;
 import org.hl7.fhir.r4.model.ValueSet;
+
+import java.util.Map;
 
 public interface TerminologyClient {
   public String getAddress();

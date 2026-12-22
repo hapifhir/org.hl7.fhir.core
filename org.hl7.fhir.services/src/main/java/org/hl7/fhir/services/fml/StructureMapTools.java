@@ -34,11 +34,18 @@ package org.hl7.fhir.services.fml;
 // trace - account for which wasn't transformed in the source
 
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.services.terminology.ValidationResult;
-import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
+import org.hl7.fhir.model.*;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.fml.StructureMap;
+import org.hl7.fhir.model.fml.StructureMap.StructureMapConstComponent;
+import org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeVS;
+import org.hl7.fhir.model.utilities.StructureMapUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileKnowledgeProvider;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.context.ContextUtilities;
@@ -46,12 +53,6 @@ import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.elementmodel.Property;
-import org.hl7.fhir.model.*;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.Enumeration;
-import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.CollectionStatus;
 import org.hl7.fhir.services.fhirpath.FHIRLexer;
@@ -59,10 +60,8 @@ import org.hl7.fhir.services.fhirpath.FHIRLexer.FHIRLexerException;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.services.fhirpath.TypeDetails.ProfiledType;
-import org.hl7.fhir.model.fml.StructureMap;
-import org.hl7.fhir.model.fml.StructureMap.StructureMapConstComponent;
-import org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeVS;
-import org.hl7.fhir.model.utilities.StructureMapUtilities;
+import org.hl7.fhir.services.terminology.ValidationResult;
+import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.UserDataNames;
@@ -109,6 +108,15 @@ public class StructureMapTools {
   private final ProfileUtilities profileUtilities;
   private boolean exceptionsForChecks = true;
   private boolean debug;
+
+  /**
+   * Replace the FHIRPath host services that the constructor set up, e.g. with ones that can
+   * evaluate conformsTo(), which the default ones can't. Returns this
+   */
+  public StructureMapTools setHostServices(FHIRPathHostServices hostServices) {
+    fpe.setHostServices(hostServices);
+    return this;
+  }
 
   public StructureMapTools(IWorkerContext worker, ITransformerServices services, ProfileKnowledgeProvider pkp) {
     super();
@@ -1897,8 +1905,11 @@ public class StructureMapTools {
             return null;
           else if (v.size() != 1)
             throw new FHIRException("Rule \"" + rulePath+ "\": Evaluation of " + expr.toString() + " returned " + v.size() + " objects");
-          else
-            return v.get(0);
+          else {
+            Base value = v.get(0);
+            // a literal belongs to the expression, and is frozen: the target needs an object of its own
+            return value.isFrozen() ? value.copy(Base.COPY_NOTHING) : value;
+          }
 
         case TRUNCATE:
           String src = getParamString(vars, tgt.getParameterList().get(0));
@@ -2251,8 +2262,6 @@ public class StructureMapTools {
           throw new FHIRException("Unable to translate - cannot find map " + conceptMapUrl);
       } else {
         if (conceptMapUrl.contains("#")) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] p = conceptMapUrl.split("\\#");
           StructureMap mapU = worker.fetchResource(StructureMap.class, p[0], VersionResolutionRules.defaultRule());
           for (Resource r : mapU.getContainedList()) {

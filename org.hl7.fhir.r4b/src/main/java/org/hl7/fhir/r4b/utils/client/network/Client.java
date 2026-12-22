@@ -6,8 +6,8 @@ import org.hl7.fhir.r4b.model.Bundle;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.utils.client.EFhirClientException;
 import org.hl7.fhir.utilities.ToolingClientLogger;
-import org.hl7.fhir.utilities.http.HTTPRequest;
 import org.hl7.fhir.utilities.http.HTTPHeader;
+import org.hl7.fhir.utilities.http.HTTPRequest;
 
 import java.io.IOException;
 import java.net.URI;
@@ -20,11 +20,11 @@ public class Client {
   public static final String DEFAULT_CHARSET = "UTF-8";
   private static final long DEFAULT_TIMEOUT = 5000;
   @Getter @Setter
-  private ToolingClientLogger logger;
+  private volatile ToolingClientLogger logger;
 
   @Setter
   @Getter
-  private int retryCount;
+  private volatile int retryCount;
 
   @Setter
   @Getter

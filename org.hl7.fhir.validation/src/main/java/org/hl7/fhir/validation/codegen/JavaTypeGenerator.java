@@ -27,12 +27,12 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
 */
-import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
-
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
+
+import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
 
 
 
@@ -73,7 +73,7 @@ public class JavaTypeGenerator extends JavaBaseGenerator {
     for (StructureDefinition sd : definitions.getStructures().getSortedList()) {
       if (sd.getKind() == StructureDefinitionKind.RESOURCE && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.getAbstract()) {
         String tn = resourceTypeName(sd);
-        if (first) { first = false; } else {  b.append(",\r\n    "); }
+        if (first) { first = false; } else {  b.append(",\n    "); }
         b.append(tn);
       }
     }
@@ -85,8 +85,8 @@ public class JavaTypeGenerator extends JavaBaseGenerator {
     StringBuilder b = new StringBuilder();
     for (StructureDefinition sd : definitions.getStructures().getSortedList()) {
       if (sd.getKind() == StructureDefinitionKind.RESOURCE && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.getAbstract()) {
-        b.append("    case "+resourceTypeName(sd)+":\r\n");
-        b.append("      return \""+escapeJavaString(sd.getType().toLowerCase())+"\";\r\n");
+        b.append("    case "+resourceTypeName(sd)+":\n");
+        b.append("      return \""+escapeJavaString(sd.getType().toLowerCase())+"\";\n");
       }
     }
     
@@ -97,8 +97,8 @@ public class JavaTypeGenerator extends JavaBaseGenerator {
     StringBuilder b = new StringBuilder();
     for (StructureDefinition sd : definitions.getStructures().getSortedList()) {
       if (sd.getKind() == StructureDefinitionKind.RESOURCE && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.getAbstract()) {
-        b.append("    if (\""+escapeJavaString(sd.getType())+"\".equals(code))\r\n");
-        b.append("      return "+resourceTypeName(sd)+";\r\n");
+        b.append("    if (\""+escapeJavaString(sd.getType())+"\".equals(code))\n");
+        b.append("      return "+resourceTypeName(sd)+";\n");
       }
     }
     return b.toString();

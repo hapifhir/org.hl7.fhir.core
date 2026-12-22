@@ -6,7 +6,6 @@ import lombok.With;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.HTTPResult;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
@@ -14,16 +13,17 @@ import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.npm.PackageList.PackageListEntry;
 import org.hl7.fhir.utilities.settings.FhirSettings;
+import org.hl7.fhir.utilities.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -99,6 +99,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
   private final List<NpmPackage> temporaryPackages = new ArrayList<>();
 
   private boolean suppressErrors;
+  private boolean allowDuplicateNames;
 
   @Setter
   @Getter
@@ -238,8 +239,10 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
       if (!(cacheFolder.exists())) {
         FileUtilities.createDirectory(cacheFolder.getAbsolutePath());
+        checkCacheFolderUsable(true);
         createIniFile();
       } else {
+        checkCacheFolderUsable(false);
         if (!iniFileExists()) {
           createIniFile();
         }
@@ -252,6 +255,26 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
       }
       return null;
     });
+  }
+
+  /**
+   * The cache folder has to be a folder that can be listed. Creating it fails silently (File.mkdirs()), and a folder
+   * that can't be read lists as null, so without this the first use of the cache failed with a NullPointerException
+   * instead of saying what's wrong (e.g. the system cache, /var/lib/.fhir/packages, which the user may not be allowed
+   * to create)
+   *
+   * @param created whether the folder has just been created (or that was tried)
+   * @throws IOException saying which folder, and what's wrong with it
+   */
+  private void checkCacheFolderUsable(boolean created) throws IOException {
+    if (!cacheFolder.isDirectory()) {
+      throw new IOException(created
+          ? "The package cache folder "+cacheFolder.getAbsolutePath()+" doesn't exist, and couldn't be created (does this user have permission to create it?)"
+          : "The package cache folder "+cacheFolder.getAbsolutePath()+" isn't a folder");
+    }
+    if (cacheFolder.list() == null) {
+      throw new IOException("The package cache folder "+cacheFolder.getAbsolutePath()+" can't be read by this user");
+    }
   }
 
   /*
@@ -313,6 +336,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
   }
 
   private NpmPackage loadPackageInfo(String path) throws IOException {
+    checkDuplicateNamesMarker(path);
     return minimalMemory ? NpmPackage.fromFolderMinimal(path, false) : NpmPackage.fromFolder(path, false);
   }
 
@@ -493,6 +517,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
     if (!fp.exists()) {
       throw new FHIRException("Package '" + id + "  found in folder " + folder + ", but does not contain a package.json file in /package");
     }
+    checkDuplicateNamesMarker(f.getAbsolutePath());
     return NpmPackage.fromFolder(f.getAbsolutePath());
   }
 
@@ -622,8 +647,6 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
           && !version.startsWith("current$")
           && (VersionUtilities.isSemVerWithWildcards(version) || Utilities.charCount(version, '.') < 2)
           && currentPackageFolder.contains("#")) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] parts = currentPackageFolder.split("#");
           if (parts[0].equals(id) && VersionUtilities.isSemVer(parts[1], true) && VersionUtilities.versionMatches((foundVersion != null ? foundVersion : version), parts[1])) {
             foundVersion = parts[1];
@@ -647,7 +670,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
       String tempDir = Utilities.generateUniqueRandomUUIDPath(cacheFolder.getAbsolutePath());
 
-      NpmPackage extractedNpm = NpmPackage.extractFromTgz(packageTgzInputStream, sourceDesc, tempDir, minimalMemory);
+      NpmPackage extractedNpm = NpmPackage.extractFromTgz(packageTgzInputStream, sourceDesc, tempDir, minimalMemory, allowDuplicateNames);
 
       log.info("");
       log.info("Installing " + stripAlias(actualId) + "#" + version);
@@ -1064,6 +1087,34 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
   public void setSuppressErrors(boolean suppressErrors) {
     this.suppressErrors = suppressErrors;
+  }
+
+  public boolean isAllowDuplicateNames() {
+    return allowDuplicateNames;
+  }
+
+  /**
+   * A package that was installed leniently (by a cache manager with allowDuplicateNames), and had files skipped, has
+   * a marker that says so ({@link NpmPackage#DUPLICATE_NAMES_MARKER}). Only a lenient cache manager may use it: for
+   * any other, it's the package the tgz is - one that is refused
+   */
+  private void checkDuplicateNamesMarker(String path) throws IOException {
+    File marker = ManagedFileAccess.file(Utilities.path(path, NpmPackage.DUPLICATE_NAMES_MARKER));
+    if (!allowDuplicateNames && marker.exists()) {
+      throw new IOException("Refusing to load the package at "+path+" - it has more than one file of the same name ("
+        + FileUtilities.fileToString(marker).trim().replace("\n", ", ") + "). It was installed by a tool that "
+        + "takes such packages anyway (the XIG), which skipped all but the first. Delete it from the package cache to load it here");
+    }
+  }
+
+  /**
+   * If true, a package with more than one file of the same name is installed anyway, keeping the first (see
+   * {@link NpmPackage#readTgz(InputStream, String, long, boolean, NpmPackage.TgzEntryHandler)}). For the XIG only: the
+   * package is in the cache, but with a marker ({@link NpmPackage#DUPLICATE_NAMES_MARKER}), and a cache manager that
+   * isn't lenient refuses to load it
+   */
+  public void setAllowDuplicateNames(boolean allowDuplicateNames) {
+    this.allowDuplicateNames = allowDuplicateNames;
   }
 
   public static IPackageProvider getPackageProvider() {

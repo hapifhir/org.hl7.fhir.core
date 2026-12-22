@@ -1,16 +1,5 @@
 package org.hl7.fhir.model.core;
 
-import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.model.Base.CopyObjectOptions;
-import org.hl7.fhir.model.Base;
-import java.util.EnumSet;
-
-import java.util.Calendar;
-
-import org.hl7.fhir.utilities.Utilities;
-
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -40,7 +29,16 @@ import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
   
  */
 
+import org.hl7.fhir.model.IModelContext;
+import org.hl7.fhir.model.Base.CopyObjectOptions;
+import org.hl7.fhir.model.Base;
+import java.util.EnumSet;
 
+import java.util.Calendar;
+
+import org.hl7.fhir.utilities.Utilities;
+
+import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.parser.DataFormatException;
@@ -162,6 +160,7 @@ public class TimeType extends PrimitiveType<String> {
   }
 
   public void setPrecision(TemporalPrecisionEnum temp) {
+    checkNotFrozen();
     if (temp == TemporalPrecisionEnum.MINUTE) {
       setValue(getValue().substring(0, 5));
     }
@@ -179,6 +178,7 @@ public class TimeType extends PrimitiveType<String> {
 	 *           The number to add (or subtract for a negative number)
 	 */
 	public void add(int theField, int theValue) {
+		checkNotFrozen();
     int hours = getHour();
     int minutes = getMinute();
     float seconds = getSecond();

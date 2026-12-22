@@ -1,8 +1,8 @@
 package org.hl7.fhir.core.generator.analysis;
 
-import java.util.List;
-
 import org.hl7.fhir.r5.model.ElementDefinition;
+
+import java.util.List;
 
 public class TypeInfo {
 

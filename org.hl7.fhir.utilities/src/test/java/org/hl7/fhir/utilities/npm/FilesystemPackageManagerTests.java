@@ -3,6 +3,7 @@ package org.hl7.fhir.utilities.npm;
 import org.hl7.fhir.utilities.IniFile;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.condition.DisabledOnOs;
@@ -13,16 +14,16 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import javax.annotation.Nonnull;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.text.MessageFormat;
-import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Stream;
+import java.util.*;
+import javax.annotation.Nonnull;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -116,6 +117,32 @@ public class FilesystemPackageManagerTests {
   }
 
   @Test
+  void testCacheFolderThatIsAFile() throws IOException {
+    // what the cache is given exists, but isn't a folder: said so, rather than failing at the first use of the cache
+    File base = ManagedFileAccess.fromPath(Files.createTempDirectory("fpcm-notAFolder"));
+    File aFile = new File(base, "a-file");
+    Files.writeString(aFile.toPath(), "not a folder");
+
+    IOException e = assertThrows(IOException.class, () -> new FilesystemPackageCacheManager.Builder().withCacheFolder(aFile.getAbsolutePath()).build());
+    assertThat(e.getMessage()).contains(aFile.getAbsolutePath()).contains("isn't a folder");
+  }
+
+  @Test
+  @DisabledOnOs(OS.WINDOWS)
+  void testCacheFolderThatCantBeRead() throws IOException {
+    File cacheFolder = ManagedFileAccess.fromPath(Files.createTempDirectory("fpcm-cantRead"));
+    Files.setPosixFilePermissions(cacheFolder.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("---------"));
+    try {
+      // root can read it anyway: nothing to test then
+      Assumptions.assumeTrue(cacheFolder.list() == null);
+      IOException e = assertThrows(IOException.class, () -> new FilesystemPackageCacheManager.Builder().withCacheFolder(cacheFolder.getAbsolutePath()).build());
+      assertThat(e.getMessage()).contains(cacheFolder.getAbsolutePath()).contains("can't be read");
+    } finally {
+      Files.setPosixFilePermissions(cacheFolder.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
+    }
+  }
+
+  @Test
   void testCorruptPackageCleanup() throws IOException {
     File cacheDirectory = ManagedFileAccess.fromPath(Files.createTempDirectory("fpcm-multithreadingTest"));
 
@@ -204,6 +231,40 @@ public class FilesystemPackageManagerTests {
     assertThat(npmPackage.id()).isEqualTo("example.fhir.uv.myig");
 
     lockThread.join();
+  }
+
+  /**
+   * A package with two files of the same name, installed by a lenient cache manager (the XIG), is in the cache with a
+   * marker: a cache manager that isn't lenient refuses to load it, and a lenient one loads it
+   */
+  @Test
+  void testLenientInstallIsRefusedByOthers() throws IOException {
+    String pcmPath = ManagedFileAccess.fromPath(Files.createTempDirectory("fpcm-duplicateNames")).getAbsolutePath();
+    byte[] packageJson = "{\"name\":\"example.dup\",\"version\":\"1.0.0\",\"fhirVersions\":[\"4.0.1\"],\"dependencies\":{}}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    java.io.ByteArrayOutputStream tgz = new java.io.ByteArrayOutputStream();
+    try (org.apache.commons.compress.archivers.tar.TarArchiveOutputStream tar = new org.apache.commons.compress.archivers.tar.TarArchiveOutputStream(
+        new org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream(tgz), "UTF-8")) {
+      for (String name : new String[] {"package/package.json", "package/Patient-a.json", "package/Patient-a.json"}) {
+        byte[] content = name.endsWith("package.json") ? packageJson : "{\"resourceType\":\"Patient\",\"id\":\"a\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        org.apache.commons.compress.archivers.tar.TarArchiveEntry entry = new org.apache.commons.compress.archivers.tar.TarArchiveEntry(name);
+        entry.setSize(content.length);
+        tar.putArchiveEntry(entry);
+        tar.write(content);
+        tar.closeArchiveEntry();
+      }
+    }
+
+    FilesystemPackageCacheManager strict = new FilesystemPackageCacheManager.Builder().withCacheFolder(pcmPath).build();
+    assertThrows(IOException.class, () -> strict.addPackageToCache("example.dup", "1.0.0", new java.io.ByteArrayInputStream(tgz.toByteArray()), "test"));
+
+    FilesystemPackageCacheManager lenient = new FilesystemPackageCacheManager.Builder().withCacheFolder(pcmPath).build();
+    lenient.setAllowDuplicateNames(true);
+    lenient.addPackageToCache("example.dup", "1.0.0", new java.io.ByteArrayInputStream(tgz.toByteArray()), "test");
+    assertTrue(ManagedFileAccess.file(org.hl7.fhir.utilities.Utilities.path(pcmPath, "example.dup#1.0.0", NpmPackage.DUPLICATE_NAMES_MARKER)).exists());
+    assertNotNull(lenient.loadPackageFromCacheOnly("example.dup", "1.0.0"));
+
+    IOException thrown = assertThrows(IOException.class, () -> strict.loadPackageFromCacheOnly("example.dup", "1.0.0"));
+    assertTrue(thrown.getMessage().contains("package/Patient-a.json"), thrown.getMessage());
   }
 
   /**

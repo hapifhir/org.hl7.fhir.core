@@ -1,9 +1,9 @@
 package org.hl7.fhir.validation.ai;
 
+import org.hl7.fhir.utilities.json.model.JsonObject;
+
 import java.io.IOException;
 import java.util.List;
-
-import org.hl7.fhir.utilities.json.model.JsonObject;
 
 public abstract class AIAPI {
   

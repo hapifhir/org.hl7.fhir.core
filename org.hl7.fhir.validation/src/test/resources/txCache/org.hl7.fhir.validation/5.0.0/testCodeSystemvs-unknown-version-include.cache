@@ -1,0 +1,98 @@
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include",
+  "code" : "bad"
+}, "valueSet" :null, "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "externalSource":"StructureDefinition[http://hl7.org/fhir/test/StructureDefinition/vs-unknown-version-include-profile|1.0.0]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "code" : "bad",
+  "system" : "http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include",
+  "severity" : "error",
+  "error" : "Unknown code 'bad' in the CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include' version '1.0.0'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n9ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: Validate \"[http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include#bad (\"undefined\")]\"\n11ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: Check \"http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include#bad\"\n11ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: CodeSystem found: http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|1.0.0 for http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|1.0.0\n11ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: check code in (http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include) at Coding\n12ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: Code \"bad\" not found in http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|1.0.0: undefined",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r5"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code 'bad' in the CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include' version '1.0.0'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include",
+  "code" : "bad"
+}, "url": "http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0", "version": "1.0.0", "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "externalSource":"StructureDefinition[http://hl7.org/fhir/test/StructureDefinition/vs-unknown-version-include-profile|1.0.0]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "code" : "bad",
+  "system" : "http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include",
+  "version" : "2.0.0",
+  "severity" : "error",
+  "error" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include' version '2.0.0' could not be found, so the code cannot be validated. Valid versions: 1.0.0",
+  "class" : "CODESYSTEM_UNSUPPORTED_VERSION",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n2ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0 for validation purposes\n2ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n2ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Prepare include[0]: \"(http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include)\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: CodeSystem version 2.0.0 not found: \"http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|2.0.0\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Validate \"[http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include#bad (\"undefined\")]\"\n8ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Check \"http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include#bad\"\n8ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: CodeSystem not found: http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|2.0.0",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "UNKNOWN_CODESYSTEM_VERSION"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r5"
+    }],
+    "severity" : "error",
+    "code" : "not-found",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-found"
+      }],
+      "text" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include' version '2.0.0' could not be found, so the code cannot be validated. Valid versions: 1.0.0"
+    },
+    "expression" : ["Coding.system"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------

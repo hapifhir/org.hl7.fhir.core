@@ -33,6 +33,7 @@ public String describeType() {
   }
 
   public void setGeneratedSnapshot(boolean generatedSnapshot) {
+    checkNotFrozen();
     this.generatedSnapshot = generatedSnapshot;
   }
 
@@ -41,6 +42,7 @@ public String describeType() {
   }
 
   public void setGeneratingSnapshot(boolean generatingSnapshot) {
+    checkNotFrozen();
     this.generatingSnapshot = generatingSnapshot;
   }
 

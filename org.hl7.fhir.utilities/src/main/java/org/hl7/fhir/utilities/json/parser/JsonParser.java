@@ -1,15 +1,5 @@
 package org.hl7.fhir.utilities.json.parser;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-import java.util.List;
-
-
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
@@ -31,6 +21,15 @@ import org.hl7.fhir.utilities.json.model.JsonProperty;
 import org.hl7.fhir.utilities.json.model.JsonString;
 import org.hl7.fhir.utilities.json.parser.JsonLexer.State;
 import org.hl7.fhir.utilities.json.parser.JsonLexer.TokenType;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Simple parser for JSON. This parser is not particularly quick (though it's not slow)
@@ -358,7 +357,10 @@ public class JsonParser {
         parseProperty();
         readArray("$", arr, true);
       }
-      arr.setEnd(endProperty != null ? endProperty.copy() : lexer.getLocation().copy());
+      // readArray sets the end (after the ']'); endProperty is the end of the last item read, not of the array
+      if (arr.getEnd() == null) {
+        arr.setEnd(endProperty != null ? endProperty.copy() : lexer.getLocation().copy());
+      }
       return arr; 
     case String:
       JsonString str = new JsonString(lexer.getValue());
@@ -510,8 +512,12 @@ public class JsonParser {
         lexer.takeComments(child);
         arr.addForParser(child, itemNoComma, valueUnquoted);
         next();
-        readArray(path+"["+(arr.size()-1)+"]", child, false);
-        child.setEnd(endProperty.copy());
+        // as for an array in an object: an empty array reads nothing, so move past its end here
+        if (!readArray(path+"["+(arr.size()-1)+"]", child, false))
+          next(true);
+        if (child.getEnd() == null) {
+          child.setEnd(endProperty.copy());
+        }
         break;
       case Eof : 
         throw lexer.error("Unexpected End of File");

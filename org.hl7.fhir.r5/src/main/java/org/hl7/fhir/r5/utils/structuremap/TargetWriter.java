@@ -1,7 +1,6 @@
 package org.hl7.fhir.r5.utils.structuremap;
 
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-
 import org.hl7.fhir.utilities.StringPair;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 

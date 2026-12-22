@@ -10,10 +10,10 @@ import org.hl7.fhir.validation.service.model.HtmlInMarkdownCheck;
 import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 import org.hl7.fhir.validation.service.utils.QuestionnaireMode;
 import org.hl7.fhir.validation.service.utils.ValidationLevel;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
@@ -225,6 +225,12 @@ public class InstanceValidatorOptionsConvertorTest {
         "doImplicitFHIRPathStringConversion flag",
         new InstanceValidatorOptions().withDoImplicitFHIRPathStringConversion(true),
         new InstanceValidatorParameters().setDoImplicitFHIRPathStringConversion(true)
+      ),
+
+      Arguments.arguments(
+        "fhirPathTypesCaseInsensitive flag",
+        new InstanceValidatorOptions().withFhirPathTypesCaseInsensitive(true),
+        new InstanceValidatorParameters().setFhirPathTypesCaseInsensitive(true)
       ),
 
       Arguments.arguments(

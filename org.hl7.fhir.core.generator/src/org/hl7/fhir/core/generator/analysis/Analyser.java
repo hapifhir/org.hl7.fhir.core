@@ -1,9 +1,5 @@
 package org.hl7.fhir.core.generator.analysis;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
 import org.hl7.fhir.core.generator.codegen.Configuration;
 import org.hl7.fhir.core.generator.codegen.JavaBaseGenerator;
 import org.hl7.fhir.core.generator.engine.Definitions;
@@ -22,6 +18,10 @@ import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public class Analyser {
 
@@ -329,7 +329,11 @@ public class Analyser {
   private List<SearchParameter> getSearchParams(String name) {
     List<SearchParameter> res = new ArrayList<>();
     if (!Utilities.existsInList(name, "Resource")) {
-      for (SearchParameter sp : definitions.getSearchParams().getList()) {
+      // sorted, so the generated code doesn't depend on the manager's (hash) order
+      for (SearchParameter sp : definitions.getSearchParams().getSortedList()) {
+        if (sp.getExperimental()) {
+          continue; // the core package's example search parameters (e.g. example-reference, a second Condition 'subject')
+        }
         boolean relevant = false;
         for (Enumeration<VersionIndependentResourceTypesAll> c : sp.getBase()) {
           if (c.getCode().equals(name)) {

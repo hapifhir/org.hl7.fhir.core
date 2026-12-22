@@ -1,9 +1,9 @@
 package org.hl7.fhir.utilities;
 
+import org.hl7.fhir.utilities.MergedList.MergeNode;
+
 import java.util.ArrayList;
 import java.util.List;
-
-import org.hl7.fhir.utilities.MergedList.MergeNode;
 
 /**
  * A list of items that represent 

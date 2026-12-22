@@ -28,9 +28,7 @@ package org.hl7.fhir.r5.model;
   POSSIBILITY OF SUCH DAMAGE.
   */
 
-import java.io.Serializable;
-import java.util.*;
-
+import ca.uhn.fhir.model.api.IElement;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.IBase;
 import org.hl7.fhir.r5.fhirpath.FHIRPathEngine;
@@ -39,7 +37,8 @@ import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
-import ca.uhn.fhir.model.api.IElement;
+import java.io.Serializable;
+import java.util.*;
 
 public abstract class Base implements Serializable, IBase, IElement {
 
@@ -48,7 +47,7 @@ public abstract class Base implements Serializable, IBase, IElement {
   }
   
   public enum ProfileSource {
-    BaseDefinition, ConfigProfile, MetaProfile, ProfileDependency, FromExpression,  GlobalProfile
+    BaseDefinition, ConfigProfile, MetaProfile, ProfileDependency, FromExpression
   }
   
   public static class ValidationMode {
@@ -278,13 +277,10 @@ public abstract class Base implements Serializable, IBase, IElement {
   }  
   
 
+  /** replace this object's format comments (before and after it) with the other object's */
   public void copyFormatComments(Base other) {
-    if (other.hasFormatComment()) {
-      formatCommentsPre = new ArrayList<>();
-      formatCommentsPre.addAll(other.formatCommentsPre);      
-    } else {
-      formatCommentsPre = null;
-    }
+    formatCommentsPre = other.formatCommentsPre == null ? null : new ArrayList<>(other.formatCommentsPre);
+    formatCommentsPost = other.formatCommentsPost == null ? null : new ArrayList<>(other.formatCommentsPost);
   }
   
 
@@ -371,8 +367,6 @@ public abstract class Base implements Serializable, IBase, IElement {
 		  if (n.equalsIgnoreCase(t))
 		  	return true;
 		  if (n.contains(".")) {
-		    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-		    //single literal character split
 		    String[] p = n.split("\\.");
 		    if (p.length == 2 && Utilities.existsInList(p[0], "FHIR", "CDA") && p[1].equalsIgnoreCase(t))
 	        return true;
@@ -508,6 +502,9 @@ public abstract class Base implements Serializable, IBase, IElement {
 		}
 		if (e1 == null || e2 == null)
 			return false;
+    if (e1 == e2) {
+      return true;
+    }
 		if (e2.isMetadataBased() && !e1.isMetadataBased()) // respect existing order for debugging consistency; outcome must be the same either way
 			return e2.equalsDeep(e1);
 		else
@@ -519,7 +516,7 @@ public abstract class Base implements Serializable, IBase, IElement {
 			return true;
 		if (div1 == null || div2 == null)
 			return false;
-		return div1.equalsDeep(div2);
+		return div1 == div2 || div1.equalsDeep(div2);
   }
 
 
@@ -652,9 +649,11 @@ public abstract class Base implements Serializable, IBase, IElement {
 
   public List<ValidationInfo>  getValidationInfoForProfile(StructureDefinition profile) {
     List<ValidationInfo> ret = new ArrayList<ValidationInfo>();
-    for (ValidationInfo v : getValidationInfo()) {
-      if (v.getStructure() == profile) {
-        ret.add(v);
+    if (validationInfo != null) {
+      for (ValidationInfo v : validationInfo) {
+        if (v.getStructure() == profile) {
+          ret.add(v);
+        }
       }
     }
     return ret;
@@ -675,7 +674,7 @@ public abstract class Base implements Serializable, IBase, IElement {
   }
 
   public boolean isValid() {
-    if (hasValidationInfo()) {
+    if (!hasValidationInfo()) {
       return false;
     } else {
       boolean valid = true;

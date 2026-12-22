@@ -4,12 +4,12 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.With;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.util.Collections;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 @AllArgsConstructor
 public class HTTPRequest {

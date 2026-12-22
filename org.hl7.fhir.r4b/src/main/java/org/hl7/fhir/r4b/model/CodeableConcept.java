@@ -30,19 +30,16 @@ package org.hl7.fhir.r4b.model;
 
 // Generated on Mon, Jun 13, 2022 17:19+0300 for FHIR v4.3.0
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.r4b.model.Enumerations.*;
-import org.hl7.fhir.instance.model.api.IBaseDatatypeElement;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.instance.model.api.ICompositeType;
 import ca.uhn.fhir.model.api.annotation.Child;
-import ca.uhn.fhir.model.api.annotation.ChildOrder;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.Description;
-import ca.uhn.fhir.model.api.annotation.Block;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.instance.model.api.ICompositeType;
+import org.hl7.fhir.r4b.model.Enumerations.*;
+import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Base StructureDefinition for CodeableConcept Type: A concept that may be
@@ -400,8 +397,6 @@ public class CodeableConcept extends DataType implements ICompositeType {
     return null;
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //False positive: not using String.matches
   public static CodeableConcept merge(CodeableConcept l, CodeableConcept r) {
     CodeableConcept res = new CodeableConcept();
     List<Coding> handled = new ArrayList<>();
@@ -432,8 +427,6 @@ public class CodeableConcept extends DataType implements ICompositeType {
     return res;
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //False positive: not using String.matches
   public static CodeableConcept intersect(CodeableConcept l, CodeableConcept r) {
     CodeableConcept res = new CodeableConcept();
     for (Coding c : l.getCoding()) {

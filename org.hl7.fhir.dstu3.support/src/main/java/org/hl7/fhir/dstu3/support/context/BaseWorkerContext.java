@@ -31,19 +31,11 @@ package org.hl7.fhir.dstu3.support.context;
 
 
 
-import java.io.ByteArrayOutputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.ResourceBundle;
-import java.util.Set;
-
+import ca.uhn.fhir.rest.api.Constants;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException;
 import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.dstu3.context.IWorkerContext;
 import org.hl7.fhir.dstu3.formats.IParser.OutputStyle;
 import org.hl7.fhir.dstu3.formats.JsonParser;
 import org.hl7.fhir.dstu3.model.BooleanType;
@@ -82,24 +74,29 @@ import org.hl7.fhir.dstu3.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.dstu3.support.terminologies.ValueSetExpander.ETooCostly;
 import org.hl7.fhir.dstu3.support.terminologies.ValueSetExpanderFactory;
 import org.hl7.fhir.dstu3.support.terminologies.ValueSetExpansionCache;
-import org.hl7.fhir.dstu3.utils.ExtensionUtilities;
 import org.hl7.fhir.dstu3.support.utils.client.FHIRToolingClient;
+import org.hl7.fhir.dstu3.utils.ExtensionUtilities;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.NoTerminologyServiceException;
 import org.hl7.fhir.exceptions.TerminologyServiceException;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.i18n.I18nBase;
 import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
+import org.hl7.fhir.utilities.*;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
-
-import ca.uhn.fhir.rest.api.Constants;
-
-import org.hl7.fhir.dstu3.context.IWorkerContext;
+import java.io.ByteArrayOutputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.ResourceBundle;
+import java.util.Set;
 
 @Slf4j
 public abstract class BaseWorkerContext extends I18nBase implements IWorkerContext {

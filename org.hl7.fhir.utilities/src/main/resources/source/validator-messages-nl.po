@@ -7637,7 +7637,6 @@ msgstr "Als HL7 een resource publiceert, moet het beherende commité zijn benoem
 msgid "The nominated WG ''{0}'' is unknown"
 msgstr "De genoemde WG ''{0}''is onbekend"
 
-# VALIDATION_VAL_GLOBAL_PROFILE_UNKNOWN
 #: VALIDATION_HL7_WG_URL
 msgid "The nominated WG ''{0}'' means that the contact url should be ''{1}'' but it was not found"
 msgstr "De genoemde WG ''{0}'' betekent dat de contact url ''{1}'' moet zijn, maar deze is niet gevonden"
@@ -7658,10 +7657,6 @@ msgid "Validation process exceeded maximum allowed time of {0}ms, set by {1}. Re
 msgstr ""
 
 # VALIDATION_VAL_ILLEGAL_TYPE_CONSTRAINT
-#: VALIDATION_VAL_GLOBAL_PROFILE_UNKNOWN
-msgid "Global Profile reference ''{0}'' from IG {1} could not be resolved, so has not been checked"
-msgstr "Global profiel reference ''{0}'' van IG {1} is niet gevonden, dus deze is niet gecontroleerd"
-
 # VALIDATION_VAL_PROFILE_DEPENDS_NOT_RESOLVED
 #: VALIDATION_VAL_ILLEGAL_TYPE_CONSTRAINT
 msgid "Invalid constraint in profile {0} at path {1} - cannot constrain to type {2} from base types {3}"
@@ -7726,16 +7721,11 @@ msgstr "Valideer resource tegen profiel"
 msgid "Validate resource against profile {0} - provided as bundle param"
 msgstr "Valideer resource tegen profiel {0} - via bundle param"
 
-# VALIDATION_VAL_PROFILE_SIGNPOST_GLOBAL
 #: VALIDATION_VAL_PROFILE_SIGNPOST_DEP
 msgid "Validate resource against profile {0} (per http://hl7.org/fhir/StructureDefinition/structuredefinition-dependencies in {1})"
 msgstr "Valideer resource tegen profiel {0} (via http://hl7.org/fhir/StructureDefinition/structuredefinition-dependencies in {1})"
 
 # VALIDATION_VAL_PROFILE_SIGNPOST_META
-#: VALIDATION_VAL_PROFILE_SIGNPOST_GLOBAL
-msgid "Validate resource against profile {0} - a global profile in {1}"
-msgstr "Valideer resource tegen profiel {0} - een algemeen profiel in {1}"
-
 # VALIDATION_VAL_PROFILE_SIGNPOST_OBS
 #: VALIDATION_VAL_PROFILE_SIGNPOST_META
 msgid "Validate resource against profile {0} (per meta)"

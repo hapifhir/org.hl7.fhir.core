@@ -29,10 +29,7 @@ package org.hl7.fhir.r4.model;
   
  */
 
-import java.io.IOException;
-import java.io.Serializable;
-import java.util.*;
-
+import ca.uhn.fhir.model.api.IElement;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.IBase;
 import org.hl7.fhir.r4.elementmodel.Element;
@@ -42,7 +39,9 @@ import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 
-import ca.uhn.fhir.model.api.IElement;
+import java.io.IOException;
+import java.io.Serializable;
+import java.util.*;
 
 public abstract class Base implements Serializable, IBase, IElement {
 
