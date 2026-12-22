@@ -44,8 +44,8 @@ public class CopyAndAssignTest {
   // ---------------------------------------------------------------- the subjects
 
   /**
-   * one populated instance of every primitive type. XhtmlType is not here because its copy()
-   * returns null, which is a separate question
+   * one populated instance of every primitive type. XhtmlType is not here because it has no
+   * value of its own: it's a view of a narrative (see NarrativeFreezeTests for its copy())
    */
   public static Stream<Arguments> primitives() {
     List<Arguments> res = new ArrayList<>();

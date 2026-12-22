@@ -57,6 +57,7 @@ public class NamedElementExtension extends Element  {
   }
 
   public NamedElementExtension setValue(Base value) { 
+    checkNotFrozen();
     this.value = value;
     return this;
   }
@@ -93,6 +94,7 @@ public class NamedElementExtension extends Element  {
   @Override
   public Base setProperty(String name, Base value) throws FHIRException {
     if (name.equals("value[x]")) {
+      checkNotFrozen();
       this.value = TypeConvertor.castToType(value); // DataType
     } else
       return super.setProperty(name, value);

@@ -5357,6 +5357,8 @@ public class ProfileUtilities {
     } else {
       StructureDefinition template = context.fetchResource(StructureDefinition.class, "http://fhir-registry.smarthealthit.org/StructureDefinition/capabilities", VersionResolutionRules.defaultRule());
       StructureDefinition ext = template.copy(Base.COPY_DATA);
+      ext.setWebPath(null); // that's where the template is, not this
+      ext.setSourcePackage(null);
       ext.setUrl(url);
       ext.setId("extension-"+epath);
       ext.setName("Extension-"+epath);

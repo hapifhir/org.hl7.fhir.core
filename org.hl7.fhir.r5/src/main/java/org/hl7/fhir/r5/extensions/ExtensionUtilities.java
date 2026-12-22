@@ -1348,7 +1348,7 @@ public class ExtensionUtilities {
       if (ext.hasUrl() && ext.getUrl().equals(url)) {
         if (found) {
           throw new FHIRException("Multiple Extensions for "+url);
-        } else if (ext.hasValueIntegerType()) {
+        } else if (ext.hasValueDecimalType()) {
           found = true;
           result = ext.getValueDecimalType().getValue();
         }

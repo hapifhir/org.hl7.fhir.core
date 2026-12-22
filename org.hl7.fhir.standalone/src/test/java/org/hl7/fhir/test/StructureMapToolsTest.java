@@ -518,4 +518,30 @@ public class StructureMapToolsTest implements ITransformerServices {
     FHIRException e = Assertions.assertThrows(FHIRException.class, () -> scu.transform(null, patient(), map, patient()));
     Assertions.assertTrue(e.getMessage().contains("transform made a string of more than"), e.getMessage());
   }
+
+  // a literal in evaluate() is part of the map: what goes in the target is a copy that belongs to the target
+  private static final String LITERAL_MAP = "map \"http://example.org/StructureMap/literal\" = \"literal\"\n\n"
+      + "uses \"http://hl7.org/fhir/StructureDefinition/Patient\" alias Patient as source\n"
+      + "uses \"http://hl7.org/fhir/StructureDefinition/Observation\" alias Observation as target\n\n"
+      + "group start(source src : Patient, target tgt : Observation) {\n"
+      + "  src -> tgt.value = evaluate(src, 5 'mg') \"value\";\n"
+      + "}\n";
+
+  @Test
+  void aLiteralIsCopiedIntoTheTarget() throws IOException {
+    StructureMapTools scu = new StructureMapTools(context, this);
+    StructureMap map = scu.parse(LITERAL_MAP, "literal");
+
+    Observation first = new Observation();
+    first.setModelContext(context.getModelContext());
+    scu.transform(null, patient(), map, first);
+    first.getValueQuantity().setCode("g").addExtension("http://example.org/ext", new StringType("mine"));
+
+    Observation second = new Observation();
+    second.setModelContext(context.getModelContext());
+    scu.transform(null, patient(), map, second);
+    Assertions.assertFalse(second.getValue().isFrozen());
+    Assertions.assertEquals("mg", second.getValueQuantity().getCode());
+    Assertions.assertFalse(second.getValue().hasExtension());
+  }
 }

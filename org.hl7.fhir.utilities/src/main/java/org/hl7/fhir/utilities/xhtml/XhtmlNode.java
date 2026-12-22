@@ -31,6 +31,7 @@ package org.hl7.fhir.utilities.xhtml;
 
 import ca.uhn.fhir.model.primitive.XhtmlDt;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import lombok.Getter;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.IBaseXhtml;
 import org.hl7.fhir.utilities.Utilities;
@@ -39,6 +40,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -47,6 +49,13 @@ import java.util.Set;
 
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
+/**
+ * A node in an XHTML document: an element, text, a comment etc.
+ *
+ * A tree can be frozen, so that it can be shared between threads: see freeze(). The rules are those of 
+ * org.hl7.fhir.model.Base, which freezes the XHTML in a narrative with the resource, with one difference: the user data 
+ * of a frozen XhtmlNode can't be changed, where that of a frozen Base can (unless freezeUserData() was called)
+ */
 @ca.uhn.fhir.model.api.annotation.DatatypeDef(name="xhtml")
 public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   private static final long serialVersionUID = -4362547161441436492L;
@@ -89,10 +98,12 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   protected XhtmlNodeList childNodes;
   private String content;
   private boolean notPretty;
-  private boolean seperated;  
+  private boolean separated;
   private Boolean emptyExpanded;
   private Map<String, XhtmlNode> namedParams;
   private Map<String, String> namedParamValues;
+  // not serialised and not volatile, as for the model (see Base.frozen in org.hl7.fhir.model)
+  @Getter private transient boolean frozen;
 
   public XhtmlNode() {
     super();
@@ -116,6 +127,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   }
 
   public void setNodeType(NodeType nodeType) {
+    checkNotFrozen();
     this.nodeType = nodeType;
   }
 
@@ -125,6 +137,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
   public XhtmlNode setName(String name) {
     assert name.contains(":") == false : "Name should not contain any : but was " + name;
+    checkNotFrozen();
     if (checkParaTree && "p".equals(name)) {
       isInPara = true;
     }
@@ -137,6 +150,10 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   }
   
   public Map<String, String> getAttributes() {
+    if (frozen) {
+      // read only, and nothing is created on read: the map can't be used to change a frozen node
+      return attributes == null ? Collections.emptyMap() : Collections.unmodifiableMap(attributes);
+    }
     if (attributes == null) {
       attributes = new HashMap<String, String>();
     }
@@ -150,6 +167,12 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
   public XhtmlNodeList getChildNodes() {
     if (childNodes == null) {
+      if (frozen) {
+        // nothing is created on read: a frozen node gets an empty, frozen list that isn't kept
+        XhtmlNodeList empty = new XhtmlNodeList();
+        empty.freeze();
+        return empty;
+      }
       childNodes = new XhtmlNodeList();
     }
     return childNodes;
@@ -162,6 +185,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   public XhtmlNode setContent(String content) {
     if (!(nodeType != NodeType.Text || nodeType != NodeType.Comment)) 
       throw new Error("Wrong node type");
+    checkNotFrozen();
     this.content = content;
     return this;
   }
@@ -218,6 +242,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     if (!(nodeType == NodeType.Element || nodeType == NodeType.Document))  {
       throw new Error("Wrong node type - node is "+nodeType.toString()+" ('"+getName()+"/"+getContent()+"')");
     }
+    checkNotFrozen();
 //  if (inPara && name.equals("p")) {
 //  throw new FHIRException("nested Para");
 //}
@@ -456,6 +481,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
       throw new Error("name is null");
     if (value == null)
       throw new Error("value is null");
+    checkNotFrozen();
     getAttributes().put(name, escapeIfUrl(name, value));
     return this;
   }
@@ -465,6 +491,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
       throw new Error("Wrong node type");
     if (name == null)
       throw new Error("name is null");
+    checkNotFrozen();
     if (value != null) {
       getAttributes().put(name, escapeIfUrl(name, value));
     }
@@ -487,6 +514,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     if (nodeType != NodeType.Element) {
       throw new Error("Attempt to set an attribute on something that is not an element");
     }
+    checkNotFrozen();
     getAttributes().put(name, escapeIfUrl(name, value));
     return this;    
   }
@@ -540,6 +568,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     if (level < 1 || level > 6) {
       throw new FHIRException("Illegal Header level "+level);
     }
+    checkNotFrozen();
     List<XhtmlNode> headings = new ArrayList<XhtmlNode>();
     listHeadings(this, headings);
     if (headings.isEmpty()) {
@@ -679,6 +708,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   }
 
   public void setEmptyExpanded(Boolean emptyExpanded) {
+    checkNotFrozen();
     this.emptyExpanded = emptyExpanded;
   }
 
@@ -700,6 +730,8 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
   @Override
   public void setValueAsString(String theValue) throws IllegalArgumentException {
+    checkNotFrozen();
+
     this.attributes = null;
     this.childNodes = null;
     this.content = null;
@@ -799,7 +831,9 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     return userData != null && userData.containsKey(theName);
   }
 
+  /** Frozen with the node, which is not how user data works in org.hl7.fhir.model.Base: see freeze() */
   public void setUserData(String theName, Object theValue) {
+    checkNotFrozen();
     if (userData == null) {
       userData = new HashMap<>();
     }
@@ -813,6 +847,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
 
   public void setLocation(Location location) {
+    checkNotFrozen();
     this.location = location;
   }
 
@@ -854,6 +889,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
 
   public XhtmlNode notPretty() {
+    checkNotFrozen();
     notPretty = true;
     return this;
   }
@@ -970,9 +1006,10 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   }
 
   public XhtmlNode sep(String separator) {
+    checkNotFrozen();
     // if there's already text, add the separator. otherwise, we'll add it next time
-    if (!seperated) {
-      seperated = true;
+    if (!separated) {
+      separated = true;
       return this;
     }
     return tx(separator);
@@ -980,9 +1017,10 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
 
   public XhtmlNode sepBr() {
+    checkNotFrozen();
     // if there's already text, add the separator. otherwise, we'll add it next time
-    if (!seperated) {
-      seperated = true;
+    if (!separated) {
+      separated = true;
       return this;
     }
     br();
@@ -1019,6 +1057,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   }
   
   public void startScript(String name) {
+    checkNotFrozen();
     if (namedParams != null) {
       throw new Error("Sequence Error - script is already open @ "+name);
     }
@@ -1027,6 +1066,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   }
   
   public XhtmlNode param(String name) {
+    checkNotFrozen();
     if (namedParams == null) {
       throw new Error("Sequence Error - script is not already open");
     }
@@ -1037,6 +1077,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
 
   public void paramValue(String name, String value) {
+    checkNotFrozen();
     if (namedParamValues == null) {
       throw new Error("Sequence Error - script is not already open");
     }
@@ -1044,6 +1085,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   }
 
   public void paramValue(String name, int value) {
+    checkNotFrozen();
     if (namedParamValues == null) {
       throw new Error("Sequence Error - script is not already open");
     }
@@ -1094,6 +1136,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
 
   public void closeScript() {
+    checkNotFrozen();
     if (namedParams == null) {
       throw new Error("Sequence Error - script is not already open");
     }
@@ -1173,6 +1216,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
 
   public void copyAllContent(XhtmlNode other) {
+    checkNotFrozen();
     addChildNodes(other.getChildNodes());
     getAttributes().putAll(other.getAttributes());
     if (!Utilities.noString(other.getContent())) {
@@ -1395,6 +1439,8 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
 
   public void stripAnchorsByName(Set<String> anchors) {
+    checkNotFrozen();
+
     if (hasChildren()) {
       childNodes.removeIf(n -> "a".equals(n.getName()) && anchors.contains(n.getAttribute("name")));
       for (XhtmlNode c : childNodes) {
@@ -1410,30 +1456,39 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   }
 
   public void addChildNode(XhtmlNode node) {
+    checkNotFrozen();
     checkWhenAddingNode(node);
     getChildNodes().add(node);
   }
 
   @Override
   public void addChild(XhtmlNode node) {
+    checkNotFrozen();
     checkWhenAddingNode(node);
     getChildNodes().add(node);
   }
 
 
   private void checkWhenAddingNode(XhtmlNode node) {
-    node.checkParaTree = checkParaTree;
+    // a frozen node can be put in a tree that isn't frozen, but it isn't changed: nothing can be added to it, so it
+    // doesn't need to know about the paragraph it's in
+    if (!node.frozen) {
+      node.checkParaTree = checkParaTree;
+    }
     if (checkParaTree) {
       if (isInPara) {
         if (Utilities.existsInList(node.name, "div",  "blockquote", "table", "ol", "ul", "p")) {
           throw new Error("Error: attempt to add "+node.name+" inside an html paragraph");
         }
-        node.isInPara = true;
+        if (!node.frozen) {
+          node.isInPara = true;
+        }
       } 
     }
   }
 
   public void addChildNode(int index, XhtmlNode node) {
+    checkNotFrozen();
     checkWhenAddingNode(node);
     getChildNodes().add(index, node);
   }
@@ -1455,6 +1510,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
 
   public void setCheckParaTree(boolean checkParaTree) {
+    checkNotFrozen();
     this.checkParaTree = checkParaTree;
   }
 
@@ -1636,5 +1692,43 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
       this.clss("unchangedStyle");
     }
     return this;
+  }
+
+  // freezing
+  private void checkNotFrozen() {
+    if (frozen) {
+      throw new IllegalStateException("Attempt to modify frozen node");
+    }
+  }
+
+  /**
+   * Freeze this node and everything in it: from here on, a change throws an IllegalStateException. Do this before
+   * any other thread can see the tree, and before handing it to anyone: an attribute map, iterator or sub list that
+   * was obtained before the tree was frozen isn't checked, and still writes to it.
+   *
+   * This freezes the node's user data too, unlike org.hl7.fhir.model.Base, where freeze() leaves the user data open: 
+   * there it's a thread safe side channel (a ConcurrentHashMap), and here it's a plain HashMap, so it can't be changed 
+   * while other threads read it
+   */
+  public void freeze() {
+    frozen = true;
+    if (childNodes != null) {
+      childNodes.freeze();
+    }
+  }
+
+  /**
+   * Unfreeze this node and everything in it, including nodes that were frozen on their own, or that are in another 
+   * tree as well: they are unfrozen there too. A resource doesn't know that its narrative has been unfrozen this way: 
+   * the resource still reports that it's frozen, but the XHTML in it can be changed.
+   *
+   * This should be used with real care: typically, once a node is frozen, it's never safe to unfreeze it, because 
+   * other threads may be reading it. To change a frozen tree, change a copy() of it (which isn't frozen) 
+   */
+  public void unfreeze() {
+    frozen = false;
+    if (childNodes != null) {
+      childNodes.unfreeze();
+    }
   }
 }

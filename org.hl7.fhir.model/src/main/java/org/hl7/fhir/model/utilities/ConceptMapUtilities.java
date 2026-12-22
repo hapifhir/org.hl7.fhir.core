@@ -195,6 +195,7 @@ public class ConceptMapUtilities {
 
   public static ConceptMap invert(ConceptMap src, String id, String url, String name, boolean collate) {
     ConceptMap dst = src.copy(EnumSet.of(Base.CopyObjectOptions.USER_DATA));
+    dst.setWebPath(null); // that's where src is
     dst.setId(id);
     dst.setUrl(url);
     dst.setName(name);
@@ -250,6 +251,7 @@ public class ConceptMapUtilities {
 
   public static ConceptMap collapse(String id, String url, boolean cumulative, ConceptMap src, ConceptMap... sequence) {
     ConceptMap res = src.copy(EnumSet.of(Base.CopyObjectOptions.USER_DATA));
+    res.setWebPath(null); // that's where src is
     res.setId(id);
     res.setUrl(url);
 
