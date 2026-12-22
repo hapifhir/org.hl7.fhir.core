@@ -49,7 +49,7 @@ import java.util.Map;
  * is set before it is shared, and once it is frozen (freeze()) the setters for those throw an IllegalStateException.
  * A terminology client manager freezes every client it owns, so code that is handed a client by a manager (or by a
  * TerminologyClientContext) can't reconfigure it. What can still be set, at any time and from any thread, is the
- * cache id (setCacheId), which changes while the client is in use, and the user agent, logger, retry count and
+ * cache id (setCacheId), which changes while the client is in use, and the user agent, logger and
  * timeout factor, which the worker context passes on whenever the application sets them. Each setter says which
  * kind it is.
  */
@@ -138,7 +138,7 @@ public interface ITerminologyClientN {
   /**
    * The client is set up, and is about to be shared between threads: from now on, changing its configuration
    * (headers, format, languages, request id provider) throws an IllegalStateException. The cache id, the user
-   * agent, the logger, the retry count and the timeout factor can still be set. A terminology client manager
+   * agent, the logger and the timeout factor can still be set. A terminology client manager
    * freezes every client it owns
    */
   void freeze();

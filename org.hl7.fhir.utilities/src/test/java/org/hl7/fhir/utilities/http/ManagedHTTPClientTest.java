@@ -16,11 +16,13 @@ import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
@@ -248,7 +250,7 @@ public class ManagedHTTPClientTest {
     return urls;
   }
 
-  /** a request is sent once: a failure is the caller's to deal with (see ManagedHTTPClient.SHARED_CLIENT) */
+  /** a request the server answered, or that timed out, is sent once: a failure is the caller's to deal with (see ManagedHTTPClient.SHARED_CLIENT) */
   @Nested
   class NoRetries {
 
@@ -276,6 +278,18 @@ public class ManagedHTTPClientTest {
       HTTPResult res = httpClient.get(server.url("resource").url().toString(), "application/json");
 
       assertThat(res.getCode()).isEqualTo(422);
+      assertThat(server.getRequestCount()).isEqualTo(1);
+    }
+
+    @Test
+    void aTimeoutIsAnErrorNotRetried() {
+      server.enqueue(new MockResponse().setResponseCode(200).setBody("Too late").setHeadersDelay(2, TimeUnit.SECONDS));
+      server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys"));
+
+      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().ssrfProtectionEnabled(false)
+        .timeout(200L).timeoutUnit(TimeUnit.MILLISECONDS).build();
+
+      assertThrows(SocketTimeoutException.class, () -> httpClient.get(server.url("resource").url().toString(), "application/json"));
       assertThat(server.getRequestCount()).isEqualTo(1);
     }
 

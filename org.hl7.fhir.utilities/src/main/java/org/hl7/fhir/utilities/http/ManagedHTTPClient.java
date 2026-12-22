@@ -100,11 +100,16 @@ public class ManagedHTTPClient {
    * per instance in {@link #buildBaseClient()} - neither participates in {@code Address}
    * equality, so they do not prevent reuse.
    * <p>
-   * A request is sent once: a failure is not retried here. If the server answered, sending the request again won't
-   * change the answer, and a terminology server may refuse resources it has already been sent; if it didn't, the
-   * caller decides.
+   * A request the server answered is not sent again, whatever the answer: sending it again won't change the answer,
+   * and a terminology server may refuse resources it has already been sent. Nor is one that failed for any other
+   * reason (the server can't be reached, a timeout): the caller decides. The one exception is OkHttp's own retry on
+   * a connection failure, which is on: when a connection fails without an answer - most often a pooled connection
+   * the server had already closed - the request goes again on a new connection, or another route. Almost always the
+   * server never saw it; a server that closed the connection after reading the request, without answering, can
+   * get it twice.
    */
   private static final OkHttpClient SHARED_CLIENT = new OkHttpClient.Builder()
+    .retryOnConnectionFailure(true)
     .proxyAuthenticator(new ProxyAuthenticator())
     .dns(Dns.SYSTEM)
     .followRedirects(false)

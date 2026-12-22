@@ -91,6 +91,13 @@ public class ManagedFhirWebAccessor extends ManagedWebAccessorBase<ManagedFhirWe
   }
 
   public HTTPResult httpCall(HTTPRequest httpRequest) throws IOException {
+    HTTPResult result = call(httpRequest);
+    // (the request's own headers: the ones a client sets per request, such as X-Cache-Id, are there)
+    ResponseHeaderWatch.answered(httpRequest.getHeaders(), result == null ? null : result.getHeaders());
+    return result;
+  }
+
+  private HTTPResult call(HTTPRequest httpRequest) throws IOException {
     switch (ManagedWebAccess.getAccessPolicy()) {
       case DIRECT: {
         HTTPRequest requestWithDefaultAndStaticHeaders = requestWithDefaultAndStaticHeaders(httpRequest);

@@ -29,7 +29,7 @@ import java.util.Map;
  * <p>
  * Set it up, then share it: once it is frozen (freeze(), which a terminology client manager does to every client
  * it owns) its client headers, format, languages and request id provider can't be changed - the setters throw an
- * IllegalStateException. The cache id, user agent, logger, retry count and timeout factor still can.
+ * IllegalStateException. The cache id, user agent, logger and timeout factor still can.
  * See ITerminologyClient5
  */
 public class TerminologyClient5R4 implements ITerminologyClient5 {

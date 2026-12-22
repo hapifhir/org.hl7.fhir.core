@@ -8,6 +8,7 @@ import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.client.ByteUtils;
 import org.hl7.fhir.services.client.Client;
+import org.hl7.fhir.services.client.EFhirClientException;
 import org.hl7.fhir.services.client.ResourceRequest;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.HTMLClientLogger;
@@ -87,8 +88,9 @@ class ClientTest {
     server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error"));
     server.enqueue(new MockResponse().setBody(new String(generateResourceBytes(patient))));
 
-    Assertions.assertThrows(Exception.class, () -> client.issueGetResourceRequest(new URI(serverUrl.toString()),
+    EFhirClientException e = Assertions.assertThrows(EFhirClientException.class, () -> client.issueGetResourceRequest(new URI(serverUrl.toString()),
       "json", null, null, TIMEOUT));
+    Assertions.assertEquals(500, e.getCode());
     Assertions.assertEquals(1, server.getRequestCount(), "sent once");
   }
 

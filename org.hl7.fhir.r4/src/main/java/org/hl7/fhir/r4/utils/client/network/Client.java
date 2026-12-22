@@ -88,11 +88,6 @@ public class Client {
         .isSuccessfulRequest();
   }
 
-  /** a search, with no client headers: use the overload that takes the headers */
-  public Bundle issueGetFeedRequest(URI resourceUri, String resourceFormat, int timeout) throws IOException {
-    return issueGetFeedRequest(resourceUri, resourceFormat, Collections.emptyList(), timeout);
-  }
-
   /** a search, or another GET that returns a Bundle, with the client's headers (cache id, request id, languages...) */
   public Bundle issueGetFeedRequest(URI resourceUri, String resourceFormat, Iterable<HTTPHeader> headers, int timeout) throws IOException {
     HTTPRequest request = new HTTPRequest()

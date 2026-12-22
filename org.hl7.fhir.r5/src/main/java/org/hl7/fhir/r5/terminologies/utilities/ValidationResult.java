@@ -57,6 +57,8 @@ public class ValidationResult {
     this.inactive = validationResult.inactive;
     this.status = validationResult.status;
     this.server = validationResult.server;
+    this.errorIsDisplayIssue = validationResult.errorIsDisplayIssue;
+    this.parameters = validationResult.parameters == null ? null : validationResult.parameters.copy();
   }
 
   public ValidationResult(IssueSeverity severity, String message, List<OperationOutcomeIssueComponent> issues) {

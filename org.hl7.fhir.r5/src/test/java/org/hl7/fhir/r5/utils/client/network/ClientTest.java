@@ -11,6 +11,7 @@ import org.hl7.fhir.r5.model.Enumerations;
 import org.hl7.fhir.r5.model.HumanName;
 import org.hl7.fhir.r5.model.Patient;
 import org.hl7.fhir.r5.model.Resource;
+import org.hl7.fhir.r5.utils.client.EFhirClientException;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.settings.FhirSettingsPOJO;
 import org.junit.jupiter.api.AfterAll;
@@ -93,8 +94,9 @@ class ClientTest {
     server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error"));
     server.enqueue(new MockResponse().setBody(new String(generateResourceBytes(patient))));
 
-    Assertions.assertThrows(Exception.class, () -> client.issueGetResourceRequest(new URI(serverUrl.toString()),
+    EFhirClientException e = Assertions.assertThrows(EFhirClientException.class, () -> client.issueGetResourceRequest(new URI(serverUrl.toString()),
       "json", null, null, TIMEOUT));
+    Assertions.assertEquals(500, e.getCode());
     Assertions.assertEquals(1, server.getRequestCount(), "sent once");
   }
 
