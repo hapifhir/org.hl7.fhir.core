@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
@@ -189,8 +190,9 @@ public class StructureMappingTests {
     assertTrue(thrown.getMessage().contentEquals("This engine does not support multiple source inputs"));
   }
   
-  @Test
-  public void testResolveBundle() throws FHIRException, IOException {
+  @ParameterizedTest
+  @ValueSource(strings = {"resolve()", "reference.resolve()"})
+  void testResolveBundle(String expression) throws FHIRException, IOException {
     // TODO: move to https://github.com/FHIR/fhir-test-cases/tree/master/r5/structure-mapping
     String map = "map \"http://example.org/StructureMap/Bundle2Composition\" = \"Bundle2Composition\"\r\n"
         + "\r\n"
@@ -206,7 +208,7 @@ public class StructureMappingTests {
         + "  bundle.entry as entry where $this.resource.ofType(FHIR.DiagnosticReport) -> composition.section as section then {\r\n"
         + "    entry.resource as report -> section.title = ('lab report ' & %report.id) then {\r\n"
         + "      report.result as result then {\r\n"
-        + "        result log('Reference: ' & %result.reference) -> evaluate(result, resolve()) as observation, section.section as subsection then labResult(observation, subsection) \"result\";\r\n"
+        + "        result log('Reference: ' & %result.reference) -> evaluate(result, " + expression + ") as observation, section.section as subsection then labResult(observation, subsection) \"result\";\r\n"
         + "      };\r\n"
         + "    };\r\n"
         + "  };\r\n"
@@ -344,5 +346,6 @@ public class StructureMappingTests {
     //System.out.println(s.toString());
     assertEquals(2,  comp.getSectionList().get(0).getSectionList().size());
     assertEquals(1,  comp.getSectionList().get(1).getSectionList().size());
+    context.dropResource(r);
   }
 }

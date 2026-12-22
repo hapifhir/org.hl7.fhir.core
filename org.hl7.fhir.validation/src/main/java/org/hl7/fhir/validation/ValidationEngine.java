@@ -858,7 +858,9 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
 
   public org.hl7.fhir.services.elementmodel.Element transform(ByteProvider source, FhirFormat cntType, String mapUri) throws FHIRException, IOException {
     List<Base> outputs = new ArrayList<>();
-    StructureMapTools scu = ValidatingFHIRPathHostServices.attachTo(new StructureMapTools(context, new TransformSupportServices(outputs, mapLog, context)));
+    InstanceValidator validator = getValidator(cntType);
+    ValidationFrame frame = newFrame(getValidatorSettings(), new ArrayList<>());
+    StructureMapTools scu = ValidatingFHIRPathHostServices.attachTo(new StructureMapTools(context, new TransformSupportServices(outputs, mapLog, context)), validator, frame);
     StructureMap map = context.fetchResource(StructureMap.class, mapUri);
     if (map == null) throw new Error("Unable to find map " + mapUri + " (Known Maps = " + context.listMapUrls() + ")");
     org.hl7.fhir.services.elementmodel.Element resource = Manager.build(context, scu.getTargetType(map));
@@ -868,6 +870,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       parser.setLogical(sourceSD);
     }
     org.hl7.fhir.services.elementmodel.Element src = parser.parseSingle(new ByteArrayInputStream(source.getBytes()), null);
+    validator.prepareForResolve(frame, src);
     scu.transform(null, src, map, resource);
     resource.populatePaths(null);
     return resource;
@@ -1453,11 +1456,14 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     String type = src.fhirType();
     String url = getMapId(type, targetVer);
     List<Base> outputs = new ArrayList<Base>();
-    StructureMapTools scu = ValidatingFHIRPathHostServices.attachTo(new StructureMapTools(context, new TransformSupportServices(outputs, mapLog, context)));
+    InstanceValidator validator = getValidator(format);
+    ValidationFrame frame = newFrame(getValidatorSettings(), new ArrayList<>());
+    StructureMapTools scu = ValidatingFHIRPathHostServices.attachTo(new StructureMapTools(context, new TransformSupportServices(outputs, mapLog, context)), validator, frame);
     StructureMap map = context.fetchResource(StructureMap.class, url);
     if (map == null)
       throw new Error("Unable to find map " + url + " (Known Maps = " + context.listMapUrls() + ")");
     org.hl7.fhir.services.elementmodel.Element resource = Manager.build(context, scu.getTargetType(map));
+    validator.prepareForResolve(frame, src);
     scu.transform(null, src, map, resource);
     ByteArrayOutputStream bs = new ByteArrayOutputStream();
     Manager.compose(context, resource, bs, format, OutputStyle.PRETTY, null);
