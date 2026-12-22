@@ -500,6 +500,9 @@ public abstract class Resource extends BaseResource implements IAnyResource {
         dst.meta = meta == null ? null : meta.copy(options);
         dst.implicitRules = implicitRules == null ? null : implicitRules.copy(options);
         dst.language = language == null ? null : language.copy(options);
+        // where it came from, which isn't content but goes with it
+        dst.webPath = webPath;
+        dst.sourcePackage = sourcePackage;
       }
 
       @Override

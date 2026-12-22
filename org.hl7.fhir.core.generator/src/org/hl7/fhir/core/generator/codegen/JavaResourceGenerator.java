@@ -1632,6 +1632,15 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 	      }
 	    }
 	  }
+    // the fields that the configuration templates add to these classes
+    if ("Resource".equals(tn)) {
+      write("        // where it came from, which isn't content but goes with it\n");
+      write("        dst.webPath = webPath;\n");
+      write("        dst.sourcePackage = sourcePackage;\n");
+    } else if ("StructureDefinition".equals(tn)) {
+      write("        dst.generatedSnapshot = generatedSnapshot;\n");
+      write("        // not generatingSnapshot: nothing is generating the copy's snapshot, and nothing would ever clear it\n");
+    }
     write("      }\n\n");
   }
 
@@ -2558,7 +2567,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
        */
       jdoc(indent, "@return Returns a reference to <code>this</code> for easy method chaining");
 		  write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"List(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + "List" + ") { \n");
-      write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+      write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
       write(indent+"}\n");
 
       /*
@@ -2574,7 +2583,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
          */
         jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
         write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"Element(){//2 \n");
-        write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
         write(indent+"}\n");
 
         /*
@@ -2582,7 +2591,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
          */
         jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
         write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) { //1\n");
-        write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
         write(indent+"}\n");
 
         /*
@@ -2598,21 +2607,21 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
            * addXXX() for repeatable composite
            */
           write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"() { //3\n");
-          write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+          write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
           write(indent+"}\n");
 
           /*
            * addXXX(foo) for repeatable composite
            */
           write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) { //3\n");
-          write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+          write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
           write(indent+"}\n");
         } else {
           /*
            * addXXX(foo) for repeatable composite
            */
           write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) { //3\n");
-          write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+          write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
           write(indent+"}\n");
         }
 
@@ -2622,7 +2631,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
         if (!"DomainResource".equals(className)) {
           jdoc(indent, "@return The first repetition of repeating field {@link #"+getElementName(e.getName(), true)+"}, creating it if it does not already exist {2}");
           write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"FirstRep() { \n");
-          write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+          write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
           write(indent+"}\n");
         }
       }
@@ -2637,7 +2646,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
         } else { 
           write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element() { \n");
         }
-        write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\");\n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\");\n");
         write(indent+"}\n");
         write("\n");
 
@@ -2650,10 +2659,10 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
         write("\n");
         jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+"). This is the underlying object with id, value and extensions. The accessor \"get"+getTitle(getElementName(e.getName(), false))+"\" gives direct access to the value");
         write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"Element("+tn+" value) { \n");
-        write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
         write(indent+"}\n");
         write(indent+"public "+simpleType+" get"+getTitle(getElementName(e.getName(), false))+"() { \n");
-        write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
         write(indent+"}\n");
         generateUnimplementedSetter(analysis, e, indent, className, tn, simpleType, analysis.getName());
 
@@ -2665,14 +2674,14 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
       } else {
         jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
         write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"() { \n");
-        write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
         write(indent+"}\n");
         if (e.getType().size() > 1 && (tn.equals("DataType") || !tn.endsWith(".DataType"))) {
           for (TypeRefComponent t : e.getType()) {
             jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
             String ttn = getTypename(t);
             write(indent+"public "+ttn+" get"+getTitle(getElementName(e.getName(), false))+ttn+"() { \n");
-            write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+            write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
             write(indent+"}\n");
             write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+ttn+"() { \n");
             write(indent+"  return false;////K \n");
@@ -2684,7 +2693,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
         write(indent+"}\n");
         jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
         write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+tn+" value) { \n");
-        write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
         write(indent+"}\n");
         write("\n");
       }
@@ -2696,7 +2705,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
   private void generateUnimplementedSetter(Analysis analysis, ElementDefinition e, String indent, String className, String tn, String simpleType, String rn) throws IOException {
     jdoc(indent, "@param value "+replaceTitle(rn, e.getDefinition()));
     write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) { \n");
-    write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
+    write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
     write(indent+"}\n");
   }
 }

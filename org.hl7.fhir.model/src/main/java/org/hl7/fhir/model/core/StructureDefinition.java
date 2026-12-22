@@ -4584,6 +4584,8 @@ public class StructureDefinition extends CanonicalResource {
         dst.derivation = derivation == null ? null : derivation.copy(options);
         dst.snapshot = snapshot == null ? null : snapshot.copy(options);
         dst.differential = differential == null ? null : differential.copy(options);
+        dst.generatedSnapshot = generatedSnapshot;
+        // not generatingSnapshot: nothing is generating the copy's snapshot, and nothing would ever clear it
       }
 
       @Override

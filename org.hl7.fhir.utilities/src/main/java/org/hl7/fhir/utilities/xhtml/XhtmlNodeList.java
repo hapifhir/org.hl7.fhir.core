@@ -272,6 +272,7 @@ public class XhtmlNodeList extends XhtmlFluent implements List<XhtmlNode>, java.
     }
   }
 
+  /** unfreezes the nodes too, wherever else they are: see the warning on XhtmlNode.unfreeze() */
   public void unfreeze() {
     frozen = false;
     for (var node : list) {

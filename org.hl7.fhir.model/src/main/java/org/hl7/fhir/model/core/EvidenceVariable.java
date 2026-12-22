@@ -5784,23 +5784,23 @@ public class EvidenceVariable extends MetadataResource {
      * @return Returns a reference to <code>this</code> for easy method chaining
      */
     public EvidenceVariable setJurisdictionList(List<CodeableConcept> theJurisdictionList) { 
-      throw new Error("The resource type \"EvidenceVariable\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"EvidenceVariable\" does not implement the property \"jurisdiction\""); 
     }
     public boolean hasJurisdiction() { 
       return false;
     }
 
     public CodeableConcept addJurisdiction() { //3
-      throw new Error("The resource type \"EvidenceVariable\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"EvidenceVariable\" does not implement the property \"jurisdiction\""); 
     }
     public EvidenceVariable addJurisdiction(CodeableConcept t) { //3
-      throw new Error("The resource type \"EvidenceVariable\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"EvidenceVariable\" does not implement the property \"jurisdiction\""); 
     }
     /**
      * @return The first repetition of repeating field {@link #jurisdiction}, creating it if it does not already exist {2}
      */
     public CodeableConcept getJurisdictionFirstRep() { 
-      throw new Error("The resource type \"EvidenceVariable\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"EvidenceVariable\" does not implement the property \"jurisdiction\""); 
     }
     /**
      * not supported on this implementation
@@ -5813,7 +5813,7 @@ public class EvidenceVariable extends MetadataResource {
      * @return {@link #usage} (A detailed description of how the evidence variable is used from a clinical/user perspective.). This is the underlying object with id, value and extensions. The accessor "getUsage" gives direct access to the value
      */
     public MarkdownType getUsageElement() { 
-      throw new Error("The resource type \"EvidenceVariable\" does not implement the property \"usage\"");
+      throw new UnsupportedOperationException("The resource type \"EvidenceVariable\" does not implement the property \"usage\"");
     }
 
     public boolean hasUsageElement() { 
@@ -5827,16 +5827,16 @@ public class EvidenceVariable extends MetadataResource {
      * @param value {@link #usage} (A detailed description of how the evidence variable is used from a clinical/user perspective.). This is the underlying object with id, value and extensions. The accessor "getUsage" gives direct access to the value
      */
     public EvidenceVariable setUsageElement(MarkdownType value) { 
-      throw new Error("The resource type \"EvidenceVariable\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"EvidenceVariable\" does not implement the property \"usage\""); 
     }
     public String getUsage() { 
-      throw new Error("The resource type \"EvidenceVariable\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"EvidenceVariable\" does not implement the property \"usage\""); 
     }
     /**
      * @param value A detailed description of how the evidence variable is used from a clinical/user perspective.
      */
     public EvidenceVariable setUsage(String value) { 
-      throw new Error("The resource type \"EvidenceVariable\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"EvidenceVariable\" does not implement the property \"usage\""); 
     }
     /**
      * not supported on this implementation
@@ -5855,23 +5855,23 @@ public class EvidenceVariable extends MetadataResource {
      * @return Returns a reference to <code>this</code> for easy method chaining
      */
     public EvidenceVariable setRelatedArtifactList(List<RelatedArtifact> theRelatedArtifactList) { 
-      throw new Error("The resource type \"EvidenceVariable\" does not implement the property \"relatedArtifact\""); 
+      throw new UnsupportedOperationException("The resource type \"EvidenceVariable\" does not implement the property \"relatedArtifact\""); 
     }
     public boolean hasRelatedArtifact() { 
       return false;
     }
 
     public RelatedArtifact addRelatedArtifact() { //3
-      throw new Error("The resource type \"EvidenceVariable\" does not implement the property \"relatedArtifact\""); 
+      throw new UnsupportedOperationException("The resource type \"EvidenceVariable\" does not implement the property \"relatedArtifact\""); 
     }
     public EvidenceVariable addRelatedArtifact(RelatedArtifact t) { //3
-      throw new Error("The resource type \"EvidenceVariable\" does not implement the property \"relatedArtifact\""); 
+      throw new UnsupportedOperationException("The resource type \"EvidenceVariable\" does not implement the property \"relatedArtifact\""); 
     }
     /**
      * @return The first repetition of repeating field {@link #relatedArtifact}, creating it if it does not already exist {2}
      */
     public RelatedArtifact getRelatedArtifactFirstRep() { 
-      throw new Error("The resource type \"EvidenceVariable\" does not implement the property \"relatedArtifact\""); 
+      throw new UnsupportedOperationException("The resource type \"EvidenceVariable\" does not implement the property \"relatedArtifact\""); 
     }
       protected void listChildren(List<Property> children) {
         super.listChildren(children);

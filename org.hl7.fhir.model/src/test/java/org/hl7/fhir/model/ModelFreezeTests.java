@@ -148,13 +148,13 @@ class ModelFreezeTests {
             && List.class.isAssignableFrom(m.getReturnType())) {
           if (m.invoke(unfrozen) != m.invoke(unfrozen)) {
             // not a stored list: a property the type doesn't implement (e.g. CompartmentDefinition.jurisdiction).
-            // Frozen or not, a change throws the same Error as the property's setters
+            // Frozen or not, a change throws an UnsupportedOperationException, as the property's setters do
             unimplemented++;
             List<?> l = (List<?>) m.invoke(unfrozen);
             try {
               l.add(null);
               problems.add(c.getName()+"."+m.getName()+"().add(): no exception (unimplemented property)");
-            } catch (Error e) {
+            } catch (UnsupportedOperationException e) {
               if (!isNotImplemented(e)) {
                 problems.add(c.getName()+"."+m.getName()+"().add(): "+e);
               }
@@ -334,7 +334,7 @@ class ModelFreezeTests {
   }
 
   private static boolean isNotImplemented(Throwable t) {
-    return t instanceof Error && t.getMessage() != null && t.getMessage().contains("does not implement the property");
+    return t instanceof UnsupportedOperationException && t.getMessage() != null && t.getMessage().contains("does not implement the property");
   }
 
   /** arguments for a mutator, or null to skip it */

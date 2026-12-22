@@ -77,6 +77,11 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
 		dst.myStringValue = myStringValue;
 	}
 
+	/** for copyValues() in a type whose value can be changed: gives this object its own, equal, value. Nothing else changes */
+	void replaceCoercedValue(T value) {
+		myCoercedValue = value;
+	}
+
 	/**
 	 * Subclasses must override to convert a "coerced" value into an encoded one.
 	 * 

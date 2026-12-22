@@ -1,5 +1,6 @@
 package org.hl7.fhir.model.core;
 
+import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.util.function.Supplier;
@@ -68,5 +70,17 @@ class IdTypeFreezeTests {
     Assertions.assertTrue(json.contains("\"id\":\"Patient/123/_history/2\""), json);
     String xml = new XmlParser(ModelContext.minimalContext()).composeString(patient);
     Assertions.assertTrue(xml.contains("<id value=\"Patient/123/_history/2\"/>"), xml);
+  }
+
+  /** no id part: the last part of the url is taken as the type. The value is what was set, and is stored, not built on each read */
+  @ParameterizedTest
+  @ValueSource(strings = {"http://example.org/foo", "http://example.org/foo/_history/1", "http://example.org/"})
+  void testValueOfAnUrlWithNoIdIsStored(String url) {
+    IdType id = new IdType(url);
+    Assertions.assertEquals(url, id.getValue());
+    Assertions.assertSame(id.getValue(), id.getValue());
+    Assertions.assertEquals("http://example.org", id.getBaseUrl());
+    Assertions.assertNull(id.getIdPart());
+    Assertions.assertEquals(url, id.copy(Base.COPY_NOTHING).getValue());
   }
 }

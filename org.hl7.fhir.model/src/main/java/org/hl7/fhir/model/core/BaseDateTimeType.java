@@ -74,10 +74,25 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
    */
   public void copyValues(BaseDateTimeType dst, EnumSet<CopyObjectOptions> options) {
     super.copyValues(dst, options);
+    dst.replaceCoercedValue(copyOf(super.getValue())); // a Date can be changed, so the copy has one of its own
     dst.myFractionalSeconds = myFractionalSeconds;
     dst.myPrecision = myPrecision;
     dst.myTimeZone = myTimeZone;
     dst.myTimeZoneZulu = myTimeZoneZulu;
+  }
+
+  /**
+   * The value as a Date. If this object is frozen, that's a copy: a Date can be changed, and changing the one 
+   * that's held here would change this object
+   */
+  @Override
+  public Date getValue() {
+    Date value = super.getValue();
+    return isFrozen() ? copyOf(value) : value;
+  }
+
+  private static Date copyOf(Date date) {
+    return date == null ? null : (Date) date.clone();
   }
 
   /**

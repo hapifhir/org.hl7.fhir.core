@@ -295,4 +295,63 @@ class FreezeGuardTests {
     dst.copyFormatComments(new Patient());
     Assertions.assertFalse(dst.hasFormatComment());
   }
+
+  @Test
+  void testDateOfAFrozenObjectIsACopy() {
+    for (BaseDateTimeType date : List.of(new DateTimeType("2024-03-05T10:11:12.345+10:00"), new DateType("2024-03-05"), new InstantType("2024-03-05T10:11:12.345Z"))) {
+      String value = date.getValueAsString();
+      long time = date.getValue().getTime();
+      date.freeze();
+      date.getValue().setTime(0);
+      Assertions.assertEquals(time, date.getValue().getTime());
+      Assertions.assertEquals(value, date.getValueAsString());
+
+      // the copy isn't frozen, and has a Date of its own
+      BaseDateTimeType copy = (BaseDateTimeType) date.copy(Base.COPY_NOTHING);
+      Assertions.assertEquals(value, copy.getValueAsString());
+      copy.getValue().setTime(0);
+      Assertions.assertEquals(time, date.getValue().getTime());
+    }
+    DateTimeType empty = new DateTimeType();
+    empty.freeze();
+    Assertions.assertNull(empty.getValue());
+    Assertions.assertNull(empty.copy(Base.COPY_NOTHING).getValue());
+  }
+
+  @Test
+  void testRemoveExtensionRemovesModifierExtensions() {
+    Patient.ContactComponent contact = new Patient.ContactComponent();
+    contact.addExtension("http://example.org/a", new StringType("1"));
+    contact.addExtension("http://example.org/b", new StringType("2"));
+    contact.addModifierExtension(new Extension("http://example.org/b"));
+    contact.addModifierExtension(new Extension("http://example.org/c"));
+    contact.addModifierExtension(new Extension("http://example.org/b"));
+
+    contact.removeExtension("http://example.org/b");
+    Assertions.assertEquals(1, contact.getExtensionList().size());
+    Assertions.assertEquals("http://example.org/a", contact.getExtensionList().get(0).getUrl());
+    Assertions.assertEquals(1, contact.getModifierExtensionList().size());
+    Assertions.assertEquals("http://example.org/c", contact.getModifierExtensionList().get(0).getUrl());
+
+    contact.freeze();
+    Assertions.assertThrows(IllegalStateException.class, () -> contact.removeExtension("http://example.org/a"));
+  }
+
+  @Test
+  void testCopyCarriesWhereAResourceCameFrom() {
+    StructureDefinition sd = new StructureDefinition();
+    PackageInformation pi = new PackageInformation("example.package", "1.0.0", "4.0.1", new java.util.Date());
+    sd.setWebPath("http://example.org/sd.html");
+    sd.setSourcePackage(pi);
+    sd.setGeneratedSnapshot(true);
+    sd.setGeneratingSnapshot(true);
+    sd.freeze();
+
+    StructureDefinition copy = sd.copy(Base.COPY_NOTHING);
+    Assertions.assertEquals("http://example.org/sd.html", copy.getWebPath());
+    Assertions.assertSame(pi, copy.getSourcePackage());
+    Assertions.assertTrue(copy.isGeneratedSnapshot());
+    Assertions.assertFalse(copy.isGeneratingSnapshot()); // nothing is generating the copy's
+    copy.setWebPath("http://example.org/other.html");
+  }
 }

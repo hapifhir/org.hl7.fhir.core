@@ -1,5 +1,7 @@
 package org.hl7.fhir.model.core;
 
+import java.util.List;
+import org.hl7.fhir.model.utilities.Tuple;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.Narrative.NarrativeStatus;
@@ -147,5 +149,37 @@ class NarrativeFreezeTests {
     Assertions.assertThrows(IllegalStateException.class, () -> div.setProperty("value", new StringType("<div>other</div>")));
     Assertions.assertThrows(IllegalStateException.class, () -> div.setXhtml(new XhtmlNode(NodeType.Element, "div")));
     Assertions.assertEquals("Max Muster", patient.getText().getDiv().allText().trim());
+  }
+
+  /** an XhtmlType is a view of a narrative: its copy is a view of a copy, so nothing done to the copy reaches the narrative */
+  @Test
+  void testCopyOfADivIsItsOwn() {
+    Patient patient = patientWithNarrative();
+    XhtmlType div = (XhtmlType) patient.getText().getNamedValue("div", true)[0];
+    XhtmlType copy = div.copy(Base.COPY_NOTHING);
+    Assertions.assertEquals(div.primitiveValue(), copy.primitiveValue());
+
+    copy.getXhtml().tx("more");
+    Assertions.assertFalse(patient.getText().getDiv().allText().contains("more"));
+    copy.freeze();
+    Assertions.assertFalse(patient.getText().getDiv().isFrozen());
+
+    // and a copy of a frozen one can be changed
+    patient.freeze();
+    XhtmlType another = div.copy(Base.COPY_NOTHING);
+    another.getXhtml().tx("more");
+    Assertions.assertTrue(another.primitiveValue().contains("more"));
+    Assertions.assertNull(new XhtmlType().copy(Base.COPY_NOTHING).getPlace());
+  }
+
+  @Test
+  void testFreezingACopiedTupleLeavesTheNarrativeAlone() {
+    Patient patient = patientWithNarrative();
+    Tuple tuple = new Tuple();
+    tuple.addProperty("div", List.of(patient.getText().getNamedValue("div", true)[0]));
+    Base copy = tuple.copy(Base.COPY_NOTHING);
+    copy.freeze();
+    Assertions.assertFalse(patient.getText().getDiv().isFrozen());
+    Assertions.assertEquals("Max Muster", ((XhtmlType) copy.getNamedValue("div", true)[0]).getXhtml().allText().trim());
   }
 }

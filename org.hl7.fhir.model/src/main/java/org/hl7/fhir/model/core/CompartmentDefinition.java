@@ -5325,23 +5325,23 @@ public class CompartmentDefinition extends CanonicalResource {
      * @return Returns a reference to <code>this</code> for easy method chaining
      */
     public CompartmentDefinition setIdentifierList(List<Identifier> theIdentifierList) { 
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"identifier\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"identifier\""); 
     }
     public boolean hasIdentifier() { 
       return false;
     }
 
     public Identifier addIdentifier() { //3
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"identifier\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"identifier\""); 
     }
     public CompartmentDefinition addIdentifier(Identifier t) { //3
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"identifier\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"identifier\""); 
     }
     /**
      * @return The first repetition of repeating field {@link #identifier}, creating it if it does not already exist {2}
      */
     public Identifier getIdentifierFirstRep() { 
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"identifier\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"identifier\""); 
     }
     /**
      * not supported on this implementation
@@ -5360,23 +5360,23 @@ public class CompartmentDefinition extends CanonicalResource {
      * @return Returns a reference to <code>this</code> for easy method chaining
      */
     public CompartmentDefinition setJurisdictionList(List<CodeableConcept> theJurisdictionList) { 
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"jurisdiction\""); 
     }
     public boolean hasJurisdiction() { 
       return false;
     }
 
     public CodeableConcept addJurisdiction() { //3
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"jurisdiction\""); 
     }
     public CompartmentDefinition addJurisdiction(CodeableConcept t) { //3
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"jurisdiction\""); 
     }
     /**
      * @return The first repetition of repeating field {@link #jurisdiction}, creating it if it does not already exist {2}
      */
     public CodeableConcept getJurisdictionFirstRep() { 
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"jurisdiction\""); 
     }
     /**
      * not supported on this implementation
@@ -5389,7 +5389,7 @@ public class CompartmentDefinition extends CanonicalResource {
      * @return {@link #copyright} (A copyright statement relating to the compartment definition and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the compartment definition.). This is the underlying object with id, value and extensions. The accessor "getCopyright" gives direct access to the value
      */
     public MarkdownType getCopyrightElement() { 
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"copyright\"");
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"copyright\"");
     }
 
     public boolean hasCopyrightElement() { 
@@ -5403,16 +5403,16 @@ public class CompartmentDefinition extends CanonicalResource {
      * @param value {@link #copyright} (A copyright statement relating to the compartment definition and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the compartment definition.). This is the underlying object with id, value and extensions. The accessor "getCopyright" gives direct access to the value
      */
     public CompartmentDefinition setCopyrightElement(MarkdownType value) { 
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"copyright\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"copyright\""); 
     }
     public String getCopyright() { 
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"copyright\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"copyright\""); 
     }
     /**
      * @param value A copyright statement relating to the compartment definition and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the compartment definition.
      */
     public CompartmentDefinition setCopyright(String value) { 
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"copyright\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"copyright\""); 
     }
     /**
      * not supported on this implementation
@@ -5425,7 +5425,7 @@ public class CompartmentDefinition extends CanonicalResource {
      * @return {@link #copyrightLabel} (A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').). This is the underlying object with id, value and extensions. The accessor "getCopyrightLabel" gives direct access to the value
      */
     public StringType getCopyrightLabelElement() { 
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"copyrightLabel\"");
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"copyrightLabel\"");
     }
 
     public boolean hasCopyrightLabelElement() { 
@@ -5439,16 +5439,16 @@ public class CompartmentDefinition extends CanonicalResource {
      * @param value {@link #copyrightLabel} (A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').). This is the underlying object with id, value and extensions. The accessor "getCopyrightLabel" gives direct access to the value
      */
     public CompartmentDefinition setCopyrightLabelElement(StringType value) { 
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"copyrightLabel\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"copyrightLabel\""); 
     }
     public String getCopyrightLabel() { 
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"copyrightLabel\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"copyrightLabel\""); 
     }
     /**
      * @param value A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     public CompartmentDefinition setCopyrightLabel(String value) { 
-      throw new Error("The resource type \"CompartmentDefinition\" does not implement the property \"copyrightLabel\""); 
+      throw new UnsupportedOperationException("The resource type \"CompartmentDefinition\" does not implement the property \"copyrightLabel\""); 
     }
       protected void listChildren(List<Property> children) {
         super.listChildren(children);

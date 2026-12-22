@@ -165,6 +165,15 @@ public class BaseValidator {
    *   like the object does. The rule is that anything shared between threads is frozen first (see the class
    *   documentation of Base). The validator doesn't freeze the resources it shares yet, so it has to before it runs
    *   on more than one thread; using hasX() first avoids the writes, but doesn't replace freezing.
+   * - The element model (org.hl7.fhir.services.elementmodel.Element) needs a review for whether a tree can be read by
+   *   more than one thread at once. It is not and never will be thread safe for writes, and it can't be frozen
+   *   (freeze() throws), so nothing enforces that a shared tree is only read. Known so far:
+   *   - Reads that write: getChildList() and getComments() create the list when there isn't one. NamedItemList's
+   *     by-name index is also built when it's first needed, but is published safely.
+   *   - The validator writes to the Elements it validates: addMessage, markValidation, addSliceDefinition, setIndex,
+   *     setInstanceId, setParentForValidator, countDescendents (which stores the counts), and the user data (see
+   *     "Marks for one call kept on the Elements" above). So two threads validating parts of one tree, or validating
+   *     a tree that another call is reading, are not just reading it.
    * - StructureDefinition.getBaseDefinitions() (from the generator's configuration/StructureDefinition.java template)
    *   builds its list the first time it's read and keeps it in a plain field, with no synchronisation, so two threads
    *   reading a shared StructureDefinition can each build it, or one can see the other's list half built. The list

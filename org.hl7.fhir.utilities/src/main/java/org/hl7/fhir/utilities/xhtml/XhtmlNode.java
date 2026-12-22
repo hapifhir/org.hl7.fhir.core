@@ -49,6 +49,13 @@ import java.util.Set;
 
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
+/**
+ * A node in an XHTML document: an element, text, a comment etc.
+ *
+ * A tree can be frozen, so that it can be shared between threads: see freeze(). The rules are those of 
+ * org.hl7.fhir.model.Base, which freezes the XHTML in a narrative with the resource, with one difference: the user data 
+ * of a frozen XhtmlNode can't be changed, where that of a frozen Base can (unless freezeUserData() was called)
+ */
 @ca.uhn.fhir.model.api.annotation.DatatypeDef(name="xhtml")
 public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   private static final long serialVersionUID = -4362547161441436492L;
@@ -824,8 +831,9 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     return userData != null && userData.containsKey(theName);
   }
 
+  /** Frozen with the node, which is not how user data works in org.hl7.fhir.model.Base: see freeze() */
   public void setUserData(String theName, Object theValue) {
-    checkNotFrozen(); // until we decide about thread safety
+    checkNotFrozen();
     if (userData == null) {
       userData = new HashMap<>();
     }
@@ -1208,6 +1216,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
 
   public void copyAllContent(XhtmlNode other) {
+    checkNotFrozen();
     addChildNodes(other.getChildNodes());
     getAttributes().putAll(other.getAttributes());
     if (!Utilities.noString(other.getContent())) {
@@ -1695,7 +1704,11 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   /**
    * Freeze this node and everything in it: from here on, a change throws an IllegalStateException. Do this before
    * any other thread can see the tree, and before handing it to anyone: an attribute map, iterator or sub list that
-   * was obtained before the tree was frozen isn't checked, and still writes to it
+   * was obtained before the tree was frozen isn't checked, and still writes to it.
+   *
+   * This freezes the node's user data too, unlike org.hl7.fhir.model.Base, where freeze() leaves the user data open: 
+   * there it's a thread safe side channel (a ConcurrentHashMap), and here it's a plain HashMap, so it can't be changed 
+   * while other threads read it
    */
   public void freeze() {
     frozen = true;
@@ -1704,6 +1717,14 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     }
   }
 
+  /**
+   * Unfreeze this node and everything in it, including nodes that were frozen on their own, or that are in another 
+   * tree as well: they are unfrozen there too. A resource doesn't know that its narrative has been unfrozen this way: 
+   * the resource still reports that it's frozen, but the XHTML in it can be changed.
+   *
+   * This should be used with real care: typically, once a node is frozen, it's never safe to unfreeze it, because 
+   * other threads may be reading it. To change a frozen tree, change a copy() of it (which isn't frozen) 
+   */
   public void unfreeze() {
     frozen = false;
     if (childNodes != null) {

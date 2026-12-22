@@ -8592,23 +8592,23 @@ public class Evidence extends MetadataResource {
      * @return Returns a reference to <code>this</code> for easy method chaining
      */
     public Evidence setJurisdictionList(List<CodeableConcept> theJurisdictionList) { 
-      throw new Error("The resource type \"Evidence\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"jurisdiction\""); 
     }
     public boolean hasJurisdiction() { 
       return false;
     }
 
     public CodeableConcept addJurisdiction() { //3
-      throw new Error("The resource type \"Evidence\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"jurisdiction\""); 
     }
     public Evidence addJurisdiction(CodeableConcept t) { //3
-      throw new Error("The resource type \"Evidence\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"jurisdiction\""); 
     }
     /**
      * @return The first repetition of repeating field {@link #jurisdiction}, creating it if it does not already exist {2}
      */
     public CodeableConcept getJurisdictionFirstRep() { 
-      throw new Error("The resource type \"Evidence\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"jurisdiction\""); 
     }
     /**
      * not supported on this implementation
@@ -8621,7 +8621,7 @@ public class Evidence extends MetadataResource {
      * @return {@link #usage} (A detailed description of how the evidence is used from a clinical/user perspective.). This is the underlying object with id, value and extensions. The accessor "getUsage" gives direct access to the value
      */
     public MarkdownType getUsageElement() { 
-      throw new Error("The resource type \"Evidence\" does not implement the property \"usage\"");
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"usage\"");
     }
 
     public boolean hasUsageElement() { 
@@ -8635,16 +8635,16 @@ public class Evidence extends MetadataResource {
      * @param value {@link #usage} (A detailed description of how the evidence is used from a clinical/user perspective.). This is the underlying object with id, value and extensions. The accessor "getUsage" gives direct access to the value
      */
     public Evidence setUsageElement(MarkdownType value) { 
-      throw new Error("The resource type \"Evidence\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"usage\""); 
     }
     public String getUsage() { 
-      throw new Error("The resource type \"Evidence\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"usage\""); 
     }
     /**
      * @param value A detailed description of how the evidence is used from a clinical/user perspective.
      */
     public Evidence setUsage(String value) { 
-      throw new Error("The resource type \"Evidence\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"usage\""); 
     }
     /**
      * not supported on this implementation
@@ -8657,7 +8657,7 @@ public class Evidence extends MetadataResource {
      * @return {@link #effectivePeriod} (The period during which the evidence content was or is planned to be in active use.)
      */
     public Period getEffectivePeriod() { 
-      throw new Error("The resource type \"Evidence\" does not implement the property \"effectivePeriod\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"effectivePeriod\""); 
     }
     public boolean hasEffectivePeriod() { 
       return false;
@@ -8666,7 +8666,7 @@ public class Evidence extends MetadataResource {
      * @param value {@link #effectivePeriod} (The period during which the evidence content was or is planned to be in active use.)
      */
     public Evidence setEffectivePeriod(Period value) { 
-      throw new Error("The resource type \"Evidence\" does not implement the property \"effectivePeriod\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"effectivePeriod\""); 
     }
 
     /**
@@ -8686,23 +8686,23 @@ public class Evidence extends MetadataResource {
      * @return Returns a reference to <code>this</code> for easy method chaining
      */
     public Evidence setRelatedArtifactList(List<RelatedArtifact> theRelatedArtifactList) { 
-      throw new Error("The resource type \"Evidence\" does not implement the property \"relatedArtifact\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"relatedArtifact\""); 
     }
     public boolean hasRelatedArtifact() { 
       return false;
     }
 
     public RelatedArtifact addRelatedArtifact() { //3
-      throw new Error("The resource type \"Evidence\" does not implement the property \"relatedArtifact\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"relatedArtifact\""); 
     }
     public Evidence addRelatedArtifact(RelatedArtifact t) { //3
-      throw new Error("The resource type \"Evidence\" does not implement the property \"relatedArtifact\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"relatedArtifact\""); 
     }
     /**
      * @return The first repetition of repeating field {@link #relatedArtifact}, creating it if it does not already exist {2}
      */
     public RelatedArtifact getRelatedArtifactFirstRep() { 
-      throw new Error("The resource type \"Evidence\" does not implement the property \"relatedArtifact\""); 
+      throw new UnsupportedOperationException("The resource type \"Evidence\" does not implement the property \"relatedArtifact\""); 
     }
       protected void listChildren(List<Property> children) {
         super.listChildren(children);

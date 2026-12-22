@@ -504,6 +504,11 @@ public class ExpressionNode {
 	public void setName(String name) {
 		this.name = name;
 	}
+	/**
+	 * The value of a literal (or a FHIRConstant, for % and @; null for {}). When the engine parsed it, it's frozen, 
+	 * because it's what evaluating the literal returns, and the expression can be cached and shared between threads. 
+	 * So anything that changes the outcome of an evaluation, or puts it in a resource, must copy() it first 
+	 */
 	public Base getConstant() {
 		return constant;
 	}

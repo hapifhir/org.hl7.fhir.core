@@ -338,9 +338,10 @@ public abstract class BackboneElement extends Element implements IBaseBackboneEl
   
    @Override
    public void removeExtension(String theUrl) {
+     checkNotFrozen();
      for (int i = getModifierExtensionList().size()-1; i >= 0; i--) {
-       if (theUrl.equals(getExtensionList().get(i).getUrl()))
-         getExtensionList().remove(i);
+       if (theUrl.equals(getModifierExtensionList().get(i).getUrl()))
+         getModifierExtensionList().remove(i);
      }
      super.removeExtension(theUrl);
    }

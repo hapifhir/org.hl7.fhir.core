@@ -103,8 +103,11 @@ public class XhtmlType extends PrimitiveType<String> {
   }
 
   @Override
-  public PrimitiveType<String> copy(EnumSet<CopyObjectOptions> options) {
-    return null;
+  public XhtmlType copy(EnumSet<CopyObjectOptions> options) {
+    // this is a view of a narrative, so the copy is a view of a copy of the narrative: nothing done to it reaches this one's
+    XhtmlType dst = new XhtmlType(modelContext, place == null ? null : place.copy(options));
+    copyValues(dst, options);
+    return dst;
   }
 
   public String getValue() {

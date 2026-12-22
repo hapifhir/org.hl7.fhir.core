@@ -43,4 +43,26 @@ class BaseCopyTests {
     dst.copyFormatComments(new Patient());
     Assertions.assertFalse(dst.hasFormatComment());
   }
+
+  @Test
+  void testCopyDivOfANarrative() throws Exception {
+    Patient patient = new Patient();
+    patient.getText().setDivAsString("<div>some text</div>");
+    XhtmlType copy = new XhtmlType(patient.getText()).copy();
+    Assertions.assertEquals("some text", copy.getXhtml().allText());
+    copy.getXhtml().tx("more");
+    Assertions.assertEquals("some text", patient.getText().getDiv().allText());
+  }
+
+  @Test
+  void testRemoveExtensionRemovesModifierExtensions() {
+    Patient.ContactComponent contact = new Patient.ContactComponent();
+    contact.addExtension("http://example.org/a", new StringType("1"));
+    contact.addModifierExtension(new Extension("http://example.org/b"));
+    contact.addModifierExtension(new Extension("http://example.org/c"));
+    contact.removeExtension("http://example.org/b");
+    Assertions.assertEquals(1, contact.getExtension().size());
+    Assertions.assertEquals(1, contact.getModifierExtension().size());
+    Assertions.assertEquals("http://example.org/c", contact.getModifierExtension().get(0).getUrl());
+  }
 }

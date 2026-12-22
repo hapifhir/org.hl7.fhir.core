@@ -6375,7 +6375,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      * @return {@link #usage} (A detailed description of how the questionnaire is used from a clinical/user perspective.). This is the underlying object with id, value and extensions. The accessor "getUsage" gives direct access to the value
      */
     public MarkdownType getUsageElement() { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"usage\"");
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"usage\"");
     }
 
     public boolean hasUsageElement() { 
@@ -6389,16 +6389,16 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      * @param value {@link #usage} (A detailed description of how the questionnaire is used from a clinical/user perspective.). This is the underlying object with id, value and extensions. The accessor "getUsage" gives direct access to the value
      */
     public Questionnaire setUsageElement(MarkdownType value) { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"usage\""); 
     }
     public String getUsage() { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"usage\""); 
     }
     /**
      * @param value A detailed description of how the questionnaire is used from a clinical/user perspective.
      */
     public Questionnaire setUsage(String value) { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"usage\""); 
     }
     /**
      * not supported on this implementation
@@ -6417,23 +6417,23 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      * @return Returns a reference to <code>this</code> for easy method chaining
      */
     public Questionnaire setAuthorList(List<ContactDetail> theAuthorList) { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"author\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"author\""); 
     }
     public boolean hasAuthor() { 
       return false;
     }
 
     public ContactDetail addAuthor() { //3
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"author\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"author\""); 
     }
     public Questionnaire addAuthor(ContactDetail t) { //3
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"author\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"author\""); 
     }
     /**
      * @return The first repetition of repeating field {@link #author}, creating it if it does not already exist {2}
      */
     public ContactDetail getAuthorFirstRep() { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"author\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"author\""); 
     }
     /**
      * not supported on this implementation
@@ -6452,23 +6452,23 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      * @return Returns a reference to <code>this</code> for easy method chaining
      */
     public Questionnaire setEditorList(List<ContactDetail> theEditorList) { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"editor\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"editor\""); 
     }
     public boolean hasEditor() { 
       return false;
     }
 
     public ContactDetail addEditor() { //3
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"editor\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"editor\""); 
     }
     public Questionnaire addEditor(ContactDetail t) { //3
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"editor\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"editor\""); 
     }
     /**
      * @return The first repetition of repeating field {@link #editor}, creating it if it does not already exist {2}
      */
     public ContactDetail getEditorFirstRep() { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"editor\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"editor\""); 
     }
     /**
      * not supported on this implementation
@@ -6487,23 +6487,23 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      * @return Returns a reference to <code>this</code> for easy method chaining
      */
     public Questionnaire setReviewerList(List<ContactDetail> theReviewerList) { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"reviewer\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"reviewer\""); 
     }
     public boolean hasReviewer() { 
       return false;
     }
 
     public ContactDetail addReviewer() { //3
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"reviewer\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"reviewer\""); 
     }
     public Questionnaire addReviewer(ContactDetail t) { //3
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"reviewer\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"reviewer\""); 
     }
     /**
      * @return The first repetition of repeating field {@link #reviewer}, creating it if it does not already exist {2}
      */
     public ContactDetail getReviewerFirstRep() { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"reviewer\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"reviewer\""); 
     }
     /**
      * not supported on this implementation
@@ -6522,23 +6522,23 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      * @return Returns a reference to <code>this</code> for easy method chaining
      */
     public Questionnaire setEndorserList(List<ContactDetail> theEndorserList) { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"endorser\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"endorser\""); 
     }
     public boolean hasEndorser() { 
       return false;
     }
 
     public ContactDetail addEndorser() { //3
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"endorser\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"endorser\""); 
     }
     public Questionnaire addEndorser(ContactDetail t) { //3
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"endorser\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"endorser\""); 
     }
     /**
      * @return The first repetition of repeating field {@link #endorser}, creating it if it does not already exist {2}
      */
     public ContactDetail getEndorserFirstRep() { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"endorser\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"endorser\""); 
     }
     /**
      * not supported on this implementation
@@ -6557,23 +6557,23 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      * @return Returns a reference to <code>this</code> for easy method chaining
      */
     public Questionnaire setRelatedArtifactList(List<RelatedArtifact> theRelatedArtifactList) { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"relatedArtifact\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"relatedArtifact\""); 
     }
     public boolean hasRelatedArtifact() { 
       return false;
     }
 
     public RelatedArtifact addRelatedArtifact() { //3
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"relatedArtifact\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"relatedArtifact\""); 
     }
     public Questionnaire addRelatedArtifact(RelatedArtifact t) { //3
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"relatedArtifact\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"relatedArtifact\""); 
     }
     /**
      * @return The first repetition of repeating field {@link #relatedArtifact}, creating it if it does not already exist {2}
      */
     public RelatedArtifact getRelatedArtifactFirstRep() { 
-      throw new Error("The resource type \"Questionnaire\" does not implement the property \"relatedArtifact\""); 
+      throw new UnsupportedOperationException("The resource type \"Questionnaire\" does not implement the property \"relatedArtifact\""); 
     }
       protected void listChildren(List<Property> children) {
         super.listChildren(children);

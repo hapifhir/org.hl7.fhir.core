@@ -142,9 +142,7 @@ public class Tuple extends Base {
         if (e.getValue() != null) {
           list = new ArrayList<>();
           for (Base b : e.getValue()) {
-            Base c = b == null ? null : b.copy(options);
-            // the div of a narrative has no copy of its own: it's a view of the narrative
-            list.add(c == null ? b : c);
+            list.add(b == null ? null : b.copy(options));
           }
         }
         tuple.properties.put(e.getKey(), list);

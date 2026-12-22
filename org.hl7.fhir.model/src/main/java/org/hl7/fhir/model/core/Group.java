@@ -4267,23 +4267,23 @@ public class Group extends CanonicalResource {
      * @return Returns a reference to <code>this</code> for easy method chaining
      */
     public Group setJurisdictionList(List<CodeableConcept> theJurisdictionList) { 
-      throw new Error("The resource type \"Group\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"Group\" does not implement the property \"jurisdiction\""); 
     }
     public boolean hasJurisdiction() { 
       return false;
     }
 
     public CodeableConcept addJurisdiction() { //3
-      throw new Error("The resource type \"Group\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"Group\" does not implement the property \"jurisdiction\""); 
     }
     public Group addJurisdiction(CodeableConcept t) { //3
-      throw new Error("The resource type \"Group\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"Group\" does not implement the property \"jurisdiction\""); 
     }
     /**
      * @return The first repetition of repeating field {@link #jurisdiction}, creating it if it does not already exist {2}
      */
     public CodeableConcept getJurisdictionFirstRep() { 
-      throw new Error("The resource type \"Group\" does not implement the property \"jurisdiction\""); 
+      throw new UnsupportedOperationException("The resource type \"Group\" does not implement the property \"jurisdiction\""); 
     }
       protected void listChildren(List<Property> children) {
         super.listChildren(children);

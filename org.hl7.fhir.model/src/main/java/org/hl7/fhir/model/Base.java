@@ -101,6 +101,8 @@ import java.util.*;
  *   not part of the tree), the bytes in the array that Base64BinaryType.getValue() returns, and the list that 
  *   getValidationInfo() returns and its entries. Don't change these on a shared tree. Nor are lists, iterators 
  *   and maps obtained from the XHTML of a narrative before it was frozen (see XhtmlNode.freeze()).</li>
+ * <li><b>Dates</b>: getValue() on a frozen date type returns a copy of its Date. But a Date that was passed to 
+ *   setValue(), or got from getValue(), before the object was frozen is the one it holds: don't change it.</li>
  * <li><b>To change a shared tree</b>, don't unfreeze it (other threads may be reading it): copy() it (the 
  *   copy isn't frozen), change the copy, freeze the copy, and publish it in place of the original. 
  *   unfreeze() is only for a tree no other thread can see any more.</li>
@@ -1063,8 +1065,8 @@ public abstract class Base implements Serializable, IBase, IElement {
 
   /**
    * The list a generated getXList() returns for a property this type inherits from an interface (e.g.
-   * CanonicalResource) but doesn't implement: always empty, and any change throws the same Error as the
-   * property's setters and adders, rather than going into a list that nothing keeps
+   * CanonicalResource) but doesn't implement: always empty, and any change throws an UnsupportedOperationException, as
+   * the property's setters and adders do, rather than going into a list that nothing keeps
    */
   protected <T> List<T> unimplementedList(String property) {
     final String message = "The resource type \""+fhirType()+"\" does not implement the property \""+property+"\"";
@@ -1081,17 +1083,17 @@ public abstract class Base implements Serializable, IBase, IElement {
 
       @Override
       public T set(int index, T element) {
-        throw new Error(message);
+        throw new UnsupportedOperationException(message);
       }
 
       @Override
       public void add(int index, T element) {
-        throw new Error(message);
+        throw new UnsupportedOperationException(message);
       }
 
       @Override
       public T remove(int index) {
-        throw new Error(message);
+        throw new UnsupportedOperationException(message);
       }
     };
   }

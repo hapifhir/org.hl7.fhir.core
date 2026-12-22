@@ -8762,7 +8762,7 @@ public class ValueSet extends MetadataResource {
      * @return {@link #usage} (A detailed description of how the value set is used from a clinical/user perspective.). This is the underlying object with id, value and extensions. The accessor "getUsage" gives direct access to the value
      */
     public MarkdownType getUsageElement() { 
-      throw new Error("The resource type \"ValueSet\" does not implement the property \"usage\"");
+      throw new UnsupportedOperationException("The resource type \"ValueSet\" does not implement the property \"usage\"");
     }
 
     public boolean hasUsageElement() { 
@@ -8776,16 +8776,16 @@ public class ValueSet extends MetadataResource {
      * @param value {@link #usage} (A detailed description of how the value set is used from a clinical/user perspective.). This is the underlying object with id, value and extensions. The accessor "getUsage" gives direct access to the value
      */
     public ValueSet setUsageElement(MarkdownType value) { 
-      throw new Error("The resource type \"ValueSet\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"ValueSet\" does not implement the property \"usage\""); 
     }
     public String getUsage() { 
-      throw new Error("The resource type \"ValueSet\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"ValueSet\" does not implement the property \"usage\""); 
     }
     /**
      * @param value A detailed description of how the value set is used from a clinical/user perspective.
      */
     public ValueSet setUsage(String value) { 
-      throw new Error("The resource type \"ValueSet\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"ValueSet\" does not implement the property \"usage\""); 
     }
       protected void listChildren(List<Property> children) {
         super.listChildren(children);

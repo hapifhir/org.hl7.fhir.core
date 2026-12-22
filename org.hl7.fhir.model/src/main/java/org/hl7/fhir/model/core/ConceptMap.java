@@ -7974,7 +7974,7 @@ public class ConceptMap extends MetadataResource {
      * @return {@link #usage} (A detailed description of how the concept map is used from a clinical/user perspective.). This is the underlying object with id, value and extensions. The accessor "getUsage" gives direct access to the value
      */
     public MarkdownType getUsageElement() { 
-      throw new Error("The resource type \"ConceptMap\" does not implement the property \"usage\"");
+      throw new UnsupportedOperationException("The resource type \"ConceptMap\" does not implement the property \"usage\"");
     }
 
     public boolean hasUsageElement() { 
@@ -7988,16 +7988,16 @@ public class ConceptMap extends MetadataResource {
      * @param value {@link #usage} (A detailed description of how the concept map is used from a clinical/user perspective.). This is the underlying object with id, value and extensions. The accessor "getUsage" gives direct access to the value
      */
     public ConceptMap setUsageElement(MarkdownType value) { 
-      throw new Error("The resource type \"ConceptMap\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"ConceptMap\" does not implement the property \"usage\""); 
     }
     public String getUsage() { 
-      throw new Error("The resource type \"ConceptMap\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"ConceptMap\" does not implement the property \"usage\""); 
     }
     /**
      * @param value A detailed description of how the concept map is used from a clinical/user perspective.
      */
     public ConceptMap setUsage(String value) { 
-      throw new Error("The resource type \"ConceptMap\" does not implement the property \"usage\""); 
+      throw new UnsupportedOperationException("The resource type \"ConceptMap\" does not implement the property \"usage\""); 
     }
       protected void listChildren(List<Property> children) {
         super.listChildren(children);

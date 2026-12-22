@@ -522,11 +522,9 @@ public final class IdType extends UriType implements IPrimitiveType<String>, IId
           if (typeIndex >= idIndex) {
             // e.g. http://example.org/foo
             // 'foo' was the id but we're making that the resource type. Nullify the id part because we don't have an id.
-            // Also set null value to the super.setValue() and enable myHaveComponentParts so it forces getValue() to properly
-            // recreate the url
+            // The value stays as it was set: it used to be set to null here, so that every getValue() built it again from the parts
             myResourceType = myUnqualifiedId;
             myUnqualifiedId = null;
-            super.setValue(null);
             myHaveComponentParts = true;
           } else {
             myResourceType = theValue.substring(typeIndex + 1, idIndex);
