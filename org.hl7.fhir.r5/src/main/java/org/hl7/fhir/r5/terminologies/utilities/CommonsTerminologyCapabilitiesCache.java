@@ -5,6 +5,11 @@ import org.apache.commons.collections4.map.PassiveExpiringMap;
 import java.util.concurrent.TimeUnit;
 
 
+/**
+ * A capabilities cache whose entries expire. Synchronized: the worker context's threads use it at once, and a
+ * PassiveExpiringMap isn't thread safe - even a read changes it, as it removes the entries that have expired. An entry
+ * can expire between containsKey() and get(), so a caller that wants the entry should get() it and check for null
+ */
 public class CommonsTerminologyCapabilitiesCache<V> implements TerminologyCapabilitiesCache<V>{
 
   PassiveExpiringMap<String, V> cache;
@@ -14,17 +19,17 @@ public class CommonsTerminologyCapabilitiesCache<V> implements TerminologyCapabi
   }
 
   @Override
-  public boolean containsKey(String key) {
+  public synchronized boolean containsKey(String key) {
     return cache.containsKey(key);
   }
 
   @Override
-  public V get(String key) {
+  public synchronized V get(String key) {
     return cache.get(key);
   }
 
   @Override
-  public V put(String key, V value) {
+  public synchronized V put(String key, V value) {
     return cache.put(key, value);
   }
 }

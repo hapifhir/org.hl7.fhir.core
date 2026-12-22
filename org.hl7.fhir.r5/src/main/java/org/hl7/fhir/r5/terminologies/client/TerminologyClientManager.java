@@ -33,6 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.*;
 
 
@@ -57,13 +58,13 @@ import java.util.*;
  * placeholder in the table while it is being made; other threads that want the same server wait for it, and threads
  * that want other servers don't. The table's lock ({@code tableLock}) is held only to look up, reserve and publish
  * - never while a server is asked anything. The list and the map are concurrent collections, so routing reads them
- * without the lock, and a report can list them while requests are running.</li>
+ * without the lock. getServerMap() returns a copy, so a report can list the servers while requests are running.</li>
  * <li><b>The routing tables</b> ({@code resMap}: what the registry said about a code system; {@code serverSupportMap}:
  * whether a candidate server has a code system): concurrent maps. The registry and the servers are asked outside any
  * lock, so two threads can ask the same question at once; both get the same answer, and the first one stored is
  * kept. Saving {@code system-map.json} is serialised.</li>
  * <li><b>The internal log</b>: a synchronized list, and checking for a message and adding it is one step, so a
- * message is logged once. Iterating it while requests are running needs to synchronize on it.</li>
+ * message is logged once. getInternalLog() returns a copy, and clearInternalLog() empties it.</li>
  * <li><b>Switching the ecosystem off</b> after it fails repeatedly happens once, under the table's lock.</li>
  * </ul>
  * Setting up a manager - the factory, the master client, the cache, the expansion parameters, copy() - is not for
@@ -180,6 +181,8 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   private final Map<String, TerminologyClientContext> serverMap = Collections.synchronizedMap(new HashMap<>());
   // contexts being made, by server address (see contextFor). Guarded by tableLock
   private final Map<String, FutureTask<TerminologyClientContext>> making = new HashMap<>();
+  /** the number in the id of the last client made (the master is 1): ids are for the logs, and are never reused */
+  private final AtomicInteger lastClientId = new AtomicInteger(1);
   // held to look up, reserve and publish a context; never while a server is being asked anything
   private final Object tableLock = new Object();
   private final Map<String, Boolean> serverSupportMap = new ConcurrentHashMap<>(); // whether server^codesystem is usable there
@@ -257,6 +260,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     unknownHosts.addAll(other.unknownHosts);
     useEcosystem = other.useEcosystem;
     ecosystemfailCount = other.ecosystemfailCount;
+    lastClientId.set(other.lastClientId.get());
     monitorServiceURL = other.monitorServiceURL;
     cacheRegistryURL = other.cacheRegistryURL;
     factory = other.factory;
@@ -636,7 +640,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       }
       task = making.get(server);
       if (task == null) {
-        String id = "id" + (serverList.size() + making.size() + 1);
+        String id = "id" + lastClientId.incrementAndGet();
         ITerminologyClient5 master = getMasterClient();
         task = new FutureTask<>(() -> new TerminologyClientContext(factory.makeClientR5(id, server, master.getUserAgent(), master.getLogger()), cache, false, logger));
         making.put(server, task);
@@ -1161,8 +1165,13 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     return serverList;
   }
 
+  /**
+   * The servers that have a context, by address: a copy, so it can be read while other threads add servers
+   */
   public Map<String, TerminologyClientContext> getServerMap() {
-    return serverMap;
+    synchronized (serverMap) {
+      return new HashMap<>(serverMap);
+    }
   }
 
   /**
@@ -1229,7 +1238,9 @@ public class TerminologyClientManager implements ITerminologyClientManager {
           }
           JsonObject json = fetchRegistryJson(request);
           // the count is of consecutive failures: a response from the ecosystem server resets it
-          ecosystemfailCount = 0;
+          synchronized (tableLock) {
+            ecosystemfailCount = 0;
+          }
           for (JsonObject item : json.getJsonObjects("authoritative")) {
             if (server == null) {
               server = item.asString("url");
@@ -1436,11 +1447,18 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   }
 
   /**
-   * The internal log: a synchronized list, live (callers clear it). To iterate it while requests are running,
-   * synchronize on it
+   * The internal log: a copy, so it can be read while other threads add to it. To empty it, use clearInternalLog()
    */
   public List<InternalLogEvent> getInternalLog() {
-    return internalLog;
+    List<InternalLogEvent> log = internalLog;
+    synchronized (log) {
+      return new ArrayList<>(log);
+    }
+  }
+
+  /** empty the internal log (it is shared with the managers this one was copied to, or from) */
+  public void clearInternalLog() {
+    internalLog.clear();
   }
 
   public ILoggingService getLogger() {

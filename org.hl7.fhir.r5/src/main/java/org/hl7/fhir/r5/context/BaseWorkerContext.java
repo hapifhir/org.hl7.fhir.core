@@ -878,16 +878,38 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return false;
   }
 
+  /**
+   * The supplements of a code system, read under the lock: the resource managers aren't thread safe, and a supplement
+   * can be registered (findTxResource) while another thread builds a request or a cache key. Each is a new list
+   */
+  private List<CodeSystem> supplementsOf(CodeSystem cs) {
+    synchronized (lock) {
+      return codeSystems.getSupplements(cs);
+    }
+  }
+
+  private List<CodeSystem> supplementsOf(String url) {
+    synchronized (lock) {
+      return codeSystems.getSupplements(url);
+    }
+  }
+
+  private List<CodeSystem> supplementsOf(String url, String version) {
+    synchronized (lock) {
+      return codeSystems.getSupplements(url, version);
+    }
+  }
+
   @Override
   public List<CodeSystem> fetchSupplementsFor(String system, String version) {
-    return codeSystems.getSupplements(system, version);
+    return supplementsOf(system, version);
   }
 
   @Override
   public CodeSystem fetchSupplementedCodeSystem(String system, VersionResolutionRules rules) {
     CodeSystem cs = notASupplement(fetchCodeSystem(system, rules), system, null);
     if (cs != null) {
-      List<CodeSystem> supplements = codeSystems.getSupplements(cs);
+      List<CodeSystem> supplements = supplementsOf(cs);
       if (supplements.size() > 0) {
         cs = CodeSystemUtilities.mergeSupplements(cs, supplements);
       }
@@ -899,7 +921,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   public CodeSystem fetchSupplementedCodeSystem(String system, VersionResolutionRules rules, String version, List<String> specifiedSupplements, Resource sourceOfReference) {
     CodeSystem cs = notASupplement(fetchCodeSystem(system, rules, version, sourceOfReference), system, version);
     if (cs != null) {
-      List<CodeSystem> supplements = new ArrayList<>(codeSystems.getSupplements(cs));
+      List<CodeSystem> supplements = new ArrayList<>(supplementsOf(cs));
       // getSupplements prefers supplements from the code system's own package, and only looks in other packages
       // when there are none there. A supplement asked for by version is a candidate wherever it comes from, so
       // that oneVersionEach can choose it over a version of the same supplement in the code system's package
@@ -968,6 +990,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       if (terminologyClientManager != null) {
         try {
           TerminologyClientContext client = terminologyClientManager.chooseServer(null, Set.of(urlWithVersion), false);
+          if (client == null) {
+            // no terminology server is configured at all; the catch below is what puts the
+            // context into no-terminology-server mode, and it should get a reason, not an NPE
+            throw new TerminologyServiceException(formatMessage(I18nConstants.ERROR_VALIDATING_CODE_RUNNING_WITHOUT_TERMINOLOGY_SERVICES, "", system));
+          }
           SystemSupportInformation info = new SystemSupportInformation(client.supportsSystem(urlWithVersion), client.getAddress(), client.getTxTestVersion(), client.supportsSystem(urlWithVersion) ? null : "The server does not support this code system");
           synchronized (lock) {
             SystemSupportInformation stored = supportedCodeSystems.putIfAbsent(urlWithVersion, info);
@@ -1442,7 +1469,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         version = cs == null ? null : cs.getVersion();
       }
       List<String> digests = new ArrayList<>();
-      for (CodeSystem supp : codeSystems.getSupplements(url, version)) {
+      for (CodeSystem supp : supplementsOf(url, version)) {
         digests.add(txCache.contentDigest(supp));
       }
       if (digests.isEmpty()) {
@@ -2044,6 +2071,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
     final CacheToken cacheToken = cachingAllowed && txCache != null ? txCache.generateSubsumesToken(options, parent, child, getExpansionParametersForCacheToken()) : null;
     if (cachingAllowed && txCache != null) {
+      cacheToken.setDependencies(() -> findValidationDependencies(null, List.of(parent, child)));
       Boolean res = txCache.getSubsumes(cacheToken);
       if (res != null) {
         return res;
@@ -2442,12 +2470,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
     @Override
     public List<CodeSystem> getSupplements(CodeSystem cs) {
-      return codeSystems.getSupplements(cs);
+      return supplementsOf(cs);
     }
 
     @Override
     public List<CodeSystem> getSupplements(String url) {
-      return codeSystems.getSupplements(url);
+      return supplementsOf(url);
     }
 
     @Override
@@ -3818,6 +3846,23 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
   }
 
+  /**
+   * Registers a value set or code system that findTxResource fetched from a server, and returns the one to use. There
+   * is no lock across the fetch (it is a network call), so another thread may have fetched the same one and
+   * registered it meanwhile: then that one stays, and is the answer, and this one is dropped. Registering it again
+   * would make a duplicate, which a context that doesn't allow them refuses
+   */
+  private <T extends CanonicalResource> T registerFetched(Class<T> class_, T r) {
+    synchronized (lock) {
+      T existing = fetchResource(class_, r.getUrl(), VersionResolutionRules.defaultRule(), r.getVersion());
+      if (existing != null) {
+        return existing;
+      }
+      cacheResource(r);
+      return r;
+    }
+  }
+
   private <T extends Resource> T doFindTxResource(Class<T> class_, String canonical, VersionResolutionRules rules) {
     if (canonical == null || canonical.startsWith("#")) {
       // a reference to a contained resource (#id) is resolved in the resource that makes it, by whoever has that
@@ -3831,11 +3876,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return (T) ivs;
       }
       SourcedValueSet svs = null;
-      if (txCache.hasValueSet(canonical)) {
+      boolean cached = txCache.hasValueSet(canonical);
+      if (cached) {
         svs = txCache.getValueSet(canonical);
       } else {
         svs = terminologyClientManager.findValueSetOnServer(canonical);
-        txCache.cacheValueSet(canonical, svs, !terminologyClientManager.lookupFailed(canonical));
       }
       if (svs != null) {
         String web = ExtensionUtilities.readStringExtension(svs.getVs(), ExtensionDefinitions.EXT_WEB_SOURCE_OLD, ExtensionDefinitions.EXT_WEB_SOURCE_NEW);
@@ -3845,20 +3890,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         svs.getVs().setWebPath(web);
         svs.getVs().setUserData(UserDataNames.render_external_link, svs.getServer()); // so we can render it differently
       }
-      if (svs == null) {
-        return null;
-      } else {
-        cacheResource(svs.getVs());
-        return (T) svs.getVs();
+      ValueSet vs = svs == null ? null : registerFetched(ValueSet.class, svs.getVs());
+      if (!cached) {
+        // once it is registered: a thread that finds it in the cache then finds it here
+        txCache.cacheValueSet(canonical, svs, !terminologyClientManager.lookupFailed(canonical));
       }
+      return (T) vs;
     } else if (class_ == CodeSystem.class) {
       SourcedCodeSystem scs = null;
-      if (txCache.hasCodeSystem(canonical)) {
+      boolean cached = txCache.hasCodeSystem(canonical);
+      if (cached) {
         scs = txCache.getCodeSystem(canonical);
       } else {
-
         scs = terminologyClientManager.findCodeSystemOnServer(canonical);
-        txCache.cacheCodeSystem(canonical, scs, !terminologyClientManager.lookupFailed(canonical));
       }
       if (scs != null) {
         String web = ExtensionUtilities.readStringExtension(scs.getCs(), ExtensionDefinitions.EXT_WEB_SOURCE_OLD, ExtensionDefinitions.EXT_WEB_SOURCE_NEW);
@@ -3869,12 +3913,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         scs.getCs().setUserData(UserDataNames.render_external_link, scs.getServer()); // so we can render it differently
         scs.getCs().setUserData(UserDataNames.tx_from_server, scs.getServer()); // so it isn't sent back to a server as a tx-resource
       }
-      if (scs == null) {
-        return null;
-      } else {
-        cacheResource(scs.getCs());
-        return (T) scs.getCs();
+      CodeSystem cs = scs == null ? null : registerFetched(CodeSystem.class, scs.getCs());
+      if (!cached) {
+        txCache.cacheCodeSystem(canonical, scs, !terminologyClientManager.lookupFailed(canonical));
       }
+      return (T) cs;
     } else if (class_ == Resource.class) {
       Resource res = findTxResource(CodeSystem.class, canonical, rules);
       if (res == null) {

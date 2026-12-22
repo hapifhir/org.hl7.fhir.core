@@ -109,6 +109,26 @@ public class Tuple extends Base {
     return tuple;
   }
 
+  @Override
+  public void copyValues(Base dst) {
+    super.copyValues(dst);
+    if (dst instanceof Tuple) {
+      Tuple tuple = (Tuple) dst;
+      tuple.publicationVersion = publicationVersion;
+      tuple.properties.clear();
+      for (Map.Entry<String, List<Base>> e : properties.entrySet()) {
+        List<Base> list = null;
+        if (e.getValue() != null) {
+          list = new ArrayList<>();
+          for (Base b : e.getValue()) {
+            list.add(b == null ? null : b.copy());
+          }
+        }
+        tuple.properties.put(e.getKey(), list);
+      }
+    }
+  }
+
 
   public FhirPublication getFHIRPublicationVersion() {
     return publicationVersion;

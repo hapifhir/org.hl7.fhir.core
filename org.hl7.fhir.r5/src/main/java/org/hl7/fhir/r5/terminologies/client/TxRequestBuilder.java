@@ -211,8 +211,9 @@ public class TxRequestBuilder {
   }
 
   /**
-   * visited: the value sets already walked for this request. A value set the server holds goes by reference, so it
-   * isn't in pin to stop the walk, and value sets that import each other would be walked until the stack overflows
+   * visited: the value sets already walked for this request, so that value sets that import each other aren't walked
+   * until the stack overflows. What is already in pin doesn't do that by itself: the value set the request is about
+   * goes as the operation's valueSet parameter, not as a tx-resource
    */
   private void addDependentResources(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, ValueSet vs, Set<String> visited) {
     if (vs.hasUrl() && !visited.add(vs.getVUrl())) {

@@ -1927,6 +1927,39 @@ public class BaseWorkerContextTests {
   }
 
   /**
+   * The value set the request is about, when the server holds it, is named by url and version in its place: the
+   * valueSet parameter is replaced by url and valueSetVersion, ahead of the tx-resources, and those go as they would
+   */
+  @Test
+  void aHeldValueSetIsNamedByUrlAndVersionInItsPlace() throws IOException {
+    TerminologyClientContext.setAllowNonConformantServers(true);
+    TerminologyClientContext.setCanUseCacheId(true);
+    try {
+      TerminologyClientContext tc = masterWithCache(true);
+      ValueSet a = importing("http://example.org/ValueSet/a", "http://example.org/ValueSet/b");
+      ValueSet b = importing("http://example.org/ValueSet/b", "http://example.org/ValueSet/a");
+      context.cacheResource(a);
+      context.cacheResource(b);
+      Parameters pin = new Parameters();
+      ValueSet op = importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a");
+      context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getVersion())));
+      assertEquals("valueSet", pin.getParameter().get(0).getName());
+
+      TxRequestBuilder.resolveHeld(pin, Set.of(op.getVUrl()));
+
+      assertNull(pin.getParameter("valueSet"));
+      assertEquals("url", pin.getParameter().get(0).getName());
+      assertEquals(op.getUrl(), pin.getParameter().get(0).getValue().primitiveValue());
+      assertEquals("valueSetVersion", pin.getParameter().get(1).getName());
+      assertEquals("1", pin.getParameter().get(1).getValue().primitiveValue());
+      assertEquals(List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
+    } finally {
+      TerminologyClientContext.setCanUseCacheId(false);
+      TerminologyClientContext.setAllowNonConformantServers(false);
+    }
+  }
+
+  /**
    * A request built while a new cache is being started marks what the server might hold, like any other: whether it
    * holds them is decided when the request is admitted, once the new cache is there. It wasn't marked (the builder
    * asked whether the cache was in use, which it isn't while it starts), so what it sent wasn't recorded, and the next

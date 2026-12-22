@@ -107,6 +107,60 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
     assertNull(legacy.getFolder());
   }
 
+  /** a memory only cache gives out what it says it has, a new copy each time, as one with a folder does */
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void testFetchedResourcesAreGivenOut(boolean memoryOnly) throws IOException {
+    TerminologyCache cache = memoryOnly ? createTerminologyCache() : createEmptyTerminologyCache();
+    ValueSet vs = new ValueSet();
+    vs.setUrl("http://example.org/fhir/ValueSet/fetched");
+    CodeSystem cs = new CodeSystem();
+    cs.setUrl("http://example.org/fhir/CodeSystem/fetched");
+    cache.cacheValueSet(vs.getUrl(), new TerminologyCache.SourcedValueSet("http://tx.example.org", vs));
+    cache.cacheCodeSystem(cs.getUrl(), new TerminologyCache.SourcedCodeSystem("http://tx.example.org", cs));
+    cache.cacheValueSet("http://example.org/fhir/ValueSet/unknown", null);
+
+    assertTrue(cache.hasValueSet(vs.getUrl()));
+    TerminologyCache.SourcedValueSet svs = cache.getValueSet(vs.getUrl());
+    assertEquals("http://tx.example.org", svs.getServer());
+    assertEquals(vs.getUrl(), svs.getVs().getUrl());
+    assertNotSame(svs.getVs(), cache.getValueSet(vs.getUrl()).getVs());
+    assertTrue(cache.hasCodeSystem(cs.getUrl()));
+    TerminologyCache.SourcedCodeSystem scs = cache.getCodeSystem(cs.getUrl());
+    assertEquals("http://tx.example.org", scs.getServer());
+    assertEquals(cs.getUrl(), scs.getCs().getUrl());
+    assertNotSame(scs.getCs(), cache.getCodeSystem(cs.getUrl()).getCs());
+    assertTrue(cache.hasValueSet("http://example.org/fhir/ValueSet/unknown"));
+    assertNull(cache.getValueSet("http://example.org/fhir/ValueSet/unknown"));
+  }
+
+  @Test
+  void testCachedValidationSaysWhatTheOriginalDid() throws IOException {
+    Path dir = createTempCacheDirectory();
+    TerminologyCache cache = new TerminologyCache(new Object(), dir.toString());
+    Coding coding = new Coding().setSystem("http://example.org/sys").setCode("code");
+    TerminologyCache.CacheToken token = cache.generateValidationToken(CacheTestUtils.validationOptions, coding, new ValueSet(), new Parameters());
+    ValidationResult wrongDisplay = new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "wrong display", null).setErrorIsDisplayIssue(true);
+    Parameters p = new Parameters();
+    p.addParameter("x-only-the-server-says", "this");
+    wrongDisplay.setParameters(p);
+    assertTrue(wrongDisplay.isOk());
+    cache.cacheValidation(token, wrongDisplay, true);
+
+    ValidationResult cached = cache.getValidation(token);
+    assertTrue(cached.isOk());
+    assertTrue(cached.isErrorIsDisplayIssue());
+    assertEquals("this", cached.getOrMakeParameters().getParameterString("x-only-the-server-says"));
+
+    // the parameters aren't written: they are made again from the rest
+    cache.save();
+    ValidationResult reloaded = new TerminologyCache(new Object(), dir.toString()).getValidation(token);
+    assertTrue(reloaded.isOk());
+    assertTrue(reloaded.isErrorIsDisplayIssue());
+    assertEquals("wrong display", reloaded.getOrMakeParameters().getParameterString("message"));
+    deleteTempCacheDirectory(dir);
+  }
+
   @Test
   void testDefaultFolderIsPerFhirVersion() throws IOException {
     assertTrue(TerminologyCache.defaultFolder("1.0.2").endsWith(File.separator+"default-tx-cache"+File.separator+"r2"));
@@ -641,6 +695,90 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
 
     private ValidationResult valid() {
       return new ValidationResult(ValidationMessage.IssueSeverity.INFORMATION, "valid", null);
+    }
+
+    private TerminologyCache.CacheToken subsumesToken(TerminologyCache cache, Map<String, String> dependencies) {
+      Coding parent = new Coding("http://example.org/fhir/CodeSystem/local", "a", null);
+      Coding child = new Coding("http://example.org/fhir/CodeSystem/local", "b", null);
+      TerminologyCache.CacheToken token = cache.generateSubsumesToken(CacheTestUtils.validationOptions, parent, child, new Parameters());
+      if (dependencies != null) {
+        token.setDependencies(() -> new HashMap<>(dependencies));
+      }
+      return token;
+    }
+
+    @Test
+    void testSubsumptionIsDroppedWhenTheCodeSystemChanges() throws IOException {
+      TerminologyCache cache = createTerminologyCache();
+      cache.setDependencyResolver(resolver());
+      states.put(CS, "a");
+      cache.cacheSubsumes(subsumesToken(cache, states), true, true);
+      cache.invalidate("http://example.org/fhir/CodeSystem/local");
+      assertEquals(Boolean.TRUE, cache.getSubsumes(subsumesToken(cache, null)));
+
+      states.put(CS, "b");
+      cache.invalidate("http://example.org/fhir/CodeSystem/local");
+      assertNull(cache.getSubsumes(subsumesToken(cache, null)));
+    }
+
+    @Test
+    void testSubsumptionIsCheckedInTheNextRun() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cacheA = new TerminologyCache(new Object(), dir.toString());
+      cacheA.cacheSubsumes(subsumesToken(cacheA, Map.of(CS, "a")), true, true);
+      cacheA.save();
+
+      states.put(CS, "a");
+      TerminologyCache cacheB = new TerminologyCache(new Object(), dir.toString());
+      cacheB.setDependencyResolver(resolver());
+      cacheB.invalidate("http://example.org/fhir/CodeSystem/local");
+      assertEquals(Boolean.TRUE, cacheB.getSubsumes(subsumesToken(cacheB, null)));
+
+      states.put(CS, "b");
+      TerminologyCache cacheC = new TerminologyCache(new Object(), dir.toString());
+      cacheC.setDependencyResolver(resolver());
+      cacheC.invalidate("http://example.org/fhir/CodeSystem/local");
+      assertNull(cacheC.getSubsumes(subsumesToken(cacheC, null)));
+      deleteTempCacheDirectory(dir);
+    }
+
+    /**
+     * What removeCS removes stays removed when the cache is saved, though it is still in the file until then: whether
+     * or not it says what it depends on, and whether or not the file has a nonce (one from version control doesn't),
+     * without which the save merges what is in the file
+     */
+    @ParameterizedTest
+    @CsvSource({"true,true", "true,false", "false,true", "false,false"})
+    void testRemovedAnswersDoNotComeBackFromTheFile(boolean hasDependencies, boolean hasNonce) throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cacheA = new TerminologyCache(new Object(), dir.toString());
+      Map<String, String> dependencies = hasDependencies ? Map.of(CS, "a") : null;
+      cacheA.cacheSubsumes(subsumesToken(cacheA, dependencies), true, true);
+      cacheA.cacheValidation(validationToken(cacheA, dependencies), valid(), true);
+      cacheA.save();
+      if (!hasNonce) {
+        for (File f : dir.toFile().listFiles((d, n) -> n.endsWith(".nonce"))) {
+          Files.delete(f.toPath());
+        }
+      }
+
+      TerminologyCache cacheB = new TerminologyCache(new Object(), dir.toString());
+      assertEquals(Boolean.TRUE, cacheB.getSubsumes(subsumesToken(cacheB, null)));
+      cacheB.removeCS("http://example.org/fhir/CodeSystem/local");
+      assertNull(cacheB.getSubsumes(subsumesToken(cacheB, null)));
+      cacheB.save();
+      assertNull(cacheB.getSubsumes(subsumesToken(cacheB, null)));
+      assertNull(cacheB.getValidation(validationToken(cacheB, null)));
+
+      // an answer cached since is kept, and the next run has it
+      cacheB.cacheSubsumes(subsumesToken(cacheB, null), false, true);
+      cacheB.save();
+      TerminologyCache cacheC = new TerminologyCache(new Object(), dir.toString());
+      assertEquals(Boolean.FALSE, cacheC.getSubsumes(subsumesToken(cacheC, null)));
+      if (!hasDependencies) {
+        assertNull(cacheC.getValidation(validationToken(cacheC, null)));
+      }
+      deleteTempCacheDirectory(dir);
     }
 
     @Test

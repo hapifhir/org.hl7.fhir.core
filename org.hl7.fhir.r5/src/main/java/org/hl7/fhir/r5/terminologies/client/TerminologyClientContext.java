@@ -97,6 +97,9 @@ public class TerminologyClientContext {
   
   // The HTTP header that carries the server-issued cache-id on subsequent requests.
   public static final String CACHE_ID_HEADER = "X-Cache-Id";
+  // The HTTP header in which the server says whether a request added the resources it sent to the cache (true or
+  // false): see ServerCacheCoordinator
+  public static final String CACHE_ADDED_HEADER = "X-Cache-Added";
 
   // what this context was used for, by code system or canonical. Every thread routed here counts, so it's concurrent
   private final Map<String, TerminologyClientContextUseCount> useCounts = new ConcurrentHashMap<>();
@@ -129,8 +132,8 @@ public class TerminologyClientContext {
     this.logger = logger;
     // A context is how a TerminologyClientManager owns a client, and the client is shared by every thread
     // that uses the manager from here on: its configuration (headers, format, languages) can't change any
-    // more. Anything that tries gets an IllegalStateException. The cache-id can change (see applyCacheIdHeader),
-    // and so can what the manager passes on: user agent, logger, retry count.
+    // more. Anything that tries gets an IllegalStateException. The cache-id can change (see ServerCacheCoordinator),
+    // and so can what the manager passes on: user agent, logger, timeout factor.
     // The server's metadata is fetched first, while the client is still this context's own: if the server only
     // answers in another format, the client switches to it now, rather than failing once it's frozen
     initialize();
@@ -273,8 +276,9 @@ public class TerminologyClientContext {
       // we don't cache the quick CS - we want to know that the server is with us. 
       capabilitiesStatement = client.getCapabilitiesStatement();
       checkFeature();
-      if (txCache != null && txCache.hasTerminologyCapabilities(getAddress())) {
-        txcaps = txCache.getTerminologyCapabilities(getAddress());
+      // one get, not has then get: the entry can expire in between
+      txcaps = txCache == null ? null : txCache.getTerminologyCapabilities(getAddress());
+      if (txcaps != null) {
         if (txcaps.getSoftware().hasVersion() && !txcaps.getSoftware().getVersion().equals(capabilitiesStatement.getSoftware().getVersion())) {
           txcaps = null;
         }
@@ -314,6 +318,11 @@ public class TerminologyClientContext {
     holders++;
   }
 
+  /** whether this context has been shut down by its last holder */
+  boolean isShutdown() {
+    return isShutdown;
+  }
+
   /**
    * Release one hold on this context. The last holder ends the server-side cache;
    * earlier ones just let go.
@@ -337,28 +346,27 @@ public class TerminologyClientContext {
    * TerminologyClientManager.shutdown() guards that. After the final shutdown the
    * context must not be used for further requests.
    */
-  /** whether this context has been shut down by its last holder */
-  boolean isShutdown() {
-    return isShutdown;
-  }
-
-  public synchronized void shutdown() {
-    if (isShutdown) {
-      return;
+  public void shutdown() {
+    synchronized (this) {
+      if (isShutdown) {
+        return;
+      }
+      if (holders > 0) {
+        holders--;
+      }
+      if (holders > 0) {
+        // Somebody else is still working with this server. Not ours to close.
+        return;
+      }
+      isShutdown = true;
+      setTxCaching(false);
+      if (!startedCache) {
+        return;
+      }
     }
-    if (holders > 0) {
-      holders--;
-    }
-    if (holders > 0) {
-      // Somebody else is still working with this server. Not ours to close.
-      return;
-    }
-    isShutdown = true;
-    if (startedCache) {
-      // the coordinator ends it (and takes the id off the client), so the other contexts on the client go on without it
-      coordinator.end(client);
-    }
-    setTxCaching(false);
+    // the coordinator ends it (and takes the id off the client), so the other contexts on the client go on without it.
+    // Not under this object's lock: ending waits for the requests in flight, and asks the server
+    coordinator.end(client);
   }
 
   /**

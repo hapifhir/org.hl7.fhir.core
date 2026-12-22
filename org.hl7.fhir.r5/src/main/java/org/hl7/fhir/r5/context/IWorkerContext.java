@@ -712,6 +712,8 @@ public interface IWorkerContext {
    * @param source - the valueset to expand
    * @param cacheOk - whether to look in the cache for an expansion
    * @param heiarchical - whether to accept a heirarchical expansion
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
+   *
    * @return the expansion, or information about how the expansion failed
    */
   @Deprecated
@@ -725,6 +727,8 @@ public interface IWorkerContext {
    *
    * @param options - controls the expansion process (overrides expansion parameters)
    * @param source - the valueset to expand
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
+   *
    * @return the expansion, or information about how the expansion failed
    */
   public ValueSetExpansionOutcome expandVS(ExpansionOptions options, ValueSet source);
@@ -738,6 +742,8 @@ public interface IWorkerContext {
    * @param cacheOk - whether to look in the cache for an expansion
    * @param heiarchical - whether to accept a heirarchical expansion
    * @param count - maximum concepts to return
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
+   *
    * @return the expansion, or information about how the expansion failed
    */
   @Deprecated
@@ -754,12 +760,16 @@ public interface IWorkerContext {
    *
    * @param options - controls the expansion process (overrides expansion parameters)
    * @param uri - valueset uri.
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
+   *
    * @return the expansion, or information about how the expansion failed
    */
   public ValueSetExpansionOutcome expandVS(ExpansionOptions options, String uri); // set to 0 to just check existence
 
   /**
    * ValueSet Expansion - see $expand, but resolves the binding first
+   *
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
    *  
    * @param src
    * @return

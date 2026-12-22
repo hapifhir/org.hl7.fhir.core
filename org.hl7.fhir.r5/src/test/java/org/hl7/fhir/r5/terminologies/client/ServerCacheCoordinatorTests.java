@@ -1,9 +1,12 @@
 package org.hl7.fhir.r5.terminologies.client;
 
+import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.IdType;
 import org.hl7.fhir.r5.model.OperationOutcome;
 import org.hl7.fhir.r5.model.Parameters;
 import org.hl7.fhir.r5.utils.client.EFhirClientException;
+import org.hl7.fhir.utilities.http.HTTPHeader;
+import org.hl7.fhir.utilities.http.ResponseHeaderWatch;
 import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +26,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -113,6 +117,8 @@ class ServerCacheCoordinatorTests {
     private final Set<String> needs;
     /** the answer to each attempt: a String, or a RuntimeException or Error to throw */
     private final Map<Integer, Object> answers = new HashMap<>();
+    /** what the server says in X-Cache-Added in its answer to each attempt (none if not given) */
+    private final Map<Integer, String> added = new HashMap<>();
     private final List<String> sent = Collections.synchronizedList(new ArrayList<>());
     private final CountDownLatch isSent = new CountDownLatch(1);
     private final CountDownLatch release;
@@ -126,6 +132,12 @@ class ServerCacheCoordinatorTests {
 
     Step answer(int attempt, Object answer) {
       answers.put(attempt, answer);
+      return this;
+    }
+
+    /** the server's X-Cache-Added in its answer to the attempt */
+    Step added(int attempt, String value) {
+      added.put(attempt, value);
       return this;
     }
 
@@ -143,6 +155,11 @@ class ServerCacheCoordinatorTests {
         assertTrue(release.await(WAIT, TimeUnit.SECONDS), name + " was never released");
       } catch (InterruptedException e) {
         throw new IllegalStateException(e);
+      }
+      // as the HTTP layer reports the answer (ManagedFhirWebAccessor.httpCall), for a request with the cache id
+      if (added.containsKey(attempt)) {
+        ResponseHeaderWatch.answered(List.of(new HTTPHeader("X-Cache-Id", String.valueOf(clientCacheId.get()))),
+          List.of(new HTTPHeader("X-Cache-Added", added.get(attempt))));
       }
       Object a = answers.getOrDefault(attempt, name + attempt);
       if (a instanceof RuntimeException) {
@@ -199,6 +216,43 @@ class ServerCacheCoordinatorTests {
 
   // ---- rule 2: a resource being uploaded --------------------------------------------------------------------------
 
+  /**
+   * A thread waiting to be admitted can be interrupted (a validator's thread pool being stopped): its request fails,
+   * with the thread's interrupt status kept, having claimed and sent nothing, and the request it waited for is not
+   * affected
+   */
+  @Test
+  void aRequestWaitingToBeAdmittedCanBeInterrupted() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step upload = new Step("upload", true, X);
+    Future<String> first = run(co, upload);
+    assertTrue(upload.sentWithin(WAIT * 1000));
+
+    Step second = new Step("second", false, X);
+    AtomicReference<Throwable> failed = new AtomicReference<>();
+    AtomicBoolean interrupted = new AtomicBoolean();
+    Thread t = new Thread(() -> {
+      try {
+        co.execute(client, second, null);
+      } catch (Throwable e) {
+        failed.set(e);
+        interrupted.set(Thread.currentThread().isInterrupted());
+      }
+    });
+    t.start();
+    assertFalse(second.sentWithin(NOT_YET), "waiting for the upload of x");
+    t.interrupt();
+    t.join(WAIT * 1000);
+    assertFalse(t.isAlive(), "the interrupt ends the wait");
+    assertTrue(failed.get() instanceof FHIRException, String.valueOf(failed.get()));
+    assertTrue(interrupted.get(), "the thread's interrupt status is kept");
+    assertTrue(second.sent.isEmpty());
+
+    upload.release.countDown();
+    assertEquals("upload0", get(first));
+    assertTrue(co.isHeld(X));
+  }
+
   @Test
   void aRequestThatNeedsAResourceBeingUploadedWaits_andThenRefersToIt() throws Exception {
     ServerCacheCoordinator co = active();
@@ -240,13 +294,14 @@ class ServerCacheCoordinatorTests {
   }
 
   /**
-   * A 4xx is an answer: the server took the request in, and stored what it sent before it failed the operation. So
-   * the request waiting for the upload refers to it, rather than sending it again (a re-send the server may refuse)
+   * The server added what the request sent, and then failed the operation (X-Cache-Added: true on a 4xx). So the
+   * request waiting for the upload refers to it, rather than sending it again (a re-send the server may refuse)
    */
   @Test
-  void anUploadAnswered4xxLeavesTheResourceHeld_andTheWaitingRequestRefersToIt() throws Exception {
+  void anUploadAddedButFailed_leavesTheResourceHeld_andTheWaitingRequestRefersToIt() throws Exception {
     ServerCacheCoordinator co = active();
-    Step upload = new Step("upload", true, X).answer(0, new EFhirClientException(422, "unknown code system", (OperationOutcome) null));
+    Step upload = new Step("upload", true, X).added(0, "true")
+      .answer(0, new EFhirClientException(422, "unknown code system", (OperationOutcome) null));
     Future<String> first = run(co, upload);
     assertTrue(upload.sentWithin(WAIT * 1000));
     Step second = new Step("second", false, X);
@@ -254,10 +309,68 @@ class ServerCacheCoordinatorTests {
     assertFalse(second.sentWithin(NOT_YET));
 
     upload.release.countDown();
-    Exception e = assertThrows(Exception.class, () -> get(first));
+    Exception e = assertThrows(ExecutionException.class, () -> get(first));
     assertTrue(e.getCause() instanceof EFhirClientException, "the error goes to the caller");
     assertEquals("second0", get(waiting));
     assertEquals(List.of("0:c1:[" + X + "]"), second.sent, "the server has x: by reference");
+  }
+
+  /**
+   * The server refused the request without adding anything (a 422 for a resource sent again, or a request too big
+   * for any cache: X-Cache-Added: false). The request waiting for the upload sends it in full
+   */
+  @Test
+  void anUploadRefusedWithoutAdding_leavesTheResourceNotHeld_andTheWaitingRequestSendsIt() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step upload = new Step("upload", true, X, Y).added(0, "false")
+      .answer(0, new EFhirClientException(422, "too costly", (OperationOutcome) null));
+    Future<String> first = run(co, upload);
+    assertTrue(upload.sentWithin(WAIT * 1000));
+    Step second = new Step("second", false, Y);
+    Future<String> waiting = run(co, second);
+    assertFalse(second.sentWithin(NOT_YET));
+
+    upload.release.countDown();
+    Exception e = assertThrows(ExecutionException.class, () -> get(first));
+    assertTrue(e.getCause() instanceof EFhirClientException, "the error goes to the caller");
+    assertEquals("second0", get(waiting));
+    assertEquals(List.of("0:c1:[]"), second.sent, "y isn't on the server: sent in full");
+    assertFalse(co.isHeld(X), "x was never added");
+    assertTrue(co.isHeld(Y), "y is, once the second request is answered");
+  }
+
+  /**
+   * An error with no X-Cache-Added (a proxy's 4xx, or a server from before it): whether the server took the request
+   * in isn't known, so what it sent isn't held, and goes in full next time
+   */
+  @Test
+  void anUploadAnswered4xxWithoutXCacheAdded_leavesTheResourceNotHeld() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step upload = new Step("upload", false, X).answer(0, new EFhirClientException(413, "too large", (OperationOutcome) null));
+    assertThrows(ExecutionException.class, () -> get(run(co, upload)));
+    assertFalse(co.isHeld(X));
+    Step next = new Step("next", false, X);
+    assertEquals("next0", get(run(co, next)));
+    assertEquals(List.of("0:c1:[]"), next.sent, "sent in full");
+  }
+
+  /** An answer that says it added nothing (a sealed cache): what the request sent isn't held */
+  @Test
+  void anAnswerThatAddedNothing_leavesTheResourceNotHeld() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step upload = new Step("upload", false, X).added(0, "false");
+    assertEquals("upload0", get(run(co, upload)));
+    assertFalse(co.isHeld(X));
+  }
+
+  /** A 5xx after the server added what the request sent: it says so, and the resource is held */
+  @Test
+  void anUploadAddedBeforeA5xx_leavesTheResourceHeld() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step upload = new Step("upload", false, X).added(0, "true")
+      .answer(0, new EFhirClientException(500, "server error", (OperationOutcome) null));
+    assertThrows(ExecutionException.class, () -> get(run(co, upload)));
+    assertTrue(co.isHeld(X));
   }
 
   @Test
@@ -304,44 +417,53 @@ class ServerCacheCoordinatorTests {
   // ---- rules 1 and 3: a lost cache --------------------------------------------------------------------------------
 
   /**
-   * The server loses the cache while two requests are in flight. No new request goes out until the cache is
-   * replaced; the cache is replaced only once the two are answered; their answers are discarded (they were decided
-   * against the lost cache), and they are made again, with everything else, under the new cache - sending in full
-   * what they had referred to
+   * The server loses the cache while three requests are in flight. No new request goes out until the cache is
+   * replaced; the cache is replaced only once the three are answered. Their answers stand - the server gave them with
+   * the cache they were sent with - except where a request found the cache gone too: that one is made again under the
+   * new cache, sending in full what it had referred to. An error stands too: a request the server answered with a
+   * 5xx isn't sent again (rule 3)
    */
   @Test
-  void aLostCacheIsReplacedOnceTheRequestsInFlightAreAnswered_andTheirAnswersAreDiscarded() throws Exception {
+  void aLostCacheIsReplacedOnceTheRequestsInFlightAreAnswered_andOnlyThoseThatFoundItGoneGoAgain() throws Exception {
     ServerCacheCoordinator co = active();
     get(run(co, new Step("load", false, X, Y)));
     assertTrue(co.isHeld(X));
     assertTrue(co.isHeld(Y));
 
     Step a = new Step("a", true, X);
-    Step b = new Step("b", true);
+    Step b = new Step("b", true).answer(0, new EFhirClientException(500, "Server Error"));
+    Step c = new Step("c", true, X).answer(0, cacheGone());
     Future<String> fa = run(co, a);
     Future<String> fb = run(co, b);
+    Future<String> fc = run(co, c);
     assertTrue(a.sentWithin(WAIT * 1000));
     assertTrue(b.sentWithin(WAIT * 1000));
+    assertTrue(c.sentWithin(WAIT * 1000));
 
     Step loser = new Step("loser", false, Y).answer(0, cacheGone());
     Future<String> fl = run(co, loser);
-    Thread.sleep(NOT_YET);
-    assertEquals(1, started.get(), "no new cache while a and b are in flight with the old one");
+    // the loser has found the cache gone, and waits for a, b and c before it replaces it
+    awaitState(co, ServerCacheCoordinator.SessionState.STARTING);
+    assertEquals(1, started.get(), "no new cache while a, b and c are in flight with the old one");
     Step late = new Step("late", false, Z);
     Future<String> fLate = run(co, late);
     assertFalse(late.sentWithin(NOT_YET), "and no new request goes out");
 
     a.release.countDown();
     b.release.countDown();
+    c.release.countDown();
     assertEquals("loser1", get(fl));
-    assertEquals("a1", get(fa), "a's first answer was decided against the lost cache: discarded");
-    assertEquals("b1", get(fb), "b's too, though it referred to nothing");
+    assertEquals("a0", get(fa), "a's answer was given with the cache it was sent with, which the server still had");
+    Exception e = assertThrows(Exception.class, () -> get(fb));
+    assertEquals(500, ((EFhirClientException) e.getCause()).getCode(), "b's error goes to the caller");
+    assertEquals("c1", get(fc), "c found the cache gone too: made again under the new cache");
     assertEquals("late0", get(fLate));
 
-    assertEquals(2, started.get());
+    assertEquals(2, started.get(), "one new cache, though two requests found the old one gone");
     assertEquals("c2", co.getCacheId());
-    assertEquals(List.of("0:c1:[" + X + "]", "1:c2:[]"), a.sent);
-    assertEquals(List.of("0:c1:[]", "1:c2:[]"), b.sent);
+    assertEquals(List.of("0:c1:[" + X + "]"), a.sent);
+    assertEquals(List.of("0:c1:[]"), b.sent, "sent once");
+    assertEquals(List.of("0:c1:[" + X + "]", "1:c2:[]"), c.sent);
     assertEquals(List.of("0:c1:[" + Y + "]", "1:c2:[]"), loser.sent);
     assertEquals(List.of("0:c2:[]"), late.sent);
   }

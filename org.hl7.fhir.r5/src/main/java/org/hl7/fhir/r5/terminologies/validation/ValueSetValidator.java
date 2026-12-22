@@ -2842,6 +2842,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       throw new VSCheckerException(context.formatMessage(I18nConstants.UNABLE_TO_HANDLE_SYSTEM_FILTER_WITH_NO_VALUE, cs.getUrl(), f.getProperty(), f.getOp().toCode()), issues, TerminologyServiceErrorClass.INTERNAL_ERROR);
       
     }
+    checkFilterRegex(f, path);
     if ("concept".equals(f.getProperty()))
       return codeInConceptFilter(cs, f, code);
     else if ("code".equals(f.getProperty()) && (f.getOp() == FilterOperator.ISA || f.getOp() == FilterOperator.ISNOTA || f.getOp() == FilterOperator.DESCENDENTOF || f.getOp() == FilterOperator.CHILDOF))

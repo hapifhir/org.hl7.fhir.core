@@ -29,7 +29,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -216,17 +215,6 @@ class TerminologyClientManagerConcurrencyTests {
     }
   }
 
-  private static boolean finishesSoon(Future<?> f) {
-    try {
-      f.get(300, TimeUnit.MILLISECONDS);
-      return true;
-    } catch (TimeoutException e) {
-      return false;
-    } catch (Exception e) {
-      return true;
-    }
-  }
-
   /**
    * The first thread that needs a server makes its context; the others that need it meanwhile wait, and get the same
    * one. Before, each made its own: as many capability reads and caches on the server as there were threads, and all
@@ -238,10 +226,12 @@ class TerminologyClientManagerConcurrencyTests {
     gates.put(SLOW, new CountDownLatch(1));
     arrived.put(SLOW, new CountDownLatch(1));
     List<Future<TerminologyClientContext>> routed = new ArrayList<>();
+    List<Thread> running = Collections.synchronizedList(new ArrayList<>());
     for (int i = 0; i < 20; i++) {
-      routed.add(route(mgr, CS_SLOW));
+      routed.add(route(mgr, CS_SLOW, running));
     }
     assertTrue(arrived.get(SLOW).await(WAIT, TimeUnit.SECONDS), "one thread is making the context");
+    awaitWaitingForPlaceholder(running, 19);
     for (Future<TerminologyClientContext> f : routed) {
       assertFalse(f.isDone(), "the others wait for it");
     }
@@ -266,8 +256,8 @@ class TerminologyClientManagerConcurrencyTests {
     assertTrue(arrived.get(SLOW).await(WAIT, TimeUnit.SECONDS));
 
     Future<TerminologyClientContext> fast = route(mgr, CS_FAST);
-    assertTrue(finishesSoon(fast), "the fast server is made while the slow one is still starting");
-    assertEquals(FAST, get(fast).getAddress());
+    // the slow server's gate is still closed: if the fast one waited for it, this would time out
+    assertEquals(FAST, get(fast).getAddress(), "the fast server is made while the slow one is still starting");
     assertFalse(slow.isDone());
 
     gates.get(SLOW).countDown();
