@@ -19,7 +19,8 @@ public class XhtmlNodeList extends XhtmlFluent implements List<XhtmlNode>, java.
   private List<XhtmlNode> list = new ArrayList<>();
   private boolean inPara;
   private boolean inLink;
-  @Getter private volatile boolean frozen;
+  // not serialised and not volatile: see XhtmlNode.frozen
+  @Getter private transient boolean frozen;
 
 
   public boolean isInPara() {
@@ -263,6 +264,7 @@ public class XhtmlNodeList extends XhtmlFluent implements List<XhtmlNode>, java.
     }
   }
 
+  /** see XhtmlNode.freeze(): iterators and sub lists that were obtained before this aren't checked */
   public void freeze() {
     frozen = true;
     for (var node : list) {

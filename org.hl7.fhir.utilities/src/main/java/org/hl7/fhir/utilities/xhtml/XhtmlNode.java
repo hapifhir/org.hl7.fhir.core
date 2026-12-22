@@ -95,7 +95,8 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
   private Boolean emptyExpanded;
   private Map<String, XhtmlNode> namedParams;
   private Map<String, String> namedParamValues;
-  @Getter private volatile boolean frozen;
+  // not serialised and not volatile, as for the model (see Base.frozen in org.hl7.fhir.model)
+  @Getter private transient boolean frozen;
 
   public XhtmlNode() {
     super();
@@ -1460,13 +1461,19 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
 
 
   private void checkWhenAddingNode(XhtmlNode node) {
-    node.checkParaTree = checkParaTree;
+    // a frozen node can be put in a tree that isn't frozen, but it isn't changed: nothing can be added to it, so it
+    // doesn't need to know about the paragraph it's in
+    if (!node.frozen) {
+      node.checkParaTree = checkParaTree;
+    }
     if (checkParaTree) {
       if (isInPara) {
         if (Utilities.existsInList(node.name, "div",  "blockquote", "table", "ol", "ul", "p")) {
           throw new Error("Error: attempt to add "+node.name+" inside an html paragraph");
         }
-        node.isInPara = true;
+        if (!node.frozen) {
+          node.isInPara = true;
+        }
       } 
     }
   }
@@ -1685,6 +1692,11 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
     }
   }
 
+  /**
+   * Freeze this node and everything in it: from here on, a change throws an IllegalStateException. Do this before
+   * any other thread can see the tree, and before handing it to anyone: an attribute map, iterator or sub list that
+   * was obtained before the tree was frozen isn't checked, and still writes to it
+   */
   public void freeze() {
     frozen = true;
     if (childNodes != null) {

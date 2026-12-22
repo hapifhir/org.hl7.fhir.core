@@ -1851,8 +1851,13 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
     return b.toString();
   }
 
+  /**
+   * Write a field declaration, and add it to the text that serialVersionUID is the hash of. The hash is always of the 
+   * text with windows line endings, whatever is written: that's how the published values were made, and a class's 
+   * serialVersionUID shouldn't change unless its fields do
+   */
   private void writeWithHash(String string) throws IOException {
-    allfields = allfields + string;
+    allfields = allfields + string.replace("\r\n", "\n").replace("\n", "\r\n");
     write(string);
   }
 

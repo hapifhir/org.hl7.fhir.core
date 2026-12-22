@@ -914,6 +914,7 @@ class BaseNAdaptorR5Tests {
     Assertions.assertThrows(UnsupportedOperationException.class, () -> base.freezeUserData());
     Assertions.assertFalse(base.isFrozen());
     Assertions.assertFalse(base.isUserDataFrozen());
+    Assertions.assertDoesNotThrow(() -> base.unfreeze());
   }
 
   @Test

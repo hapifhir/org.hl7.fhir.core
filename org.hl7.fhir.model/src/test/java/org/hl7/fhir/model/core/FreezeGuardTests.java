@@ -6,6 +6,10 @@ import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.Enumerations.AdministrativeGender;
 import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
+import org.hl7.fhir.model.ValidationInformation;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.Tuple;
+import org.hl7.fhir.utilities.FhirPublication;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +18,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * The frozen checks on the paths that don't go through the generated setters: copying onto an object, the
@@ -155,5 +163,136 @@ class FreezeGuardTests {
     Assertions.assertFalse(copy.getNameFirstRep().isFrozen());
     Assertions.assertFalse(copy.getActiveElement().isFrozen());
     Assertions.assertTrue(copy.getActive());
+  }
+
+  /** freeze() leaves the user data open, freezeUserData() closes it, for the whole tree, and unfreeze() opens it */
+  @Test
+  void testFreezeUserData() {
+    Patient patient = new Patient(CONTEXT);
+    HumanName name = patient.addName().setFamily("Muster");
+    patient.freeze();
+    name.setUserData("x", "1");
+    Assertions.assertFalse(name.isUserDataFrozen());
+
+    patient.freezeUserData();
+    Assertions.assertThrows(IllegalStateException.class, () -> patient.setUserData("x", "2"));
+    Assertions.assertThrows(IllegalStateException.class, () -> name.setUserData("x", "2"));
+    Assertions.assertThrows(IllegalStateException.class, () -> name.setUserDataINN("x", "2"));
+    Assertions.assertThrows(IllegalStateException.class, () -> name.clearUserData("x"));
+    Assertions.assertThrows(IllegalStateException.class, () -> name.clearUserData());
+    Assertions.assertThrows(IllegalStateException.class, () -> name.setFamily("Other"));
+    Assertions.assertEquals("1", name.getUserData("x"));
+
+    // freezing the content again doesn't open the user data
+    patient.freeze();
+    Assertions.assertTrue(name.isUserDataFrozen());
+
+    patient.unfreeze();
+    name.setUserData("x", "2");
+    name.setFamily("Other");
+    Assertions.assertEquals("2", name.getUserData("x"));
+  }
+
+  @Test
+  void testFormatCommentsCheckFrozen() {
+    Patient src = new Patient(CONTEXT);
+    src.addFormatCommentsPre(List.of("other"));
+    Patient patient = new Patient(CONTEXT);
+    patient.addFormatCommentsPre(List.of("a comment"));
+    patient.freeze();
+    // whether there are comments already (pre) or not (post)
+    Assertions.assertThrows(IllegalStateException.class, () -> patient.addFormatCommentsPre(List.of("x")));
+    Assertions.assertThrows(IllegalStateException.class, () -> patient.addFormatCommentsPost(List.of("x")));
+    Assertions.assertThrows(IllegalStateException.class, () -> patient.copyFormatComments(src));
+    Assertions.assertThrows(UnsupportedOperationException.class, () -> patient.getFormatCommentsPre().add("x"));
+    Assertions.assertEquals(List.of("a comment"), patient.getFormatCommentsPre());
+  }
+
+  @Test
+  void testValidationInformation() {
+    StructureDefinition sd = new StructureDefinition(CONTEXT);
+    StructureDefinition other = new StructureDefinition(CONTEXT);
+    ElementDefinition ed = new ElementDefinition(CONTEXT);
+    ValidationInformation.ValidationMode mode = new ValidationInformation.ValidationMode(ValidationInformation.ValidationReason.values()[0], ValidationInformation.ProfileSource.values()[0]);
+    Patient patient = new Patient(CONTEXT);
+    Assertions.assertTrue(patient.getValidationInfoForProfile(sd).isEmpty());
+    Assertions.assertFalse(patient.isValid());
+
+    ValidationInformation first = patient.addDefinition(sd, ed, mode);
+    ValidationInformation second = patient.addDefinition(other, ed, mode);
+    Assertions.assertEquals(List.of(first), patient.getValidationInfoForProfile(sd));
+    first.setValid(true);
+    Assertions.assertFalse(patient.isValid());
+    second.setValid(true);
+    Assertions.assertTrue(patient.isValid());
+
+    patient.freeze();
+    Assertions.assertThrows(IllegalStateException.class, () -> patient.addDefinition(sd, ed, mode));
+  }
+
+  /** a tuple has its own lists: the caller's can't be used to change it */
+  @Test
+  void testTupleDoesntShareTheCallersLists() {
+    List<Base> a = new ArrayList<>(List.of(new StringType("a")));
+    List<Base> b = new ArrayList<>(List.of(new StringType("b")));
+    Tuple tuple = Tuple.fromMapList(FhirPublication.R6, Map.of("a", a));
+    tuple.addProperty("b", b);
+    tuple.freeze();
+    a.add(new StringType("x"));
+    b.add(new StringType("x"));
+    Assertions.assertEquals(1, tuple.getNamedValue("a", true).length);
+    Assertions.assertEquals(1, tuple.getNamedValue("b", true).length);
+  }
+
+  @Test
+  void testGetExtensionFloat() {
+    Patient patient = new Patient(CONTEXT);
+    patient.addExtension("http://example.org/decimal", new DecimalType("1.5"));
+    patient.addExtension("http://example.org/integer", new IntegerType(2));
+    Assertions.assertEquals(new BigDecimal("1.5"), ExtensionUtilities.getExtensionFloat(patient, "http://example.org/decimal"));
+    Assertions.assertNull(ExtensionUtilities.getExtensionFloat(patient, "http://example.org/integer"));
+    Assertions.assertNull(ExtensionUtilities.getExtensionFloat(patient, "http://example.org/none"));
+  }
+
+  @Test
+  void testCopyTuple() {
+    Patient patient = new Patient(CONTEXT);
+    patient.setActive(true);
+    Tuple tuple = new Tuple();
+    tuple.addProperty("a", List.of(new StringType("x"), new StringType("y")));
+    tuple.addProperty("b", List.of(patient));
+    tuple.freeze();
+    Tuple copy = (Tuple) tuple.copy(Base.COPY_ALL);
+    Assertions.assertEquals(2, copy.getNamedValue("a", true).length);
+    Assertions.assertEquals("y", copy.getNamedValue("a", true)[1].primitiveValue());
+    Patient copied = (Patient) copy.getNamedValue("b", true)[0];
+    Assertions.assertNotSame(patient, copied);
+    Assertions.assertTrue(copied.equalsDeep(patient));
+    // the copy of a frozen tuple can be changed
+    copied.setActive(false);
+    copy.addProperty("c", List.of(new StringType("z")));
+    Assertions.assertTrue(patient.getActive());
+  }
+
+  @Test
+  void testCopyFormatComments() {
+    Patient pre = new Patient();
+    pre.addFormatCommentsPre(List.of("before"));
+    Patient post = new Patient();
+    post.addFormatCommentsPost(List.of("after"));
+    Patient dst = new Patient();
+
+    dst.copyFormatComments(pre);
+    Assertions.assertEquals(List.of("before"), dst.getFormatCommentsPre());
+    Assertions.assertFalse(dst.hasFormatCommentPost());
+
+    dst.copyFormatComments(post);
+    Assertions.assertFalse(dst.hasFormatCommentPre());
+    Assertions.assertEquals(List.of("after"), dst.getFormatCommentsPost());
+
+    dst.getFormatCommentsPost().add("more");
+    Assertions.assertEquals(1, post.getFormatCommentsPost().size());
+    dst.copyFormatComments(new Patient());
+    Assertions.assertFalse(dst.hasFormatComment());
   }
 }

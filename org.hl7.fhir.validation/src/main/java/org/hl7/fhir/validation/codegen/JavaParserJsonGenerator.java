@@ -703,9 +703,9 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
         composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) {\n");
         if (isR6()) {
           // R6's composeXhtml adds the namespace declaration to the output when the node has none: composing doesn't change the node
-          composer.append("        "+comp+"(\""+escapeJavaString(name)+"\", element.getDiv());\n");
+          composer.append("        "+comp+"(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"());\n");
         } else {
-          composer.append("        XhtmlNode node = element.getDiv();\n");
+          composer.append("        XhtmlNode node = element.get"+upFirst(getElementName(name, false))+"();\n");
           composer.append("        if (node.getNsDecl() == null) {\n");
           composer.append("          node.attribute(\"xmlns\", XHTML_NS);\n");
           composer.append("        }\n");

@@ -112,12 +112,20 @@ public class XhtmlType extends PrimitiveType<String> {
   }
 
   public XhtmlNode getXhtml() {
-    return place == null ? new XhtmlNode(NodeType.Element, "div") : place.getDiv();
+    if (place != null) {
+      return place.getDiv();
+    }
+    XhtmlNode div = new XhtmlNode(NodeType.Element, "div");
+    if (isFrozen()) {
+      div.freeze();
+    }
+    return div;
   }
 
   @Override
   public Base setProperty(String name, Base value) throws FHIRException {
     if ("value".equals(name)) {
+      checkNotFrozen();
       if (value instanceof StringType) {
         // div is already generated with getValue, we cannot just overwrite it
         place.getDiv().setValueAsString(((StringType) value).asStringValue());
@@ -176,17 +184,32 @@ public class XhtmlType extends PrimitiveType<String> {
     return place.setDiv(node);
   }
 
-  public void freeze() {
-    super.freeze();
-    if (place != null && place.hasDiv()) {
-      place.getDiv().freeze();
+  /**
+   * The Narrative creates one of these whenever it's asked for its div, so whether it's frozen is up to the 
+   * Narrative
+   */
+  @Override
+  public boolean isFrozen() {
+    return super.isFrozen() || (place != null && place.isFrozen());
+  }
+
+  @Override
+  protected void checkNotFrozen() {
+    if (isFrozen()) {
+      throw new IllegalStateException("This "+fhirType()+" is frozen and cannot be changed");
     }
   }
 
-  public void unfreeze() {
-    super.unfreeze();
-    if (place != null && place.hasDiv()) {
-      place.getDiv().unfreeze();
+  @Override
+  protected void applyFreezing(Freezing freezing) {
+    super.applyFreezing(freezing);
+    // the field, not hasDiv(): that's false for a div that's there but empty
+    if (place != null && place.div != null) {
+      if (freezing == Freezing.NONE) {
+        place.div.unfreeze();
+      } else {
+        place.div.freeze();
+      }
     }
   }
 

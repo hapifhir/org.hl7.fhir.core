@@ -55,9 +55,9 @@ public class JavaExtensionsGenerator {
       }
     }    
 
-    JavaExtensionsFactoryGenerator gen = new JavaExtensionsFactoryGenerator(ManagedFileAccess.outStream(Utilities.path(path, "Extensions.java")), master, config, version, date, packageName, elementInfo, genClassList);
+    JavaExtensionsFactoryGenerator gen = new JavaExtensionsFactoryGenerator(ManagedFileAccess.outStream(Utilities.path(path, "Extensions.java")), master, config, date, version, packageName, elementInfo, genClassList);
     gen.start();
-    JavaExtensionsConstantsGenerator cgen = new JavaExtensionsConstantsGenerator(ManagedFileAccess.outStream(Utilities.path(path, "ExtensionConstants.java")), master, config, version, date, packageName);
+    JavaExtensionsConstantsGenerator cgen = new JavaExtensionsConstantsGenerator(ManagedFileAccess.outStream(Utilities.path(path, "ExtensionConstants.java")), master, config, date, version, packageName);
     cgen.start();
     for (String url : urls) {
       StructureDefinition sd = extensions.get(url);

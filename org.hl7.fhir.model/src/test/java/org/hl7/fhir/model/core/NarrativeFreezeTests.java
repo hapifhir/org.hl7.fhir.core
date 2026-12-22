@@ -85,4 +85,67 @@ class NarrativeFreezeTests {
     div.tx("more");
     Assertions.assertFalse(patient.getText().getDiv().allText().contains("more"));
   }
+
+  /** the values of a div (as FHIRPath reads it) are its HTML, which has line breaks that aren't in the div */
+  @Test
+  void testFrozenNarrativeWithBlocksHasAValue() {
+    Patient patient = patientWithNarrative();
+    XhtmlNode ul = patient.getText().getDiv().ul();
+    ul.li().tx("one");
+    ul.li().tx("two");
+    String value = new XhtmlType(patient.getText()).primitiveValue();
+    int count = ul.getChildNodes().size();
+    patient.freeze();
+
+    XhtmlType div = (XhtmlType) patient.getText().getNamedValue("div", true)[0];
+    Assertions.assertEquals(value, div.primitiveValue());
+    Assertions.assertTrue(value.contains("</li>\r\n<li>"), value);
+    Assertions.assertEquals(count, ul.getChildNodes().size());
+  }
+
+  @Test
+  void testFreezingUserDataFreezesTheNarrative() {
+    Patient patient = patientWithNarrative();
+    patient.freezeUserData();
+    Assertions.assertTrue(patient.getText().getDiv().isFrozen());
+    Assertions.assertTrue(patient.getText().isUserDataFrozen());
+
+    patient.unfreeze();
+    Assertions.assertFalse(patient.getText().getDiv().isFrozen());
+    Assertions.assertFalse(patient.getText().isUserDataFrozen());
+  }
+
+  /** hasDiv() is false for a div with nothing in it, but it's still part of the narrative */
+  @Test
+  void testFreezingReachesAnEmptyDiv() {
+    Patient patient = new Patient(ModelContext.minimalContext());
+    XhtmlNode div = new XhtmlNode(NodeType.Element, "div");
+    patient.getText().setDiv(div);
+    Assertions.assertFalse(patient.getText().hasDiv());
+    patient.freeze();
+    Assertions.assertTrue(div.isFrozen());
+    patient.unfreeze();
+    Assertions.assertFalse(div.isFrozen());
+  }
+
+  @Test
+  void testDivCreatedByAFrozenNarrativeIsFrozen() {
+    Patient patient = new Patient(ModelContext.minimalContext());
+    patient.getText().setStatus(NarrativeStatus.EMPTY);
+    patient.freeze();
+    XhtmlNode div = patient.getText().getDiv();
+    Assertions.assertTrue(div.isFrozen());
+    Assertions.assertThrows(IllegalStateException.class, () -> div.tx("lost"));
+  }
+
+  @Test
+  void testDivPropertyOfAFrozenNarrativeIsFrozen() {
+    Patient patient = patientWithNarrative();
+    patient.freeze();
+    XhtmlType div = (XhtmlType) patient.getText().getNamedValue("div", true)[0];
+    Assertions.assertTrue(div.isFrozen());
+    Assertions.assertThrows(IllegalStateException.class, () -> div.setProperty("value", new StringType("<div>other</div>")));
+    Assertions.assertThrows(IllegalStateException.class, () -> div.setXhtml(new XhtmlNode(NodeType.Element, "div")));
+    Assertions.assertEquals("Max Muster", patient.getText().getDiv().allText().trim());
+  }
 }

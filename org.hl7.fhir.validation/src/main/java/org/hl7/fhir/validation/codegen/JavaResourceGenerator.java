@@ -2059,8 +2059,13 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     return b.toString();
   }
 
+  /**
+   * Write a field declaration, and add it to the text that serialVersionUID is the hash of. The hash is always of the 
+   * text with windows line endings, whatever is written: that's how the published values were made, and a class's 
+   * serialVersionUID shouldn't change unless its fields do
+   */
   private void writeWithHash(String string) throws IOException {
-    allfields = allfields + string;
+    allfields = allfields + string.replace("\r\n", "\n").replace("\n", "\r\n");
     write(string);
   }
 
@@ -2724,7 +2729,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 
   /**
    * The statements that add t to the element's list (in an addXXX method): R6 adds through the lazy getter, so
-   * the list is created under the lock and the add is checked for frozen; r5 creates the list in place
+   * the add is checked for frozen; r5 creates the list in place
    */
   private void writeListAdd(String indent, ElementDefinition e, String tn) throws IOException {
     if (isR6()) {

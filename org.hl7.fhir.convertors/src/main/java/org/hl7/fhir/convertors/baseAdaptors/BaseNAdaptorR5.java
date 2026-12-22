@@ -178,18 +178,15 @@ public class BaseNAdaptorR5 extends Base {
   }
 
   /**
-   * Not supported: the adaptor's content and user data are the wrapped object's, which can't be frozen, so 
-   * a frozen adaptor would still be changed by every mutator (they all delegate to the wrapped object)
+   * Freezing isn't supported: the adaptor's content and user data are the wrapped object's, which can't be frozen, 
+   * so a frozen adaptor would still be changed by every mutator (they all delegate to the wrapped object). 
+   * Unfreezing does nothing, since the adaptor is never frozen
    */
   @Override
-  public void freeze() {
-    throw new UnsupportedOperationException("A "+getClass().getSimpleName()+" can't be frozen: the wrapped object can't be");
-  }
-
-  /** Not supported: see freeze() */
-  @Override
-  public void freezeUserData() {
-    throw new UnsupportedOperationException("A "+getClass().getSimpleName()+" can't be frozen: the wrapped object can't be");
+  protected void applyFreezing(Freezing freezing) {
+    if (freezing != Freezing.NONE) {
+      throw new UnsupportedOperationException("A "+getClass().getSimpleName()+" can't be frozen: the wrapped object can't be");
+    }
   }
 
   @Override

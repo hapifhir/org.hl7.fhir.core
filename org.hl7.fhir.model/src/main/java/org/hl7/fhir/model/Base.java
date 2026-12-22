@@ -94,10 +94,13 @@ import java.util.*;
  *   frozen in all of them. Objects held in user data are not part of the tree, and aren't frozen.</li>
  * <li><b>User data stays writable</b> after freeze(): it's a thread safe side channel (a ConcurrentHashMap). 
  *   freezeUserData() closes it too.</li>
- * <li><b>Not covered by freezing:</b> format comments and validation information can still be changed on a 
- *   frozen object, and aren't thread safe. Don't change them on a shared tree. Reading them is safe: on a 
- *   frozen object with no format comments, getFormatCommentsPre() and getFormatCommentsPost() return an 
- *   empty list that isn't stored, and the composers test hasFormatCommentPre()/Post() first.</li>
+ * <li><b>Format comments and validation information are frozen with the content</b>: addFormatCommentsPre(), 
+ *   addFormatCommentsPost(), copyFormatComments() and addDefinition() throw IllegalStateException, and on a 
+ *   frozen object getFormatCommentsPre() and getFormatCommentsPost() return unmodifiable lists.</li>
+ * <li><b>Not covered by freezing:</b> the resource that a reference points to (BaseReference.getResource(): it's 
+ *   not part of the tree), the bytes in the array that Base64BinaryType.getValue() returns, and the list that 
+ *   getValidationInfo() returns and its entries. Don't change these on a shared tree. Nor are lists, iterators 
+ *   and maps obtained from the XHTML of a narrative before it was frozen (see XhtmlNode.freeze()).</li>
  * <li><b>To change a shared tree</b>, don't unfreeze it (other threads may be reading it): copy() it (the 
  *   copy isn't frozen), change the copy, freeze the copy, and publish it in place of the original. 
  *   unfreeze() is only for a tree no other thread can see any more.</li>
@@ -260,7 +263,12 @@ public abstract class Base implements Serializable, IBase, IElement {
     assertModelContext(modelContext);
   }
 
-  /** as assertModelContext(), but also requires that the tree's context IS the given one */
+  /**
+   * as assertModelContext(), but also requires that the tree's context IS the given one. 
+   *
+   * If this throws, the nodes that were visited before the mismatch have already adopted the context (the same 
+   * is true of setModelContext()): use hasConsistentModelContext() to check a tree without changing it
+   */
   public void assertModelContext(IModelContext expected) throws FHIRException {
     checkTree(expected, true);
   }
@@ -424,11 +432,7 @@ public abstract class Base implements Serializable, IBase, IElement {
    * assertModelContext(context), or changeModelContext(context)), then freeze it
    */
   public void freeze() {
-    this.frozen = true;
-    forEachChild((parent, name, index, child) -> {
-      child.freeze();
-      return false;
-    });
+    applyFreezing(Freezing.CONTENT);
   }
 
   /**
@@ -440,12 +444,7 @@ public abstract class Base implements Serializable, IBase, IElement {
    * it's never safe to unfreeze it
    */
   public void unfreeze() {
-    this.frozen = false;
-    this.userDataFrozen = false;
-    forEachChild((parent, name, index, child) -> {
-      child.unfreeze();
-      return false;
-    });
+    applyFreezing(Freezing.NONE);
   }
 
   /**
@@ -458,10 +457,31 @@ public abstract class Base implements Serializable, IBase, IElement {
    * Note that if an object lives in more than one tree, it's userData frozen in all of them.
    */
   public void freezeUserData() {
-    this.userDataFrozen = true;
-    this.frozen = true;
+    applyFreezing(Freezing.CONTENT_AND_USER_DATA);
+  }
+
+  /** What freeze(), freezeUserData() and unfreeze() ask of each object in the tree */
+  protected enum Freezing {
+    /** unfreeze(): nothing is frozen */
+    NONE,
+    /** freeze(): the content is frozen. The user data stays as it was */
+    CONTENT,
+    /** freezeUserData(): both are frozen */
+    CONTENT_AND_USER_DATA
+  }
+
+  /**
+   * Freeze or unfreeze this object and everything in it. freeze(), freezeUserData() and unfreeze() all come through 
+   * here, for every object in the tree, so a class that holds something forEachChild() doesn't reach overrides this 
+   * one method (see XhtmlType)
+   */
+  protected void applyFreezing(Freezing freezing) {
+    this.frozen = freezing != Freezing.NONE;
+    if (freezing != Freezing.CONTENT) {
+      this.userDataFrozen = freezing == Freezing.CONTENT_AND_USER_DATA;
+    }
     forEachChild((parent, name, index, child) -> {
-      child.freezeUserData();
+      child.applyFreezing(freezing);
       return false;
     });
   }
@@ -641,7 +661,7 @@ public abstract class Base implements Serializable, IBase, IElement {
       l = new ArrayList<String>();
       formatCommentsPre = l;
     }
-    return l;
+    return frozen ? Collections.unmodifiableList(l) : l;
   }
   
   /** the comments that appeared after this element in the source: as for getFormatCommentsPre() */
@@ -654,21 +674,20 @@ public abstract class Base implements Serializable, IBase, IElement {
       l = new ArrayList<String>();
       formatCommentsPost = l;
     }
-    return l;
+    return frozen ? Collections.unmodifiableList(l) : l;
   }  
 
+  /** replace this object's format comments (before and after it) with the other object's */
   public void copyFormatComments(Base other) {
-    if (other.hasFormatComment()) {
-      formatCommentsPre = new ArrayList<>();
-      formatCommentsPre.addAll(other.formatCommentsPre);      
-    } else {
-      formatCommentsPre = null;
-    }
+    checkNotFrozen();
+    formatCommentsPre = other.formatCommentsPre == null ? null : new ArrayList<>(other.formatCommentsPre);
+    formatCommentsPost = other.formatCommentsPost == null ? null : new ArrayList<>(other.formatCommentsPost);
   }
   
 
   /** append the given comments (if any) to the pre-element comments */
   public void addFormatCommentsPre(List<String> comments) {
+    checkNotFrozen();
     if (comments != null && !comments.isEmpty()) {
       getFormatCommentsPre().addAll(comments); 
     }    
@@ -676,6 +695,7 @@ public abstract class Base implements Serializable, IBase, IElement {
 
   /** append the given comments (if any) to the post-element comments */
   public void addFormatCommentsPost(List<String> comments) {
+    checkNotFrozen();
     if (comments != null && !comments.isEmpty()) {
       getFormatCommentsPost().addAll(comments); 
     }    
@@ -1339,9 +1359,11 @@ public abstract class Base implements Serializable, IBase, IElement {
   /** the recorded definition matches that come from the given profile (matched by instance identity) */
   public List<ValidationInformation>  getValidationInfoForProfile(StructureDefinition profile) {
     List<ValidationInformation> ret = new ArrayList<ValidationInformation>();
-    for (ValidationInformation v : getValidationInfo()) {
-      if (v.getStructure() == profile) {
-        ret.add(v);
+    if (validationInfo != null) {
+      for (ValidationInformation v : validationInfo) {
+        if (v.getStructure() == profile) {
+          ret.add(v);
+        }
       }
     }
     return ret;
@@ -1366,8 +1388,9 @@ public abstract class Base implements Serializable, IBase, IElement {
     return vi;
   }
 
+  /** true if the validator has matched this element to at least one definition, and it is valid against all of them */
   public boolean isValid() {
-    if (hasValidationInfo()) {
+    if (!hasValidationInfo()) {
       return false;
     } else {
       boolean valid = true;

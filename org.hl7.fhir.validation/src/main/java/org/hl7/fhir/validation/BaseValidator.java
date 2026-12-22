@@ -165,9 +165,6 @@ public class BaseValidator {
    *   like the object does. The rule is that anything shared between threads is frozen first (see the class
    *   documentation of Base). The validator doesn't freeze the resources it shares yet, so it has to before it runs
    *   on more than one thread; using hasX() first avoids the writes, but doesn't replace freezing.
-   *   Two smaller gaps, both fixed in the generators but not yet in the model, until it's regenerated: the detached
-   *   elements from getXFirstRep() and the choice getters are created without the model context, and
-   *   Narrative.getDiv() on a frozen Narrative with no div returns a detached div that isn't frozen
    * - StructureDefinition.getBaseDefinitions() (from the generator's configuration/StructureDefinition.java template)
    *   builds its list the first time it's read and keeps it in a plain field, with no synchronisation, so two threads
    *   reading a shared StructureDefinition can each build it, or one can see the other's list half built. The list

@@ -7,6 +7,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
@@ -163,5 +168,78 @@ class XhtmlNodeFreezeTests {
     span(copy).getChildNodes().add(new XhtmlNode(NodeType.Element, "b"));
     Assertions.assertEquals(3, copy.getChildNodes().size());
     Assertions.assertEquals(2, div.getChildNodes().size());
+  }
+
+  /** a div with block elements (which HTML output puts on new lines): a list and a table, after a paragraph */
+  private static XhtmlNode makeTreeWithBlocks() {
+    XhtmlNode div = new XhtmlNode(NodeType.Element, "div");
+    div.para().tx("Intro");
+    XhtmlNode ul = div.ul();
+    ul.li().tx("one");
+    ul.li().tx("two");
+    div.addText("text\n");
+    XhtmlNode tr = div.table("grid", false).tr();
+    tr.td().tx("a");
+    tr.td().tx("b");
+    return div;
+  }
+
+  @Test
+  void testComposingHtmlDoesntChangeTheTree() {
+    XhtmlNode div = makeTreeWithBlocks();
+    XhtmlNode before = div.copy();
+    String html = div.toString();
+    // new lines before the blocks, other than the first child, those after text that ends a line, and anything in a first child
+    Assertions.assertEquals("<div><p>Intro</p>\r\n<ul><li>one</li>\r\n<li>two</li></ul>text\n<table class=\"grid\"><tr><td>a</td><td>b</td></tr></table></div>",
+      html.replace(" data-fhir=\"generated\"", "").replace("text&#xA;", "text\n"));
+    Assertions.assertTrue(before.equalsDeep(div));
+    Assertions.assertEquals(html, div.toString());
+  }
+
+  @Test
+  void testFrozenTreeComposesAsHtml() throws IOException {
+    XhtmlNode div = makeTreeWithBlocks();
+    String html = div.toString();
+    String list = new XhtmlComposer(XhtmlComposer.HTML).compose(div.getChildNodes());
+    div.freeze();
+    Assertions.assertEquals(html, div.toString());
+    Assertions.assertEquals(list, new XhtmlComposer(XhtmlComposer.HTML).compose(div.getChildNodes()));
+  }
+
+  /** a frozen node can be put in a tree that isn't frozen (as renderers do with narratives): it isn't changed */
+  @Test
+  void testFrozenNodeInAnUnfrozenTree() {
+    XhtmlNode bold = new XhtmlNode(NodeType.Element, "b");
+    bold.tx("x");
+    bold.freeze();
+    XhtmlNode p = new XhtmlNode(NodeType.Element);
+    p.setCheckParaTree(true);
+    p.setName("p");
+    p.addChildNode(bold);
+    Assertions.assertSame(bold, p.getChildNodes().get(0));
+    Assertions.assertFalse(bold.isCheckParaTree());
+
+    XhtmlNode div = makeTree();
+    div.freeze();
+    Assertions.assertThrows(Error.class, () -> p.addChildNode(div));
+  }
+
+  /** as for the model: a deserialised tree is unfrozen */
+  @Test
+  void testFreezingIsNotSerialised() throws IOException, ClassNotFoundException {
+    XhtmlNode div = makeTree();
+    div.freeze();
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    try (ObjectOutputStream out = new ObjectOutputStream(bytes)) {
+      out.writeObject(div);
+    }
+    XhtmlNode copy;
+    try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+      copy = (XhtmlNode) in.readObject();
+    }
+    Assertions.assertTrue(copy.equalsDeep(div));
+    Assertions.assertFalse(copy.isFrozen());
+    Assertions.assertFalse(copy.getChildNodes().isFrozen());
+    Assertions.assertFalse(para(copy).isFrozen());
   }
 }
